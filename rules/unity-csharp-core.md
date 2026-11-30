@@ -1,0 +1,18 @@
+---
+paths: ["**/*.cs"]
+---
+
+# Unity C# core write rules
+
+Short form of the write-time rules; full wording in the unity-perf plugin's `knowledge/csharp-rules/`. Project conventions take precedence over [DEFAULT]; a [HARD RULE] violation fails review.
+
+Hot path = every frame or high frequency: Update/LateUpdate/FixedUpdate, coroutine loops, combat, UI refresh, network send/receive, spawn peaks, any path every interaction goes through.
+
+- [HARD RULE] Hot-path code states its complexity, the upper bound of N and its allocation profile (0 B/frame, or what allocates and when).
+- [HARD RULE] Think complexity × call frequency × max N. No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`); hoist invariants; cache plus dirty flag across frames.
+- [HARD RULE] 0 B/frame on hot paths: no string concatenation, interpolation or `string.Format`; no LINQ or `yield`; no capturing lambdas or method-group-to-delegate conversions; no boxing (struct as interface or `object`, `params object[]`, `foreach` over interface-typed collections or `Transform`). Pre-size collections; temporary memory via `stackalloc` + `Span<T>` (≤512 B) or pools returned in `finally`/`using`; cache `WaitForSeconds`.
+- [HARD RULE] Cache `GetComponent`/`Camera.main`; no `Find*`/`SendMessage` on hot paths; NonAlloc physics, `CompareTag`, `StringToHash`/`PropertyToID` in `static readonly int`, `MaterialPropertyBlock`. `ObjectPool<T>`: warm-up = realistic peak, `maxSize` = hard cap; no `Instantiate`/`Destroy` churn.
+- [HARD RULE] Every subscription unsubscribed; every borrowed or started thing returned or stopped on completion, abort, repeat trigger and host destruction; unregister in `OnDestroy`. Callbacks that can outlive their host check liveness first; no `?.`/`??` on `UnityEngine.Object`.
+- [HARD RULE] No silent errors; one-directional dependencies; named constants; no globally writable singletons or public mutable fields; names carry units (`TimeoutMs`), booleans read as positive questions.
+- [HARD RULE] XML docs on every type and member (`[Tooltip]` on serialized fields), `<see cref>` for every reference, `<br/>`, `<i>`, `<b>`; re-check affected docs after every change. Full rules: the documentation topic.
+- [DEFAULT] `in` for structs over 16 B, `readonly struct`; `TryXxx` instead of `throw` on hot paths; functions ≤50 lines, ≤4 parameters, ≤3 nesting levels.

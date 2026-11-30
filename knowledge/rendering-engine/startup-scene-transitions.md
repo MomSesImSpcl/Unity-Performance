@@ -1,0 +1,20 @@
+## 5. Startup and scene transitions
+
+- Load scenes asynchronously with `SceneManager.LoadSceneAsync` + `allowSceneActivation` to control the activation moment; stream large scenes in and out as Additive sub-scenes.
+- **Async instantiation `Object.InstantiateAsync` (2022.3.20f1+ / Unity 6)**: instantiating heavy prefabs no longer blocks the main thread — after snapshotting the source object, most of the work happens asynchronously, leaving only the final integration and Awake on the main thread, and the integration stage can be budgeted per frame with `AsyncInstantiateOperation.SetIntegrationTimeMS()`:
+
+```csharp
+// Bulk load: instantiate N asynchronously in one call (enemy waves, filling lists, warming pools);
+// supports parent / positions / rotations parameters
+AsyncInstantiateOperation<Enemy> op = Object.InstantiateAsync(enemyPrefab, 20, parent, positions, rotations);
+op.SetIntegrationTimeMS(2f);          // at most 2 ms of main-thread integration per frame, flattening the spike
+yield return op;                       // await in a coroutine; op.completed callback or WaitForCompletion() also work
+Enemy[] enemies = op.Result;
+// Call op.Cancel() when leaving the scene. This is the first choice for warming object pools on a loading
+// screen and for spawning enemies on scene entry — it cures "spawning a wave causes a BigJank."
+// Combined with Addressables: LoadAssetAsync for the prefab → InstantiateAsync for the volume.
+```
+
+  Note: Awake/OnEnable still fire on the main thread at the integration pace — if the prefab carries heavy Awake logic, going async flattens the peak without reducing the total, so heavy initialization still has to be deferred or spread across frames yourself.
+- Put shader warm-up (`ShaderVariantCollection.WarmUp`) on the loading screen to cure "the first cast of an ability hitches."
+- Do object pool warm-up (preferably with the bulk InstantiateAsync above) and JIT/metadata initialization (IL2CPP first access to a type) together during loading.

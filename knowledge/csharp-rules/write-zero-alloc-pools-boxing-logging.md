@@ -1,0 +1,8 @@
+# Zero allocation on hot paths (continued) [HARD RULE: 0 B/frame]
+
+- **Pre-size** every collection whose capacity you can predict (`new List<T>(cap)`); doubling growth leaves garbage arrays behind.
+- **Resident memory has a budget.** For every pool, cache and pre-allocated buffer, state who owns it, its cap and what happens past the cap (grow once, reject, evict).
+- **Pools have two sizes; keep them apart.** Warm-up count = the realistic simultaneous peak, created during loading, so memory isn't spent on a theoretical maximum per type (over-pooling trades GC spikes for a resident-memory blow-up on mobile). Cap (`maxSize`) = the hard upper bound that can ever be alive at once (e.g. the global alive limit), so anything beyond the warm-up grows once and is kept. A cap below the real peak makes the pool destroy on release and instantiate again on the next spike: recurring churn on the hot path.
+- **Boxing:** passing a struct as an interface or `object`, `params object[]`, `Debug.Log(value)`, enum dictionary keys on legacy Mono, and `foreach` over an interface-typed collection, `Transform` or any non-generic `IEnumerable`. Iterate concrete types; use `childCount`/`GetChild(i)` for children.
+- **Coroutines and async:** cache `WaitForSeconds` and other yield objects; `yield return null` is free. Prefer `Awaitable` (Unity 6+) or UniTask for new code; hot async must usually complete synchronously. `async void` only in event handlers.
+- **Logging:** hot-path logs go through a `[Conditional]` method that is stripped in Release. `if (enabled) Log($"...")` still allocates when enabled. Check that the symbol really is undefined in Release before relying on it.

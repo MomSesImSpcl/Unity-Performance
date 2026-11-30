@@ -12,18 +12,24 @@ storms behind most UI stutter.
 
 ## Changes from the original
 
-- **Automatic write-time checks.** A `PostToolUse` hook loads `code-standards`
-  after every `.cs` edit. Without it, Claude loaded the skill on few C# tasks;
-  with it, on every test run (see [Code-standards hook](#code-standards-hook-claude-code)).
+- **Small topic files behind a two-level index.** The knowledge is split into
+  134 topic files (median 1.3 KB), one technique or rule each, under
+  `knowledge/`. Claude reads a short top index, opens one category index, then
+  only the matching topics, instead of whole 5–16 KB reference files. See
+  [Layout](#layout).
+- **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
+  against a 2.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot-code patterns and suggestions.** For per-frame code, the hook also points
   Claude to the zero-allocation patterns, and asks it to suggest (not start) a
   `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
-- **Write-time rulebook.** New `code-standards/references/unity-write-rules.md`
-  holds every C#/Unity rule needed while writing code. It matched the old
-  setup's code quality in testing while reading 2 skill files instead of 7.
-- **Leaner skill structure.** Small entry points route to references by task;
-  duplicate files were merged and navigation-only files removed. All technical
-  rules are preserved and checked by `scripts/validate-skills.cjs`.
+- **Write-time core rules.** `rules/unity-csharp-core.md` condenses the C#/Unity
+  hard rules needed while writing code; the full wording lives in the
+  `csharp-rules` topics.
+- **Workflows on request only.** Full reviews, zero-GC plans, diagnosis and
+  device acceptance live in `knowledge/workflows/` and load only when that
+  workflow is asked for. All technical rules are preserved and checked by
+  `scripts/validate-skills.cjs`.
 - **Documentation rules.** Every C# type and member gets XML docs in one
   consistent style (`<see cref>` for every reference, `<br/>`, `<i>`, `<b>`),
   overrides only when they change behavior, and Claude re-checks affected docs
@@ -36,22 +42,52 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 
 | Skill | Triggers on | What it does |
 | :---- | :---------- | :----------- |
-| `unity-performance` | stutter, frame drops, low FPS, overheating, GC allocation, memory leaks, DrawCalls, overdraw, slow loading, build size, profiling, crash rates — or just "optimize X" | Sets non-negotiable acceptance targets, then walks profiling → diagnosis → fix → verification. 12 reference files cover profiling, engine/rendering, UGUI + TMP, memory & GC internals, C# hot paths, Span/SIMD, Jobs/Burst/DOTS, IL2CPP tricks, benchmarking, baseline anti-patterns, and on-device acceptance plus live-ops triage. |
+| `unity-performance` | stutter, frame drops, low FPS, overheating, GC allocation, memory leaks, DrawCalls, overdraw, slow loading, build size, profiling, crash rates — or just "optimize X" | Sets non-negotiable acceptance targets, then walks profiling → diagnosis → fix → verification. Topics cover profiling, engine/rendering, UGUI + TMP, memory & GC internals, C# hot paths, Span/SIMD, Jobs/Burst/DOTS, IL2CPP tricks, benchmarking, baseline anti-patterns, and on-device acceptance plus live-ops triage. |
 | `csharp-zero-gc` | "make X zero-GC", zero allocation, GC spikes, per-frame allocation budgets, object pooling, GC regression guards | Produces an *engineering plan*, not a one-off fix: commitment tiers, acceptance criteria, a zero-alloc pattern library, library selection, and Analyzer + CI guardrails so the result survives six months of commits. |
-| `code-standards` | writing or editing any Unity C# script, coding standards, "write it to spec", cohesion & coupling, design pattern selection, naming conventions, design-dimension code review | Writing Unity C# loads a compact write-time rulebook (`unity-write-rules.md`) so code is fast and allocation-free from the start. Can also define standards or run a multi-perspective review protocol. Primary language is C#/Unity; reference files also carry Go, C++, Java and Lua rules. |
+| `code-standards` | writing or editing any Unity C# script, coding standards, "write it to spec", cohesion & coupling, design pattern selection, naming conventions, design-dimension code review | Writing Unity C# applies the core write rules (`rules/unity-csharp-core.md`) so code is fast and allocation-free from the start. Can also define standards or run a multi-perspective review protocol. Primary language is C#/Unity; an optional category carries Go, C++, Java and Lua rules. |
 
-Each skill uses three levels of progressive disclosure: frontmatter describes
-when to select it; `SKILL.md` routes the current task; `references/` supplies
-the applicable rules, workflow stages and technical details on demand.
-Required review and acceptance procedures remain mandatory when their workflow
-applies. A writing task does not need the full code-review protocol, and a
-narrow subsystem question does not need every technical reference.
+## Layout
 
-All technical rules are preserved. Workflow references are linked by name
-rather than by section number, and the pseudo-optimization checks live in one
-file (`unity-performance/references/finding-validation.md`) shared by
-unity-performance and csharp-zero-gc. See [MIGRATION.md](MIGRATION.md) for
-content-preservation checks and entry-point sizes.
+```
+skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
+rules/unity-csharp-core.md       core C# write rules, for every .cs edit (2.4 KB)
+knowledge/INDEX.md               top index: 13 categories + 2 optional, one line each (2.2 KB)
+knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–1.9 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
+knowledge/workflows/             review, diagnosis, acceptance and plan procedures
+knowledge/old-names.md           where text citing a pre-split file or section now lives
+```
+
+The three skills share one knowledge tree. Claude opens the top index, the
+one category index that matches, then only the matching topics. Workflows
+(full performance review, symptom diagnosis, device acceptance, zero-GC plan,
+code review, defining standards) load only when the task calls for one; once
+one applies, its review, validation and acceptance steps stay mandatory. The
+pseudo-optimization checks live in one file
+(`knowledge/workflows/finding-validation.md`) shared by unity-performance and
+csharp-zero-gc.
+
+Typical loads (bytes of skill text read along the documented route):
+
+| Task | Before | After |
+|---|---|---|
+| "A closure allocates in Update" (explanation) | 17.3 KB | 6.5 KB |
+| "My inventory UI stutters" (symptom diagnosis) | 18.0 KB | 13.8 KB |
+| "Write a new MonoBehaviour" (hook + rules) | 15.8 KB | 3.3 KB |
+| Zero-GC engineering plan (workflow) | 46.7 KB | 41.1 KB |
+
+Details, all measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
+
+### Optional content
+
+Two categories serve only some projects: `other-languages` (Go, C++, Java,
+Lua rules, cross-language protocol contracts) and `tencent-ecosystem` (UPA,
+PerfDog/WeTest, Bugly/CrashSight field practice). Installed as-is they cost
+only their two lines in `knowledge/INDEX.md`; Claude opens them only when a
+task is about them. To remove them in a fork, delete the two folders and run
+`node scripts/validate-skills.cjs`: it skips the content checks for deleted
+optional folders and lists the remaining links to them (in `knowledge/INDEX.md`,
+the code-standards `SKILL.md` and two workflow files) for you to remove.
 
 ## Install
 
@@ -73,14 +109,18 @@ edited code looks like it needs one. To call one explicitly:
 
 ### Always-on write-time rules (recommended)
 
-Skills load only when Claude decides they apply. To guarantee the performance
-rules are in context whenever Claude touches C# in a Unity project, copy the
-rulebook into that project's rules folder. Its `paths: ["**/*.cs"]` frontmatter
-makes Claude Code load it automatically for `.cs` files, and only then:
+Skills load only when Claude decides they apply, and the hook fires only after
+the first `.cs` edit. To have the core rules in context before Claude writes
+C# in a Unity project, copy them into that project's rules folder. Their
+`paths: ["**/*.cs"]` frontmatter makes Claude Code load them automatically for
+`.cs` files, and only then:
 
 ```bash
-mkdir -p .claude/rules && cp <plugin>/skills/code-standards/references/unity-write-rules.md .claude/rules/
+mkdir -p .claude/rules && cp <plugin>/rules/unity-csharp-core.md .claude/rules/
 ```
+
+If you copied `unity-write-rules.md` from an earlier version, replace it with
+this file: the old path no longer exists (see [MIGRATION.md](MIGRATION.md)).
 
 The copy doesn't update with the plugin; copy it again after upgrading.
 
@@ -103,10 +143,13 @@ independent subagents, repository inspection and access to profiling evidence.
 Claude often writes simple Unity scripts without loading `code-standards`, however
 the description is worded. So the plugin ships a `PostToolUse` hook
 (`hooks/hooks.json`, `hooks/cs-review.cjs`): after Claude writes or edits a `.cs`
-file, it tells Claude to load `code-standards` and check the change against its
-write-time rules. For code that runs per frame or often, it also points Claude
-to the zero-allocation patterns, and asks it to suggest (not start) a full
-`unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
+file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
+including the documentation rules. For code that runs per frame or often, it
+also points Claude to the gc-allocation and zero-gc topics, and asks it to
+suggest (not start) a full `unity-performance` pass or `csharp-zero-gc` plan
+when one looks worthwhile. The full message (about 0.9 KB) goes out on the
+first `.cs` edit of a session; later edits get a one-line reminder (about
+0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does
 not run it.
 
@@ -117,14 +160,19 @@ one, so the same skill set can be loaded by Codex-compatible hosts.
 
 ## Development
 
-Check skill metadata, direct reference coverage, local links, long-reference
-navigation, content preservation and manifest JSON from the repository root:
+Check skill metadata, the two-level index (every topic listed in its category
+index, every category in the top index), size budgets, local links, content
+preservation, manifest JSON and the hook from the repository root:
 
 ```bash
 node scripts/validate-skills.cjs
 ```
 
-Routing scenarios and evaluation limitations are recorded in `evals/`.
+Content preservation compares every line of the pre-split reference files,
+recorded as hashes in `evals/content-preservation.json`, with the current docs.
+If you change a rule's wording on purpose, the check names the file; update the
+record in the same change. Routing scenarios and evaluation limitations are
+recorded in `evals/`.
 
 `plugin.config.json` is the single source of truth for both manifests; they are
 generated from it. After editing it, regenerate and validate:

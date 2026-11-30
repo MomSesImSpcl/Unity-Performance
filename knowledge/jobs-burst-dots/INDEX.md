@@ -1,0 +1,9 @@
+# Jobs, Burst and DOTS
+
+Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the topics that match the task.
+
+- [C# Job System](job-system.md): IJobParallelFor, NativeArray, JobHandle dependencies, when to Complete
+- [Engine-supplied batch job APIs](batch-job-apis.md): parallelism without writing a job
+- [The Burst compiler](burst.md): SIMD and GC-free native code
+- [ECS / DOTS (Entities 1.x)](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
+- [Main-thread scheduling techniques](main-thread-scheduling.md): time slicing and spreading work without jobs
