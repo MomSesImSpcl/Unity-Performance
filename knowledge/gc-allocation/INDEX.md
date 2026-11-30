@@ -1,0 +1,13 @@
+# GC allocation sources
+
+Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC settings. Open only the topics that match the task.
+
+- [Boxing](boxing.md): struct as interface/object, enum keys, foreach over interfaces
+- [Closures and delegates](closures-delegates.md): capturing lambdas, cached static delegates, IComparer, subscriptions
+- [LINQ and iterators](linq-iterators.md): LINQ ban on hot paths, foreach over concrete types
+- [Strings](strings.md): per-frame text, StringBuilder/ZString, TMP SetText, ordinal comparison
+- [Hidden allocations in Unity APIs](unity-api-allocations.md): array-returning APIs, tag/name, string parameter hashing, Camera.main
+- [Object lifecycle: pooling](pooling.md): ObjectPool, ListPool family, ArrayPool, warm-up and acceptance
+- [Coroutines and async](coroutines-async.md): cached yield objects, Awaitable, UniTask
+- [The GC strategy itself](gc-strategy.md): peak over mean, allocate large first, incremental GC, deliberate GC.Collect, GCMode
+- [Full-set coverage: non-generic enumerators, method groups, string family](enumerator-boxing-coverage.md): Transform children, ArrayList/Hashtable enumerator boxing; checking every axis

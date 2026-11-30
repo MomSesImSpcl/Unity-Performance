@@ -1,5 +1,93 @@
 # Skill structure migration
 
+## Fourth follow-up: topic files and a two-level index
+
+Each reference file bundled 5–15 topics, so a narrow question loaded 5–16 KB.
+The 37 reference files are now split into 134 topic files (median 1.3 KB, the
+largest 3.2 KB) plus 13 workflow files, under one knowledge tree shared by the
+three skills.
+
+- **Two-level index.** `knowledge/INDEX.md` lists 13 categories and 2 optional
+  ones, one line each. Each `knowledge/<category>/INDEX.md` lists its topics as
+  title + a few words. `SKILL.md` files now only say which index or workflow to
+  open (2–3 KB each, descriptions unchanged).
+- **Core write rules.** `rules/unity-csharp-core.md` (2.4 KB, `paths:
+  ["**/*.cs"]`) condenses the C#/Unity hard rules from `unity-write-rules.md`.
+  The full wording lives in the `csharp-rules` topics.
+- **Workflows.** Each workflow has one file that lists its steps, linked
+  directly from `SKILL.md`: `perf-review`, `diagnosis`, `device-acceptance`,
+  `zero-gc-plan`, `code-review`, `define-standards`. The steps are the old
+  `SKILL.md` workflow steps; the files they open (review method, finding
+  validation, reporting, allocation inventory and so on) are unchanged text.
+- **Optional categories.** `other-languages` (the Go, C++, Java, Lua and
+  cross-language sections, Lua naming) and `tencent-ecosystem` (the Tencent
+  playbook and WeTest/Bugly field-operations files) are separate folders. See
+  the README's Optional content section for removing them.
+- **Hook.** It now points to `rules/unity-csharp-core.md` and the knowledge
+  index instead of loading `code-standards`. The full message (941 B, was
+  949 B) goes out on the first `.cs` edit of a session, later edits get a
+  245 B reminder, tracked with a marker file per session in the system temp
+  folder.
+- **Unchanged:** plugin name, marketplace, install commands and the three skill
+  names and descriptions.
+
+### Breaking changes
+
+- `skills/*/references/` no longer exists. Projects that copied
+  `unity-write-rules.md` into `.claude/rules/` should replace it with
+  `rules/unity-csharp-core.md` (shorter; the hook and topics carry the rest).
+- Moved text still cites old file names and section numbers ("see
+  engine-rendering.md", "cohesion §3"). `knowledge/old-names.md` maps every
+  old file and cited section to its new folder or topic.
+
+### Content preservation
+
+The split moved whole lines; no rule text was reworded. Topic files that start
+mid-section got a heading, and continued tables repeat their header row.
+`evals/content-preservation.json` records a hash of every non-blank line of the
+37 reference files at commit `6ceee6d` (navigation blocks excluded, link
+targets ignored because they were rewritten to the new paths), and
+`scripts/validate-skills.cjs` checks each one still exists in the docs. Nine
+navigation-only lines were dropped and are listed in that file: the
+`sibling-routing.md` list (now the last paragraph of the code-standards
+`SKILL.md`) and the "Go deeper only when the task needs it" pointers of
+`unity-write-rules.md` (now the indexes). The old `SKILL.md` routing text was
+rewritten for the new layout; its rules (references are binding, conceptual
+answers are not findings, the topics are a floor and not a ceiling,
+other-language rules only on request) are kept in the new `SKILL.md` files.
+
+The validator also checks that every topic is listed in its category index,
+every category in the top index, the size budgets (top and category indexes
+≤2.5 KB, topics ≤3.5 KB, core rules ≤2.5 KB, `SKILL.md` ≤4 KB), local links,
+and the hook's output.
+
+### Loaded sizes
+
+Bytes of skill text an agent reads along the documented route for each task,
+computed from the files (not measured agent runs). Before: the route through
+`SKILL.md` and the reference files at commit `6ceee6d`. After: `SKILL.md`, the
+indexes and the topics or workflow files named.
+
+| Task | Before | After |
+|---|---|---|
+| Explain "a closure allocates in Update" | 17.3 KB (SKILL + csharp-hotpath) | 6.5 KB (SKILL + 2 indexes + 1 topic) |
+| Explain foreach over Transform children | 17.8 KB (SKILL + allocation-inventory) | 8.4 KB (SKILL + 2 indexes + 2 topics) |
+| C# constant naming question | 13.9 KB | 9.8 KB |
+| UI question ("counter text causes rebuilds") | 14.0 KB | 9.0 KB |
+| Diagnose UI stutter | 18.0 KB (SKILL + core-rules + diagnosis + ui-ugui-tmp) | 13.8 KB (SKILL + diagnosis workflow + 3 measurement topics + 2 indexes + 2 UI topics) |
+| Write a new MonoBehaviour (first edit) | 15.8 KB (hook + SKILL + unity-write-rules) | 3.3 KB (hook + core rules) |
+| Each later `.cs` edit in the session | 0.9 KB (hook) | 0.25 KB (hook) |
+| Code review on design and standards | 37.5 KB | 26.9 KB |
+| Performance review of project code | 35.9 KB | 33.6 KB |
+| Zero-GC engineering plan | 46.7 KB | 41.1 KB |
+
+Workflows shrink least: their procedure files are needed whole once a workflow
+applies. The code review drops the Go, C++, Java and Lua rules it used to load
+with `language-hard-rules.md`.
+
+`evals/routing-cases.json` and `evals/routing-results.md` describe the earlier
+structure; routing was not re-run for this change.
+
 ## Third follow-up: write-time rules
 
 - New `code-standards/references/unity-write-rules.md` collects every C#/Unity

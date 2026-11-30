@@ -2,35 +2,79 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const errors = [];
-let references = 0;
+const read = f => fs.readFileSync(f, 'utf8');
+const size = f => fs.statSync(f).size;
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const links = f => [...read(f).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1].split('#')[0]).filter(t => t && !/^[a-z]+:\/\//i.test(t));
+const budget = (f, max) => { if (!fs.existsSync(f)) errors.push(`${f}: missing`); else if (size(f) > max) errors.push(`${f}: ${size(f)} B over the ${max} B budget`); };
+
+// Skills: valid metadata, small entry points.
 for (const name of fs.readdirSync('skills')) {
-  const dir = path.join('skills', name);
-  const entry = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8');
-  const front = entry.match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: (.+)\r?\n---/);
+  const entry = path.join('skills', name, 'SKILL.md');
+  const front = read(entry).match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: (.+)\r?\n---/);
   if (!front || front[1] !== name || front[2].length > 1024) errors.push(`${name}: invalid metadata`);
-  if (entry.split('\n').length >= 500) errors.push(`${name}: entry point too long`);
-  for (const file of fs.readdirSync(path.join(dir, 'references'))) {
-    references++;
-    if (!entry.includes(`(references/${file})`)) errors.push(`${name}: missing direct link to ${file}`);
-    const content = fs.readFileSync(path.join(dir, 'references', file), 'utf8');
-    if (content.split('\n').length > 100 && !/^## Contents$/m.test(content)) errors.push(`${name}/${file}: missing contents`);
-  }
-  for (const file of ['SKILL.md', ...fs.readdirSync(path.join(dir, 'references')).map(f => `references/${f}`)]) {
-    const full = path.join(dir, file);
-    for (const match of fs.readFileSync(full, 'utf8').matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-      const target = match[1].split('#')[0];
-      if (target && !/^[a-z]+:\/\//i.test(target) && !fs.existsSync(path.resolve(path.dirname(full), target))) errors.push(`${full}: broken link ${target}`);
-    }
-  }
+  budget(entry, 4096);
 }
-for (const record of JSON.parse(fs.readFileSync('evals/content-preservation.json', 'utf8'))) {
-  const restored = fs.readFileSync(record.file, 'utf8').replace(/\n<!-- navigation:start -->[\s\S]*?<!-- navigation:end -->\n/, '');
-  const hash = crypto.createHash('sha256').update(restored).digest('hex');
-  if (hash !== record.originalSha256) errors.push(`${record.file}: content changed outside navigation`);
+
+// Two-level index: the top index links every category index, each category index links every file in its folder.
+const K = 'knowledge';
+const top = links(path.join(K, 'INDEX.md'));
+let topics = 0;
+for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isDirectory())) {
+  const index = path.join(K, cat, 'INDEX.md');
+  if (!fs.existsSync(index)) { errors.push(`${cat}: missing INDEX.md`); continue; }
+  if (!top.includes(`${cat}/INDEX.md`)) errors.push(`${K}/INDEX.md: missing link to ${cat}/INDEX.md`);
+  const listed = links(index);
+  for (const file of fs.readdirSync(path.join(K, cat)).filter(f => f !== 'INDEX.md')) {
+    topics++;
+    if (!listed.includes(file)) errors.push(`${index}: missing link to ${file}`);
+    if (cat !== 'workflows') budget(path.join(K, cat, file), 3584);
+  }
+  budget(index, cat === 'workflows' ? 6144 : 2560);
 }
+budget(path.join(K, 'INDEX.md'), 2560);
+budget(path.join('rules', 'unity-csharp-core.md'), 2560);
+
+// Local links resolve.
+const docs = [...walk('skills'), ...walk(K), ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
+for (const f of docs) for (const t of links(f)) if (!fs.existsSync(path.resolve(path.dirname(f), t))) errors.push(`${f}: broken link ${t}`);
+
+// Content preservation: every line of the pre-split references (evals/content-preservation.json) still exists verbatim
+// somewhere in the docs, except lines listed as dropped navigation.
+const canon = l => l.trimEnd().replace(/\]\([^)]*\)/g, ']()');
+const hash = l => crypto.createHash('sha256').update(l).digest('hex').slice(0, 16);
+const present = new Set(docs.flatMap(f => read(f).split('\n').map(canon).filter(Boolean).map(hash)));
+const record = JSON.parse(read('evals/content-preservation.json'));
+let preserved = 0;
+for (const [file, hashes] of Object.entries(record.files)) for (const h of hashes) {
+  preserved++;
+  if (!present.has(h)) errors.push(`${file}: a line (hash ${h}) is missing from the docs`);
+}
+// Optional categories may be deleted in a fork; while their folder exists, their lines must be intact too.
+for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(path.join(K, cat))) for (const h of hashes) {
+  preserved++;
+  if (!present.has(h)) errors.push(`${K}/${cat}: a line (hash ${h}) is missing from the docs`);
+}
+
+// Manifests parse.
 for (const file of ['plugin.config.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
-  try { JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { errors.push(`${file}: ${e.message}`); }
+  try { JSON.parse(read(file)); } catch (e) { errors.push(`${file}: ${e.message}`); }
 }
-console.log(JSON.stringify({references, errors}, null, 2));
+
+// Hook: first .cs edit of a session gets the full check, later ones a reminder; every path it names exists.
+const runHook = (body) => {
+  const out = execFileSync('node', ['hooks/cs-review.cjs'], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: process.cwd() } });
+  return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
+};
+const session = `validate-${process.pid}-${Date.now()}`;
+const first = runHook({ session_id: session, tool_input: { file_path: 'Assets/A.cs' } });
+const second = runHook({ session_id: session, tool_input: { file_path: 'Assets/B.cs' } });
+if (runHook({ session_id: session, tool_input: { file_path: 'README.md' } })) errors.push('hook: reacted to a non-.cs file');
+if (!first.includes('documentation rules') || second.length >= first.length) errors.push('hook: unexpected full/reminder messages');
+for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`hook: names missing file ${p}`);
+fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}`), { force: true });
+
+console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
 process.exitCode = errors.length ? 1 : 0;

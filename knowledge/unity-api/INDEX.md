@@ -1,0 +1,10 @@
+# Unity API and lifecycle anti-patterns
+
+Baseline anti-patterns B1–B24, update architecture. Open only the topics that match the task.
+
+- [Anti-patterns B1–B9](antipatterns-b1-b9.md): lookups in Update, LINQ, strings, closures, boxing, Instantiate, Raycast arrays, renderer.material, string parameters
+- [Anti-patterns B10–B17](antipatterns-b10-b17.md): tags, Distance, many Updates, WaitForSeconds, SetActive UI, sync loading, log arguments, reflection
+- [Anti-patterns B18–B20](antipatterns-b18-b20.md): async void timing, Animator.Rebind, polling waits without timeout
+- [Anti-patterns B21–B22](antipatterns-b21-b22.md): timeout closures without generation guard, sync system calls on critical frames
+- [Anti-patterns B23–B24](antipatterns-b23-b24.md): singleton getters with side effects, storing whole messages
+- [Update architecture](update-architecture.md): one manager loop instead of thousands of Updates; invisible objects, time slicing

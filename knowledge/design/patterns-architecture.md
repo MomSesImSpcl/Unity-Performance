@@ -1,0 +1,6 @@
+### Architecture level (game-oriented)
+
+- **Component pattern (composition over inheritance)**: assemble entity capabilities from components rather than an inheritance tree. Unity works this way natively; design in-house frameworks the same. An inheritance tree ≥3 deep with cross-cutting capabilities (the FlyingSwimmingEnemy problem) means switch to composition immediately.
+- **ECS / DoD**: large entity counts (thousands+) with per-frame batch processing → lay data out in arrays (SoA) and turn logic into Systems that scan arrays. For the criteria and the memory-layout payoff see algorithm §4 and unity-performance's jobs-burst-dots.
+- **MVC / MVP / MVVM (UI)**: the View only displays and forwards input, logic lives in the Presenter/Model, and the Model knows nothing of the View (the dependency-direction hard rule). The test: if you strip out the UI framework and the business tests still run, the split is correct.
+- **Dirty flag**: expensive derived data (bounding boxes, sorted lists, UI layout) is recomputed only after the source changes *and* when it is actually read. The standard answer for UI refresh is **data changes → mark dirty → flush once at the end of the frame**; refreshing immediately on every assignment is banned.

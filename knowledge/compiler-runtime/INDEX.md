@@ -1,0 +1,15 @@
+# Compiler and runtime
+
+Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsafe, AOT limits. Open only the topics that match the task.
+
+- [Optimization ladder L0–L5](optimization-ladder.md): which layer to squeeze first and typical gains
+- [Runtime guardrails and compatibility matrix](runtime-compatibility.md): .NET vs IL2CPP vs Mono vs hot-update interpreters
+- [Inlining](inlining.md): AggressiveInlining and what blocks it
+- [Devirtualization](devirtualization.md): sealed, generic constraints, concrete types
+- [Bounds check elimination](bounds-check-elimination.md): loop shapes the compiler can prove
+- [IL2CPP check stripping](il2cpp-check-stripping.md): Il2CppSetOption
+- [Branch optimization](branch-optimization.md): predictable branches, branchless code
+- [Function pointers and C# 9+ tools](function-pointers.md): delegate*, SkipLocalsInit, ref returns, readonly struct + in
+- [unsafe: the last resort (L5)](unsafe.md): entry conditions, MemoryMarshal.Cast, fixed pointer scans, Unsafe toolbox
+- [AOT prohibitions](aot-prohibitions.md): Reflection.Emit, expression trees, runtime generics, reflection cost, generic code size
+- [IL2CPP and compile time settings](il2cpp-compile-time.md): Master configuration, managed stripping, sealed, value-type generics

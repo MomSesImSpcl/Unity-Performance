@@ -1,0 +1,7 @@
+## §4 Refactoring moves (the standard maneuvers for retreating from a coupling site)
+
+1. **Extract an interface downward**: when an upper layer is referenced by a lower one, extract the handful of upper-layer methods actually used into an interface placed in the lower layer (or a separate abstraction package), and have the upper layer implement it.
+2. **Extract the shared dependency**: for an A↔B cycle, find the data or abstraction both care about and extract it into C; keep whatever one-directional dependency remains.
+3. **Parameterize away globals**: convert `Instance` call sites to constructor injection. When it can't all be done at once, first assemble everything uniformly at the composition root (the entry point), then replace the existing sites incrementally.
+4. **Componentize the god class**: split a God Class into components using the §1 usage matrix; the original class degrades into a composition shell and slims down over time. Keeping it alive by "adding one more partial" is banned.
+5. **Isolate third parties behind an anti-corruption layer**: SDK, engine, and ORM types may not seep into business signatures; wrap them in your own narrow interface so that swapping vendors changes only that layer. (Unity: `MonoBehaviour` is only a shell, with logic in plain C# classes — this both isolates the engine and makes unit testing possible, which directly benefits the zero-GC and performance testing systems.)
