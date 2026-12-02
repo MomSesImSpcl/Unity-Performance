@@ -8,4 +8,4 @@
 - **Build size**: Managed Stripping High + texture compression + audio compression + a Build Report (Editor.log / Build Report Inspector), then cut item by item sorted by size.
 - **[console]** **Addressables**: set Asset Group AssetBundle Compression to Uncompressed (the console filesystem compresses better, and LZ4 blocks small patches; LZ4 on Windows), AssetBundle CRC to Disabled (CRC checks slow loads on a trusted filesystem), and Bundle Naming Mode to Filename (hashed names break console patching).
 
-Texture and mesh import details: [Textures and meshes](textures-meshes.md). Audio clips and mixer: [Audio](audio.md).
+Texture and mesh import details: [Textures and meshes](textures-meshes.md). Audio clips and mixer: [Audio](../audio/audio.md).

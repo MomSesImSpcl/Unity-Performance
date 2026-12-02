@@ -2,7 +2,7 @@
 
 Open when: adding teleport, turning or movement, grabbable objects, sockets, poke buttons, gaze selection or world-space UI with the XR Interaction Toolkit (XRI 3.x). Project and rig setup: [XR setup](xr-setup.md).
 
-Comfort and frame budget: [XR platform rules](../platforms/xr.md). UI raycast cost: [raycasts and scroll lists](../ui/raycasts-scroll-lists.md).
+Comfort and frame budget: [XR platform rules](xr.md). UI raycast cost: [raycasts and scroll lists](../ui/raycasts-scroll-lists.md).
 
 ## Model
 
@@ -18,7 +18,7 @@ Comfort and frame budget: [XR platform rules](../platforms/xr.md). UI raycast co
 
 ## Interactables
 
-- XR Grab Interactable (needs a Rigidbody and Collider): Movement Type Instantaneous (follows exactly, passes through walls), Kinematic (moves the kinematic body in physics steps) or Velocity Tracking (collides, throws naturally, lags slightly). Add an Attach Transform for how it sits in the hand; Throw On Detach for throwing.
+- XR Grab Interactable (needs a Rigidbody and Collider): Movement Type Instantaneous (follows exactly, passes through walls), Kinematic (moves the kinematic body in physics steps; follows physics rules without being affected by external forces such as gravity or blocking objects) or Velocity Tracking (collides, throws naturally, lags slightly). Add an Attach Transform for how it sits in the hand; Throw On Detach for throwing.
 - XR Socket Interactor plus a trigger collider: snaps a grabbed object in place, shows a hover mesh (valid and invalid materials). Restrict it to one item with a dedicated Interaction Layer on both; react through its Select Entered and Select Exited events (puzzles, key slots).
 - Buttons: XR Simple Interactable with XR Poke Filter (poke direction and depth) and XR Poke Follow Affordance (the visual presses in and returns). Wire hover, select and activate events.
 - Gaze: XR Gaze Interactor on the rig with Gaze Input Manager (falls back to head pose without eye tracking); enable Allow Gaze Interaction on the interactable, and Allow Gaze Select for hover-to-select.

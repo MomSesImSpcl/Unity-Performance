@@ -1,0 +1,18 @@
+## Android and iOS: build size and delivery [mobile]
+
+Open when an Android or iOS build exceeds a store or download limit. Also open [mobile](mobile.md).
+
+### Android
+- **Split APKs by target architecture** (APK output only; mainly Google Play): one APK per CPU architecture instead of one with all of them. Google Play requires AAB for new apps, which splits per device automatically.
+- **Split Application Binary** (Publishing Settings): APK output gets a main APK plus OBB expansion file; AAB gets a base module plus Play Asset Delivery asset packs. The device installs a lighter app, then downloads assets.
+- **Compression Method**: smaller app, but loading can be slower when decompression takes longer.
+- **Minify (ProGuard)**, Release and/or Debug: smaller app and, per the manual, better performance. It can strip needed code, so test every minified build; list keep rules in `Assets/Plugins/Android/proguard.txt` via Custom Proguard File.
+
+### iOS
+- Create the final build with **Product > Archive** in Xcode (release configuration, debug symbols stripped). Keep a margin under the 200 MB over-the-air limit (users can override it since iOS 13).
+- Player settings: **Strip Engine Code** on, script call optimization **Fast but no exceptions**, API Compatibility Level **.NET Standard**; remove unneeded dependencies; avoid generic containers with value types.
+- Stripping can remove classes the app needs: run the stripped build on the simulator and read the Xcode console.
+- Manual figures: an empty project is about 20 MB in the App Store without size work and under 12 MB with code stripping (zipped, with DRM).
+- **App thinning**: on-demand resources (ODR) and **app slicing** (AssetBundle variants, lowercase names, chosen by device, memory, graphics (Metal) or display color space; needs Use On Demand Resources and a Variant map). Build slice bundles uncompressed.
+
+Sources: https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/android/building-and-delivering/optimize-distribution-size, https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/iphone/ios-developing/performance/player-size-optimization, https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/iphone/ios-building-and-delivering/app-thinning/ios-app-slicing

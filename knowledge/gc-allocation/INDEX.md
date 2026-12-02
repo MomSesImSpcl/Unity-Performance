@@ -11,3 +11,6 @@ Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC 
 - [Coroutines and async](coroutines-async.md): cached yield objects, Awaitable, UniTask
 - [The GC strategy itself](gc-strategy.md): peak over mean, allocate large first, incremental GC, deliberate GC.Collect, GCMode
 - [Full-set coverage: non-generic enumerators, method groups, string family](enumerator-boxing-coverage.md): Transform children, ArrayList/Hashtable enumerator boxing; checking every axis
+- [Coroutine cost and lifetime](coroutine-cost-lifetime.md): fewer coroutines, stop rules, Awaitable
+- [GC modes and heap](gc-modes-heap-behavior.md): incremental limits, GCMode, loading heap growth
+- [Allocation checklist](managed-allocation-checklist.md): arrays, params, big arrays, reflection cache

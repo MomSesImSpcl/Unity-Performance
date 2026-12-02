@@ -7,3 +7,4 @@ Multiplayer netcode rules: authority, bandwidth, latency hiding, testing. Open o
 - [Interpolation, prediction, rollback](latency-prediction.md): remote interpolation, input/state ring, reconciliation, determinism
 - [Testing and debugging](testing-debugging.md): bad-network values and tools, connection test matrix, tick + client ID logging, command-line roles
 - [Netcode for GameObjects](ngo.md) **[NGO]**: NetworkVariable, NetworkList, Rpc, NetworkTransform axes, anticipation, Multiplayer Play Mode
+- [Unity multiplayer by game type](unity-multiplayer-game-types.md): reliable vs unreliable, co-op, competitive, turn-based

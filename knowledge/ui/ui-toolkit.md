@@ -19,7 +19,7 @@
 
 ## Hiding elements
 
-Hide with `RemoveFromHierarchy()` or `style.display = DisplayStyle.None`. `opacity = 0`, moving off-screen and `visible = false` still pay for layout and rendering.
+Hiding: `visibility: hidden` frees render commands and meshes but keeps layout; `display: none` skips the commands and removes the element from layout (can relayout others); `opacity = 0` and moving off-screen still pay for layout and rendering; `RemoveFromHierarchy()` detaches the element. Details: [hiding and pooling](ui-toolkit-hiding-pooling.md).
 
 ## Lists and per-frame work
 

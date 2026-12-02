@@ -11,7 +11,7 @@ Open when: greyboxing or modelling in the Editor, painting meshes, laying out pa
 - **Smoothing groups**: new shapes are smoothed; turn Smooth off, then assign faces to numbered groups in the Smooth Group Editor. Faces in different groups get a hard edge.
 - **UV Editor**: Auto mode (default) keeps tiling when you resize, enough for blockouts. Manual mode for unwrapping against a painted texture; render the UV template, paint it in a DCC, reuse it as the material's base map. UV2 (lightmaps) updates automatically; turn that off while editing heavy meshes and regenerate before baking.
 - **Colour coding**: Vertex Colors palette, saved and shared team-wide. Sizes: Tools > ProBuilder > Dimensions Overlay.
-- **Hand-off**: FBX Exporter package, GameObject > Export To FBX keeps exact sizes for artists. Static level MeshColliders: [cooking options](../rendering-engine/physics-colliders-2d.md).
+- **Hand-off**: FBX Exporter package, GameObject > Export To FBX keeps exact sizes for artists. Static level MeshColliders: [cooking options](../physics/physics-colliders-2d.md).
 
 ## Polybrush
 
@@ -34,4 +34,4 @@ Tools > Polybrush > Polybrush Window. Modes: Sculpt (push/pull vertices), Smooth
 - Free First Person / Third Person packs (Asset Store): CharacterController + Input System + Cinemachine. Open the `Playground` scene, or drop the player, input and camera prefabs into your level.
 - Magenta materials: Window > Rendering > Render Pipeline Converter > Material Upgrade.
 - CharacterController ignores forces and doesn't push Rigidbodies unless a script does (`BasicRigidBodyPush`). Tune move speed, sprint, jump height and gravity on the controller; record them on the metrics page.
-- Tilemap levels (2D): [tilemap colliders](../rendering-engine/physics-colliders-2d.md).
+- Tilemap levels (2D): [tilemap colliders](../physics/physics-colliders-2d.md).

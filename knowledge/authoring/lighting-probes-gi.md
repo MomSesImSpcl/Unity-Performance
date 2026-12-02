@@ -2,7 +2,7 @@
 
 Open when: placing light probes or APVs, day/night Lighting Scenarios, light leaks, reflection probes, or limiting lights to some objects.
 
-Costs: [Lighting and lightmaps](../rendering-engine/lighting-lightmaps.md), [Cameras, lights and shadows](../rendering-engine/cameras-lights-shadows.md).
+Costs: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md).
 
 **Choose**: Light Probe Group: hand-placed, one probe per object (large objects light wrong), movable at runtime. APV: auto grid, per pixel, no lightmap UVs, scenarios, streaming; fixed grid. Set URP Asset > Lighting > **Light Probe System** to match.
 

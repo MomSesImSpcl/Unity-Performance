@@ -11,7 +11,7 @@ Open only when the project targets a headset or another XR device. Standalone he
 ### Rendering
 
 - **Render Mode: Single Pass Instanced** (Project Settings > XR Plug-in Management > provider, for example OpenXR). The scene is rendered once and shaders run for both eyes together.
-- **Foveated rendering** (Unity 6, Oculus XR and OpenXR, including PlayStation VR2): full resolution only where the eye looks, lower in the periphery; cuts GPU load substantially.
+- **Foveated rendering** (Unity 6, OpenXR, including PlayStation VR2; the Oculus XR plug-in is deprecated from Unity 6.5): full resolution only where the eye looks, lower in the periphery; cuts GPU load substantially.
 - Textures: ASTC, as on mobile (see [assets and memory](../rendering-engine/assets-memory.md)).
 
 ### Tools

@@ -2,26 +2,31 @@
 
 One file per topic. Open the matching category index, then only the topics you need; never load whole folders. Topics are binding: a [HARD RULE] violation fails review; a [DEFAULT] applies unless the project has its own convention, which wins.
 
-- [csharp-rules](csharp-rules/INDEX.md): C#/Unity write-time and universal hard rules, XML documentation
-- [gc-allocation](gc-allocation/INDEX.md): allocation sources and fixes (boxing, closures, LINQ, strings, Unity APIs, pooling)
-- [zero-gc](zero-gc/INDEX.md): commitment tiers, zero-alloc architecture patterns, libraries, regression guardrails
+- [csharp-rules](csharp-rules/INDEX.md): write-time hard rules, XML docs, static reset
+- [gc-allocation](gc-allocation/INDEX.md): allocation sources and fixes, coroutines, GC modes
+- [zero-gc](zero-gc/INDEX.md): tiers, zero-alloc patterns, guardrails
 - [algorithms](algorithms/INDEX.md): complexity, data structures, space budgets, anti-patterns A1–A12
-- [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update architecture, scenes and lifetime, serialization
+- [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update architecture, scenes, serialization, time
 - [memory-layout](memory-layout/INDEX.md): memory cost model, struct layout, SoA, false sharing
-- [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, runtime compatibility, JIT/IL2CPP, unsafe, AOT
-- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency and async, string parsing
-- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS systems and adoption, main-thread scheduling
-- [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, lights, post FX, VFX, 2D, physics, assets, audio, loading
-- [ui](ui/INDEX.md): uGUI, TextMeshPro, UI Toolkit: canvas, rebuilds, raycasts, lists, binding, styling
-- [networking](networking/INDEX.md): netcode: authority, tick rate, bandwidth, interest, prediction, tests, NGO
-- [animation](animation/INDEX.md): Animator cost: culling, rigs, curves, constraints, crowds, rebinding
-- [measurement](measurement/INDEX.md): acceptance targets, budgets, diagnosis tree, profiling, Project Auditor, benchmarking
-- [design](design/INDEX.md): cohesion, coupling, design patterns, ScriptableObjects, reuse and extension methods, naming and style
+- [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, JIT/IL2CPP, generics, unsafe, AOT
+- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency and async, parsing
+- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, main-thread scheduling
+- [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
+- [lighting](lighting/INDEX.md): lightmaps, GI, shadows, probes, light cost
+- [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, lines and trails
+- [physics](physics/INDEX.md): stepping, colliders, rigidbodies, queries, 2D physics
+- [audio](audio/INDEX.md): import settings, load types, mixer, voices
+- [ui](ui/INDEX.md): uGUI, TextMeshPro, UI Toolkit
+- [networking](networking/INDEX.md): authority, tick rate, bandwidth, prediction, tests, NGO
+- [animation](animation/INDEX.md): Animator cost, rigs, clips and curves, skinning, rebinding
+- [measurement](measurement/INDEX.md): targets, budgets, diagnosis, profiling, benchmarks
+- [design](design/INDEX.md): cohesion, coupling, patterns, ScriptableObjects, reuse, naming
 
 Optional, only when the task is about them:
 
-- [platforms](platforms/INDEX.md): mobile, XR, web, console and PC rules; open only the platforms the project targets
-- [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; cross-language protocol contracts
-- [authoring](authoring/INDEX.md): content and editor how-to, opened by area (animation, shaders, lighting, VFX, levels, editor)
+- [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
+- [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; target platforms only
+- [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
+- [authoring](authoring/INDEX.md): content and editor how-to, opened by area
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.

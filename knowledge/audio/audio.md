@@ -1,10 +1,10 @@
 ## Audio (clip import, load types, mixer)
 
-Overview: [Assets and memory](assets-memory.md).
+Overview: [Assets and memory](../rendering-engine/assets-memory.md).
 
 - **Mono for 3D**: clips played by spatial AudioSources are authored mono or use Force To Mono; a stereo clip there doubles disk and memory and is downmixed at runtime for extra CPU.
 - **Source files**: import uncompressed WAV; an MP3/Vorbis source gets decompressed and recompressed at build (two lossy passes).
-- **Sample rate**: set Sample Rate Setting to Optimize or Override. **[mobile]** 22,050 Hz is enough, 44,100 Hz sparingly. **[PC]**/**[console]** 44,100 Hz. 48,000 Hz is excessive everywhere.
+- **Sample rate** (PCM and ADPCM clips only; no effect on Vorbis or MP3): set Sample Rate Setting to Optimize or Override. **[mobile]** 22,050 Hz is enough, 44,100 Hz sparingly. **[PC]**/**[console]** 44,100 Hz. 48,000 Hz is excessive everywhere.
 - **Codec**: **[mobile]** Vorbis for most sounds (MP3 for non-looping), ADPCM for short frequent sounds. **[PC]**/**[Xbox]** XMA (Microsoft suggests 8:1 to 15:1). **[PlayStation]** ATRAC9 (less CPU than Vorbis or MP3).
 - **Load type by clip size**:
   - Small (< 200 KB; footsteps, gunshots, UI): Decompress On Load, or Compressed In Memory with ADPCM (fixed 3.5:1, cheap to decode).

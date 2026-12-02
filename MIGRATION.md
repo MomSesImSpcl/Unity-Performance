@@ -1,5 +1,67 @@
 # Skill structure migration
 
+## Tenth follow-up: Unity 6 manual sections and more guides
+
+Rules from the Unity 6.6 manual (render pipelines, graphics performance and
+profiling, lighting, visual effects, physics, scripting, audio, animation, 2D,
+UI Toolkit, XR, platform-specific, multiplayer) and a gap check of the Unity
+e-books used before. Only rules the plugin did not have were added, each topic
+with a `Sources:` line, then checked against those sources by a second pass.
+
+- **New categories:** `lighting`, `vfx`, `physics`, `audio`, and the optional
+  `2d`. Their existing topics moved out of `rendering-engine` so each index stays
+  within its budget; no rule wording changed.
+- **New topics:** LOD, GPU Resident Drawer conditions, draw-call method choice,
+  URP settings checklist, Tile-Only/VRS/depth fetch, mesh compression and async
+  upload, render bottleneck causes (rendering-engine); GI systems and lightmap
+  formats, shadow/probe/BiRP light cost (lighting); particle jobs and VFX
+  settings, decals/lines/trails (vfx); Rigidbody modes, physics stepping,
+  collider choice (physics); Audio Profiler and memory (audio); 2D Renderer and
+  atlases, tilemap and material tips (2d); clip compression, skinned character
+  budget (animation); event function cost, time delta (unity-api); coroutines,
+  GC modes, allocation checklist (gc-allocation); IL2CPP generics (compiler-
+  runtime); static reset without domain reload (csharp-rules); FrameTimingManager,
+  rendering and GPU profiling tools (measurement); UI Toolkit hiding, pooling and
+  atlas (ui); multiplayer by game type (networking); XR URP settings, foveation,
+  multiview and shaders, Android runtime, mobile build size, Web memory and
+  assets (platforms); bake backends (authoring).
+- **Routing:** the area table in `hooks/authoring-areas.cjs` also names
+  performance topics (paths relative to `knowledge/`), with new areas for
+  physics, audio, LOD, batching, URP settings, GPU profiling, UI Toolkit,
+  multiplayer, Android, iOS, Web and XR. The `.cs` hook names lighting,
+  coroutines and Time, static state and IL2CPP generics as areas.
+  `scripts/validate-skills.cjs` tests a sound request and a game "quest" that
+  must not open XR topics.
+- **E-book PDFs:** the nine e-books too large to fetch (DOTS, advanced VFX,
+  Meta XR, mixed reality, URP, URP shader cookbook, mobile/XR/web and
+  console/PC performance, C# style guide) were downloaded and read in full. New
+  topics: Meta VR Glasses, visionOS PolySpatial, XR hands and eyes (platforms;
+  XR and 2D how-to moved there and to `2d` from `authoring`); baked occlusion
+  culling, Render Graph principles, URP assets and quality levels, overdraw and
+  draw order, geometry density, Shader Graph compile log (rendering-engine);
+  VFX data assets and Custom HLSL, compute particles and baked vertex animation
+  (vfx); VFX Graph techniques, ray-march and noise shaders (authoring); job
+  rules and scaling, DOTS ecosystem (jobs-burst-dots); data-oriented pipeline
+  (memory-layout); formatting and declarations, namespaces and events
+  (csharp-rules); clean-code habits (design). Cited by page.
+- **Corrected (decided by the project owner):** `MaterialPropertyBlock` only in
+  Built-in RP or for explicit instancing (URP/HDRP: Material Variants); 0 B per
+  frame stays, the blanket `yield` ban goes; reset only statics that hold
+  session state (domain reload off by default on Play in 6.6); keep
+  incremental GC unless profiling proves otherwise; IL2CPP runtime generics run
+  shared fallback code and reference-type sharing has no inherent slowdown;
+  material GPU Instancing checkbox off in URP/HDRP; Opaque Downsampling 4x
+  Bilinear by default; UI Toolkit hiding methods told apart; sample-rate
+  settings only for PCM/ADPCM; fixed step for `Physics.Simulate`; kinematic
+  Rigidbody for often-moved colliders; `maximumDeltaTime` default 0.3333 s;
+  Reuse Collision Callbacks kept on; Auto Sync Transforms deprecated;
+  `CookForFasterSimulation` kept on; foveation via OpenXR; GPU occlusion uses
+  current and previous depth; FrameTimingManager limits; VRS hardware list;
+  no fixed count for entity-synced GameObjects. Kept: GPU Resident Drawer's
+  50% figure (as a benchmark), Animator culling, Forward for low-end mobile,
+  Forward+ or Deferred+ (version-gated). 10 reworded lines recorded in
+  `evals/content-preservation.json`.
+
 ## Ninth follow-up: authoring topics and on-demand guides
 
 How-to for content and editor work, from the same Unity e-books, opened only

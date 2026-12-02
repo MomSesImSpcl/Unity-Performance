@@ -10,7 +10,7 @@ Use when: the user asks to review or set up project settings for performance. Qu
 
 | Setting (key) | Recommended | Trade-off | Depends on |
 |---|---|---|---|
-| Prebake Collision Meshes (`bakeCollisionMeshes`) | 1 | Longer builds; avoids cooking MeshColliders at load | MeshColliders in use ([physics](../rendering-engine/physics-colliders-2d.md)) |
+| Prebake Collision Meshes (`bakeCollisionMeshes`) | 1 | Longer builds; avoids cooking MeshColliders at load | MeshColliders in use ([physics](../physics/physics-colliders-2d.md)) |
 | Optimize Mesh Data (`stripUnusedMeshComponents`) | 1 | Strips channels no material uses; a material switched at runtime may lack them | Runtime material swaps |
 | Vertex Compression (`VertexChannelCompressionMask`) | All channels except position and lightmap UVs | Precision loss; ignored for meshes with import Mesh Compression | [Assets and memory](../rendering-engine/assets-memory.md) |
 | Managed Stripping Level (`managedStrippingLevel`) | High for release | Reflection-only types get stripped: add `[Preserve]` or `link.xml` and test the build | Reflection, serializers, DI ([IL2CPP](../compiler-runtime/il2cpp-compile-time.md)) |

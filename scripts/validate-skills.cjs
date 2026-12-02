@@ -94,9 +94,12 @@ const anim = runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prom
 if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) errors.push('prompt-route: wrong topics for an animation request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
+if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' })) errors.push('prompt-route: a game quest opened XR topics');
+if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add footstep sounds' }).includes('audio-profiler-memory.md')) errors.push('prompt-route: no audio topics for a sound request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
-for (const area of require('../hooks/authoring-areas.cjs').AREAS) for (const f of area.files) if (!fs.existsSync(path.join(K, 'authoring', f))) errors.push(`authoring-areas: names missing file ${f}`);
+const areas = require('../hooks/authoring-areas.cjs');
+for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
 fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-authoring-${routeSession}`), { force: true });
 
 console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));

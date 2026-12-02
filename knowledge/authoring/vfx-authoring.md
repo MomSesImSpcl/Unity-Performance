@@ -2,7 +2,7 @@
 
 Open when: creating or editing a particle effect or a VFX Graph. Playing it from gameplay, Timeline and URP outputs: [VFX gameplay and URP](vfx-gameplay-urp.md).
 
-Which system, Capacity, Bounds, cost: [Particles and VFX](../rendering-engine/particles-vfx.md). Attributes, GPU events, collisions: [VFX Graph data and events](../rendering-engine/particles-vfx-graph.md).
+Which system, Capacity, Bounds, cost: [Particles and VFX](../vfx/particles-vfx.md). Attributes, GPU events, collisions: [VFX Graph data and events](../vfx/particles-vfx-graph.md).
 
 ## Particle System (CPU)
 

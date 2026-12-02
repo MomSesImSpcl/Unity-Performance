@@ -16,3 +16,6 @@ Write-time hard rules, precedence, universal hard rules, XML documentation. Open
 - [Universal hard rules 1–7](universal-hard-rules-1-7.md): complexity declaration, no allocation, dependencies, errors, magic numbers, shared state
 - [Universal hard rules 8–11](universal-hard-rules-8-11.md): size defaults, lifecycle and async ordering, signal trust, twin implementations
 - [C#/Unity language hard rules](csharp-language-rules.md): zero-GC clauses, struct passing, API discipline, properties, exceptions, events
+- [Static reset, no domain reload](static-reset-no-domain-reload.md): OnEnteringPlayMode, AutoStaticsCleanup, traps
+- [Formatting and declarations](style-formatting-declarations.md): braces, spacing, editorconfig, properties, var
+- [Namespaces, types, events](naming-namespaces-events.md): namespaces, Action events, e-book vs plugin

@@ -13,3 +13,5 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [UI Toolkit custom controls and input](ui-toolkit-custom-controls.md): UxmlElement controls, lifecycle events, SetValueWithoutNotify, event propagation, manipulators
 - [UI Toolkit styling and naming](ui-toolkit-styling.md): selector cost and precedence, classes vs inline styles, themes, transitions, BEM naming
 - [UI Toolkit text, art and localization](ui-toolkit-text-localization.md): font atlases and variants, emoji, sprite import, SVG, Render Textures, localized bindings
+- [UI Toolkit hiding and pooling](ui-toolkit-hiding-pooling.md): hide methods compared, element pools
+- [UI Toolkit atlas, hints, profiling](ui-toolkit-runtime-atlas-profiling.md): usage hints, dynamic atlas, batch breaks

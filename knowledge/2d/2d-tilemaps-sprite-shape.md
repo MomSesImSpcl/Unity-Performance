@@ -2,7 +2,7 @@
 
 Open when: building 2D levels with tilemaps (Tile Palette, Rule Tile, AutoTile) or Sprite Shape splines, or fixing tile seams. Sprite import and atlases: [2D art pipeline](2d-art-pipeline.md).
 
-Tilemap colliders and custom physics shapes: [Physics colliders and 2D](../rendering-engine/physics-colliders-2d.md). Tilemap Renderer vs many Sprite Renderers, Sprite Shape Cache Geometry: [2D rendering](../rendering-engine/2d-rendering.md).
+Tilemap colliders and custom physics shapes: [Physics colliders and 2D](../physics/physics-colliders-2d.md). Tilemap Renderer vs many Sprite Renderers, Sprite Shape Cache Geometry: [2D rendering](2d-rendering.md).
 
 ## Tilemaps
 

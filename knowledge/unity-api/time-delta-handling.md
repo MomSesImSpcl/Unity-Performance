@@ -1,0 +1,12 @@
+## Frame time variation: maximumDeltaTime, smoothDeltaTime, unscaled time
+
+Physics stepping side: [Physics stepping and diagnosis](../physics/physics-stepping-diagnosis.md).
+
+- **Cause of spikes**: heavy computation, garbage collection or competing processes. Blocking disk loads on the main thread cause one-off hitches (the manual's example stalls just over 1 s).
+- **`Time.maximumDeltaTime`** (default 0.3333 s, Time settings "Maximum allowed timestep") caps `deltaTime` and the time added to `Time.time`. After a hitch `Time.time` does not catch up: it advances as if the stall lasted the cap. Movement scaled by `deltaTime` is limited to what fits in the cap, which limits tunneling through walls. Physics objects then slow slightly after a hitch; the manual calls this usually unnoticeable and often an acceptable trade-off.
+- **`Time.smoothDeltaTime`**: approximation of recent `deltaTime` with variation smoothed. It cannot predict spikes and stays above `deltaTime` for about eight frames after one. Use it to avoid fluctuating movement below the cap.
+- **Scaled vs unscaled**: `Time.time`/`deltaTime` follow `timeScale` (0 pauses; `Update` still runs). `unscaledTime`/`unscaledDeltaTime` ignore scale and caps: use them for work that keeps full speed during slow motion, such as UI interaction animation.
+- **Fixed update cadence**: when frame rate is above the fixed rate, a frame gets one fixed update or none (0.02 s at about 128 FPS: every 2-3 frames). Below it, a backlog of steps runs in the next frame (0.01 s at about 40 FPS: 2-3 steps per frame). Smaller Fixed Timestep means more precise physics at higher CPU load.
+- **Test hitches**: Unity has a "Simulate hitches" page for checking how the game copes with time variation.
+
+Sources: https://docs.unity.com/en-us/engine/6000.6/manual/scripting/managing-time-and-frame-rate/time-handling-variations, https://docs.unity.com/en-us/engine/6000.6/manual/scripting/managing-time-and-frame-rate/fixed-updates

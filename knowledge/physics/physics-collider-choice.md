@@ -1,0 +1,12 @@
+## Collider choice, compound colliders and broad phase conditions
+
+Cooking and queries: [Physics colliders and 2D](physics-colliders-2d.md).
+
+- **Shape cost**: the manual's collider table goes from most to least performant: Sphere, Capsule, Box, convex MeshCollider, non-convex MeshCollider. It is general guidance per collider, tied to fit: use a convex MeshCollider only when primitives or compound colliders cannot approximate the geometry.
+- **Non-convex MeshCollider**: only for static geometry needing precise surfaces. It cannot sit on a non-kinematic Rigidbody; a dynamic Rigidbody MeshCollider must be convex.
+- **Compound collider** (several primitive colliders): cheaper than a complex MeshCollider on a dynamic object, costlier than one primitive. Use as few primitives as keep detection acceptable. Use it for complex shapes on dynamic objects, as an alternative to a costly convex MeshCollider, or for character hitboxes.
+- **Cooking option trade-offs** (default: Everything enabled), for meshes cooked at runtime: Cook For Faster Simulation can spike cooking time but often speeds simulation of complex, often-colliding meshes; Enable Mesh Cleaning gives more robust collisions and Weld Colocated Vertices fewer vertices to check, both for more runtime cooking time; Use Fast Midphase can speed queries on some meshes but may reduce precision.
+- **Broad phase**: Sweep and Prune is the default and can give false positives in large flat worlds. Automatic Box Pruning suits large open worlds or many static or slow colliders; it has an initial grid build cost, and its grid upkeep can outweigh gains when many objects cross cells quickly, and a big runtime change of world bounds can spike. SAP is better for small dense scenes or many fast movers. Profile broad phase time to choose.
+- **Multi-scene physics**: extra physics scenes (prediction, isolating a detailed character) cannot auto-simulate; enable each one's simulation from script.
+
+Sources: https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/physics-optimization/cpu/collider-types, https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/physics-optimization/cpu/mesh-cooking-options, https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/physics-optimization/cpu/broad-phase, https://docs.unity.com/en-us/engine/6000.6/manual/physics-section/physics-overview/physics-multi-scene

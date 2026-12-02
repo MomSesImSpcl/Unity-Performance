@@ -12,3 +12,5 @@ Baseline anti-patterns B1–B24, update architecture. Open only the topics that 
 - [Serialization and Inspector data](serialization.md): FormerlySerializedAs, SerializeReference, interfaces, OnValidate, one field one purpose
 - [Code hygiene](code-hygiene.md): empty callbacks, AddComponent, Instantiate with parent/pose, SetPositionAndRotation, flat hierarchies, stack traces, Regex, destroyCancellationToken
 - [NavMesh setup](navmesh.md): one surface per agent type, rebake, object collection, excluding objects
+- [Event function cost](event-function-cost.md): update manager conditions, OnGUI, LateUpdate, Player loop
+- [Time delta handling](time-delta-handling.md): maximumDeltaTime, smoothDeltaTime, unscaled time, hitches

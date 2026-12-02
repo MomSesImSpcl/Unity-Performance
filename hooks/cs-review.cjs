@@ -37,7 +37,8 @@ process.stdin.on('end', () => {
       'If a package or plugin the project lacks (such as Burst or Collections) would help, suggest it in one line with why; never add it yourself. ' +
       'Do not run profiling, benchmarks or a performance review unless asked. ' +
       'If the code touches a specific area (ScriptableObjects, serialization, scenes and object lifetime, networking, uGUI or UI Toolkit, ' +
-      'animation, physics, rendering, particles or VFX, 2D, textures, meshes or audio, or a target platform such as mobile, XR, web or console), ' +
+      'animation, physics, rendering, lighting, particles or VFX, 2D, textures, meshes or audio, coroutines or Time, static state, ' +
+      'reflection or generics under IL2CPP, or a target platform such as mobile, Android, XR, web or console), ' +
       `open only that area's category index in ${index} and its matching topics; leave every other category closed. ` +
       'Before writing a helper, check the codebase for an existing one, and put logic needed in more than one place ' +
       'into a shared helper or extension method (see the design reuse topic). ' +
