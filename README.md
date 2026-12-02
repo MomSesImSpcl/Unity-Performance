@@ -18,11 +18,14 @@ storms behind most UI stutter.
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
 - **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
-  against a 2.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  against a 2.5 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
-- **Hot-code patterns and suggestions.** For per-frame code, the hook also points
-  Claude to the zero-allocation patterns, and asks it to suggest (not start) a
-  `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
+- **Hot code written fast from the start.** For per-frame code, the rules and
+  the hook have Claude work through the optimization ladder while writing
+  (algorithm, allocation, data layout, compiler, Burst/SIMD) and apply every
+  layer that fits, using only packages the project already has. Profiling, a
+  `unity-performance` pass and a `csharp-zero-gc` plan stay on request; Claude
+  only suggests them.
 - **Write-time core rules.** `rules/unity-csharp-core.md` condenses the C#/Unity
   hard rules needed while writing code; the full wording lives in the
   `csharp-rules` topics.
@@ -145,9 +148,12 @@ the description is worded. So the plugin ships a `PostToolUse` hook
 (`hooks/hooks.json`, `hooks/cs-review.cjs`): after Claude writes or edits a `.cs`
 file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
 including the documentation rules. For code that runs per frame or often, it
-also points Claude to the gc-allocation and zero-gc topics, and asks it to
-suggest (not start) a full `unity-performance` pass or `csharp-zero-gc` plan
-when one looks worthwhile. The full message (about 0.9 KB) goes out on the
+also has Claude work through the optimization ladder (L0–L4; L5 unsafe only as
+its topic allows) and apply every layer that fits, opening only the matching
+topics. It uses only packages the project already has and runs no profiling,
+benchmark or review unless asked; it suggests (not starts) a full
+`unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
+The full message (about 1.3 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does

@@ -1,4 +1,5 @@
 // PostToolUse hook: after a .cs file is written or edited, tell Claude to check it against the core write rules.
+// For hot code it also has Claude apply the optimization ladder while writing; profiling and reviews stay on request.
 // Skill triggering by description alone loads code-standards on too few C# tasks (see evals/).
 // The full instructions go out once per session; later .cs edits get a one-line reminder to save context.
 const fs = require('fs');
@@ -18,6 +19,7 @@ process.stdin.on('end', () => {
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const core = path.join(root, 'rules', 'unity-csharp-core.md');
   const index = path.join(root, 'knowledge', 'INDEX.md');
+  const ladder = path.join(root, 'knowledge', 'compiler-runtime', 'optimization-ladder.md');
   const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
   const marker = session && path.join(os.tmpdir(), `unity-perf-cs-review-${session}`);
   let firstThisSession = true;
@@ -29,7 +31,11 @@ process.stdin.on('end', () => {
       'in context yet) and fix any violation, including the documentation rules: every changed member documented, ' +
       'and every doc comment that describes or references changed code still accurate. ' +
       'If the changed code runs per frame or often (Update/FixedUpdate/LateUpdate, per-frame loops, spawning, ' +
-      `pooling, physics or UI refresh), also check the matching gc-allocation and zero-gc topics listed in ${index}. ` +
+      `pooling, physics or UI refresh), also work through ${ladder} and apply every layer from L0 to L4 that fits ` +
+      '(algorithm, allocation, data layout, compiler, Burst/SIMD; L5 unsafe only as that topic allows), opening only ' +
+      `the matching gc-allocation, zero-gc, memory-layout, compiler-runtime, span-simd-concurrency and jobs-burst-dots topics listed in ${index}. ` +
+      'Use only packages the project already has; if a missing one (such as Burst) would help, say so in one line. ' +
+      'Do not run profiling, benchmarks or a performance review unless asked. ' +
       'If the code looks like it needs more than that, add one line to your reply suggesting a ' +
       '/unity-perf:unity-performance pass or a /unity-perf:csharp-zero-gc plan; do not start either yourself. ' +
       'Skip all of this if you already did it for these changes.'
