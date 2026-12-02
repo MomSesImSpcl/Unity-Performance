@@ -13,12 +13,12 @@ storms behind most UI stutter.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  134 topic files (median 1.3 KB), one technique or rule each, under
+  294 topic files (median 2.2 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
 - **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
-  against a 3 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  against a 3.5 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the hook have Claude work through the optimization ladder while writing
@@ -45,6 +45,10 @@ storms behind most UI stutter.
   an edited asset touches (see [Authoring hooks](#authoring-hooks-claude-code)).
 - **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
   checklist, choosing netcode, script templates) opens only when asked for.
+- **Package catalog and project overrides.** `knowledge/packages/` lists every
+  Unity package with its docs, so Claude checks for one before writing a new
+  system; a project can name its own replacements (see
+  [Package overrides](#package-overrides-optional)).
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
@@ -61,10 +65,10 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
-rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.3 KB)
+rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.5 KB)
 knowledge/INDEX.md               top index: 19 categories + 5 optional, one line each (2.5 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.2 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/guides/                step-by-step project guides, on request only
@@ -94,10 +98,11 @@ Details, all measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md
 
 ### Optional content
 
-One category serves only some projects: `other-languages` (Go, C++, Java,
-Lua rules, cross-language protocol contracts). Installed as-is it costs only
-its line in `knowledge/INDEX.md`; Claude opens it only when a task is about
-it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
+Five categories serve only some projects or tasks: `2d`, `platforms` (open
+only for the platforms a project targets), `other-languages` (Go, C++, Java,
+Lua rules, cross-language protocol contracts), `authoring` and `packages`.
+Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
+it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run
 `node scripts/validate-skills.cjs`: it skips the content checks for deleted
 optional folders and lists the remaining links to them (in `knowledge/INDEX.md`,
@@ -111,14 +116,16 @@ the code-standards `SKILL.md` and two workflow files) for you to remove.
 ```
 
 Then start a new session (or run `/reload-plugins`). `code-standards` loads
-automatically whenever Claude edits C#. The other two load when your request
-matches them (stutter, FPS, zero-GC and so on), and Claude suggests them when
-edited code looks like it needs one. To call one explicitly:
+automatically whenever Claude edits C#. The other three load when your request
+matches them (stutter, FPS, zero-GC, content or editor work and so on), and
+Claude suggests them when edited code looks like it needs one. To call one
+explicitly:
 
 ```
 /unity-perf:unity-performance
 /unity-perf:csharp-zero-gc
 /unity-perf:code-standards
+/unity-perf:unity-authoring
 ```
 
 ### Always-on write-time rules (recommended)
@@ -137,6 +144,22 @@ If you copied `unity-write-rules.md` from an earlier version, replace it with
 this file: the old path no longer exists (see [MIGRATION.md](MIGRATION.md)).
 
 The copy doesn't update with the plugin; copy it again after upgrading.
+
+### Package overrides (optional)
+
+If your project replaces a Unity package with its own choice (Rewired instead of
+the Input System, Odin instead of custom Inspectors), tell the plugin once per
+project:
+
+```bash
+mkdir -p .unity-perf && cp <plugin>/templates/package-overrides.md .unity-perf/
+```
+
+Then add one row per replacement with your own docs link, and commit the file.
+Claude reads it before suggesting or using a Unity package; the project's choice
+always wins. Plugin updates never touch this copy, and Claude never edits it
+unless you ask. How the hooks use it: [Package catalog and project
+overrides](#package-catalog-and-project-overrides).
 
 ### Try it without installing
 
@@ -164,7 +187,7 @@ its topic allows) and apply every layer that fits, opening only the matching
 topics. It suggests (never adds) packages or plugins that would help and runs no profiling,
 benchmark or review unless asked; it suggests (not starts) a full
 `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
-The full message (about 1.9 KB) goes out on the
+The full message (about 2.4 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does
