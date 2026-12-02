@@ -3,6 +3,7 @@
 - Every subscription has a matching unsubscription (OnEnable/OnDisable); every borrowed or started thing (pool object, coroutine, tween, timer) is returned or stopped on completion, abort, repeat trigger and host destruction.
 - Anything tracked by a manager, pool or registry stays correct when it is destroyed outside the API (direct `Destroy`, scene unload): unregister in `OnDestroy`. Objects that must call back into their manager get the reference when they're spawned or created, not through a global lookup.
 - Callbacks that can outlive their host check liveness on their first line. No `?.` or `??` on `UnityEngine.Object`. Tap-triggered requests need in-flight protection that resets on success and failure.
+- With domain reload disabled (Enter Play Mode Options), every static field, static event and cached singleton is reset in a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method; otherwise values leak from one play session into the next.
 - Errors are never silent: no empty `catch`, no logging-and-continuing into a bad state.
 - One-directional dependencies: lower layers never reference upper ones (notify upward with events, callbacks or interfaces), and no circular references between modules. Single responsibility, expressible in one sentence.
 - Across a module boundary expose interfaces or plain data, not implementation classes; parameters take the smallest capability they need.

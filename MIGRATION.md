@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Sixth follow-up: rules from a project
+
+Two general Unity rules, first written for a game project using this plugin:
+
+- **Static reset without domain reload** ([HARD RULE], `write-lifecycle.md`
+  and the core rules): with Enter Play Mode Options and domain reload off,
+  every static is reset in a `SubsystemRegistration` method.
+- **Thin MonoBehaviours** ([DEFAULT], `patterns-architecture.md`): game rules in
+  plain C#, components only wire Unity objects, input and networking to them.
+
 ## Fifth follow-up: audit fixes
 
 - **Tencent ecosystem removed.** The optional `tencent-ecosystem` category
