@@ -58,14 +58,21 @@ for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(p
   if (!present.has(h)) errors.push(`${K}/${cat}: a line (hash ${h}) is missing from the docs`);
 }
 
-// Manifests parse.
+// Manifests parse and agree: the same name, version and description are kept by hand in each.
+const manifests = {};
 for (const file of ['plugin.config.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
-  try { JSON.parse(read(file)); } catch (e) { errors.push(`${file}: ${e.message}`); }
+  try { manifests[file] = JSON.parse(read(file)); } catch (e) { errors.push(`${file}: ${e.message}`); }
+}
+const listed = manifests['.claude-plugin/marketplace.json']?.plugins?.[0];
+for (const [file, m] of Object.entries({ ...manifests, 'marketplace.json plugins[0]': listed })) {
+  if (!m || file === '.claude-plugin/marketplace.json') continue;
+  const ref = manifests['plugin.config.json'];
+  for (const key of ['name', 'version', 'description']) if (key in m && m[key] !== ref?.[key]) errors.push(`${file}: ${key} differs from plugin.config.json`);
 }
 
 // Hook: first .cs edit of a session gets the full check, later ones a reminder; every path it names exists.
 const runHook = (body) => {
-  const out = execFileSync('node', ['hooks/cs-review.cjs'], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: process.cwd() } });
+  const out = execFileSync('node', ['hooks/cs-review.cjs'], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: '.' } }); // Relative root: a space in the clone path would split the paths checked below.
   return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
 };
 const session = `validate-${process.pid}-${Date.now()}`;

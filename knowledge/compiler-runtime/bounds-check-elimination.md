@@ -16,4 +16,4 @@ var s = arr.AsSpan(0, count);
 for (int i = 0; i < s.Length; i++) sum += s[i];
 ```
 
-- The .NET JIT ✅ recognizes these shapes; IL2CPP ⚠️ generates its own checks, and relying on shape-based elimination is unreliable there → use the explicit stripping below.
+- The .NET JIT ✅ recognizes these shapes; IL2CPP ⚠️ generates its own checks, and relying on shape-based elimination is unreliable there → use the explicit stripping in [IL2CPP check stripping](il2cpp-check-stripping.md).

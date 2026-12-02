@@ -3,9 +3,9 @@
 The Profiler during development can only prove "there's no problem on my machine." A complete performance system has three layers:
 
 ```
-Development: Unity Profiler / Memory Profiler                        → attribute to functions and assets (see profiling.md)
-Acceptance:  PerfDog on-device baselines + a cloud low-end device matrix → quantified pass/fail (§1–2 below)
-Production:  Bugly/CrashSight crash · ANR · OOM + the PerfSight performance dashboard → real users' problems flowing back (§3–4 below)
+Development: Unity Profiler / Memory Profiler                        → attribute to functions and assets (see [profiling tool matrix](../measurement/profiling-tools.md))
+Acceptance:  PerfDog on-device baselines + a cloud low-end device matrix → quantified pass/fail (§1 below, [PerfDog acceptance baselines](perfdog-baselines.md))
+Production:  Bugly/CrashSight crash · ANR · OOM + the PerfSight performance dashboard → real users' problems flowing back ([Bugly / CrashSight integration](bugly-integration.md), [field remediation loop](field-remediation-loop.md))
 ```
 
 The three layers feed each other: PerfDog surfaces a symptom → go back to the Profiler to attribute it; a top production stack → reproduce on a cloud device → attribute → fix → re-measure on PerfDog. **Optimizing only at the first layer is self-congratulation.**
@@ -22,4 +22,4 @@ The three layers feed each other: PerfDog surfaces a symptom → go back to the 
 | CPU Usage (App/Total) | Non-normalized utilization; **Normalized** is normalized against the current clock | On phones that throttle heavily you must read Normalized, otherwise "CPU isn't high yet it stutters" gets misjudged |
 | Memory (Android) | The **PSS** measure, consistent with the Java API and meminfo | Not the same thing as the Unity Profiler's managed heap: PSS = managed + native + graphics driver + .so. OOM is judged on this |
 | Memory (iOS) | Footprint / Real Memory | iOS Jetsam kills processes by Footprint |
-| Battery temperature / current | Heat and power draw | The temperature ramp determines the throttled frame drops thirty minutes in (thermal throttling — see profiling.md) |
+| Battery temperature / current | Heat and power draw | The temperature ramp determines the throttled frame drops thirty minutes in (thermal throttling — see [frame budgets and acceptance definition](../measurement/frame-budgets.md)) |

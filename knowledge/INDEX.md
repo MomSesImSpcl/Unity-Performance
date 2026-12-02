@@ -22,5 +22,3 @@ Optional, only when the task is about them:
 - [tencent-ecosystem](tencent-ecosystem/INDEX.md): UPA, PerfDog/WeTest, Bugly/CrashSight field practice
 
 Workflows (performance review, symptom diagnosis, device acceptance, zero-GC plan, code review, defining standards) load only when the task calls for one: [workflows](workflows/INDEX.md).
-
-Text citing an old file name or section ("see engine-rendering.md", "cohesion §3"): [old names](old-names.md).

@@ -1,6 +1,6 @@
 # Baseline anti-pattern checklist (review safety net — a floor, not a ceiling)
 
-This checklist is a **fallback comparison table** for reviews: it guarantees you don't miss these deterministic problems, and you can cite its numbers directly in your output (e.g. #8, A3). It does **not** restrict you from producing findings and better solutions beyond the list — especially at the algorithmic layer, where your algorithmic repertoire far exceeds group A's table. Whenever you meet heavy computation, you must model it yourself (see [review-method.md](../workflows/perf-review-method.md)).
+This checklist is a **fallback comparison table** for reviews: it guarantees you don't miss these deterministic problems, and you can cite its numbers directly in your output (e.g. #8, A3). It does **not** restrict you from producing findings and better solutions beyond the list — especially at the algorithmic layer, where your algorithmic repertoire far exceeds group A's table. Whenever you meet heavy computation, you must model it yourself (see [review method](../workflows/perf-review-method.md)).
 
 ## Group A: algorithmic and redundant-computation anti-patterns (largest order-of-magnitude payoff — look here first)
 
