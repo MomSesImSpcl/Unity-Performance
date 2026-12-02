@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { OVERRIDES_FILE, readOverrides, describe } = require('./package-overrides.cjs');
 
 const AREAS = [
   { name: 'animation import and rigs', files: ['animation-import-rigs.md'],
@@ -13,13 +14,13 @@ const AREAS = [
   { name: 'Animator and Animation window', files: ['animation-animator-setup.md'],
     words: /\b(animat(?:e|es|ed|ion|ions|or|or controller)|blend ?trees?|avatar masks?|root motion|keyframes?|animation events?|animation window|dopesheet|has exit time|any state)\b/i,
     ext: ['.anim', '.controller', '.overridecontroller', '.mask'] },
-  { name: 'Animation Rigging and Timeline', files: ['animation-rigging-timeline.md'],
+  { name: 'Animation Rigging and Timeline', files: ['animation-rigging-timeline.md'], packages: ['com.unity.animation.rigging', 'com.unity.timeline'],
     words: /\b(timeline|cutscenes?|playable director|signal (?:track|emitter)s?|animation rigging|ik|inverse kinematics|rig builder|two bone ik|multi-aim)\b/i,
     ext: ['.playable', '.signal'] },
-  { name: 'Cinemachine, Recorder and FBX Exporter', files: ['animation-cameras-recorder.md'],
+  { name: 'Cinemachine, Recorder and FBX Exporter', files: ['animation-cameras-recorder.md'], packages: ['com.unity.cinemachine', 'com.unity.recorder', 'com.unity.formats.fbx'],
     words: /\b(cinemachine|virtual cameras?|follow camera|camera blends?|unity recorder|record (?:a )?(?:video|trailer)|image sequence|fbx exporter|export to fbx)\b/i,
     ext: [] },
-  { name: 'Shader Graph basics', files: ['shaders-shader-graph.md'],
+  { name: 'Shader Graph basics', files: ['shaders-shader-graph.md'], packages: ['com.unity.shadergraph'],
     words: /\b(shaders?|shader ?graph|hlsl|sub ?graphs?|custom function node|shader keywords?|shader variants?|multi_compile|shader_feature|magenta)\b/i,
     ext: ['.shadergraph', '.shadersubgraph', '.shader', '.hlsl', '.cginc'] },
   { name: 'shader recipes', files: ['shaders-recipes.md'],
@@ -40,43 +41,43 @@ const AREAS = [
   { name: 'probes and Rendering Layers', files: ['lighting-probes-gi.md'],
     words: /\b(light probes?|probe volumes?|apv|lighting scenarios?|day[- ]night|light leaks?|reflection probes?|box projection|rendering layers?|global illumination|gi)\b/i,
     ext: [] },
-  { name: 'post-processing and grading', files: ['post-processing-grading.md'],
+  { name: 'post-processing and grading', files: ['post-processing-grading.md'], packages: ['com.unity.render-pipelines.universal'],
     words: /\b(post[- ]?process\w*|volume profiles?|global volume|local volume|colou?r grading|lut|colou?r lookup|bloom|ssao|ambient occlusion|lens flares?|motion blur|tonemapping|vignette)\b/i,
     ext: [] },
   { name: 'camera stacking and captures', files: ['cameras-stacking-capture.md'],
     words: /\b(camera stack\w*|overlay cameras?|base camera|first[- ]person hands|weapon camera|viewmodel|screenshots?|screen grabs?|photo mode|submitrenderrequest|render textures?)\b/i,
     ext: ['.rendertexture'] },
-  { name: 'VFX authoring', files: ['vfx-authoring.md'],
+  { name: 'VFX authoring', files: ['vfx-authoring.md'], packages: ['com.unity.visualeffectgraph'],
     words: /\b(vfx|visual effects?|vfx graph|particle systems?|particles?|emitters?|sub[- ]?emitters?|texture sheet animation|trails? renderer|flipbooks?|smoke|explosions?|sparks?)\b/i,
     ext: ['.vfx', '.vfxoperator', '.vfxblock'] },
   { name: 'VFX from gameplay and URP', files: ['vfx-gameplay-urp.md'],
     words: /\b(sendevent|vfxeventattribute|event binders?|property binders?|output events?|play (?:an? |the )?(?:vfx|effect|particles?)|six[- ]way|onparticlecollision)\b/i,
     ext: [] },
-  { name: '2D art pipeline', files: ['2d/2d-art-pipeline.md'],
+  { name: '2D art pipeline', files: ['2d/2d-art-pipeline.md'], packages: ['com.unity.2d.sprite', 'com.unity.2d.psdimporter', 'com.unity.2d.aseprite'],
     words: /\b(sprites?|sprite (?:editor|atlas|import)|psd importer|psb|aseprite|pixels per unit|ppu|sorting layers?|sorting groups?|2d renderer|pixel perfect|sprite masks?|pixel art)\b/i,
     ext: ['.spriteatlas', '.spriteatlasv2', '.psb', '.aseprite', '.ase'] },
-  { name: '2D tilemaps and Sprite Shape', files: ['2d/2d-tilemaps-sprite-shape.md'],
+  { name: '2D tilemaps and Sprite Shape', files: ['2d/2d-tilemaps-sprite-shape.md'], packages: ['com.unity.2d.tilemap', 'com.unity.2d.tilemap.extras', 'com.unity.2d.spriteshape'],
     words: /\b(tilemaps?|tile palettes?|rule tiles?|autotile|isometric tilemap|settile|tile seams?|texture bleeding|sprite shape)\b/i,
     ext: [] },
-  { name: '2D animation and lights', files: ['2d/2d-animation-lights.md'],
+  { name: '2D animation and lights', files: ['2d/2d-animation-lights.md'], packages: ['com.unity.2d.animation'],
     words: /\b(2d animation|skinning editor|2d ik|sprite swap|sprite library|sprite resolver|2d lights?|light 2d|freeform lights?|shadow caster 2d|normal maps? for sprites)\b/i,
     ext: [] },
-  { name: 'XR setup', files: ['platforms/xr-setup.md'],
+  { name: 'XR setup', files: ['platforms/xr-setup.md'], packages: ['com.unity.xr.management', 'com.unity.xr.openxr'],
     words: /\b(xr|vr|virtual reality|mixed reality|openxr|meta quest|visionos|polyspatial|passthrough|xr origin|xr device simulator)\b/i,
     ext: [] },
-  { name: 'XR interaction', files: ['platforms/xr-interaction.md'],
+  { name: 'XR interaction', files: ['platforms/xr-interaction.md'], packages: ['com.unity.xr.interaction.toolkit'],
     words: /\b(xr interaction toolkit|xri|teleport\w*|snap turn|continuous move|tunneling vignette|grab interactables?|socket interactors?|poke interact\w*|gaze interact\w*|xr ui)\b/i,
     ext: [] },
   { name: 'level design process', files: ['level-design-process.md'],
     words: /\b(level design|level layout|blockout|block out|greybox\w*|graybox\w*|whitebox\w*|gym scenes?|metrics page|3cs|paper design|critical path|golden path|signposting|sightlines?|soft[- ]?locks?|playtest\w*)\b/i,
     ext: [] },
-  { name: 'level tools', files: ['level-tools.md'],
+  { name: 'level tools', files: ['level-tools.md'], packages: ['com.unity.probuilder', 'com.unity.splines', 'com.unity.terrain-tools'],
     words: /\b(probuilder|polybrush|splines?|splineinstantiate|splineextrude|terrains?|terrain tools|heightmaps?|starter assets)\b/i,
     ext: ['.terrainlayer', '.brush'] },
-  { name: 'NPC navigation', files: ['npc-navigation.md'],
+  { name: 'NPC navigation', files: ['npc-navigation.md'], packages: ['com.unity.ai.navigation'],
     words: /\b(nav ?mesh\w*|navmeshagent|navmeshsurface|navmeshlink|navmeshobstacle|ai navigation|pathfinding|path finding|off[- ]mesh links?|setdestination)\b/i,
     ext: [] },
-  { name: 'Input System', files: ['input-system.md'],
+  { name: 'Input System', files: ['input-system.md'], packages: ['com.unity.inputsystem'],
     words: /\b(input system|input actions?|inputactions|action maps?|playerinput|inputactionreference|control schemes?|input manager|getaxis|rebind\w*|binding overrides)\b/i,
     ext: ['.inputactions'] },
   { name: 'game feel', files: ['game-feel.md'],
@@ -173,7 +174,7 @@ const AREAS = [
   { name: 'frame timing', files: ['measurement/frame-timing-manager.md'],
     words: /\b(frametimingmanager|frame timing|gpu frame time|profilerrecorder)\b/i,
     ext: [] },
-  { name: 'UI Toolkit', files: ['ui/ui-toolkit.md', 'ui/ui-toolkit-runtime-atlas-profiling.md'],
+  { name: 'UI Toolkit', files: ['ui/ui-toolkit.md', 'ui/ui-toolkit-runtime-atlas-profiling.md'], packages: ['com.unity.modules.uielements'],
     words: /\b(ui toolkit|uxml|uss|visualelements?|panel settings)\b/i,
     ext: ['.uxml', '.uss', '.tss'] },
   { name: 'UI Toolkit hiding and pooling', files: ['ui/ui-toolkit-hiding-pooling.md'],
@@ -242,6 +243,46 @@ const AREAS = [
   { name: 'Cysharp replacement libraries', files: ['zero-gc/library-selection-more.md'],
     words: /\b(messagepipe|event bus|pub\/?sub|event aggregator|observable ?collections?|observablelist|zlogger|structured logg\w*|log files?|master data|mastermemory|ulid|guids?|unique ids?|data compression|gzip|brotli|lz4|zstd|zstandard|nativememoryarray|streamreader|readline|http\/?2|grpc|unitgenerator|value objects?|strongly[- ]typed ids?)\b/i,
     ext: [] },
+  // Package catalog groups: requests that look for an existing solution in these areas.
+  { name: 'package catalog: services', files: ['packages/services.md'],
+    words: /\b(log ?in|sign[- ]in|authentication|cloud save|remote config|leaderboards?|in-game economy|virtual currenc\w*|analytics|push notifications?|friends list|moderation|crash report\w*|user reporting)\b/i,
+    ext: [] },
+  { name: 'package catalog: monetization and mobile', files: ['packages/monetization-mobile.md'],
+    words: /\b(ads|rewarded ads?|ad mediation|in-app purchases?|iap|local notifications?|mobile notifications?)\b/i,
+    ext: [] },
+  { name: 'package catalog: multiplayer', files: ['packages/multiplayer.md'],
+    words: /\b(lobby|lobbies|relay|matchmak\w*|voice chat|vivox|multiplayer play mode|server build)\b/i,
+    ext: [] },
+  { name: 'package catalog: world and gameplay', files: ['packages/world-gameplay.md'],
+    words: /\b(locali[sz]\w*|translations?|behaviou?r trees?|character controller|ml-agents|machine learning|neural network|visual scripting)\b/i,
+    ext: [] },
+  { name: 'package catalog: assets and delivery', files: ['packages/assets-delivery.md'],
+    words: /\b(addressables?|asset ?bundles?|resources\.load|remote content|content delivery|play asset delivery|asset packs?|zip files?)\b/i,
+    ext: [] },
+  { name: 'package catalog: platforms and build', files: ['packages/platforms-build.md'],
+    words: /\b(steam(?:works)?|xbox|gdk|achievements|linux builds?|embedded linux|web stripping)\b/i,
+    ext: [] },
+  { name: 'package catalog: editor and workflow', files: ['packages/editor-workflow.md'],
+    words: /\b(rider|visual studio|vs ?code|editor coroutines?|unity version control|plastic scm)\b/i,
+    ext: [] },
+  { name: 'package catalog: profiling and testing', files: ['packages/profiling-testing.md'],
+    words: /\b(memory profiler|profile analyzer|code coverage|performance tests?|logcat|device simulator|project auditor)\b/i,
+    ext: [] },
+  { name: 'package catalog: DOTS and device performance', files: ['packages/dots-performance.md'],
+    words: /\b(adaptive performance|thermal throttl\w*|unity physics package|entities graphics)\b/i,
+    ext: [] },
+  { name: 'package catalog: XR', files: ['packages/xr.md'],
+    words: /\b(openxr|arkit|arcore|ar foundation|xr interaction toolkit|xr plug-?in management|passthrough)\b/i,
+    ext: [] },
+  { name: 'package catalog: 2D', files: ['packages/2d.md'],
+    words: /\b(aseprite|psd import\w*|pixel perfect)\b/i,
+    ext: [] },
+  { name: 'package catalog: rendering', files: ['packages/rendering.md'],
+    words: /\b(hdrp|render pipeline choice|choose a render pipeline|post-?processing stack|denois\w*)\b/i,
+    ext: [] },
+  { name: 'package catalog: animation and cinematics', files: ['packages/animation-cinematics.md'],
+    words: /\b(alembic|fbx export\w*|unity recorder)\b/i,
+    ext: [] },
 ];
 
 /** Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/. */
@@ -263,11 +304,35 @@ function unannounced(areas, sessionId) {
   return fresh;
 }
 
-/** Builds the context line pointing to the authoring topics of the given areas. */
-function message(areas, root) {
-  const list = areas.map(a => `${a.name}: ${a.files.map(f => topicPath(root, f)).join(', ')}`).join('; ');
-  return `This task touches specific Unity areas. Before doing it, open only these topics (${list}); ` +
-    `their linked performance topics apply too. Leave other categories closed.`;
+/** Returns the Unity package names an area covers: its own list plus every package its topic files name. */
+function areaPackages(area, root) {
+  const names = new Set(area.packages || []);
+  for (const f of area.files) {
+    try { for (const m of fs.readFileSync(topicPath(root, f), 'utf8').matchAll(/com\.unity\.[\w.-]+/g)) names.add(m[0]); } catch { /* Missing topic: the validator reports it. */ }
+  }
+  return names;
 }
 
-module.exports = { AREAS, unannounced, message, topicPath };
+/** Builds the context line pointing to the topics of the given areas, plus the project's overrides for their packages. */
+function message(areas, root, cwd) {
+  const list = areas.map(a => `${a.name}: ${a.files.map(f => topicPath(root, f)).join(', ')}`).join('; ');
+  const packages = new Set(areas.flatMap(a => [...areaPackages(a, root)]));
+  const overrides = readOverrides(cwd).filter(r => r.pkg && packages.has(r.pkg));
+  return `This task touches specific Unity areas. Before doing it, open only these topics (${list}); ` +
+    `their linked performance topics apply too. Leave other categories closed.` +
+    (overrides.length ? ` Project overrides (${OVERRIDES_FILE}) win over these packages: ${overrides.map(describe).join('; ')}.` : '');
+}
+
+// A request for new functionality: point once per session to the package catalog and the project's own choices.
+const NEW_FEATURE = /\b(add|implement|build|create|make|write|set up)\b[^.?!]{0,60}\b(system|feature|manager|tool|mechanic|support|module|service|pipeline)s?\b/i;
+
+/** Returns the one-line package hint for a new-feature request, or '' when the request is not one or was hinted already. */
+function featureHint(prompt, sessionId, root, cwd) {
+  if (!NEW_FEATURE.test(prompt) || !unannounced([{ name: 'package catalog' }], sessionId).length) return '';
+  const own = readOverrides(cwd);
+  return `New functionality: before writing it, check the Unity package catalog (${path.join(root, 'knowledge', 'packages', 'INDEX.md')}) ` +
+    `for a package that already covers it; open only the matching group. Suggest a missing package in one line, never add it.` +
+    (own.length ? ` The project's own choices (${OVERRIDES_FILE}) win: ${own.map(describe).join('; ')}.` : '');
+}
+
+module.exports = { AREAS, unannounced, message, topicPath, featureHint };

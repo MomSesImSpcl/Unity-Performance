@@ -19,5 +19,5 @@ process.stdin.on('end', () => {
   const fresh = unannounced(matched, data.session_id);
   if (!fresh.length) return;
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: message(fresh, root) } }));
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: message(fresh, root, data.cwd) } }));
 });
