@@ -82,11 +82,11 @@ Details, all measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md
 
 ### Optional content
 
-Two categories serve only some projects: `other-languages` (Go, C++, Java,
-Lua rules, cross-language protocol contracts) and `tencent-ecosystem` (UPA,
-PerfDog/WeTest, Bugly/CrashSight field practice). Installed as-is they cost
-only their two lines in `knowledge/INDEX.md`; Claude opens them only when a
-task is about them. To remove them in a fork, delete the two folders and run
+One category serves only some projects: `other-languages` (Go, C++, Java,
+Lua rules, cross-language protocol contracts). Installed as-is it costs only
+its line in `knowledge/INDEX.md`; Claude opens it only when a task is about
+it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
+field practice) was removed in this fork. To remove an optional category, delete its folder and run
 `node scripts/validate-skills.cjs`: it skips the content checks for deleted
 optional folders and lists the remaining links to them (in `knowledge/INDEX.md`,
 the code-standards `SKILL.md` and two workflow files) for you to remove.

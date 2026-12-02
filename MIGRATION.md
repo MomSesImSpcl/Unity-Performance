@@ -2,6 +2,10 @@
 
 ## Fifth follow-up: audit fixes
 
+- **Tencent ecosystem removed.** The optional `tencent-ecosystem` category
+  (UPA, PerfDog/WeTest, Bugly/CrashSight field practice) was deleted in this
+  fork, with the four links to it. One line that only pointed there is listed
+  as dropped in `evals/content-preservation.json`; `other-languages` stays.
 - **Old names resolved.** About 110 references in 55 topic files still named
   pre-split files ("see engine-rendering.md §5", `references/guardrails.md`,
   "this file"). Each now links the topic that holds that text, so

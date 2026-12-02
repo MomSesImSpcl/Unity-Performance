@@ -19,6 +19,5 @@ One file per topic. Open the matching category index, then only the topics you n
 Optional, only when the task is about them:
 
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; cross-language protocol contracts
-- [tencent-ecosystem](tencent-ecosystem/INDEX.md): UPA, PerfDog/WeTest, Bugly/CrashSight field practice
 
 Workflows (performance review, symptom diagnosis, device acceptance, zero-GC plan, code review, defining standards) load only when the task calls for one: [workflows](workflows/INDEX.md).

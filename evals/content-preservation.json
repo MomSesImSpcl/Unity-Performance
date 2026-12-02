@@ -457,7 +457,7 @@
    "be16aa63fc353871",
    "e29ec05f45a8ff14",
    "4f44232f5eaa856e",
-   "5906558ba94a319e",
+   "2b998c37ae3f148d",
    "e973423a4ba4a51b",
    "5efa661ebb687c3a"
   ],
@@ -800,8 +800,7 @@
   "skills/unity-performance/references/device-acceptance.md": [
    "f2eeb21d55a64ff2",
    "b8f0bf1a1e1456f4",
-   "283ab6dddd023255",
-   "e57835e1ffc7b3cc"
+   "1f10ff442fa388dd"
   ],
   "skills/unity-performance/references/diagnosis.md": [
    "aeddbce7a7f2dcde",
@@ -1462,6 +1461,12 @@
    "line": 98,
    "hash": "adf4e9fd1a87792a",
    "text": "- Making a whole system allocation-free with regression guards: the csharp-zero-gc skill."
+  },
+  {
+   "file": "skills/unity-performance/references/device-acceptance.md",
+   "hash": "e57835e1ffc7b3cc",
+   "text": "For the Tencent-derived field criteria (the UPA memory three-way split, the CPU attribution four-way split, long-message stutter criteria, and the five OOM dimensions), see [Tencent ecosystem](../tencent-ecosystem/INDEX.md).",
+   "reason": "tencent-ecosystem removed"
   }
  ],
  "optional": {
