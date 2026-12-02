@@ -44,8 +44,23 @@ with a `Sources:` line, then checked against those sources by a second pass.
   rules and scaling, DOTS ecosystem (jobs-burst-dots); data-oriented pipeline
   (memory-layout); formatting and declarations, namespaces and events
   (csharp-rules); clean-code habits (design). Cited by page.
-- **Open conflicts:** where a source disagrees with an existing rule, the
-  existing rule is unchanged until the owner decides (listed in the PR).
+- **Corrected (decided by the project owner):** `MaterialPropertyBlock` only in
+  Built-in RP or for explicit instancing (URP/HDRP: Material Variants); 0 B per
+  frame stays, the blanket `yield` ban goes; reset only statics that hold
+  session state (domain reload off by default on Play in 6.6); keep
+  incremental GC unless profiling proves otherwise; IL2CPP runtime generics run
+  shared fallback code and reference-type sharing has no inherent slowdown;
+  material GPU Instancing checkbox off in URP/HDRP; Opaque Downsampling 4x
+  Bilinear by default; UI Toolkit hiding methods told apart; sample-rate
+  settings only for PCM/ADPCM; fixed step for `Physics.Simulate`; kinematic
+  Rigidbody for often-moved colliders; `maximumDeltaTime` default 0.3333 s;
+  Reuse Collision Callbacks kept on; Auto Sync Transforms deprecated;
+  `CookForFasterSimulation` kept on; foveation via OpenXR; GPU occlusion uses
+  current and previous depth; FrameTimingManager limits; VRS hardware list;
+  no fixed count for entity-synced GameObjects. Kept: GPU Resident Drawer's
+  50% figure (as a benchmark), Animator culling, Forward for low-end mobile,
+  Forward+ or Deferred+ (version-gated). 10 reworded lines recorded in
+  `evals/content-preservation.json`.
 
 ## Ninth follow-up: authoring topics and on-demand guides
 

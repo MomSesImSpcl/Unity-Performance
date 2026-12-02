@@ -6,7 +6,7 @@ Status text below is from the e-book written in spring 2024 for Unity 2022 LTS. 
 - Entities are compatible with GameObject data, so systems without native ECS support at that time (animation, navigation, input, terrain) stay usable.
 - **Animation (not available for entities then):** the usual route is a full simulation in entities, with animated characters as GameObjects whose transforms and animation states sync from entities. Cost: extra code and some overhead, which suffices for most games. Custom or Asset Store solutions are the alternative.
 - **UI (no ECS UI then):** use the GameObject-based UI Toolkit and coordinate it with ECS.
-- Hybrid pattern from a shipped MMO: every actor GameObject (player, mob, collectible) has a matching entity; logic runs in ECS. Condition: thousands of entities coexist. Pure GameObjects or pure entities were both possible; mixing was chosen per situation. A case study, not a rule: the plugin keeps entity-synced GameObjects to tens or hundreds ([ECS / DOTS](ecs-dots.md)).
+- Hybrid pattern from a shipped MMO: every actor GameObject (player, mob, collectible) has a matching entity; logic runs in ECS. Condition: thousands of entities coexist. Pure GameObjects or pure entities were both possible; mixing was chosen per situation. A case study, not a rule: profile the synchronization cost ([ECS / DOTS](ecs-dots.md)).
 
 ### Authoring data vs runtime data
 - Baking separates what you edit (authoring GameObjects) from what loads (baked entities), so the two need not match 1:1. Authoring prefabs can carry extra editor-only data and workflow helpers without cluttering the game.

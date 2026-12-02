@@ -15,7 +15,7 @@ Adoption test (assess honestly; don't use it for its own sake). Entity count is 
 
 Rules for entities projects:
 
-- **[DEFAULT] GameObjects for presentation only** (animation, sound, UI): fine while they number in the tens or hundreds and the heavy work runs in entities and Burst jobs; syncing thousands of them to entities each frame is not.
+- **[DEFAULT] GameObjects for presentation only** (animation, sound, UI): fine while the heavy work runs in entities and Burst jobs; the per-frame cost of syncing them with entities grows with their count, so profile it.
 - **[HARD RULE] Access entities from systems, not from GameObject code**: GameObject updates bypass the ECS job safety checks. To touch GameObjects, use a non-Burst system.
 - **[DEFAULT] Reference managed objects through `UnityObjectRef` fields**, not managed components (less efficient, may be phased out).
 - Systems, structural changes, baking and allocators: [ECS systems and data](ecs-systems.md).

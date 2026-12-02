@@ -31,7 +31,7 @@ Open when: speeding up Editor work: shortcuts, finding assets, Inspectors, Scene
 ## Play mode
 
 - **Preferences > Colors > Playmode tint**: a strong tint makes it obvious that edits will be lost on exit.
-- **Enter Play Mode Settings** (Project Settings > Editor): skipping Domain Reload and/or Scene Reload makes entering Play mode much faster. Without Domain Reload, static fields and static event subscriptions survive between runs; reset them:
+- **Enter Play Mode Settings** (Project Settings > Editor): skipping Domain Reload and/or Scene Reload makes entering Play mode much faster. Without Domain Reload (default in 6.6), statics survive between runs; reset session state ([how](../csharp-rules/static-reset-no-domain-reload.md)):
 
 ```csharp
 [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

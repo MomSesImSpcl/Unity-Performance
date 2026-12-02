@@ -3,7 +3,7 @@
 Settings and stepping: [Physics](physics.md).
 
 - **Prebake Collision Meshes**: check it in Player Settings whenever possible.
-- **MeshCollider cooking options**: for meshes that already have clean triangles, clear `EnableMeshCleaning`, `WeldColocatedVertices` and `CookForFasterSimulation` in `MeshCollider.cookingOptions` (keep them for procedural meshes built at runtime). **[PC]** keep `UseFastMidphase` on (faster PhysX 4.1 midphase).
+- **MeshCollider cooking options**: for meshes that already have clean triangles, clear `EnableMeshCleaning` and `WeldColocatedVertices` in `MeshCollider.cookingOptions` (keep them for procedural meshes built at runtime); keep `CookForFasterSimulation` on (the default: faster runtime collisions at the cost of cook time). **[PC]** keep `UseFastMidphase` on (faster PhysX 4.1 midphase).
 - **Runtime MeshCollider**: adding a MeshCollider to a new mesh cooks it on the main thread. Call `Physics.BakeMesh` first, ideally in a job across worker threads; a MeshCollider referencing that mesh then reuses the baked data.
 - **Broadphase**: for large, mostly flat worlds with many colliders, switch Project Settings > Physics > BroadPhase Type from Sweep and Prune to Automatic Box Pruning (grid computed for you) or Multibox Pruning (you set world bounds and cell count).
 - **Non-allocating 3D queries**: use the `NonAlloc` variants (`OverlapSphereNonAlloc`, `RaycastNonAlloc`, ...) for multi-result queries. [HARD RULE] The results buffer never grows: size it for the peak hit count, or hits are silently dropped.

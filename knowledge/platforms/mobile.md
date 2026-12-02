@@ -18,7 +18,7 @@ Open only when the project ships on phones or tablets. General rules live in the
 ### Assets
 
 - Textures: ASTC (see [assets and memory](../rendering-engine/assets-memory.md)). Fallbacks only for old targets: **PVRTC** for iOS A7 and older (iPhone 5/5S), **ETC2** for Android devices from before 2016. PVRTC and ETC need **power-of-two** dimensions. If neither looks good enough and ASTC is unavailable, try 16-bit instead of 32-bit textures.
-- Audio sample rate: **22,050 Hz at most** for sound effects (Optimize or Override Sample Rate); 44.1 kHz only sparingly, 48 kHz is waste.
+- Audio sample rate: **22,050 Hz at most** for sound effects (Optimize or Override Sample Rate, PCM and ADPCM clips only); 44.1 kHz only sparingly, 48 kHz is waste.
 
 ### Thermal adaptation
 

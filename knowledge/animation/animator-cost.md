@@ -2,7 +2,7 @@
 
 ## Update only when visible
 
-- Set `Animator.cullingMode` to `AnimatorCullingMode.CullUpdateTransforms` (keeps the state machine and root motion running, skips writing transforms while no renderer is visible) or `CullCompletely` (stops everything, root motion included, while invisible). The legacy `Animation` component's equivalent is `AnimationCullingType.BasedOnRenderers`. `AlwaysAnimate` only for characters whose pose matters off-screen (cameras attached to bones, gameplay read from bone positions).
+- Set `Animator.cullingMode` to `AnimatorCullingMode.CullUpdateTransforms` (keeps the state machine and root motion running, skips writing transforms while no renderer is visible) or `CullCompletely` (stops everything, root motion included, while invisible). The legacy `Animation` component's equivalent is `AnimationCullingType.BasedOnRenderers`. `AlwaysAnimate` only for characters whose pose matters off-screen (cameras attached to bones, gameplay read from bone positions). Pick the most aggressive mode that still preserves gameplay behavior.
 - Set `SkinnedMeshRenderer.updateWhenOffscreen = false` (the default): with it on, Unity keeps skinning the mesh to recompute its bounds even when nothing sees it.
 
 ## Rigs

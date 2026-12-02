@@ -61,7 +61,7 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
-rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3 KB)
+rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.3 KB)
 knowledge/INDEX.md               top index: 19 categories + 4 optional, one line each (2.5 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)

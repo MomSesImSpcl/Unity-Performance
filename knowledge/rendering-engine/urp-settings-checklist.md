@@ -25,6 +25,6 @@ Unity's list of settings to adjust after profiling. Some do little on some proje
 | Quality > Upscaling Filter | Bilinear or Nearest-Neighbor |
 | Rendering > Opaque Downsampling (only if Opaque Texture is on) | 4x Bilinear |
 
-- Opaque Downsampling on mobile with Render Graph: [URP settings](urp-settings.md) sets None to keep passes merged; profile both.
+- Opaque Downsampling and Render Graph pass merging on mobile: [URP settings](urp-settings.md).
 
 Sources: https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/in-urp/optimize-for-better-performance

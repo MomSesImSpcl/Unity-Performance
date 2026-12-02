@@ -14,4 +14,4 @@ More GPU rules:
 - **[console]** Avoid tessellation shaders; generate or modify vertices in a compute shader instead of a geometry shader (geometry/vertex work runs in both the depth pre-pass and the shadow pass).
 - **[console]** Use Async Compute to run compute work (e.g. SSAO) beside depth-only shadow-map rendering, when wavefronts sit idle.
 - **Channel-packed textures**: sample one ORM texture (occlusion, roughness, metallic) instead of three maps.
-- **Variable Rate Shading** (Unity 6.1 API; DirectX 12, Vulkan, supported consoles): shade less noticeable screen areas (e.g. motion-blurred road) at a lower rate.
+- **Variable Rate Shading** (Unity 6.1 API; Windows DirectX 12 with a VRS-capable GPU, Android Vulkan with fragment shading rate, PS5, Xbox Series X|S): shade less noticeable screen areas (e.g. motion-blurred road) at a lower rate.
