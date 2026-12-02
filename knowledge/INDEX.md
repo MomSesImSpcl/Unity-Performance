@@ -10,9 +10,10 @@ One file per topic. Open the matching category index, then only the topics you n
 - [memory-layout](memory-layout/INDEX.md): memory cost model, struct layout, SoA, false sharing
 - [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, runtime compatibility, JIT/IL2CPP, unsafe, AOT
 - [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency and async, string parsing
-- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, main-thread scheduling
-- [rendering-engine](rendering-engine/INDEX.md): DrawCalls, GPU, cameras/lights/shadows, physics, textures/meshes, audio, loading, quality tiers
-- [ui](ui/INDEX.md): UGUI, TextMeshPro and UI Toolkit: Canvas, rebuilds, raycasts, lists, data binding
+- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS systems and adoption, main-thread scheduling
+- [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, lights/shadows, post FX, VFX, 2D, physics, assets, audio, loading, tiers
+- [ui](ui/INDEX.md): uGUI, TextMeshPro, UI Toolkit: canvas, rebuilds, raycasts, lists, binding, controls, styling, text
+- [networking](networking/INDEX.md): netcode: authority, tick rate, bandwidth, interest, prediction, network tests; NGO page
 - [animation](animation/INDEX.md): Animator cost: culling, rigs, curves, constraints, crowds, rebinding
 - [measurement](measurement/INDEX.md): acceptance targets, budgets, diagnosis tree, profiling, Project Auditor, benchmarking
 - [design](design/INDEX.md): cohesion, coupling, design patterns, ScriptableObjects, reuse and extension methods, naming and style

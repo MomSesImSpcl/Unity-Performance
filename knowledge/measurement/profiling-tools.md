@@ -27,3 +27,7 @@
 | Web | Firefox Profiler, Chrome DevTools Performance **[web]** |
 
 Per-platform native tools and capture tips: [platforms](../platforms/INDEX.md).
+
+- **Occlusion Test Overlay** (Rendering Debugger > GPU Resident Drawer) shows a heatmap of instances culled by GPU occlusion culling; culling may run slower while it is on.
+- **URP Asset Debug Level** (Show Additional Properties) adds Frame Debugger detail but costs performance: turn it off when not debugging.
+- **Frame Timing Stats** (Player Settings) enables Display Stats in the Rendering Debugger, also in a player (Ctrl+Backspace); profile in a player build rather than the Editor for accuracy.

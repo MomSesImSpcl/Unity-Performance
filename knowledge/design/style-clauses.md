@@ -4,3 +4,14 @@
 - **[DEFAULT] Initialize at the point of declaration**, and declare variables near their first use. C++ always initializes directly — no bare "declare now, assign later" variables.
 - **[DEFAULT] Early return first**: guard clauses return illegal and boundary cases at the top of the function so the main logic never grows an indentation level; delete the `else` that follows a `return`.
 - **[DEFAULT] One thing per line**: no comma expressions chaining multiple side effects, no nested ternaries; every step of a fluent chain should be readable and nameable (LINQ / Stream are themselves restricted on hot paths — see [C#/Unity language hard rules](../csharp-rules/csharp-language-rules.md)).
+- **[DEFAULT] A method does one action or answers one question, not both**: a query doesn't change state, a command doesn't double as a lookup. `out`/`ref` only when that output is the method's single purpose (`TryGetItem(id, out item)`), never as a side channel of a method that does something else.
+- **[DEFAULT] No flag parameters that switch behaviour**: `GetAngle(bool inDegrees)` becomes `GetAngleInDegrees()` and `GetAngleInRadians()`. A bool that selects a mode hides two methods in one.
+- **[DEFAULT] Few overloads**: only the signatures callers actually use, and each overload takes a different number of parameters, so a call site never depends on subtle type matching.
+
+Style candidates [DEFAULT], which a project convention overrides:
+
+- Class member order: fields, properties, events, Unity messages (`Awake`, `OnEnable`, `Update`, …), public methods, private methods. Within methods, a high-level method comes before the helpers it calls.
+- No `#region`: a class long enough to need folding is split into smaller classes ([cohesion](cohesion.md)).
+- `var` only when the right-hand side names the type (`var enemies = new List<Enemy>();`); a method call result gets its explicit type.
+- EditMode and PlayMode tests live in separate test assemblies.
+- Accepted command-and-query idioms: `TryXxx(out …)`, `GetOrCreateXxx`, `Pop`/`Dequeue`; their names say both effects.

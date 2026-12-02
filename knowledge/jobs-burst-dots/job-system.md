@@ -33,3 +33,5 @@ Key points:
 - Marking read-only data `[ReadOnly]` lets multiple Jobs read it in parallel; chain dependencies with `JobHandle` (`job2.Schedule(dep: h1)`) rather than completing one and then scheduling the next.
 - **Don't Complete on the same frame**: after scheduling, let it run in parallel with rendering and collect the result in LateUpdate or the next frame — that's how you actually get the parallel benefit.
 - For bulk Transform operations use `IJobParallelForTransform` + `TransformAccessArray`.
+- **[HARD RULE] No I/O inside jobs**: no file reads/writes, no network send/receive. Blocking calls stall a worker thread and waste the cores the job system exists to fill; call async APIs from the main thread or use ordinary C# threads for I/O.
+- **[DEFAULT] `Native*` collections over their `Unsafe*` twins** (`NativeList` vs `UnsafeList`, `NativeHashMap` vs `UnsafeHashMap`): only `Native*` run the disposal and thread-safety checks. Per-frame scratch data uses `Allocator.Temp` (very cheap, freed automatically at the end of the frame or job; can't be passed into jobs).
