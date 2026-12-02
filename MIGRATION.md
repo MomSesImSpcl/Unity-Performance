@@ -314,7 +314,7 @@ Workflows shrink least: their procedure files are needed whole once a workflow
 applies. The code review drops the Go, C++, Java and Lua rules it used to load
 with `language-hard-rules.md`.
 
-`evals/routing-cases.json` and `evals/routing-results.md` describe the earlier
+The routing evaluation of that time (since removed) described the earlier
 structure; routing was not re-run for this change.
 
 ## Third follow-up: write-time rules
@@ -389,7 +389,6 @@ original content is verified by removing those lists and comparing SHA-256 hashe
 The other original technical references remain unchanged.
 
 Run `node scripts/validate-skills.cjs` for repeatable structural checks.
-See `evals/routing-results.md` for independent routing observations and limits.
 No percentage here represents measured end-to-end token savings.
 
 ## Initial migration

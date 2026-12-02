@@ -250,8 +250,8 @@ CI (`.github/workflows/validate.yml`) runs the same check on every pull request.
 Content preservation compares every line of the pre-split reference files,
 recorded as hashes in `evals/content-preservation.json`, with the current docs.
 If you change a rule's wording on purpose, the check names the file; update the
-record in the same change. Routing scenarios and evaluation limitations are
-recorded in `evals/`.
+record in the same change. Routing is tested by the validator (sample requests
+that must open, or must not open, given topics).
 
 Name, version and description live in four files: `plugin.config.json`,
 `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and the plugin entry

@@ -16,4 +16,4 @@ Conceptual answers do not constitute project findings or acceptance. Do not init
 
 The topics are validated criteria and standard implementations: a safety net and a source for citations, not a ceiling. Propose something better when you have it.
 
-Related skills: unity-performance covers bottlenecks and engine optimization; csharp-zero-gc covers system allocation commitments and regression guards; code-standards covers conventions, design and orchestrated reviews. Load a sibling only when that distinct workflow is needed.
+Related skills: unity-performance covers bottlenecks and engine optimization; csharp-zero-gc covers system allocation commitments and regression guards; code-standards covers conventions, design and orchestrated reviews; unity-authoring covers content and editor how-to. Load a sibling only when that distinct workflow is needed.
