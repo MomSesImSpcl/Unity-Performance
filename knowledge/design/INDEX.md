@@ -10,7 +10,7 @@ Cohesion, coupling, design patterns, anti-patterns, SOLID, naming and style. Ope
 - [Patterns for branch explosion](patterns-branching.md): data-driven, strategy, state machine
 - [Patterns for object creation](patterns-creation.md): pool, factory/builder, flyweight
 - [Patterns for module collaboration](patterns-collaboration.md): observer, command, adapter, decorator, template, facade
-- [Architecture-level patterns](patterns-architecture.md): components, thin MonoBehaviours, ECS, MVC/MVP/MVVM, dirty flag
+- [Architecture-level patterns](patterns-architecture.md): components, one job per component, thin MonoBehaviours, ECS, MVC/MVP/MVVM, dirty flag
 - [Design anti-patterns](design-anti-patterns.md): singletons, god class, over-abstraction, config switches
 - [SOLID in practice and the hot-path exemption](solid.md): one-line criteria
 - [Casing quick reference](casing.md): C#, Go, C++, Java casing table; one spelling per repo

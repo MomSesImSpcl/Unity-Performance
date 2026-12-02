@@ -1,6 +1,6 @@
 {
   "name": "unity-perf",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Unity / C# performance optimization and code standards skill library. Three skills: performance optimization, zero-GC engineering plans, and code standards & review.",
   "author": {
     "name": "MomSesImSpcl"
