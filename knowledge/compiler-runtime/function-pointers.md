@@ -10,7 +10,7 @@ static int Add(int a, int b) => a + b;
 // Available only on .NET 5+ (System.Runtime.CompilerServices); Unity managed code has no such attribute,
 // and inside Burst code you use the equivalent Unity.Burst.CompilerServices.SkipLocalsInitAttribute
 [SkipLocalsInit]
-static void Parse() { Span<byte> buf = stackalloc byte[4096]; /* never read before being fully overwritten */ }
+static void Parse() { Span<byte> buf = stackalloc byte[512]; /* the stackalloc tier cap is 512 B; never read before being fully overwritten */ }
 
 // ref returns / ref locals: access large structs through without copying
 ref var slot = ref grid[Index(x, y)];  slot.hp -= dmg;   // no 24 B+ copy in and out

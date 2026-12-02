@@ -1,4 +1,4 @@
-## 5. Advanced allocation strategy (on top of the pooling in unity-performance)
+## 5. Advanced allocation strategy (on top of [pooling](../gc-allocation/pooling.md))
 
 - **Tiered buffer strategy**: ≤512 B uses `stackalloc`; medium uses `ArrayPool<T>.Shared` rent/return; very large and long-lived uses a one-time pre-allocation plus reuse. Write it as a single utility method so the team doesn't decide anew each time.
 - **Hold structs directly in collections**: `List<StructItem>` beats `List<ClassItem>` (contiguous memory, no object headers). Note that `list[i].Field = x` won't compile (the indexer returns a copy) — use `CollectionsMarshal.AsSpan(list)[i].Field = x` (.NET 5+) or an array.

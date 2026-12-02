@@ -4,7 +4,7 @@
 // Lock-free counting / accumulation:
 Interlocked.Increment(ref count);                      // faster than lock, but cache-line ping-pong is still costly under contention
 // → Better: accumulate per thread locally and merge at the end
-//   (eliminates the shared write entirely; for false sharing see memory-gc-internals.md)
+//   (eliminates the shared write entirely; for false sharing see [false sharing](../memory-layout/false-sharing.md))
 
 // Fine-grained spinning: lock (Monitor) is already good (it spins then escalates);
 // use SpinLock only for extremely short critical sections and only when measurement proves it wins.

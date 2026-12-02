@@ -6,7 +6,7 @@
 
 # C# coding standards (Unity client)
 
-This skill has two uses: setting the standard while writing code (sections 1–3 of this file), and running the [review protocol](code-review.md) during a review.
+This skill has two uses: setting the standard while writing code ([five goals](../csharp-rules/five-goals.md), universal hard rules [1–7](../csharp-rules/universal-hard-rules-1-7.md) and [8–11](../csharp-rules/universal-hard-rules-8-11.md), [defining standards](define-standards.md)), and running the [review protocol](#4-review-execution-protocol) during a review.
 
 Its scope is C# and Unity. The reference files also carry the rules for Go, C++, Java, and Lua — consult those only when you are explicitly reviewing one of those languages. The protocol structure carries over, but perspective C in step 1 (asset and configuration evidence) is Unity-specific and must be swapped for that language's equivalent evidence dimension.
 

@@ -1,5 +1,34 @@
 # Skill structure migration
 
+## Fifth follow-up: audit fixes
+
+- **Old names resolved.** About 110 references in 55 topic files still named
+  pre-split files ("see engine-rendering.md §5", `references/guardrails.md`,
+  "this file"). Each now links the topic that holds that text, so
+  `knowledge/old-names.md` is no longer needed and was removed. A few whole-file
+  citations of the old `csharp-hotpath.md` now point at the gc-allocation index,
+  because that file's content is spread over several categories.
+- **Contradictions fixed.** These rules had copies that disagreed:
+  - hash table vs linear scan: one cutoff now, hash above ~16 items, linear
+    scan at ~8 or fewer, measure in between;
+  - enum dictionary keys box only on legacy Mono (the hard rule said always);
+  - `GCMode = Disabled` only in the L3 commitment tier;
+  - performance reports have three sections, and every coverage dimension of
+    the review maps into one of them (the report file said "three dimensions",
+    the review method defines seven);
+  - the `SkipLocalsInit` example uses a 512 B `stackalloc`, the tier cap
+    stated everywhere else (it used 4096 B).
+- **Duplicates.** Short copies of a rule (in `csharp-rules` and other summary
+  topics) now link the full topic. They were not removed: the third follow-up
+  found that merging different depths makes every route load more.
+- **Content preservation.** Lines changed above were reworded on purpose, so
+  `evals/content-preservation.json` now records the hash of the new wording
+  (125 lines). No line was dropped.
+- **Validator and CI.** The hook check uses a relative plugin root, so a clone
+  path with a space no longer fails. The validator also checks that name,
+  version and description match across the manifests. A GitHub Actions
+  workflow runs it on every pull request and push to `main`.
+
 ## Fourth follow-up: topic files and a two-level index
 
 Each reference file bundled 5–15 topics, so a narrow question loaded 5–16 KB.

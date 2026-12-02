@@ -6,5 +6,5 @@
 | Layer Collision Matrix | Uncheck every layer pair that never needs to collide — a zero-cost, high-payoff item |
 | Colliders | No MeshCollider on dynamic objects (compose Box/Capsule/Sphere instead); convex MeshColliders are expensive too |
 | Auto Sync Transforms | Off (it's already off by default); avoids the sync storm of "change a Transform → immediately query physics" |
-| Raycasts | Always pass a LayerMask and a maxDistance; batch them through RaycastCommand (see jobs-burst-dots.md) |
+| Raycasts | Always pass a LayerMask and a maxDistance; batch them through RaycastCommand (see [engine-supplied batch job APIs](../jobs-burst-dots/batch-job-apis.md)) |
 | Rigidbody | Let resting objects sleep properly (don't wake them by applying a tiny force every frame); moving static geometry needs a kinematic Rigidbody, not a bare Collider |

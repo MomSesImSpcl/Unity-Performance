@@ -18,4 +18,4 @@ using (ListPool<Enemy>.Get(out var tmp)) { /* tmp is returned automatically when
 // Same family: DictionaryPool / HashSetPool / GenericPool; for byte[] and similar use System.Buffers.ArrayPool<T>.Shared
 ```
 
-Pooling acceptance: warm-up (fill during loading; on 2022.3.20+ use bulk `Object.InstantiateAsync` asynchronously, see engine-rendering.md §5) + a cap (so a peak doesn't blow it up) + full coverage of the return paths (a missed return is a leak).
+Pooling acceptance: warm-up (fill during loading; on 2022.3.20+ use bulk `Object.InstantiateAsync` asynchronously, see [startup and scene transitions](../rendering-engine/startup-scene-transitions.md)) + a cap (so a peak doesn't blow it up) + full coverage of the return paths (a missed return is a leak).
