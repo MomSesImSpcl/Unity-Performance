@@ -2,7 +2,7 @@
 
 Open when: rigging a PSD character (bones, weights, IK, Sprite Swap, skins) or setting up 2D lights, shadows or a day-night cycle. PSD import settings: [2D art pipeline](2d-art-pipeline.md).
 
-Bones, vertices, culling: [2D animation](../animation/2d-animation.md). Light area, blend styles, batching: [2D rendering](../2d/2d-rendering.md).
+Bones, vertices, culling: [2D animation](../animation/2d-animation.md). Light area, blend styles, batching: [2D rendering](2d-rendering.md).
 
 ## Rig a character
 

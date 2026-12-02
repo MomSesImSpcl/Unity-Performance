@@ -32,9 +32,18 @@ with a `Sources:` line, then checked against those sources by a second pass.
   coroutines and Time, static state and IL2CPP generics as areas.
   `scripts/validate-skills.cjs` tests a sound request and a game "quest" that
   must not open XR topics.
-- **Not read:** PDFs over the 10 MB fetch limit (DOTS, advanced VFX, Meta XR,
-  mixed reality, URP, mobile/XR/web and console/PC performance) and the C#
-  style guide body; their gap check is open.
+- **E-book PDFs:** the nine e-books too large to fetch (DOTS, advanced VFX,
+  Meta XR, mixed reality, URP, URP shader cookbook, mobile/XR/web and
+  console/PC performance, C# style guide) were downloaded and read in full. New
+  topics: Meta VR Glasses, visionOS PolySpatial, XR hands and eyes (platforms;
+  XR and 2D how-to moved there and to `2d` from `authoring`); baked occlusion
+  culling, Render Graph principles, URP assets and quality levels, overdraw and
+  draw order, geometry density, Shader Graph compile log (rendering-engine);
+  VFX data assets and Custom HLSL, compute particles and baked vertex animation
+  (vfx); VFX Graph techniques, ray-march and noise shaders (authoring); job
+  rules and scaling, DOTS ecosystem (jobs-burst-dots); data-oriented pipeline
+  (memory-layout); formatting and declarations, namespaces and events
+  (csharp-rules); clean-code habits (design). Cited by page.
 - **Open conflicts:** where a source disagrees with an existing rule, the
   existing rule is unchanged until the owner decides (listed in the PR).
 

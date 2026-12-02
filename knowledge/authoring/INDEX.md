@@ -1,10 +1,7 @@
 # Authoring
 
-Content and editor how-to, opened by area (request words or edited asset type). Open only the matching topic; 2D and XR topics only in such projects.
+Content and editor how-to, opened by area (request words or edited asset type). Open only the matching topic. 2D and XR how-to: [2d](../2d/INDEX.md), [platforms](../platforms/INDEX.md).
 
-- [2D bones and lights](2d-animation-lights.md): PSD rigs, IK, 2D lights
-- [2D art pipeline](2d-art-pipeline.md): sprite import, atlases, draw order
-- [Tilemaps, Sprite Shape](2d-tilemaps-sprite-shape.md): Rule Tile, splines
 - [Animator setup](animation-animator-setup.md): states, transitions, blend trees
 - [Cinemachine, Recorder](animation-cameras-recorder.md): cameras, video, FBX
 - [Animation import](animation-import-rigs.md): FBX, Humanoid, Avatar
@@ -26,11 +23,11 @@ Content and editor how-to, opened by area (request words or edited asset type). 
 - [NPC navigation](npc-navigation.md): NavMesh, agents, links
 - [Post-processing](post-processing-grading.md): Volumes, LUT, SSAO
 - [Decals, materials](shaders-decals-materials.md): decal projectors, Material Variants
+- [Ray-march cloud, fBm noise](shaders-raymarch-noise.md): volumetric cloud, wood, ShaderToy
 - [Shader recipes](shaders-recipes.md): outline, toon, rim, dissolve, vertex motion
 - [Shader Graph basics](shaders-shader-graph.md): graphs, URP HLSL, porting
 - [Renderer Features](shaders-urp-features.md): full-screen, stencil, render graph
 - [Water, refraction](shaders-water-refraction.md): glass, water, flow maps, noise
 - [VFX authoring](vfx-authoring.md): Particle System, VFX Graph
 - [VFX in gameplay](vfx-gameplay-urp.md): play from code or Timeline, URP outputs
-- [XR interaction](xr-interaction.md): locomotion, grab, XR UI
-- [XR setup](xr-setup.md): OpenXR, XR Origin, MR, visionOS
+- [VFX Graph techniques](vfx-graph-techniques.md): strips, mesh sampling, flipbooks, collision

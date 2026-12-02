@@ -2,7 +2,7 @@
 
 Open when: starting or configuring a VR, MR or AR project (plug-in providers, interaction profiles, XR rig, testing without a headset, Meta Quest MR, Apple Vision Pro). Locomotion, grabbing and XR UI: [XR interaction](xr-interaction.md).
 
-Frame budget, Single Pass Instanced, foveated rendering, comfort, Quest settings: [XR platform rules](../platforms/xr.md).
+Frame budget, Single Pass Instanced, foveated rendering, comfort, Quest settings: [XR platform rules](xr.md).
 
 ## New project
 

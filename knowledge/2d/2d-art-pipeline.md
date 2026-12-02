@@ -2,7 +2,7 @@
 
 Open when: setting up a 2D project, importing sprites (PNG, PSD, Aseprite), packing atlases, or fixing draw order. Tilemaps and Sprite Shape: [2D tilemaps](2d-tilemaps-sprite-shape.md). Rigs and 2D lights: [2D animation and lights](2d-animation-lights.md).
 
-Sprite resolution (PPU), Mesh Type, atlas checks, 2D light cost: [2D rendering](../2d/2d-rendering.md).
+Sprite resolution (PPU), Mesh Type, atlas checks, 2D light cost: [2D rendering](2d-rendering.md).
 
 ## Project setup
 

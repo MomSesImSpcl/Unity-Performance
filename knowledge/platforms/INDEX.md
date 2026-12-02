@@ -15,3 +15,8 @@ Platform-only settings, budgets and tools. Open a topic only when the project ta
 - [Mobile build size](mobile-build-size.md): split APK, OBB, ProGuard, iOS stripping, app slicing
 - [Web memory, loading](web-memory-loading.md): heap, GC quirks, bundles, caching, Burst
 - [Web assets, media](web-assets-media.md): ASTC 8x8, dual build, audio, video
+- [XR interaction](xr-interaction.md): locomotion, grab, XR UI
+- [XR setup](xr-setup.md): OpenXR, XR Origin, MR, visionOS
+- [XR hands and eyes](xr-hands-eyes-input.md): hand and gaze setup, grab, sockets, simulator
+- [Meta VR Glasses](xr-meta-vr-glasses.md): Quad Views, subsampled layout, FFR, 64-bit
+- [visionOS PolySpatial](xr-visionos-polyspatial.md): app types, material conversion, input

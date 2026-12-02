@@ -18,3 +18,9 @@ DrawCalls, GPU load, URP, LOD, assets and memory, loading, quality tiers. Lighti
 - [URP Tile-Only, VRS, depth fetch](urp-tile-vrs-depth-fetch.md): bandwidth tools, platforms
 - [Mesh compression, async upload](mesh-compression-async-upload.md): ratios, ring buffer, time slice
 - [Render bottleneck causes](render-bottleneck-causes.md): fill rate, bandwidth, OnDemandRendering
+- [Baked occlusion culling](baked-occlusion-culling.md): Occluder/Occludee Static, Bake, Visualization
+- [Render Graph principles](render-graph-principles.md): handles, pass culling, lifetime, merge
+- [URP assets and quality levels](urp-quality-assets.md): asset per quality level, Renderer List, converter
+- [Overdraw and draw order](overdraw-render-queue.md): causes, queue sorting, debug views
+- [Geometry density, baked detail](geometry-density-textures.md): micro-triangles, unseen faces
+- [Shader Graph, compile log](shader-graph-compile-log.md): in-line nodes, Copy Shader, variant counts

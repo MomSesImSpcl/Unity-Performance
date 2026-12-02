@@ -2,7 +2,7 @@
 
 Open when: adding teleport, turning or movement, grabbable objects, sockets, poke buttons, gaze selection or world-space UI with the XR Interaction Toolkit (XRI 3.x). Project and rig setup: [XR setup](xr-setup.md).
 
-Comfort and frame budget: [XR platform rules](../platforms/xr.md). UI raycast cost: [raycasts and scroll lists](../ui/raycasts-scroll-lists.md).
+Comfort and frame budget: [XR platform rules](xr.md). UI raycast cost: [raycasts and scroll lists](../ui/raycasts-scroll-lists.md).
 
 ## Model
 
