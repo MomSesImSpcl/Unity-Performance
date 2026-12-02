@@ -9,3 +9,4 @@
 7. **[DEFAULT] The larger the scope, the longer the name**: a loop variable `i` is fine; symbols exported across files must be self-explanatory; global constants spell out the full context (`BattleMaxUnitCount`, not `MaxCount`).
 8. **[DEFAULT] Collection names use a plural or a quantifier**: `players`, `pendingTaskQueue`. Type-in-the-name forms like `playerList` are only for when `playerSet` / `playerMap` coexist and need distinguishing.
 9. **[DEFAULT] Names don't record history**: `NewLoginPanelV2Final` is rejected. Versions and old-versus-new belong to git; the current code contains only "the one name that is correct now." Superseded implementations are either deleted or isolated in a `Legacy` namespace/directory.
+10. **[DEFAULT] Event triad**: the event is a past-tense fact (`DoorOpened`), its handler is `On` + the event (`OnDoorOpened`), the method that raises it is the imperative action (`OpenDoor`). Pick one triad per repo and keep it.

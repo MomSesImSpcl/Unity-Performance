@@ -5,3 +5,12 @@
 - **Shaders**: on mobile, avoid per-pixel recomputation (do it per vertex or via a LUT where possible). Handle variant explosion with a Shader Variant Collection plus stripping (many variants → large memory + slow loading + a first-use compilation hitch; pair with warm-up). Prefer `shader_feature` over `multi_compile`.
 - **Lighting**: at most one realtime main light, bake the rest. In Unity 6 use **Adaptive Probe Volumes (APV)** instead of hand-placed Light Probes (automatic placement, streamed on demand). Cut shadow distance and cascades to what's needed; be wary of realtime point-light shadows on mobile.
 - **Post-processing**: evaluate Bloom / DoF / SSAO item by item on mobile — a single Bloom often costs as much as half the scene's GPU time.
+
+More GPU rules:
+
+- **Anti-aliasing cost**, cheapest first: FXAA (slight blur) < SMAA (sharper) < TAA (needs motion vectors, may ghost) < MSAA (Forward paths only; not in Deferred).
+- **Strip platforms and variants**: turn off Auto Graphics API and remove graphics APIs, Target Architectures and Quality levels you don't ship; remove unused shaders from Graphics > Always Included Shaders. Measure variant counts from the Editor.log "Compiled shader" lines (or Project Auditor), then strip with a scriptable shader stripper.
+- **Shader Graph**: remove unused nodes, use half precision and fewer channels (Vector2 over Vector3) where it holds, blend results instead of branching, bake constant tweaks into textures.
+- **[console]** Avoid tessellation shaders; generate or modify vertices in a compute shader instead of a geometry shader (geometry/vertex work runs in both the depth pre-pass and the shadow pass).
+- **[console]** Use Async Compute to run compute work (e.g. SSAO) beside depth-only shadow-map rendering, when wavefronts sit idle.
+- **Channel-packed textures**: sample one ORM texture (occlusion, roughness, metallic) instead of three maps.

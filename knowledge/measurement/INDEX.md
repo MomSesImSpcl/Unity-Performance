@@ -15,3 +15,8 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Unity Performance Testing package](unity-performance-testing.md): measuring in Unity with ProfilerMarker
 - [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs
 - [Performance regression guardrails](perf-regression-guardrails.md): repeatable benchmarks in CI, hotspot header comments
+- [Deep profiling](deep-profiling.md): when to use it, cheaper alternatives, build flag, command line, ring buffer size
+- [Profiler practice](profiler-practice.md): healthy capture signs, sampling vs instrumentation, Standalone Profiler, Profile Analyzer techniques
+- [Memory budgets](memory-budgets.md): per-platform and per-team budgets, Memory Profiler caveats
+- [Profiling cadence](profiling-cadence.md): prototype to end-of-sprint checkpoints, automated capture into CI
+- [Project Auditor](project-auditor.md): static allocation and settings checks, CI gate, Domain Reload, shader variants
