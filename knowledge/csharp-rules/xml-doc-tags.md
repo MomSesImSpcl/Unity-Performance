@@ -12,7 +12,8 @@ Companion to the [documentation rules](documentation.md), which stay binding. Ba
 | `<see cref>` | Text names a type, member or keyword type | Inline link; the compiler verifies it. |
 | `<see href>` | An external URL | `cref` cannot link URLs. Prefer this over `<a>`. |
 | `<seealso cref>` | A related member the text does not mention | Goes to a "See also" list, not inline. |
-| `<c>` | Literals and short code in text: `<c>true</c>`, `<c>null</c>` | One spelling for literals, so not `<see langword>`. `<tt>` is deprecated. |
+| `<see langword>` | Text names a C# keyword: `<see langword="null"/>`, `true`, `static`, `async` | Renders as a keyword and links to its language docs in Visual Studio. |
+| `<c>` | Code that cannot be linked: locals, numbers, strings, expressions (`<c>count</c>`, `<c>0</c>`) | Code font, so it stands out from prose. `<tt>` is deprecated. |
 | `<br/>` | Ending a line inside `<summary>` or `<remarks>` | Hovers merge plain line breaks; put it at the end of the line it ends. |
 | `<i>` | A side note or caveat | Renders italic in IDE hovers. |
 | `<b>` | A warning, or an event argument label | Renders bold in IDE hovers. |
