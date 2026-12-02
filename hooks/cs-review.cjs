@@ -34,7 +34,7 @@ process.stdin.on('end', () => {
       `pooling, physics or UI refresh), also work through ${ladder} and apply every layer from L0 to L4 that fits ` +
       '(algorithm, allocation, data layout, compiler, Burst/SIMD; L5 unsafe only as that topic allows), opening only ' +
       `the matching gc-allocation, zero-gc, memory-layout, compiler-runtime, span-simd-concurrency and jobs-burst-dots topics listed in ${index}. ` +
-      'Use only packages the project already has; if a missing one (such as Burst) would help, say so in one line. ' +
+      'If a package or plugin the project lacks (such as Burst or Collections) would help, suggest it in one line with why; never add it yourself. ' +
       'Do not run profiling, benchmarks or a performance review unless asked. ' +
       'If the code looks like it needs more than that, add one line to your reply suggesting a ' +
       '/unity-perf:unity-performance pass or a /unity-perf:csharp-zero-gc plan; do not start either yourself. ' +

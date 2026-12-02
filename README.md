@@ -23,7 +23,7 @@ storms behind most UI stutter.
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the hook have Claude work through the optimization ladder while writing
   (algorithm, allocation, data layout, compiler, Burst/SIMD) and apply every
-  layer that fits, using only packages the project already has. Profiling, a
+  layer that fits, suggesting (not adding) packages or plugins that would help. Profiling, a
   `unity-performance` pass and a `csharp-zero-gc` plan stay on request; Claude
   only suggests them.
 - **Write-time core rules.** `rules/unity-csharp-core.md` condenses the C#/Unity
@@ -150,7 +150,7 @@ file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
 including the documentation rules. For code that runs per frame or often, it
 also has Claude work through the optimization ladder (L0–L4; L5 unsafe only as
 its topic allows) and apply every layer that fits, opening only the matching
-topics. It uses only packages the project already has and runs no profiling,
+topics. It suggests (never adds) packages or plugins that would help and runs no profiling,
 benchmark or review unless asked; it suggests (not starts) a full
 `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
 The full message (about 1.3 KB) goes out on the
