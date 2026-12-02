@@ -87,7 +87,7 @@ other-language rules only on request) are kept in the new `SKILL.md` files.
 
 The validator also checks that every topic is listed in its category index,
 every category in the top index, the size budgets (top and category indexes
-≤2.5 KB, topics ≤3.5 KB, core rules ≤2.5 KB, `SKILL.md` ≤4 KB), local links,
+≤2.5 KB, topics ≤3.5 KB, core rules ≤3 KB, `SKILL.md` ≤4 KB), local links,
 and the hook's output.
 
 ### Loaded sizes
