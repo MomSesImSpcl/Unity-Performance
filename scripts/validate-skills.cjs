@@ -34,11 +34,14 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
   }
   budget(index, cat === 'workflows' ? 6144 : 2560);
 }
-budget(path.join(K, 'INDEX.md'), 2560);
+// The top index grows with every category, so it gets more room than a category index (owner decision).
+budget(path.join(K, 'INDEX.md'), 3072);
 budget(path.join('rules', 'unity-csharp-core.md'), 3584);
 
 // Local links resolve.
 const docs = [...walk('skills'), ...walk(K), ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
+// Templates are copied into projects, so they must not link into the plugin by relative path.
+for (const f of walk('templates')) if (links(f).length) errors.push(`${f}: relative link breaks once the file is copied into a project`);
 for (const f of docs) for (const t of links(f)) if (!fs.existsSync(path.resolve(path.dirname(f), t))) errors.push(`${f}: broken link ${t}`);
 
 // Content preservation: every line of the pre-split references (evals/content-preservation.json) still exists verbatim
@@ -56,6 +59,18 @@ for (const [file, hashes] of Object.entries(record.files)) for (const h of hashe
 for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(path.join(K, cat))) for (const h of hashes) {
   preserved++;
   if (!present.has(h)) errors.push(`${K}/${cat}: a line (hash ${h}) is missing from the docs`);
+}
+
+// Package catalog: every line names a package once, with a docs link and a description.
+const catalogLine = /^- \[`(com\.unity\.[\w.-]+)`\]\((https?:\/\/[^)]+)\): (.+)$/;
+const seenPackages = new Set();
+for (const f of fs.readdirSync(path.join(K, 'packages')).filter(f => f !== 'INDEX.md' && f !== 'replacements.md')) {
+  for (const line of read(path.join(K, 'packages', f)).split('\n').filter(l => l.startsWith('- '))) {
+    const m = line.match(catalogLine);
+    if (!m || /\bTODO\b/.test(m[3])) { errors.push(`${K}/packages/${f}: malformed catalog line: ${line.slice(0, 60)}`); continue; }
+    if (seenPackages.has(m[1])) errors.push(`${K}/packages/${f}: ${m[1]} listed twice`);
+    seenPackages.add(m[1]);
+  }
 }
 
 // Manifests parse and agree: the same name, version and description are kept by hand in each.
@@ -104,20 +119,22 @@ for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(a
 // Package catalog hint and project overrides: a new-feature request names the catalog once per session; an override in
 // .unity-perf/package-overrides.md is named with its docs link (or a request for one); without the file nothing is added.
 const tmpProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-overrides-'));
-const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${prompt.length}-${cwd.length}`, prompt, cwd });
+let routeCall = 0;
+const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));
 fs.writeFileSync(path.join(tmpProject, '.unity-perf', 'package-overrides.md'), read('templates/package-overrides.md') +
   '\n| `com.unity.inputsystem` | Rewired | https://example.com/rewired | |\n| Odin Inspector | Inspectors | | |\n');
-const withOverride = routeIn('Add rebinding to the input actions', tmpProject + path.sep);
+const withOverride = routeIn('Add rebinding to the input actions', tmpProject);
 if (!withOverride.includes('Rewired (docs: https://example.com/rewired)')) errors.push('prompt-route: input override not named');
-if (!routeIn('Add a crafting system', tmpProject + path.sep + '.').includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
+if (!routeIn('Add a crafting system', tmpProject).includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
 fs.rmSync(tmpProject, { recursive: true, force: true });
 // The overrides file belongs to the project: its reader uses only reads, and no hook passes it to a write call.
 if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/package-overrides.cjs: uses a non-read fs call');
 for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm|mkdir|copy)\w*\([^)]*(OVERRIDES_FILE|package-overrides)/.test(read(path.join('hooks', f)))) errors.push(`hooks/${f}: writes the project's package overrides`);
-fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-authoring-${routeSession}`), { force: true });
+const tmp = require('os').tmpdir();
+for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-perf-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
 
 console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
 process.exitCode = errors.length ? 1 : 0;

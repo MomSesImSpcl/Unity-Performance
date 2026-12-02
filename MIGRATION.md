@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Thirteenth follow-up: audit fixes
+
+Template link, catalog line checks, validator temp cleanup, skill cross-links,
+narrower `rider`/`dots` triggers, old routing evaluation files removed. The top
+index budget rises from 2560 to 3072 B (decided by the project owner): it grows
+with every category; category indexes stay at 2560 B and split when full, the
+core rules stay at 3584 B.
+
 ## Twelfth follow-up: Unity package catalog and project overrides
 
 - **New optional category `packages`:** 167 Unity built-in modules and registry
@@ -314,7 +322,7 @@ Workflows shrink least: their procedure files are needed whole once a workflow
 applies. The code review drops the Go, C++, Java and Lua rules it used to load
 with `language-hard-rules.md`.
 
-`evals/routing-cases.json` and `evals/routing-results.md` describe the earlier
+The routing evaluation of that time (since removed) described the earlier
 structure; routing was not re-run for this change.
 
 ## Third follow-up: write-time rules
@@ -389,7 +397,6 @@ original content is verified by removing those lists and comparing SHA-256 hashe
 The other original technical references remain unchanged.
 
 Run `node scripts/validate-skills.cjs` for repeatable structural checks.
-See `evals/routing-results.md` for independent routing observations and limits.
 No percentage here represents measured end-to-end token savings.
 
 ## Initial migration

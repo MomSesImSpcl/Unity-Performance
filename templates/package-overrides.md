@@ -6,7 +6,7 @@ Your project's own choices win over the Unity packages the Unity-Performance plu
 
 ## Replaces a Unity package
 
-One row per Unity package you replace. The first column holds the package name from the [package catalog](../knowledge/packages/INDEX.md).
+One row per Unity package you replace. The first column holds the package name from the plugin's package catalog (`knowledge/packages/INDEX.md`).
 
 | Unity package | Use instead | Docs | Notes |
 | --- | --- | --- | --- |

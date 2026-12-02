@@ -18,4 +18,4 @@ Conceptual answers do not constitute project findings or acceptance. Do not init
 
 For performance localization, the Profiler workflow and engine-layer optimization use unity-performance; for the limits of C# micro-optimization (SIMD, unsafe, memory layout) see the [optimization ladder](../../knowledge/compiler-runtime/optimization-ladder.md); for dedicated zero-GC remediation use csharp-zero-gc.
 
-Related skills: unity-performance covers bottlenecks and engine optimization; csharp-zero-gc covers system allocation commitments and regression guards; code-standards covers conventions, design and orchestrated reviews. Load a sibling only when that distinct workflow is needed.
+Related skills: unity-performance covers bottlenecks and engine optimization; csharp-zero-gc covers system allocation commitments and regression guards; code-standards covers conventions, design and orchestrated reviews; unity-authoring covers content and editor how-to. Load a sibling only when that distinct workflow is needed.
