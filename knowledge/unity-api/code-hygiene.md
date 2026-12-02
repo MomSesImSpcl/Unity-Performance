@@ -28,7 +28,8 @@ Pass `destroyCancellationToken` (Unity 2022.2+; `Awaitable` needs 2023.1+ / Unit
 private async Awaitable BlinkAsync()
 {
     await Awaitable.WaitForSecondsAsync(0.5f, destroyCancellationToken);
-    _renderer.enabled = false; // Not reached after destruction: the await throws OperationCanceledException.
+    // Not reached after destruction: the await throws OperationCanceledException.
+    _renderer.enabled = false;
 }
 ```
 
