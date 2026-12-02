@@ -34,7 +34,8 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
   }
   budget(index, cat === 'workflows' ? 6144 : 2560);
 }
-budget(path.join(K, 'INDEX.md'), 2560);
+// The top index grows with every category, so it gets more room than a category index (owner decision).
+budget(path.join(K, 'INDEX.md'), 3072);
 budget(path.join('rules', 'unity-csharp-core.md'), 3584);
 
 // Local links resolve.

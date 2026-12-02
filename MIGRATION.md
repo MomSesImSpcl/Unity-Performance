@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Thirteenth follow-up: audit fixes
+
+Template link, catalog line checks, validator temp cleanup, skill cross-links,
+narrower `rider`/`dots` triggers, old routing evaluation files removed. The top
+index budget rises from 2560 to 3072 B (decided by the project owner): it grows
+with every category; category indexes stay at 2560 B and split when full, the
+core rules stay at 3584 B.
+
 ## Twelfth follow-up: Unity package catalog and project overrides
 
 - **New optional category `packages`:** 167 Unity built-in modules and registry
