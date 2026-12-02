@@ -11,7 +11,7 @@ Write-time hard rules, precedence, universal hard rules, XML documentation. Open
 - [Data and types](write-data-types.md): in/readonly struct, generic constraints, sealed, TryXxx, properties
 - [Lifecycle and correctness](write-lifecycle.md): unsubscribe, return/stop on every path, static reset without domain reload, liveness, dependencies, naming, size defaults
 - [XML doc tags: which one when](xml-doc-tags.md): every recommended tag with when to use it; tags not used
-- [Documentation rules](documentation.md): XML docs on every member, <see cref>, <br/>, <i>, <b>, events, re-check after changes
+- [Documentation rules](documentation.md): XML docs on every member, `<see cref>`, `<br/>`, `<i>`, `<b>`, events, re-check after changes
 - [Five goals for every line](five-goals.md): efficiency, space, zero GC, cohesion/coupling, naming
 - [Universal hard rules 1–7](universal-hard-rules-1-7.md): complexity declaration, no allocation, dependencies, errors, magic numbers, shared state
 - [Universal hard rules 8–11](universal-hard-rules-8-11.md): size defaults, lifecycle and async ordering, signal trust, twin implementations
