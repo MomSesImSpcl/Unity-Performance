@@ -7,7 +7,7 @@
   plus [replacements](knowledge/packages/replacements.md) the docs state
   (Input System, UnityWebRequest, Addressables for builds, OpenXR: Meta, Tracked
   Pose Driver, URP Pixel Perfect, Multiplayer Play Mode, Adaptive Performance).
-  Three module links return 404; their lines say so instead of guessing.
+  Five broken docs links were replaced with links from the owner.
 - **New-feature hint:** a request to add or build a system, feature, tool or
   similar gets one line pointing to the catalog, once per session. Catalog groups
   also have area words. Core rules gain one [DEFAULT] line.
