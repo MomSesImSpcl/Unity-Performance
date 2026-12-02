@@ -9,6 +9,8 @@ Two general Unity rules, first written for a game project using this plugin:
   every static is reset in a `SubsystemRegistration` method.
 - **Thin MonoBehaviours** ([DEFAULT], `patterns-architecture.md`): game rules in
   plain C#, components only wire Unity objects, input and networking to them.
+- **One job per component** ([DEFAULT], `patterns-architecture.md`): split an
+  entity into small components (movement, jump, pickup), not one controller.
 
 ## Fifth follow-up: audit fixes
 
