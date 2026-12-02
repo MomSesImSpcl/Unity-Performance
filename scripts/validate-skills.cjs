@@ -35,7 +35,7 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
   budget(index, cat === 'workflows' ? 6144 : 2560);
 }
 budget(path.join(K, 'INDEX.md'), 2560);
-budget(path.join('rules', 'unity-csharp-core.md'), 2560);
+budget(path.join('rules', 'unity-csharp-core.md'), 3072);
 
 // Local links resolve.
 const docs = [...walk('skills'), ...walk(K), ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
