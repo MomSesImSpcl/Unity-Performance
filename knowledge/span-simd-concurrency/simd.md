@@ -1,6 +1,6 @@
 ## 3. SIMD vectorization (L4)
 
-One instruction computes 4/8/16 values. **Prerequisite: the data is already laid out contiguously as SoA** (see memory-gc-internals.md), otherwise gather overhead eats the entire gain.
+One instruction computes 4/8/16 values. **Prerequisite: the data is already laid out contiguously as SoA** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead eats the entire gain.
 
 ### Route A: portable SIMD (first choice for .NET servers and tooling)
 

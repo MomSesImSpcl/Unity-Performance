@@ -55,7 +55,6 @@ knowledge/INDEX.md               top index: 13 categories + 2 optional, one line
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–1.9 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
-knowledge/old-names.md           where text citing a pre-split file or section now lives
 ```
 
 The three skills share one knowledge tree. Claude opens the top index, the
@@ -168,14 +167,19 @@ preservation, manifest JSON and the hook from the repository root:
 node scripts/validate-skills.cjs
 ```
 
+CI (`.github/workflows/validate.yml`) runs the same check on every pull request.
+
 Content preservation compares every line of the pre-split reference files,
 recorded as hashes in `evals/content-preservation.json`, with the current docs.
 If you change a rule's wording on purpose, the check names the file; update the
 record in the same change. Routing scenarios and evaluation limitations are
 recorded in `evals/`.
 
-`plugin.config.json` is the single source of truth for both manifests; they are
-generated from it. After editing it, regenerate and validate:
+Name, version and description live in four files: `plugin.config.json`,
+`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and the plugin entry
+of `.claude-plugin/marketplace.json` (no version there). Nothing generates
+them; edit all of them together. `scripts/validate-skills.cjs` fails when they
+differ. Then also run:
 
 ```bash
 claude plugin validate . --strict

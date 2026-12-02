@@ -6,4 +6,4 @@
 4. **[DEFAULT] Value semantics first, plus moves**: read-only parameters take `const&` (small objects by value); taking ownership takes by value + `std::move`; types implementing a move constructor follow the rule of five/zero.
 5. **[DEFAULT] Full const correctness**: member functions are const wherever they can be; `constexpr` whatever can be computed at compile time.
 6. **[DEFAULT] Compile-time defenses**: `-Wall -Wextra -Werror -Wshadow`; `clang-tidy` in CI; use `at()` or assertions in high-risk out-of-bounds areas, and run tests in Debug with sanitizers (ASan/UBSan).
-7. In million-iteration hot loops, replace virtual functions with concrete-type dispatch or CRTP (patterns §3, hot-path exemption); use forward declarations in headers to reduce compile coupling, but do the real split for circular dependencies (cohesion §2).
+7. In million-iteration hot loops, replace virtual functions with concrete-type dispatch or CRTP ([SOLID in practice](../design/solid.md), hot-path exemption); use forward declarations in headers to reduce compile coupling, but do the real split for circular dependencies ([coupling criteria](../design/coupling.md)).

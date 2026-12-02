@@ -3,8 +3,8 @@
 | Access pattern | Choose | Don't choose | Notes |
 |----------|-----|------|------|
 | Mostly sequential iteration, insert/remove at the tail | Array / `List<T>` / `vector` / slice (with pre-allocated capacity) | Linked list | Cache contiguity beats everything; on modern CPUs a linked list is almost always wrong |
-| Lookup by key, large N (> ~64) | Hash table (with estimated capacity) | Linear scan | Estimate capacity to avoid rehashing; never build a temporary table on a hot path |
-| Lookup by key, small N (≤ ~64) and hot | Sorted array + binary search, or just a linear scan | Hash table | At small N a linear scan beats hashing (no hash cost, cache-friendly); let the data decide |
+| Lookup by key, large N (> ~16) | Hash table (with estimated capacity) | Linear scan | Estimate capacity to avoid rehashing; never build a temporary table on a hot path |
+| Lookup by key, small N (≤ ~8) and hot | Sorted array + binary search, or just a linear scan | Hash table | At small N a linear scan beats hashing (no hash cost, cache-friendly); between ~8 and ~16 let the data decide ([collection internals](collection-internals.md)) |
 | Key is a small-range integer or enum | Direct array indexing | Hash table | `costs[(int)ItemType.Weapon]`; the fastest hash is no hash |
 | Frequent insertion/removal at both ends | Ring buffer / `Deque` | Array with head insert/remove | The standard answer for network buffers and sliding windows |
 | Need sorted iteration + fast lookup | Sorted array + binary search; consider a tree only when writes greatly outnumber reads | Sorting on every read | C# `SortedDictionary` / red-black trees often lose to "batch up, then sort once" |

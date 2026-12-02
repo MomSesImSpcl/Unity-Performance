@@ -1,6 +1,6 @@
 # Zero-allocation architecture pattern library (structural replacement, cures rebound)
 
-Fixing allocations point by point rebounds as new code arrives. Solidify the high-frequency shapes into the **project-wide uniform patterns** below, and new code naturally grows on a zero-allocation track.
+Fixing allocations point by point rebounds as new code arrives. Solidify the high-frequency shapes into the **project-wide uniform patterns** of this topic and the other zero-gc pattern topics ([index](INDEX.md)), and new code naturally grows on a zero-allocation track.
 
 ## §1 The pool family: one entry point + leak protection
 

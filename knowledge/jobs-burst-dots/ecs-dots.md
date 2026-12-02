@@ -8,4 +8,4 @@ Adoption test (assess honestly; don't use it for its own sake):
 - ⚠️ Hundreds to a thousand entities → the "hybrid mode" above (Manager + Job + Burst) is usually enough and costs far less to adopt
 - ❌ Ordinary gameplay / UI / flow logic → don't ECS it
 
-**Hybrid mode (the most common frontier practice)**: a GameObject presentation layer plus an ECS/Job computation layer — logic data lives in NativeArrays processed by Burst Jobs, and each frame writes back a small number of Transforms and animation parameters. Pair the rendering with Entities Graphics or BatchRendererGroup (see GPU Resident Drawer in engine-rendering.md — the same underlying system).
+**Hybrid mode (the most common frontier practice)**: a GameObject presentation layer plus an ECS/Job computation layer — logic data lives in NativeArrays processed by Burst Jobs, and each frame writes back a small number of Transforms and animation parameters. Pair the rendering with Entities Graphics or BatchRendererGroup (see GPU Resident Drawer in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md) — the same underlying system).
