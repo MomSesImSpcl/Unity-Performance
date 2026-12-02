@@ -239,6 +239,9 @@ const AREAS = [
   { name: 'clean code', files: ['design/clean-code-habits.md'],
     words: /\b(refactor\w*|code smells?|clean code|tdd|test[- ]driven)\b/i,
     ext: [] },
+  { name: 'Cysharp replacement libraries', files: ['zero-gc/library-selection-more.md'],
+    words: /\b(messagepipe|event bus|pub\/?sub|event aggregator|observable ?collections?|observablelist|zlogger|structured logg\w*|log files?|master data|mastermemory|ulid|guids?|unique ids?|data compression|gzip|brotli|lz4|zstd|zstandard|nativememoryarray|streamreader|readline|http\/?2|grpc|unitgenerator|value objects?|strongly[- ]typed ids?)\b/i,
+    ext: [] },
 ];
 
 /** Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/. */

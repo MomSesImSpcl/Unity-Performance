@@ -1,5 +1,17 @@
 # Skill structure migration
 
+## Eleventh follow-up: more Cysharp libraries
+
+All 50 Cysharp repositories checked for libraries that can replace a Unity or
+C# default. New topic `zero-gc/library-selection-more.md` (linked from the
+selection table): MessagePipe, ObservableCollections, ZLogger, MasterMemory,
+Ulid, NativeCompressions, StructureOfArraysGenerator, NativeMemoryArray,
+Utf8StreamReader, YetAnotherHttpHandler and UnitGenerator, each with what it
+replaces, the README's own gain and its Unity setup limits. One routing area
+opens it for requests about events buses, logging, master data, IDs,
+compression, line reading or HTTP/2. Not added: archived repositories,
+editor/build/CLI/test tools, server-only and non-Unity libraries.
+
 ## Tenth follow-up: Unity 6 manual sections and more guides
 
 Rules from the Unity 6.6 manual (render pipelines, graphics performance and
