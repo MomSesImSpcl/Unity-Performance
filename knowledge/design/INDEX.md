@@ -17,3 +17,6 @@ Cohesion, coupling, design patterns, anti-patterns, SOLID, naming and style. Ope
 - [Semantic naming rules](semantic-naming.md): units, booleans, honest verbs, symmetric pairs, abbreviations
 - [Frequent naming rulings](naming-rulings.md): anti-examples with fixes
 - [Style clauses](style-clauses.md): formatter, initialization, early return, one thing per line
+- [State, command and event patterns](patterns-state-command.md): FSM shape, hierarchical states, undo/redo, UnityEvent vs Action, event queue
+- [ScriptableObjects](scriptableobjects.md): shared data, Editor persistence trap, event channels, strategy and type object assets, serializing interfaces
+- [Reuse and extension methods](reuse-and-extensions.md): search before writing, where shared helpers go, extension methods on hot paths

@@ -11,3 +11,7 @@ Long lists **must be virtualized (recycled)**: instantiate only the visible area
 - Hand-rolled: listen to `ScrollRect.onValueChanged`, compute the first visible index from the content offset, and move cells by changing their anchored positions.
 - Off the shelf: LoopScrollRect, EnhancedScroller, or non-UGUI solutions all work — what matters is the *recycling* semantics.
 - Pair it with: caching component references inside a cell at acquisition time (attach a View script to the cell that holds the references; never `transform.Find` each time).
+
+## Raycaster settings
+
+- GraphicRaycaster **Ignore Reversed Graphics** (on by default): leave it on so the raycaster skips graphics facing away from the camera. The source e-book phrases this as "Disable Reversed Graphics" (unverified wording: check the checkbox state in your Unity version).

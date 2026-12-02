@@ -4,7 +4,9 @@ Start from the symptom; don't guess. This tree is a fallback starting point — 
 
 ```
 Low FPS / stutter → check the Profiler Timeline first: what is the main thread waiting on?
-├─ Gfx.WaitForPresent dominates → GPU bound → engine-layer dimension ([GPU load](../rendering-engine/gpu-load.md) as fallback)
+├─ Gfx.WaitForPresent dominates + render thread in Gfx.PresentFrame / <API>.WaitForLastPresent → GPU bound → engine-layer dimension ([GPU load](../rendering-engine/gpu-load.md) as fallback); render thread busy in Camera.Render instead → render-thread bound (too many cameras, poor culling)
+├─ Render thread waits in Gfx.WaitForCommands → main-thread bound → look at the main thread's own work
+├─ WaitForJobGroupID dominates → job sync point → schedule earlier / complete later, Burst, parallelize ([CPU-bound vs GPU-bound](cpu-vs-gpu-bound.md))
 ├─ User scripts dominate → CPU logic bound → algorithm dimension + hot-path dimension ([algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) as fallback)
 ├─ Canvas.SendWillRenderCanvases/BuildBatch dominates → UI rebuild → UI dimension ([rebuild trigger inventory](../ui/rebuild-triggers.md) as fallback)
 └─ Physics.Processing dominates → physics configuration

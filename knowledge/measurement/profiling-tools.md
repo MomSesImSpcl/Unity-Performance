@@ -10,3 +10,20 @@
 | Frame Debugger | Window > Analysis > Frame Debugger | Which DrawCalls did this frame issue? Why didn't they batch? |
 | Physics Debugger | Window > Analysis > Physics Debugger | Collider distribution / which objects are participating in physics |
 | RenderDoc / Xcode GPU / AGI | External tools | The truth inside the GPU (bandwidth, overdraw, shader cost) — use these when the Unity Profiler's GPU module is unreliable |
+| Rendering Debugger (URP/HDRP) | Window > Analysis > Rendering Debugger; LeftCtrl+Backspace (macOS LeftCtrl+Delete) in Play mode or a desktop player | Overdraw, lighting complexity, material properties; Display Stats shows CPU/GPU numbers in Development builds without the Editor |
+| Remote Frame Debugging | Development Build player running; Frame Debugger > player dropdown > Enable | Frame Debugger on the device (not WebGL; desktop needs Run In Background) |
+| Project Auditor (package) | Unity 6.1+ | Static issues: allocating code, settings, shader variants ([Project Auditor](project-auditor.md)) |
+
+- The Frame Debugger shows how a frame is built (draw calls, batching breaks, shader values) but **no GPU timings**; time the GPU with a native GPU profiler.
+- **[DEFAULT] Start with Unity's tools; go native when you need more detail** (full call stacks on device, hardware counters, GPU timings):
+
+| Platform | Native / platform profilers |
+|------|------|
+| iOS / macOS | Xcode Instruments, Xcode frame debugger **[mobile]** |
+| Android | Android Studio Profiler, Snapdragon Profiler (Snapdragon only), Arm Performance Studio: Streamline, Frame Advisor (Arm Mali/Immortalis GPUs) **[mobile]** |
+| Windows / Xbox | PIX (DirectX 12), Visual Studio Graphics Diagnostics **[PC]** **[console]** |
+| PlayStation | Razor and Sony's CPU profiler tools (registered developers) **[console]** |
+| PC / universal | Superluminal (paid; Windows, Xbox, PlayStation), Intel VTune and GPA (Intel only), AMD uProf, AMD Radeon Developer Tool Suite, NVIDIA Nsight, Samply **[PC]** |
+| Web | Firefox Profiler, Chrome DevTools Performance **[web]** |
+
+Per-platform native tools and capture tips: [platforms](../platforms/INDEX.md).

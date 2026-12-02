@@ -1,5 +1,37 @@
 # Skill structure migration
 
+## Seventh follow-up: Unity e-books and context routing
+
+Rules from four Unity 6 e-books (mobile/XR/web and console/PC performance, the
+profiling guide, design patterns and SOLID), Unity's architecture articles and
+the UI Toolkit manual, each checked against the source page.
+
+- **New categories:** `animation` (culling, rigs, curves, rebinding) and the
+  optional `platforms` (mobile, XR, web, console, PC; opened only for the
+  platforms a project targets).
+- **New topics:** ScriptableObjects, state and command patterns, reuse and
+  extension methods (design); UI Toolkit and its data binding (ui); scenes and
+  object lifetime, serialization, code hygiene (unity-api); physics colliders
+  and 2D, textures and meshes, audio, cameras/lights/shadows (rendering-engine);
+  deep profiling, profiler practice, memory budgets, profiling cadence, Project
+  Auditor (measurement).
+- **Corrected:** GPU-bound needs the render thread's present markers too; deep
+  profiling distorts proportions; Autoconnect Profiler is optional (up to 10 s
+  startup); mobile budget is 65% of the frame; incremental GC costs up to ~1 ms
+  per frame; Mesh Compression saves disk only; a static collider may move
+  without a Rigidbody. `evals/content-preservation.json` records the 11
+  reworded lines.
+- **Reuse rule** ([HARD RULE] in the core rules): search for an existing
+  helper first; logic needed twice, or clearly general, becomes a shared helper
+  or extension method.
+- **Context routing:** the hook and the code-standards skill tell Claude to
+  open only the category for the area the code touches (ScriptableObjects,
+  serialization, scenes, UI, animation, physics, rendering, assets, a target
+  platform). The hook's first message grew to about 1.9 KB; the core-rules
+  budget is now 3.5 KB (file 3 KB).
+- **Kept on purpose:** the SOLID e-book's singletons, `?.` on Unity objects and
+  `Find*` lookups contradict this plugin's hard rules and were not adopted.
+
 ## Sixth follow-up: rules from a project
 
 Two general Unity rules, first written for a game project using this plugin:
@@ -103,7 +135,7 @@ other-language rules only on request) are kept in the new `SKILL.md` files.
 
 The validator also checks that every topic is listed in its category index,
 every category in the top index, the size budgets (top and category indexes
-≤2.5 KB, topics ≤3.5 KB, core rules ≤3 KB, `SKILL.md` ≤4 KB), local links,
+≤2.5 KB, topics ≤3.5 KB, core rules ≤3.5 KB, `SKILL.md` ≤4 KB), local links,
 and the hook's output.
 
 ### Loaded sizes

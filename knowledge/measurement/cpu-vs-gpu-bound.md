@@ -4,9 +4,15 @@ Look at what the end of the main-thread Timeline is waiting on:
 
 | Symptom | Verdict | Direction |
 |------|------|------|
-| High proportion of `Gfx.WaitForPresentOnGfxThread` | The GPU can't keep up; the CPU is waiting | GPU-bound → [GPU load](../rendering-engine/gpu-load.md) |
+| High proportion of `Gfx.WaitForPresentOnGfxThread` **and** the render thread sits in `Gfx.PresentFrame` / `<GraphicsAPI>.WaitForLastPresent` | The GPU can't keep up; the CPU is waiting | GPU-bound → [GPU load](../rendering-engine/gpu-load.md). If the render thread is instead busy in `Camera.Render`: render-thread bound (too many cameras, poor culling, poor batching) → cut cameras to one, fix culling, Frame Debugger |
 | High proportion of `WaitForTargetFPS` | You hit the target frame rate and are waiting on vsync | No bottleneck (or there's budget to spare) |
 | User scripts / engine modules fill the frame | CPU-bound | [algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) / the corresponding system |
 | The render thread's `Gfx.*` is saturated while the GPU is idle | Too many DrawCalls submitted (a CPU-side rendering bottleneck) | Batching / GPU Resident Drawer |
+| Render thread waits in `Gfx.WaitForCommands` | Render thread is ready; the main thread is the bottleneck | Main-thread CPU work (scripts, physics, animation, UI) |
+| Main thread waits in `WaitForJobGroupID` | Job sync point: the main thread needs job results before workers finish | Schedule jobs earlier / complete later, Burst-compile, parallelize long single jobs, fewer sync points; Timeline **Flow Events** show schedule vs. completion |
 
 Quick corroboration: halve the render resolution (`Screen.SetResolution`, or URP Render Scale = 0.5). A large FPS jump → GPU-bound; almost no change → CPU-bound.
+
+**[HARD RULE] The frame is bound by the slowest thread or chip.** Compare CPU time (per thread, excluding VSync wait) and GPU time against the budget; optimize only the one over it. Example at 33.33 ms with VSync: CPU 25 / GPU 20 ms → within budget, nothing to gain unless both drop under 16.66 ms (60 fps); CPU 40 / GPU 20 → CPU-bound, GPU work won't help (consider moving work to compute shaders); CPU 20 / GPU 40 → GPU-bound; both 40 → optimize both. A device family can be GPU-bound on one model and CPU-bound on another: measure each target.
+
+**[DEFAULT] Read CPU and GPU frame time directly**: the Unity 6 Profiler **Highlights** module shows CPU vs. GPU against the target frame time on all platforms; at runtime `FrameTimingManager` gives low-overhead CPU and GPU frame times where a platform GPU profiler is impractical.

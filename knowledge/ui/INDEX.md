@@ -8,3 +8,5 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [TextMeshPro](textmeshpro.md): SetText, SetCharArray, font atlases, word wrap and Auto Size, material effects
 - [UI rendering cost (GPU)](ui-gpu-cost.md): overdraw, Mask vs RectMask2D, atlases, canvas render mode
 - [UI acceptance checklist](ui-acceptance-checklist.md): walk through it in a UI review
+- [UI Toolkit performance](ui-toolkit.md): batching, atlases, Vertex Budget, masks, animating and hiding elements, ListView, asset loading
+- [UI Toolkit presenters and binding](ui-toolkit-binding.md): MVP presenter, MVVM runtime data binding, converters, change-only binding updates

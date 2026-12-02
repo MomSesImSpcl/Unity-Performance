@@ -12,3 +12,13 @@ In priority order, high to low. On modern pipelines (URP/HDRP), reach for these 
 6. **Atlas and material convergence**: put UI and sprites into a SpriteAtlas; converge the scene's material count (use MaterialPropertyBlock for skinning variants instead of copying materials).
 
 Acceptance metrics: **SetPass Calls** (the most expensive — a shader state change) and **Batches** in Stats/Profiler.
+
+More batching rules:
+
+- **SRP Batcher**: restrict materials to a few compatible shaders (e.g. URP/HDRP Lit and Unlit) with as few keywords and variants as possible; many materials are fine.
+- **Dynamic batching**: enable only with many tiny meshes (≤ 300 vertices and ≤ 900 vertex attributes each); otherwise it wastes CPU searching for candidates.
+- **Runtime static batching**: for levels built at runtime from non-moving parts, call `StaticBatchingUtility.Combine` once after building.
+- **Lightmaps**: bake at the largest atlas size that fits memory; fewer lightmaps mean fewer material state changes.
+- **GPU Resident Drawer** needs compute shaders: **[mobile]** unavailable on OpenGL ES-only Android devices (Vulkan/Metal only).
+- **Rarely animated skinned meshes**: freeze the pose with `SkinnedMeshRenderer.BakeMesh` and swap to a plain MeshRenderer while idle.
+- **[PC]**/**[console]** Graphics Jobs Mode Split (Player > Other Settings; DX12 on Windows, Vulkan) spreads render command work over cores; gains scale with draw call count. Use it instead of the legacy and native modes.

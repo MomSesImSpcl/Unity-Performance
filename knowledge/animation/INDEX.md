@@ -1,0 +1,6 @@
+# Animation
+
+Animator CPU cost: culling, rigs, curves, constraints, crowds, rebinding. Open only the topics that match the task.
+
+- [Animator cost](animator-cost.md): culling when invisible, generic vs humanoid rigs, Avatar Mask, scale curves, constraints, crowds, tweens for UI
+- [Animator binding and hierarchies](animator-binding.md): rebinding churn, separate animated root hierarchies

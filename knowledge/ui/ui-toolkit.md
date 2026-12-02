@@ -1,0 +1,36 @@
+# UI Toolkit performance
+
+## Batching and atlases
+
+- Batches break when consecutive elements need different shader, texture or GPU state. The uber shader batches up to 8 textures at once; beyond that, a new batch starts.
+- Static images: pack them into a 2D Sprite Atlas. Textures created or loaded at runtime: let the Panel Settings **dynamic atlas** take them; when it fragments, call `RuntimePanelUtils.ResetDynamicAtlas`.
+- **Vertex Budget** (Panel Settings): 0 means automatic. Raise it for complex UIs that overflow it; a higher budget costs memory.
+
+## Masks
+
+- Prefer rectangular masks (`Overflow.Hidden` on an axis-aligned rectangle): they clip without the stencil buffer.
+- Stencil masks (rounded corners, rotated or non-rectangular): at most 7 nested levels, and only one parent mask. Use the **Mask Container** usage hint sparingly.
+
+## Animating elements
+
+- Animate `translate`, `scale` and `rotate`, never `width`, `height`, `top` or `left`: transform changes skip layout, size and position changes trigger it.
+- Set `usageHints = UsageHints.DynamicTransform` on elements you animate, and `UsageHints.GroupTransform` on the parent of many moving children.
+- During animation on large hierarchies, set inline style values instead of adding or removing USS classes: a class switch re-resolves styles for the whole subtree.
+
+## Hiding elements
+
+Hide with `RemoveFromHierarchy()` or `style.display = DisplayStyle.None`. `opacity = 0`, moving off-screen and `visible = false` still pay for layout and rendering.
+
+## Lists and per-frame work
+
+- Long lists: `ListView` (virtualized: it recycles the visible rows) inside an `Overflow.Hidden` container, never hundreds of hand-made elements. Same principle as [UGUI scrolling lists](raycasts-scroll-lists.md).
+- Don't create, restyle or query elements in `Update`; create them once at initialization and keep references (see [binding](ui-toolkit-binding.md)).
+- Unregister event callbacks you no longer need; keep USS lean (fewer classes and selectors per element).
+
+## Loading and memory
+
+UXML and USS load every font and texture they reference immediately. Load only the documents the current screen needs. When a screen is done: `RemoveFromHierarchy()` first, then release its assets (`Addressables.Release`, or `AssetBundle.Unload(true)`).
+
+## Unity 6
+
+Unity 6 brings faster event dispatch, jobified geometry generation and parallel text generation.

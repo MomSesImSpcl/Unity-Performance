@@ -22,3 +22,4 @@ Hard rules (every one of these was learned the hard way):
 - **Clear references on return**: null out the object's reference fields in the Release callback, or the pool pins the old object graph — a managed leak (it shows up in Memory Profiler as "the pool holds everything").
 - **Leak counting**: in Debug builds track the Get/Release delta and assert it's zero on scene change — unreturned pool objects are the hardest kind of slow leak to find.
 - **Warm up during loading**: a `new` triggered by the first runtime Get breaks the 0 B commitment; fill the pool to the estimated peak on the loading screen.
+- **Several prefabs, one entry point**: GameObject pools for different prefabs live in a `Dictionary<int, ObjectPool<GameObject>>` keyed by the prefab's `GetInstanceID()`, created and warmed during loading; factories and spawners get objects from it, never call `Instantiate` directly.
