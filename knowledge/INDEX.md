@@ -23,4 +23,6 @@ Optional, only when the task is about them:
 - [platforms](platforms/INDEX.md): mobile, XR, web, console and PC rules; open only the platforms the project targets
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; cross-language protocol contracts
 
-Workflows (performance review, symptom diagnosis, device acceptance, zero-GC plan, code review, defining standards) load only when the task calls for one: [workflows](workflows/INDEX.md).
+- [authoring](authoring/INDEX.md): content and editor how-to (animation, shaders, lighting, VFX, 2D, XR, levels, editor tools), routed by area
+
+On request only: [workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans), [guides](guides/INDEX.md) (Git, project settings, netcode choice, script templates).
