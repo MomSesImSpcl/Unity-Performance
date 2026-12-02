@@ -94,13 +94,29 @@ const anim = runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prom
 if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) errors.push('prompt-route: wrong topics for an animation request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
-if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' })) errors.push('prompt-route: a game quest opened XR topics');
+if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' }).includes('platforms/xr')) errors.push('prompt-route: a game quest opened XR topics');
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add footstep sounds' }).includes('audio-profiler-memory.md')) errors.push('prompt-route: no audio topics for a sound request');
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
+// Package catalog hint and project overrides: a new-feature request names the catalog once per session; an override in
+// .unity-perf/package-overrides.md is named with its docs link (or a request for one); without the file nothing is added.
+const tmpProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-overrides-'));
+const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${prompt.length}-${cwd.length}`, prompt, cwd });
+if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
+if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
+fs.mkdirSync(path.join(tmpProject, '.unity-perf'));
+fs.writeFileSync(path.join(tmpProject, '.unity-perf', 'package-overrides.md'), read('templates/package-overrides.md') +
+  '\n| `com.unity.inputsystem` | Rewired | https://example.com/rewired | |\n| Odin Inspector | Inspectors | | |\n');
+const withOverride = routeIn('Add rebinding to the input actions', tmpProject + path.sep);
+if (!withOverride.includes('Rewired (docs: https://example.com/rewired)')) errors.push('prompt-route: input override not named');
+if (!routeIn('Add a crafting system', tmpProject + path.sep + '.').includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
+fs.rmSync(tmpProject, { recursive: true, force: true });
+// The overrides file belongs to the project: its reader uses only reads, and no hook passes it to a write call.
+if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/package-overrides.cjs: uses a non-read fs call');
+for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm|mkdir|copy)\w*\([^)]*(OVERRIDES_FILE|package-overrides)/.test(read(path.join('hooks', f)))) errors.push(`hooks/${f}: writes the project's package overrides`);
 fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-authoring-${routeSession}`), { force: true });
 
 console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));

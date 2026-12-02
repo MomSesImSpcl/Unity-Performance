@@ -6,11 +6,11 @@ One file per topic. Open the matching category index, then only the topics you n
 - [gc-allocation](gc-allocation/INDEX.md): allocation sources and fixes, coroutines, GC modes
 - [zero-gc](zero-gc/INDEX.md): tiers, zero-alloc patterns, guardrails
 - [algorithms](algorithms/INDEX.md): complexity, data structures, space budgets, anti-patterns A1–A12
-- [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update architecture, scenes, serialization, time
-- [memory-layout](memory-layout/INDEX.md): memory cost model, struct layout, SoA, false sharing
-- [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, JIT/IL2CPP, generics, unsafe, AOT
+- [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update loop, scenes, serialization, time
+- [memory-layout](memory-layout/INDEX.md): memory cost, struct layout, SoA, false sharing
+- [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, IL2CPP, generics, unsafe, AOT
 - [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency and async, parsing
-- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, main-thread scheduling
+- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, scheduling
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
 - [lighting](lighting/INDEX.md): lightmaps, GI, shadows, probes, light cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, lines and trails
@@ -25,8 +25,9 @@ One file per topic. Open the matching category index, then only the topics you n
 Optional, only when the task is about them:
 
 - [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
-- [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; target platforms only
+- [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
+- [packages](packages/INDEX.md): Unity packages; check before new systems
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.

@@ -62,12 +62,14 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.3 KB)
-knowledge/INDEX.md               top index: 19 categories + 4 optional, one line each (2.5 KB)
+knowledge/INDEX.md               top index: 19 categories + 5 optional, one line each (2.5 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/guides/                step-by-step project guides, on request only
+knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
+templates/package-overrides.md   template for a project's own package choices
 ```
 
 The four skills share one knowledge tree. Claude opens the top index, the
@@ -187,6 +189,23 @@ On a match, Claude gets one line naming only that area's one or two topic
 files; with no match, nothing is added. Each area is announced at most once per
 session (marker file in the system temp folder). Codex does not run them; there,
 the `unity-authoring` skill opens the authoring index.
+
+### Package catalog and project overrides
+
+`knowledge/packages/` lists every Unity built-in module and registry package with
+one line and its docs, in 15 group files, so Claude checks for an existing
+package before writing a new system. A request for new functionality ("add a
+crafting system") gets one line pointing to the catalog, once per session; area
+words (localization, leaderboards, Addressables, OpenXR, ...) open only the
+matching group.
+
+A project can replace a Unity package with its own choice (for example Rewired
+instead of the Input System): copy `templates/package-overrides.md` to
+`.unity-perf/package-overrides.md` in the project, commit it, and add rows with
+your own docs links. The hooks read that file and name the override, with its
+link, whenever they point to that package; a row without a link makes Claude ask
+for one. The file lives in your project, so plugin updates never touch it, and no
+hook writes it (the validator checks this).
 
 ## Also works with Codex
 
