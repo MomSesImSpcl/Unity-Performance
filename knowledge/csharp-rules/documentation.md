@@ -7,7 +7,7 @@ These rules fix coverage and styling; what each comment says is up to you.
 - Every parameter gets `<param>`. Every return value except `void`, `Task` and `UniTask` gets `<returns>`, including when it is `null`.
 - Every mention of a type, member or keyword type uses `<see cref="…"/>`: `<see cref="Player"/>`, `<see cref="Player.Id"/>`, `<see cref="StartMatch"/>`, `<see cref="int"/>`. Literals use `<c>true</c>`, `<c>null</c>`.
 - A property that only exposes a field has the summary `<see cref="field"/>.`
-- Multiple lines are separated by `<br/>`; side notes and caveats go in `<i>…</i>`; warnings go in `<b>…</b>`.
+- Multiple lines are separated by `<br/>`; side notes and caveats go in `<i>…</i>`; warnings go in `<b>…</b>`. Why: IDE hover tooltips (Rider, Visual Studio) join plain line breaks into one paragraph, so `<br/>` is the only way to keep lines apart; `<i>` and `<b>` render as italic and bold there, so a reader sees at a glance what is a side note and what is a warning. Put `<br/>` at the end of the line it ends, as in the example below.
 - Events say when they fire, with a cref to the firing method; each event argument gets its own line: `<b><see cref="int"/>:</b> …`.
 - Booleans read "True if …, false otherwise."
 - Full sentences, third person, ending with a period. Tooltips follow the same rules, without XML tags.
