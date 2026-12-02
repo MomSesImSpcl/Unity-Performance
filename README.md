@@ -2,13 +2,14 @@
 
 > Based on [tianzhiying/Unity-perf](https://github.com/tianzhiying/Unity-perf) (MIT).
 
-A Claude Code plugin for **Unity / C# game client development**: performance
-optimization, zero-GC engineering, and code standards & review.
+A Claude Code and Codex plugin for **Unity / C# game development**: performance
+optimization, zero-GC engineering, code standards and review, content and editor
+how-to, and a catalog of Unity packages.
 
-Written for teams shipping mobile titles, so the guidance is concrete about the
-things that actually break on device: thermal throttling, IL2CPP and hot-update
-interpreter constraints, PSS budgets on low-end hardware, and the Canvas rebuild
-storms behind most UI stutter.
+It works for any target: PC, console, mobile, web and XR. Rules that only apply
+to one platform are tagged and live in their own topics, so a PC project never
+loads mobile budgets and a mobile project gets thermal throttling, IL2CPP
+constraints and memory budgets on low-end hardware.
 
 ## Changes from the original
 
