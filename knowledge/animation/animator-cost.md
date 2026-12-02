@@ -28,3 +28,10 @@ For many duplicates playing fixed animations (crowds), skip the Animator and bak
 ## Single values and UI
 
 The Animator is built for blending skeletal animation: it uses temporary blend buffers and copies sampled curve data. Don't use it to animate single values such as a UI element's alpha. Use easing functions or a tween library, which write only while animating; for UI this is already a rule in the [rebuild trigger inventory](../ui/rebuild-triggers.md) (Animator attached to UI). Parameter names: hash them once, see [B9](../unity-api/antipatterns-b1-b9.md).
+
+## Rigging order and clip reuse
+
+- Animation Rigging evaluates constraints in hierarchy order: place a hip constraint above the foot IK constraints, or the feet solve before the hips move. Each Rig in the Rig Builder is solved independently; split into several Rigs only when their constraints don't depend on each other.
+- Reuse a clip at Speed −1 in a blend tree (walk backwards from walk forwards) instead of importing a second clip.
+- Blender FBX export: Only Deform Bones on, Add Leaf Bones off, so control and leaf bones don't become extra transforms to animate.
+- Alembic (`.abc`) stores vertex positions per frame; files easily exceed 1 GB. Cutscenes only, not gameplay.

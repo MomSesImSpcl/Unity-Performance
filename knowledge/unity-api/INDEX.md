@@ -11,3 +11,4 @@ Baseline anti-patterns B1–B24, update architecture. Open only the topics that 
 - [Scenes and object lifetime](scenes-lifetime.md): persistent scene + additive loading instead of DontDestroyOnLoad, boot scene, owner destroys, clean shutdown, light startup callbacks
 - [Serialization and Inspector data](serialization.md): FormerlySerializedAs, SerializeReference, interfaces, OnValidate, one field one purpose
 - [Code hygiene](code-hygiene.md): empty callbacks, AddComponent, Instantiate with parent/pose, SetPositionAndRotation, flat hierarchies, stack traces, Regex, destroyCancellationToken
+- [NavMesh setup](navmesh.md): one surface per agent type, rebake, object collection, excluding objects

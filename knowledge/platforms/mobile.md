@@ -32,3 +32,7 @@ Follow the [capture procedure](../measurement/capture-procedure.md), plus:
 - Test on both the **minimum- and maximum-spec** device you support.
 - Turn the device's **mobile data off and leave Wi-Fi on** while the Profiler is connected.
 - Native tools: **Xcode Instruments** (iOS); **Android Studio Profiler**, **Arm Performance Studio** (formerly Arm Mobile Studio; GPU profiling needs a Mali or Immortalis GPU), **Snapdragon Profiler** (Snapdragon only). The **System Metrics Mali** package adds Arm GPU counters to the Unity Profiler. FTrace or Perfetto show CPU frequency scaling, which can hide or fake an improvement.
+
+### Particles
+
+- VFX Graph needs compute shaders, which many mobile GPUs lack; use the Particle System there ([particles](../rendering-engine/particles-vfx.md)). In URP, VFX Graph doesn't support gamma color space.

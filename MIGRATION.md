@@ -1,5 +1,33 @@
 # Skill structure migration
 
+## Eighth follow-up: more Unity guides
+
+Rules from twelve more Unity e-books (URP, HDRP, shaders and VFX, VFX Graph,
+2D, XR, animation, multiplayer networking, DOTS, C# style guide, modular
+ScriptableObject architecture, productivity), the Unity 6 UI Toolkit guide and
+the project-configuration article.
+
+- **New category:** `networking` (authority and validation, tick rate,
+  bandwidth and interest management, interpolation and prediction, network
+  testing; an [NGO] page for Netcode for GameObjects).
+- **New topics:** URP settings, lighting and lightmaps, post-processing,
+  instancing and GPU-driven rendering, particles and VFX Graph, 2D rendering
+  (rendering-engine); UI Toolkit custom controls, styling, text and
+  localization (ui); ScriptableObject runtime rules and patterns (design); ECS
+  systems (jobs-burst-dots); NavMesh (unity-api); 2D animation (animation).
+- **Corrected (decided by the project owner):** no fixed anti-aliasing cost
+  ranking; Enable Instancing has no effect only where the SRP Batcher takes
+  priority; Forward stays the low-end mobile starting point (Forward+ culls on
+  the CPU, Deferred adds G-buffer cost); static batching and GPU Resident
+  Drawer conflict per geometry, not per project; lightmap atlas size is a
+  trade-off; event names in the documentation example follow the naming rule;
+  DOTS adoption weighs more than entity count. Also: Bloom cost depends on the
+  platform, Burst accepts most `Mathf`, UI Toolkit converter registration is
+  sourced, binding update triggers are explicit. 9 reworded lines recorded in
+  `evals/content-preservation.json`.
+- **Routing:** the hook and the code-standards skill add networking, VFX and
+  2D to the areas whose category opens only when the code touches them.
+
 ## Seventh follow-up: Unity e-books and context routing
 
 Rules from four Unity 6 e-books (mobile/XR/web and console/PC performance, the

@@ -10,3 +10,6 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [UI acceptance checklist](ui-acceptance-checklist.md): walk through it in a UI review
 - [UI Toolkit performance](ui-toolkit.md): batching, atlases, Vertex Budget, masks, animating and hiding elements, ListView, asset loading
 - [UI Toolkit presenters and binding](ui-toolkit-binding.md): MVP presenter, MVVM runtime data binding, converters, change-only binding updates
+- [UI Toolkit custom controls and input](ui-toolkit-custom-controls.md): UxmlElement controls, lifecycle events, SetValueWithoutNotify, event propagation, manipulators
+- [UI Toolkit styling and naming](ui-toolkit-styling.md): selector cost and precedence, classes vs inline styles, themes, transitions, BEM naming
+- [UI Toolkit text, art and localization](ui-toolkit-text-localization.md): font atlases and variants, emoji, sprite import, SVG, Render Textures, localized bindings

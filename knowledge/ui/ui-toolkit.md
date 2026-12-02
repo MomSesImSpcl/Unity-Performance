@@ -15,7 +15,7 @@
 
 - Animate `translate`, `scale` and `rotate`, never `width`, `height`, `top` or `left`: transform changes skip layout, size and position changes trigger it.
 - Set `usageHints = UsageHints.DynamicTransform` on elements you animate, and `UsageHints.GroupTransform` on the parent of many moving children.
-- During animation on large hierarchies, set inline style values instead of adding or removing USS classes: a class switch re-resolves styles for the whole subtree.
+- Inline style values only for per-frame animation on large hierarchies (a class switch re-resolves styles for the whole subtree). State changes: swap classes (`AddToClassList`/`RemoveFromClassList`/`EnableInClassList`), no authored inline styles: inline beats every selector, so class changes stop working.
 
 ## Hiding elements
 
@@ -34,3 +34,9 @@ UXML and USS load every font and texture they reference immediately. Load only t
 ## Unity 6
 
 Unity 6 brings faster event dispatch, jobified geometry generation and parallel text generation.
+
+## Panels and layout
+
+- Give special UIs (HUD, minimap) their own Panel Settings asset when they need different settings or styles. A UI Document's **Sort Order** orders documents that share one Panel Settings.
+- Decide the Scale Mode (**Scale With Screen Size** with a Reference Resolution for resolution-independent UI) and the highest target resolution before authoring art and layouts.
+- `position: absolute` for pop-ups, decorations and elements that follow game objects (health bars): they overlay the parent, ignore grow, shrink and margins, and are anchored with left/top/right/bottom. Everything else stays relative (flexbox).

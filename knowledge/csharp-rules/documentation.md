@@ -12,6 +12,7 @@ These rules fix coverage and styling; what each comment says is up to you. Which
 - Booleans read "True if …, false otherwise."
 - Full sentences, third person, ending with a period. Tooltips follow the same rules, without XML tags.
 - Inline `//` comments only for the why: a required order, an edge case, the reason for an `#if`. TODOs are `// TODO: …`.
+- Comment hygiene: a `//` comment sits on its own line above the code, not at the end of a code line. No commented-out code, no banners of asterisks or other characters, no change journals, no bylines (`// added by …`): git holds history and authorship. Delete a TODO once it is done or no longer planned.
 - After any change, re-read the docs of everything you changed and of every comment that references it (crefs, tooltips, inline comments); fix any that are no longer accurate.
 
 ```csharp
@@ -19,10 +20,10 @@ These rules fix coverage and styling; what each comment says is up to you. Which
 /// Fired at the end of <see cref="StartMatch"/>, after every <see cref="Player"/> has drawn their hand. <br/>
 /// <i>Also fired on restart.</i>
 /// </summary>
-internal static event Action OnMatchStarted;
+internal static event Action MatchStarted;
 /// <summary>
 /// Fired when a turn starts. <br/>
 /// <b><see cref="int"/>:</b> The <see cref="Player.Id"/> of the <see cref="Player"/> whose turn it is.
 /// </summary>
-internal static event Action<int> OnTurnStart;
+internal static event Action<int> TurnStarted;
 ```

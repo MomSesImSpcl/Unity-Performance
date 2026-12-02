@@ -7,3 +7,4 @@ Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the to
 - [The Burst compiler](burst.md): SIMD and GC-free native code
 - [ECS / DOTS (Entities 1.x)](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
 - [Main-thread scheduling techniques](main-thread-scheduling.md): time slicing and spreading work without jobs
+- [ECS systems and data](ecs-systems.md): structural changes and chunks, ISystem + IJobEntity, `in`/`ref`, baking and subscenes, allocators, BlobAsset/DynamicBuffer

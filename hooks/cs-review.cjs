@@ -36,8 +36,8 @@ process.stdin.on('end', () => {
       `the matching gc-allocation, zero-gc, memory-layout, compiler-runtime, span-simd-concurrency and jobs-burst-dots topics listed in ${index}. ` +
       'If a package or plugin the project lacks (such as Burst or Collections) would help, suggest it in one line with why; never add it yourself. ' +
       'Do not run profiling, benchmarks or a performance review unless asked. ' +
-      'If the code touches a specific area (ScriptableObjects, serialization, scenes and object lifetime, uGUI or UI Toolkit, ' +
-      'animation, physics, rendering, textures, meshes or audio, or a target platform such as mobile, XR, web or console), ' +
+      'If the code touches a specific area (ScriptableObjects, serialization, scenes and object lifetime, networking, uGUI or UI Toolkit, ' +
+      'animation, physics, rendering, particles or VFX, 2D, textures, meshes or audio, or a target platform such as mobile, XR, web or console), ' +
       `open only that area's category index in ${index} and its matching topics; leave every other category closed. ` +
       'Before writing a helper, check the codebase for an existing one, and put logic needed in more than one place ' +
       'into a shared helper or extension method (see the design reuse topic). ' +

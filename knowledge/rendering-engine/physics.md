@@ -13,5 +13,6 @@
 | Simulation mode | No physics in the game: `Physics.simulationMode = SimulationMode.Script` and Auto Sync Transforms off. Manual stepping: Script mode + `Physics.Simulate(Time.deltaTime)` from Update (can destabilize complex scenes or very uneven frame times) |
 | Solver iterations | Keep `Physics.defaultSolverIterations` low; raise `Rigidbody.solverIterations` only on the bodies that need accuracy |
 | Manual sync | With auto sync off, call `Physics.SyncTransforms()` once before a batch of queries or `Rigidbody.position` reads that need moved Transforms, not per query |
+| Cloth | Keep the cloth mesh's vertex count as low as still moves believably; Cloth collides only with Capsule and Sphere colliders (combine several for complex shapes) |
 
 Colliders, cooking, broadphase and 2D: [Physics colliders and 2D](physics-colliders-2d.md).
