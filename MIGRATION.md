@@ -23,7 +23,7 @@
   found that merging different depths makes every route load more.
 - **Content preservation.** Lines changed above were reworded on purpose, so
   `evals/content-preservation.json` now records the hash of the new wording
-  (124 lines). No line was dropped.
+  (125 lines). No line was dropped.
 - **Validator and CI.** The hook check uses a relative plugin root, so a clone
   path with a space no longer fails. The validator also checks that name,
   version and description match across the manifests. A GitHub Actions
