@@ -1,6 +1,6 @@
 ## Documentation [HARD RULE]
 
-These rules fix coverage and styling; what each comment says is up to you.
+These rules fix coverage and styling; what each comment says is up to you. Which tag to use when: [XML doc tags](xml-doc-tags.md).
 
 - Every type and member gets a `/// <summary>`, whatever its visibility: fields, properties, events, methods, constructors, nested types. Serialized inspector fields use `[Tooltip("…")]` instead.
 - Overrides and interface implementations get no comment (they inherit the base docs), unless they add or change behavior; then document only what differs.
