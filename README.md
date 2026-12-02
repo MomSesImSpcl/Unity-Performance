@@ -86,16 +86,7 @@ pseudo-optimization checks live in one file
 (`knowledge/workflows/finding-validation.md`) shared by unity-performance and
 csharp-zero-gc.
 
-Typical loads (bytes of skill text read along the documented route):
-
-| Task | Before | After |
-|---|---|---|
-| "A closure allocates in Update" (explanation) | 17.3 KB | 6.5 KB |
-| "My inventory UI stutters" (symptom diagnosis) | 18.0 KB | 13.8 KB |
-| "Write a new MonoBehaviour" (hook + rules) | 15.8 KB | 3.3 KB |
-| Zero-GC engineering plan (workflow) | 46.7 KB | 41.1 KB |
-
-Details, all measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
+Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
 
 ### Optional content
 
