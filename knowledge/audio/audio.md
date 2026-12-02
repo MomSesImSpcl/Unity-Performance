@@ -1,6 +1,6 @@
 ## Audio (clip import, load types, mixer)
 
-Overview: [Assets and memory](assets-memory.md).
+Overview: [Assets and memory](../rendering-engine/assets-memory.md).
 
 - **Mono for 3D**: clips played by spatial AudioSources are authored mono or use Force To Mono; a stereo clip there doubles disk and memory and is downmixed at runtime for extra CPU.
 - **Source files**: import uncompressed WAV; an MP3/Vorbis source gets decompressed and recompressed at build (two lossy passes).

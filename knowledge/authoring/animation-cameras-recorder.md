@@ -2,7 +2,7 @@
 
 Open when: setting up Cinemachine cameras for gameplay or cutscenes, recording video or image sequences with Unity Recorder, or exporting scene animation to a DCC tool with the FBX Exporter. Timeline itself: [Animation Rigging and Timeline](animation-rigging-timeline.md).
 
-Camera render cost: [Cameras, lights and shadows](../rendering-engine/cameras-lights-shadows.md).
+Camera render cost: [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md).
 
 ## Cinemachine basics
 

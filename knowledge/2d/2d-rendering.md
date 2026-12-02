@@ -1,6 +1,6 @@
 # 2D rendering and lights
 
-URP 2D Renderer: sprites, tilemaps, 2D lights. 2D physics: [Physics colliders and 2D](physics-colliders-2d.md). Skeletal 2D: [2D animation](../animation/2d-animation.md).
+URP 2D Renderer: sprites, tilemaps, 2D lights. 2D physics: [Physics colliders and 2D](../physics/physics-colliders-2d.md). Skeletal 2D: [2D animation](../animation/2d-animation.md).
 
 ## 2D lights
 
@@ -15,7 +15,7 @@ URP 2D Renderer: sprites, tilemaps, 2D lights. 2D physics: [Physics colliders an
 
 ## Sprites and batching
 
-- **[2D]** Dense-mesh or skinned sprites: keep the **SRP Batcher**. Full Rect quads or very-low-vertex sprites: dynamic batching (SRP Batcher off for them) is better; see the dynamic batching limits in [DrawCalls and batching](drawcalls-batching.md).
+- **[2D]** Dense-mesh or skinned sprites: keep the **SRP Batcher**. Full Rect quads or very-low-vertex sprites: dynamic batching (SRP Batcher off for them) is better; see the dynamic batching limits in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md).
 - **[2D]** Sprite **Mesh Type Tight**, refined with **Custom Outline** in the Sprite Editor, skips transparent pixels and cuts overdraw. Round or regular-polygon sprites (e.g. particle sprites): use the Polygon outline mode.
 - **[2D]** Sprite resolution: PPU = screen height in pixels / (orthographic size × 2) at the closest zoom, slightly higher for skeletal sprites. Don't author above that; lower it where high resolution isn't visible (memory).
 - **[2D]** Pack sprites that appear together into one Sprite Atlas, and check atlases with the **Sprite Atlas Analyzer** (Unity 6.3, Window > Analysis): page count, wasted texture space, compression.

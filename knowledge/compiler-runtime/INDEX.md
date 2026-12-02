@@ -13,3 +13,4 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [unsafe: the last resort (L5)](unsafe.md): entry conditions, MemoryMarshal.Cast, fixed pointer scans, Unsafe toolbox
 - [AOT prohibitions](aot-prohibitions.md): Reflection.Emit, expression trees, runtime generics, reflection cost, generic code size
 - [IL2CPP and compile time settings](il2cpp-compile-time.md): Master configuration, managed stripping, sealed, value-type generics
+- [IL2CPP generics and limits](il2cpp-generics-limits.md): generic sharing, fallback, restrictions, check defaults

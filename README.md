@@ -62,7 +62,7 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3 KB)
-knowledge/INDEX.md               top index: 15 categories + 3 optional, one line each (2.5 KB)
+knowledge/INDEX.md               top index: 19 categories + 4 optional, one line each (2.5 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
@@ -177,6 +177,11 @@ them, both reading the area table in `hooks/authoring-areas.cjs`:
   words (animator, shader, lightmap, VFX Graph, ProBuilder, NavMesh, ...).
 - `hooks/asset-route.cjs` (`PostToolUse`) reacts to edits of Unity asset files
   such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions`.
+
+The same table also routes performance topics by narrower words (rigidbody,
+audio clip, LOD, SRP Batcher, Android, WebGL, foveated, UI Toolkit, ...), so a
+request about one area opens only that area's rules. In the table, a bare file
+name is an authoring topic; a path with a folder is relative to `knowledge/`.
 
 On a match, Claude gets one line naming only that area's one or two topic
 files; with no match, nothing is added. Each area is announced at most once per

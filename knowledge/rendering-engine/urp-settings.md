@@ -1,6 +1,6 @@
 ## URP settings
 
-Render path choice: [Cameras, lights and shadows](cameras-lights-shadows.md). Post-processing: [Post-processing](post-processing.md).
+Render path choice: [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md). Post-processing: [Post-processing](post-processing.md).
 
 - **Forward+** overrides URP Asset lighting: main and additional lights become Per Pixel, Additional Lights Per Object Limit is ignored and reflection probe blending is always on.
 - **Additional Lights Per Vertex** is the cheap mode, but works on Forward only and casts no shadows.

@@ -1,0 +1,8 @@
+# Visual effects
+
+Particle System, VFX Graph, decals, lines and trails cost. Open only the topics that match the task.
+
+- [Particles and VFX](particles-vfx.md): Particle System vs VFX Graph, capacity, bounds and culling, particle rendering cost, VFX profiling
+- [VFX Graph data and events](particles-vfx-graph.md): attributes, GPU and Output Events, GraphicsBuffer, instancing, flipbooks, six-way lighting, collisions and SDF
+- [Particle jobs, VFX settings](particle-system-jobs-vfx-settings.md): IJobParticleSystem, Max Capacity, instancing
+- [Decals, lines, trails](decals-lines-trails.md): decal instancing, atlas, Line and Trail Renderer vertices

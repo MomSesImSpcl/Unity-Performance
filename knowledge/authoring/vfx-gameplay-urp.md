@@ -2,7 +2,7 @@
 
 Open when: playing, stopping or feeding an effect from code, Timeline or scene objects, or picking VFX Graph outputs in URP. Authoring the effect: [VFX authoring](vfx-authoring.md).
 
-Event payload limits, GPU events, GraphicsBuffers: [VFX Graph data and events](../rendering-engine/particles-vfx-graph.md). Reuse effect objects instead of instantiating per hit: [pooling](../gc-allocation/pooling.md).
+Event payload limits, GPU events, GraphicsBuffers: [VFX Graph data and events](../vfx/particles-vfx-graph.md). Reuse effect objects instead of instantiating per hit: [pooling](../gc-allocation/pooling.md).
 
 ## Particle System from code
 

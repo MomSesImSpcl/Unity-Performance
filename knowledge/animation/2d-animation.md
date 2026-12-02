@@ -1,6 +1,6 @@
 # 2D animation
 
-2D Animation package (skeletal sprites). Animator culling and rigs: [Animator cost](animator-cost.md). Sprite rendering: [2D rendering](../rendering-engine/2d-rendering.md).
+2D Animation package (skeletal sprites). Animator culling and rigs: [Animator cost](animator-cost.md). Sprite rendering: [2D rendering](../2d/2d-rendering.md).
 
 - **[2D]** Install the **Burst** package: 2D Animation uses it to speed up deformation.
 - **[2D]** Use as few bones and sprites per skeleton as the motion needs.

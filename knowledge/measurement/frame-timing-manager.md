@@ -1,0 +1,14 @@
+# FrameTimingManager
+
+High-level per-frame timing for checking a target, and for Dynamic Resolution or Adaptive Performance. It does not replace the Profiler: use it for the metric, then the Profiler for the cause. CPU vs GPU split: [CPU-bound vs GPU-bound](cpu-vs-gpu-bound.md).
+
+- **Delay**: results arrive after a fixed four frames (GPU results three), and are not guaranteed accurate if the GPU returns nothing or wrong data. Do not expect this frame's time at frame end.
+- **Release builds**: off by default because GPU measurement has overhead on some APIs (OpenGL ES). Enable Player > Other Settings > Rendering > **Frame Timing Stats**. On OpenGL also enable **OpenGL: Profiler GPU Recorders** to measure GPU. Always on in development builds and the Editor.
+- **ProfilerRecorder instead**: it needs no Frame Timing Stats, and the manager records a value only while a recorder is attached to that counter, which limits overhead. Start in `OnEnable`, `Dispose` in `OnDisable`, read `LastValue`. Example counter: `ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Main Thread Frame Time")`.
+- **OpenGL ES**: recording can lower GPU performance, so the measurement is not accurate.
+- **Platform gaps**: GPU Frame Time unsupported on Linux OpenGL and WebGL; XR (OpenGL ES, Vulkan) lacks CPU Render Thread Frame Time and GPU Frame Time. The other listed platform and API pairs (Android, iOS, Linux Vulkan, macOS, tvOS, Windows) are fully supported.
+- **TBDR GPUs (Metal on Apple)**: reported GPU time can exceed frame time under heavy load, because gaps between deferred phases count.
+- **Counters** (nanoseconds): `cpuFrameTime` (between frame ends, includes waits, excludes `Application.Pause` time); `cpuMainThreadFrameTime` (PlayerLoop minus render-thread, present and target-FPS waits); `cpuMainThreadPresentWaitTime` (VSync and present waits; no Profiler counter); `cpuRenderThreadFrameTime` (RenderLoop minus Gfx.PresentFrame); `gpuFrameTime`.
+- **Raw timestamps** (`frameStartTimestamp`, `firstSubmitTimestamp`, `cpuTimePresentCalled`, `cpuTimeFrameComplete`): convert with `FrameTimingManager.GetCpuTimerFrequency`. The Highlights module uses FrameTiming to call a frame CPU- or GPU-bound.
+
+Sources: https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/manager, https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/enable, https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/record-timing-data, https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/counter-reference, https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/profile-rendering/frame-timing-manager/get-timing-data

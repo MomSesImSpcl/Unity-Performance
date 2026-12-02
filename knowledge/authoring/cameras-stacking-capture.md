@@ -2,7 +2,7 @@
 
 Open when: drawing first-person hands, weapons, 3D inventory or UI with an extra camera, or rendering a camera to a texture or file (screen grabs, thumbnails, photo mode).
 
-Every camera costs culling and render time: read [Cameras, lights and shadows](../rendering-engine/cameras-lights-shadows.md) first. Post FX: [Post-processing and grading](post-processing-grading.md).
+Every camera costs culling and render time: read [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md) first. Post FX: [Post-processing and grading](post-processing-grading.md).
 
 **Camera stack** (**[URP]**)
 1. Create a Camera, remove its Audio Listener, set Render Type **Overlay**.

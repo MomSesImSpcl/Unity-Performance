@@ -1,5 +1,43 @@
 # Skill structure migration
 
+## Tenth follow-up: Unity 6 manual sections and more guides
+
+Rules from the Unity 6.6 manual (render pipelines, graphics performance and
+profiling, lighting, visual effects, physics, scripting, audio, animation, 2D,
+UI Toolkit, XR, platform-specific, multiplayer) and a gap check of the Unity
+e-books used before. Only rules the plugin did not have were added, each topic
+with a `Sources:` line, then checked against those sources by a second pass.
+
+- **New categories:** `lighting`, `vfx`, `physics`, `audio`, and the optional
+  `2d`. Their existing topics moved out of `rendering-engine` so each index stays
+  within its budget; no rule wording changed.
+- **New topics:** LOD, GPU Resident Drawer conditions, draw-call method choice,
+  URP settings checklist, Tile-Only/VRS/depth fetch, mesh compression and async
+  upload, render bottleneck causes (rendering-engine); GI systems and lightmap
+  formats, shadow/probe/BiRP light cost (lighting); particle jobs and VFX
+  settings, decals/lines/trails (vfx); Rigidbody modes, physics stepping,
+  collider choice (physics); Audio Profiler and memory (audio); 2D Renderer and
+  atlases, tilemap and material tips (2d); clip compression, skinned character
+  budget (animation); event function cost, time delta (unity-api); coroutines,
+  GC modes, allocation checklist (gc-allocation); IL2CPP generics (compiler-
+  runtime); static reset without domain reload (csharp-rules); FrameTimingManager,
+  rendering and GPU profiling tools (measurement); UI Toolkit hiding, pooling and
+  atlas (ui); multiplayer by game type (networking); XR URP settings, foveation,
+  multiview and shaders, Android runtime, mobile build size, Web memory and
+  assets (platforms); bake backends (authoring).
+- **Routing:** the area table in `hooks/authoring-areas.cjs` also names
+  performance topics (paths relative to `knowledge/`), with new areas for
+  physics, audio, LOD, batching, URP settings, GPU profiling, UI Toolkit,
+  multiplayer, Android, iOS, Web and XR. The `.cs` hook names lighting,
+  coroutines and Time, static state and IL2CPP generics as areas.
+  `scripts/validate-skills.cjs` tests a sound request and a game "quest" that
+  must not open XR topics.
+- **Not read:** PDFs over the 10 MB fetch limit (DOTS, advanced VFX, Meta XR,
+  mixed reality, URP, mobile/XR/web and console/PC performance) and the C#
+  style guide body; their gap check is open.
+- **Open conflicts:** where a source disagrees with an existing rule, the
+  existing rule is unchanged until the owner decides (listed in the PR).
+
 ## Ninth follow-up: authoring topics and on-demand guides
 
 How-to for content and editor work, from the same Unity e-books, opened only

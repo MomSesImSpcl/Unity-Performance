@@ -1,6 +1,6 @@
 ## Cameras, culling, lights and shadows
 
-GPU-side levers: [GPU load](gpu-load.md). Batching: [DrawCalls and batching](drawcalls-batching.md).
+GPU-side levers: [GPU load](../rendering-engine/gpu-load.md). Batching: [DrawCalls and batching](../rendering-engine/drawcalls-batching.md).
 
 - **Every enabled camera costs culling and rendering CPU**, even when it draws nothing (**[mobile]** up to ~1 ms each). Keep only the cameras you need: for a weapon or overlay view use a URP Render Objects renderer feature or an HDRP Custom Pass Volume instead of camera stacking.
 - **Fullscreen UI**: when a pause or start screen covers the scene, disable the 3D scene camera and any hidden Canvases behind it (and consider a lower `Application.targetFrameRate`).
@@ -12,4 +12,4 @@ GPU-side levers: [GPU load](gpu-load.md). Batching: [DrawCalls and batching](dra
 - **Dynamic lights**: **[mobile]** keep them few; light dynamic objects with light probes and static ones with lightmaps.
 - **[URP]** **Main light shadows**: set Max Distance to what the player actually sees (a larger value spreads the shadow map too thin); 1 cascade for small scenes, 2–3 when Max Distance is large; end the last cascade at the last shadow caster. Cost grows with casters inside the distance, visible receivers, cascade count and soft-shadow filtering; Unity 6 adds Soft Shadows Quality Low/Medium/High.
 - **[URP]** **Additional light shadows**: only Per Pixel additional lights cast shadows, additional directional lights never; a point light uses 6 maps. Atlas size = tier size ×1 for 1 map, ×2 for 2–4, ×4 for 5–16; maps that overflow the atlas all shrink and the console warns. **[mobile]** keep them off and suggest shadows with light cookies.
-- Render path details, Forward+ overrides and shader choice: [URP settings](urp-settings.md). Mixed lighting and lightmaps: [Lighting and lightmaps](lighting-lightmaps.md).
+- Render path details, Forward+ overrides and shader choice: [URP settings](../rendering-engine/urp-settings.md). Mixed lighting and lightmaps: [Lighting and lightmaps](lighting-lightmaps.md).

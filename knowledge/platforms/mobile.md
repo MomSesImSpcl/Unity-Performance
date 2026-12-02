@@ -35,4 +35,4 @@ Follow the [capture procedure](../measurement/capture-procedure.md), plus:
 
 ### Particles
 
-- VFX Graph needs compute shaders, which many mobile GPUs lack; use the Particle System there ([particles](../rendering-engine/particles-vfx.md)). In URP, VFX Graph doesn't support gamma color space.
+- VFX Graph needs compute shaders, which many mobile GPUs lack; use the Particle System there ([particles](../vfx/particles-vfx.md)). In URP, VFX Graph doesn't support gamma color space.

@@ -1,6 +1,7 @@
 // Content and editor-workflow areas: the words in a request, and the Unity asset types, that point to each
 // area's authoring topics. Shared by prompt-route.cjs (UserPromptSubmit) and asset-route.cjs (PostToolUse).
 // Each area is announced at most once per session (marker file in the system temp folder) to save context.
+// A file name alone is an authoring topic; a path with a folder (rendering-engine/x.md) is relative to knowledge/.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -99,7 +100,94 @@ const AREAS = [
   { name: 'debugging and testing', files: ['debugging-testing.md'],
     words: /\b(debug\.break|debug\.assert|debug\.drawray|debug\.drawline|physics debugger|attach (?:the )?debugger|breakpoints?|test runner|unity test framework|edit ?mode tests?|play ?mode tests?|unitytest)\b/i,
     ext: [] },
+  // Performance topics for the same work: opened by narrower words so a request gets only the rules it needs.
+  { name: 'light baking', files: ['lighting-bake-backends.md'],
+    words: /\b(light baker|progressive (?:gpu|cpu)|denois\w*|gi cache|bake times?|baking (?:is )?slow)\b/i,
+    ext: [] },
+  { name: 'GI system and lightmap encoding', files: ['lighting/gi-systems-lightmap-formats.md'],
+    words: /\b(enlighten|realtime gi|lightmap encoding|bc6h|rgbm|dlbm)\b/i,
+    ext: [] },
+  { name: 'shadow and probe cost', files: ['lighting/shadows-reflections-birp-lights.md'],
+    words: /\b(shadow casters?|cast shadows|pixel light count|realtime reflection probes?|time slicing)\b/i,
+    ext: [] },
+  { name: 'particle jobs and VFX settings', files: ['vfx/particle-system-jobs-vfx-settings.md'],
+    words: /\b(ijobparticlesystem|particle (?:system )?jobs?|getparticles|setparticles|max capacity|vfx (?:project )?settings)\b/i,
+    ext: [] },
+  { name: 'decals, lines and trails', files: ['vfx/decals-lines-trails.md'],
+    words: /\b(decal projectors?|line ?renderers?|trail ?renderers?|trail effects?)\b/i,
+    ext: [] },
+  { name: '2D Renderer and atlases', files: ['2d/2d-renderer-asset-atlases.md'],
+    words: /\b(2d renderer|renderer 2d|sprite atlas(?:es)?|atlas variants?|camera sorting layer texture)\b/i,
+    ext: ['.spriteatlas', '.spriteatlasv2'] },
+  { name: '2D tilemap and material tips', files: ['2d/2d-tilemap-material-tips.md'],
+    words: /\b(limb solver|camera tiling|secondary textures?|sprite materials?)\b/i,
+    ext: [] },
+  { name: 'XR rendering performance', files: ['platforms/xr-urp-untethered.md', 'platforms/xr-resolution-foveation.md'],
+    words: /\b(meta quest|quest [23]|quest pro|standalone vr|untethered|foveat\w*|spacewarp|renderviewportscale|eye tracking|xr performance)\b/i,
+    ext: [] },
+  { name: 'XR multiview and shaders', files: ['platforms/xr-multiview-tiles.md', 'platforms/xr-shaders.md'],
+    words: /\b(multiview|single pass instanced|render regions?|memoryless|stereo (?:shaders?|rendering)|unity_stereoeyeindex)\b/i,
+    ext: [] },
+  { name: 'Android', files: ['platforms/android-runtime.md', 'platforms/mobile-build-size.md'],
+    words: /\b(android|google play|aab|apk|play asset delivery)\b/i,
+    ext: [] },
+  { name: 'iOS build size', files: ['platforms/mobile-build-size.md'],
+    words: /\b(ios|xcode|app slicing|on-demand resources)\b/i,
+    ext: [] },
+  { name: 'Web', files: ['platforms/web-memory-loading.md', 'platforms/web-assets-media.md'],
+    words: /\b(webgl|webgpu|web builds?|browser builds?|web platform)\b/i,
+    ext: [] },
+  { name: 'animation clip compression', files: ['animation/clip-compression-curves.md'],
+    words: /\b(anim(?:ation)? compression|keyframe reduction|resample curves|optimal compression)\b/i,
+    ext: [] },
+  { name: 'skinned characters', files: ['animation/skinned-character-budget.md'],
+    words: /\b(skinned ?mesh(?:es| ?renderers?)?|bone count|bone weights?|skin weights?|skinning)\b/i,
+    ext: [] },
+  { name: 'rigidbodies and colliders', files: ['physics/physics-rigidbody-modes.md', 'physics/physics-collider-choice.md'],
+    words: /\b(rigidbod(?:y|ies)|colliders?|continuous collision|ccd|tunnel\w*|physics materials?)\b/i,
+    ext: ['.physicmaterial', '.physicsmaterial2d'] },
+  { name: 'physics stepping', files: ['physics/physics-stepping-diagnosis.md'],
+    words: /\b(fixed ?(?:delta ?)?time ?step|fixeddeltatime|physics\.simulate|simulation mode|physics settings|maximum allowed timestep)\b/i,
+    ext: [] },
+  { name: 'audio', files: ['audio/audio.md', 'audio/audio-profiler-memory.md'],
+    words: /\b(audio ?clips?|audio ?sources?|audio ?mixers?|sounds?|sfx|music|voices|load type)\b/i,
+    ext: ['.wav', '.ogg', '.mp3', '.aif', '.aiff', '.mixer'] },
+  { name: 'LOD', files: ['rendering-engine/lod-mesh-lod-lod-group.md'],
+    words: /\b(lods?|lod ?groups?|mesh lod|level of detail)\b/i,
+    ext: [] },
+  { name: 'URP asset settings', files: ['rendering-engine/urp-settings-checklist.md'],
+    words: /\b(urp (?:asset|settings)|pipeline asset|universal render pipeline asset|render scale)\b/i,
+    ext: [] },
+  { name: 'tile-based GPU features', files: ['rendering-engine/urp-tile-vrs-depth-fetch.md'],
+    words: /\b(variable rate shading|vrs|tile-only|framebuffer fetch|depth fetch|input attachments?)\b/i,
+    ext: [] },
+  { name: 'batching and draw calls', files: ['rendering-engine/draw-call-method-choice.md', 'rendering-engine/gpu-resident-drawer-conditions.md'],
+    words: /\b(srp batcher|gpu instancing|draw calls?|batching|gpu resident drawer|setpass)\b/i,
+    ext: [] },
+  { name: 'mesh compression and upload', files: ['rendering-engine/mesh-compression-async-upload.md'],
+    words: /\b(mesh compression|vertex compression|async upload\w*)\b/i,
+    ext: [] },
+  { name: 'GPU bottlenecks and profiling', files: ['rendering-engine/render-bottleneck-causes.md', 'measurement/rendering-profiler-gpu-tools.md'],
+    words: /\b(gpu[- ]bound|fill ?rate|overdraw|frame debugger|renderdoc|gpu profil\w*|ondemandrendering)\b/i,
+    ext: [] },
+  { name: 'frame timing', files: ['measurement/frame-timing-manager.md'],
+    words: /\b(frametimingmanager|frame timing|gpu frame time|profilerrecorder)\b/i,
+    ext: [] },
+  { name: 'UI Toolkit', files: ['ui/ui-toolkit.md', 'ui/ui-toolkit-runtime-atlas-profiling.md'],
+    words: /\b(ui toolkit|uxml|uss|visualelements?|panel settings)\b/i,
+    ext: ['.uxml', '.uss', '.tss'] },
+  { name: 'UI Toolkit hiding and pooling', files: ['ui/ui-toolkit-hiding-pooling.md'],
+    words: /\b(display ?: ?none|visibility ?: ?hidden|listview|element pool\w*)\b/i,
+    ext: [] },
+  { name: 'multiplayer game type', files: ['networking/unity-multiplayer-game-types.md'],
+    words: /\b(multiplayer|netcode|co-?op|turn[- ]based|dedicated servers?|unity transport|multiplayer center)\b/i,
+    ext: [] },
 ];
+
+/** Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/. */
+function topicPath(root, file) {
+  return path.join(root, 'knowledge', file.includes('/') ? file : path.join('authoring', file));
+}
 
 /** Returns the areas not yet announced in this session, and marks them announced. */
 function unannounced(areas, sessionId) {
@@ -117,10 +205,9 @@ function unannounced(areas, sessionId) {
 
 /** Builds the context line pointing to the authoring topics of the given areas. */
 function message(areas, root) {
-  const dir = path.join(root, 'knowledge', 'authoring');
-  const list = areas.map(a => `${a.name}: ${a.files.map(f => path.join(dir, f)).join(', ')}`).join('; ');
-  return `This task touches content or editor work. Before doing it, open only the matching authoring topics (${list}); ` +
+  const list = areas.map(a => `${a.name}: ${a.files.map(f => topicPath(root, f)).join(', ')}`).join('; ');
+  return `This task touches specific Unity areas. Before doing it, open only these topics (${list}); ` +
     `their linked performance topics apply too. Leave other categories closed.`;
 }
 
-module.exports = { AREAS, unannounced, message };
+module.exports = { AREAS, unannounced, message, topicPath };

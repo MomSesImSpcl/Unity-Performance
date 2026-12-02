@@ -20,3 +20,5 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Memory budgets](memory-budgets.md): per-platform and per-team budgets, Memory Profiler caveats
 - [Profiling cadence](profiling-cadence.md): prototype to end-of-sprint checkpoints, automated capture into CI
 - [Project Auditor](project-auditor.md): static allocation and settings checks, CI gate, Domain Reload, shader variants
+- [FrameTimingManager](frame-timing-manager.md): delay, release builds, counters, platform gaps
+- [Rendering and GPU profiling tools](rendering-profiler-gpu-tools.md): counters, GPU module, RenderDoc

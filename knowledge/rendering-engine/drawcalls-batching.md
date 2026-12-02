@@ -16,5 +16,5 @@ Acceptance metrics: **SetPass Calls** (the most expensive — a shader state cha
 More batching rules:
 
 - **SRP Batcher**: restrict materials to a few compatible shaders (e.g. URP/HDRP Lit and Unlit) with as few keywords and variants as possible; many materials are fine.
-- **Lightmaps**: atlas size is a trade-off between texture switching (fewer atlases, fewer draw calls), memory, packing efficiency and loading granularity; see [Lighting and lightmaps](lighting-lightmaps.md).
+- **Lightmaps**: atlas size is a trade-off between texture switching (fewer atlases, fewer draw calls), memory, packing efficiency and loading granularity; see [Lighting and lightmaps](../lighting/lighting-lightmaps.md).
 - Dynamic and runtime static batching, GPU Resident Drawer prerequisites, procedural instancing, compute-driven drawing, graphics jobs: [Instancing and GPU-driven drawing](instancing-gpu-driven.md).
