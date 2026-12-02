@@ -1,5 +1,37 @@
 # Skill structure migration
 
+## Ninth follow-up: authoring topics and on-demand guides
+
+How-to for content and editor work, from the same Unity e-books, opened only
+for the area a task touches.
+
+- **New category:** `authoring` (31 topics): animation import, Animator,
+  Animation Rigging and Timeline, Cinemachine and Recorder; Shader Graph,
+  shader recipes, water and refraction, URP Renderer Features, decals and
+  materials; lighting setup, probes and Rendering Layers, post-processing,
+  camera stacking; Particle System, VFX Graph and VFX from gameplay; 2D art,
+  tilemaps, 2D animation and lights; XR setup and interaction; level design
+  process and tools, NPC navigation, Input System, game feel; editor tooling,
+  editor windows and gizmos, editor productivity, debugging and testing,
+  asset pipeline and prefabs, Build Profiles. Each topic links the performance
+  topics that apply to its area.
+- **New on-demand category:** `guides` (6 guides): Unity with Git (setup and
+  daily workflow), project settings checklist (Player and runtime), choosing
+  netcode, script templates. Never opened automatically.
+- **New skill:** `unity-authoring`.
+- **Routing:** `hooks/prompt-route.cjs` (`UserPromptSubmit`) matches area words
+  in a request; `hooks/asset-route.cjs` (`PostToolUse`) matches edited Unity
+  asset types (`.anim`, `.controller`, `.shadergraph`, `.vfx`, `.inputactions`
+  and others). Both read `hooks/authoring-areas.cjs`, name only the area's one
+  or two topic files, announce each area once per session and stay silent
+  otherwise. `scripts/validate-skills.cjs` tests both hooks and checks that
+  every routed file exists.
+- **Index:** the top index was shortened to stay within 2560 B; no rule
+  wording changed.
+- **Worth checking in review:** some details come from general Unity knowledge
+  rather than the e-books: a few ProjectSettings key names, the UnityYAMLMerge
+  driver line, and some Cinemachine 3, XRI 3 and render graph APIs.
+
 ## Eighth follow-up: more Unity guides
 
 Rules from twelve more Unity e-books (URP, HDRP, shaders and VFX, VFX Graph,

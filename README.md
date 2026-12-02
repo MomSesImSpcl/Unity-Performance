@@ -38,6 +38,13 @@ storms behind most UI stutter.
   overrides only when they change behavior, and Claude re-checks affected docs
   after every change.
 - **Stricter zero-GC tests.** Allocation tests must prove the measured code ran.
+- **Content and editor how-to, by area.** `knowledge/authoring/` covers
+  animation, Timeline, Cinemachine, shaders, lighting, post-processing, VFX,
+  2D, XR, level design, NPC navigation, Input System, game feel, editor tools,
+  the asset pipeline and Build Profiles. Hooks open only the area a request or
+  an edited asset touches (see [Authoring hooks](#authoring-hooks-claude-code)).
+- **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
+  checklist, choosing netcode, script templates) opens only when asked for.
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
@@ -47,6 +54,7 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 | :---- | :---------- | :----------- |
 | `unity-performance` | stutter, frame drops, low FPS, overheating, GC allocation, memory leaks, DrawCalls, overdraw, slow loading, build size, profiling, crash rates — or just "optimize X" | Sets non-negotiable acceptance targets, then walks profiling → diagnosis → fix → verification. Topics cover profiling, engine/rendering, UGUI + TMP, memory & GC internals, C# hot paths, Span/SIMD, Jobs/Burst/DOTS, IL2CPP tricks, benchmarking, baseline anti-patterns, and on-device acceptance plus live-ops triage. |
 | `csharp-zero-gc` | "make X zero-GC", zero allocation, GC spikes, per-frame allocation budgets, object pooling, GC regression guards | Produces an *engineering plan*, not a one-off fix: commitment tiers, acceptance criteria, a zero-alloc pattern library, library selection, and Analyzer + CI guardrails so the result survives six months of commits. |
+| `unity-authoring` | creating content or editor tooling: animations and the Animator, Timeline, Cinemachine, shaders, materials, decals, lighting, post-processing, VFX, 2D, XR, level design, ProBuilder, Terrain, NavMesh, Input System, game feel, custom Inspectors and editor windows, Presets, Build Profiles; or one of the on-demand guides | Opens only the authoring topic for the area the task touches, plus the performance topics it links. The guides (Git setup, project settings review, netcode choice, script templates) open only on request. |
 | `code-standards` | writing or editing any Unity C# script, coding standards, "write it to spec", cohesion & coupling, design pattern selection, naming conventions, design-dimension code review | Writing Unity C# applies the core write rules (`rules/unity-csharp-core.md`) so code is fast and allocation-free from the start. Can also define standards or run a multi-perspective review protocol. Primary language is C#/Unity; an optional category carries Go, C++, Java and Lua rules. |
 
 ## Layout
@@ -54,13 +62,15 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3 KB)
-knowledge/INDEX.md               top index: 13 categories + 2 optional, one line each (2.2 KB)
-knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–1.9 KB)
+knowledge/INDEX.md               top index: 15 categories + 3 optional, one line each (2.5 KB)
+knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.2–3.2 KB, median 1.3 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
+knowledge/authoring/             content and editor how-to, opened by area
+knowledge/guides/                step-by-step project guides, on request only
 ```
 
-The three skills share one knowledge tree. Claude opens the top index, the
+The four skills share one knowledge tree. Claude opens the top index, the
 one category index that matches, then only the matching topics. Workflows
 (full performance review, symptom diagnosis, device acceptance, zero-GC plan,
 code review, defining standards) load only when the task calls for one; once
@@ -136,7 +146,7 @@ claude --plugin-dir ./Unity-Performance
 ## Requirements
 
 A host that supports skills and the corresponding plugin manifest. This package
-contains Markdown guidance, JSON metadata and one small hook script, with no MCP
+contains Markdown guidance, JSON metadata and small hook scripts, with no MCP
 servers. Some preserved workflows require host capabilities such as
 independent subagents, repository inspection and access to profiling evidence.
 
@@ -157,6 +167,21 @@ first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does
 not run it.
+
+### Authoring hooks (Claude Code)
+
+Content and editor tasks often involve no `.cs` file, so two more hooks route
+them, both reading the area table in `hooks/authoring-areas.cjs`:
+
+- `hooks/prompt-route.cjs` (`UserPromptSubmit`) checks each request for area
+  words (animator, shader, lightmap, VFX Graph, ProBuilder, NavMesh, ...).
+- `hooks/asset-route.cjs` (`PostToolUse`) reacts to edits of Unity asset files
+  such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions`.
+
+On a match, Claude gets one line naming only that area's one or two topic
+files; with no match, nothing is added. Each area is announced at most once per
+session (marker file in the system temp folder). Codex does not run them; there,
+the `unity-authoring` skill opens the authoring index.
 
 ## Also works with Codex
 
