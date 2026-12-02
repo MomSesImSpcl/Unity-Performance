@@ -12,6 +12,7 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [Mopping up remaining spikes](mopping-up-spikes.md): third-party SDK allocation, deliberate GC windows, soak acceptance
 - [Library adoption discipline](library-adoption.md): rules before adding a zero-alloc library
 - [Library selection table](library-selection.md): UniTask, ZString, ZLinq, MemoryPack, LitMotion and others
+- [More Cysharp replacements](library-selection-more.md): MessagePipe, ZLogger, MasterMemory, Ulid, compression, SoA
 - [Library combinations and versions](library-combinations.md): per project profile; maintenance status
 - [Guardrail: tiered Roslyn Analyzer severity](analyzer-severity.md): authoring-time checks per directory
 - [Guardrail: CI allocation assertions](ci-allocation-assertions.md): commit-time regression tests that prove the path ran

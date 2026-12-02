@@ -11,3 +11,5 @@
 | **R3** | UniRx / event streams | The successor to UniRx: a rewritten Observable that greatly reduces allocation and timing bugs | The reactive paradigm itself has a learning cost; on hot paths still prefer the bare patterns in [allocation-free events and callbacks](allocation-free-events.md) | The upgrade path for projects already on UniRx; new projects adopt as needed |
 | **Unity.Collections** | List/Dictionary (at the Job boundary) | NativeArray / NativeList / NativeHashMap in unmanaged memory, invisible to the GC | Manual Dispose; managed objects can't go inside | Anywhere data enters Job/Burst (unity-performance) |
 | **System.Buffers** (built in) | `new byte[]` | ArrayPool rent/return | Forgetting to return degrades the pool; the returned length is ≥ requested, so slice it | All temporary byte/char buffers |
+
+More Cysharp replacements (events, logging, master data, IDs, compression, SoA, HTTP/2): [more libraries](library-selection-more.md).

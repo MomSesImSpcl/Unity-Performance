@@ -96,6 +96,7 @@ if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add 
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' })) errors.push('prompt-route: a game quest opened XR topics');
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add footstep sounds' }).includes('audio-profiler-memory.md')) errors.push('prompt-route: no audio topics for a sound request');
+if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
 const areas = require('../hooks/authoring-areas.cjs');
