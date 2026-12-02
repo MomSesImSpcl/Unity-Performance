@@ -83,5 +83,21 @@ if (!first.includes('documentation rules') || second.length >= first.length) err
 for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`hook: names missing file ${p}`);
 fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}`), { force: true });
 
+// Authoring routing: a request or asset edit in a content area names only that area's topics, once per session;
+// unrelated requests and .cs files get nothing; every topic it names exists.
+const runRoute = (script, body) => {
+  const out = execFileSync('node', [script], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: '.' } });
+  return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
+};
+const routeSession = `validate-route-${process.pid}-${Date.now()}`;
+const anim = runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Create a walk animation and set up the Animator' });
+if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) errors.push('prompt-route: wrong topics for an animation request');
+if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
+if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
+if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
+if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
+for (const area of require('../hooks/authoring-areas.cjs').AREAS) for (const f of area.files) if (!fs.existsSync(path.join(K, 'authoring', f))) errors.push(`authoring-areas: names missing file ${f}`);
+fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-authoring-${routeSession}`), { force: true });
+
 console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
 process.exitCode = errors.length ? 1 : 0;
