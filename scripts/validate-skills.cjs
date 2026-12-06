@@ -114,6 +114,26 @@ writeConfig('{ "promotion": { "enabled": true } }');
 if (!promoRun().includes('ask the user which package')) errors.push('hook: promotion without a package not flagged');
 fs.rmSync(promoProject, { recursive: true, force: true });
 for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
+// Helper index: the .cs hook names a near-copy of an existing helper once the project has an index, and the
+// manifest starts the find_helper server from a file that exists.
+const dupProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-dup-'));
+fs.cpSync(path.join('tools', 'helper-index', 'test', 'fixtures', 'Project'), dupProject, { recursive: true });
+const helperIndex = require('../dist/helper-index.cjs');
+const dupFile = path.join(dupProject, 'Assets', 'Scripts', 'Copy.cs');
+helperIndex.refreshIndex(dupProject).then(({ index }) => {
+  helperIndex.saveIndex(dupProject, index);
+  fs.writeFileSync(dupFile, 'public static class Copy {\n/// <summary>Squared distance between two points, cheaper than Vector3.Distance.</summary>\n' +
+    'public static float SqrDistanceBetween(this Vector3 a, in Vector3 b) => (a - b).sqrMagnitude;\n}\n');
+  const out = runHook({ session_id: `${session}-dup`, tool_input: { file_path: dupFile } });
+  if (!out.includes('Probable duplicate helper: Copy.SqrDistanceBetween')) errors.push('hook: no duplicate warning for a near-copy helper');
+}).catch(e => errors.push(`helper index: ${e.message}`)).finally(() => {
+  fs.rmSync(dupProject, { recursive: true, force: true });
+  fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-dup`), { force: true });
+  report();
+});
+for (const server of Object.values(manifests['.claude-plugin/plugin.json']?.mcpServers ?? {})) {
+  for (const arg of server.args ?? []) if (arg.includes('${CLAUDE_PLUGIN_ROOT}') && !fs.existsSync(arg.replace('${CLAUDE_PLUGIN_ROOT}', '.'))) errors.push(`plugin.json: MCP server file missing: ${arg}`);
+}
 if ((read('hooks/project-config.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/project-config.cjs: uses a non-read fs call');
 
 // Authoring routing: a request or asset edit in a content area names only that area's topics, once per session;
@@ -154,5 +174,7 @@ for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm
 const tmp = require('os').tmpdir();
 for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-perf-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
 
-console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
-process.exitCode = errors.length ? 1 : 0;
+function report() {
+  console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
+  process.exitCode = errors.length ? 1 : 0;
+}

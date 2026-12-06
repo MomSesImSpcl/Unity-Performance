@@ -2,13 +2,15 @@
 // For hot code it also has Claude apply the optimization ladder while writing; profiling and reviews stay on request.
 // Skill triggering by description alone loads code-standards on too few C# tasks (see evals/).
 // The full instructions go out once per session; later .cs edits get a one-line reminder to save context.
+// When the project has a helper index (built by the find_helper server), the edit also updates it and names
+// likely duplicates of the methods it added.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { promotionHint } = require('./project-config.cjs');
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
-process.stdin.on('end', () => {
+process.stdin.on('end', async () => {
   let data;
   try {
     data = JSON.parse(input);
@@ -17,6 +19,7 @@ process.stdin.on('end', () => {
   }
   const filePath = data.tool_input?.file_path ?? '';
   if (!filePath.toLowerCase().endsWith('.cs')) return;
+  const duplicates = await findDuplicates(path.resolve(data.cwd ?? '', filePath));
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const core = path.join(root, 'rules', 'unity-csharp-core.md');
   const index = path.join(root, 'knowledge', 'INDEX.md');
@@ -44,11 +47,26 @@ process.stdin.on('end', () => {
       'reflection or generics under IL2CPP, or a target platform such as mobile, Android, XR, web or console), ' +
       `open only that area's category index in ${index} and its matching topics; leave every other category closed. ` +
       "Before writing a helper, search for an existing one: the project's own code, then the installed packages, then the " +
-      `engine and BCL API; put logic needed in more than one place into a shared helper or extension method as ${reuse} describes. ` +
+      'engine and BCL API (use the find_helper tool first if it is available, confirm with LSP hover, then read the file; ' +
+      `otherwise grep); put logic needed in more than one place into a shared helper or extension method as ${reuse} describes. ` +
       (promotion && `${promotion} `) +
       'If the code looks like it needs more than that, add one line to your reply suggesting a ' +
       '/unity-perf:unity-performance pass or a /unity-perf:csharp-zero-gc plan; do not start either yourself. ' +
       'Skip all of this if you already did it for these changes.'
     : `C# file changed: ${filePath}. Same check as earlier this session against ${core}; skip if already done.`;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext } }));
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + duplicates } }));
 });
+
+/** One message naming likely duplicates of the methods the edit added; '' without an index or when the bundle is missing. */
+async function findDuplicates(file) {
+  let found;
+  try {
+    found = await require('../dist/helper-index.cjs').checkEdit(file);
+  } catch {
+    return ''; // Index tool missing or broken: the edit still gets the rule check.
+  }
+  if (!found.length) return '';
+  const where = (e) => `${e.name} (${e.file}:${e.line})`;
+  return ' Probable duplicate helper: ' + found.slice(0, 3).map(d => `${where(d.added)} closely matches ${where(d.existing)}`).join('; ') +
+    '. Reuse or extend the existing one instead of a second copy, or say why both are needed.';
+}
