@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { promotionHint } = require('./project-config.cjs');
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
 process.stdin.on('end', () => {
@@ -20,6 +21,8 @@ process.stdin.on('end', () => {
   const core = path.join(root, 'rules', 'unity-csharp-core.md');
   const index = path.join(root, 'knowledge', 'INDEX.md');
   const ladder = path.join(root, 'knowledge', 'compiler-runtime', 'optimization-ladder.md');
+  const reuse = path.join(root, 'knowledge', 'design', 'reuse-and-extensions.md');
+  const promotion = promotionHint(data.cwd); // '' unless the project's unity-perf.json turns promotion on.
   const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
   const marker = session && path.join(os.tmpdir(), `unity-perf-cs-review-${session}`);
   let firstThisSession = true;
@@ -40,8 +43,9 @@ process.stdin.on('end', () => {
       'animation, physics, rendering, lighting, particles or VFX, 2D, textures, meshes or audio, coroutines or Time, static state, ' +
       'reflection or generics under IL2CPP, or a target platform such as mobile, Android, XR, web or console), ' +
       `open only that area's category index in ${index} and its matching topics; leave every other category closed. ` +
-      'Before writing a helper, check the codebase for an existing one, and put logic needed in more than one place ' +
-      'into a shared helper or extension method (see the design reuse topic). ' +
+      "Before writing a helper, search for an existing one: the project's own code, then the installed packages, then the " +
+      `engine and BCL API; put logic needed in more than one place into a shared helper or extension method as ${reuse} describes. ` +
+      (promotion && `${promotion} `) +
       'If the code looks like it needs more than that, add one line to your reply suggesting a ' +
       '/unity-perf:unity-performance pass or a /unity-perf:csharp-zero-gc plan; do not start either yourself. ' +
       'Skip all of this if you already did it for these changes.'
