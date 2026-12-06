@@ -112,6 +112,33 @@ writeConfig('{ "promotion": { "enabled": true, "package": "com.example.utilities
 if (!promoRun().includes('com.example.utilities (repo example/Utilities)')) errors.push('hook: promotion package not named');
 writeConfig('{ "promotion": { "enabled": true } }');
 if (!promoRun().includes('ask the user which package')) errors.push('hook: promotion without a package not flagged');
+// User-wide defaults (plugin options) turn promotion on in every project; a project's unity-perf.json wins field by field.
+const { readPromotion } = require('../hooks/project-config.cjs');
+const userOn = { CLAUDE_PLUGIN_OPTION_PROMOTION_ENABLED: 'true', CLAUDE_PLUGIN_OPTION_PROMOTION_PACKAGE: 'com.example.utilities', CLAUDE_PLUGIN_OPTION_PROMOTION_REPO: 'example/Utilities' };
+fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
+if (readPromotion(promoProject, {}).enabled) errors.push('config: promotion on without options or unity-perf.json');
+if (readPromotion(promoProject, userOn).package !== 'com.example.utilities') errors.push('config: user default package ignored');
+writeConfig('{ "promotion": { "enabled": false } }');
+if (readPromotion(promoProject, userOn).enabled) errors.push('config: project enabled:false did not override the user default');
+writeConfig('{ "promotion": { "package": "com.other.helpers" } }');
+const mixed = readPromotion(promoProject, userOn);
+if (!mixed.enabled || mixed.package !== 'com.other.helpers' || mixed.repo !== 'example/Utilities') errors.push('config: project fields not merged over user defaults');
+// Session start: a Unity project gets the find_helper line before any edit, plus an install suggestion only when
+// promotion is on and its package is missing; a non-Unity folder gets nothing.
+const runStart = (cwd, env = {}) => {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('CLAUDE_PLUGIN_OPTION_')));
+  const out = execFileSync('node', ['hooks/session-start.cjs'], { input: JSON.stringify({ session_id: session, cwd, source: 'startup' }), encoding: 'utf8', env: { ...clean, ...env, CLAUDE_PLUGIN_ROOT: '.' } });
+  return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
+};
+if (runStart(promoProject)) errors.push('session-start: reacted outside a Unity project');
+fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
+for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(promoProject, d), { recursive: true });
+const start = runStart(promoProject);
+if (!start.includes('find_helper') || start.includes('install')) errors.push('session-start: wrong message without promotion');
+for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+if (!runStart(promoProject, userOn).includes('com.example.utilities, which this project does not have installed')) errors.push('session-start: no install suggestion for a missing package');
+fs.writeFileSync(path.join(promoProject, 'Packages', 'manifest.json'), '{ "dependencies": { "com.example.utilities": "https://example.com/u.git" } }');
+if (runStart(promoProject, userOn).includes('install')) errors.push('session-start: install suggestion for an installed package');
 fs.rmSync(promoProject, { recursive: true, force: true });
 for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
 // Helper index: the .cs hook names a near-copy of an existing helper once the project has an index, and the
