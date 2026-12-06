@@ -14,3 +14,4 @@ Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC 
 - [Coroutine cost and lifetime](coroutine-cost-lifetime.md): fewer coroutines, stop rules, Awaitable
 - [GC modes and heap](gc-modes-heap-behavior.md): incremental limits, GCMode, loading heap growth
 - [Allocation checklist](managed-allocation-checklist.md): arrays, params, big arrays, reflection cache
+- [Extension methods on hot paths](extension-methods-hot-paths.md): no boxed struct receivers, `in` for large structs, inlining only when measured

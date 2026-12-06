@@ -153,6 +153,35 @@ always wins. Plugin updates never touch this copy, and Claude never edits it
 unless you ask. How the hooks use it: [Package catalog and project
 overrides](#package-catalog-and-project-overrides).
 
+### Project settings (optional)
+
+Settings that differ per project live in `unity-perf.json` at the project root
+(the folder that holds `Assets/`). Commit it; without it every setting keeps its
+default. Today it holds one setting, helper promotion:
+
+```json
+{
+  "promotion": {
+    "enabled": true,
+    "package": "com.momsesimspcl.utilities",
+    "repo": "MomSesImSpcl/Utilities"
+  }
+}
+```
+
+- `promotion.enabled` (default `false`): with `true`, every new project-agnostic
+  helper (no types from the project's own assemblies, no project rules) also goes
+  to the shared helper package named in `package`, in three PRs: the project PR
+  with the helper marked `// promote: <package> #<package-PR>`, the package PR in
+  `repo`, and a swap PR that bumps the package and deletes the local copy once
+  the package PR is released. With promotion off, helpers stay in the project.
+  The full rule: [reuse and extension methods](knowledge/design/reuse-and-extensions.md).
+- `promotion.package` and `promotion.repo`: the package name and its Git
+  repository. Use your own; if either is missing, Claude asks instead of guessing.
+
+The `.cs` hook reads this file (it never writes it) and names the package only
+when promotion is on.
+
 ### Try it without installing
 
 ```bash
@@ -179,7 +208,9 @@ its topic allows) and apply every layer that fits, opening only the matching
 topics. It suggests (never adds) packages or plugins that would help and runs no profiling,
 benchmark or review unless asked; it suggests (not starts) a full
 `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
-The full message (about 2.4 KB) goes out on the
+When the project's `unity-perf.json` turns helper promotion on (see [Project
+settings](#project-settings-optional)), the message also names the package and the
+promotion steps. The full message (about 2.6 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does

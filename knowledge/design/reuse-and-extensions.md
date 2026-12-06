@@ -1,7 +1,14 @@
 ## Reuse first: shared helpers and extension methods
 
-- **[HARD RULE] Search before you write**: before writing a helper, search the codebase, the installed packages and the engine/BCL API for one that already does it (`Mathf`, `Vector3`, `UnityEngine.Pool`, `System.Linq` off hot paths, the project's own extensions). A second copy of existing logic is rejected in review; extend or fix the existing one instead.
+- **[HARD RULE] Search before you write**: before writing a helper, search for one that already does it, in this order: the project's own code, the installed packages (including a configured shared helper package), then the engine and BCL API (`Mathf`, `Vector3`, `UnityEngine.Pool`, `System.Linq` off hot paths). If the helper search tool is available, use it first. A second copy of existing logic is rejected in review; extend or fix the existing one instead.
 - **[DEFAULT] Where shared logic goes**: logic needed in two or more places, or clearly general (vector, collection, string, transform, math), becomes a static helper or extension method in the shared utilities location of the lowest layer that needs it, so no lower layer has to reach upward ([coupling criteria](coupling.md)).
+- **[DEFAULT] Project-agnostic helpers**: a helper is project-agnostic when it uses no types from the project's own assemblies and holds no project rules: general math, vector, collection, string or transform logic.
+- **[DEFAULT] Promotion to a shared helper package (opt-in)**: only when the project's `unity-perf.json` sets `promotion.enabled` to `true`. Every new project-agnostic helper group (one helper, or several on the same extended type or concern) then goes through three PRs:
+  1. Project PR: the helper and its test go into the project's shared utilities location, marked `// promote: <package> #<package-PR>`.
+  2. Package PR: in the same session, the same helper and test go to the configured package, following its contribution rules; the two PRs link each other.
+  3. Swap PR: after the package PR is merged and released, a project PR bumps the package version, deletes the local copy and updates references.
+
+  If the reviewer rejects the package PR, the helper stays local and its marker is removed. With promotion off (the default), stop at step 1 and add no marker.
 - **[DEFAULT] Estimate reuse when writing new code**: general and likely to repeat → extract now; game-specific and used once → keep it local and extract on the second use. Don't build "for later" variants nobody calls ([design anti-patterns](design-anti-patterns.md), over-abstraction).
 - **[DEFAULT] One static class per extended type or concern**: `Vector3Extensions`, `TransformExtensions`, `ListExtensions`; no catch-all `Utils`/`Helpers` class ([semantic naming](semantic-naming.md) rule 5).
 - **Name honestly**: the name says what the method does and what it costs (`SqrDistanceTo`, not `Near`); an expensive or allocating extension never looks like a cheap property-style call.
@@ -9,9 +16,4 @@
 
 ### Extension methods on hot paths
 
-They follow the zero-allocation rules like any other code:
-
-- **No interface-typed `this` on structs**: `static void Foo(this IShape s)` boxes every struct receiver. Use a generic constraint: `static void Foo<T>(this T s) where T : struct, IShape` ([boxing](../gc-allocation/boxing.md)).
-- **Large structs by `in`** (`this in PathNode node`) to avoid copies; the struct should be a `readonly struct`, or member calls on an `in` receiver make defensive copies ([C# 9+ tools](../compiler-runtime/function-pointers.md)).
-- **`[MethodImpl(MethodImplOptions.AggressiveInlining)]` only when a measurement shows the call matters** ([inlining](../compiler-runtime/inlining.md)).
-- No LINQ, closures or hidden allocations inside an extension a hot path calls; the caller can't see them.
+They follow the zero-allocation rules like any other code: [extension methods on hot paths](../gc-allocation/extension-methods-hot-paths.md).

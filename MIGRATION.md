@@ -1,5 +1,23 @@
 # Skill structure migration
 
+## Fourteenth follow-up: helper search order and opt-in promotion
+
+- **Search before you write** now gives an order: the project's own code, the
+  installed packages (including a configured shared helper package), then the
+  engine and BCL API; a helper search tool is used first when available.
+- **Project-agnostic helpers and promotion:** new [DEFAULT] rules in
+  [reuse and extension methods](knowledge/design/reuse-and-extensions.md). Only a
+  project whose `unity-perf.json` sets `promotion.enabled` promotes new
+  project-agnostic helpers to its shared package (project PR, package PR, swap
+  PR); promotion is off by default.
+- **`unity-perf.json`:** new per-project settings file at the project root,
+  read (never written) by `hooks/project-config.cjs`; the `.cs` hook names the
+  package only when promotion is on. Validator tests: no file, promotion off,
+  invalid JSON, package named, missing package flagged, read-only reader.
+- The extension-method hot-path rules moved unchanged to
+  [their own topic](knowledge/gc-allocation/extension-methods-hot-paths.md) to keep
+  the reuse topic within its size budget.
+
 ## Thirteenth follow-up: audit fixes
 
 Template link, catalog line checks, validator temp cleanup, skill cross-links,

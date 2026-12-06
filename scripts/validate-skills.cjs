@@ -97,6 +97,24 @@ if (runHook({ session_id: session, tool_input: { file_path: 'README.md' } })) er
 if (!first.includes('documentation rules') || second.length >= first.length) errors.push('hook: unexpected full/reminder messages');
 for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`hook: names missing file ${p}`);
 fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}`), { force: true });
+// Helper promotion: only a project whose unity-perf.json sets promotion.enabled gets the promotion step, with its package;
+// no file, promotion off or invalid JSON add nothing, and no hook writes the file.
+const promoProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-config-'));
+let promoCall = 0;
+const promoRun = () => runHook({ session_id: `${session}-promo-${++promoCall}`, cwd: promoProject, tool_input: { file_path: 'Assets/A.cs' } });
+const writeConfig = (text) => fs.writeFileSync(path.join(promoProject, 'unity-perf.json'), text);
+if (promoRun().includes('promote:')) errors.push('hook: promotion step without unity-perf.json');
+writeConfig('{ "promotion": { "enabled": false, "package": "com.example.utilities" } }');
+if (promoRun().includes('promote:')) errors.push('hook: promotion step while promotion.enabled is false');
+writeConfig('{ not json');
+if (promoRun().includes('promote:')) errors.push('hook: promotion step from an invalid unity-perf.json');
+writeConfig('{ "promotion": { "enabled": true, "package": "com.example.utilities", "repo": "example/Utilities" } }');
+if (!promoRun().includes('com.example.utilities (repo example/Utilities)')) errors.push('hook: promotion package not named');
+writeConfig('{ "promotion": { "enabled": true } }');
+if (!promoRun().includes('ask the user which package')) errors.push('hook: promotion without a package not flagged');
+fs.rmSync(promoProject, { recursive: true, force: true });
+for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
+if ((read('hooks/project-config.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/project-config.cjs: uses a non-read fs call');
 
 // Authoring routing: a request or asset edit in a content area names only that area's topics, once per session;
 // unrelated requests and .cs files get nothing; every topic it names exists.
