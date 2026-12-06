@@ -1,6 +1,6 @@
 {
   "name": "unity-perf",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "description": "Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring.",
   "author": {
     "name": "MomSesImSpcl"
@@ -9,7 +9,28 @@
   "mcpServers": {
     "unity-perf-helpers": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/helper-index.cjs"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/helper-index.cjs"],
+      "alwaysLoad": true
+    }
+  },
+  "userConfig": {
+    "promotion_enabled": {
+      "type": "boolean",
+      "title": "Helper promotion",
+      "description": "Default for every project: new project-agnostic helpers also go to a shared helper package through PRs. A project's unity-perf.json overrides it.",
+      "default": false
+    },
+    "promotion_package": {
+      "type": "string",
+      "title": "Shared helper package",
+      "description": "UPM package name new helpers are promoted to, for example com.momsesimspcl.utilities.",
+      "default": ""
+    },
+    "promotion_repo": {
+      "type": "string",
+      "title": "Shared helper repository",
+      "description": "GitHub owner/name of that package's repository, for example MomSesImSpcl/Utilities.",
+      "default": ""
     }
   },
   "keywords": [

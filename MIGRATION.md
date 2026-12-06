@@ -1,5 +1,22 @@
 # Skill structure migration
 
+## Sixteenth follow-up: helper search and promotion without asking
+
+- **`SessionStart` hook** (`hooks/session-start.cjs`): in a Unity project it adds
+  one line before any code is written: search with `find_helper` before writing a
+  helper. When promotion is on and its package is not installed, Claude suggests
+  installing it (never installs it). Silent outside a Unity project.
+- **`alwaysLoad`** on the `find_helper` server, so the tool is in Claude's tool list
+  from the start instead of behind tool search.
+- **User-wide promotion defaults:** plugin options `promotion_enabled`,
+  `promotion_package`, `promotion_repo` (`userConfig`, per user). A project's
+  `unity-perf.json` overrides them field by field. Codex has no plugin options:
+  there only the file turns promotion on.
+- **Rule text:** the core rule names `find_helper`; the reuse topic adds the shell
+  command for Codex.
+- **Checks:** the validator covers the session-start messages, the install
+  suggestion and the option/file merge.
+
 ## Fifteenth follow-up: helper index and `find_helper`
 
 - **`find_helper` MCP server:** `dist/helper-index.cjs` (built with esbuild from

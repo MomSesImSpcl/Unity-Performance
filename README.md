@@ -123,8 +123,8 @@ explicitly:
 
 ### Always-on write-time rules (recommended)
 
-Skills load only when Claude decides they apply, and the hook fires only after
-the first `.cs` edit. To have the core rules in context before Claude writes
+Skills load only when Claude decides they apply, and the `.cs` hook fires only after
+the first `.cs` edit (the session-start hook covers only the helper search). To have the core rules in context before Claude writes
 C# in a Unity project, copy them into that project's rules folder. Their
 `paths: ["**/*.cs"]` frontmatter makes Claude Code load them automatically for
 `.cs` files, and only then:
@@ -156,9 +156,19 @@ overrides](#package-catalog-and-project-overrides).
 
 ### Project settings (optional)
 
-Settings that differ per project live in `unity-perf.json` at the project root
-(the folder that holds `Assets/`). Commit it; without it every setting keeps its
-default. Today it holds one setting, helper promotion:
+**Your defaults for every project (Claude Code):** the plugin has three options,
+set when you enable it and stored under `pluginConfigs` in your user `settings.json`: *Helper promotion*
+(on/off), *Shared helper package* and *Shared helper repository*. They are stored
+per user, so with promotion on, every Unity project you open promotes new helpers
+without a file in the project. Other people who install the plugin keep their own
+options (promotion off by default).
+
+Settings for one project live in `unity-perf.json` at the project root
+(the folder that holds `Assets/`). Commit it; each field it sets overrides your
+plugin options (for example `"enabled": false` turns promotion off in one
+project). Without file and options every setting keeps its default. Codex has no
+plugin options, so there only this file turns promotion on. Today it holds one
+setting, helper promotion:
 
 ```json
 {
@@ -180,8 +190,9 @@ default. Today it holds one setting, helper promotion:
 - `promotion.package` and `promotion.repo`: the package name and its Git
   repository. Use your own; if either is missing, Claude asks instead of guessing.
 
-The `.cs` hook reads this file (it never writes it) and names the package only
-when promotion is on.
+The hooks read the options and this file (they never write it) and name the
+package only when promotion is on. When the package is not installed in the
+project, the session-start hook has Claude suggest installing it (never install it).
 
 ### Try it without installing
 
@@ -225,6 +236,11 @@ such as a code-intel plugin, is installed) and reads the file.
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
   with an index and 0.16 s without.
+- **Used without being asked:** the server is declared with `alwaysLoad`, so
+  `find_helper` is in Claude's tool list from the start instead of behind tool
+  search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
+  Unity project, before any code is written: search with `find_helper` before
+  writing a helper. Outside a Unity project it adds nothing.
 - **Without it:** if `node` is missing, the server fails to start, or the index
   is not built yet, the rules fall back to grep and the hook skips the duplicate
   check.
