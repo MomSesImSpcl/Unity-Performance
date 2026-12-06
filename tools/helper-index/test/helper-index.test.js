@@ -1,0 +1,118 @@
+// Tests the shipped bundle (dist/helper-index.cjs) against the C# fixture project in test/fixtures/Project.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+
+const BUNDLE = path.resolve(__dirname, '..', '..', '..', 'dist', 'helper-index.cjs');
+const FIXTURE = path.join(__dirname, 'fixtures', 'Project');
+const h = require(BUNDLE);
+
+/** A writable copy of the fixture project, removed after the test. */
+function copyProject(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-index-'));
+  fs.cpSync(FIXTURE, dir, { recursive: true });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+const names = (index) => h.allEntries(index).map(e => e.name);
+
+test('indexes public and internal members of Assets, Packages and Library/PackageCache only', async () => {
+  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
+  const all = names(index);
+  for (const n of ['Game.Utilities.VectorExtensions.SqrDistanceTo', 'Game.Utilities.VectorExtensions.Epsilon', 'Game.Utilities.VectorExtensions.Tolerance',
+    'Game.Items.Inventory.Count', 'Game.Items.Inventory.TryAdd', 'Game.Items.Inventory.ItemAdded', 'Game.Items.IStackable.MaxStack',
+    'Example.Utils.MathUtils.Remap', 'Unity.Sample.ListPoolHelper.RemoveAtSwapBack']) assert.ok(all.includes(n), `missing ${n}`);
+  for (const n of ['Hidden', 'AlsoHidden', 'NotVisible', 'OnlySubclasses', 'ShouldNotBeIndexed']) assert.ok(!all.some(a => a.endsWith(`.${n}`) || a === n), `indexed ${n}`);
+});
+
+test('records signature without attributes or body, cleaned summary and line', async () => {
+  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
+  const byName = Object.fromEntries(h.allEntries(index).map(e => [e.name, e]));
+  const sqr = byName['Game.Utilities.VectorExtensions.SqrDistanceTo'];
+  assert.equal(sqr.signature, 'public static float SqrDistanceTo(this Vector3 a, in Vector3 b)');
+  assert.equal(sqr.summary, 'Squared distance between two points; cheaper than Vector3.Distance.');
+  assert.equal(sqr.file, 'Assets/Scripts/VectorExtensions.cs');
+  assert.equal(sqr.line, 11);
+  assert.equal(byName['Game.Utilities.VectorExtensions.Tolerance'].signature, 'internal const float Tolerance');
+  assert.equal(byName['Game.Items.Inventory.TryAdd'].signature, 'public bool TryAdd<T>(T item) where T : struct');
+});
+
+test('BM25 ranks the matching helper first', async () => {
+  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
+  const top = (q) => h.search(index, q, 1)[0]?.entry.name;
+  assert.equal(top('squared distance between points'), 'Game.Utilities.VectorExtensions.SqrDistanceTo');
+  assert.equal(top('remap value range'), 'Example.Utils.MathUtils.Remap');
+  assert.equal(top('remove from list by swapping last element'), 'Unity.Sample.ListPoolHelper.RemoveAtSwapBack');
+  assert.equal(top('set y to zero'), 'Game.Utilities.VectorExtensions.Flatten');
+});
+
+test('refresh reparses only changed files and drops deleted ones', async (t) => {
+  const root = copyProject(t);
+  const first = await h.refreshIndex(root);
+  assert.equal(first.changed, 4);
+  h.saveIndex(root, first.index);
+  assert.ok(fs.existsSync(path.join(root, 'Library', 'UnityPerfIndex', 'index.json')));
+  assert.equal((await h.refreshIndex(root)).changed, 0);
+  const file = path.join(root, 'Assets', 'Scripts', 'Inventory.cs');
+  fs.appendFileSync(file, '\npublic static class Late { /// <summary>Added later.</summary>\n public static void Added() { } }\n');
+  fs.rmSync(path.join(root, 'Packages', 'com.example.utils'), { recursive: true });
+  const second = await h.refreshIndex(root);
+  assert.equal(second.changed, 2);
+  assert.ok(names(second.index).includes('Game.Items.Late.Added'));
+  assert.ok(!names(second.index).includes('Example.Utils.MathUtils.Remap'));
+});
+
+test('an edit adding a near-copy of an existing helper is flagged; unrelated helpers are not', async (t) => {
+  const root = copyProject(t);
+  const file = path.join(root, 'Assets', 'Scripts', 'MoreMath.cs');
+  fs.writeFileSync(file, 'public static class MoreMath { }\n');
+  assert.deepEqual(await h.checkEdit(file), [], 'no index yet: nothing to compare');
+  h.saveIndex(root, (await h.refreshIndex(root)).index);
+  fs.writeFileSync(file, `public static class MoreMath
+{
+    /// <summary>Squared distance between two points, cheaper than Vector3.Distance.</summary>
+    public static float SqrDistanceBetween(this Vector3 a, in Vector3 b) => (a - b).sqrMagnitude;
+
+    /// <summary>Converts degrees per second to a quaternion step for one physics tick.</summary>
+    public static Quaternion SpinStep(float degreesPerSecond, float tickSeconds) => Quaternion.identity;
+}
+`);
+  const found = await h.checkEdit(file);
+  assert.deepEqual(found.map(f => [f.added.name, f.existing.name]), [['MoreMath.SqrDistanceBetween', 'Game.Utilities.VectorExtensions.SqrDistanceTo']]);
+  assert.ok(names(h.loadIndex(root)).includes('MoreMath.SpinStep'), 'the edit updates the index');
+  assert.deepEqual(await h.checkEdit(file), [], 'unchanged methods are not reported again');
+  assert.deepEqual(await h.checkEdit(path.join(os.tmpdir(), 'NotInAProject.cs')), []);
+});
+
+test('find_helper answers over MCP stdio and falls back when no project is found', async (t) => {
+  const root = copyProject(t);
+  const child = spawn(process.execPath, [BUNDLE], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
+  let out = '';
+  const replies = new Map();
+  child.stdout.on('data', (d) => {
+    out += d;
+    for (let nl; (nl = out.indexOf('\n')) >= 0; out = out.slice(nl + 1)) { const m = JSON.parse(out.slice(0, nl)); replies.set(m.id, m); }
+  });
+  const call = (id, method, params) => {
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return new Promise((resolve) => { const poll = () => replies.has(id) ? resolve(replies.get(id)) : setTimeout(poll, 10); poll(); });
+  };
+  const init = await call(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+  assert.deepEqual(init.result.capabilities, { tools: {} });
+  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);
+  assert.equal((await call(2, 'tools/list')).result.tools[0].name, 'find_helper');
+  const text = (await call(3, 'tools/call', { name: 'find_helper', arguments: { query: 'remap a value to another range' } })).result.content[0].text;
+  assert.match(text, /^Example\.Utils\.MathUtils\.Remap \(method\)/);
+  assert.match(text, /Packages\/com\.example\.utils\/Runtime\/MathUtils\.cs:7/);
+  assert.equal((await call(4, 'nope')).error.code, -32601);
+  const exited = new Promise((resolve) => child.once('exit', resolve));
+  child.stdin.end(); // The server exits when its client closes stdin.
+  await exited;
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-empty-'));
+  t.after(() => fs.rmSync(empty, { recursive: true, force: true }));
+  assert.match(await h.findHelper('anything', empty), /search with grep instead/);
+});

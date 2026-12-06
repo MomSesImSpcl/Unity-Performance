@@ -1,5 +1,24 @@
 # Skill structure migration
 
+## Fifteenth follow-up: helper index and `find_helper`
+
+- **`find_helper` MCP server:** `dist/helper-index.cjs` (built with esbuild from
+  `tools/helper-index/src/`, next to the tree-sitter WASM runtime and C# grammar)
+  indexes public and internal members of `Assets/`, `Packages/` and
+  `Library/PackageCache/` into `Library/UnityPerfIndex/index.json` and ranks them
+  with BM25 over name, signature and `<summary>`. No embeddings: BM25 first,
+  embeddings only if measured recall is poor. Declared under `mcpServers` in
+  `.claude-plugin/plugin.json`; not declared for Codex (no documented plugin-folder
+  variable for MCP commands), where the same search runs as a shell command.
+- **Duplicate warning:** the `.cs` hook updates the edited file's entries and
+  names added methods that closely match an existing one (BM25 score at least 0.6
+  of the method's own; near-copies measured 0.60-0.71, unrelated methods up to 0.44).
+- **Rule text:** search with `find_helper`, confirm with LSP hover, then read the
+  file; without the tool, grep the three scope folders.
+- **Checks:** Node tests with a C# fixture project; CI rebuilds the bundle, fails
+  on a stale `dist/`, runs the tests; the validator checks the hook's duplicate
+  warning and the server path in the manifest.
+
 ## Fourteenth follow-up: helper search order and opt-in promotion
 
 - **Search before you write** now gives an order: the project's own code, the

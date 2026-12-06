@@ -75,6 +75,7 @@ knowledge/authoring/             content and editor how-to, opened by area
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
+dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
 The four skills share one knowledge tree. Claude opens the top index, the
@@ -192,9 +193,47 @@ claude --plugin-dir ./Unity-Performance
 ## Requirements
 
 A host that supports skills and the corresponding plugin manifest. This package
-contains Markdown guidance, JSON metadata and small hook scripts, with no MCP
-servers. Some preserved workflows require host capabilities such as
-independent subagents, repository inspection and access to profiling evidence.
+contains Markdown guidance, JSON metadata, small hook scripts and one MCP server
+(the helper index below), all run with `node` on `PATH`. Some preserved
+workflows require host capabilities such as independent subagents, repository
+inspection and access to profiling evidence.
+
+### Helper index and `find_helper` (Claude Code)
+
+Before writing a helper, Claude should find the one that already exists. The
+plugin starts a small MCP server (`dist/helper-index.cjs`, declared under
+`mcpServers` in `.claude-plugin/plugin.json`) with one tool, `find_helper(query)`.
+It indexes every public and internal type, method, property and field in the
+Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
+and Unity's `~` folders skipped), with its signature, `<summary>` text and
+`file:line`, and ranks them by BM25 keyword search over name, signature and
+summary. Claude then confirms a match with LSP hover (if a C# language server,
+such as a code-intel plugin, is installed) and reads the file.
+
+- **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
+  project, so it stays per machine and out of Git (Unity's `.gitignore` excludes
+  `Library/`). The server builds it in the background at startup and refreshes
+  changed files by modification time on each query.
+- **Duplicate warning:** once the index exists, the `.cs` hook updates the edited
+  file's entries and names any added method whose signature and summary closely
+  match an existing method ("Probable duplicate helper: ... closely matches ...").
+- **Project root:** the server looks for `Assets/` and `ProjectSettings/` at or
+  above its working directory, else one folder below it. Without a Unity project,
+  `find_helper` says so and Claude falls back to grep.
+- **Cost, measured on a Unity 6 project with 5,001 source files (59,519
+  entries):** full build 33 s (once, in the background), index 13 MB. Each
+  query: 0.6 s to check files for changes plus 3 ms of search; after a change the
+  search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
+  with an index and 0.16 s without.
+- **Without it:** if `node` is missing, the server fails to start, or the index
+  is not built yet, the rules fall back to grep and the hook skips the duplicate
+  check.
+
+Codex: plugins can bundle MCP servers there too (a root `mcp.json`), but the
+Codex docs name no plugin-folder variable for MCP commands, so this plugin does
+not declare the server for Codex. Codex users can run the same search in a shell:
+`node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
+index like the server does).
 
 ### Code-standards hook (Claude Code)
 
@@ -269,6 +308,17 @@ node scripts/validate-skills.cjs
 ```
 
 CI (`.github/workflows/validate.yml`) runs the same check on every pull request.
+
+The helper index is built from `tools/helper-index/src/` into `dist/` (the
+bundle plus the tree-sitter WASM runtime and C# grammar). Plugins have no install
+step, so `dist/` is committed; rebuild and test it after changing the source:
+
+```bash
+cd tools/helper-index && npm ci && npm run build && npm test
+```
+
+CI rebuilds it, fails if the committed `dist/` differs, and runs the tests
+against the bundle with the C# fixture project in `test/fixtures/`.
 
 Content preservation compares every line of the pre-split reference files,
 recorded as hashes in `evals/content-preservation.json`, with the current docs.

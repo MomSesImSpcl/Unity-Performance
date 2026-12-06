@@ -1,0 +1,14 @@
+{
+  "name": "unity-perf-helper-index",
+  "private": true,
+  "description": "Builds dist/helper-index.cjs: the C# helper index, the find_helper MCP server and the duplicate check of the .cs hook.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --platform=node --target=node18 --format=cjs --legal-comments=none --outfile=../../dist/helper-index.cjs && node -e \"for (const f of ['web-tree-sitter/web-tree-sitter.wasm','tree-sitter-c-sharp/tree-sitter-c_sharp.wasm']) require('fs').writeFileSync('../../dist/'+f.split('/')[1], require('fs').readFileSync('node_modules/'+f))\"",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "tree-sitter-c-sharp": "0.24.0",
+    "web-tree-sitter": "0.27.2"
+  }
+}
