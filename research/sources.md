@@ -8,7 +8,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | --- | --- | --- | --- | --- |
 | A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | partial | core scope done; unread pages listed in findings/A01.md Status |
 | A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | done |  |
-| A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | todo |  |
+| A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | done | 11 findings; C# 9 feature support by cause; csc.rsp overrides langversion/optimize; /optimize- does not stop Mono inlining |
 | A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | todo |  |
 | A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | done |  |
 | A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | done |  |
@@ -320,3 +320,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z003 | Cross-platform targeting for .NET libraries | https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/cross-platform-targeting | todo | multi-targeting rules (found by A12) |
 
 | Z004 | netstandard2.1 API list | https://github.com/dotnet/standard/blob/v2.1.0/docs/versions/netstandard2.1.md | todo | full contract; A13 scope (found by A12) |
+
+| Z005 | UnityCsReference 6000.6 compilers (rsp parsing) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Editor/Mono/Scripting/Compilers | todo | csc.rsp rules (found by A03) |
+
+| Z006 | UnityCsReference 6000.6 EditorCompilation.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Editor/Mono/Scripting/ScriptCompilation/EditorCompilation.cs | todo | compiler args origin (found by A03) |
+
+| Z007 | Unity mono fork method-to-ir.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/method-to-ir.c | todo | zero-init, inlining switch (found by A03) |
+
+| Z008 | Unity mono fork driver.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/driver.c | todo | default JIT opt flags, no BCE by default (found by A03) |
+
+| Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | todo | flag meanings (found by A03) |
