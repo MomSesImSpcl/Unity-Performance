@@ -8,6 +8,7 @@ Read this first when resuming. Updated after every batch.
 - Phase: 2–3 (inventory done, research batches running). No `knowledge/` file changed yet.
 - Audit: done, in `audit.md` (validator passes: 296 topics, 1381 preserved lines; `research/` is safe for validation and hooks).
 - Batch A (compatibility baseline, A01–A19): started 2026-12-08 ~21:15 local, run ID `wf_cfa850f7-d46`. If the usage limit cut it off: a source is done only if `findings/<ID>.md` exists with Status done; rerun the rest with `research/batch-workflow.js` and the same hint (copy it from the Batch A hint below), or resume the run in the same session with `resumeFromRunId`.
+- Paused 2026-12-08 ~22:10 local by Mark until the 5-hour reset (00:50 local). The batch A workflow was left running to use the rest of this window; its session script is `C:\Users\herdt\.claude\projects\C--Unity-Projects-Retro-Store--claude-worktrees-inspiring-benz-5ce3a2\0b76e422-7488-4687-8b61-d18b3b6a5c1d\workflows\scripts\unity-perf-research-batch-wf_cfa850f7-d46.js` (same as `research/batch-workflow.js`).
 - 2026-12-08 22:02 local: 5-hour window at 83% (resets 23:50 UTC), weekly 37%. No A findings file written yet; all A01–A19 still open.
 - Cost so far: the audit workflow (7 agents) used about 1.6M subagent tokens and moved the 5-hour window from 31% to about 55%. Budget about 3–4 percentage points per source agent at xhigh effort; plan batches of 10–15 sources per 5-hour window.
 
