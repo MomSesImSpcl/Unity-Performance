@@ -191,8 +191,10 @@ package-first development:
   - `local`: commit on a branch in the submodule; no upstream PR.
   - `contributor`: one upstream PR per helper group; the package owner merges.
   - `maintainer`: as contributor, then run the package tests and enable
-    auto-merge, so the PR merges once its required checks pass. Claude never
-    changes the repository rules or required checks.
+    auto-merge, so the PR merges once its required checks pass. Needs a
+    repository ruleset on `main` with a required status check (the package's
+    test job); without one, auto-merge would merge untested, so Claude leaves
+    the merge to you. Claude never changes the repository rules or required checks.
 
   The legacy `promotion.enabled` still works: `true` means `contributor`,
   `false` means `disabled`; `mode` wins when both are set. The full rule:
