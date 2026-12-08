@@ -24,9 +24,11 @@ process.stdin.on('end', () => {
   if (!root) return;
   const plugin = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const reuse = path.join(plugin, 'knowledge', 'design', 'reuse-and-extensions.md');
-  let text = 'Unity project: before writing a helper, extension method or utility, search for an existing one with the ' +
-    'unity-perf find_helper tool (if it is not in your tool list, load it with tool search; on error, grep Assets/, ' +
-    'Packages/ and Library/PackageCache/), confirm a match with LSP hover if available, then read the file. ' +
+  let text = 'Unity project: to find C# code by what it does ("where is X handled", "is there something that does Y"), search ' +
+    'with the unity-perf find_helper tool first, before grep; it ranks members by name, signature and doc comment ' +
+    '(if it is not in your tool list, load it with tool search; on error, grep Assets/, Packages/ and ' +
+    'Library/PackageCache/). Always do so before writing a helper, extension method or utility, to find an existing ' +
+    'one; confirm a match with LSP hover if available, then read the file. ' +
     `Logic needed twice or clearly general becomes a shared helper as ${reuse} describes.`;
   const promotion = readPromotion(cwd);
   if (promotion.enabled) text += ` ${promotionHint(cwd)}`;

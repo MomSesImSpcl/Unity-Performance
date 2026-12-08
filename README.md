@@ -211,8 +211,8 @@ inspection and access to profiling evidence.
 
 ### Helper index and `find_helper` (Claude Code)
 
-Before writing a helper, Claude should find the one that already exists. The
-plugin starts a small MCP server (`dist/helper-index.cjs`, declared under
+Claude should find existing code by what it does, and the existing helper before
+writing a new one. The plugin starts a small MCP server (`dist/helper-index.cjs`, declared under
 `mcpServers` in `.claude-plugin/plugin.json`) with one tool, `find_helper(query)`.
 It indexes every public and internal type, method, property and field in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
@@ -239,8 +239,9 @@ such as a code-intel plugin, is installed) and reads the file.
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
   `find_helper` is in Claude's tool list from the start instead of behind tool
   search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
-  Unity project, before any code is written: search with `find_helper` before
-  writing a helper. Outside a Unity project it adds nothing.
+  Unity project, before any code is written: search code with `find_helper`
+  first, before grep, and always before writing a helper. The tool description
+  says the same. Outside a Unity project it adds nothing.
 - **Without it:** if `node` is missing, the server fails to start, or the index
   is not built yet, the rules fall back to grep and the hook skips the duplicate
   check.
