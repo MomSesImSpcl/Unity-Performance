@@ -4165,28 +4165,29 @@ var require_parse = __commonJS2({
       const parser = await getParser();
       const tree = parser.parse(source);
       const entries = [];
-      const visit = (parent, ns, typePath, parentKind) => {
+      const visit = (parent, ns, typePath, parentKind, hidden) => {
         for (const node of parent.namedChildren) {
           if (node.type === "namespace_declaration" || node.type === "file_scoped_namespace_declaration") {
             const name2 = node.childForFieldName("name")?.text ?? "";
             const inner = ns ? `${ns}.${name2}` : name2;
-            if (node.type === "namespace_declaration") visit(node.childForFieldName("body") ?? node, inner, [], null);
+            if (node.type === "namespace_declaration") visit(node.childForFieldName("body") ?? node, inner, [], null, false);
             else {
               ns = inner;
-              visit(node, inner, [], null);
+              visit(node, inner, [], null, false);
             }
             continue;
           }
           const typeKind = TYPE_KINDS[node.type];
           const memberKind = MEMBER_KINDS[node.type];
           if (!typeKind && !memberKind) continue;
-          if (!isVisible(node, parentKind)) continue;
+          const isPrivate = hidden || !isVisible(node, parentKind);
           const add = (name2, nameNode, kind, variable) => entries.push({
             name: [ns, ...typePath, name2].filter(Boolean).join("."),
             kind,
             signature: signatureOf(node, variable),
             summary: summaryOf(node),
-            line: (nameNode ?? node).startPosition.row + 1
+            line: (nameNode ?? node).startPosition.row + 1,
+            ...isPrivate && { private: true }
           });
           if (memberKind === "field") {
             for (const v of fieldVariables(node)) {
@@ -4197,11 +4198,11 @@ var require_parse = __commonJS2({
             const nameNode = node.childForFieldName("name");
             if (!nameNode) continue;
             add(nameNode.text, nameNode, typeKind ?? memberKind);
-            if (typeKind && typeKind !== "enum") visit(node.childForFieldName("body") ?? node, ns, [...typePath, nameNode.text], typeKind);
+            if (typeKind && typeKind !== "enum") visit(node.childForFieldName("body") ?? node, ns, [...typePath, nameNode.text], typeKind, isPrivate);
           }
         }
       };
-      visit(tree.rootNode, "", [], null);
+      visit(tree.rootNode, "", [], null, false);
       tree.delete();
       return entries;
     }
@@ -4270,9 +4271,9 @@ var require_bm25 = __commonJS2({
         }
         return result;
       }
-      /** The top `limit` entries for a free-text query, best first: [{ entry, score }]. */
-      search(query, limit = 10) {
-        return [...this.scores(tokenize(query))].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, limit).map(([doc, score]) => ({ entry: this.entries[doc], score }));
+      /** The top `limit` entries for a free-text query, best first: [{ entry, score }]; filter(entry) can drop entries. */
+      search(query, limit = 10, filter) {
+        return [...this.scores(tokenize(query))].filter(([doc]) => !filter || filter(this.entries[doc])).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, limit).map(([doc, score]) => ({ entry: this.entries[doc], score }));
       }
     };
     module2.exports = { Bm25: Bm252, tokenize, entryTokens };
@@ -4287,7 +4288,7 @@ var require_store = __commonJS2({
     var { extractEntries } = require_parse();
     var { Bm25: Bm252, entryTokens } = require_bm25();
     var SCOPE = ["Assets", "Packages", path.join("Library", "PackageCache")];
-    var INDEX_VERSION = 1;
+    var INDEX_VERSION = 2;
     var isUnityRoot = (dir) => fs2.existsSync(path.join(dir, "Assets")) && fs2.existsSync(path.join(dir, "ProjectSettings"));
     function findUnityRoot(start2) {
       for (let dir = path.resolve(start2); ; dir = path.dirname(dir)) {
@@ -4373,8 +4374,8 @@ var require_store = __commonJS2({
       return { index, changed };
     }
     var allEntries = (index) => Object.entries(index.files).flatMap(([file, r]) => r.entries.map((e) => ({ ...e, file })));
-    function search(index, query, limit) {
-      return new Bm252(allEntries(index)).search(query, limit);
+    function search(index, query, limit, includePrivate = true) {
+      return new Bm252(allEntries(index)).search(query, limit, includePrivate ? void 0 : (e) => !e.private);
     }
     var DUPLICATE_RATIO = 0.6;
     async function checkEdit(filePath) {
@@ -4433,25 +4434,26 @@ async function prepare(root) {
   if (changed || !state.bm25) cache.set(root, { index, bm25: new Bm25(store.allEntries(index)) });
   return cache.get(root);
 }
-async function findHelper(query, startDir, limit = DEFAULT_LIMIT) {
+async function findHelper(query, startDir, limit = DEFAULT_LIMIT, includePrivate = true) {
   const root = store.findUnityRoot(startDir);
   if (!root) return `No Unity project (Assets/ and ProjectSettings/) at, above or directly below ${startDir}: search with grep instead.`;
   const { index, bm25 } = await prepare(root);
-  const hits = bm25.search(query, limit);
+  const hits = bm25.search(query, limit, includePrivate ? void 0 : (e) => !e.private);
   if (!hits.length) return `No match for "${query}" in ${Object.keys(index.files).length} indexed files: try other words, then grep.`;
-  return hits.map(({ entry: e }) => `${e.name} (${e.kind})
+  return hits.map(({ entry: e }) => `${e.name} (${e.private ? "private " : ""}${e.kind})
   ${e.signature}
 ${e.summary ? `  ${e.summary}
 ` : ""}  ${e.file}:${e.line}`).join("\n") + "\nConfirm a match with LSP hover where available, then read the file before using it.";
 }
 var TOOL = {
   name: "find_helper",
-  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks public and internal types, methods, properties and fields by their name, signature and <summary> (BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
+  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their name, signature and <summary> (BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
   inputSchema: {
     type: "object",
     properties: {
       query: { type: "string", description: "What the code does, in words and likely identifier parts." },
-      limit: { type: "integer", minimum: 1, maximum: 50, description: `Results to return (default ${DEFAULT_LIMIT}).` }
+      limit: { type: "integer", minimum: 1, maximum: 50, description: `Results to return (default ${DEFAULT_LIMIT}).` },
+      include_private: { type: "boolean", description: "Include private and protected members (default true). Pass false when looking for a helper to call from elsewhere." }
     },
     required: ["query"]
   }
@@ -4477,8 +4479,9 @@ function serve() {
         const query = String(msg.params?.arguments?.query ?? "").trim();
         if (!query) return { content: [{ type: "text", text: "Give a query describing the helper." }], isError: true };
         const limit = Math.min(50, Math.max(1, Number(msg.params.arguments.limit) || DEFAULT_LIMIT));
+        const includePrivate = msg.params.arguments.include_private !== false;
         const run2 = pending.catch(() => {
-        }).then(() => findHelper(query, startDir, limit));
+        }).then(() => findHelper(query, startDir, limit, includePrivate));
         pending = run2;
         return { content: [{ type: "text", text: await run2 }] };
       }
