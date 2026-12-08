@@ -1,7 +1,9 @@
 // SessionStart hook: in a Unity project, tell Claude before any code is written that existing helpers are searched
-// with find_helper first, and, when helper promotion is on but its package is not installed, to suggest installing it.
-// Silent outside a Unity project. Reads files only; never installs or writes anything.
+// with find_helper first, and, when package-first development is on, how the shared package stands: not installed or
+// not a git submodule yet (suggest the setup), or a submodule with uncommitted, unsubmitted or upstream changes.
+// Silent outside a Unity project. Reads files and local git state only; never fetches, installs or writes anything.
 // Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { readPromotion, promotionHint } = require('./project-config.cjs');
@@ -34,11 +36,7 @@ process.stdin.on('end', () => {
     `Logic needed twice or clearly general becomes a shared helper as ${reuse} describes.`;
   const promotion = readPromotion(cwd);
   if (promotion.enabled) text += ` ${promotionHint(cwd)}`;
-  if (promotion.enabled && promotion.package && !isInstalled(root, promotion.package)) {
-    text += ` Helper promotion targets ${promotion.package}, which this project does not have installed: ` +
-      `suggest installing it in one line${promotion.repo ? ` (see the ${promotion.repo} README for its install URL)` : ''}; ` +
-      'install it only after the user says yes.';
-  }
+  if (promotion.enabled && promotion.package) text += ` ${packageStatus(root, promotion)}`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
 });
 
@@ -58,4 +56,48 @@ function isInstalled(root, pkg) {
   } catch {
     return false;
   }
+}
+
+/**
+ * One sentence on how the shared package stands in the project.
+ * Runs `git` in the package folder (3 s limit each) when it is a submodule; reads the last fetched upstream state.
+ * @param {string} root The Unity project root.
+ * @param {import('./project-config.cjs').Promotion} promotion The package-first settings, with a package name.
+ * @returns {string} The sentence; `''` for a clean submodule that is level with upstream.
+ */
+function packageStatus(root, promotion) {
+  const pkg = promotion.package;
+  const dir = path.join(root, 'Packages', pkg);
+  const url = promotion.repo ? `https://github.com/${promotion.repo}.git` : '<its repository URL: ask the user>';
+  const setup = `git submodule add ${url} Packages/${pkg}, then remove ${pkg} from Packages/manifest.json`;
+  if (!isInstalled(root, pkg)) {
+    return `${pkg} is not installed in this project: suggest adding it as a git submodule in one line (${setup}); do it only after the user says yes.`;
+  }
+  // A submodule has a .git file pointing into the project's .git/modules; a plain embedded copy has none.
+  if (!fs.existsSync(path.join(dir, '.git'))) {
+    return `${pkg} is installed but not as a git submodule, so it cannot be extended yet: when the first change to it ` +
+      `is needed, suggest converting it in one line (${setup}); do it only after the user says yes.`;
+  }
+  /**
+   * Runs one git command in the package folder.
+   * @param {...string} args The git arguments.
+   * @returns {string} The trimmed output, or `''` when git fails or times out.
+   */
+  const git = (...args) => {
+    try {
+      return execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    } catch {
+      return '';
+    }
+  };
+  const notes = [];
+  if (git('status', '--porcelain')) notes.push('uncommitted changes');
+  const ahead = Number(git('rev-list', '--count', 'origin/main..HEAD')) || 0;
+  if (ahead) notes.push(`${ahead} commit(s) not on upstream main (unsubmitted, pending or rejected work)`);
+  const behind = Number(git('rev-list', '--count', 'HEAD..origin/main')) || 0;
+  if (behind) notes.push(`${behind} upstream commit(s) not merged in`);
+  if (!notes.length) return '';
+  return `Package submodule Packages/${pkg} (branch ${git('rev-parse', '--abbrev-ref', 'HEAD') || 'unknown'}): ${notes.join('; ')}, as of the last fetch. ` +
+    'Mention it in one line; before changing the package, fetch and merge origin/main into the branch (resolve conflicts, run the ' +
+    'package tests), and for work that upstream merged or rejected, move the branch back to origin/main or keep it, as the user decides.';
 }

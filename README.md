@@ -156,43 +156,53 @@ overrides](#package-catalog-and-project-overrides).
 
 ### Project settings (optional)
 
-**Your defaults for every project (Claude Code):** the plugin has three options,
-set when you enable it and stored under `pluginConfigs` in your user `settings.json`: *Helper promotion*
-(on/off), *Shared helper package* and *Shared helper repository*. They are stored
-per user, so with promotion on, every Unity project you open promotes new helpers
-without a file in the project. Other people who install the plugin keep their own
-options (promotion off by default).
+**Your defaults for every project (Claude Code):** the plugin has four options,
+set when you enable it and stored under `pluginConfigs` in your user `settings.json`:
+*Package-first mode*, *Package-first* (legacy on/off), *Shared package* and
+*Shared package repository*. They are stored per user, so every Unity project you
+open uses them without a file in the project. Other people who install the plugin
+keep their own options (mode `disabled` by default).
 
 Settings for one project live in `unity-perf.json` at the project root
 (the folder that holds `Assets/`). Commit it; each field it sets overrides your
-plugin options (for example `"enabled": false` turns promotion off in one
-project). Without file and options every setting keeps its default. Codex has no
-plugin options, so there only this file turns promotion on. Today it holds one
-setting, helper promotion:
+plugin options (for example `"mode": "disabled"` turns it off in one project).
+Without file and options every setting keeps its default. Codex has no plugin
+options, so there only this file turns it on. Today it holds one setting,
+package-first development:
 
 ```json
 {
   "promotion": {
-    "enabled": true,
+    "mode": "maintainer",
     "package": "com.momsesimspcl.utilities",
     "repo": "MomSesImSpcl/Utilities"
   }
 }
 ```
 
-- `promotion.enabled` (default `false`): with `true`, every new project-agnostic
-  helper (no types from the project's own assemblies, no project rules) also goes
-  to the shared helper package named in `package`, in three PRs: the project PR
-  with the helper marked `// promote: <package> #<package-PR>`, the package PR in
-  `repo`, and a swap PR that bumps the package and deletes the local copy once
-  the package PR is released. With promotion off, helpers stay in the project.
-  The full rule: [reuse and extension methods](knowledge/design/reuse-and-extensions.md).
+- `promotion.mode` (default `disabled`): where new project-agnostic code goes
+  (no types from the project's own assemblies, no project rules). With any other
+  mode, Claude decides before writing and puts it straight into the shared package,
+  edited as a git submodule at `Packages/<package>`; the project then commits the
+  updated submodule.
+  - `disabled`: use the package, never change it.
+  - `local`: commit on a branch in the submodule; no upstream PR.
+  - `contributor`: one upstream PR per helper group; the package owner merges.
+  - `maintainer`: as contributor, then run the package tests and enable
+    auto-merge, so the PR merges once its required checks pass. Claude never
+    changes the repository rules or required checks.
+
+  The legacy `promotion.enabled` still works: `true` means `contributor`,
+  `false` means `disabled`; `mode` wins when both are set. The full rule:
+  [reuse and extension methods](knowledge/design/reuse-and-extensions.md).
 - `promotion.package` and `promotion.repo`: the package name and its Git
   repository. Use your own; if either is missing, Claude asks instead of guessing.
 
 The hooks read the options and this file (they never write it) and name the
-package only when promotion is on. When the package is not installed in the
-project, the session-start hook has Claude suggest installing it (and install it only after you say yes).
+package only when the mode is not `disabled`. At session start the hook checks
+the submodule: not installed, installed but not a submodule, uncommitted
+changes, or commits ahead of or behind upstream `main`. It has Claude suggest
+the fix in one line (adding or converting the submodule only after you say yes).
 
 ### Try it without installing
 
@@ -265,9 +275,9 @@ its topic allows) and apply every layer that fits, opening only the matching
 topics. It suggests packages or plugins that would help (adding one only after you say yes) and runs no profiling,
 benchmark or review unless asked; it suggests (not starts) a full
 `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
-When the project's `unity-perf.json` turns helper promotion on (see [Project
+When package-first development is on (see [Project
 settings](#project-settings-optional)), the message also names the package and the
-promotion steps. The full message (about 2.6 KB) goes out on the
+steps for its mode. The full message (about 2.6 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does

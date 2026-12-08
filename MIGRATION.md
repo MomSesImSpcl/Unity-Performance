@@ -1,5 +1,18 @@
 # Skill structure migration
 
+## Twenty-second follow-up: package-first development
+
+- Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
+  replaced by package-first development: Claude decides before writing, and new
+  project-agnostic code goes straight into the shared package, edited as a git
+  submodule at `Packages/<package>`. See `knowledge/design/reuse-and-extensions.md`.
+- New setting `promotion.mode` (`disabled`, `local`, `contributor`, `maintainer`)
+  in `unity-perf.json` and plugin option `promotion_mode`. `promotion.enabled`
+  still works: `true` maps to `contributor`, `false` to `disabled`.
+- The session-start hook reports the submodule state (not installed, not a
+  submodule, uncommitted, ahead of or behind upstream `main`).
+- Existing `// promote:` markers in projects can stay or be removed; nothing reads them.
+
 ## Twenty-first follow-up: documentation in every language
 
 - New topic `knowledge/design/documentation-all-languages.md`: every language is

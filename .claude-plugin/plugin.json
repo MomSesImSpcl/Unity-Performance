@@ -1,6 +1,6 @@
 {
   "name": "unity-perf",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "description": "Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring.",
   "author": {
     "name": "MomSesImSpcl"
@@ -14,21 +14,27 @@
     }
   },
   "userConfig": {
+    "promotion_mode": {
+      "type": "string",
+      "title": "Package-first mode",
+      "description": "Default for every project: disabled, local, contributor or maintainer. New project-agnostic code goes straight into the shared package (a git submodule under Packages/). A project's unity-perf.json overrides it.",
+      "default": ""
+    },
     "promotion_enabled": {
       "type": "boolean",
-      "title": "Helper promotion",
-      "description": "Default for every project: new project-agnostic helpers also go to a shared helper package through PRs. A project's unity-perf.json overrides it.",
+      "title": "Package-first (legacy)",
+      "description": "Legacy on/off used when no mode is set: on means contributor.",
       "default": false
     },
     "promotion_package": {
       "type": "string",
-      "title": "Shared helper package",
-      "description": "UPM package name new helpers are promoted to, for example com.momsesimspcl.utilities.",
+      "title": "Shared package",
+      "description": "UPM package name new project-agnostic code goes to, for example com.momsesimspcl.utilities.",
       "default": ""
     },
     "promotion_repo": {
       "type": "string",
-      "title": "Shared helper repository",
+      "title": "Shared package repository",
       "description": "GitHub owner/name of that package's repository, for example MomSesImSpcl/Utilities.",
       "default": ""
     }
