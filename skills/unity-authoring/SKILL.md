@@ -12,6 +12,6 @@ Practical how-to for content and editor work. Read [the authoring index](../../k
 - **Creating or changing content in one area** (an animation, a shader, the lighting, an effect, a level blockout, NPC navigation, input actions, an editor tool): open that area's authoring topic and its linked performance topics, then do the work. When the work includes C#, the [core write rules](../../rules/unity-csharp-core.md) apply as for any code.
 - **A guide the user asked for** (set up Git for this Unity project, review the project settings, choose netcode, add script templates): read [the guides index](../../knowledge/guides/INDEX.md), open only that guide, inspect the project, list what is missing with its trade-off, and change things only after the user agrees to anything hard to undo. Guides are never opened unless the user asks for one.
 
-Choices that belong to the project owner (art direction, target platforms, netcode, which packages to add) are presented as options with trade-offs, not decided by the agent. Suggest packages that would help; never add them without the user's go-ahead.
+Choices that belong to the project owner (art direction, target platforms, netcode, which packages to add) are presented as options with trade-offs, not decided by the agent. Suggest packages that would help; add one only after the user says yes.
 
 Related skills: code-standards covers C# conventions and design; unity-performance covers bottlenecks and optimization; csharp-zero-gc covers allocation-free plans. Load a sibling only when that distinct workflow is needed.

@@ -331,7 +331,7 @@ function featureHint(prompt, sessionId, root, cwd) {
   if (!NEW_FEATURE.test(prompt) || !unannounced([{ name: 'package catalog' }], sessionId).length) return '';
   const own = readOverrides(cwd);
   return `New functionality: before writing it, check the Unity package catalog (${path.join(root, 'knowledge', 'packages', 'INDEX.md')}) ` +
-    `for a package that already covers it; open only the matching group. Suggest a missing package in one line, never add it.` +
+    `for a package that already covers it; open only the matching group. Suggest a missing package in one line; add it only after the user says yes.` +
     (own.length ? ` The project's own choices (${OVERRIDES_FILE}) win: ${own.map(describe).join('; ')}.` : '');
 }
 

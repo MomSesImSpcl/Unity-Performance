@@ -1,5 +1,11 @@
 # Skill structure migration
 
+## Nineteenth follow-up: packages added after a yes
+
+- Rules, hooks, the package catalog and the README said "suggest, never add" for
+  packages and plugins. They now say: suggest it in one line with why, and add it
+  only after the user says yes. Same for installing the promotion package.
+
 ## Eighteenth follow-up: private members in the helper index
 
 - **Index:** `find_helper` now also indexes private and protected members (and

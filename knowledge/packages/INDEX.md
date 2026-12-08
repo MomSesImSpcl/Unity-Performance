@@ -3,7 +3,7 @@
 Every Unity built-in module and registry package, one line each with its docs. Open it before writing a new system or tool: if a package already covers the feature, use it. Open only the matching group.
 
 - The project's own choices win: read `.unity-perf/package-overrides.md` in the project if it exists (template: [package overrides](../../templates/package-overrides.md)). Never create, edit or migrate that file unless the user asks; never invent a docs link for it.
-- Check `Packages/manifest.json` first: use an installed package directly; suggest a missing one in one line with why, never add it.
+- Check `Packages/manifest.json` first: use an installed package directly; suggest a missing one in one line with why; add it only after the user says yes.
 - Performance rules for a package live in its area's category, not here. Replacements the docs state: [replacements](replacements.md).
 
 - [Core engine modules](modules-core.md): accessibility to 2D physics: AI, animation, audio, JSON, particles, physics
