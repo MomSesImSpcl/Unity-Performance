@@ -22,7 +22,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | done | 36 findings; C# 7-15 feature matrix by requirement (E4 probes with Unity Roslyn 4.10, E2 for 13-15); C# 7/8 allocation pitfalls; C# 9 equivalents for later features |
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | done | 15 findings; function pointer codegen per backend (mono_ldftn, IL2CPP calli), open vs closed static delegates, SkipLocalsInit only for stackalloc on IL2CPP, nint index conversions |
 | A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | done | 27 findings; spec rules checked vs Unity Roslyn 4.10 IL, il2cpp C++, Mono source: defensive-copy triggers, foreach/Dispose, T[,] Get cost, generic is/==null boxing per backend, new T() = Activator, declaration-order struct layout |
-| A17 | C# language design repository | https://github.com/dotnet/csharplang | todo |  |
+| A17 | C# language design repository | https://github.com/dotnet/csharplang | done | 11 findings; csharplang 3f30c33; Roslyn runtime-feature gates vs Unity assemblies; Unity Roslyn 4.10 ceiling C# 12; MemoryMarshal.CreateSpan lifetimes unchecked; corrects A14-F22/F28 |
 | A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | done | 8 findings; Unity csc 4.10.0-3.25064.8 commit 85262f5; string switch hashing rules, jump table >50% density, interpolation never cheaper than + on Unity refs, typeof(T)==typeof(X) idiom zero-cost, ReadOnlySpan<T> constant data by element type |
 | A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | todo |  |
 
@@ -400,3 +400,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z043 | Roslyn PR 58288 cache static method group delegates | https://github.com/dotnet/roslyn/pull/58288 | todo | C# 11 gate for delegate caching (found by A18) |
 
 | Z044 | Roslyn Lowering at Unity's commit | https://github.com/dotnet/roslyn/tree/85262f5f51be12867c1c2776d7a2be55251c04be/src/Compilers/CSharp/Portable/Lowering | todo | what Unity's compiler emits (found by A18) |
+
+| Z045 | ECMA-335 augments | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Ecma-335-Augments.md | todo | byref fields, byref-like generics rules (found by A17) |
+
+| Z046 | Byref-like generics design | https://github.com/dotnet/runtime/blob/main/docs/design/features/byreflike-generics.md | todo | runtime needs for allows ref struct (found by A17) |
+
+| Z047 | InlineArrayAttribute issue 61135 | https://github.com/dotnet/runtime/issues/61135 | todo | inline array layout rules (found by A17) |
+
+| Z048 | Collection-literals working group notes | https://github.com/dotnet/csharplang/tree/main/meetings/working-groups/collection-literals | todo | stack vs heap lowering decisions (found by A17) |
+
+| Z049 | NLinq (struct-functor LINQ) | https://github.com/agocke/NLinq | todo | struct functor example (found by A17) |
+
+| Z050 | C# standard ref-safe contexts | https://github.com/dotnet/csharpstandard/blob/draft-v8/standard/variables.md#972-ref-safe-contexts | todo | C# 7.2 ref safety rules (found by A17) |
