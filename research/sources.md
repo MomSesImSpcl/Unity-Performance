@@ -17,7 +17,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | done |  |
 | A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
 | A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | todo |  |
-| A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | todo |  |
+| A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | done | 10 findings; GetAllocatedBytesForCurrentThread returns 0 on Unity (breaks existing alloc tests); 2.1 surface complete; span search not vectorized |
 | A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
 | A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | todo |  |
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | todo |  |
@@ -312,3 +312,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
+
+| Z001 | Announcing .NET Standard 2.1 | https://devblogs.microsoft.com/dotnet/announcing-net-standard-2-1/ | todo | why span APIs, Emit, SIMD need runtime support (found by A12) |
+
+| Z002 | The future of .NET Standard | https://devblogs.microsoft.com/dotnet/the-future-of-net-standard/ | todo | why no version after 2.1 (found by A12) |
+
+| Z003 | Cross-platform targeting for .NET libraries | https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/cross-platform-targeting | todo | multi-targeting rules (found by A12) |
+
+| Z004 | netstandard2.1 API list | https://github.com/dotnet/standard/blob/v2.1.0/docs/versions/netstandard2.1.md | todo | full contract; A13 scope (found by A12) |
