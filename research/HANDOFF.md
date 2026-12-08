@@ -30,6 +30,11 @@ Compatibility baseline: exact C# language features supported and unsupported in 
 
 A → B (Burst) → C (runtime guidelines) → D (MS docs) → N (analyzers) → E (Toub series) → K, L (Unity perf, GC) → I (algorithms, SIMD) → H (compilers) → G (CPU) → F (source code targets) → J (C# libraries) → M (experts) → O (benchmarking) → X/Z leftovers.
 
+## Decisions
+
+- 2026-12-08, Mark: no scope cut. All 228 sources, quality over speed; taking many 5-hour windows is fine. Effort Extra.
+- 2026-12-08, Mark: Ultracode off after batch A. Later batches run as parallel background subagents (Agent tool), 4–6 per round, one source each, using the agent prompt in `research/batch-workflow.js` as the template; the coordinator updates the ledger after each round.
+
 ## Open decisions
 
-- None yet.
+- Before any merge to `main`: whether `research/` ships with the plugin (the marketplace installs the whole repo) or stays on this branch only. Suggestion: keep it here and write the rule PRs from fresh `origin/main` branches.
