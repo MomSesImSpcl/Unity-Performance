@@ -16,7 +16,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | done | 18 findings; il2cpp.exe probe conversion: sealed overrides stay vtable calls, div-by-zero UB, eager cctor removes init checks, OptimizeSize full sharing costs |
 | A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | done |  |
 | A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
-| A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | todo |  |
+| A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | done | 8 findings; full API availability table vs local 6.6 assemblies; BitOperations, Intrinsics, CollectionsMarshal, Channels missing; Unsafe 6.0 extra assembly |
 | A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | done | 10 findings; GetAllocatedBytesForCurrentThread returns 0 on Unity (breaks existing alloc tests); 2.1 surface complete; span search not vectorized |
 | A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
 | A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | todo |  |
@@ -336,3 +336,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z011 | IL2CPP Internals: P/Invoke wrappers | https://unity.com/blog/engine-platform/il2cpp-internals-pinvoke-wrappers | todo | marshaling cost (found by A08) |
 
 | Z012 | IL2CPP full generic sharing (Unity 2022.1) | https://unity.com/blog/engine-platform/il2cpp-full-generic-sharing-in-unity-2022-1-beta | todo | cost of _fshared code (found by A08) |
+
+| Z013 | dotnet/standard netstandard 2.1 ref source | https://github.com/dotnet/standard/tree/release/3.0/src/netstandard/ref | todo | exact 2.1 API (found by A11) |
+
+| Z014 | dotnet/dotnet-api-docs XML | https://github.com/dotnet/dotnet-api-docs | todo | per-member netstandard versions (found by A11) |
+
+| Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | todo | which BCL calls become inline instructions (found by A11) |
+
+| Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | todo | stubbed GC APIs (found by A11) |
