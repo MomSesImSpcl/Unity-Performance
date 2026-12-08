@@ -1,7 +1,7 @@
 // Reads the plugin settings: the user's defaults (Claude Code plugin options, passed to hooks as
 // CLAUDE_PLUGIN_OPTION_* variables) overridden by the project's own unity-perf.json at the project root.
 // Read-only: no hook ever creates or rewrites the file. A missing, unreadable or malformed file means the
-// user's defaults; without those, the built-in defaults (promotion off).
+// user's defaults; without those, the built-in defaults (package-first development off).
 const fs = require('fs');
 const path = require('path');
 
@@ -9,18 +9,40 @@ const path = require('path');
 const CONFIG_FILE = 'unity-perf.json';
 
 /**
- * Helper promotion settings.
+ * How Claude works with the shared helper package, from least to most autonomous:
+ * `disabled` uses the package without changing it; `local` extends it without upstream PRs; `contributor` also
+ * opens upstream PRs for the owner to merge; `maintainer` also merges them once the required checks pass.
+ */
+const MODES = ['disabled', 'local', 'contributor', 'maintainer'];
+
+/**
+ * Package-first settings (the `promotion` object in unity-perf.json, kept under its old name).
  * @typedef {object} Promotion
- * @property {boolean} enabled True if helper promotion is on, false otherwise.
- * @property {string} package The package new helpers are promoted to, or `''` when none is set.
- * @property {string} repo The repository of that package, or `''` when none is set.
+ * @property {string} mode One of {@link MODES}.
+ * @property {boolean} enabled True if the mode is not `disabled`, false otherwise.
+ * @property {string} package The shared helper package, or `''` when none is set.
+ * @property {string} repo The GitHub owner/name of that package's repository, or `''` when none is set.
  */
 
 /**
- * The user's promotion defaults from the plugin options; fields the user did not set stay undefined.
+ * Turns a mode setting into one of {@link MODES}. A legacy `enabled` flag maps `true` to `contributor`, which is
+ * what promotion did before modes existed, and `false` to `disabled`.
+ * @param {*} mode The `mode` value, any type.
+ * @param {*} enabled The legacy `enabled` value, any type.
+ * @returns {string|undefined} The mode, or undefined when neither value is set or valid.
+ */
+function toMode(mode, enabled) {
+  const m = typeof mode === 'string' ? mode.trim().toLowerCase() : '';
+  if (MODES.includes(m)) return m;
+  if (typeof enabled === 'boolean') return enabled ? 'contributor' : 'disabled';
+  return undefined;
+}
+
+/**
+ * The user's defaults from the plugin options; fields the user did not set stay undefined.
  * @param {Object<string, string|undefined>} [env] The environment holding the `CLAUDE_PLUGIN_OPTION_PROMOTION_*`
  * variables; `process.env` by default.
- * @returns {{enabled: boolean|undefined, package: string|undefined, repo: string|undefined}} The user's defaults.
+ * @returns {{mode: string|undefined, package: string|undefined, repo: string|undefined}} The user's defaults.
  */
 function userPromotion(env = process.env) {
   /**
@@ -31,7 +53,7 @@ function userPromotion(env = process.env) {
   const text = (key) => (typeof env[key] === 'string' && env[key].trim() !== '' ? env[key].trim() : undefined);
   const enabled = text('CLAUDE_PLUGIN_OPTION_PROMOTION_ENABLED');
   return {
-    enabled: enabled === undefined ? undefined : enabled.toLowerCase() === 'true',
+    mode: toMode(text('CLAUDE_PLUGIN_OPTION_PROMOTION_MODE'), enabled === undefined ? undefined : enabled.toLowerCase() === 'true'),
     package: text('CLAUDE_PLUGIN_OPTION_PROMOTION_PACKAGE'),
     repo: text('CLAUDE_PLUGIN_OPTION_PROMOTION_REPO'),
   };
@@ -52,11 +74,11 @@ function projectPromotion(cwd) {
 }
 
 /**
- * Returns the promotion settings for the project at cwd: each field the project sets wins over the user's default.
+ * Returns the settings for the project at cwd: each field the project sets wins over the user's default.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @param {Object<string, string|undefined>} [env] The environment holding the user's plugin options; `process.env`
  * by default.
- * @returns {Promotion} The merged settings; promotion is off unless the project or the user turns it on.
+ * @returns {Promotion} The merged settings; the mode is `disabled` unless the project or the user sets another.
  */
 function readPromotion(cwd, env = process.env) {
   const user = userPromotion(env);
@@ -67,12 +89,23 @@ function readPromotion(cwd, env = process.env) {
    * @returns {string|undefined} The trimmed string, or undefined when `v` is not a string.
    */
   const str = (v) => (typeof v === 'string' ? v.trim() : undefined);
-  const enabled = typeof project.enabled === 'boolean' ? project.enabled : user.enabled === true;
-  return { enabled, package: str(project.package) ?? user.package ?? '', repo: str(project.repo) ?? user.repo ?? '' };
+  const mode = toMode(project.mode, project.enabled) ?? user.mode ?? 'disabled';
+  return { mode, enabled: mode !== 'disabled', package: str(project.package) ?? user.package ?? '', repo: str(project.repo) ?? user.repo ?? '' };
 }
 
+/** What Claude does with a finished helper group in each mode after `disabled`. */
+const MODE_STEPS = {
+  local: 'commit it on a local branch in the submodule and open no upstream pull request',
+  contributor: 'commit it on its own branch in the submodule and open one pull request per helper group upstream, ' +
+    'with a Conventional Commits title; never merge it',
+  maintainer: 'commit it on its own branch in the submodule, open one pull request per helper group upstream with a ' +
+    'Conventional Commits title, run the package tests, and enable auto-merge (`gh pr merge --auto --squash`) so it ' +
+    'merges once the required checks pass; never change the repository rules or required checks',
+};
+
 /**
- * One hook sentence about promotion, or '' when it is off; a missing package or repo makes Claude ask, never guess.
+ * One hook sentence about package-first development, or '' when it is off; a missing package or repo makes Claude
+ * ask, never guess.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @returns {string} The sentence, or `''`.
  */
@@ -82,8 +115,10 @@ function promotionHint(cwd) {
   const target = p.package
     ? `${p.package}${p.repo ? ` (repo ${p.repo})` : ' (no repo given: ask the user for it, never guess one)'}`
     : 'the shared helper package (none named: ask the user which package and repo, never guess)';
-  return `Helper promotion is on (plugin options or ${CONFIG_FILE}): a new project-agnostic helper group also goes to ${target} ` +
-    'in the project PR, package PR and swap PR steps of the design reuse topic, marked `// promote: <package> #<package-PR>`.';
+  return `Package-first development is on, mode ${p.mode} (plugin options or ${CONFIG_FILE}): decide before writing; ` +
+    `new project-agnostic functionality goes straight into ${target}, as the design reuse topic describes. ` +
+    `Edit the package only in its git submodule (at Packages/<package>, or elsewhere through a file: dependency), never in Library/PackageCache; ${MODE_STEPS[p.mode]}; ` +
+    'then commit the updated submodule in the project.';
 }
 
-module.exports = { CONFIG_FILE, readPromotion, promotionHint };
+module.exports = { CONFIG_FILE, MODES, readPromotion, promotionHint };

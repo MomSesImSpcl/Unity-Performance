@@ -21,6 +21,6 @@ Cohesion, coupling, design patterns, anti-patterns, SOLID, naming and style. Ope
 - [ScriptableObjects](scriptableobjects.md): shared data, Editor persistence trap, event channels, strategy and type object assets, serializing interfaces
 - [ScriptableObjects at runtime](scriptableobjects-runtime.md): callbacks, per-instance copies, destroying, JSON and mods
 - [ScriptableObject patterns](scriptableobjects-patterns.md): runtime sets, extendable enums, input reader, channel debugging
-- [Reuse and extension methods](reuse-and-extensions.md): search order, shared helpers, opt-in promotion to a helper package
+- [Reuse and extension methods](reuse-and-extensions.md): search order, shared helpers, package-first modes
 - [Clean-code habits and smells](clean-code-habits.md): DRY, smells, test loop
 - [Code docs in every language](documentation-all-languages.md): C# coverage, native format
