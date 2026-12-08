@@ -6,16 +6,16 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | todo |  |
-| A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | todo |  |
+| A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | partial | core scope done; unread pages listed in findings/A01.md Status |
+| A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | done |  |
 | A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | todo |  |
 | A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | todo |  |
-| A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | todo |  |
-| A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | todo |  |
+| A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | done |  |
+| A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | done |  |
 | A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | todo |  |
 | A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | todo |  |
-| A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | todo |  |
-| A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | todo |  |
+| A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | done |  |
+| A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
 | A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | todo |  |
 | A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | todo |  |
 | A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
