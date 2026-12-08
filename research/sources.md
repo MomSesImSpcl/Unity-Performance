@@ -24,7 +24,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | done | 27 findings; spec rules checked vs Unity Roslyn 4.10 IL, il2cpp C++, Mono source: defensive-copy triggers, foreach/Dispose, T[,] Get cost, generic is/==null boxing per backend, new T() = Activator, declaration-order struct layout |
 | A17 | C# language design repository | https://github.com/dotnet/csharplang | done | 11 findings; csharplang 3f30c33; Roslyn runtime-feature gates vs Unity assemblies; Unity Roslyn 4.10 ceiling C# 12; MemoryMarshal.CreateSpan lifetimes unchecked; corrects A14-F22/F28 |
 | A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | done | 8 findings; Unity csc 4.10.0-3.25064.8 commit 85262f5; string switch hashing rules, jump table >50% density, interpolation never cheaper than + on Unity refs, typeof(T)==typeof(X) idiom zero-cost, ReadOnlySpan<T> constant data by element type |
-| A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | todo |  |
+| A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | done | 15 findings; IL2CPP reference stores unordered vs Mono release barrier (ARM64 publication hazard), tail./unaligned./volatile cpblk dropped by IL2CPP, cpblk/initblk lowering, class-init checks on beforefieldinit structs |
 
 ## B
 
@@ -420,3 +420,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z053 | SimplestPluginExample | https://github.com/Unity-Technologies/SimplestPluginExample | todo | minimal native plug-in (found by A01) |
 
 | Z054 | mimalloc | https://github.com/microsoft/mimalloc | todo | design of default 6.6 native allocator (found by A01) |
+
+| Z055 | .NET memory model | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Memory-model.md | todo | CoreCLR memory model baseline (found by A19) |
+
+| Z056 | Unity Mono memory-access.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/memory-access.c | todo | cpblk/unaligned/barrier lowering (found by A19) |
+
+| Z057 | Unity Mono mini-arm64.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/mini-arm64.c | todo | ARM64 barrier and localloc codegen (found by A19) |
+
+| Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | todo | managed memcpy behind cpblk (found by A19) |
