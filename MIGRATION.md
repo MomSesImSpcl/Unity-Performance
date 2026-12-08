@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Seventeenth follow-up: `find_helper` for every code search
+
+- **`SessionStart` hook** and the **`find_helper` description** now tell Claude to
+  search C# code with `find_helper` first, before grep, whenever it looks for
+  code (where something is handled, what an API offers), not only before writing
+  a helper. The helper rule itself is unchanged.
+
 ## Sixteenth follow-up: helper search and promotion without asking
 
 - **`SessionStart` hook** (`hooks/session-start.cjs`): in a Unity project it adds

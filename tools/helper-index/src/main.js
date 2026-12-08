@@ -31,13 +31,14 @@ async function findHelper(query, startDir, limit = DEFAULT_LIMIT) {
 
 const TOOL = {
   name: 'find_helper',
-  description: 'Search the Unity project\'s own C# code, its packages (Assets, Packages, Library/PackageCache) for existing ' +
-    'helpers before writing a new one. Ranks public and internal types, methods, properties and fields by their ' +
+  description: 'Search the Unity project\'s own C# code and its packages (Assets, Packages, Library/PackageCache) by what ' +
+    'the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an ' +
+    'existing helper before writing a new one. Ranks public and internal types, methods, properties and fields by their ' +
     'name, signature and <summary> (BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").',
   inputSchema: {
     type: 'object',
     properties: {
-      query: { type: 'string', description: 'What the helper does, in words and likely identifier parts.' },
+      query: { type: 'string', description: 'What the code does, in words and likely identifier parts.' },
       limit: { type: 'integer', minimum: 1, maximum: 50, description: `Results to return (default ${DEFAULT_LIMIT}).` },
     },
     required: ['query'],
