@@ -1,8 +1,11 @@
 // UserPromptSubmit hook: when a request mentions a content or editor-workflow area (animation, shaders, lighting,
 // VFX, level design...), point Claude to that area's authoring topics only. Silent for everything else.
+// Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout; new-feature requests also get
+// a one-time pointer to the package catalog.
 const path = require('path');
 const { AREAS, unannounced, message, featureHint } = require('./authoring-areas.cjs');
 
+/** The raw hook input, collected from stdin until it ends. */
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
 process.stdin.on('end', () => {

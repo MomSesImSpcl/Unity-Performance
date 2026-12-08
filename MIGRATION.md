@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Twenty-first follow-up: documentation in every language
+
+- New topic `knowledge/design/documentation-all-languages.md`: every language is
+  documented to the C# standard, in its own doc comment format (JSDoc, docstrings,
+  Doxygen, comment-based help and so on).
+- New `PostToolUse` hook `hooks/doc-review.cjs` reminds Claude of it after edits to
+  non-C# source files.
+- The plugin's own JavaScript (hooks, validator, helper index and its tests) is now
+  documented that way; no code changed.
+
 ## Twentieth follow-up: namespaces mirror folders
 
 - C# namespaces now mirror the folder path under the assembly root (was: "may

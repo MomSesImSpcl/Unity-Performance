@@ -5,11 +5,21 @@ const fs = require('fs');
 const path = require('path');
 const { Parser, Language } = require('web-tree-sitter');
 
-// The bundle sits in dist/ next to both .wasm files; tests and the build copy them there.
+/**
+ * The folder of both .wasm files: `UNITY_PERF_WASM_DIR`, else this file's folder.
+ * The bundle sits in dist/ next to both .wasm files; tests and the build copy them there.
+ */
 const WASM_DIR = process.env.UNITY_PERF_WASM_DIR || __dirname;
+/** @type {Promise<Parser>|undefined} The shared parser, set by the first {@link getParser} call. */
 let parserPromise;
 
-/** Returns the shared parser, loading the WASM runtime and the C# grammar on first use. */
+/**
+ * Returns the shared parser, loading the WASM runtime and the C# grammar on first use.
+ * Reads both .wasm files from {@link WASM_DIR}.
+ * @returns {Promise<Parser>} The parser, set to the C# grammar.
+ * @throws {Error} Rejects when a .wasm file cannot be read or loaded; the rejected promise is kept, so later calls
+ * fail too.
+ */
 function getParser() {
   parserPromise ??= (async () => {
     await Parser.init({ wasmBinary: fs.readFileSync(path.join(WASM_DIR, 'web-tree-sitter.wasm')) });
@@ -20,13 +30,20 @@ function getParser() {
   return parserPromise;
 }
 
+/** The entry kind of each tree-sitter type declaration node. */
 const TYPE_KINDS = {
   class_declaration: 'class', struct_declaration: 'struct', interface_declaration: 'interface',
   record_declaration: 'record', record_struct_declaration: 'record', enum_declaration: 'enum',
 };
+/** The entry kind of each tree-sitter member declaration node. */
 const MEMBER_KINDS = { method_declaration: 'method', property_declaration: 'property', field_declaration: 'field', delegate_declaration: 'delegate' };
 
-/** True when the declaration is visible outside its type: public, internal or protected internal (default rules applied). */
+/**
+ * True when the declaration is visible outside its type: public, internal or protected internal (default rules applied).
+ * @param {import('web-tree-sitter').Node} node The declaration node.
+ * @param {string|null} parentKind The kind of the enclosing type from {@link TYPE_KINDS}, or null at namespace level.
+ * @returns {boolean} True if the declaration is visible outside its type, false otherwise.
+ */
 function isVisible(node, parentKind) {
   const mods = node.children.filter(c => c.type === 'modifier').map(c => c.text);
   if (mods.includes('public') || mods.includes('internal')) return !mods.includes('private');
@@ -35,7 +52,12 @@ function isVisible(node, parentKind) {
   return parentKind === null && (node.type in TYPE_KINDS || node.type === 'delegate_declaration'); // Top-level types default to internal.
 }
 
-/** The declaration text without attributes and body, whitespace collapsed; a field shows only the given variable. */
+/**
+ * The declaration text without attributes and body, whitespace collapsed; a field shows only the given variable.
+ * @param {import('web-tree-sitter').Node} node The declaration node.
+ * @param {import('web-tree-sitter').Node} [variable] The field's `variable_declarator`; undefined for other members.
+ * @returns {string} The signature, cut to 240 characters with `...`.
+ */
 function signatureOf(node, variable) {
   const start = node.children.find(c => c.type !== 'attribute_list' && c.type !== 'comment')?.startIndex ?? node.startIndex;
   const stop = node.childForFieldName('body') ?? node.childForFieldName('accessors') ?? node.childForFieldName('value') ??
@@ -46,7 +68,12 @@ function signatureOf(node, variable) {
   return text.length > 240 ? `${text.slice(0, 237)}...` : text;
 }
 
-/** Plain text of the /// <summary> right before the declaration ('' when there is none). */
+/**
+ * Plain text of the /// <summary> right before the declaration ('' when there is none).
+ * A doc comment without a `<summary>` gives its whole text, or `''` when it uses `<inheritdoc>`.
+ * @param {import('web-tree-sitter').Node} node The declaration node.
+ * @returns {string} The summary with tags resolved to their text, cut to 300 characters with `...`.
+ */
 function summaryOf(node) {
   const lines = [];
   for (let s = node.previousSibling; s?.type === 'comment' && s.text.startsWith('///'); s = s.previousSibling) lines.unshift(s.text);
@@ -62,21 +89,47 @@ function summaryOf(node) {
   return text.length > 300 ? `${text.slice(0, 297)}...` : text;
 }
 
-/** The variable_declarator nodes of a field (one field_declaration can declare several variables). */
+/**
+ * The variable_declarator nodes of a field (one field_declaration can declare several variables).
+ * @param {import('web-tree-sitter').Node} node The `field_declaration` node.
+ * @returns {import('web-tree-sitter').Node[]} The declarators in source order; empty when there are none.
+ */
 function fieldVariables(node) {
   const decl = node.children.find(c => c.type === 'variable_declaration');
   return (decl?.children ?? []).filter(c => c.type === 'variable_declarator');
 }
 
 /**
+ * One index entry.
+ * @typedef {object} Entry
+ * @property {string} name The full name: namespace, enclosing types and member, joined with dots.
+ * @property {string} kind `class`, `struct`, `interface`, `record`, `enum`, `method`, `property`, `field` or `delegate`.
+ * @property {string} signature The declaration text from {@link signatureOf}.
+ * @property {string} summary The doc comment text from {@link summaryOf}.
+ * @property {number} line The 1-based line of the member's name.
+ * @property {true} [private] Set only for members not visible outside their type.
+ */
+
+/**
  * Extracts the index entries of one C# source text.<br/>
  * Entry: { name: 'Namespace.Type.Member', kind, signature, summary, line, private? } with a 1-based line; private is
  * true only for members not visible outside their type.
+ * @param {string} source The C# source text.
+ * @returns {Promise<Entry[]>} The entries in source order.
+ * @throws {Error} Rejects when the parser cannot be loaded ({@link getParser}).
  */
 async function extractEntries(source) {
   const parser = await getParser();
   const tree = parser.parse(source);
   const entries = [];
+  /**
+   * Adds the entries of every declaration below a node to `entries`, recursing into namespaces and types.
+   * @param {import('web-tree-sitter').Node} parent The node whose children are visited.
+   * @param {string} ns The enclosing namespace, or `''`.
+   * @param {string[]} typePath The names of the enclosing types, outermost first.
+   * @param {string|null} parentKind The kind of the enclosing type, or null at namespace level.
+   * @param {boolean} hidden True if an enclosing type is not visible outside its own parent, false otherwise.
+   */
   const visit = (parent, ns, typePath, parentKind, hidden) => {
     for (const node of parent.namedChildren) {
       if (node.type === 'namespace_declaration' || node.type === 'file_scoped_namespace_declaration') {
@@ -90,6 +143,13 @@ async function extractEntries(source) {
       const memberKind = MEMBER_KINDS[node.type];
       if (!typeKind && !memberKind) continue;
       const isPrivate = hidden || !isVisible(node, parentKind); // Members of a hidden type are hidden too.
+      /**
+       * Adds one entry for the current declaration to `entries`.
+       * @param {string} name The member name.
+       * @param {import('web-tree-sitter').Node} nameNode The name node, whose row gives the line.
+       * @param {string} kind The entry kind.
+       * @param {import('web-tree-sitter').Node} [variable] The field's `variable_declarator`, for fields only.
+       */
       const add = (name, nameNode, kind, variable) => entries.push({
         name: [ns, ...typePath, name].filter(Boolean).join('.'),
         kind,

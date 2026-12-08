@@ -5,15 +5,23 @@ const path = require('path');
 const { extractEntries } = require('./parse');
 const { Bm25, entryTokens } = require('./bm25');
 
+/** The folders below a project root that are indexed. */
 const SCOPE = ['Assets', 'Packages', path.join('Library', 'PackageCache')];
+/** The format version of the saved index; an index of another version is rebuilt from scratch. */
 const INDEX_VERSION = 2; // 2: private members indexed and marked.
 
-/** True when dir looks like a Unity project root. */
+/**
+ * True when dir looks like a Unity project root.
+ * @param {string} dir The folder.
+ * @returns {boolean} True if the folder holds Assets/ and ProjectSettings/, false otherwise.
+ */
 const isUnityRoot = (dir) => fs.existsSync(path.join(dir, 'Assets')) && fs.existsSync(path.join(dir, 'ProjectSettings'));
 
 /**
  * The Unity project root at or above start, else one directly below it (a repository holding the project in a
  * subfolder), else null.
+ * @param {string} start The folder to start from.
+ * @returns {string|null} The project root, or null when none is found.
  */
 function findUnityRoot(start) {
   for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
@@ -28,15 +36,34 @@ function findUnityRoot(start) {
   return null;
 }
 
+/**
+ * The path of a project's saved index.
+ * @param {string} root The Unity project root.
+ * @returns {string} The path of `Library/UnityPerfIndex/index.json` below `root`.
+ */
 const indexPath = (root) => path.join(root, 'Library', 'UnityPerfIndex', 'index.json');
+/**
+ * The index key of a file: its path relative to the project root, with forward slashes.
+ * @param {string} root The Unity project root.
+ * @param {string} file The file path.
+ * @returns {string} The key, such as `Assets/Scripts/Inventory.cs`.
+ */
 const toKey = (root, file) => path.relative(root, file).split(path.sep).join('/');
 
-// Test folders (Tests, Unity.Collections.Tests) hold no helpers to reuse and crowd the results.
+/** Test folders (Tests, Unity.Collections.Tests) hold no helpers to reuse and crowd the results. */
 const TEST_DIR = /(^|\.)Tests?$/i;
 
-/** Every .cs file in the scope folders; skips hidden and test folders and the "~" folders Unity ignores (Samples~). */
+/**
+ * Every .cs file in the scope folders; skips hidden and test folders and the "~" folders Unity ignores (Samples~).
+ * @param {string} root The Unity project root.
+ * @returns {string[]} The file paths, joined onto `root`; unreadable folders are skipped.
+ */
 function listSources(root) {
   const files = [];
+  /**
+   * Adds the .cs files below a folder to `files`, recursively.
+   * @param {string} dir The folder.
+   */
   const walk = (dir) => {
     let list;
     try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -51,7 +78,27 @@ function listSources(root) {
   return files;
 }
 
-/** The saved index, or null when there is none or it is from another format version. */
+/**
+ * The file record of one source file.
+ * @typedef {object} FileRecord
+ * @property {number} mtimeMs The file's modification time when it was parsed.
+ * @property {number} size The file's size in bytes when it was parsed.
+ * @property {Array<object>} entries The file's entries, as `extractEntries` returns them.
+ */
+
+/**
+ * The helper index of one project.
+ * @typedef {object} Index
+ * @property {number} version The format version, {@link INDEX_VERSION}.
+ * @property {Object<string, FileRecord>} files The record of each source file, by {@link toKey} key.
+ */
+
+/**
+ * The saved index, or null when there is none or it is from another format version.
+ * @param {string} root The Unity project root.
+ * @param {string} [file] The index file; {@link indexPath} of `root` by default.
+ * @returns {Index|null} The index, or null when the file is missing, unreadable, invalid or of another version.
+ */
 function loadIndex(root, file = indexPath(root)) {
   try {
     const index = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -61,7 +108,14 @@ function loadIndex(root, file = indexPath(root)) {
   }
 }
 
-/** Writes the index atomically, so a reader never sees half a file. */
+/**
+ * Writes the index atomically, so a reader never sees half a file.
+ * Creates the folder, writes `<file>.<pid>.tmp` and renames it over the index file.
+ * @param {string} root The Unity project root.
+ * @param {Index} index The index to save.
+ * @param {string} [file] The index file; {@link indexPath} of `root` by default.
+ * @throws {Error} When the folder or file cannot be written.
+ */
 function saveIndex(root, index, file = indexPath(root)) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
@@ -69,7 +123,12 @@ function saveIndex(root, index, file = indexPath(root)) {
   fs.renameSync(tmp, file);
 }
 
-/** Parses one file into its index record; an unreadable file becomes an empty record. */
+/**
+ * Parses one file into its index record; an unreadable file becomes an empty record.
+ * @param {string} file The .cs file path.
+ * @param {fs.Stats} stat The file's stats, stored to detect later changes.
+ * @returns {Promise<FileRecord>} The record.
+ */
 async function recordOf(file, stat) {
   let entries = [];
   try { entries = await extractEntries(fs.readFileSync(file, 'utf8')); } catch { /* Unreadable or unparsable: no entries. */ }
@@ -79,6 +138,11 @@ async function recordOf(file, stat) {
 /**
  * Brings the index of root up to date: parses new and changed files, drops deleted ones.<br/>
  * Returns { index, changed } where changed counts reparsed or removed files.
+ * Does not save the index; see {@link saveIndex}.
+ * @param {string} root The Unity project root.
+ * @param {Index|null} [index] The index to update in place; the saved one ({@link loadIndex}) by default, or a new one
+ * when that is null.
+ * @returns {Promise<{index: Index, changed: number}>} The updated index and the number of reparsed or removed files.
  */
 async function refreshIndex(root, index = loadIndex(root)) {
   index ??= { version: INDEX_VERSION, files: {} };
@@ -99,10 +163,23 @@ async function refreshIndex(root, index = loadIndex(root)) {
   return { index, changed };
 }
 
-/** All entries of an index, each with its file key. */
+/**
+ * All entries of an index, each with its file key.
+ * @param {Index} index The index.
+ * @returns {Array<object>} Copies of the entries, each with a `file` property.
+ */
 const allEntries = (index) => Object.entries(index.files).flatMap(([file, r]) => r.entries.map(e => ({ ...e, file })));
 
-/** Top-k entries of the project for a free-text query. */
+/**
+ * Top-k entries of the project for a free-text query.
+ * Builds a new {@link Bm25} over the whole index on every call.
+ * @param {Index} index The index.
+ * @param {string} query The free-text query.
+ * @param {number} [limit] The most results to return; 10 by default.
+ * @param {boolean} [includePrivate] True to include members not visible outside their type, false otherwise; true by
+ * default.
+ * @returns {Array<{entry: object, score: number}>} The results, best first.
+ */
 function search(index, query, limit, includePrivate = true) {
   return new Bm25(allEntries(index)).search(query, limit, includePrivate ? undefined : (e) => !e.private);
 }
@@ -110,12 +187,18 @@ function search(index, query, limit, includePrivate = true) {
 // A new method whose own BM25 score is matched this closely by another member is reported as a likely duplicate.
 // Measured on a Unity 6 project (59k entries): near-copies with reworded docs scored 0.60-0.71, unrelated methods <= 0.44.
 // shortcut: one fixed ratio from one real project; make it configurable if it misfires elsewhere.
+/** The share of a new method's own score another method must reach to be reported as a likely duplicate. */
 const DUPLICATE_RATIO = 0.6;
 
 /**
  * Updates the index for one edited .cs file and returns likely duplicates of the methods the edit added:
  * [{ added, existing }]. Returns [] when the file is outside a Unity project or the project has no index yet
  * (the find_helper server builds it).
+ * Saves the updated index to the project's index file.
+ * @param {string} filePath The edited file.
+ * @returns {Promise<Array<{added: object, existing: object}>>} Each added method with its closest existing method,
+ * both with a `file` key; empty when nothing is close.
+ * @throws {Error} Rejects when the updated index cannot be saved.
  */
 async function checkEdit(filePath) {
   const file = path.resolve(filePath);

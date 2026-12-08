@@ -4,10 +4,12 @@
 // The full instructions go out once per session; later .cs edits get a one-line reminder to save context.
 // When the project has a helper index (built by the find_helper server), the edit also updates it and names
 // likely duplicates of the methods it added.
+// Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { promotionHint } = require('./project-config.cjs');
+/** The raw hook input, collected from stdin until it ends. */
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
 process.stdin.on('end', async () => {
@@ -57,7 +59,13 @@ process.stdin.on('end', async () => {
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + duplicates } }));
 });
 
-/** One message naming likely duplicates of the methods the edit added; '' without an index or when the bundle is missing. */
+/**
+ * One message naming likely duplicates of the methods the edit added; '' without an index or when the bundle is missing.
+ * Updates the project's helper index through `checkEdit` of `dist/helper-index.cjs`, which rewrites
+ * `Library/UnityPerfIndex/index.json` when the project already has one.
+ * @param {string} file The absolute path of the edited .cs file.
+ * @returns {Promise<string>} The message, starting with a space, or `''` when there is nothing to report.
+ */
 async function findDuplicates(file) {
   let found;
   try {
@@ -66,6 +74,11 @@ async function findDuplicates(file) {
     return ''; // Index tool missing or broken: the edit still gets the rule check.
   }
   if (!found.length) return '';
+  /**
+   * Formats an index entry as its name and location.
+   * @param {{name: string, file: string, line: number}} e The index entry.
+   * @returns {string} The entry as `Name (file:line)`.
+   */
   const where = (e) => `${e.name} (${e.file}:${e.line})`;
   return ' Probable duplicate helper: ' + found.slice(0, 3).map(d => `${where(d.added)} closely matches ${where(d.existing)}`).join('; ') +
     '. Reuse or extend the existing one instead of a second copy, or say why both are needed.';

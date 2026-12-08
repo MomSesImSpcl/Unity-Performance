@@ -7,6 +7,20 @@ const os = require('os');
 const path = require('path');
 const { OVERRIDES_FILE, readOverrides, describe } = require('./package-overrides.cjs');
 
+/**
+ * One content, editor-workflow or performance area.
+ * @typedef {object} Area
+ * @property {string} name The area's name, also its key in the per-session marker file.
+ * @property {string[]} files The area's topic files, resolved by {@link topicPath}.
+ * @property {string[]} [packages] Unity packages the area covers besides the ones its topic files name.
+ * @property {RegExp} words Words in a request that point to the area.
+ * @property {string[]} ext Lower-case asset file extensions, with the dot, that point to the area.
+ */
+
+/**
+ * Every area with its topic files, request words and asset extensions.
+ * @type {Area[]}
+ */
 const AREAS = [
   { name: 'animation import and rigs', files: ['animation-import-rigs.md'],
     words: /\b(import (?:an? )?animations?|animation import|fbx|rig type|humanoid|generic rig|avatar|retarget\w*|mixamo|mocap|motion capture|blend ?shapes?|shape keys?|morph targets?|split clips?)\b/i,
@@ -285,12 +299,25 @@ const AREAS = [
     ext: [] },
 ];
 
-/** Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/. */
+/**
+ * Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/.
+ * @param {string} root The plugin root.
+ * @param {string} file A file name from an area's `files`.
+ * @returns {string} The path of the topic file below `root`.
+ */
 function topicPath(root, file) {
   return path.join(root, 'knowledge', file.includes('/') ? file : path.join('authoring', file));
 }
 
-/** Returns the areas not yet announced in this session, and marks them announced. */
+/**
+ * Returns the areas not yet announced in this session, and marks them announced.
+ * Reads and rewrites the marker file `unity-perf-authoring-<session>` in the OS temp folder. Without a session id every
+ * area counts as new and nothing is written; a failed write is ignored, so the areas are still announced.
+ * @template {{name: string}} T
+ * @param {T[]} areas The areas that matched; only their `name` is read.
+ * @param {string|undefined} sessionId The hook's `session_id`.
+ * @returns {T[]} The areas from `areas` not announced before in this session.
+ */
 function unannounced(areas, sessionId) {
   const session = String(sessionId ?? '').replace(/[^\w-]/g, '');
   if (!session) return areas;
@@ -304,7 +331,13 @@ function unannounced(areas, sessionId) {
   return fresh;
 }
 
-/** Returns the Unity package names an area covers: its own list plus every package its topic files name. */
+/**
+ * Returns the Unity package names an area covers: its own list plus every package its topic files name.
+ * Reads the area's topic files; a missing topic is skipped.
+ * @param {Area} area The area.
+ * @param {string} root The plugin root.
+ * @returns {Set<string>} The package names, such as `com.unity.timeline`.
+ */
 function areaPackages(area, root) {
   const names = new Set(area.packages || []);
   for (const f of area.files) {
@@ -313,7 +346,14 @@ function areaPackages(area, root) {
   return names;
 }
 
-/** Builds the context line pointing to the topics of the given areas, plus the project's overrides for their packages. */
+/**
+ * Builds the context line pointing to the topics of the given areas, plus the project's overrides for their packages.
+ * Reads the areas' topic files ({@link areaPackages}) and the project's overrides file ({@link readOverrides}).
+ * @param {Area[]} areas The areas to announce.
+ * @param {string} root The plugin root.
+ * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
+ * @returns {string} The hook's `additionalContext` text.
+ */
 function message(areas, root, cwd) {
   const list = areas.map(a => `${a.name}: ${a.files.map(f => topicPath(root, f)).join(', ')}`).join('; ');
   const packages = new Set(areas.flatMap(a => [...areaPackages(a, root)]));
@@ -323,10 +363,19 @@ function message(areas, root, cwd) {
     (overrides.length ? ` Project overrides (${OVERRIDES_FILE}) win over these packages: ${overrides.map(describe).join('; ')}.` : '');
 }
 
-// A request for new functionality: point once per session to the package catalog and the project's own choices.
+/** A request for new functionality: point once per session to the package catalog and the project's own choices. */
 const NEW_FEATURE = /\b(add|implement|build|create|make|write|set up)\b[^.?!]{0,60}\b(system|feature|manager|tool|mechanic|support|module|service|pipeline)s?\b/i;
 
-/** Returns the one-line package hint for a new-feature request, or '' when the request is not one or was hinted already. */
+/**
+ * Returns the one-line package hint for a new-feature request, or '' when the request is not one or was hinted already.
+ * Marks the hint as sent in the session's marker file through {@link unannounced} and reads the project's overrides
+ * file ({@link readOverrides}).
+ * @param {string} prompt The user's request.
+ * @param {string|undefined} sessionId The hook's `session_id`.
+ * @param {string} root The plugin root.
+ * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
+ * @returns {string} The hint, or `''`.
+ */
 function featureHint(prompt, sessionId, root, cwd) {
   if (!NEW_FEATURE.test(prompt) || !unannounced([{ name: 'package catalog' }], sessionId).length) return '';
   const own = readOverrides(cwd);

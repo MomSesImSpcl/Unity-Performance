@@ -273,6 +273,14 @@ first `.cs` edit of a session; later edits get a one-line reminder (about
 Other files are ignored. It needs `node` on `PATH`. Codex does
 not run it.
 
+A second hook (`hooks/doc-review.cjs`) covers source files in other languages
+(JavaScript and TypeScript, `.jslib`, Python, C and C++, Go, Java, Kotlin, Lua,
+PowerShell, shell scripts and shaders): after an edit, it tells Claude to
+document the change to the same standard as C#, in the language's own doc
+comment format (`knowledge/design/documentation-all-languages.md`). Generated
+files under `dist/` or `node_modules/` and `.min.js` files are skipped. Same
+once-per-session full message and later one-line reminder.
+
 ### Authoring hooks (Claude Code)
 
 Content and editor tasks often involve no `.cs` file, so two more hooks route
