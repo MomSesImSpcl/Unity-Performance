@@ -1,0 +1,314 @@
+# Research source inventory
+
+Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number (X = "Additional links" section, Z = discovered secondary sources). Status: `todo`, `partial` (note says what is left), `done`, `skipped` (note says why), `failed` (note says why). Findings live in `findings/<ID>.md`.
+
+## A
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | todo |  |
+| A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | todo |  |
+| A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | todo |  |
+| A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | todo |  |
+| A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | todo |  |
+| A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | todo |  |
+| A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | todo |  |
+| A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | todo |  |
+| A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | todo |  |
+| A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | todo |  |
+| A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | todo |  |
+| A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | todo |  |
+| A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
+| A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | todo |  |
+| A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | todo |  |
+| A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | todo |  |
+| A17 | C# language design repository | https://github.com/dotnet/csharplang | todo |  |
+| A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | todo |  |
+| A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | todo |  |
+
+## B
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| B01 | Burst documentation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst | todo |  |
+| B02 | Introduction to Burst | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/introduction-to-burst | todo |  |
+| B03 | Burst C# language support | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support | todo |  |
+| B04 | Supported C#/.NET types | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-type-support | todo |  |
+| B05 | Supported System namespace APIs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-system-support | todo |  |
+| B06 | Burst intrinsics | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics | todo |  |
+| B07 | Processor-specific SIMD extensions | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/burst/csharp-burst-intrinsics/processors | todo |  |
+| B08 | Memory aliasing | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/optimization-overview/memory-aliasing | todo |  |
+| B09 | Burst AOT settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-aot-settings | todo |  |
+| B10 | Burst Editor settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-reference-overview/editor-burst-menu | todo |  |
+| B11 | Burst compilation in Play mode | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/synchronous | todo |  |
+| B12 | Enhanced Aliasing with Burst | https://unity.com/blog/technology/enhanced-aliasing-with-burst | todo |  |
+| B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | todo |  |
+| B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | todo |  |
+| B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | todo |  |
+| B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | todo |  |
+| B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | todo |  |
+| B18 | Unity ECS and Job System samples | https://github.com/Unity-Technologies/EntityComponentSystemSamples | todo |  |
+| B19 | Unity C# reference source | https://github.com/Unity-Technologies/UnityCsReference | todo |  |
+
+## C
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| C01 | .NET Runtime repository | https://github.com/dotnet/runtime | todo | also listed in F |
+| C02 | C# development instructions for AI agents | https://github.com/dotnet/runtime/blob/main/.github/instructions/csharp.instructions.md | todo |  |
+| C03 | All runtime AI instructions | https://github.com/dotnet/runtime/tree/main/.github/instructions | todo |  |
+| C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | todo |  |
+| C05 | Core runtime development instructions | https://github.com/dotnet/runtime/blob/main/.github/instructions/core-runtime.instructions.md | todo |  |
+| C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | todo |  |
+| C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | todo |  |
+| C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | todo |  |
+| C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | todo |  |
+| C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
+| C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
+| C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | todo | also listed in X |
+| C13 | .NET performance optimization agent | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/agents/optimizing-dotnet-performance.agent.md | todo |  |
+| C14 | .NET performance analysis skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md | todo |  |
+
+## D
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| D01 | Complete .NET performance analyzer rules | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/performance-warnings | todo | also listed in N |
+| D02 | Complete code analysis rule catalog | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ | todo |  |
+| D03 | Roslyn analyzers | https://github.com/dotnet/roslyn-analyzers | todo | also listed in N |
+| D04 | Unsafe code best practices | https://learn.microsoft.com/en-us/dotnet/standard/unsafe-code/best-practices | todo |  |
+| D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | todo |  |
+| D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | todo |  |
+| D07 | Hardware intrinsics in .NET Core | https://devblogs.microsoft.com/dotnet/hardware-intrinsics-in-net-core/ | todo |  |
+| D08 | Avoid memory allocations and data copies | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ | todo |  |
+| D09 | Reduce allocations using structs and ref language features | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ref-tutorial | todo |  |
+| D10 | Memory and Span types | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/ | todo |  |
+| D11 | Memory and Span usage guidelines | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines | todo |  |
+| D12 | .NET Framework performance tips | https://learn.microsoft.com/en-us/dotnet/framework/performance/performance-tips | todo |  |
+| D13 | Exceptions and performance | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions-and-performance | todo |  |
+| D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | todo |  |
+| D15 | Parallel programming pitfalls | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/potential-pitfalls-in-data-and-task-parallelism | todo |  |
+| D16 | Thread-safe collections | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/ | todo |  |
+| D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | todo |  |
+| D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | todo |  |
+| D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | todo |  |
+| D20 | .NET garbage collection fundamentals | https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals | todo |  |
+| D21 | .NET performance and diagnostics | https://learn.microsoft.com/en-us/dotnet/core/diagnostics/ | todo |  |
+
+## E
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | todo |  |
+| E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | todo |  |
+| E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | todo |  |
+| E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
+| E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | todo |  |
+| E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | todo |  |
+| E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
+| E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | todo |  |
+| E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | todo |  |
+| E10 | Stephen Toub's complete article archive | https://devblogs.microsoft.com/dotnet/author/toub/ | todo |  |
+| E11 | .NET Blog performance category | https://devblogs.microsoft.com/dotnet/category/performance/ | todo |  |
+| E12 | .NET Blog performance tag | https://devblogs.microsoft.com/dotnet/tag/performance/ | todo |  |
+| E13 | .NET performance article collection | https://devblogs.microsoft.com/dotnet/tag/dotnetperf/ | todo |  |
+
+## F
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| F01 | System.Private.CoreLib | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Private.CoreLib | todo |  |
+| F02 | .NET class libraries | https://github.com/dotnet/runtime/tree/main/src/libraries | todo |  |
+| F03 | Runtime pull requests | https://github.com/dotnet/runtime/pulls | todo |  |
+| F04 | Runtime issues | https://github.com/dotnet/runtime/issues | todo |  |
+| F05 | CoreCLR JIT source | https://github.com/dotnet/runtime/tree/main/src/coreclr/jit | todo |  |
+| F06 | Mono implementation in modern .NET | https://github.com/dotnet/runtime/tree/main/src/mono | todo |  |
+| F07 | .NET Framework Reference Source | https://github.com/microsoft/referencesource | todo |  |
+| F08 | .NET CoreFX historical class library repository | https://github.com/dotnet/corefx | todo |  |
+| F09 | Original Mono repository | https://github.com/mono/mono | todo |  |
+| F10 | Unity Mono fork — verify availability and relevant revision | https://github.com/Unity-Technologies/mono | todo |  |
+| F11 | Mono performance tips | https://www.mono-project.com/docs/advanced/performance-tips/ | todo |  |
+| F12 | Mono runtime overview | https://www.mono-project.com/docs/advanced/runtime/ | todo |  |
+| F13 | Mono runtime technical documentation | https://www.mono-project.com/docs/advanced/runtime/docs/ | todo |  |
+
+## G
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| G01 | Complete software optimization resource collection | https://www.agner.org/optimize/ | todo |  |
+| G02 | Optimizing software in C++ | https://www.agner.org/optimize/optimizing_cpp.pdf | todo |  |
+| G03 | Optimizing subroutines in assembly language | https://www.agner.org/optimize/optimizing_assembly.pdf | todo |  |
+| G04 | CPU microarchitecture | https://www.agner.org/optimize/microarchitecture.pdf | todo |  |
+| G05 | Instruction latency and throughput tables | https://www.agner.org/optimize/instruction_tables.pdf | todo |  |
+| G06 | Calling conventions | https://www.agner.org/optimize/calling_conventions.pdf | todo |  |
+| G07 | Intel architecture optimization manuals | https://www.intel.com/content/www/us/en/developer/articles/technical/intel64-and-ia32-architectures-optimization.html | todo |  |
+| G08 | Intel Intrinsics Guide | https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html | todo |  |
+| G09 | Intel performance analysis papers | https://www.intel.com/content/www/us/en/developer/articles/guide/processor-specific-performance-analysis-papers.html | todo |  |
+| G10 | Intel software developer manuals | https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html | todo |  |
+| G11 | AMD technical documentation | https://docs.amd.com/ | todo |  |
+| G12 | AMD Developer resources | https://www.amd.com/en/developer.html | todo |  |
+| G13 | AMD Family 19h Software Optimization Guide | https://docs.amd.com/v/u/en-US/56665 | todo |  |
+| G14 | Arm Developer documentation | https://developer.arm.com/documentation | todo |  |
+| G15 | Arm SIMD optimization resources | https://developer.arm.com/servers-and-cloud-computing/arm-simd | todo |  |
+| G16 | Arm intrinsics reference | https://developer.arm.com/architectures/instruction-sets/intrinsics | todo |  |
+| G17 | Arm C Language Extensions | https://arm-software.github.io/acle/ | todo |  |
+| G18 | Arm Learning Paths | https://learn.arm.com/ | todo |  |
+| G19 | Porting architecture-specific intrinsics | https://learn.arm.com/learning-paths/cross-platform/intrinsics/ | todo |  |
+| G20 | uops.info | https://uops.info/ | todo | also listed in X |
+| G21 | Instruction performance tables | https://uops.info/table.html | todo |  |
+| G22 | Felix Cloutier x86 instruction reference | https://www.felixcloutier.com/x86/ | todo |  |
+| G23 | SIMD instruction reference | https://simd.dev/ | todo |  |
+
+## H
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| H01 | LLVM documentation | https://llvm.org/docs/ | todo |  |
+| H02 | LLVM automatic vectorization | https://llvm.org/docs/Vectorizers.html | todo | also listed in X |
+| H03 | LLVM optimization passes | https://llvm.org/docs/Passes.html | todo |  |
+| H04 | LLVM language reference | https://llvm.org/docs/LangRef.html | todo |  |
+| H05 | LLVM machine code analyzer | https://llvm.org/docs/CommandGuide/llvm-mca.html | todo |  |
+| H06 | LLVM source code | https://github.com/llvm/llvm-project | todo |  |
+| H07 | LLVM loop vectorizer implementation | https://github.com/llvm/llvm-project/tree/main/llvm/lib/Transforms/Vectorize | todo |  |
+| H08 | Clang documentation | https://clang.llvm.org/docs/ | todo |  |
+| H09 | Clang optimization diagnostics | https://clang.llvm.org/docs/UsersManual.html | todo |  |
+| H10 | GCC optimization options | https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html | todo |  |
+| H11 | Compiler Explorer | https://godbolt.org/ | todo |  |
+| H12 | Compiler Explorer repository | https://github.com/compiler-explorer/compiler-explorer | todo |  |
+| H13 | SharpLab | https://sharplab.io/ | todo |  |
+| H14 | SharpLab repository | https://github.com/ashmind/SharpLab | todo |  |
+
+## I
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | todo | also listed in X |
+| I02 | Data-Oriented Design — Richard Fabian | https://www.dataorienteddesign.com/ | todo |  |
+| I03 | Data Locality — Game Programming Patterns | https://gameprogrammingpatterns.com/data-locality.html | todo |  |
+| I04 | Object Pool — Game Programming Patterns | https://gameprogrammingpatterns.com/object-pool.html | todo |  |
+| I05 | Complete Game Programming Patterns book | https://gameprogrammingpatterns.com/ | todo |  |
+| I06 | Research blog | https://lemire.me/blog/ | todo | also listed in X |
+| I07 | Source code repositories | https://github.com/lemire | todo |  |
+| I08 | simdjson | https://github.com/simdjson/simdjson | todo |  |
+| I09 | Fast division using precomputed reciprocals | https://github.com/lemire/fastmod | todo |  |
+| I10 | Fast integer division | https://github.com/ridiculousfish/libdivide | todo |  |
+| I11 | Google Highway | https://github.com/google/highway | todo |  |
+| I12 | Vector Class Library | https://github.com/vectorclass/version2 | todo |  |
+| I13 | SIMDe portable SIMD implementations | https://github.com/simd-everywhere/simde | todo |  |
+| I14 | xsimd | https://github.com/xtensor-stack/xsimd | todo |  |
+| I15 | Bit Twiddling Hacks | https://graphics.stanford.edu/~seander/bithacks.html | todo |  |
+| I16 | Programming Parallel Computers | https://ppc.cs.aalto.fi/ | todo |  |
+| I17 | SLEEF vectorized mathematical functions | https://github.com/shibatch/sleef | todo |  |
+| I18 | Eigen | https://gitlab.com/libeigen/eigen | todo |  |
+| I19 | BLIS | https://github.com/flame/blis | todo |  |
+
+## J
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| J01 | Cysharp repositories | https://github.com/Cysharp | todo | also listed in X |
+| J02 | ZString — zero-allocation string processing | https://github.com/Cysharp/ZString | todo |  |
+| J03 | ZLinq — zero-allocation LINQ | https://github.com/Cysharp/ZLinq | todo |  |
+| J04 | SimdLinq — SIMD-based collection processing | https://github.com/Cysharp/SimdLinq | todo |  |
+| J05 | MemoryPack — high-performance binary serialization | https://github.com/Cysharp/MemoryPack | todo |  |
+| J06 | UniTask — allocation-conscious asynchronous operations | https://github.com/Cysharp/UniTask | todo |  |
+| J07 | R3 — reactive programming | https://github.com/Cysharp/R3 | todo |  |
+| J08 | ZLogger — high-performance logging | https://github.com/Cysharp/ZLogger | todo |  |
+| J09 | CommunityToolkit HighPerformance | https://github.com/CommunityToolkit/dotnet | todo |  |
+| J10 | HighPerformance API documentation | https://learn.microsoft.com/en-us/dotnet/communitytoolkit/high-performance/ | todo |  |
+| J11 | NetFabric.Hyperlinq | https://github.com/NetFabric/NetFabric.Hyperlinq | todo |  |
+| J12 | Collections.Pooled | https://github.com/jtmueller/Collections.Pooled | todo |  |
+| J13 | MessagePack for C# | https://github.com/MessagePack-CSharp/MessagePack-CSharp | todo |  |
+| J14 | protobuf-net | https://github.com/protobuf-net/protobuf-net | todo |  |
+| J15 | xxHash | https://github.com/Cyan4973/xxHash | todo |  |
+| J16 | K4os hashing implementations | https://github.com/MiloszKrajewski/K4os.Hash.xxHash | todo |  |
+| J17 | Disruptor-net | https://github.com/disruptor-net/Disruptor-net | todo |  |
+| J18 | FlatSharp | https://github.com/jamescourtney/FlatSharp | todo |  |
+| J19 | LiteNetLib | https://github.com/RevenantX/LiteNetLib | todo |  |
+
+## K
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| K01 | Unity Performance Tuning Bible | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/ | todo |  |
+| K02 | Unity Performance Tuning Bible source | https://github.com/CyberAgentGameEntertainment/UnityPerformanceTuningBible | todo |  |
+| K03 | Performance fundamentals | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/basic.html | todo |  |
+| K04 | C# performance tuning | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_csharp.html | todo |  |
+| K05 | Unity scripting performance | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_unity.html | todo |  |
+| K06 | Unity Player settings optimization | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_player_settings.html | todo |  |
+| K07 | Jackson Dunstan's complete article archive | https://www.jacksondunstan.com/ | todo |  |
+| K08 | Loops in IL2CPP | https://www.jacksondunstan.com/articles/4573 | todo |  |
+| K09 | Loop performance under IL2CPP | https://www.jacksondunstan.com/articles/3816 | todo |  |
+| K10 | Unity performance benchmark repository | https://github.com/icauro/Unity_Performance_Tests | todo |  |
+| K11 | Unity Performance Lab | https://github.com/carbers/unity-perf-lab | todo |  |
+| K12 | Unity technology blog | https://unity.com/blog/technology | todo |  |
+| K13 | Unity technical discussions | https://discussions.unity.com/ | todo |  |
+
+## L
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| L01 | Unity 6.6 memory documentation | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/overview | todo |  |
+| L02 | Managed memory | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory | todo |  |
+| L03 | Managed memory introduction | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/introduction | todo |  |
+| L04 | Garbage collection modes | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/incremental-garbage-collection | todo |  |
+| L05 | Configuring garbage collection | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/disabling-garbage-collection | todo |  |
+| L06 | Pooling and reusing objects | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory/reusable-code | todo |  |
+| L07 | Unity Web memory limitations | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/memory | todo |  |
+| L08 | Boehm garbage collector | https://www.hboehm.info/gc/ | todo |  |
+| L09 | Boehm GC source code | https://github.com/ivmai/bdwgc | todo |  |
+
+## M
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| M01 | Adam Sitnik | https://adamsitnik.com/ | todo |  |
+| M02 | Marc Gravell | https://blog.marcgravell.com/ | todo |  |
+| M03 | Andrew Lock | https://andrewlock.net/ | todo |  |
+| M04 | Steve Gordon | https://www.stevejgordon.co.uk/ | todo |  |
+| M05 | Sergey Tepliakov | https://github.com/SergeyTeplyakov | todo |  |
+| M06 | Alexandre Mutel — xoofx | https://xoofx.github.io/blog/ | todo |  |
+| M07 | 10x Performance with SIMD Vectorized Code in C#/.NET | https://xoofx.github.io/blog/2023/07/09/10x-performance-with-simd-in-csharp-dotnet/ | todo |  |
+| M08 | Nick Chapsas | https://www.youtube.com/@nickchapsas | todo |  |
+| M09 | .NET memory and performance research by Maoni Stephens | https://devblogs.microsoft.com/dotnet/author/maoni/ | todo |  |
+| M10 | Awesome .NET Performance | https://github.com/adamsitnik/awesome-dot-net-performance | todo |  |
+
+## N
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | todo |  |
+| N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | todo |  |
+| N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | todo |  |
+| N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo |  |
+| N05 | Roslynator | https://github.com/dotnet/roslynator | todo |  |
+| N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | todo |  |
+
+## O
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| O01 | Unity 6.6 optimization documentation | https://docs.unity.com/en-us/engine/6000.6/manual/analysis | todo |  |
+| O02 | Unity Performance Testing API | https://docs.unity.com/en-us/engine/6000.6/manual/packages-list/packages-all/pack-core/com-unity-test-framework-performance | todo |  |
+| O03 | Unity CPU Usage Profiler | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler/visualizing-data/cpu/introduction | todo |  |
+| O04 | Unity Performance Testing documentation | https://docs.unity3d.com/Packages/com.unity.test-framework.performance@latest/ | todo |  |
+| O05 | .NET performance benchmarks | https://github.com/dotnet/performance | todo |  |
+| O06 | .NET performance documentation | https://github.com/dotnet/performance/tree/main/docs | todo |  |
+| O07 | Microbenchmark design guidelines | https://github.com/dotnet/performance/blob/main/docs/microbenchmark-design-guidelines.md | todo |  |
+| O08 | Runtime benchmarking workflow | https://github.com/dotnet/performance/blob/main/docs/benchmarking-workflow-dotnet-runtime.md | todo |  |
+| O09 | Runtime profiling workflow | https://github.com/dotnet/performance/blob/main/docs/profiling-workflow-dotnet-runtime.md | todo |  |
+| O10 | BenchmarkDotNet | https://github.com/dotnet/BenchmarkDotNet | todo |  |
+| O11 | BenchmarkDotNet documentation | https://benchmarkdotnet.org/ | todo |  |
+| O12 | BenchmarkDotNet disassembly diagnostics | https://benchmarkdotnet.org/articles/features/disassembler.html | todo |  |
+| O13 | Intel VTune Profiler | https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html | todo |  |
+| O14 | AMD uProf | https://www.amd.com/en/developer/uprof.html | todo |  |
+| O15 | Tracy Profiler | https://github.com/wolfpld/tracy | todo |  |
+| O16 | Linux perf | https://perf.wiki.kernel.org/ | todo |  |
+
+
+## Z
+
+Secondary sources discovered while researching. Added by batch; same columns.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
