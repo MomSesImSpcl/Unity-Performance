@@ -183,8 +183,10 @@ package-first development:
 - `promotion.mode` (default `disabled`): where new project-agnostic code goes
   (no types from the project's own assemblies, no project rules). With any other
   mode, Claude decides before writing and puts it straight into the shared package,
-  edited as a git submodule at `Packages/<package>`; the project then commits the
-  updated submodule.
+  edited in its git submodule: at `Packages/<package>` when the package is at the
+  repository root, else anywhere (for example `External/<repo>`) with a `file:`
+  dependency in `Packages/manifest.json`, which Unity uses in place. The project
+  then commits the updated submodule.
   - `disabled`: use the package, never change it.
   - `local`: commit on a branch in the submodule; no upstream PR.
   - `contributor`: one upstream PR per helper group; the package owner merges.

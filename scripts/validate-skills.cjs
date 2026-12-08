@@ -238,9 +238,21 @@ if (!runStart(promoProject, userOn).includes('not as a git submodule')) errors.p
 const subDir = path.join(promoProject, 'Packages', 'com.example.utilities');
 fs.mkdirSync(subDir);
 execFileSync('git', ['init', '-q', subDir]);
-if (runStart(promoProject, userOn).includes('Package submodule')) errors.push('session-start: status for a clean submodule');
+fs.writeFileSync(path.join(subDir, 'package.json'), '{}');
+fs.writeFileSync(path.join(subDir, '.git', 'info', 'exclude'), 'package.json\n'); // Keeps the stand-in clean without a commit.
+if (runStart(promoProject, userOn).includes('Package checkout')) errors.push('session-start: status for a clean submodule');
 fs.writeFileSync(path.join(subDir, 'A.cs'), '');
 if (!runStart(promoProject, userOn).includes('uncommitted changes')) errors.push('session-start: uncommitted submodule changes not reported');
+// A package repository that is a whole Unity project: a checkout outside Packages/, loaded through a file: dependency.
+fs.rmSync(subDir, { recursive: true, force: true });
+/** The package folder inside a separate checkout. */
+const fileDir = path.join(promoProject, 'External', 'Utilities', 'Packages', 'com.example.utilities');
+fs.mkdirSync(fileDir, { recursive: true });
+fs.writeFileSync(path.join(fileDir, 'package.json'), '{}');
+fs.writeFileSync(path.join(promoProject, 'Packages', 'manifest.json'), '{ "dependencies": { "com.example.utilities": "file:../External/Utilities/Packages/com.example.utilities" } }');
+if (!runStart(promoProject, userOn).includes('not as a git submodule')) errors.push('session-start: file: copy outside git reported as editable');
+execFileSync('git', ['init', '-q', path.join(promoProject, 'External', 'Utilities')]);
+if (!runStart(promoProject, userOn).includes('Package checkout External')) errors.push('session-start: file: checkout status not reported');
 fs.rmSync(promoProject, { recursive: true, force: true });
 for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
 // Helper index: the .cs hook names a near-copy of an existing helper once the project has an index, and the

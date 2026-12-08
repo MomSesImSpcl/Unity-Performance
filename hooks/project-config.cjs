@@ -117,7 +117,7 @@ function promotionHint(cwd) {
     : 'the shared helper package (none named: ask the user which package and repo, never guess)';
   return `Package-first development is on, mode ${p.mode} (plugin options or ${CONFIG_FILE}): decide before writing; ` +
     `new project-agnostic functionality goes straight into ${target}, as the design reuse topic describes. ` +
-    `Edit the package only as a git submodule under Packages/, never in Library/PackageCache; ${MODE_STEPS[p.mode]}; ` +
+    `Edit the package only in its git submodule (at Packages/<package>, or elsewhere through a file: dependency), never in Library/PackageCache; ${MODE_STEPS[p.mode]}; ` +
     'then commit the updated submodule in the project.';
 }
 

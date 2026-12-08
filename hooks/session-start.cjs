@@ -59,6 +59,22 @@ function isInstalled(root, pkg) {
 }
 
 /**
+ * The folder the project loads the package from: embedded under Packages/, or a local `file:` dependency.
+ * @param {string} root The Unity project root.
+ * @param {string} pkg The package name.
+ * @returns {string|null} The absolute folder, or null for a registry, git URL or cached install.
+ */
+function packageDir(root, pkg) {
+  const embedded = path.join(root, 'Packages', pkg);
+  if (fs.existsSync(path.join(embedded, 'package.json'))) return embedded;
+  try {
+    const dep = JSON.parse(fs.readFileSync(path.join(root, 'Packages', 'manifest.json'), 'utf8'))?.dependencies?.[pkg];
+    if (typeof dep === 'string' && dep.startsWith('file:') && !dep.endsWith('.tgz')) return path.resolve(root, 'Packages', dep.slice(5));
+  } catch { /* No or invalid manifest. */ }
+  return null;
+}
+
+/**
  * One sentence on how the shared package stands in the project.
  * Runs `git` in the package folder (3 s limit each) when it is a submodule; reads the last fetched upstream state.
  * @param {string} root The Unity project root.
@@ -67,16 +83,15 @@ function isInstalled(root, pkg) {
  */
 function packageStatus(root, promotion) {
   const pkg = promotion.package;
-  const dir = path.join(root, 'Packages', pkg);
+  const dir = packageDir(root, pkg);
   const url = promotion.repo ? `https://github.com/${promotion.repo}.git` : '<its repository URL: ask the user>';
-  const setup = `git submodule add ${url} Packages/${pkg}, then remove ${pkg} from Packages/manifest.json`;
+  // Package at the repository root: submodule at Packages/<pkg>. Package in a subfolder (the repository is a whole
+  // Unity project): submodule elsewhere, loaded through a file: dependency, which Unity uses in place.
+  const setup = `git submodule add ${url} Packages/${pkg} if its package.json is at the repository root, else ` +
+    `git submodule add ${url} External/<repo name> and set "${pkg}": "file:../External/<repo name>/<path to the package folder>" ` +
+    'in Packages/manifest.json; remove any other manifest entry for it';
   if (!isInstalled(root, pkg)) {
     return `${pkg} is not installed in this project: suggest adding it as a git submodule in one line (${setup}); do it only after the user says yes.`;
-  }
-  // A submodule has a .git file pointing into the project's .git/modules; a plain embedded copy has none.
-  if (!fs.existsSync(path.join(dir, '.git'))) {
-    return `${pkg} is installed but not as a git submodule, so it cannot be extended yet: when the first change to it ` +
-      `is needed, suggest converting it in one line (${setup}); do it only after the user says yes.`;
   }
   /**
    * Runs one git command in the package folder.
@@ -90,6 +105,13 @@ function packageStatus(root, promotion) {
       return '';
     }
   };
+  // Editable only when the folder sits in a git checkout of its own: a submodule (its superproject is the project) or a
+  // separate clone; a folder that belongs to the project's own repository is a copy.
+  const top = dir && git('rev-parse', '--show-toplevel');
+  if (!top || path.resolve(top) === path.resolve(git('-C', root, 'rev-parse', '--show-toplevel') || root)) {
+    return `${pkg} is installed but not as a git submodule, so it cannot be extended yet: when the first change to it ` +
+      `is needed, suggest converting it in one line (${setup}); do it only after the user says yes.`;
+  }
   const notes = [];
   if (git('status', '--porcelain')) notes.push('uncommitted changes');
   const ahead = Number(git('rev-list', '--count', 'origin/main..HEAD')) || 0;
@@ -97,7 +119,7 @@ function packageStatus(root, promotion) {
   const behind = Number(git('rev-list', '--count', 'HEAD..origin/main')) || 0;
   if (behind) notes.push(`${behind} upstream commit(s) not merged in`);
   if (!notes.length) return '';
-  return `Package submodule Packages/${pkg} (branch ${git('rev-parse', '--abbrev-ref', 'HEAD') || 'unknown'}): ${notes.join('; ')}, as of the last fetch. ` +
+  return `Package checkout ${path.relative(root, dir) || dir} (branch ${git('rev-parse', '--abbrev-ref', 'HEAD') || 'unknown'}): ${notes.join('; ')}, as of the last fetch. ` +
     'Mention it in one line; before changing the package, fetch and merge origin/main into the branch (resolve conflicts, run the ' +
     'package tests), and for work that upstream merged or rejected, move the branch back to origin/main or keep it, as the user decides.';
 }
