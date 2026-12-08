@@ -19,7 +19,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | done | 8 findings; full API availability table vs local 6.6 assemblies; BitOperations, Intrinsics, CollectionsMarshal, Channels missing; Unsafe 6.0 extra assembly |
 | A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | done | 10 findings; GetAllocatedBytesForCurrentThread returns 0 on Unity (breaks existing alloc tests); 2.1 surface complete; span search not vectorized |
 | A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
-| A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | todo |  |
+| A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | done | 36 findings; C# 7-15 feature matrix by requirement (E4 probes with Unity Roslyn 4.10, E2 for 13-15); C# 7/8 allocation pitfalls; C# 9 equivalents for later features |
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | todo |  |
 | A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | todo |  |
 | A17 | C# language design repository | https://github.com/dotnet/csharplang | todo |  |
@@ -356,3 +356,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z021 | Unity mono PR 2257 (GCHandle/IntPtr inlining) | https://github.com/Unity-Technologies/mono/pull/2257 | todo | JIT codegen notes, 6.6 GCHandle regression (found by A07) |
 
 | Z022 | Unity mono commit 20030fc5 (JIT phase timers) | https://github.com/Unity-Technologies/mono/commit/20030fc59537993f386896d33eb026451efe0198 | todo | JIT time overhead in Editor (found by A07) |
+
+| Z023 | Relationships between language features and library types | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/relationships-between-language-and-library | todo | library types each C# version needs (found by A14) |
+
+| Z024 | C# language versioning | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning | todo | version vs target framework support (found by A14) |
+
+| Z025 | csharplang Language-Version-History | https://github.com/dotnet/csharplang/blob/main/Language-Version-History.md | todo | feature per version (found by A14) |
+
+| Z026 | Roslyn Language Feature Status | https://github.com/dotnet/roslyn/blob/main/docs/Language%20Feature%20Status.md | todo | upcoming features (found by A14) |
+
+| Z027 | Roslyn breaking changes for .NET 10 | https://github.com/dotnet/roslyn/blob/main/docs/compilers/CSharp/Compiler%20Breaking%20Changes%20-%20DotNet%2010.md | todo | C# 14 span rebinding hazards (found by A14) |
+
+| Z028 | csharplang C# 15 proposals | https://github.com/dotnet/csharplang/tree/main/proposals/csharp-15.0 | todo | unions, closed hierarchies (found by A14) |
