@@ -21,7 +21,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A13 | .NET Standard repository | https://github.com/dotnet/standard | done | 11 findings; tag v2.1.0 a5b5f2e; Unity netstandard.dll byte-identical to MS ref pack; 2.1 binds non-allocating overloads; GetCurrentProcessorId always 1 (ArrayPool per-core stacks collapse) |
 | A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | done | 36 findings; C# 7-15 feature matrix by requirement (E4 probes with Unity Roslyn 4.10, E2 for 13-15); C# 7/8 allocation pitfalls; C# 9 equivalents for later features |
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | todo |  |
-| A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | todo |  |
+| A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | done | 27 findings; spec rules checked vs Unity Roslyn 4.10 IL, il2cpp C++, Mono source: defensive-copy triggers, foreach/Dispose, T[,] Get cost, generic is/==null boxing per backend, new T() = Activator, declaration-order struct layout |
 | A17 | C# language design repository | https://github.com/dotnet/csharplang | todo |  |
 | A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | todo |  |
 | A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | todo |  |
@@ -376,3 +376,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z031 | dotnet/runtime SharedArrayPool.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Buffers/SharedArrayPool.cs | todo | pool design Unity inherits (found by A13) |
 
 | Z032 | apisof.net | https://apisof.net | todo | per-API framework availability lookup (found by A13) |
+
+| Z033 | dotnet/csharpstandard (draft-v9) | https://github.com/dotnet/csharpstandard | todo | Markdown spec source; draft-v9 matches Unity (found by A16) |
+
+| Z034 | Unity mono class-init.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/metadata/class-init.c | todo | field layout algorithm (found by A16) |
