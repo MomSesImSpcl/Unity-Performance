@@ -100,7 +100,9 @@ const MODE_STEPS = {
     'with a Conventional Commits title; never merge it',
   maintainer: 'commit it on its own branch in the submodule, open one pull request per helper group upstream with a ' +
     'Conventional Commits title, run the package tests, and enable auto-merge (`gh pr merge --auto --squash`) so it ' +
-    'merges once the required checks pass; never change the repository rules or required checks',
+    'merges once the required checks pass; first confirm `main` has a required status check (`gh api ' +
+    'repos/<repo>/rules/branches/main` lists `required_status_checks`), else auto-merge would merge at once untested: then ' +
+    'leave the merge to the user and tell them; never change the repository rules or required checks',
 };
 
 /**

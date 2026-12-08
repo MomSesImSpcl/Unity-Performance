@@ -7,7 +7,7 @@
   - `disabled` (default): use the package, never change it.
   - `local`: commit on a local branch in the submodule (pushed to the user's fork); no upstream PR.
   - `contributor`: one branch and upstream PR per helper group, Conventional Commits title; the owner merges.
-  - `maintainer`: as contributor, run the package tests, enable auto-merge; it merges once required checks pass. Never change the repository rules or required checks.
+  - `maintainer`: as contributor, run the package tests, auto-merge only if `main` requires a status check (else the user merges). Never change the repository rules or required checks.
 
   Local work never waits for upstream. Before the next change, merge upstream `main` into the submodule branch and rerun the tests.
 - **[DEFAULT] Estimate reuse when writing new code**: general and likely to repeat → extract now; game-specific and used once → keep it local and extract on the second use. Don't build "for later" variants nobody calls ([design anti-patterns](design-anti-patterns.md), over-abstraction).

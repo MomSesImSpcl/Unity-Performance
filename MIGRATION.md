@@ -12,6 +12,8 @@
   still works: `true` maps to `contributor`, `false` to `disabled`.
 - The session-start hook reports the submodule state (not installed, not a
   submodule, uncommitted, ahead of or behind upstream `main`).
+- 2.15.1: `maintainer` enables auto-merge only when the package repository's `main` has a required status check;
+  otherwise the user merges.
 - Existing `// promote:` markers in projects can stay or be removed; nothing reads them.
 
 ## Twenty-first follow-up: documentation in every language
