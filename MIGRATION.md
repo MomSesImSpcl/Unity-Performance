@@ -1,5 +1,11 @@
 # Skill structure migration
 
+## Twentieth follow-up: namespaces mirror folders
+
+- C# namespaces now mirror the folder path under the assembly root (was: "may
+  mirror"). A package may opt out to one namespace per assembly if its own docs
+  say so. See `knowledge/design/casing.md`.
+
 ## Nineteenth follow-up: packages added after a yes
 
 - Rules, hooks, the package catalog and the README said "suggest, never add" for
