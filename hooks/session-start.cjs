@@ -1,10 +1,12 @@
 // SessionStart hook: in a Unity project, tell Claude before any code is written that existing helpers are searched
 // with find_helper first, and, when helper promotion is on but its package is not installed, to suggest installing it.
 // Silent outside a Unity project. Reads files only; never installs or writes anything.
+// Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
 const fs = require('fs');
 const path = require('path');
 const { readPromotion, promotionHint } = require('./project-config.cjs');
 
+/** The raw hook input, collected from stdin until it ends. */
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
 process.stdin.on('end', () => {
@@ -40,7 +42,12 @@ process.stdin.on('end', () => {
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
 });
 
-/** True when the package is a manifest dependency, embedded under Packages/, or resolved in Library/PackageCache/. */
+/**
+ * True when the package is a manifest dependency, embedded under Packages/, or resolved in Library/PackageCache/.
+ * @param {string} root The Unity project root.
+ * @param {string} pkg The package name, such as `com.example.utilities`.
+ * @returns {boolean} True if the package is installed in the project, false otherwise.
+ */
 function isInstalled(root, pkg) {
   try {
     if (JSON.parse(fs.readFileSync(path.join(root, 'Packages', 'manifest.json'), 'utf8'))?.dependencies?.[pkg]) return true;

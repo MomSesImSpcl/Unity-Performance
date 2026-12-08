@@ -1,13 +1,46 @@
 // Run from the repository root: node scripts/validate-skills.cjs
+// Checks the plugin's skills, knowledge indexes, links, preserved content, package catalog, manifests and hooks.
+// Runs the hooks as child processes, creates and removes temporary projects and marker files in the OS temp folder,
+// and prints { topics, preservedLines, droppedNavigationLines, errors } as JSON to stdout; exit code 1 on any error.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+/** Every problem found, one message each; printed by {@link report}. */
 const errors = [];
+/**
+ * Reads a text file.
+ * @param {string} f The file path.
+ * @returns {string} The file's UTF-8 text.
+ * @throws {Error} When the file cannot be read.
+ */
 const read = f => fs.readFileSync(f, 'utf8');
+/**
+ * Returns a file's size.
+ * @param {string} f The file path.
+ * @returns {number} The size in bytes.
+ * @throws {Error} When the file does not exist.
+ */
 const size = f => fs.statSync(f).size;
+/**
+ * Lists every file below a folder, recursively.
+ * @param {string} d The folder.
+ * @returns {string[]} The file paths, joined onto `d`.
+ * @throws {Error} When a folder cannot be read.
+ */
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+/**
+ * Returns the local Markdown link targets of a file.
+ * @param {string} f The file path.
+ * @returns {string[]} The targets without `#` anchors; external URLs and anchor-only links are left out.
+ * @throws {Error} When the file cannot be read.
+ */
 const links = f => [...read(f).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1].split('#')[0]).filter(t => t && !/^[a-z]+:\/\//i.test(t));
+/**
+ * Adds an error to {@link errors} when the file is missing or larger than its size budget.
+ * @param {string} f The file path.
+ * @param {number} max The budget in bytes.
+ */
 const budget = (f, max) => { if (!fs.existsSync(f)) errors.push(`${f}: missing`); else if (size(f) > max) errors.push(`${f}: ${size(f)} B over the ${max} B budget`); };
 
 // Skills: valid metadata, small entry points.
@@ -19,8 +52,11 @@ for (const name of fs.readdirSync('skills')) {
 }
 
 // Two-level index: the top index links every category index, each category index links every file in its folder.
+/** The knowledge folder. */
 const K = 'knowledge';
+/** The link targets of the top knowledge index. */
 const top = links(path.join(K, 'INDEX.md'));
+/** The number of topic files in the category folders, printed by {@link report}. */
 let topics = 0;
 for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isDirectory())) {
   const index = path.join(K, cat, 'INDEX.md');
@@ -39,6 +75,7 @@ budget(path.join(K, 'INDEX.md'), 3072);
 budget(path.join('rules', 'unity-csharp-core.md'), 3584);
 
 // Local links resolve.
+/** Every Markdown doc whose links are checked and whose lines count as present. */
 const docs = [...walk('skills'), ...walk(K), ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
 // Templates are copied into projects, so they must not link into the plugin by relative path.
 for (const f of walk('templates')) if (links(f).length) errors.push(`${f}: relative link breaks once the file is copied into a project`);
@@ -46,10 +83,23 @@ for (const f of docs) for (const t of links(f)) if (!fs.existsSync(path.resolve(
 
 // Content preservation: every line of the pre-split references (evals/content-preservation.json) still exists verbatim
 // somewhere in the docs, except lines listed as dropped navigation.
+/**
+ * Normalizes a line for the preservation check.
+ * @param {string} l The line.
+ * @returns {string} The line without trailing whitespace and with every link target emptied.
+ */
 const canon = l => l.trimEnd().replace(/\]\([^)]*\)/g, ']()');
+/**
+ * Hashes a normalized line.
+ * @param {string} l The line from {@link canon}.
+ * @returns {string} The first 16 hex digits of its SHA-256.
+ */
 const hash = l => crypto.createHash('sha256').update(l).digest('hex').slice(0, 16);
+/** The hashes of every non-empty normalized line in {@link docs}. */
 const present = new Set(docs.flatMap(f => read(f).split('\n').map(canon).filter(Boolean).map(hash)));
+/** The recorded line hashes: `files` and `optional` by source, and the `dropped` navigation lines. */
 const record = JSON.parse(read('evals/content-preservation.json'));
+/** The number of recorded lines checked, printed by {@link report}. */
 let preserved = 0;
 for (const [file, hashes] of Object.entries(record.files)) for (const h of hashes) {
   preserved++;
@@ -62,7 +112,9 @@ for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(p
 }
 
 // Package catalog: every line names a package once, with a docs link and a description.
+/** Matches one catalog line: the package name in backticks, linked to its docs, then a description. */
 const catalogLine = /^- \[`(com\.unity\.[\w.-]+)`\]\((https?:\/\/[^)]+)\): (.+)$/;
+/** The packages already listed, to find one listed twice. */
 const seenPackages = new Set();
 for (const f of fs.readdirSync(path.join(K, 'packages')).filter(f => f !== 'INDEX.md' && f !== 'replacements.md')) {
   for (const line of read(path.join(K, 'packages', f)).split('\n').filter(l => l.startsWith('- '))) {
@@ -74,10 +126,12 @@ for (const f of fs.readdirSync(path.join(K, 'packages')).filter(f => f !== 'INDE
 }
 
 // Manifests parse and agree: the same name, version and description are kept by hand in each.
+/** The parsed JSON of each manifest, by path; a file that fails to parse is left out. */
 const manifests = {};
 for (const file of ['plugin.config.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/marketplace.json']) {
   try { manifests[file] = JSON.parse(read(file)); } catch (e) { errors.push(`${file}: ${e.message}`); }
 }
+/** The plugin entry of the marketplace manifest, or undefined when it has none. */
 const listed = manifests['.claude-plugin/marketplace.json']?.plugins?.[0];
 for (const [file, m] of Object.entries({ ...manifests, 'marketplace.json plugins[0]': listed })) {
   if (!m || file === '.claude-plugin/marketplace.json') continue;
@@ -86,12 +140,21 @@ for (const [file, m] of Object.entries({ ...manifests, 'marketplace.json plugins
 }
 
 // Hook: first .cs edit of a session gets the full check, later ones a reminder; every path it names exists.
+/**
+ * Runs hooks/cs-review.cjs with the plugin root `.`.
+ * @param {object} body The hook input.
+ * @returns {string} The hook's `additionalContext`, or `''` when it printed nothing.
+ * @throws {Error} When the hook exits with an error or prints invalid JSON.
+ */
 const runHook = (body) => {
   const out = execFileSync('node', ['hooks/cs-review.cjs'], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: '.' } }); // Relative root: a space in the clone path would split the paths checked below.
   return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
 };
+/** The session id of the .cs hook runs, unique per validator run. */
 const session = `validate-${process.pid}-${Date.now()}`;
+/** The .cs hook's first message of the session. */
 const first = runHook({ session_id: session, tool_input: { file_path: 'Assets/A.cs' } });
+/** The .cs hook's second message of the session. */
 const second = runHook({ session_id: session, tool_input: { file_path: 'Assets/B.cs' } });
 if (runHook({ session_id: session, tool_input: { file_path: 'README.md' } })) errors.push('hook: reacted to a non-.cs file');
 if (!first.includes('documentation rules') || second.length >= first.length) errors.push('hook: unexpected full/reminder messages');
@@ -99,9 +162,19 @@ for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.exis
 fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}`), { force: true });
 // Helper promotion: only a project whose unity-perf.json sets promotion.enabled gets the promotion step, with its package;
 // no file, promotion off or invalid JSON add nothing, and no hook writes the file.
+/** A temporary project folder for the promotion and session-start checks, removed afterwards. */
 const promoProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-config-'));
+/** The number of {@link promoRun} calls, each with its own session. */
 let promoCall = 0;
+/**
+ * Runs the .cs hook in {@link promoProject} in a new session.
+ * @returns {string} The hook's `additionalContext`.
+ */
 const promoRun = () => runHook({ session_id: `${session}-promo-${++promoCall}`, cwd: promoProject, tool_input: { file_path: 'Assets/A.cs' } });
+/**
+ * Writes the unity-perf.json of {@link promoProject}.
+ * @param {string} text The file content.
+ */
 const writeConfig = (text) => fs.writeFileSync(path.join(promoProject, 'unity-perf.json'), text);
 if (promoRun().includes('promote:')) errors.push('hook: promotion step without unity-perf.json');
 writeConfig('{ "promotion": { "enabled": false, "package": "com.example.utilities" } }');
@@ -114,6 +187,7 @@ writeConfig('{ "promotion": { "enabled": true } }');
 if (!promoRun().includes('ask the user which package')) errors.push('hook: promotion without a package not flagged');
 // User-wide defaults (plugin options) turn promotion on in every project; a project's unity-perf.json wins field by field.
 const { readPromotion } = require('../hooks/project-config.cjs');
+/** Plugin options that turn promotion on as a user default. */
 const userOn = { CLAUDE_PLUGIN_OPTION_PROMOTION_ENABLED: 'true', CLAUDE_PLUGIN_OPTION_PROMOTION_PACKAGE: 'com.example.utilities', CLAUDE_PLUGIN_OPTION_PROMOTION_REPO: 'example/Utilities' };
 fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
 if (readPromotion(promoProject, {}).enabled) errors.push('config: promotion on without options or unity-perf.json');
@@ -121,10 +195,18 @@ if (readPromotion(promoProject, userOn).package !== 'com.example.utilities') err
 writeConfig('{ "promotion": { "enabled": false } }');
 if (readPromotion(promoProject, userOn).enabled) errors.push('config: project enabled:false did not override the user default');
 writeConfig('{ "promotion": { "package": "com.other.helpers" } }');
+/** The settings with the user's defaults and a project that sets only the package. */
 const mixed = readPromotion(promoProject, userOn);
 if (!mixed.enabled || mixed.package !== 'com.other.helpers' || mixed.repo !== 'example/Utilities') errors.push('config: project fields not merged over user defaults');
 // Session start: a Unity project gets the find_helper line before any edit, plus an install suggestion only when
 // promotion is on and its package is missing; a non-Unity folder gets nothing.
+/**
+ * Runs hooks/session-start.cjs with the plugin root `.` and without the plugin options of this environment.
+ * @param {string} cwd The project folder passed as the hook's `cwd`.
+ * @param {Object<string, string>} [env] Extra environment variables, such as plugin options.
+ * @returns {string} The hook's `additionalContext`, or `''` when it printed nothing.
+ * @throws {Error} When the hook exits with an error or prints invalid JSON.
+ */
 const runStart = (cwd, env = {}) => {
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('CLAUDE_PLUGIN_OPTION_')));
   const out = execFileSync('node', ['hooks/session-start.cjs'], { input: JSON.stringify({ session_id: session, cwd, source: 'startup' }), encoding: 'utf8', env: { ...clean, ...env, CLAUDE_PLUGIN_ROOT: '.' } });
@@ -133,6 +215,7 @@ const runStart = (cwd, env = {}) => {
 if (runStart(promoProject)) errors.push('session-start: reacted outside a Unity project');
 fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
 for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(promoProject, d), { recursive: true });
+/** The session-start message for a Unity project without promotion. */
 const start = runStart(promoProject);
 if (!start.includes('find_helper') || start.includes('install')) errors.push('session-start: wrong message without promotion');
 for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
@@ -143,9 +226,12 @@ fs.rmSync(promoProject, { recursive: true, force: true });
 for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
 // Helper index: the .cs hook names a near-copy of an existing helper once the project has an index, and the
 // manifest starts the find_helper server from a file that exists.
+/** A temporary copy of the helper index fixture project, removed once the check ends. */
 const dupProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-dup-'));
 fs.cpSync(path.join('tools', 'helper-index', 'test', 'fixtures', 'Project'), dupProject, { recursive: true });
+/** The built helper index bundle. */
 const helperIndex = require('../dist/helper-index.cjs');
+/** The file the duplicate check writes a near-copy helper into. */
 const dupFile = path.join(dupProject, 'Assets', 'Scripts', 'Copy.cs');
 helperIndex.refreshIndex(dupProject).then(({ index }) => {
   helperIndex.saveIndex(dupProject, index);
@@ -165,11 +251,20 @@ if ((read('hooks/project-config.cjs').match(/fs\.\w+/g) || []).some(c => c !== '
 
 // Authoring routing: a request or asset edit in a content area names only that area's topics, once per session;
 // unrelated requests and .cs files get nothing; every topic it names exists.
+/**
+ * Runs a routing hook with the plugin root `.`.
+ * @param {string} script The hook script path.
+ * @param {object} body The hook input.
+ * @returns {string} The hook's `additionalContext`, or `''` when it printed nothing.
+ * @throws {Error} When the hook exits with an error or prints invalid JSON.
+ */
 const runRoute = (script, body) => {
   const out = execFileSync('node', [script], { input: JSON.stringify(body), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: '.' } });
   return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
 };
+/** The session id of the routing hook runs, unique per validator run. */
 const routeSession = `validate-route-${process.pid}-${Date.now()}`;
+/** The prompt-route message for an animation request. */
 const anim = runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Create a walk animation and set up the Animator' });
 if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) errors.push('prompt-route: wrong topics for an animation request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
@@ -179,18 +274,28 @@ if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
+/** The authoring areas module. */
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
 // Package catalog hint and project overrides: a new-feature request names the catalog once per session; an override in
 // .unity-perf/package-overrides.md is named with its docs link (or a request for one); without the file nothing is added.
+/** A temporary project folder for the package overrides checks, removed afterwards. */
 const tmpProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-overrides-'));
+/** The number of {@link routeIn} calls, each with its own session. */
 let routeCall = 0;
+/**
+ * Runs hooks/prompt-route.cjs in a new session.
+ * @param {string} prompt The user's request.
+ * @param {string} cwd The project folder.
+ * @returns {string} The hook's `additionalContext`, or `''`.
+ */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));
 fs.writeFileSync(path.join(tmpProject, '.unity-perf', 'package-overrides.md'), read('templates/package-overrides.md') +
   '\n| `com.unity.inputsystem` | Rewired | https://example.com/rewired | |\n| Odin Inspector | Inspectors | | |\n');
+/** The prompt-route message for an input request in a project with an input override. */
 const withOverride = routeIn('Add rebinding to the input actions', tmpProject);
 if (!withOverride.includes('Rewired (docs: https://example.com/rewired)')) errors.push('prompt-route: input override not named');
 if (!routeIn('Add a crafting system', tmpProject).includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
@@ -198,9 +303,14 @@ fs.rmSync(tmpProject, { recursive: true, force: true });
 // The overrides file belongs to the project: its reader uses only reads, and no hook passes it to a write call.
 if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/package-overrides.cjs: uses a non-read fs call');
 for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm|mkdir|copy)\w*\([^)]*(OVERRIDES_FILE|package-overrides)/.test(read(path.join('hooks', f)))) errors.push(`hooks/${f}: writes the project's package overrides`);
+/** The OS temp folder, cleaned of this run's routing marker files. */
 const tmp = require('os').tmpdir();
 for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-perf-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
 
+/**
+ * Prints the counts and errors as JSON to stdout and sets the exit code: 1 when there are errors, 0 otherwise.
+ * Called once the asynchronous helper index check has finished.
+ */
 function report() {
   console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
   process.exitCode = errors.length ? 1 : 0;

@@ -3,22 +3,39 @@
 const store = require('./store');
 const { Bm25 } = require('./bm25');
 
+/** The number of results find_helper returns when the call gives no limit. */
 const DEFAULT_LIMIT = 8;
 
-const cache = new Map(); // project root -> { index, bm25 }, kept between queries of one server process
+/** @type {Map<string, {index: object, bm25: Bm25}>} The index and search structure of each project root, kept between queries of one server process. */
+const cache = new Map();
 
-/** The up-to-date index and search structure of a project; rebuilds the BM25 index only after a change. */
+/**
+ * The up-to-date index and search structure of a project; rebuilds the BM25 index only after a change.
+ * Saves a changed index to `Library/UnityPerfIndex/index.json` (a failed save is ignored) and stores
+ * the result in {@link cache}.
+ * @param {string} root The Unity project root.
+ * @returns {Promise<{index: object, bm25: Bm25}>} The project's index and its {@link Bm25} search structure.
+ */
 async function prepare(root) {
   const state = cache.get(root) ?? {};
   const { index, changed } = await store.refreshIndex(root, state.index);
   if (changed) {
-    try { store.saveIndex(root, index); } catch { /* File busy (the hook writing it): the next query saves again. */ }
+    try { store.saveIndex(root, index); } catch { /* File busy (the hook writing it): the file stays stale until the next change or server start rebuilds it. */ }
   }
   if (changed || !state.bm25) cache.set(root, { index, bm25: new Bm25(store.allEntries(index)) });
   return cache.get(root);
 }
 
-/** Text answer for a query: one block per hit with name, signature, summary and file:line. */
+/**
+ * Text answer for a query: one block per hit with name, signature, summary and file:line.
+ * Refreshes and saves the project's index through {@link prepare}.
+ * @param {string} query The free-text query.
+ * @param {string} startDir The folder to look for the Unity project from, as `findUnityRoot` does.
+ * @param {number} [limit] The most hits to return; {@link DEFAULT_LIMIT} by default.
+ * @param {boolean} [includePrivate] True to include members not visible outside their type, false otherwise; true by
+ * default.
+ * @returns {Promise<string>} The hits, or a message saying that no project or no match was found.
+ */
 async function findHelper(query, startDir, limit = DEFAULT_LIMIT, includePrivate = true) {
   const root = store.findUnityRoot(startDir);
   if (!root) return `No Unity project (Assets/ and ProjectSettings/) at, above or directly below ${startDir}: search with grep instead.`;
@@ -29,6 +46,7 @@ async function findHelper(query, startDir, limit = DEFAULT_LIMIT, includePrivate
     '\nConfirm a match with LSP hover where available, then read the file before using it.';
 }
 
+/** The find_helper tool definition, as `tools/list` returns it. */
 const TOOL = {
   name: 'find_helper',
   description: 'Search the Unity project\'s own C# code and its packages (Assets, Packages, Library/PackageCache) by what ' +
@@ -46,14 +64,28 @@ const TOOL = {
   },
 };
 
-/** Minimal MCP server over stdio: newline-delimited JSON-RPC 2.0 with the tools capability only. */
+/**
+ * Minimal MCP server over stdio: newline-delimited JSON-RPC 2.0 with the tools capability only.
+ * Reads requests from stdin and writes responses to stdout until stdin closes; starts building the index of the
+ * project at `CLAUDE_PROJECT_DIR` (or the working folder) in the background.
+ */
 function serve() {
   const startDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  /**
+   * Writes one JSON-RPC message as a line to stdout.
+   * @param {object} msg The message without `jsonrpc`.
+   */
   const send = (msg) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...msg })}\n`);
   // Build the index in the background at startup so the first query rarely waits for a full parse.
   let pending = Promise.resolve();
   const warm = store.findUnityRoot(startDir);
   if (warm) pending = prepare(warm).catch(() => {});
+  /**
+   * Answers one JSON-RPC request.
+   * @param {{method: string, params?: object}} msg The request.
+   * @returns {Promise<object>} The `result` of the response.
+   * @throws {Error} With `code` -32602 for an unknown tool or -32601 for an unknown method.
+   */
   const handle = async (msg) => {
     switch (msg.method) {
       case 'initialize':

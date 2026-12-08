@@ -4233,6 +4233,10 @@ var require_bm25 = __commonJS2({
     var K1 = 1.2;
     var B = 0.75;
     var Bm252 = class {
+      /**
+       * Indexes the entries.
+       * @param {Array<{name: string, signature: string, summary: string}>} entries The entries, kept by reference.
+       */
       constructor(entries) {
         this.entries = entries;
         this.lengths = new Float64Array(entries.length);
@@ -4253,7 +4257,12 @@ var require_bm25 = __commonJS2({
         });
         this.avgLength = total / Math.max(1, entries.length) || 1;
       }
-      /** Scores every entry sharing a token with the query; returns Map docIndex -> score. */
+      /**
+       * Scores every entry sharing a token with the query; returns Map docIndex -> score.
+       * @param {string[]} queryTokens The query tokens from {@link tokenize}; a repeated token counts once.
+       * @returns {Map<number, number>} The score of each matching entry by document index; entries without a shared token
+       * are absent.
+       */
       scores(queryTokens) {
         const n = this.entries.length;
         const result = /* @__PURE__ */ new Map();
@@ -4271,7 +4280,14 @@ var require_bm25 = __commonJS2({
         }
         return result;
       }
-      /** The top `limit` entries for a free-text query, best first: [{ entry, score }]; filter(entry) can drop entries. */
+      /**
+       * The top `limit` entries for a free-text query, best first: [{ entry, score }]; filter(entry) can drop entries.
+       * Equal scores keep index order.
+       * @param {string} query The free-text query.
+       * @param {number} [limit] The most results to return; 10 by default.
+       * @param {function(object): boolean} [filter] Returns true to keep an entry; every entry is kept without it.
+       * @returns {Array<{entry: object, score: number}>} The results, best first; empty when nothing matches.
+       */
       search(query, limit = 10, filter) {
         return [...this.scores(tokenize(query))].filter(([doc]) => !filter || filter(this.entries[doc])).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, limit).map(([doc, score]) => ({ entry: this.entries[doc], score }));
       }

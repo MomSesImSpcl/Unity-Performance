@@ -4,9 +4,24 @@
 const fs = require('fs');
 const path = require('path');
 
+/** Path of the project's package overrides file, relative to the project root. */
 const OVERRIDES_FILE = '.unity-perf/package-overrides.md';
 
-/** Returns the table rows of the overrides file in the project at cwd, or [] when the file is absent or unreadable. */
+/**
+ * One row of the overrides table.
+ * @typedef {object} Override
+ * @property {string|null} pkg The Unity package the row replaces, or `null` when the first cell names no `com.unity.*` package.
+ * @property {string} name The first cell without backticks.
+ * @property {string} use What the project uses instead, or what the tool covers.
+ * @property {string} docs The docs link, or `''` when the cell holds no http(s) URL.
+ */
+
+/**
+ * Returns the table rows of the overrides file in the project at cwd, or [] when the file is absent or unreadable.
+ * Skips HTML comments, header and separator rows, and rows without a name or use.
+ * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
+ * @returns {Override[]} The rows, in file order.
+ */
 function readOverrides(cwd) {
   let text;
   try {
@@ -27,7 +42,11 @@ function readOverrides(cwd) {
   return rows;
 }
 
-/** Formats one override for a hook message; a row without a docs link asks for one instead of guessing it. */
+/**
+ * Formats one override for a hook message; a row without a docs link asks for one instead of guessing it.
+ * @param {Override} row A row from {@link readOverrides}.
+ * @returns {string} The row as one phrase.
+ */
 function describe(row) {
   const docs = row.docs ? `docs: ${row.docs}` : 'no docs link given: ask the user for it, never guess one';
   return row.pkg ? `${row.name} → ${row.use} (${docs})` : `${row.name}, covers ${row.use} (${docs})`;

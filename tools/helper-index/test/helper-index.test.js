@@ -6,11 +6,19 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 
+/** The built bundle under test. */
 const BUNDLE = path.resolve(__dirname, '..', '..', '..', 'dist', 'helper-index.cjs');
+/** The fixture Unity project; tests that write to it use {@link copyProject}. */
 const FIXTURE = path.join(__dirname, 'fixtures', 'Project');
+/** The bundle's exports. */
 const h = require(BUNDLE);
 
-/** A writable copy of the fixture project, removed after the test. */
+/**
+ * A writable copy of the fixture project, removed after the test.
+ * Creates a folder in the OS temp folder and registers its removal with `t.after`.
+ * @param {import('node:test').TestContext} t The running test.
+ * @returns {string} The copy's folder.
+ */
 function copyProject(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-index-'));
   fs.cpSync(FIXTURE, dir, { recursive: true });
@@ -18,11 +26,22 @@ function copyProject(t) {
   return dir;
 }
 
+/**
+ * The full names of every entry of an index.
+ * @param {object} index The index.
+ * @returns {string[]} The names.
+ */
 const names = (index) => h.allEntries(index).map(e => e.name);
 
+// Proves the index covers Assets, Packages and Library/PackageCache but not ~ folders, and marks only hidden members private.
 test('indexes members of Assets, Packages and Library/PackageCache only, marking the ones hidden outside their type', async () => {
   const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
   const all = h.allEntries(index);
+  /**
+   * Finds an entry by its member name or full name.
+   * @param {string} n The member name or full name.
+   * @returns {object|undefined} The entry, or undefined when none matches.
+   */
   const find = (n) => all.find(e => e.name.endsWith(`.${n}`) || e.name === n);
   for (const n of ['Game.Utilities.VectorExtensions.SqrDistanceTo', 'Game.Utilities.VectorExtensions.Epsilon', 'Game.Utilities.VectorExtensions.Tolerance',
     'Game.Items.Inventory.Count', 'Game.Items.Inventory.TryAdd', 'Game.Items.Inventory.ItemAdded', 'Game.Items.IStackable.MaxStack',
@@ -36,13 +55,20 @@ test('indexes members of Assets, Packages and Library/PackageCache only, marking
   assert.equal(find('ShouldNotBeIndexed'), undefined, 'indexed a ~ folder');
 });
 
+// Proves search returns private members by default and leaves them out when includePrivate is false.
 test('search can leave private members out', async () => {
   const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  /**
+   * Searches for "hidden".
+   * @param {boolean} inc True to include private members, false otherwise.
+   * @returns {string[]} The full names of the hits.
+   */
   const hits = (inc) => h.search(index, 'hidden', 50, inc).map(r => r.entry.name);
   assert.ok(hits(true).some(n => n.endsWith('.Hidden')));
   assert.ok(!hits(false).some(n => n.endsWith('.Hidden')));
 });
 
+// Proves an entry records its signature without attributes or body, its cleaned summary, file key and line.
 test('records signature without attributes or body, cleaned summary and line', async () => {
   const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
   const byName = Object.fromEntries(h.allEntries(index).map(e => [e.name, e]));
@@ -55,8 +81,14 @@ test('records signature without attributes or body, cleaned summary and line', a
   assert.equal(byName['Game.Items.Inventory.TryAdd'].signature, 'public bool TryAdd<T>(T item) where T : struct');
 });
 
+// Proves BM25 ranks the intended helper first for plain-language queries.
 test('BM25 ranks the matching helper first', async () => {
   const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  /**
+   * Returns the best hit for a query.
+   * @param {string} q The query.
+   * @returns {string|undefined} The full name of the best hit, or undefined when nothing matches.
+   */
   const top = (q) => h.search(index, q, 1)[0]?.entry.name;
   assert.equal(top('squared distance between points'), 'Game.Utilities.VectorExtensions.SqrDistanceTo');
   assert.equal(top('remap value range'), 'Example.Utils.MathUtils.Remap');
@@ -64,6 +96,7 @@ test('BM25 ranks the matching helper first', async () => {
   assert.equal(top('set y to zero'), 'Game.Utilities.VectorExtensions.Flatten');
 });
 
+// Proves a refresh reparses only changed files, drops deleted ones, and that saveIndex writes the index file.
 test('refresh reparses only changed files and drops deleted ones', async (t) => {
   const root = copyProject(t);
   const first = await h.refreshIndex(root);
@@ -80,6 +113,7 @@ test('refresh reparses only changed files and drops deleted ones', async (t) => 
   assert.ok(!names(second.index).includes('Example.Utils.MathUtils.Remap'));
 });
 
+// Proves checkEdit flags only a near-copy helper, updates the index, and stays silent without an index, on repeats or outside a project.
 test('an edit adding a near-copy of an existing helper is flagged; unrelated helpers are not', async (t) => {
   const root = copyProject(t);
   const file = path.join(root, 'Assets', 'Scripts', 'MoreMath.cs');
@@ -102,6 +136,7 @@ test('an edit adding a near-copy of an existing helper is flagged; unrelated hel
   assert.deepEqual(await h.checkEdit(path.join(os.tmpdir(), 'NotInAProject.cs')), []);
 });
 
+// Proves the MCP server answers over stdio, rejects unknown methods and exits on stdin close, and findHelper suggests grep outside a project.
 test('find_helper answers over MCP stdio and falls back when no project is found', async (t) => {
   const root = copyProject(t);
   const child = spawn(process.execPath, [BUNDLE], { cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
@@ -111,6 +146,13 @@ test('find_helper answers over MCP stdio and falls back when no project is found
     out += d;
     for (let nl; (nl = out.indexOf('\n')) >= 0; out = out.slice(nl + 1)) { const m = JSON.parse(out.slice(0, nl)); replies.set(m.id, m); }
   });
+  /**
+   * Sends one JSON-RPC request to the server's stdin and waits for its response.
+   * @param {number} id The request id.
+   * @param {string} method The method.
+   * @param {object} [params] The parameters.
+   * @returns {Promise<object>} The response with that id, polled every 10 ms.
+   */
   const call = (id, method, params) => {
     child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
     return new Promise((resolve) => { const poll = () => replies.has(id) ? resolve(replies.get(id)) : setTimeout(poll, 10); poll(); });
