@@ -12,7 +12,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | done | 11 findings; level only changes compile surface (runtime always unityjit/unityaot); .NET Framework adds no perf API; level does not change build size (measured Win64) |
 | A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | done |  |
 | A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | done |  |
-| A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | todo |  |
+| A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | done | 22 findings; Mono 6.13 fork source (unity-6000.6-mbe): float math in double, no BCE/LICM, inline limits, AggressiveInlining honored, ARM64 no intrinsics. URL 404, used .../scripting-backends/mono |
 | A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | done | 18 findings; il2cpp.exe probe conversion: sealed overrides stay vtable calls, div-by-zero UB, eager cctor removes init checks, OptimizeSize full sharing costs |
 | A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | done |  |
 | A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
@@ -350,3 +350,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z018 | EditorAssembliesCompatibilityLevel | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/EditorAssembliesCompatibilityLevel.html | todo | editor assemblies default to .NET Framework (found by A04) |
 
 | Z019 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/simd-intrinsics.c | todo | Mono JIT SIMD for Mono.Simd and System.Numerics; 2025 revert of corlib Vector speedup (found by A04) |
+
+| Z020 | Unity mono branch unity-6000.6-mbe | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe | todo | exact JIT source for 6.6 (found by A07) |
+
+| Z021 | Unity mono PR 2257 (GCHandle/IntPtr inlining) | https://github.com/Unity-Technologies/mono/pull/2257 | todo | JIT codegen notes, 6.6 GCHandle regression (found by A07) |
+
+| Z022 | Unity mono commit 20030fc5 (JIT phase timers) | https://github.com/Unity-Technologies/mono/commit/20030fc59537993f386896d33eb026451efe0198 | todo | JIT time overhead in Editor (found by A07) |
