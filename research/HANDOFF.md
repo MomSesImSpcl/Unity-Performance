@@ -37,6 +37,7 @@ A → B (Burst) → C (runtime guidelines) → D (MS docs) → N (analyzers) →
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
 - `knowledge/zero-gc/library-selection-more.md` NativeMemoryArray row: System.Memory, System.Buffers and Unsafe are built in since Unity 6.5; shipping those DLLs breaks the build (A12-F07).
+- `knowledge/compiler-runtime/devirtualization.md` rule 1: an override called through a sealed-class reference is still a vtable call in IL2CPP 6000.6 generated C++ (A08-F08); needs a correction or condition.
 - Core-rule and audit issues: see `audit.md` Issues lists.
 
 ## Decisions

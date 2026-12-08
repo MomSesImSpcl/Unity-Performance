@@ -13,7 +13,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | done |  |
 | A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | done |  |
 | A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | todo |  |
-| A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | todo |  |
+| A08 | IL2CPP scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/il2cpp | done | 18 findings; il2cpp.exe probe conversion: sealed overrides stay vtable calls, div-by-zero UB, eager cctor removes init checks, OptimizeSize full sharing costs |
 | A09 | Unity programming best practices | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/get-started/programming-best-practices | done |  |
 | A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
 | A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | todo |  |
@@ -330,3 +330,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z008 | Unity mono fork driver.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/driver.c | todo | default JIT opt flags, no BCE by default (found by A03) |
 
 | Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | todo | flag meanings (found by A03) |
+
+| Z010 | IL2CPP Internals: garbage collector integration | https://unity.com/blog/engine-platform/il2cpp-internals-garbage-collector-integration | todo | write barriers, GC hooks in generated code (found by A08) |
+
+| Z011 | IL2CPP Internals: P/Invoke wrappers | https://unity.com/blog/engine-platform/il2cpp-internals-pinvoke-wrappers | todo | marshaling cost (found by A08) |
+
+| Z012 | IL2CPP full generic sharing (Unity 2022.1) | https://unity.com/blog/engine-platform/il2cpp-full-generic-sharing-in-unity-2022-1-beta | todo | cost of _fshared code (found by A08) |
