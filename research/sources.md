@@ -18,7 +18,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A10 | Unity package documentation | https://docs.unity3d.com/Packages/ | done |  |
 | A11 | .NET Standard 2.1 API browser | https://learn.microsoft.com/en-us/dotnet/api/?view=netstandard-2.1 | done | 8 findings; full API availability table vs local 6.6 assemblies; BitOperations, Intrinsics, CollectionsMarshal, Channels missing; Unsafe 6.0 extra assembly |
 | A12 | .NET Standard specification | https://learn.microsoft.com/en-us/dotnet/standard/net-standard | done | 10 findings; GetAllocatedBytesForCurrentThread returns 0 on Unity (breaks existing alloc tests); 2.1 surface complete; span search not vectorized |
-| A13 | .NET Standard repository | https://github.com/dotnet/standard | todo |  |
+| A13 | .NET Standard repository | https://github.com/dotnet/standard | done | 11 findings; tag v2.1.0 a5b5f2e; Unity netstandard.dll byte-identical to MS ref pack; 2.1 binds non-allocating overloads; GetCurrentProcessorId always 1 (ArrayPool per-core stacks collapse) |
 | A14 | C# language version history | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history | done | 36 findings; C# 7-15 feature matrix by requirement (E4 probes with Unity Roslyn 4.10, E2 for 13-15); C# 7/8 allocation pitfalls; C# 9 equivalents for later features |
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | todo |  |
 | A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | todo |  |
@@ -368,3 +368,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z027 | Roslyn breaking changes for .NET 10 | https://github.com/dotnet/roslyn/blob/main/docs/compilers/CSharp/Compiler%20Breaking%20Changes%20-%20DotNet%2010.md | todo | C# 14 span rebinding hazards (found by A14) |
 
 | Z028 | csharplang C# 15 proposals | https://github.com/dotnet/csharplang/tree/main/proposals/csharp-15.0 | todo | unions, closed hierarchies (found by A14) |
+
+| Z029 | .NET Standard 2.1 planning doc | https://github.com/dotnet/standard/blob/v2.1.0/docs/planning/netstandard-2.1/README.md | todo | how 2.1 set was chosen, runtime-support APIs (found by A13) |
+
+| Z030 | dotnet/standard PR 821 | https://github.com/dotnet/standard/pull/821 | todo | why Numerics vectors joined in 2.1 (found by A13) |
+
+| Z031 | dotnet/runtime SharedArrayPool.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Buffers/SharedArrayPool.cs | todo | pool design Unity inherits (found by A13) |
+
+| Z032 | apisof.net | https://apisof.net | todo | per-API framework availability lookup (found by A13) |
