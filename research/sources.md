@@ -6,7 +6,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | partial | core scope done; unread pages listed in findings/A01.md Status |
+| A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | done | 43 findings (second pass F29-F43: native plug-in marshaling, jobs/safety handles, native allocators, profiler markers, web threads, serialization incl. 6.6 Dictionary); open: ENABLE_UNITY_COLLECTIONS_CHECKS in players, TempJob ceiling |
 | A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | done |  |
 | A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | done | 11 findings; C# 9 feature support by cause; csc.rsp overrides langversion/optimize; /optimize- does not stop Mono inlining |
 | A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | done | 11 findings; level only changes compile surface (runtime always unityjit/unityaot); .NET Framework adds no perf API; level does not change build size (measured Win64) |
@@ -412,3 +412,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z049 | NLinq (struct-functor LINQ) | https://github.com/agocke/NLinq | todo | struct functor example (found by A17) |
 
 | Z050 | C# standard ref-safe contexts | https://github.com/dotnet/csharpstandard/blob/draft-v8/standard/variables.md#972-ref-safe-contexts | todo | C# 7.2 ref safety rules (found by A17) |
+
+| Z051 | Blittable and non-blittable types | https://learn.microsoft.com/en-us/dotnet/framework/interop/blittable-and-non-blittable-types | todo | P/Invoke without conversion (found by A01) |
+
+| Z052 | Default marshalling for strings | https://learn.microsoft.com/en-us/dotnet/framework/interop/default-marshalling-for-strings | todo | string copy and free rules (found by A01) |
+
+| Z053 | SimplestPluginExample | https://github.com/Unity-Technologies/SimplestPluginExample | todo | minimal native plug-in (found by A01) |
+
+| Z054 | mimalloc | https://github.com/microsoft/mimalloc | todo | design of default 6.6 native allocator (found by A01) |
