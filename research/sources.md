@@ -9,7 +9,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A01 | Unity 6.6 User Manual | https://docs.unity.com/en-us/engine/6000.6/manual | partial | core scope done; unread pages listed in findings/A01.md Status |
 | A02 | Unity .NET implementation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity | done |  |
 | A03 | C# compiler and language version | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler | done | 11 findings; C# 9 feature support by cause; csc.rsp overrides langversion/optimize; /optimize- does not stop Mono inlining |
-| A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | todo |  |
+| A04 | .NET API compatibility levels | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support | done | 11 findings; level only changes compile surface (runtime always unityjit/unityaot); .NET Framework adds no perf API; level does not change build size (measured Win64) |
 | A05 | Script compilation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation | done |  |
 | A06 | Scripting backends | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/intro | done |  |
 | A07 | Mono scripting backend | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/backends/mono | todo |  |
@@ -344,3 +344,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | todo | which BCL calls become inline instructions (found by A11) |
 
 | Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | todo | stubbed GC APIs (found by A11) |
+
+| Z017 | Scripting symbol reference | https://docs.unity3d.com/6000.6/Documentation/Manual/scripting-symbol-reference.html | todo | defines per level (found by A04) |
+
+| Z018 | EditorAssembliesCompatibilityLevel | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/EditorAssembliesCompatibilityLevel.html | todo | editor assemblies default to .NET Framework (found by A04) |
+
+| Z019 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/simd-intrinsics.c | todo | Mono JIT SIMD for Mono.Simd and System.Numerics; 2025 revert of corlib Vector speedup (found by A04) |
