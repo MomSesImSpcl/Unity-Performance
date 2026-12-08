@@ -1,5 +1,6 @@
-// Parses C# with tree-sitter (WASM, no native build) and extracts one entry per public or internal member:
-// types, delegates, methods, properties and fields, each with its signature, <summary> text and line.
+// Parses C# with tree-sitter (WASM, no native build) and extracts one entry per member: types, delegates, methods,
+// properties and fields, each with its signature, <summary> text and line. Members not visible outside their type
+// (private, protected, or inside such a type) are marked private: they answer "where is X handled", not reuse.
 const fs = require('fs');
 const path = require('path');
 const { Parser, Language } = require('web-tree-sitter');
@@ -69,31 +70,33 @@ function fieldVariables(node) {
 
 /**
  * Extracts the index entries of one C# source text.<br/>
- * Entry: { name: 'Namespace.Type.Member', kind, signature, summary, line } with a 1-based line.
+ * Entry: { name: 'Namespace.Type.Member', kind, signature, summary, line, private? } with a 1-based line; private is
+ * true only for members not visible outside their type.
  */
 async function extractEntries(source) {
   const parser = await getParser();
   const tree = parser.parse(source);
   const entries = [];
-  const visit = (parent, ns, typePath, parentKind) => {
+  const visit = (parent, ns, typePath, parentKind, hidden) => {
     for (const node of parent.namedChildren) {
       if (node.type === 'namespace_declaration' || node.type === 'file_scoped_namespace_declaration') {
         const name = node.childForFieldName('name')?.text ?? '';
         const inner = ns ? `${ns}.${name}` : name;
-        if (node.type === 'namespace_declaration') visit(node.childForFieldName('body') ?? node, inner, [], null);
-        else { ns = inner; visit(node, inner, [], null); } // File-scoped: also applies to later siblings.
+        if (node.type === 'namespace_declaration') visit(node.childForFieldName('body') ?? node, inner, [], null, false);
+        else { ns = inner; visit(node, inner, [], null, false); } // File-scoped: also applies to later siblings.
         continue;
       }
       const typeKind = TYPE_KINDS[node.type];
       const memberKind = MEMBER_KINDS[node.type];
       if (!typeKind && !memberKind) continue;
-      if (!isVisible(node, parentKind)) continue; // Hidden types hide their members too.
+      const isPrivate = hidden || !isVisible(node, parentKind); // Members of a hidden type are hidden too.
       const add = (name, nameNode, kind, variable) => entries.push({
         name: [ns, ...typePath, name].filter(Boolean).join('.'),
         kind,
         signature: signatureOf(node, variable),
         summary: summaryOf(node),
         line: (nameNode ?? node).startPosition.row + 1,
+        ...(isPrivate && { private: true }),
       });
       if (memberKind === 'field') {
         for (const v of fieldVariables(node)) {
@@ -105,11 +108,11 @@ async function extractEntries(source) {
         const nameNode = node.childForFieldName('name');
         if (!nameNode) continue;
         add(nameNode.text, nameNode, typeKind ?? memberKind);
-        if (typeKind && typeKind !== 'enum') visit(node.childForFieldName('body') ?? node, ns, [...typePath, nameNode.text], typeKind);
+        if (typeKind && typeKind !== 'enum') visit(node.childForFieldName('body') ?? node, ns, [...typePath, nameNode.text], typeKind, isPrivate);
       }
     }
   };
-  visit(tree.rootNode, '', [], null);
+  visit(tree.rootNode, '', [], null, false);
   tree.delete();
   return entries;
 }

@@ -71,9 +71,10 @@ class Bm25 {
     return result;
   }
 
-  /** The top `limit` entries for a free-text query, best first: [{ entry, score }]. */
-  search(query, limit = 10) {
+  /** The top `limit` entries for a free-text query, best first: [{ entry, score }]; filter(entry) can drop entries. */
+  search(query, limit = 10, filter) {
     return [...this.scores(tokenize(query))]
+      .filter(([doc]) => !filter || filter(this.entries[doc]))
       .sort((a, b) => b[1] - a[1] || a[0] - b[0])
       .slice(0, limit)
       .map(([doc, score]) => ({ entry: this.entries[doc], score }));

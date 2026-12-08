@@ -6,7 +6,7 @@ const { extractEntries } = require('./parse');
 const { Bm25, entryTokens } = require('./bm25');
 
 const SCOPE = ['Assets', 'Packages', path.join('Library', 'PackageCache')];
-const INDEX_VERSION = 1;
+const INDEX_VERSION = 2; // 2: private members indexed and marked.
 
 /** True when dir looks like a Unity project root. */
 const isUnityRoot = (dir) => fs.existsSync(path.join(dir, 'Assets')) && fs.existsSync(path.join(dir, 'ProjectSettings'));
@@ -103,8 +103,8 @@ async function refreshIndex(root, index = loadIndex(root)) {
 const allEntries = (index) => Object.entries(index.files).flatMap(([file, r]) => r.entries.map(e => ({ ...e, file })));
 
 /** Top-k entries of the project for a free-text query. */
-function search(index, query, limit) {
-  return new Bm25(allEntries(index)).search(query, limit);
+function search(index, query, limit, includePrivate = true) {
+  return new Bm25(allEntries(index)).search(query, limit, includePrivate ? undefined : (e) => !e.private);
 }
 
 // A new method whose own BM25 score is matched this closely by another member is reported as a likely duplicate.

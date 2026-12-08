@@ -20,17 +20,31 @@ function copyProject(t) {
 
 const names = (index) => h.allEntries(index).map(e => e.name);
 
-test('indexes public and internal members of Assets, Packages and Library/PackageCache only', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
-  const all = names(index);
+test('indexes members of Assets, Packages and Library/PackageCache only, marking the ones hidden outside their type', async () => {
+  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const all = h.allEntries(index);
+  const find = (n) => all.find(e => e.name.endsWith(`.${n}`) || e.name === n);
   for (const n of ['Game.Utilities.VectorExtensions.SqrDistanceTo', 'Game.Utilities.VectorExtensions.Epsilon', 'Game.Utilities.VectorExtensions.Tolerance',
     'Game.Items.Inventory.Count', 'Game.Items.Inventory.TryAdd', 'Game.Items.Inventory.ItemAdded', 'Game.Items.IStackable.MaxStack',
-    'Example.Utils.MathUtils.Remap', 'Unity.Sample.ListPoolHelper.RemoveAtSwapBack']) assert.ok(all.includes(n), `missing ${n}`);
-  for (const n of ['Hidden', 'AlsoHidden', 'NotVisible', 'OnlySubclasses', 'ShouldNotBeIndexed']) assert.ok(!all.some(a => a.endsWith(`.${n}`) || a === n), `indexed ${n}`);
+    'Example.Utils.MathUtils.Remap', 'Unity.Sample.ListPoolHelper.RemoveAtSwapBack']) {
+    const e = all.find(x => x.name === n);
+    assert.ok(e, `missing ${n}`);
+    assert.equal(e.private, undefined, `${n} marked private`);
+  }
+  // Private, default-private, protected, and a public member of a private type.
+  for (const n of ['Hidden', 'AlsoHidden', 'OnlySubclasses', 'NotVisible']) assert.equal(find(n)?.private, true, `${n} not indexed as private`);
+  assert.equal(find('ShouldNotBeIndexed'), undefined, 'indexed a ~ folder');
+});
+
+test('search can leave private members out', async () => {
+  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const hits = (inc) => h.search(index, 'hidden', 50, inc).map(r => r.entry.name);
+  assert.ok(hits(true).some(n => n.endsWith('.Hidden')));
+  assert.ok(!hits(false).some(n => n.endsWith('.Hidden')));
 });
 
 test('records signature without attributes or body, cleaned summary and line', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
   const byName = Object.fromEntries(h.allEntries(index).map(e => [e.name, e]));
   const sqr = byName['Game.Utilities.VectorExtensions.SqrDistanceTo'];
   assert.equal(sqr.signature, 'public static float SqrDistanceTo(this Vector3 a, in Vector3 b)');
@@ -42,7 +56,7 @@ test('records signature without attributes or body, cleaned summary and line', a
 });
 
 test('BM25 ranks the matching helper first', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 1, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
   const top = (q) => h.search(index, q, 1)[0]?.entry.name;
   assert.equal(top('squared distance between points'), 'Game.Utilities.VectorExtensions.SqrDistanceTo');
   assert.equal(top('remap value range'), 'Example.Utils.MathUtils.Remap');

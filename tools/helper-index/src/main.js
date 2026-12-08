@@ -19,13 +19,13 @@ async function prepare(root) {
 }
 
 /** Text answer for a query: one block per hit with name, signature, summary and file:line. */
-async function findHelper(query, startDir, limit = DEFAULT_LIMIT) {
+async function findHelper(query, startDir, limit = DEFAULT_LIMIT, includePrivate = true) {
   const root = store.findUnityRoot(startDir);
   if (!root) return `No Unity project (Assets/ and ProjectSettings/) at, above or directly below ${startDir}: search with grep instead.`;
   const { index, bm25 } = await prepare(root);
-  const hits = bm25.search(query, limit);
+  const hits = bm25.search(query, limit, includePrivate ? undefined : (e) => !e.private);
   if (!hits.length) return `No match for "${query}" in ${Object.keys(index.files).length} indexed files: try other words, then grep.`;
-  return hits.map(({ entry: e }) => `${e.name} (${e.kind})\n  ${e.signature}\n${e.summary ? `  ${e.summary}\n` : ''}  ${e.file}:${e.line}`).join('\n') +
+  return hits.map(({ entry: e }) => `${e.name} (${e.private ? 'private ' : ''}${e.kind})\n  ${e.signature}\n${e.summary ? `  ${e.summary}\n` : ''}  ${e.file}:${e.line}`).join('\n') +
     '\nConfirm a match with LSP hover where available, then read the file before using it.';
 }
 
@@ -33,13 +33,14 @@ const TOOL = {
   name: 'find_helper',
   description: 'Search the Unity project\'s own C# code and its packages (Assets, Packages, Library/PackageCache) by what ' +
     'the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an ' +
-    'existing helper before writing a new one. Ranks public and internal types, methods, properties and fields by their ' +
+    'existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their ' +
     'name, signature and <summary> (BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").',
   inputSchema: {
     type: 'object',
     properties: {
       query: { type: 'string', description: 'What the code does, in words and likely identifier parts.' },
       limit: { type: 'integer', minimum: 1, maximum: 50, description: `Results to return (default ${DEFAULT_LIMIT}).` },
+      include_private: { type: 'boolean', description: 'Include private and protected members (default true). Pass false when looking for a helper to call from elsewhere.' },
     },
     required: ['query'],
   },
@@ -66,7 +67,8 @@ function serve() {
         const query = String(msg.params?.arguments?.query ?? '').trim();
         if (!query) return { content: [{ type: 'text', text: 'Give a query describing the helper.' }], isError: true };
         const limit = Math.min(50, Math.max(1, Number(msg.params.arguments.limit) || DEFAULT_LIMIT));
-        const run = pending.catch(() => {}).then(() => findHelper(query, startDir, limit)); // One refresh at a time.
+        const includePrivate = msg.params.arguments.include_private !== false;
+        const run = pending.catch(() => {}).then(() => findHelper(query, startDir, limit, includePrivate)); // One refresh at a time.
         pending = run;
         return { content: [{ type: 'text', text: await run }] };
       }

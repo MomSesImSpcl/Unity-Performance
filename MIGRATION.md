@@ -1,5 +1,16 @@
 # Skill structure migration
 
+## Eighteenth follow-up: private members in the helper index
+
+- **Index:** `find_helper` now also indexes private and protected members (and
+  members of private types), marked `private` in each entry and in the results,
+  so "where is X handled" finds the private method that does it. Index format
+  version 2: existing `Library/UnityPerfIndex/index.json` files are rebuilt once.
+- **`include_private`** (default `true`): pass `false` to search only code that
+  can be called from elsewhere, e.g. for a helper to reuse.
+- **Duplicate warning:** also compares new methods with private ones, so copied
+  private logic is flagged as a shared-helper candidate.
+
 ## Seventeenth follow-up: `find_helper` for every code search
 
 - **`SessionStart` hook** and the **`find_helper` description** now tell Claude to

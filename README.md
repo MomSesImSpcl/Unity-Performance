@@ -214,7 +214,8 @@ inspection and access to profiling evidence.
 Claude should find existing code by what it does, and the existing helper before
 writing a new one. The plugin starts a small MCP server (`dist/helper-index.cjs`, declared under
 `mcpServers` in `.claude-plugin/plugin.json`) with one tool, `find_helper(query)`.
-It indexes every public and internal type, method, property and field in the
+It indexes every type, method, property and field (private and protected ones
+marked `private`; `include_private: false` leaves them out) in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
 and Unity's `~` folders skipped), with its signature, `<summary>` text and
 `file:line`, and ranks them by BM25 keyword search over name, signature and
@@ -232,7 +233,7 @@ such as a code-intel plugin, is installed) and reads the file.
   above its working directory, else one folder below it. Without a Unity project,
   `find_helper` says so and Claude falls back to grep.
 - **Cost, measured on a Unity 6 project with 5,001 source files (59,519
-  entries):** full build 33 s (once, in the background), index 13 MB. Each
+  entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
   with an index and 0.16 s without.
