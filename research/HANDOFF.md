@@ -6,8 +6,13 @@ Read this first when resuming. Updated after every batch.
 
 - Branch: `research/dotnet-perf` in `C:\Unity Projects\Unity-Performance` (cloned from `origin/main` at `3a16532`).
 - Phase: 2–3 (inventory done, research batches running). No `knowledge/` file changed yet.
-- Audit: running (results go to `audit.md`).
-- Batch A (compatibility baseline, A01–A19): running.
+- Audit: done, in `audit.md` (validator passes: 296 topics, 1381 preserved lines; `research/` is safe for validation and hooks).
+- Batch A (compatibility baseline, A01–A19): started 2026-12-08 ~21:15 local, run ID `wf_cfa850f7-d46`. If the usage limit cut it off: a source is done only if `findings/<ID>.md` exists with Status done; rerun the rest with `research/batch-workflow.js` and the same hint (copy it from the Batch A hint below), or resume the run in the same session with `resumeFromRunId`.
+- Cost so far: the audit workflow (7 agents) used about 1.6M subagent tokens and moved the 5-hour window from 31% to about 55%. Budget about 3–4 percentage points per source agent at xhigh effort; plan batches of 10–15 sources per 5-hour window.
+
+## Batch A hint (reuse for reruns)
+
+Compatibility baseline: exact C# language features supported and unsupported in Unity 6.6 and why; API compatibility levels; which perf APIs exist in the local Unity netstandard 2.1 reference assemblies (Span, Memory, Vector<T>, BitOperations, MemoryMarshal, Unsafe, ArrayPool, ValueTask, HashCode, MathF, BinaryPrimitives, Runtime.Intrinsics, CollectionsMarshal); Mono vs IL2CPP differences (generic sharing, stripping, Il2CppSetOption checks, compiler configuration); bundled package versions. Verify against local reference assemblies, not only docs.
 
 ## How to resume
 
