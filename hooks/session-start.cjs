@@ -35,7 +35,7 @@ process.stdin.on('end', () => {
   if (promotion.enabled && promotion.package && !isInstalled(root, promotion.package)) {
     text += ` Helper promotion targets ${promotion.package}, which this project does not have installed: ` +
       `suggest installing it in one line${promotion.repo ? ` (see the ${promotion.repo} README for its install URL)` : ''}; ` +
-      'never install it yourself.';
+      'install it only after the user says yes.';
   }
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
 });

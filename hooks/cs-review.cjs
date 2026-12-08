@@ -40,7 +40,7 @@ process.stdin.on('end', async () => {
       `pooling, physics or UI refresh), also work through ${ladder} and apply every layer from L0 to L4 that fits ` +
       '(algorithm, allocation, data layout, compiler, Burst/SIMD; L5 unsafe only as that topic allows), opening only ' +
       `the matching gc-allocation, zero-gc, memory-layout, compiler-runtime, span-simd-concurrency and jobs-burst-dots topics listed in ${index}. ` +
-      'If a package or plugin the project lacks (such as Burst or Collections) would help, suggest it in one line with why; never add it yourself. ' +
+      'If a package or plugin the project lacks (such as Burst or Collections) would help, suggest it in one line with why; add it only after the user says yes. ' +
       'Do not run profiling, benchmarks or a performance review unless asked. ' +
       'If the code touches a specific area (ScriptableObjects, serialization, scenes and object lifetime, networking, uGUI or UI Toolkit, ' +
       'animation, physics, rendering, lighting, particles or VFX, 2D, textures, meshes or audio, coroutines or Time, static state, ' +

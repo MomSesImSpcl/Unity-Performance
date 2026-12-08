@@ -24,7 +24,7 @@ constraints and memory budgets on low-end hardware.
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the hook have Claude work through the optimization ladder while writing
   (algorithm, allocation, data layout, compiler, Burst/SIMD) and apply every
-  layer that fits, suggesting (not adding) packages or plugins that would help. Profiling, a
+  layer that fits, suggesting packages or plugins that would help and adding one only after you say yes. Profiling, a
   `unity-performance` pass and a `csharp-zero-gc` plan stay on request; Claude
   only suggests them.
 - **Write-time core rules.** `rules/unity-csharp-core.md` condenses the C#/Unity
@@ -192,7 +192,7 @@ setting, helper promotion:
 
 The hooks read the options and this file (they never write it) and name the
 package only when promotion is on. When the package is not installed in the
-project, the session-start hook has Claude suggest installing it (never install it).
+project, the session-start hook has Claude suggest installing it (and install it only after you say yes).
 
 ### Try it without installing
 
@@ -262,7 +262,7 @@ file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
 including the documentation rules. For code that runs per frame or often, it
 also has Claude work through the optimization ladder (L0–L4; L5 unsafe only as
 its topic allows) and apply every layer that fits, opening only the matching
-topics. It suggests (never adds) packages or plugins that would help and runs no profiling,
+topics. It suggests packages or plugins that would help (adding one only after you say yes) and runs no profiling,
 benchmark or review unless asked; it suggests (not starts) a full
 `unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
 When the project's `unity-perf.json` turns helper promotion on (see [Project

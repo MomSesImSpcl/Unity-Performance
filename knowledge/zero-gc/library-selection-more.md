@@ -1,6 +1,6 @@
 ## More Cysharp replacements (MIT, Unity-supported)
 
-Core picks (UniTask, ZString, ZLinq, MemoryPack, R3): [library selection](library-selection.md). Suggest a library in one line with why; never add it yourself. Gains are the README's own benchmarks: measure in the project.
+Core picks (UniTask, ZString, ZLinq, MemoryPack, R3): [library selection](library-selection.md). Suggest a library in one line with why; add it only after the user says yes. Gains are the README's own benchmarks: measure in the project.
 
 | Library | Replaces | Gain (README) | Unity setup and limits |
 |----|----|----|----|
