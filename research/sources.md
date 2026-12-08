@@ -23,7 +23,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | A15 | C# 9.0 language specification proposals | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-9.0/ | done | 15 findings; function pointer codegen per backend (mono_ldftn, IL2CPP calli), open vs closed static delegates, SkipLocalsInit only for stackalloc on IL2CPP, nint index conversions |
 | A16 | C# language specification | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/ | done | 27 findings; spec rules checked vs Unity Roslyn 4.10 IL, il2cpp C++, Mono source: defensive-copy triggers, foreach/Dispose, T[,] Get cost, generic is/==null boxing per backend, new T() = Activator, declaration-order struct layout |
 | A17 | C# language design repository | https://github.com/dotnet/csharplang | todo |  |
-| A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | todo |  |
+| A18 | Roslyn compiler repository | https://github.com/dotnet/roslyn | done | 8 findings; Unity csc 4.10.0-3.25064.8 commit 85262f5; string switch hashing rules, jump table >50% density, interpolation never cheaper than + on Unity refs, typeof(T)==typeof(X) idiom zero-cost, ReadOnlySpan<T> constant data by element type |
 | A19 | ECMA-335 Common Language Infrastructure specification | https://ecma-international.org/publications-and-standards/standards/ecma-335/ | todo |  |
 
 ## B
@@ -390,3 +390,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z038 | Unity Mono metadata (marshal.c, metadata.c) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/metadata | todo | UnmanagedCallersOnly, SuppressGCTransition (found by A15) |
 
 | Z039 | Unity Mono object.c (module cctor) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/object.c | todo | when module initializers run (found by A15) |
+
+| Z040 | Roslyn PR 66081 length-based switch dispatch | https://github.com/dotnet/roslyn/pull/66081 | todo | string dispatch strategies (found by A18) |
+
+| Z041 | Roslyn PR 61414 CreateSpan for array init | https://github.com/dotnet/roslyn/pull/61414 | todo | cached-array fallback without CreateSpan (found by A18) |
+
+| Z042 | Roslyn PR 71261 CreateSpan for stackalloc | https://github.com/dotnet/roslyn/pull/71261 | todo | stackalloc initializer codegen (found by A18) |
+
+| Z043 | Roslyn PR 58288 cache static method group delegates | https://github.com/dotnet/roslyn/pull/58288 | todo | C# 11 gate for delegate caching (found by A18) |
+
+| Z044 | Roslyn Lowering at Unity's commit | https://github.com/dotnet/roslyn/tree/85262f5f51be12867c1c2776d7a2be55251c04be/src/Compilers/CSharp/Portable/Lowering | todo | what Unity's compiler emits (found by A18) |
