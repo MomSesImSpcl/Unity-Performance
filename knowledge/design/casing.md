@@ -17,7 +17,7 @@ PascalCase = `PlayerState`, camelCase = `playerState`, UPPER_SNAKE = `MAX_RETRY`
 | Enum members | PascalCase | Type prefix + PascalCase (`ColorRed`), or an iota group | `kPascal` or UPPER_SNAKE | UPPER_SNAKE |
 | Generic parameters | `T`, or `T` + a semantic name (`TState`) | Lowercase word or single letter (1.18+) | `T` / semantic PascalCase | Single uppercase letter (`T`, `K`, `V`) |
 | File names | PascalCase = the primary type's name, one primary type per file | all-lowercase snake (`rate_limit.go`) | Per project (lowercase snake is common) | PascalCase = the public class name |
-| Packages / namespaces / modules | PascalCase namespaces | **All-lowercase single word; no underscores, no camelCase** (`ratelimit`) | Lowercase namespaces | All-lowercase, dot-separated |
+| Packages / namespaces / modules | PascalCase namespaces that mirror the folder path under the assembly root (`Company.Product.Gameplay.Store` in `Gameplay/Store/`); a package may opt out to one namespace per assembly, stated in its own docs | **All-lowercase single word; no underscores, no camelCase** (`ratelimit`) | Lowercase namespaces | All-lowercase, dot-separated |
 | Macros (C++ only) | — | — | UPPER_SNAKE, and avoid macros where possible | — |
 
 **[HARD RULE] Within one repository, one element gets exactly one spelling.** The table is the default absent a project convention; where the project already has one (especially for C++ and Unity serialized fields), the project governs — but it must be consistent repo-wide.

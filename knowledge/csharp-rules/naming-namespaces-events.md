@@ -3,7 +3,7 @@
 Source: Unity's C# style guide e-book (Unity 6). Plugin rules win; plugin naming: [casing](../design/casing.md), [semantic naming](../design/semantic-naming.md).
 
 ### Namespaces and files
-- PascalCase, no special symbols or underscores; sub-namespaces with dots (`MyApplication.GameFlow`, `.AI`, `.UI`); they may mirror the folder structure.
+- PascalCase, no special symbols or underscores; sub-namespaces with dots (`MyApplication.GameFlow`, `.AI`, `.UI`); the e-book says they may mirror the folder structure.
 - Namespaces avoid clashes with other code and Asset Store packages. Add a `using` instead of typing prefixes; two same-named classes from different namespaces are written with the prefix.
 - A MonoBehaviour's file name matches its class. Other types may share the file, but only one MonoBehaviour per file.
 - Interface: `I` plus an adjective for the ability (`IKillable`, `IDamageable<T>`).
@@ -18,6 +18,7 @@ Source: Unity's C# style guide e-book (Unity 6). Plugin rules win; plugin naming
 ### Differences from this plugin (the plugin wins)
 | Topic | E-book | Plugin |
 |---|---|---|
+| Namespace vs folder | may mirror the folders | mirrors the folders; a package may opt out to one namespace per assembly ([casing](../design/casing.md)) |
 | Private field | `m_` prefix (`m_isDead`); `_camel` or `this.` also accepted | `_camelCase`, project may use `m_` |
 | Constant | `k_PascalCase` | PascalCase or UPPER_SNAKE |
 | Static field | `s_` prefix | no static prefix in the [casing](../design/casing.md) table |
