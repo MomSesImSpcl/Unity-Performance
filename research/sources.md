@@ -281,8 +281,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
 | N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
 | N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
-| N05 | Roslynator | https://github.com/dotnet/roslynator | todo |  |
-| N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | todo |  |
+| N05 | Roslynator | https://github.com/dotnet/roslynator | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
+| N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
 
 ## O
 
@@ -669,7 +669,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z178 | InspectCode command-line tool | https://www.jetbrains.com/help/resharper/InspectCode.html | done | read for N01 |
 
-| Z179 | ReSharper Heap Allocations Viewer plugin | https://github.com/controlflow/resharper-heapview | todo | highlights implicit allocations, boxing, closures, enumerators in Rider; not extracted (found by N01) |
+| Z179 | ReSharper Heap Allocations Viewer plugin | https://github.com/controlflow/resharper-heapview | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
 
 | Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | todo | RequireStaticDelegate, NoEnumeration, Pure, DefaultEqualityUsage; not read (found by N01) |
 
@@ -710,3 +710,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | todo | SSE2/Vector<T> range-check, narrow, widen loops to port to Burst (found by E03) |
 
 | Z199 | dotnet/runtime#406 (Dictionary fastmod) | https://github.com/dotnet/runtime/pull/406 | todo | fastmod for prime-sized hash tables (found by E03) |
+
+| Z200 | ErrorProne.NET hackathon branch | https://github.com/SergeyTeplyakov/ErrorProne.NET/tree/hackathon | done | read for N05 (f454c37) |
+
+| Z201 | Heap Allocation Analyzer (RoslynClrHeapAllocationAnalyzer) | https://github.com/microsoft/RoslynClrHeapAllocationAnalyzer | todo | compile-time allocation analyzer; knowledge cites HAA IDs; maintenance and Roslyn version open (audit.md) (found by N05) |
+
+| Z202 | Heap Allocations Viewer on JetBrains Marketplace | https://plugins.jetbrains.com/plugin/9223-heap-allocations-viewer | todo | supported Rider builds per version (found by N05) |
+
+| Z203 | Boxing occurrence in C# (Stack Overflow) | http://stackoverflow.com/questions/7995606/boxing-occurrence-in-c-sharp | todo | boxing-case checklist against Unity backends (found by N05) |
