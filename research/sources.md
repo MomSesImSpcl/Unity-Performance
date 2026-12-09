@@ -42,7 +42,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B10 | Burst Editor settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-reference-overview/editor-burst-menu | todo |  |
 | B11 | Burst compilation in Play mode | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/synchronous | todo |  |
 | B12 | Enhanced Aliasing with Burst | https://unity.com/blog/technology/enhanced-aliasing-with-burst | todo |  |
-| B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | todo |  |
+| B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | done | 25 findings (one per tip, verified vs 6.6 source/docs); wrong on 6.6: ECS read-read dependencies, Burst speedup figures, structural change cost; UnsafeBitArray parallel set races |
 | B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | todo |  |
 | B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | todo |  |
 | B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | todo |  |
@@ -428,3 +428,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z057 | Unity Mono mini-arm64.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/mini-arm64.c | todo | ARM64 barrier and localloc codegen (found by A19) |
 
 | Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | todo | managed memcpy behind cpblk (found by A19) |
+
+| Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | todo | Unity 6 DOTS e-book; Appendix 1 when not to use entities (found by B13) |
+
+| Z060 | Entities 6.6 manual | https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/index.html | todo | structural change costs, job overhead (found by B13) |
+
+| Z061 | CoreCLR and .NET Modernization thread | https://discussions.unity.com/t/coreclr-and-net-modernization-unite-2024/1519272/346 | todo | Burst compile-time cost critique (found by B13) |
