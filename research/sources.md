@@ -183,10 +183,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | todo | also listed in X |
-| I02 | Data-Oriented Design — Richard Fabian | https://www.dataorienteddesign.com/ | todo |  |
-| I03 | Data Locality — Game Programming Patterns | https://gameprogrammingpatterns.com/data-locality.html | todo |  |
-| I04 | Object Pool — Game Programming Patterns | https://gameprogrammingpatterns.com/object-pool.html | todo |  |
-| I05 | Complete Game Programming Patterns book | https://gameprogrammingpatterns.com/ | todo |  |
+| I02 | Data-Oriented Design — Richard Fabian | https://www.dataorienteddesign.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
+| I03 | Data Locality — Game Programming Patterns | https://gameprogrammingpatterns.com/data-locality.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
+| I04 | Object Pool — Game Programming Patterns | https://gameprogrammingpatterns.com/object-pool.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
+| I05 | Complete Game Programming Patterns book | https://gameprogrammingpatterns.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I06 | Research blog | https://lemire.me/blog/ | todo | also listed in X |
 | I07 | Source code repositories | https://github.com/lemire | todo |  |
 | I08 | simdjson | https://github.com/simdjson/simdjson | todo |  |
@@ -962,3 +962,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z324 | Boehm GC papers (Mostly Parallel GC, Space Efficient Conservative GC) | https://www.hboehm.info/gc/papers/ | todo | dirty-page algorithm, black-listing (found by L08) |
 
 | Z325 | ivmai/bdwgc ChangeLog | https://github.com/ivmai/bdwgc/blob/master/ChangeLog | todo | changes between Unity's 7.7 snapshot and 8.2.x (found by L08) |
+
+| Z326 | raspofabs/dodbooksourcecode (MIT) | https://github.com/raspofabs/dodbooksourcecode | todo | DOD book C++ benchmarks; candidates for Burst/IL2CPP E5 ports (found by I02) |
+
+| Z327 | Pitfalls of Object Oriented Programming (Albrecht, GCAP 2009) | https://harmful.cat-v.org/software/OO_programming/_pdf/Pitfalls_of_Object_Oriented_Programming_GCAP_09.pdf | todo | dirty flag vs mispredict, scene-graph flattening (found by I02) |
+
+| Z328 | Data-Oriented Design (Llopis, 2009) | https://gamesfromwithin.com/data-oriented-design | todo | article that named DOD (found by I02) |
+
+| Z329 | What Every Programmer Should Know About Memory (Drepper) | https://www.akkadia.org/drepper/cpumemory.pdf | todo | caches, TLB, non-temporal stores (found by I02) |
+
+| Z330 | Out of the Tar Pit (Moseley, Marks) | https://curtclifton.net/papers/MoseleyMarks06a.pdf | todo | relational model of state; design only (found by I02) |
+
+| Z331 | Valgrind Cachegrind manual | https://valgrind.org/docs/manual/cg-manual.html | todo | cache-miss measurement, native Linux only (found by I02) |
