@@ -278,8 +278,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | done | N01.md (23 findings): JetBrains C# inspections (IDE/InspectCode only, not Roslyn); several fixes cost perf on Unity 6.6 (method-group delegate alloc, UseMethodAny reversed, readonly NativeArray copies) |
-| N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
-| N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
+| N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
 | N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
 | N05 | Roslynator | https://github.com/dotnet/roslynator | todo |  |
 | N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | todo |  |
@@ -672,3 +672,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z179 | ReSharper Heap Allocations Viewer plugin | https://github.com/controlflow/resharper-heapview | todo | highlights implicit allocations, boxing, closures, enumerators in Rider; not extracted (found by N01) |
 
 | Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | todo | RequireStaticDelegate, NoEnumeration, Pure, DefaultEqualityUsage; not read (found by N01) |
+
+| Z181 | Custom == operator, should we keep it? (Unity blog) | https://blogs.unity3d.com/2014/05/16/custom-operator-should-we-keep-it/ | todo | origin of null-comparison inspections (found by N02) |
+
+| Z182 | 10000 Update() calls (Unity blog) | https://blogs.unity3d.com/2015/12/23/1k-update-calls/ | todo | per-message call cost; worth measuring on 6.6 (found by N02) |
+
+| Z183 | Camera.main is slow (Unity support) | https://support.unity3d.com/hc/en-us/articles/115000227183-Camera-main-is-slow | todo | pre-2019.4.9 behaviour, superseded by B19-F16 (found by N02) |
+
+| Z184 | Optimizing garbage collection in Unity games (Unity tutorial) | https://unity3d.com/learn/tutorials/topics/performance-optimization/optimizing-garbage-collection-unity-games | todo | older GC guidance (found by N02) |
+
+| Z185 | JetBrains/resharper-unity wiki | https://github.com/JetBrains/resharper-unity/wiki | todo | rationale page per perf inspection; not used (no revision) (found by N02) |
