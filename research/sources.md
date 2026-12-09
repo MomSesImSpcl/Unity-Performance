@@ -44,9 +44,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B12 | Enhanced Aliasing with Burst | https://unity.com/blog/technology/enhanced-aliasing-with-burst | done | group 4, findings in B08.md (18): overlap checks keep loops vectorized, ref-struct reads and indirect indexing kill vectorization, [return: NoAlias] = malloc-like, AssumeRange codegen wins, possible Burst noalias bug (by-value struct + pointer helper) |
 | B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | done | 25 findings (one per tip, verified vs 6.6 source/docs); wrong on 6.6: ECS read-read dependencies, Burst speedup figures, structural change cost; UnsafeBitArray parallel set races |
 | B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | done | 24 findings; Collections 6.6.0 source + Burst disassembly (AVX2/SSE4/Armv8): collections checks editor-only (Win Mono players), Unsafe* have conditional checks, safety checks scalarize NativeArray loops, NativeList.Add never inlined, hash map min 256 entries |
-| B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | todo |  |
+| B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | done | group 7, findings in B15.md (20): math.* double System.Math outside Burst, default x64 targets SSE2/SSE4 (no AVX2/FMA), FloatMode.Fast folds isfinite/isinf, compress 16-byte store slack, math.hash(float3) no final mix (bucket collisions), Random seed correlation |
 | B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | todo |  |
-| B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | todo |  |
+| B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | done | group 7, findings in B15.md (20): math.* double System.Math outside Burst, default x64 targets SSE2/SSE4 (no AVX2/FMA), FloatMode.Fast folds isfinite/isinf, compress 16-byte store slack, math.hash(float3) no final mix (bucket collisions), Random seed correlation |
 | B18 | Unity ECS and Job System samples | https://github.com/Unity-Technologies/EntityComponentSystemSamples | todo |  |
 | B19 | Unity C# reference source | https://github.com/Unity-Technologies/UnityCsReference | todo |  |
 
@@ -464,3 +464,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z075 | Burst function pointers | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-function-pointers | todo | covered in B03; B19 may add API detail (found by B03) |
 
 | Z076 | Burst generic jobs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/generic-jobs | todo | covered in B03 (found by B03) |
+
+| Z077 | UnityCsReference Modules/Mathematics (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Modules/Mathematics | todo | Mathematics source Unity 6.6 ships (found by B15) |
+
+| Z078 | Unity.Mathematics tests | https://github.com/Unity-Technologies/Unity.Mathematics/tree/master/src/Tests/Tests | todo | expected results hash/trig/Random (found by B15) |
+
+| Z079 | SLEEF | https://sleef.org | todo | vector math library Burst calls (found by B15) |
+
+| Z080 | SMHasher / MurmurHash3 | https://github.com/aappleby/smhasher | todo | fmix32 finalizer (found by B15) |
