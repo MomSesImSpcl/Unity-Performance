@@ -81,6 +81,7 @@ Batch D agent groups (prompt as for B, with batch hint D; findings file named af
 - `measurement/benchmarkdotnet.md`: no Unity caveat, recommends `[DisassemblyDiagnoser]`; `compiler-runtime/inlining.md`: ThrowHelper described from CoreCLR side only (Mono needs AggressiveInlining) (C02).
 - `physics-colliders-2d.md` "Physics2D has no NonAlloc": they exist but are obsolete and hidden; foreach over Transform boxing note wrong (class enumerator allocation, no boxing); core rule B1 "Camera.main (older versions)" understates 6.6; `burst.md` function pointers: FunctionPointer.Invoke allocates a delegate per call under IL2CPP (B19).
 - `measurement/unity-performance-testing.md`: IterationsPerMeasurement samples are totals, not per call; `.GC()` counts allocation calls (not bytes) on the current thread, forces GC.Collect before each region, integer-divides per call (can report 0); zero warmup with MeasurementCount. `perf-regression-guardrails.md`: fixed 15% weaker than an equivalence test with noise floor (C09).
+- `algorithms/collection-internals.md`: FrozenDictionary called ".NET 8+"; it is available in 6.6 (netstandard2.0 build, no vector code, speed unmeasured). `unity-api/code-hygiene.md`: RegexOptions.Compiled "where supported" should say Mono emits IL, IL2CPP ignores the flag (C12-F11, F14).
 - Core-rule and audit issues: see `audit.md` Issues lists.
 
 ## Decisions
