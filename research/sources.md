@@ -43,7 +43,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B11 | Burst compilation in Play mode | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/synchronous | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
 | B12 | Enhanced Aliasing with Burst | https://unity.com/blog/technology/enhanced-aliasing-with-burst | todo |  |
 | B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | done | 25 findings (one per tip, verified vs 6.6 source/docs); wrong on 6.6: ECS read-read dependencies, Burst speedup figures, structural change cost; UnsafeBitArray parallel set races |
-| B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | todo |  |
+| B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | done | 24 findings; Collections 6.6.0 source + Burst disassembly (AVX2/SSE4/Armv8): collections checks editor-only (Win Mono players), Unsafe* have conditional checks, safety checks scalarize NativeArray loops, NativeList.Add never inlined, hash map min 256 entries |
 | B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | todo |  |
 | B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | todo |  |
 | B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | todo |  |
@@ -444,3 +444,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z065 | Burst debugging and profiling tools | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/debugging-profiling-tools | todo | native debugging, player symbols (found by B01) |
 
 | Z066 | Burst Inspector | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-burst-inspector | todo | verifying codegen per job (found by B01) |
+
+| Z067 | Collections allocator benchmarks | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/allocator-benchmarks.html | todo | allocator cost numbers (found by B14) |
+
+| Z068 | Collections container performance comparison | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/performance-comparison-containers.html | todo | Native vs BCL container ratios (found by B14) |
