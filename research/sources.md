@@ -105,7 +105,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | done | E04.md (29 findings): .NET 6 gains absent in 6.6; Random Knuth int[56] virtual, Array.Fill checked loop (use Span.Fill), Stream.ReadByte/WriteByte allocate byte[1], new T() reflective, sealed casts one compare, C# 9 interpolation boxes via string.Format |
 | E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | done | E05.md (17 findings): all .NET 7 gains absent in 6.6; span IndexOf Ordinal allocates 2 strings, nullable-enum comparer boxes, old double.Parse, RWLockSlim/SpinWait Sleep(1), Dictionary %, Mono md-array bounds calls |
 | E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | done | E06.md (14 findings): no .NET 8 gains in 6.6; SearchValues/CollectionsMarshal/Ascii etc. missing; Task.FromResult allocates; int.ToString/Enum.ToString allocate; List empty enumerator boxed; System.IO.Hashing no SIMD, Collections xxHash3 in Burst |
-| E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
+| E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | done | E07.md (33 findings): .NET 9 gains absent; Mono x64 float-to-unsigned and float % are icalls, no csel on ARM64, 64-bit const division not reduced, MemoryMarshal.Write splits to byte stores on Mono, keep Volatile in lazy init (IL2CPP), Lock -> lock/SpinLock/Spinner |
 | E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | todo |  |
 | E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | done | E09.md (15 findings): post exists (2026-09-15); no .NET 11 gains in 6.6; generic enum Equals boxes (UnsafeUtility.EnumEquals instead), span[start..] lowers to Slice(start, Length-start), Collections Sort<T,U> struct comparer, Task.WaitAsync missing |
 | E10 | Stephen Toub's complete article archive | https://devblogs.microsoft.com/dotnet/author/toub/ | todo |  |
@@ -794,3 +794,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z240 | LSRA heuristic tuning | https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/jit/lsra-heuristic-tuning.md | todo | register-allocator heuristics (found by E04) |
 
 | Z241 | Conversation about crossgen2 | https://devblogs.microsoft.com/dotnet/conversation-about-crossgen2/ | todo | ReadyToRun/AOT trade-offs vs IL2CPP baseline ISA (found by E04) |
+
+| Z242 | Unity mono local-propagation.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/local-propagation.c | done | read for E07 |
+
+| Z243 | Teddy in AsciiStringSearchValuesTeddyBase.cs | https://github.com/dotnet/runtime/blob/122d97b4674681745a0c335ace2c5231b1da7a96/src/libraries/System.Private.CoreLib/src/System/SearchValues/Strings/AsciiStringSearchValuesTeddyBase.cs#L17-L94 | todo | vectorized multi-string prefilter; Burst candidate (found by E07) |
+
+| Z244 | intel/hyperscan | https://github.com/intel/hyperscan | todo | SIMD multi-pattern search origin (found by E07) |
+
+| Z245 | Arm64 Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/Arm64-performance-improvements-in-dotnet-7/ | todo | Arm64 codegen Mono lacks (found by E07) |
+
+| Z246 | Arm64 Performance in .NET 5 | https://devblogs.microsoft.com/dotnet/Arm64-performance-in-net-5/ | todo | Arm64 codegen Mono lacks (found by E07) |
+
+| Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | todo | CoreCLR GC background, excluded for Unity (found by E07) |
+
+| Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | todo | regex benchmark corpus (found by E07) |
