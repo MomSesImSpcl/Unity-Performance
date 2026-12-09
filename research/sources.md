@@ -277,7 +277,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | todo |  |
+| N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | done | N01.md (23 findings): JetBrains C# inspections (IDE/InspectCode only, not Roslyn); several fixes cost perf on Unity 6.6 (method-group delegate alloc, UseMethodAny reversed, readonly NativeArray copies) |
 | N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | todo |  |
 | N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | todo |  |
 | N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo |  |
@@ -666,3 +666,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | todo | GC counters in release players (found by D20) |
 
 | Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | todo | sampling profiler resolving managed Unity frames (found by D20) |
+
+| Z178 | InspectCode command-line tool | https://www.jetbrains.com/help/resharper/InspectCode.html | done | read for N01 |
+
+| Z179 | ReSharper Heap Allocations Viewer plugin | https://github.com/controlflow/resharper-heapview | todo | highlights implicit allocations, boxing, closures, enumerators in Rider; not extracted (found by N01) |
+
+| Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | todo | RequireStaticDelegate, NoEnumeration, Pure, DefaultEqualityUsage; not read (found by N01) |
