@@ -230,12 +230,12 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| K01 | Unity Performance Tuning Bible | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/ | todo |  |
+| K01 | Unity Performance Tuning Bible | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/ | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
 | K02 | Unity Performance Tuning Bible source | https://github.com/CyberAgentGameEntertainment/UnityPerformanceTuningBible | todo |  |
-| K03 | Performance fundamentals | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/basic.html | todo |  |
+| K03 | Performance fundamentals | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/basic.html | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
 | K04 | C# performance tuning | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_csharp.html | todo |  |
 | K05 | Unity scripting performance | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_unity.html | todo |  |
-| K06 | Unity Player settings optimization | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_player_settings.html | todo |  |
+| K06 | Unity Player settings optimization | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_player_settings.html | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
 | K07 | Jackson Dunstan's complete article archive | https://www.jacksondunstan.com/ | todo |  |
 | K08 | Loops in IL2CPP | https://www.jacksondunstan.com/articles/4573 | todo |  |
 | K09 | Loop performance under IL2CPP | https://www.jacksondunstan.com/articles/3816 | todo |  |
@@ -820,3 +820,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z253 | dotnet/runtime PR 116175 span hashing | https://github.com/dotnet/runtime/pull/116175 | todo | netstandard reused-buffer shape for Unity (found by E08) |
 
 | Z254 | dotnet/runtime PR 111834 Stopwatch.StartNew | https://github.com/dotnet/runtime/pull/111834 | todo | allocation removal needs escape analysis (found by E08) |
+
+| Z255 | UnityCsReference branch 6000.6 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6 | done | read for K03 |
+
+| Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | todo | origin of 16-byte struct guideline, CoreCLR only (found by K03) |
+
+| Z257 | Unity PlayerLoop explained (tsubakit1, 2018) | https://tsubakit1.hateblo.jp/entry/2018/04/17/233000 | todo | player loop structure, historical (found by K03) |
+
+| Z258 | Heap Explorer | https://github.com/pschraut/UnityHeapExplorer | todo | memory snapshot tool with reference paths (found by K03) |
+
+| Z259 | UniTask v2 design article (Cygames, 2020) | https://tech.cygames.co.jp/archives/3417/ | todo | zero-allocation async design (found by K03) |
