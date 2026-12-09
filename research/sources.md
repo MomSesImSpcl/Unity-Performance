@@ -45,9 +45,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | done | 25 findings (one per tip, verified vs 6.6 source/docs); wrong on 6.6: ECS read-read dependencies, Burst speedup figures, structural change cost; UnsafeBitArray parallel set races |
 | B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | done | 24 findings; Collections 6.6.0 source + Burst disassembly (AVX2/SSE4/Armv8): collections checks editor-only (Win Mono players), Unsafe* have conditional checks, safety checks scalarize NativeArray loops, NativeList.Add never inlined, hash map min 256 entries |
 | B15 | Unity Mathematics | https://docs.unity3d.com/Packages/com.unity.mathematics@latest/ | done | group 7, findings in B15.md (20): math.* double System.Math outside Burst, default x64 targets SSE2/SSE4 (no AVX2/FMA), FloatMode.Fast folds isfinite/isinf, compress 16-byte store slack, math.hash(float3) no final mix (bucket collisions), Random seed correlation |
-| B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | todo |  |
+| B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | done | group 8, findings in B16.md (26): chunk capacity formula, enabled bits, IJobEntity generated loops, change filter per chunk, ECB playback costs, DynamicBuffer growth; samples commit 5f77d4d |
 | B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | done | group 7, findings in B15.md (20): math.* double System.Math outside Burst, default x64 targets SSE2/SSE4 (no AVX2/FMA), FloatMode.Fast folds isfinite/isinf, compress 16-byte store slack, math.hash(float3) no final mix (bucket collisions), Random seed correlation |
-| B18 | Unity ECS and Job System samples | https://github.com/Unity-Technologies/EntityComponentSystemSamples | todo |  |
+| B18 | Unity ECS and Job System samples | https://github.com/Unity-Technologies/EntityComponentSystemSamples | done | group 8, findings in B16.md (26): chunk capacity formula, enabled bits, IJobEntity generated loops, change filter per chunk, ECB playback costs, DynamicBuffer growth; samples commit 5f77d4d |
 | B19 | Unity C# reference source | https://github.com/Unity-Technologies/UnityCsReference | todo |  |
 
 ## C
@@ -472,3 +472,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z079 | SLEEF | https://sleef.org | todo | vector math library Burst calls (found by B15) |
 
 | Z080 | SMHasher / MurmurHash3 | https://github.com/aappleby/smhasher | todo | fmix32 finalizer (found by B15) |
+
+| Z081 | Entities 6.6 PerformanceTests (local package) | com.unity.entities/Unity.Entities.PerformanceTests | todo | runnable benchmarks for E5 numbers (later phase) (found by B16) |
+
+| Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | todo | Boids pipeline design (found by B16) |
