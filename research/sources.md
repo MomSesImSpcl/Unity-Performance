@@ -182,16 +182,16 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | todo | also listed in X |
+| I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | partial | I01.md partial (29 findings, saved at 88%): done SIMD, memory/caching, data structures, case studies, branch/predication, division by constants, rsqrt; left pipelining throughput/hazards, floats/IEEE/Newton/integer tricks, number theory (Montgomery, modular, hashing, ext. Euclid). Burst asm X64_SSE4/AVX2/ARMV8A; no license (describe only) |
 | I02 | Data-Oriented Design — Richard Fabian | https://www.dataorienteddesign.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I03 | Data Locality — Game Programming Patterns | https://gameprogrammingpatterns.com/data-locality.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I04 | Object Pool — Game Programming Patterns | https://gameprogrammingpatterns.com/object-pool.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I05 | Complete Game Programming Patterns book | https://gameprogrammingpatterns.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
-| I06 | Research blog | https://lemire.me/blog/ | todo | also listed in X |
-| I07 | Source code repositories | https://github.com/lemire | todo |  |
+| I06 | Research blog | https://lemire.me/blog/ | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
+| I07 | Source code repositories | https://github.com/lemire | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I08 | simdjson | https://github.com/simdjson/simdjson | todo |  |
-| I09 | Fast division using precomputed reciprocals | https://github.com/lemire/fastmod | todo |  |
-| I10 | Fast integer division | https://github.com/ridiculousfish/libdivide | todo |  |
+| I09 | Fast division using precomputed reciprocals | https://github.com/lemire/fastmod | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
+| I10 | Fast integer division | https://github.com/ridiculousfish/libdivide | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I11 | Google Highway | https://github.com/google/highway | todo |  |
 | I12 | Vector Class Library | https://github.com/vectorclass/version2 | todo |  |
 | I13 | SIMDe portable SIMD implementations | https://github.com/simd-everywhere/simde | todo |  |
@@ -974,3 +974,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z330 | Out of the Tar Pit (Moseley, Marks) | https://curtclifton.net/papers/MoseleyMarks06a.pdf | todo | relational model of state; design only (found by I02) |
 
 | Z331 | Valgrind Cachegrind manual | https://valgrind.org/docs/manual/cg-manual.html | todo | cache-miss measurement, native Linux only (found by I02) |
+
+| Z332 | Array Layouts for Comparison-Based Searching (Khuong, Morin) | https://arxiv.org/pdf/1509.05053.pdf | todo | Eytzinger and B-tree layouts (found by I01) |
+
+| Z333 | sslotin/amh-code | https://github.com/sslotin/amh-code | todo | Algorithmica benchmark code; no license, reference only (found by I01) |
+
+| Z334 | Practical Trade-Offs for the Prefix-Sum Problem (Pibiri, Venturini) | https://arxiv.org/pdf/2006.14552.pdf | todo | segment and Fenwick trees (found by I01) |
+
+| Z335 | Faster Remainder by Direct Computation (Lemire, Kaser, Kurz) | https://arxiv.org/pdf/1902.01961.pdf | todo | fastmod and divisibility test (found by I01) |
+
+| Z336 | Anatomy of High-Performance Matrix Multiplication (Goto, van de Geijn) | https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf | todo | blocking scheme (found by I01) |
+
+| Z337 | SIMD-ized index of minimum (Mula) | http://0x80.pl/notesen/2018-10-03-simd-index-of-min.html | todo | vector argmin (found by I01) |
+
+| Z338 | Faster Population Counts Using AVX2 Instructions (Mula, Kurz, Lemire) | https://arxiv.org/pdf/1611.07612.pdf | todo | popcount method (found by I01) |
