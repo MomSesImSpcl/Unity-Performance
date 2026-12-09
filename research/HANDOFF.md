@@ -53,6 +53,16 @@ Batch C agent groups (prompt as for B, with batch hint C; findings file named af
 6. C11: Book of the Runtime. Focus: GC, type loader and layout, method calls and stubs, exceptions, threading, generics; what carries over to Mono/IL2CPP.
 7. C12, C13, C14: dotnet/skills performance agent and analysis skill. Focus: the workflow and anti-pattern catalogue, which items carry over to Unity, and ideas for this plugin's own skills.
 
+Batch D agent groups (prompt as for B, with batch hint D; findings file named after the first ID):
+1. D01, D02, D03: performance analyzer rules, rule catalog, roslyn-analyzers repo. Focus: every CA18xx rule and other rules with perf or correctness weight (what it flags, the fix, whether the fix's API exists in 6.6), and whether Unity 6.6 can run these analyzers. Batch N reuses this file for its D01/D03 rows.
+2. D04, D05: unsafe code best practices, unsafe code and pointers. Focus: every rule (pinning, fixed, stackalloc, pointer arithmetic, Unsafe/MemoryMarshal hazards, alignment, GC holes), checked against Mono, IL2CPP and Burst.
+3. D06, D07: SIMD docs and the hardware intrinsics post. Focus: Vector<T>, Vector2/3/4, Matrix4x4, IsHardwareAccelerated on Mono and IL2CPP; what maps to Burst intrinsics or Unity.Mathematics instead. Read C07 and B06 first.
+4. D08, D09, D10, D11: avoid allocations, ref features tutorial, Memory and Span types and usage guidelines. Focus: ref struct, in/ref readonly, readonly struct, defensive copies, Span/Memory ownership rules, ArrayPool/MemoryPool, what C# 9 limits.
+5. D12, D13, D18, D19: .NET Framework perf tips, exceptions and performance, default struct equality, delegate cost. Focus: boxing, ValueType.Equals/GetHashCode on Mono and IL2CPP, Tester-Doer and Try patterns, delegate and closure allocation and call cost.
+6. D14, D15, D16: managed threading best practices, parallel pitfalls, thread-safe collections. Focus: locks, Interlocked, volatile, false sharing, thread pool and Task on Unity (main thread, WebGL, job system as the alternative), concurrent collection costs.
+7. D17: native interop best practices. Focus: blittable types, marshalling costs, SuppressGCTransition, function pointers, DllImport vs LibraryImport, IL2CPP P/Invoke codegen.
+8. D20, D21: GC fundamentals, diagnostics. Focus: only concepts that apply to Unity's GC, each stated next to Unity's behaviour; which diagnostics tools work with Mono or IL2CPP players.
+
 ## Errors found in existing knowledge (fix in the rules phase)
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
