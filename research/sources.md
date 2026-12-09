@@ -54,7 +54,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| C01 | .NET Runtime repository | https://github.com/dotnet/runtime | todo | also listed in F |
+| C01 | .NET Runtime repository | https://github.com/dotnet/runtime | done | C10.md (12 findings): runtime design docs vs Unity; IL2CPP may hoist plain-field polling loops, 64-bit tearing on ARMv7/x86, no escape analysis, Mono IMT/RGCTX/icall costs |
 | C02 | C# development instructions for AI agents | https://github.com/dotnet/runtime/blob/main/.github/instructions/csharp.instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
 | C03 | All runtime AI instructions | https://github.com/dotnet/runtime/tree/main/.github/instructions | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
 | C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
@@ -63,7 +63,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | done | group 3, findings in C07.md (28): main 472d9fd (file cut to 101 lines in 6d73f82b; full text read at 82d6d46); feature flag cached in static readonly fails BC1200 on X64_SSE4; Sse.loadu_ps needs IsSse2Supported guard; Vector<T> BC1090 under Burst, Vector4/Matrix4x4 SIMD; int4 division scalar; bitmask+tzcnt costly on Arm64 (use math.any first); masked vector tail; Unity equivalents for test/benchmark tooling |
 | C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | done | group 4, findings in C09.md (15): project/performance-guidelines.md at 472d9fd + dotnet/performance docs at b70acfa; Performance Testing 6.6.0 source: Measure.Method no result use/overhead subtraction, warmup/units depend on MeasurementCount, .GC() counts calls (not bytes) with integer division and forces GC.Collect, no baseline comparison; ResultsComparer equivalence-test model |
-| C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
+| C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | done | C10.md (12 findings): runtime design docs vs Unity; IL2CPP may hoist plain-field polling loops, 64-bit tearing on ARMv7/x86, no escape analysis, Mono IMT/RGCTX/icall costs |
 | C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
 | C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
 | C13 | .NET performance optimization agent | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/agents/optimizing-dotnet-performance.agent.md | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
@@ -76,8 +76,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D01 | Complete .NET performance analyzer rules | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/performance-warnings | todo | also listed in N |
 | D02 | Complete code analysis rule catalog | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ | todo |  |
 | D03 | Roslyn analyzers | https://github.com/dotnet/roslyn-analyzers | todo | also listed in N |
-| D04 | Unsafe code best practices | https://learn.microsoft.com/en-us/dotnet/standard/unsafe-code/best-practices | todo |  |
-| D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | todo |  |
+| D04 | Unsafe code best practices | https://learn.microsoft.com/en-us/dotnet/standard/unsafe-code/best-practices | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
+| D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
 | D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | todo |  |
 | D07 | Hardware intrinsics in .NET Core | https://devblogs.microsoft.com/dotnet/hardware-intrinsics-in-net-core/ | todo |  |
 | D08 | Avoid memory allocations and data copies | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ | todo |  |
@@ -534,3 +534,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z110 | dotnet/skills analysis eval fixtures | https://github.com/dotnet/skills/tree/main/tests/dotnet-diag/analyzing-dotnet-performance/fixtures | todo | real-library C# review fixtures; template for Unity eval fixtures; not read (found by C12) |
 
 | Z111 | Unity mono reference-source Regex.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/System/regex/system/text/regularexpressions/Regex.cs | done | read for C12-F11 |
+
+| Z112 | Unity mono object.c (IMT) | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/object.c | done | read for C10-F07 |
+
+| Z113 | Unity mono mini-generic-sharing.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/mini-generic-sharing.c | done | read for C10-F08 |
+
+| Z114 | Unity mono marshal-ilgen.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/marshal-ilgen.c | done | read for C10-F10 |
+
+| Z115 | Unity mono intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/intrinsics.c | todo | full list of BCL calls the Mono JIT inlines (Volatile, Interlocked, Math) (found by C10) |
+
+| Z116 | Scalable Statistics Counters (Dice, Lev, Moir) | https://dl.acm.org/doi/10.1145/2486159.2486182 | todo | approximate counting under contention (found by C10) |
+
+| Z117 | dotnet/designs platform-intrinsics | https://github.com/dotnet/designs/blob/main/accepted/2018/platform-intrinsics.md | todo | design rationale for the hardware intrinsics model (found by C10) |
+
+| Z118 | dotnet/runtime PR 108153 (deabstraction) | https://github.com/dotnet/runtime/pull/108153 | todo | .NET 10 escape-analysis work (found by C10) |
+
+| Z119 | dotnet/runtime deep-dive blog list | https://github.com/dotnet/runtime/blob/main/docs/deep-dive-blog-posts.md | todo | index of runtime internals posts (boxing, delegates, safe points) (found by C10) |
+
+| Z120 | Unity Mono boehm-gc.c at the shipped merge | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/metadata/boehm-gc.c | done | read for D04 |
+
+| Z121 | Unity bdwgc at the Mono submodule commit | https://github.com/Unity-Technologies/bdwgc/tree/1113fefc4ba0e895767ac780d84e9e456fd624db | done | read for D04 |
+
+| Z122 | C# memory safety feature specification (unsafe-evolution) | https://github.com/dotnet/csharplang/blob/main/proposals/unsafe-evolution.md | todo | C# 15 unsafe model; conventions only, Unity is C# 9 (found by D04) |
+
+| Z123 | CLR code guide | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-code-guide.md | todo | how untracked pointers break the GC; CoreCLR-specific (found by D04) |
+
+| Z124 | dotnet/runtime issue #109677 | https://github.com/dotnet/runtime/issues/109677 | todo | bounds checks RyuJIT cannot remove; comparison for Mono/IL2CPP (found by D04) |
+
+| Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | todo | Interlocked failing on misaligned memory (found by D04) |
+
+| Z126 | SharpFuzz | https://github.com/Metalnem/sharpfuzz | todo | fuzzer for unsafe parsing code; .NET builds of a Unity library only (found by D04) |
