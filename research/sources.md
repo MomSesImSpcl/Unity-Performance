@@ -35,8 +35,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B03 | Burst C# language support | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support | todo |  |
 | B04 | Supported C#/.NET types | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-type-support | todo |  |
 | B05 | Supported System namespace APIs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-system-support | todo |  |
-| B06 | Burst intrinsics | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics | todo |  |
-| B07 | Processor-specific SIMD extensions | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/burst/csharp-burst-intrinsics/processors | todo |  |
+| B06 | Burst intrinsics | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics | done | group 3, findings in B06.md (16): IsSupported fixed per target, unguarded intrinsic BC1200, guard without else drops work on ARMv7, WASM32 no SIMD, false Hint.Assume UB; B07 URL 404, working URL .../csharp-burst-intrinsics/processors |
+| B07 | Processor-specific SIMD extensions | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/burst/csharp-burst-intrinsics/processors | done | group 3, findings in B06.md (16): IsSupported fixed per target, unguarded intrinsic BC1200, guard without else drops work on ARMv7, WASM32 no SIMD, false Hint.Assume UB; B07 URL 404, working URL .../csharp-burst-intrinsics/processors |
 | B08 | Memory aliasing | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/optimization-overview/memory-aliasing | todo |  |
 | B09 | Burst AOT settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-aot-settings | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
 | B10 | Burst Editor settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-reference-overview/editor-burst-menu | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
@@ -448,3 +448,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z067 | Collections allocator benchmarks | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/allocator-benchmarks.html | todo | allocator cost numbers (found by B14) |
 
 | Z068 | Collections container performance comparison | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/performance-comparison-containers.html | todo | Native vs BCL container ratios (found by B14) |
+
+| Z069 | Burst Arm Neon intrinsics reference (6.6) | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics/neon | todo | Neon method index (found by B06) |
+
+| Z070 | Unity.Burst.Intrinsics Scripting API (6.6) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unity/burst/intrinsics | todo | per-method docs (found by B06) |
+
+| Z071 | LLVM loop vectorizer | https://llvm.org/docs/Vectorizers.html#loop-vectorizer | todo | what ExpectVectorized checks (found by B06) |
