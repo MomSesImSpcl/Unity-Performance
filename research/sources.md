@@ -241,8 +241,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | K09 | Loop performance under IL2CPP | https://www.jacksondunstan.com/articles/3816 | done | K08.md (24 findings, il2cpp 6000.6.11f1 + NDK clang 18 -O2 ARM64): array for/foreach/uncached Length identical and vectorized; List<T> per-element call; T[,] checks per element; first-call checks gone for throw/generics/tuples/boxing; System.Math class-init check per call site; fixed on null array UB |
 | K10 | Unity performance benchmark repository | https://github.com/icauro/Unity_Performance_Tests | done | K10.md (11 findings): K10 (95f66b6f, MIT, 2022.3) weak method: no warm-up, 100 ns Stopwatch steps, Test Runner players always Development; K11 (9d7b3b29, no license, 2022.3 IL2CPP MSVC) sound harness: static readonly 2.9x const, captured lambda per element 85x cached, interface 5x sealed direct, Dictionary<int,int> 9.5 vs 2.0 ns; mechanisms carry to 6.6, timings historical |
 | K11 | Unity Performance Lab | https://github.com/carbers/unity-perf-lab | done | K10.md (11 findings): K10 (95f66b6f, MIT, 2022.3) weak method: no warm-up, 100 ns Stopwatch steps, Test Runner players always Development; K11 (9d7b3b29, no license, 2022.3 IL2CPP MSVC) sound harness: static readonly 2.9x const, captured lambda per element 85x cached, interface 5x sealed direct, Dictionary<int,int> 9.5 vs 2.0 ns; mechanisms carry to 6.6, timings historical |
-| K12 | Unity technology blog | https://unity.com/blog/technology | todo |  |
-| K13 | Unity technical discussions | https://discussions.unity.com/ | todo |  |
+| K12 | Unity technology blog | https://unity.com/blog/technology | done | K12.md (7 findings; triage 24 blog + 30 Discussions rows; discussions.unity.com blocks non-browser clients, read via WebFetch summaries): IL2CPP Boehm unmaps blocks unused 6 GCs (USE_MUNMAP=1); 6.6 IL2CPP uses Mono class library, .NET-library IL2CPP experimental iOS 6.7a5; clear vacated reference slots; static ctor timing differs; Android IL2CPP ThinLTO (6.5 data); CoreCLR timeline 6.7 LTS last Mono |
+| K13 | Unity technical discussions | https://discussions.unity.com/ | done | K12.md (7 findings; triage 24 blog + 30 Discussions rows; discussions.unity.com blocks non-browser clients, read via WebFetch summaries): IL2CPP Boehm unmaps blocks unused 6 GCs (USE_MUNMAP=1); 6.6 IL2CPP uses Mono class library, .NET-library IL2CPP experimental iOS 6.7a5; clear vacated reference slots; static ctor timing differs; Android IL2CPP ThinLTO (6.5 data); CoreCLR timeline 6.7 LTS last Mono |
 
 ## L
 
@@ -886,3 +886,43 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z286 | Unity-Technologies/PerformanceBenchmarkReporter | https://github.com/Unity-Technologies/PerformanceBenchmarkReporter | todo | baseline comparison for regression workflow (found by K10) |
 
 | Z287 | steve3003/unity-performance-benchmark | https://github.com/steve3003/unity-performance-benchmark | todo | 2020 Unity benchmark repo, untriaged (found by K10) |
+
+| Z288 | Path to CoreCLR, 2026: Upgrade Guide | https://discussions.unity.com/t/path-to-coreclr-2026-upgrade-guide/1714279 | done | read for K12 |
+
+| Z289 | CoreCLR, Scripting, and Serialization Update, June 2026 | https://discussions.unity.com/t/coreclr-scripting-and-serialization-update-june-2026/1723299 | done | read for K12 |
+
+| Z290 | CoreCLR, Scripting, and ECS Status Update, March 2026 | https://discussions.unity.com/t/coreclr-scripting-and-ecs-status-update-march-2026/1711852 | done | read for K12 |
+
+| Z291 | The Path to CoreCLR #1, The Problem | https://discussions.unity.com/t/the-path-to-coreclr-1-the-problem/1733018 | done | read for K12 |
+
+| Z292 | The Path to CoreCLR #2, Embedding CoreCLR | https://discussions.unity.com/t/the-path-to-coreclr-2-embedding-coreclr/1737339 | done | read for K12 |
+
+| Z293 | The Path to CoreCLR #3, GC Safety | https://discussions.unity.com/t/the-path-to-coreclr-3-gc-safety-the-journey-begins/1740357 | done | read for K12 |
+
+| Z294 | Boosting Android performance with LTO in Unity 6.5 | https://discussions.unity.com/t/boosting-android-performance-with-lto-optimizations-in-unity-6-5/1720008 | done | read for K12 |
+
+| Z295 | The Future of Burst in Unity 6.6+ | https://discussions.unity.com/t/the-future-of-burst-in-unity-6-6/1712615 | done | read for K12 |
+
+| Z296 | Unity 6.7 LTS is now available | https://unity.com/blog/unity-6.7-lts-is-now-available | done | read for K12 |
+
+| Z297 | UNITY_64 and DEVELOPMENT_BUILD deprecation and Managed Code Variants | https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546 | todo | 6.6 Managed Code Variant (found by K12) |
+
+| Z298 | In parameters in Burst | https://unity.com/blog/engine-platform/in-parameters-in-burst | todo | Burst removes defensive copies of in args; cheap 6.6 probe (found by K12) |
+
+| Z299 | Raising your game with Burst 1.7 | https://unity.com/blog/engine-platform/raising-your-game-with-burst-1-7 | todo | historical direct calls, SharedStatic init (found by K12) |
+
+| Z300 | IL2CPP runtime performance improvements in Unity 2021.2 | https://blog.unity.com/es/engine-platform/il2cpp-runtime-performance-improvements-in-unity-2021-2 | todo | generic virtual/interface calls, boxing, delegates; page 404 (found by K12) |
+
+| Z301 | Unity 6 game optimization guides | https://unity.com/blog/unity-6-game-optimization-guides | todo | Unity e-books, scripting chapters to triage (found by K12) |
+
+| Z302 | Investigating Memory issues in Unity (Discussions) | https://discussions.unity.com/t/investigating-memory-issues-in-unity/1680721 | todo | memory guide thread (found by K12) |
+
+| Z303 | Understanding Memory Management in Unity (Discussions) | https://discussions.unity.com/t/understanding-memory-management-in-unity/1700107 | todo | memory guide thread (found by K12) |
+
+| Z304 | stackalloc vs NativeArray for temp in jobs (Discussions) | https://discussions.unity.com/t/is-it-faster-to-create-stackalloc-arrays-or-nativearrays-for-temp-operations-inside-jobs/1581049 | todo | Temp allocator vs stackalloc (found by K12) |
+
+| Z305 | How do Out, In, Ref params work with Burst? (Discussions) | https://discussions.unity.com/t/how-do-out-in-ref-params-work-with-burst/1571916 | todo | Burst parameter passing (found by K12) |
+
+| Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | todo | method-init check count (found by K12) |
+
+| Z307 | Enforced synchronous GC.Collect on scene load/unload (Discussions) | https://discussions.unity.com/t/enforced-synchronous-gc-collect-on-scene-load-unload/1534459 | todo | Force GC on Scene Loads setting (found by K12) |
