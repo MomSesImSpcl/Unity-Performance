@@ -80,10 +80,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
 | D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | done | D06.md (13 findings): System.Numerics SIMD only for Vector4 lane-wise on Mono x64, none on IL2CPP; Matrix4x4/float4x4 transpose mapping; D07 techniques ported to Burst |
 | D07 | Hardware intrinsics in .NET Core | https://devblogs.microsoft.com/dotnet/hardware-intrinsics-in-net-core/ | done | D06.md (13 findings): System.Numerics SIMD only for Vector4 lane-wise on Mono x64, none on IL2CPP; Matrix4x4/float4x4 transpose mapping; D07 techniques ported to Burst |
-| D08 | Avoid memory allocations and data copies | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ | todo |  |
-| D09 | Reduce allocations using structs and ref language features | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ref-tutorial | todo |  |
-| D10 | Memory and Span types | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/ | todo |  |
-| D11 | Memory and Span usage guidelines | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines | todo |  |
+| D08 | Avoid memory allocations and data copies | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
+| D09 | Reduce allocations using structs and ref language features | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ref-tutorial | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
+| D10 | Memory and Span types | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/ | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
+| D11 | Memory and Span usage guidelines | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
 | D12 | .NET Framework performance tips | https://learn.microsoft.com/en-us/dotnet/framework/performance/performance-tips | todo |  |
 | D13 | Exceptions and performance | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions-and-performance | todo |  |
 | D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | todo |  |
@@ -598,3 +598,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | todo | allocation analyzers; alternative to the heap-allocation analyzer in analyzer-severity.md (found by D01) |
 
 | Z143 | dotnet/runtime issue 49944 | https://github.com/dotnet/runtime/issues/49944 | todo | background for CA1852 (seal internal types) (found by D01) |
+
+| Z144 | dotnet/docs source of C# performance pages | https://github.com/dotnet/docs/tree/main/docs/csharp/advanced-topics/performance | done | read for D08 |
+
+| Z145 | dotnet/runtime ArrayMemoryPool | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Memory/src/System/Buffers | todo | owner object per rent behind MemoryPool<T>.Shared (D08-F09) (found by D08) |
+
+| Z146 | C# 11 low-level struct improvements spec | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-11.0/low-level-struct-improvements | todo | ref-safety changes C# 7.2 to 11; what breaks on a language upgrade (found by D08) |
+
+| Z147 | ref struct types language reference | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/ref-struct | todo | ref struct restrictions by C# version (found by D08) |
