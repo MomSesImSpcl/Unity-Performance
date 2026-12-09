@@ -92,8 +92,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | done | D17.md (14 findings): IL2CPP P/Invoke codegen probed; [Out] blittable arrays worse on IL2CPP, Ansi strings UTF-8 with 2 allocs, bool/char blittability differs, delegate marshalling per call, no GC transition on Unity Mono |
 | D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
-| D20 | .NET garbage collection fundamentals | https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals | todo |  |
-| D21 | .NET performance and diagnostics | https://learn.microsoft.com/en-us/dotnet/core/diagnostics/ | todo |  |
+| D20 | .NET garbage collection fundamentals | https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals | done | D20.md (12 findings): Unity GC trigger formula, incremental sticky-mark partial cycles (19/20), IL2CPP ALL_INTERIOR_POINTERS, GC.Collect/GetTotalMemory/finalizer/WeakReference costs, dotnet-* tools unusable, ETW on Windows Mono |
+| D21 | .NET performance and diagnostics | https://learn.microsoft.com/en-us/dotnet/core/diagnostics/ | done | D20.md (12 findings): Unity GC trigger formula, incremental sticky-mark partial cycles (19/20), IL2CPP ALL_INTERIOR_POINTERS, GC.Collect/GetTotalMemory/finalizer/WeakReference costs, dotnet-* tools unusable, ETW on Windows Mono |
 
 ## E
 
@@ -646,3 +646,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | todo | MarshalAs on fields, ByValArray, ByValTStr (found by D17) |
 
 | Z167 | Disabled runtime marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/disabled-marshalling | todo | rules cited by D17; attribute absent in 6.6 (found by D17) |
+
+| Z168 | Unity mono etw-profiler.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/etw-profiler.c | done | read for D20 |
+
+| Z169 | Unity mono icall-eventpipe.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/icall-eventpipe.c | done | read for D20 |
+
+| Z170 | Unity mono gc.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/gc.c | done | read for D20 |
+
+| Z171 | Unity mono unity-utils.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/unity-utils.c | done | read for D20 |
+
+| Z172 | Unity mono referencesource gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/referencesource/mscorlib/system/gc.cs | done | read for D20 |
+
+| Z173 | Unity mono WeakReference_T.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/System/WeakReference_T.cs | done | read for D20 |
+
+| Z174 | .NET GC runtime config | https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector | todo | CoreCLR GC knobs with no Unity counterpart; not read (found by D20) |
+
+| Z175 | Unity ScriptReference GarbageCollector | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Scripting.GarbageCollector.html | todo | time slice, CollectIncremental, GCMode (found by D20) |
+
+| Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | todo | GC counters in release players (found by D20) |
+
+| Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | todo | sampling profiler resolving managed Unity frames (found by D20) |
