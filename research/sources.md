@@ -101,7 +101,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | --- | --- | --- | --- | --- |
 | E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | todo |  |
 | E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | done | E02.md (21 findings): Unity's corefx is a 2.1 snapshot, so 3.0 library gains absent (scalar span search, OrdinalIgnoreCase no ASCII path, QueueUserWorkItem allocs); manual rules: fused range check, SWAR, shift-mask bitsets |
-| E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | todo |  |
+| E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | done | E03.md (22 findings): .NET 5 library changes all absent in Unity; Regex interpreted on both backends (corrects C12-F11), IL2CPP variant-interface casts uncached, Span.Sort and other APIs missing |
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
 | E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | todo |  |
 | E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | todo |  |
@@ -694,3 +694,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z190 | Using .NET hardware intrinsics API to accelerate machine learning scenarios | https://devblogs.microsoft.com/dotnet/using-net-hardware-intrinsics-api-to-accelerate-machine-learning-scenarios/ | todo | worked SIMD kernels translatable to Burst (found by E02) |
 
 | Z191 | Performance Improvements in .NET Core (2.0) | https://blogs.msdn.microsoft.com/dotnet/2017/06/07/performance-improvements-in-net-core/ | todo | predecessor post; ConcurrentQueue design and LINQ iterators Unity's 2.1-era library still has (found by E02) |
+
+| Z192 | Unity mono System common.sources | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/System/common.sources | done | read for E03 |
+
+| Z193 | Unity mono type-checking.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/type-checking.c | done | read for E03 |
+
+| Z194 | mono/corert ArraySortHelper.CoreRT.cs | https://github.com/mono/corert/blob/11136ad55767485063226be08cfbd32ed574ca43/src/System.Private.CoreLib/src/System/Collections/Generic/ArraySortHelper.CoreRT.cs | done | read for E03 |
+
+| Z195 | mono/corefx Regex.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/System.Text.RegularExpressions/src/System/Text/RegularExpressions/Regex.cs | done | read for E03 |
+
+| Z196 | Regex Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/regex-performance-improvements-in-net-5/ | todo | engine changes Unity's interpreter lacks; hand-written atomic groups (found by E03) |
+
+| Z197 | Async ValueTask Pooling in .NET 5 | https://devblogs.microsoft.com/dotnet/async-valuetask-pooling-in-net-5/ | todo | pooled async builder; template for a C# 9 task-like type (found by E03) |
+
+| Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | todo | SSE2/Vector<T> range-check, narrow, widen loops to port to Burst (found by E03) |
+
+| Z199 | dotnet/runtime#406 (Dictionary fastmod) | https://github.com/dotnet/runtime/pull/406 | todo | fastmod for prime-sized hash tables (found by E03) |
