@@ -248,13 +248,13 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| L01 | Unity 6.6 memory documentation | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/overview | todo |  |
-| L02 | Managed memory | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory | todo |  |
-| L03 | Managed memory introduction | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/introduction | todo |  |
-| L04 | Garbage collection modes | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/incremental-garbage-collection | todo |  |
-| L05 | Configuring garbage collection | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/disabling-garbage-collection | todo |  |
-| L06 | Pooling and reusing objects | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory/reusable-code | todo |  |
-| L07 | Unity Web memory limitations | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/memory | todo |  |
+| L01 | Unity 6.6 memory documentation | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/overview | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L02 | Managed memory | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L03 | Managed memory introduction | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/introduction | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L04 | Garbage collection modes | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/incremental-garbage-collection | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L05 | Configuring garbage collection | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/disabling-garbage-collection | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L06 | Pooling and reusing objects | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory/reusable-code | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
+| L07 | Unity Web memory limitations | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/memory | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
 | L08 | Boehm garbage collector | https://www.hboehm.info/gc/ | todo |  |
 | L09 | Boehm GC source code | https://github.com/ivmai/bdwgc | todo |  |
 
@@ -926,3 +926,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | todo | method-init check count (found by K12) |
 
 | Z307 | Enforced synchronous GC.Collect on scene load/unload (Discussions) | https://discussions.unity.com/t/enforced-synchronous-gc-collect-on-scene-load-unload/1534459 | todo | Force GC on Scene Loads setting (found by K12) |
+
+| Z308 | Unity-Technologies/bdwgc at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/tree/adbb5d9f63daa742274e67a9c95db3c91d39b1f3 | done | read for L01 |
+
+| Z309 | Unity mono libgc.vcxproj at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/msvc/libgc.vcxproj | done | read for L01 |
+
+| Z310 | GarbageCollector Scripting API (6.6) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/scripting/garbagecollector | done | read for L01 |
+
+| Z311 | Garbage collector introduction (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/garbage-collector | todo | trigger wording, loading retention (found by L01) |
+
+| Z312 | Tracking garbage collection allocations (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/track-garbage-collection | todo | Profiler GC markers (found by L01) |
+
+| Z313 | Optimizing your code for managed memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory | todo | L06 sibling pages (found by L01) |
+
+| Z314 | C# unmanaged memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/unmanaged-memory | todo | allocator types and limits (found by L01) |
+
+| Z315 | Web Player settings (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/class-player-settings-web-gl | todo | memory growth defaults (found by L01) |
+
+| Z316 | WebAssembly64 support (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/wasm-64bit-support | todo | heap above 4 GB (found by L01) |
+
+| Z317 | Web multithreading with Burst (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst | todo | bypass-the-GC path (found by L01) |
+
+| Z318 | Resources.UnloadUnusedAssets (6.6 API) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/resources/unloadunusedassets | todo | what the asset collector walks (found by L01) |
+
+| Z319 | Use object pooling to boost performance (Unity Learn) | https://learn.unity.com/course/design-patterns-unity-6/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity | todo | linked from L06, not read (found by L01) |
