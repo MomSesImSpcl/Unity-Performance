@@ -86,9 +86,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D11 | Memory and Span usage guidelines | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
 | D12 | .NET Framework performance tips | https://learn.microsoft.com/en-us/dotnet/framework/performance/performance-tips | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D13 | Exceptions and performance | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions-and-performance | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
-| D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | todo |  |
-| D15 | Parallel programming pitfalls | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/potential-pitfalls-in-data-and-task-parallelism | todo |  |
-| D16 | Thread-safe collections | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/ | todo |  |
+| D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
+| D15 | Parallel programming pitfalls | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/potential-pitfalls-in-data-and-task-parallelism | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
+| D16 | Thread-safe collections | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/ | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
 | D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | todo |  |
 | D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
@@ -614,3 +614,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z150 | Performance Tips and Tricks in .NET Applications | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973839(v=msdn.10) | todo | exceptions, interop call granularity, value types; .NET 1.x (found by D12) |
 
 | Z151 | dotnet/runtime CoreCLR ValueType.cs | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/ValueType.cs | todo | CoreCLR struct equality fast path, for contrast with D12 (found by D12) |
+
+| Z152 | When to use a thread-safe collection | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/when-to-use-a-thread-safe-collection | done | read for D14 |
+
+| Z153 | SpinWait | https://learn.microsoft.com/en-us/dotnet/standard/threading/spinwait | done | read for D14 |
+
+| Z154 | The managed thread pool | https://learn.microsoft.com/en-us/dotnet/standard/threading/the-managed-thread-pool | done | read for D14 |
+
+| Z155 | How to: Speed up small loop bodies | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/how-to-speed-up-small-loop-bodies | done | read for D14 |
+
+| Z156 | mono/corefx System.Collections.Concurrent @5b4edb9b | https://github.com/mono/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/System.Collections.Concurrent/src/System/Collections/Concurrent | done | read for D14 |
+
+| Z157 | Unity mono referencesource threading | https://github.com/Unity-Technologies/mono/tree/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/threading | done | read for D14 |
+
+| Z158 | Unity mono threadpool-worker-default.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/threadpool-worker-default.c | done | read for D14 |
+
+| Z159 | Go internal/cpu cpu_arm64.go | https://github.com/golang/go/blob/master/src/internal/cpu/cpu_arm64.go | done | read for D14 |
+
+| Z160 | crossbeam CachePadded | https://github.com/crossbeam-rs/crossbeam/blob/master/crossbeam-utils/src/cache_padded.rs | done | read for D14 |
+
+| Z161 | Custom partitioners for PLINQ and TPL | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/custom-partitioners-for-plinq-and-tpl | todo | chunking strategies; not analysed (found by D14) |
+
+| Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | todo | spatial prefetcher, pause latency; primary source (found by D14) |
+
+| Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
