@@ -62,7 +62,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | done | group 3, findings in C07.md (28): main 472d9fd (file cut to 101 lines in 6d73f82b; full text read at 82d6d46); feature flag cached in static readonly fails BC1200 on X64_SSE4; Sse.loadu_ps needs IsSse2Supported guard; Vector<T> BC1090 under Burst, Vector4/Matrix4x4 SIMD; int4 division scalar; bitmask+tzcnt costly on Arm64 (use math.any first); masked vector tail; Unity equivalents for test/benchmark tooling |
 | C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
-| C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | todo |  |
+| C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | done | group 4, findings in C09.md (15): project/performance-guidelines.md at 472d9fd + dotnet/performance docs at b70acfa; Performance Testing 6.6.0 source: Measure.Method no result use/overhead subtraction, warmup/units depend on MeasurementCount, .GC() counts calls (not bytes) with integer division and forces GC.Collect, no baseline comparison; ResultsComparer equivalence-test model |
 | C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
 | C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
 | C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | todo | also listed in X |
@@ -294,9 +294,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | O04 | Unity Performance Testing documentation | https://docs.unity3d.com/Packages/com.unity.test-framework.performance@latest/ | todo |  |
 | O05 | .NET performance benchmarks | https://github.com/dotnet/performance | todo |  |
 | O06 | .NET performance documentation | https://github.com/dotnet/performance/tree/main/docs | todo |  |
-| O07 | Microbenchmark design guidelines | https://github.com/dotnet/performance/blob/main/docs/microbenchmark-design-guidelines.md | todo |  |
-| O08 | Runtime benchmarking workflow | https://github.com/dotnet/performance/blob/main/docs/benchmarking-workflow-dotnet-runtime.md | todo |  |
-| O09 | Runtime profiling workflow | https://github.com/dotnet/performance/blob/main/docs/profiling-workflow-dotnet-runtime.md | todo |  |
+| O07 | Microbenchmark design guidelines | https://github.com/dotnet/performance/blob/main/docs/microbenchmark-design-guidelines.md | partial | read by C09 only for what performance-guidelines links them for; tool walkthroughs and BDN attribute details not covered |
+| O08 | Runtime benchmarking workflow | https://github.com/dotnet/performance/blob/main/docs/benchmarking-workflow-dotnet-runtime.md | partial | read by C09 only for what performance-guidelines links them for; tool walkthroughs and BDN attribute details not covered |
+| O09 | Runtime profiling workflow | https://github.com/dotnet/performance/blob/main/docs/profiling-workflow-dotnet-runtime.md | partial | read by C09 only for what performance-guidelines links them for; tool walkthroughs and BDN attribute details not covered |
 | O10 | BenchmarkDotNet | https://github.com/dotnet/BenchmarkDotNet | todo |  |
 | O11 | BenchmarkDotNet documentation | https://benchmarkdotnet.org/ | todo |  |
 | O12 | BenchmarkDotNet disassembly diagnostics | https://benchmarkdotnet.org/articles/features/disassembler.html | todo |  |
@@ -512,3 +512,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z099 | dotnet/runtime GC hole PR | https://github.com/dotnet/runtime/pull/73768 | todo | managed-ref arithmetic failure case (found by C07) |
 
 | Z100 | BenchmarkDotNet memory randomization | https://github.com/dotnet/BenchmarkDotNet/pull/1587 | todo | alignment noise in benchmarks (found by C07) |
+
+| Z101 | dotnet/performance ResultsComparer | https://github.com/dotnet/performance/tree/main/src/tools/ResultsComparer | todo | equivalence-test regression gate model (found by C09) |
+
+| Z102 | dotnet/performance BenchmarkDotNet guide | https://github.com/dotnet/performance/blob/main/docs/benchmarkdotnet.md | todo | fits O10/O11 (found by C09) |
+
+| Z103 | dotnet/performance RecommendedConfig.cs | https://github.com/dotnet/performance/blob/main/src/harness/BenchmarkDotNet.Extensions/RecommendedConfig.cs | todo | settings behind ~6 s per benchmark (found by C09) |
+
+| Z104 | Akinshin, Stopwatch pitfalls | https://aakinshin.net/posts/stopwatch/#pitfalls | todo | timer resolution and overhead (found by C09) |
+
+| Z105 | BenchmarkDotNet How it works | https://benchmarkdotnet.org/articles/guides/how-it-works.html | todo | pilot, warmup, overhead stages (found by C09) |
+
+| Z106 | Brendan Gregg skid-testing | https://github.com/brendangregg/skid-testing | todo | sample skid in hardware-event profiling (found by C09) |
