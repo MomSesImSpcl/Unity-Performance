@@ -107,7 +107,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | done | E06.md (14 findings): no .NET 8 gains in 6.6; SearchValues/CollectionsMarshal/Ascii etc. missing; Task.FromResult allocates; int.ToString/Enum.ToString allocate; List empty enumerator boxed; System.IO.Hashing no SIMD, Collections xxHash3 in Burst |
 | E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
 | E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | todo |  |
-| E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | todo |  |
+| E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | done | E09.md (15 findings): post exists (2026-09-15); no .NET 11 gains in 6.6; generic enum Equals boxes (UnsafeUtility.EnumEquals instead), span[start..] lowers to Slice(start, Length-start), Collections Sort<T,U> struct comparer, Task.WaitAsync missing |
 | E10 | Stephen Toub's complete article archive | https://devblogs.microsoft.com/dotnet/author/toub/ | todo |  |
 | E11 | .NET Blog performance category | https://devblogs.microsoft.com/dotnet/category/performance/ | todo |  |
 | E12 | .NET Blog performance tag | https://devblogs.microsoft.com/dotnet/tag/performance/ | todo |  |
@@ -776,3 +776,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | todo | code-alignment noise in small-loop benchmarks (found by E06) |
 
 | Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | todo | handlers Unity C# 9 lacks (found by E06) |
+
+| Z233 | .NET memory-safety design | https://github.com/dotnet/designs/blob/main/accepted/2025/memory-safety/memory-safety.md | todo | safe-over-unsafe trade-off, opposite on Mono/IL2CPP (found by E09) |
+
+| Z234 | What's new in C# 15, memory safety | https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15#memory-safety | todo | preview unsafe feature (found by E09) |
+
+| Z235 | dotnet/roslyn#82729 span range lowering | https://github.com/dotnet/roslyn/pull/82729 | todo | span[start..] lowering; Unity Roslyn 4.10 predates (found by E09) |
+
+| Z236 | How async/await really works in C# (Toub) | https://devblogs.microsoft.com/dotnet/how-async-await-really-works/ | todo | state-machine costs (found by E09) |
+
+| Z237 | runtime-async PRs (dotnet/runtime) | https://github.com/dotnet/runtime/issues?q=label%3Aruntime-async%20is%3Apr | todo | runtime-async change set, for Unity CoreCLR move (found by E09) |
+
+| Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | todo | Mono-to-CoreCLR mobile costs, comparable to Unity CoreCLR plan (found by E09) |
