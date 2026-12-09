@@ -103,7 +103,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | done | E02.md (21 findings): Unity's corefx is a 2.1 snapshot, so 3.0 library gains absent (scalar span search, OrdinalIgnoreCase no ASCII path, QueueUserWorkItem allocs); manual rules: fused range check, SWAR, shift-mask bitsets |
 | E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | done | E03.md (22 findings): .NET 5 library changes all absent in Unity; Regex interpreted on both backends (corrects C12-F11), IL2CPP variant-interface casts uncached, Span.Sort and other APIs missing |
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
-| E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | todo |  |
+| E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | done | E05.md (17 findings): all .NET 7 gains absent in 6.6; span IndexOf Ordinal allocates 2 strings, nullable-enum comparer boxes, old double.Parse, RWLockSlim/SpinWait Sleep(1), Dictionary %, Mono md-array bounds calls |
 | E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | todo |  |
 | E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
 | E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | todo |  |
@@ -746,3 +746,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z216 | Meziantou.Analyzer: Drop support for Roslyn 4.x | https://github.com/meziantou/Meziantou.Analyzer/commit/27cbef681bfa6ddaeb97ed68cb765004d589c113 | todo | Unity 6.6 loading cut-off (found by N04) |
 
 | Z217 | Optimize struct performances using StructLayout (Meziantou blog) | https://www.meziantou.net/optimize-struct-performances-using-structlayout.htm | todo | CoreCLR premise of MA0008, not shared by Unity (A19-F08) (found by N04) |
+
+| Z218 | Faster remainders when the divisor is a constant (Lemire) | https://lemire.me/blog/2019/02/08/faster-remainders-when-the-divisor-is-a-constant-beating-compilers-and-libdivide | todo | fastmod by hand (found by E05) |
+
+| Z219 | Parsing floating-point numbers really fast in C++ (Lemire) | https://lemire.me/blog/2021/02/22/parsing-floating-point-numbers-really-fast-in-c | todo | algorithm behind .NET 7 double.Parse (found by E05) |
+
+| Z220 | csFastFloat | https://github.com/CarlVerret/csFastFloat | todo | netstandard2.0 fast float parser; possible optional dependency, untested in Unity (found by E05) |
+
+| Z221 | SIMD-friendly algorithms for substring searching (Mula) | http://0x80.pl/articles/simd-strfind.html | todo | first/last-char filter; maps to Burst intrinsics (found by E05) |
+
+| Z222 | Regular Expression Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/regular-expression-improvements-in-dotnet-7 | todo | pattern rewrites usable by hand (found by E05) |
+
+| Z223 | Euclidean Affine Functions (Neri, Schneider) | https://arxiv.org/pdf/2102.06959.pdf | todo | multiply-shift date math (found by E05) |
