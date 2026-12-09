@@ -63,6 +63,12 @@ Batch D agent groups (prompt as for B, with batch hint D; findings file named af
 7. D17: native interop best practices. Focus: blittable types, marshalling costs, SuppressGCTransition, function pointers, DllImport vs LibraryImport, IL2CPP P/Invoke codegen.
 8. D20, D21: GC fundamentals, diagnostics. Focus: only concepts that apply to Unity's GC, each stated next to Unity's behaviour; which diagnostics tools work with Mono or IL2CPP players.
 
+Batch N agent groups (prompt as for B, with batch hint N; findings file named after the first ID; D01 and D03 are covered by D01.md):
+1. N01: JetBrains C# code inspections. Focus: only the perf-relevant inspections (heap allocation, boxing, closures, possible multiple enumeration, struct copies, string ops, collection misuse), with IDs.
+2. N02, N03: JetBrains Unity inspections and resharper-unity source. Focus: every Unity perf inspection and how the plugin decides it (performance-critical context, expensive-method list, Camera.main, GetComponent, string-based APIs, null comparison of UnityEngine.Object, burst context checks); read the source for the exact lists.
+3. N04: Meziantou.Analyzer. Focus: perf and correctness rules (MA IDs), with Unity applicability.
+4. N05, N06: Roslynator and ErrorProne.NET. Focus: Roslynator perf rules (RCS IDs); ErrorProne.NET struct and hidden-allocation analyzers (EPS/EPC IDs: defensive copies, non-readonly structs in `in`, default equality, hidden allocations).
+
 ## Errors found in existing knowledge (fix in the rules phase)
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
