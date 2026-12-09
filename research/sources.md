@@ -30,17 +30,17 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| B01 | Burst documentation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst | todo |  |
-| B02 | Introduction to Burst | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/introduction-to-burst | todo |  |
+| B01 | Burst documentation | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
+| B02 | Introduction to Burst | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/introduction-to-burst | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
 | B03 | Burst C# language support | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support | todo |  |
 | B04 | Supported C#/.NET types | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-type-support | todo |  |
 | B05 | Supported System namespace APIs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-system-support | todo |  |
 | B06 | Burst intrinsics | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics | todo |  |
 | B07 | Processor-specific SIMD extensions | https://docs.unity.com/en-us/engine/6000.6/manual/scripting/compilation-and-code-reload/script-compilation/burst/csharp-burst-intrinsics/processors | todo |  |
 | B08 | Memory aliasing | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/optimization-overview/memory-aliasing | todo |  |
-| B09 | Burst AOT settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-aot-settings | todo |  |
-| B10 | Burst Editor settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-reference-overview/editor-burst-menu | todo |  |
-| B11 | Burst compilation in Play mode | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/synchronous | todo |  |
+| B09 | Burst AOT settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-aot-settings | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
+| B10 | Burst Editor settings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-reference-overview/editor-burst-menu | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
+| B11 | Burst compilation in Play mode | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/synchronous | done | group 1, findings in B01.md (14): OptimizeFor 1-3 identical codegen, Size disables vectorization; Deterministic FloatMode disables auto-vectorization + FTZ; Dev build keeps optimized code; multi-target dispatch via pointer |
 | B12 | Enhanced Aliasing with Burst | https://unity.com/blog/technology/enhanced-aliasing-with-burst | todo |  |
 | B13 | Unity General C# and DOTS-specific performance tips | https://learn.unity.com/article/c-and-dots-specific-performance-tips | done | 25 findings (one per tip, verified vs 6.6 source/docs); wrong on 6.6: ECS read-read dependencies, Burst speedup figures, structural change cost; UnsafeBitArray parallel set races |
 | B14 | Unity Collections | https://docs.unity3d.com/Packages/com.unity.collections@latest/ | todo |  |
@@ -434,3 +434,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z060 | Entities 6.6 manual | https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/index.html | todo | structural change costs, job overhead (found by B13) |
 
 | Z061 | CoreCLR and .NET Modernization thread | https://discussions.unity.com/t/coreclr-and-net-modernization-unite-2024/1519272/346 | todo | Burst compile-time cost critique (found by B13) |
+
+| Z062 | Burst float precision and determinism | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/float-precision-determinism | todo | FloatMode/FloatPrecision rules (found by B01) |
+
+| Z063 | Burst building projects | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-projects | todo | target features, dynamic dispatch (found by B01) |
+
+| Z064 | Burst compilation warnings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation-warnings | todo | BC1370 unguarded throw becomes abort (found by B01) |
+
+| Z065 | Burst debugging and profiling tools | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/debugging-profiling-tools | todo | native debugging, player symbols (found by B01) |
+
+| Z066 | Burst Inspector | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-burst-inspector | todo | verifying codegen per job (found by B01) |
