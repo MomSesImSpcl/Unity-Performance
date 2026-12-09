@@ -73,9 +73,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| D01 | Complete .NET performance analyzer rules | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/performance-warnings | todo | also listed in N |
-| D02 | Complete code analysis rule catalog | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ | todo |  |
-| D03 | Roslyn analyzers | https://github.com/dotnet/roslyn-analyzers | todo | also listed in N |
+| D01 | Complete .NET performance analyzer rules | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/performance-warnings | done | D01.md (27 findings): CA rules vs Unity 6.6; Roslyn 4.10 runs NetAnalyzers 8/9 via .ruleset/.globalconfig; ~12 rules never fire (fix API missing); CA1830/CA2007 premises fail in Unity |
+| D02 | Complete code analysis rule catalog | https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ | done | D01.md (27 findings): CA rules vs Unity 6.6; Roslyn 4.10 runs NetAnalyzers 8/9 via .ruleset/.globalconfig; ~12 rules never fire (fix API missing); CA1830/CA2007 premises fail in Unity |
+| D03 | Roslyn analyzers | https://github.com/dotnet/roslyn-analyzers | done | D01.md (27 findings): CA rules vs Unity 6.6; Roslyn 4.10 runs NetAnalyzers 8/9 via .ruleset/.globalconfig; ~12 rules never fire (fix API missing); CA1830/CA2007 premises fail in Unity |
 | D04 | Unsafe code best practices | https://learn.microsoft.com/en-us/dotnet/standard/unsafe-code/best-practices | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
 | D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
 | D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | done | D06.md (13 findings): System.Numerics SIMD only for Vector4 lane-wise on Mono x64, none on IL2CPP; Matrix4x4/float4x4 transpose mapping; D07 techniques ported to Burst |
@@ -582,3 +582,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z134 | Unity mono mini (amd64, arm64, method-to-ir) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/mini | done | read for C11 |
 
 | Z135 | bdwgc gcdescr.md | https://github.com/ivmai/bdwgc/blob/master/docs/gcdescr.md | todo | size classes, large blocks, lazy sweep, incremental mode (found by C11) |
+
+| Z136 | dotnet/sdk NetAnalyzers source | https://github.com/dotnet/sdk/tree/main/src/Microsoft.CodeAnalysis.NetAnalyzers | done | read for D01 (main 20befcbb) |
+
+| Z137 | NetAnalyzers release table | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/src/Microsoft.CodeAnalysis.NetAnalyzers/AnalyzerReleases.Shipped.md | todo | release, category, default state per rule ID (found by D01) |
+
+| Z138 | NetAnalyzers configuration options | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/docs/analyzer-configuration.md | todo | all dotnet_code_quality.* options (found by D01) |
+
+| Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | todo | Unity-specific analyzers and suppressors (USP0013-15 for CA1823/CA1822/CA1801); batch N group 3 (found by D01) |
+
+| Z140 | Unity Manual: analyzer scope and diagnostics | https://docs.unity3d.com/6000.6/Documentation/Manual/analyzer-scope-and-diagnostics.html | todo | ruleset scheme and RoslynAnalyzer label (found by D01) |
+
+| Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | todo | Unity.Analyzers.Common and LongLiving run on every compile; batch N group 3 (found by D01) |
+
+| Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | todo | allocation analyzers; alternative to the heap-allocation analyzer in analyzer-severity.md (found by D01) |
+
+| Z143 | dotnet/runtime issue 49944 | https://github.com/dotnet/runtime/issues/49944 | todo | background for CA1852 (seal internal types) (found by D01) |
