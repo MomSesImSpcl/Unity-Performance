@@ -239,8 +239,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | K07 | Jackson Dunstan's complete article archive | https://www.jacksondunstan.com/ | done | K07.md (19 findings, non-IL2CPP articles) + K08.md (IL2CPP-output articles, 23 triaged) |
 | K08 | Loops in IL2CPP | https://www.jacksondunstan.com/articles/4573 | done | K08.md (24 findings, il2cpp 6000.6.11f1 + NDK clang 18 -O2 ARM64): array for/foreach/uncached Length identical and vectorized; List<T> per-element call; T[,] checks per element; first-call checks gone for throw/generics/tuples/boxing; System.Math class-init check per call site; fixed on null array UB |
 | K09 | Loop performance under IL2CPP | https://www.jacksondunstan.com/articles/3816 | done | K08.md (24 findings, il2cpp 6000.6.11f1 + NDK clang 18 -O2 ARM64): array for/foreach/uncached Length identical and vectorized; List<T> per-element call; T[,] checks per element; first-call checks gone for throw/generics/tuples/boxing; System.Math class-init check per call site; fixed on null array UB |
-| K10 | Unity performance benchmark repository | https://github.com/icauro/Unity_Performance_Tests | todo |  |
-| K11 | Unity Performance Lab | https://github.com/carbers/unity-perf-lab | todo |  |
+| K10 | Unity performance benchmark repository | https://github.com/icauro/Unity_Performance_Tests | done | K10.md (11 findings): K10 (95f66b6f, MIT, 2022.3) weak method: no warm-up, 100 ns Stopwatch steps, Test Runner players always Development; K11 (9d7b3b29, no license, 2022.3 IL2CPP MSVC) sound harness: static readonly 2.9x const, captured lambda per element 85x cached, interface 5x sealed direct, Dictionary<int,int> 9.5 vs 2.0 ns; mechanisms carry to 6.6, timings historical |
+| K11 | Unity Performance Lab | https://github.com/carbers/unity-perf-lab | done | K10.md (11 findings): K10 (95f66b6f, MIT, 2022.3) weak method: no warm-up, 100 ns Stopwatch steps, Test Runner players always Development; K11 (9d7b3b29, no license, 2022.3 IL2CPP MSVC) sound harness: static readonly 2.9x const, captured lambda per element 85x cached, interface 5x sealed direct, Dictionary<int,int> 9.5 vs 2.0 ns; mechanisms carry to 6.6, timings historical |
 | K12 | Unity technology blog | https://unity.com/blog/technology | todo |  |
 | K13 | Unity technical discussions | https://discussions.unity.com/ | todo |  |
 
@@ -878,3 +878,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z282 | Unity Manual 5.4 IL2CPP page | https://docs.unity3d.com/540/Documentation/Manual/IL2CPP.html | todo | Il2CppSetOption history, superseded (found by K08) |
 
 | Z283 | Roslyn wiki C# 6 exception filters | https://github.com/dotnet/roslyn/wiki/New-Language-Features-in-C%23-6#exception-filters | todo | filter semantics behind K08-F19 (found by K08) |
+
+| Z284 | needle-mirror/com.unity.test-framework.performance | https://github.com/needle-mirror/com.unity.test-framework.performance | todo | all Performance Testing releases; historical harness defaults (found by K10) |
+
+| Z285 | needle-mirror/com.unity.test-framework | https://github.com/needle-mirror/com.unity.test-framework | todo | Test Runner players always Development (found by K10) |
+
+| Z286 | Unity-Technologies/PerformanceBenchmarkReporter | https://github.com/Unity-Technologies/PerformanceBenchmarkReporter | todo | baseline comparison for regression workflow (found by K10) |
+
+| Z287 | steve3003/unity-performance-benchmark | https://github.com/steve3003/unity-performance-benchmark | todo | 2020 Unity benchmark repo, untriaged (found by K10) |
