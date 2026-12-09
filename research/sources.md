@@ -48,7 +48,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | B16 | Unity Entities | https://docs.unity3d.com/Packages/com.unity.entities@latest/ | done | group 8, findings in B16.md (26): chunk capacity formula, enabled bits, IJobEntity generated loops, change filter per chunk, ECB playback costs, DynamicBuffer growth; samples commit 5f77d4d |
 | B17 | Unity Mathematics source code | https://github.com/Unity-Technologies/Unity.Mathematics | done | group 7, findings in B15.md (20): math.* double System.Math outside Burst, default x64 targets SSE2/SSE4 (no AVX2/FMA), FloatMode.Fast folds isfinite/isinf, compress 16-byte store slack, math.hash(float3) no final mix (bucket collisions), Random seed correlation |
 | B18 | Unity ECS and Job System samples | https://github.com/Unity-Technologies/EntityComponentSystemSamples | done | group 8, findings in B16.md (26): chunk capacity formula, enabled bits, IJobEntity generated loops, change filter per chunk, ECB playback costs, DynamicBuffer growth; samples commit 5f77d4d |
-| B19 | Unity C# reference source | https://github.com/Unity-Technologies/UnityCsReference | todo |  |
+| B19 | Unity C# reference source | https://github.com/Unity-Technologies/UnityCsReference | done | group 9, findings in B19.md (26): UnityCsReference tag 6000.6.11f1 bd98503; source is Editor build, players strip checks; TagHandle, RaycastHit.collider lookup vs colliderEntityId, FunctionPointer.Invoke new delegate per call under IL2CPP, native-call math (Quaternion.Lerp etc.), Span batch Transform APIs |
 
 ## C
 
@@ -498,3 +498,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z092 | dotnet/runtime vectorization skill | https://github.com/dotnet/runtime/tree/main/.github/skills/vectorization | todo | SIMD rules, fits C07 (found by C02) |
 
 | Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | todo | review criteria, ideas for plugin review skill (found by C02) |
+
+| Z094 | UnityCsReference at tag 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1 | todo | exact-version source (B19) (found by B19) |
+
+| Z095 | Unity Reference-Only License | https://unity3d.com/legal/licenses/Unity_Reference_Only_License | todo | license of reference source: limits quoting (found by B19) |

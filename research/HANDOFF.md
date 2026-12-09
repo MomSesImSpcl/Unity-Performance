@@ -69,6 +69,7 @@ Batch C agent groups (prompt as for B, with batch hint C; findings file named af
 - `simd.md` says intrinsics are "not available under IL2CPP/Mono": true for .NET intrinsics only; Burst intrinsics compile everywhere but run fast only under Burst (B06). No Burst intrinsic or hint content exists in knowledge/ yet.
 - `jobs-burst-dots/burst.md`: "ordinary arrays" and "throw" not allowed is wrong (static readonly arrays and simple throws compile); function-pointer advice needs call-overhead and batching conditions (B03).
 - `measurement/benchmarkdotnet.md`: no Unity caveat, recommends `[DisassemblyDiagnoser]`; `compiler-runtime/inlining.md`: ThrowHelper described from CoreCLR side only (Mono needs AggressiveInlining) (C02).
+- `physics-colliders-2d.md` "Physics2D has no NonAlloc": they exist but are obsolete and hidden; foreach over Transform boxing note wrong (class enumerator allocation, no boxing); core rule B1 "Camera.main (older versions)" understates 6.6; `burst.md` function pointers: FunctionPointer.Invoke allocates a delegate per call under IL2CPP (B19).
 - Core-rule and audit issues: see `audit.md` Issues lists.
 
 ## Decisions
