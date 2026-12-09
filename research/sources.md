@@ -55,10 +55,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | C01 | .NET Runtime repository | https://github.com/dotnet/runtime | todo | also listed in F |
-| C02 | C# development instructions for AI agents | https://github.com/dotnet/runtime/blob/main/.github/instructions/csharp.instructions.md | todo |  |
-| C03 | All runtime AI instructions | https://github.com/dotnet/runtime/tree/main/.github/instructions | todo |  |
-| C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | todo |  |
-| C05 | Core runtime development instructions | https://github.com/dotnet/runtime/blob/main/.github/instructions/core-runtime.instructions.md | todo |  |
+| C02 | C# development instructions for AI agents | https://github.com/dotnet/runtime/blob/main/.github/instructions/csharp.instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
+| C03 | All runtime AI instructions | https://github.com/dotnet/runtime/tree/main/.github/instructions | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
+| C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
+| C05 | Core runtime development instructions | https://github.com/dotnet/runtime/blob/main/.github/instructions/core-runtime.instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
 | C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | todo |  |
 | C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
@@ -492,3 +492,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | todo | GC safe points in Mono (found by C06) |
 
 | Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | todo | perf-map for Mono JIT profiling (found by C06) |
+
+| Z091 | dotnet/runtime microbenchmark skill | https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md | todo | benchmark design rules (read by C02) (found by C02) |
+
+| Z092 | dotnet/runtime vectorization skill | https://github.com/dotnet/runtime/tree/main/.github/skills/vectorization | todo | SIMD rules, fits C07 (found by C02) |
+
+| Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | todo | review criteria, ideas for plugin review skill (found by C02) |
