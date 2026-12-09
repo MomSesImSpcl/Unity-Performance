@@ -102,7 +102,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | done | E01.md (19 findings): Unity has 2.1 library code but no 2.1 JIT gains; Timer global lock, 2.0 CTS/async builder, ToLower/ToUpper and StringBuilder.Append(int) allocate, double.ToString via snprintf |
 | E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | done | E02.md (21 findings): Unity's corefx is a 2.1 snapshot, so 3.0 library gains absent (scalar span search, OrdinalIgnoreCase no ASCII path, QueueUserWorkItem allocs); manual rules: fused range check, SWAR, shift-mask bitsets |
 | E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | done | E03.md (22 findings): .NET 5 library changes all absent in Unity; Regex interpreted on both backends (corrects C12-F11), IL2CPP variant-interface casts uncached, Span.Sort and other APIs missing |
-| E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
+| E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | done | E04.md (29 findings): .NET 6 gains absent in 6.6; Random Knuth int[56] virtual, Array.Fill checked loop (use Span.Fill), Stream.ReadByte/WriteByte allocate byte[1], new T() reflective, sealed casts one compare, C# 9 interpolation boxes via string.Format |
 | E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | done | E05.md (17 findings): all .NET 7 gains absent in 6.6; span IndexOf Ordinal allocates 2 strings, nullable-enum comparer boxes, old double.Parse, RWLockSlim/SpinWait Sleep(1), Dictionary %, Mono md-array bounds calls |
 | E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | done | E06.md (14 findings): no .NET 8 gains in 6.6; SearchValues/CollectionsMarshal/Ascii etc. missing; Task.FromResult allocates; int.ToString/Enum.ToString allocate; List empty enumerator boxed; System.IO.Hashing no SIMD, Collections xxHash3 in Burst |
 | E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
@@ -788,3 +788,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z237 | runtime-async PRs (dotnet/runtime) | https://github.com/dotnet/runtime/issues?q=label%3Aruntime-async%20is%3Apr | todo | runtime-async change set, for Unity CoreCLR move (found by E09) |
 
 | Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | todo | Mono-to-CoreCLR mobile costs, comparable to Unity CoreCLR plan (found by E09) |
+
+| Z239 | Put a DPAD on that GC! | https://devblogs.microsoft.com/dotnet/put-a-dpad-on-that-gc/ | todo | regions GC, CoreCLR-only background (found by E04) |
+
+| Z240 | LSRA heuristic tuning | https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/jit/lsra-heuristic-tuning.md | todo | register-allocator heuristics (found by E04) |
+
+| Z241 | Conversation about crossgen2 | https://devblogs.microsoft.com/dotnet/conversation-about-crossgen2/ | todo | ReadyToRun/AOT trade-offs vs IL2CPP baseline ISA (found by E04) |
