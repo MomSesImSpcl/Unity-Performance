@@ -84,14 +84,14 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D09 | Reduce allocations using structs and ref language features | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ref-tutorial | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
 | D10 | Memory and Span types | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/ | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
 | D11 | Memory and Span usage guidelines | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines | done | D08.md (13 findings): ArrayPool.Shared trims after every GC on Unity (GetMemoryInfo stub), MemoryPool.Shared allocates per Rent, Burst in-copies, C# 9 scoped workarounds |
-| D12 | .NET Framework performance tips | https://learn.microsoft.com/en-us/dotnet/framework/performance/performance-tips | todo |  |
-| D13 | Exceptions and performance | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions-and-performance | todo |  |
+| D12 | .NET Framework performance tips | https://learn.microsoft.com/en-us/dotnet/framework/performance/performance-tips | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
+| D13 | Exceptions and performance | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/exceptions-and-performance | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | todo |  |
 | D15 | Parallel programming pitfalls | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/potential-pitfalls-in-data-and-task-parallelism | todo |  |
 | D16 | Thread-safe collections | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/ | todo |  |
 | D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | todo |  |
-| D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | todo |  |
-| D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | todo |  |
+| D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
+| D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D20 | .NET garbage collection fundamentals | https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals | todo |  |
 | D21 | .NET performance and diagnostics | https://learn.microsoft.com/en-us/dotnet/core/diagnostics/ | todo |  |
 
@@ -606,3 +606,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z146 | C# 11 low-level struct improvements spec | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-11.0/low-level-struct-improvements | todo | ref-safety changes C# 7.2 to 11; what breaks on a language upgrade (found by D08) |
 
 | Z147 | ref struct types language reference | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/ref-struct | todo | ref struct restrictions by C# version (found by D08) |
+
+| Z148 | Unity-Technologies/corefx at the Mono submodule commit | https://github.com/Unity-Technologies/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42 | done | read for D12 |
+
+| Z149 | Writing Faster Managed Code: Know What Things Cost | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973852(v=msdn.10) | todo | cost-model method; .NET 1.1 numbers, obsolete (found by D12) |
+
+| Z150 | Performance Tips and Tricks in .NET Applications | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973839(v=msdn.10) | todo | exceptions, interop call granularity, value types; .NET 1.x (found by D12) |
+
+| Z151 | dotnet/runtime CoreCLR ValueType.cs | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/ValueType.cs | todo | CoreCLR struct equality fast path, for contrast with D12 (found by D12) |
