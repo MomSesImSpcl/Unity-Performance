@@ -255,8 +255,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | L05 | Configuring garbage collection | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/disabling-garbage-collection | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
 | L06 | Pooling and reusing objects | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory/reusable-code | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
 | L07 | Unity Web memory limitations | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/memory | done | L01.md (12 findings): checked vs bdwgc/libil2cpp 6000.6.11f1 source; heap grows ~1/3 per step capped 16 MB (LARGE_CONFIG), incremental grows before collecting; unmap after 6 cycles except Web IL2CPP and Windows Mono; partial cycle ends with unbounded remark; Web GC only at frame top, never shrinks; manual sample bugs (GCMode, Web page) |
-| L08 | Boehm garbage collector | https://www.hboehm.info/gc/ | todo |  |
-| L09 | Boehm GC source code | https://github.com/ivmai/bdwgc | todo |  |
+| L08 | Boehm garbage collector | https://www.hboehm.info/gc/ | done | L08.md (12 findings): Unity ships bdwgc 7.7.0 fork (IL2CPP 4314cf4a2b, Mono adbb5d9f); no parallel mark, no thread-local alloc (one global lock); MANUAL_VDB dirty bits from write barriers only; size-class pad makes new object() 32 B; mark cost by descriptor, pointer-free never scanned; 4 KB dirty pages rescan whole large array; finalizers/weak links walked unbounded at end of every GC; no GC_free path from C# |
+| L09 | Boehm GC source code | https://github.com/ivmai/bdwgc | done | L08.md (12 findings): Unity ships bdwgc 7.7.0 fork (IL2CPP 4314cf4a2b, Mono adbb5d9f); no parallel mark, no thread-local alloc (one global lock); MANUAL_VDB dirty bits from write barriers only; size-class pad makes new object() 32 B; mark cost by descriptor, pointer-free never scanned; 4 KB dirty pages rescan whole large array; finalizers/weak links walked unbounded at end of every GC; no GC_free path from C# |
 
 ## M
 
@@ -950,3 +950,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z318 | Resources.UnloadUnusedAssets (6.6 API) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/resources/unloadunusedassets | todo | what the asset collector walks (found by L01) |
 
 | Z319 | Use object pooling to boost performance (Unity Learn) | https://learn.unity.com/course/design-patterns-unity-6/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity | todo | linked from L06, not read (found by L01) |
+
+| Z320 | Unity-Technologies/bdwgc (Unity fork) | https://github.com/Unity-Technologies/bdwgc | done | read for L08 (4314cf4a2b) |
+
+| Z321 | Unity mono boehm-gc.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/boehm-gc.c | todo | Mono collector glue; descriptor thresholds open (found by L08) |
+
+| Z322 | Unity mono build.pl (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/external/buildscripts/build.pl | todo | per-platform Mono configure flags (found by L08) |
+
+| Z323 | Unity mono ConditionalWeakTable.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/System.Runtime.CompilerServices/ConditionalWeakTable.cs | todo | ephemeron array per table and rehash (found by L08) |
+
+| Z324 | Boehm GC papers (Mostly Parallel GC, Space Efficient Conservative GC) | https://www.hboehm.info/gc/papers/ | todo | dirty-page algorithm, black-listing (found by L08) |
+
+| Z325 | ivmai/bdwgc ChangeLog | https://github.com/ivmai/bdwgc/blob/master/ChangeLog | todo | changes between Unity's 7.7 snapshot and 8.2.x (found by L08) |
