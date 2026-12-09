@@ -89,7 +89,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D14 | Managed threading best practices | https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
 | D15 | Parallel programming pitfalls | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/potential-pitfalls-in-data-and-task-parallelism | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
 | D16 | Thread-safe collections | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/ | done | D14.md (18 findings): Unity mixes corefx 2.x/refsource/CoreRT threading code; SpinWait pause only on Mono x64, IL2CPP cctor wait polls Sleep(1), Parallel.For allocates, ConcurrentQueue/Dictionary/BlockingCollection costs |
-| D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | todo |  |
+| D17 | .NET native interoperability best practices | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices | done | D17.md (14 findings): IL2CPP P/Invoke codegen probed; [Out] blittable arrays worse on IL2CPP, Ansi strings UTF-8 with 2 allocs, bool/char blittability differs, delegate marshalling per call, no GC transition on Unity Mono |
 | D18 | Performance implications of default struct equality | https://devblogs.microsoft.com/premier-developer/performance-implications-of-default-struct-equality-in-c/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D19 | Understanding the cost of C# delegates | https://devblogs.microsoft.com/dotnet/understanding-the-cost-of-csharp-delegates/ | done | D12.md (11 findings): no memcmp fast path for default struct equality in Mono/IL2CPP (field walk, XOR hash, NaN differs), EqualityComparer.Default fence on IL2CPP, Mono throw cost by depth, delegate trampolines |
 | D20 | .NET garbage collection fundamentals | https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals | todo |  |
@@ -638,3 +638,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | todo | spatial prefetcher, pause latency; primary source (found by D14) |
 
 | Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
+
+| Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | todo | CharSet per platform vs Unity UTF-8 Ansi (found by D17) |
+
+| Z165 | Type marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/type-marshalling | todo | default mapping tables (found by D17) |
+
+| Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | todo | MarshalAs on fields, ByValArray, ByValTStr (found by D17) |
+
+| Z167 | Disabled runtime marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/disabled-marshalling | todo | rules cited by D17; attribute absent in 6.6 (found by D17) |
