@@ -100,7 +100,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | todo |  |
-| E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | todo |  |
+| E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | done | E02.md (21 findings): Unity's corefx is a 2.1 snapshot, so 3.0 library gains absent (scalar span search, OrdinalIgnoreCase no ASCII path, QueueUserWorkItem allocs); manual rules: fused range check, SWAR, shift-mask bitsets |
 | E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | todo |  |
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
 | E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | todo |  |
@@ -682,3 +682,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z184 | Optimizing garbage collection in Unity games (Unity tutorial) | https://unity3d.com/learn/tutorials/topics/performance-optimization/optimizing-garbage-collection-unity-games | todo | older GC guidance (found by N02) |
 
 | Z185 | JetBrains/resharper-unity wiki | https://github.com/JetBrains/resharper-unity/wiki | todo | rationale page per perf inspection; not used (no revision) (found by N02) |
+
+| Z186 | dotnet/corefx#35364 BitArray Get/Set | https://github.com/dotnet/corefx/pull/35364 | done | read for E02 |
+
+| Z187 | dotnet/coreclr#20771 fused range check | https://github.com/dotnet/coreclr/pull/20771 | done | read for E02 |
+
+| Z188 | dotnet/coreclr#22118 BitOperations | https://github.com/dotnet/coreclr/pull/22118 | done | read for E02 |
+
+| Z189 | mono/corefx at Unity's pinned commit | https://github.com/mono/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42 | done | read for E02 |
+
+| Z190 | Using .NET hardware intrinsics API to accelerate machine learning scenarios | https://devblogs.microsoft.com/dotnet/using-net-hardware-intrinsics-api-to-accelerate-machine-learning-scenarios/ | todo | worked SIMD kernels translatable to Burst (found by E02) |
+
+| Z191 | Performance Improvements in .NET Core (2.0) | https://blogs.msdn.microsoft.com/dotnet/2017/06/07/performance-improvements-in-net-core/ | todo | predecessor post; ConcurrentQueue design and LINQ iterators Unity's 2.1-era library still has (found by E02) |
