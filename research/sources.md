@@ -65,9 +65,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | done | group 4, findings in C09.md (15): project/performance-guidelines.md at 472d9fd + dotnet/performance docs at b70acfa; Performance Testing 6.6.0 source: Measure.Method no result use/overhead subtraction, warmup/units depend on MeasurementCount, .GC() counts calls (not bytes) with integer division and forces GC.Collect, no baseline comparison; ResultsComparer equivalence-test model |
 | C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
 | C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
-| C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | todo | also listed in X |
-| C13 | .NET performance optimization agent | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/agents/optimizing-dotnet-performance.agent.md | todo |  |
-| C14 | .NET performance analysis skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md | todo |  |
+| C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
+| C13 | .NET performance optimization agent | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/agents/optimizing-dotnet-performance.agent.md | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
+| C14 | .NET performance analysis skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
 
 ## D
 
@@ -524,3 +524,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z105 | BenchmarkDotNet How it works | https://benchmarkdotnet.org/articles/guides/how-it-works.html | todo | pilot, warmup, overhead stages (found by C09) |
 
 | Z106 | Brendan Gregg skid-testing | https://github.com/brendangregg/skid-testing | todo | sample skid in hardware-event profiling (found by C09) |
+
+| Z107 | dotnet/skills microbenchmarking skill | https://github.com/dotnet/skills/tree/main/plugins/dotnet-diag/skills/microbenchmarking | todo | BDN design and run practice; main parts read for C12-F20, references skimmed (found by C12) |
+
+| Z108 | dotnet/skills vectorization skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-advanced/skills/vectorization/SKILL.md | todo | SIMD review checklist; duplicates C07 except LINQ note (C12-F13) (found by C12) |
+
+| Z109 | dotnet/skills eval quality gate | https://github.com/dotnet/skills/blob/main/eng/eval-quality/README.md | todo | 22 structural eval defects, sign-test derivation; model for plugin evals; not read (found by C12) |
+
+| Z110 | dotnet/skills analysis eval fixtures | https://github.com/dotnet/skills/tree/main/tests/dotnet-diag/analyzing-dotnet-performance/fixtures | todo | real-library C# review fixtures; template for Unity eval fixtures; not read (found by C12) |
+
+| Z111 | Unity mono reference-source Regex.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/System/regex/system/text/regularexpressions/Regex.cs | done | read for C12-F11 |
