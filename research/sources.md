@@ -231,10 +231,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | K01 | Unity Performance Tuning Bible | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/ | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
-| K02 | Unity Performance Tuning Bible source | https://github.com/CyberAgentGameEntertainment/UnityPerformanceTuningBible | todo |  |
+| K02 | Unity Performance Tuning Bible source | https://github.com/CyberAgentGameEntertainment/UnityPerformanceTuningBible | done | K04.md (27 findings): book on Unity 2020.3, timings historical; IL2CPP 6.6 does not devirtualize sealed overrides; unconstrained Equals(T) boxes, IEquatable constraint fixes; AggressiveInlining forced on clang targets; chunked StringBuilder; OrderBy deferred, OrderBy().First() full sort on IL2CPP; repo 697a5596580e, no license |
 | K03 | Performance fundamentals | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/basic.html | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
-| K04 | C# performance tuning | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_csharp.html | todo |  |
-| K05 | Unity scripting performance | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_unity.html | todo |  |
+| K04 | C# performance tuning | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_csharp.html | done | K04.md (27 findings): book on Unity 2020.3, timings historical; IL2CPP 6.6 does not devirtualize sealed overrides; unconstrained Equals(T) boxes, IEquatable constraint fixes; AggressiveInlining forced on clang targets; chunked StringBuilder; OrderBy deferred, OrderBy().First() full sort on IL2CPP; repo 697a5596580e, no license |
+| K05 | Unity scripting performance | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_script_unity.html | done | K04.md (27 findings): book on Unity 2020.3, timings historical; IL2CPP 6.6 does not devirtualize sealed overrides; unconstrained Equals(T) boxes, IEquatable constraint fixes; AggressiveInlining forced on clang targets; chunked StringBuilder; OrderBy deferred, OrderBy().First() full sort on IL2CPP; repo 697a5596580e, no license |
 | K06 | Unity Player settings optimization | https://cyberagentgameentertainment.github.io/UnityPerformanceTuningBible/en/tuning_practice_player_settings.html | done | K03.md (31 findings): book measured Unity 2020.3; whole-heap GC claim historical (6.6 incremental partial, D20); List<T> doubles from 4; Profiler.BeginSample(string) passes string per call, ProfilerMarker pointer; Physics.autoSimulation/autoSyncTransforms obsolete in 6.6; Player settings chapter misses Code Generation, Managed Code Variant, Frame Timing Stats, incremental GC |
 | K07 | Jackson Dunstan's complete article archive | https://www.jacksondunstan.com/ | todo |  |
 | K08 | Loops in IL2CPP | https://www.jacksondunstan.com/articles/4573 | todo |  |
@@ -830,3 +830,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z258 | Heap Explorer | https://github.com/pschraut/UnityHeapExplorer | todo | memory snapshot tool with reference paths (found by K03) |
 
 | Z259 | UniTask v2 design article (Cygames, 2020) | https://tech.cygames.co.jp/archives/3417/ | todo | zero-allocation async design (found by K03) |
+
+| Z260 | UnityCsReference Scripting @6000.6.11f1 (UnitySynchronizationContext, Coroutine bindings) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1/Runtime/Export/Scripting | done | read for K04 |
+
+| Z261 | Unity corefx StringBuilder.cs at 5b4edb9b | https://github.com/Unity-Technologies/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/StringBuilder.cs | done | read for K04 |
+
+| Z262 | IL2CPP Internals: method calls | https://blog.unity.com/technology/il2cpp-internals-method-calls | todo | il2cpp virtual-call code (2016), outdated for 6.6 (found by K04) |
+
+| Z263 | IL2CPP optimizations: devirtualization | https://blog.unity.com/technology/il2cpp-optimizations-devirtualization | todo | origin of seal-for-IL2CPP advice; 6.6 does not do it (found by K04) |
+
+| Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | todo | Unity staff on partial devirtualization, historical (found by K04) |
+
+| Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | Unity C# cost list (found by K04) |
