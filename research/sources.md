@@ -60,7 +60,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
 | C05 | Core runtime development instructions | https://github.com/dotnet/runtime/blob/main/.github/instructions/core-runtime.instructions.md | done | group 1, findings in C02.md (39): dotnet/runtime 472d9fd, 25 instruction files; 6.6 missing APIs with equivalents; typeof caching matters on IL2CPP; is null/?. break UnityEngine.Object destroyed checks; throw helpers need AggressiveInlining on Mono |
 | C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
-| C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | todo |  |
+| C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | done | group 3, findings in C07.md (28): main 472d9fd (file cut to 101 lines in 6d73f82b; full text read at 82d6d46); feature flag cached in static readonly fails BC1200 on X64_SSE4; Sse.loadu_ps needs IsSse2Supported guard; Vector<T> BC1090 under Burst, Vector4/Matrix4x4 SIMD; int4 division scalar; bitmask+tzcnt costly on Arm64 (use math.any first); masked vector tail; Unity equivalents for test/benchmark tooling |
 | C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | todo |  |
 | C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
@@ -502,3 +502,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z094 | UnityCsReference at tag 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1 | todo | exact-version source (B19) (found by B19) |
 
 | Z095 | Unity Reference-Only License | https://unity3d.com/legal/licenses/Unity_Reference_Only_License | todo | license of reference source: limits quoting (found by B19) |
+
+| Z096 | Previous full vectorization guideline | https://github.com/dotnet/runtime/blob/82d6d4678a8dc4661d2ab134cc1ff28922ae9f68/docs/coding-guidelines/vectorization-guidelines.md | todo | sections no longer on main (read by C07) (found by C07) |
+
+| Z097 | BoundedMemory (dotnet/runtime test utility) | https://github.com/dotnet/runtime/blob/main/src/libraries/Common/tests/TestUtilities/System/Buffers/BoundedMemory.Creation.cs | todo | guard-page design for a Unity test helper (found by C07) |
+
+| Z098 | dotnet/runtime vectorization tracking issue | https://github.com/dotnet/runtime/issues/64451 | todo | reviewed vectorized implementations (found by C07) |
+
+| Z099 | dotnet/runtime GC hole PR | https://github.com/dotnet/runtime/pull/73768 | todo | managed-ref arithmetic failure case (found by C07) |
+
+| Z100 | BenchmarkDotNet memory randomization | https://github.com/dotnet/BenchmarkDotNet/pull/1587 | todo | alignment noise in benchmarks (found by C07) |
