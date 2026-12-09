@@ -99,7 +99,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | todo |  |
+| E01 | Performance Improvements in .NET Core 2.1 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-2-1/ | done | E01.md (19 findings): Unity has 2.1 library code but no 2.1 JIT gains; Timer global lock, 2.0 CTS/async builder, ToLower/ToUpper and StringBuilder.Append(int) allocate, double.ToString via snprintf |
 | E02 | Performance Improvements in .NET Core 3.0 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-core-3-0/ | done | E02.md (21 findings): Unity's corefx is a 2.1 snapshot, so 3.0 library gains absent (scalar span search, OrdinalIgnoreCase no ASCII path, QueueUserWorkItem allocs); manual rules: fused range check, SWAR, shift-mask bitsets |
 | E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | done | E03.md (22 findings): .NET 5 library changes all absent in Unity; Regex interpreted on both backends (corrects C12-F11), IL2CPP variant-interface casts uncached, Span.Sort and other APIs missing |
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
@@ -718,3 +718,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z202 | Heap Allocations Viewer on JetBrains Marketplace | https://plugins.jetbrains.com/plugin/9223-heap-allocations-viewer | todo | supported Rider builds per version (found by N05) |
 
 | Z203 | Boxing occurrence in C# (Stack Overflow) | http://stackoverflow.com/questions/7995606/boxing-occurrence-in-c-sharp | todo | boxing-case checklist against Unity backends (found by N05) |
+
+| Z204 | mono/corert at 11136ad5 | https://github.com/mono/corert/tree/11136ad55767485063226be08cfbd32ed574ca43 | done | read for E01 |
+
+| Z205 | dotnet/coreclr#14527 partitioned timer queues | https://github.com/dotnet/coreclr/pull/14527 | todo | lock striping for timer-like registries (found by E01) |
+
+| Z206 | dotnet/coreclr#12819 CancellationTokenSource rewrite | https://github.com/dotnet/coreclr/pull/12819 | todo | allocation-free registration design (found by E01) |
+
+| Z207 | dotnet/coreclr#13105 async state machine box | https://github.com/dotnet/coreclr/pull/13105 | todo | four objects Unity async Task allocates (found by E01) |
+
+| Z208 | dotnet/coreclr#13314 loop block layout | https://github.com/dotnet/coreclr/pull/13314 | todo | early-exit layout Mono still has (found by E01) |
+
+| Z209 | dotnet/coreclr#12894 ecvt re-implementation | https://github.com/dotnet/coreclr/pull/12894 | todo | digit generation without snprintf; managed/Burst float formatter (found by E01) |
+
+| Z210 | dotnet/coreclr#17391 ToLower/ToUpper fast paths | https://github.com/dotnet/coreclr/pull/17391 | todo | check-then-convert shape (found by E01) |
+
+| Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | todo | ring-buffer techniques (found by E01) |
