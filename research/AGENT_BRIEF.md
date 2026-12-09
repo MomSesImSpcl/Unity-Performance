@@ -10,7 +10,7 @@ You research ONE source for a performance knowledge base and write its findings 
    - Findings already written by other agents: `research/findings/*.md`. Read the ones on the same topic to avoid redoing work and to cross-check.
 3. Read the source in depth: follow its relevant subpages, linked docs, source files and history as TASK.md asks, within reason for one agent. Extract every technique, rule, fact, limitation or compatibility detail useful for writing fast Unity-compatible C# (general C#, memory, CPU, loops, SIMD, data layout, algorithms, numerics, compiler, strings, concurrency, unsafe/interop, Burst, measurement). Prefer depth and exactness over trivia; list skipped marketing or unrelated framework material under Excluded.
 4. To fill "Overlaps", grep `knowledge/` for the technique and name the existing topic file if one covers it.
-5. Write `research/findings/<ID>.md` in the README format: English, own words, no copied code block longer than 3 lines. Write the file early and update it as you go, so a cut-off run still leaves your work. If the source is too big to finish, set Status partial and say exactly what is left.
+5. Write `research/findings/<ID>.md` in the README format: English, own words, no copied code block longer than 3 lines. Create the file with its header and Status partial before your first download, and add each finding as soon as it is checked, so a cut-off run still leaves your work (two stopped agents once lost everything by writing only at the end). If the source is too big to finish, set Status partial and say exactly what is left.
 6. Edit no other file. Your final reply is short: ID, status, number of findings, topic tags, one-line note, and discovered sources as `title | url | why` lines.
 
 ## Batch hints

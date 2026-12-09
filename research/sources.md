@@ -278,9 +278,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | done | N01.md (23 findings): JetBrains C# inspections (IDE/InspectCode only, not Roslyn); several fixes cost perf on Unity 6.6 (method-group delegate alloc, UseMethodAny reversed, readonly NativeArray copies) |
-| N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | todo |  |
-| N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | todo |  |
-| N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo |  |
+| N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
 | N05 | Roslynator | https://github.com/dotnet/roslynator | todo |  |
 | N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | todo |  |
 
@@ -589,11 +589,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z138 | NetAnalyzers configuration options | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/docs/analyzer-configuration.md | todo | all dotnet_code_quality.* options (found by D01) |
 
-| Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | todo | Unity-specific analyzers and suppressors (USP0013-15 for CA1823/CA1822/CA1801); batch N group 3 (found by D01) |
+| Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
 
 | Z140 | Unity Manual: analyzer scope and diagnostics | https://docs.unity3d.com/6000.6/Documentation/Manual/analyzer-scope-and-diagnostics.html | todo | ruleset scheme and RoslynAnalyzer label (found by D01) |
 
-| Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | todo | Unity.Analyzers.Common and LongLiving run on every compile; batch N group 3 (found by D01) |
+| Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
 
 | Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | todo | allocation analyzers; alternative to the heap-allocation analyzer in analyzer-severity.md (found by D01) |
 
