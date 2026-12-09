@@ -104,7 +104,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E03 | Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-5/ | done | E03.md (22 findings): .NET 5 library changes all absent in Unity; Regex interpreted on both backends (corrects C12-F11), IL2CPP variant-interface casts uncached, Span.Sort and other APIs missing |
 | E04 | Performance Improvements in .NET 6 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-6/ | todo |  |
 | E05 | Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/performance_improvements_in_net_7/ | done | E05.md (17 findings): all .NET 7 gains absent in 6.6; span IndexOf Ordinal allocates 2 strings, nullable-enum comparer boxes, old double.Parse, RWLockSlim/SpinWait Sleep(1), Dictionary %, Mono md-array bounds calls |
-| E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | todo |  |
+| E06 | Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-8/ | done | E06.md (14 findings): no .NET 8 gains in 6.6; SearchValues/CollectionsMarshal/Ascii etc. missing; Task.FromResult allocates; int.ToString/Enum.ToString allocate; List empty enumerator boxed; System.IO.Hashing no SIMD, Collections xxHash3 in Burst |
 | E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | todo |  |
 | E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | todo |  |
 | E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | todo |  |
@@ -758,3 +758,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z222 | Regular Expression Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/regular-expression-improvements-in-dotnet-7 | todo | pattern rewrites usable by hand (found by E05) |
 
 | Z223 | Euclidean Affine Functions (Neri, Schneider) | https://arxiv.org/pdf/2102.06959.pdf | todo | multiply-shift date math (found by E05) |
+
+| Z224 | Unity mono branch-opts.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/branch-opts.c | done | read for E06 |
+
+| Z225 | SIMD byte lookup, universal algorithm (Mula) | http://0x80.pl/articles/simd-byte-lookup.html#universal-algorithm | todo | SearchValues ASCII set test; Burst pshufb/tbl (found by E06) |
+
+| Z226 | Validating hex parse (Mula, 2022) | http://0x80.pl/notesen/2022-01-17-validating-hex-parse.html#algorithm-3-by-geoff-langdale | todo | vectorized hex decode; Burst candidate (found by E06) |
+
+| Z227 | Computing the number of digits of an integer even faster (Lemire) | https://lemire.me/blog/2021/06/03/computing-the-number-of-digits-of-an-integer-even-faster/ | todo | branch-free digit count, C# 9 (found by E06) |
+
+| Z228 | Three optimization tips for C++ (Alexandrescu) | https://engineering.fb.com/2013/03/15/developer-tools/three-optimization-tips-for-c/ | todo | digit counting, two digits per division (found by E06) |
+
+| Z229 | lemire/fastrange | https://github.com/lemire/fastrange | todo | multiply-shift range mapping (found by E06) |
+
+| Z230 | Arm64 Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/this-arm64-performance-in-dotnet-8 | todo | csel/cinc, ldp/stp pairing for ARM64 targets (found by E06) |
+
+| Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | todo | code-alignment noise in small-loop benchmarks (found by E06) |
+
+| Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | todo | handlers Unity C# 9 lacks (found by E06) |
