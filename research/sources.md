@@ -64,7 +64,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | done | group 4, findings in C09.md (15): project/performance-guidelines.md at 472d9fd + dotnet/performance docs at b70acfa; Performance Testing 6.6.0 source: Measure.Method no result use/overhead subtraction, warmup/units depend on MeasurementCount, .GC() counts calls (not bytes) with integer division and forces GC.Collect, no baseline comparison; ResultsComparer equivalence-test model |
 | C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | done | C10.md (12 findings): runtime design docs vs Unity; IL2CPP may hoist plain-field polling loops, 64-bit tearing on ARMv7/x86, no escape analysis, Mono IMT/RGCTX/icall costs |
-| C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
+| C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | done | C11.md (13 findings): BOTR vs Unity runtimes; Boehm alloc call + GC lock, ~2 KB large-object threshold, IL2CPP GVM hash lookup, ThreadStatic call, lock never spins |
 | C12 | Official .NET AI agent skills | https://github.com/dotnet/skills | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
 | C13 | .NET performance optimization agent | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/agents/optimizing-dotnet-performance.agent.md | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
 | C14 | .NET performance analysis skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md | done | C12.md (22 findings): Unity mapping of dotnet/skills perf catalogue; interpolation boxes at C# 9, Regex Compiled ignored on IL2CPP, plugin eval ideas |
@@ -78,8 +78,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | D03 | Roslyn analyzers | https://github.com/dotnet/roslyn-analyzers | todo | also listed in N |
 | D04 | Unsafe code best practices | https://learn.microsoft.com/en-us/dotnet/standard/unsafe-code/best-practices | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
 | D05 | Unsafe code and pointers | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code | done | D04.md (24 findings): unsafe code vs Unity non-moving GC; lifetime and write-barrier hazards, Mono pins ref arrays but IL2CPP throws, bad deref NRE on Mono vs crash on IL2CPP |
-| D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | todo |  |
-| D07 | Hardware intrinsics in .NET Core | https://devblogs.microsoft.com/dotnet/hardware-intrinsics-in-net-core/ | todo |  |
+| D06 | SIMD and hardware intrinsics | https://learn.microsoft.com/en-us/dotnet/standard/simd | done | D06.md (13 findings): System.Numerics SIMD only for Vector4 lane-wise on Mono x64, none on IL2CPP; Matrix4x4/float4x4 transpose mapping; D07 techniques ported to Burst |
+| D07 | Hardware intrinsics in .NET Core | https://devblogs.microsoft.com/dotnet/hardware-intrinsics-in-net-core/ | done | D06.md (13 findings): System.Numerics SIMD only for Vector4 lane-wise on Mono x64, none on IL2CPP; Matrix4x4/float4x4 transpose mapping; D07 techniques ported to Burst |
 | D08 | Avoid memory allocations and data copies | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ | todo |  |
 | D09 | Reduce allocations using structs and ref language features | https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/performance/ref-tutorial | todo |  |
 | D10 | Memory and Span types | https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/ | todo |  |
@@ -564,3 +564,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | todo | Interlocked failing on misaligned memory (found by D04) |
 
 | Z126 | SharpFuzz | https://github.com/Metalnem/sharpfuzz | todo | fuzzer for unsafe parsing code; .NET builds of a Unity library only (found by D04) |
+
+| Z127 | dotnet/docs SIMD article source and snippets | https://github.com/dotnet/docs/blob/main/docs/standard/simd.md | done | read for D06 |
+
+| Z128 | D07 sample code gist | https://gist.github.com/tannergooding/ed5783418a857c1cbeb95b5b0f95754e | done | read for D06 |
+
+| Z129 | Unity mono class-init.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/class-init.c | done | read for D06 |
+
+| Z130 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/simd-intrinsics.c | done | read for D06 |
+
+| Z131 | TensorPrimitives implementation | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Numerics.Tensors | todo | small-input tables, remainder masks, alignment, non-temporal stores; patterns portable to Burst (found by D06) |
+
+| Z132 | Unity mono monitor.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/monitor.c | done | read for C11 |
+
+| Z133 | Unity mono msvc/libgc.vcxproj | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/msvc/libgc.vcxproj | done | read for C11 |
+
+| Z134 | Unity mono mini (amd64, arm64, method-to-ir) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/mini | done | read for C11 |
+
+| Z135 | bdwgc gcdescr.md | https://github.com/ivmai/bdwgc/blob/master/docs/gcdescr.md | todo | size classes, large blocks, lazy sweep, incremental mode (found by C11) |
