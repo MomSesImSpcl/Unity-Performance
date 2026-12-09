@@ -59,9 +59,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | C03 | All runtime AI instructions | https://github.com/dotnet/runtime/tree/main/.github/instructions | todo |  |
 | C04 | Copilot instructions | https://github.com/dotnet/runtime/blob/main/.github/copilot-instructions.md | todo |  |
 | C05 | Core runtime development instructions | https://github.com/dotnet/runtime/blob/main/.github/instructions/core-runtime.instructions.md | todo |  |
-| C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | todo |  |
+| C06 | Coding guidelines | https://github.com/dotnet/runtime/tree/main/docs/coding-guidelines | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C07 | Vectorization guidelines | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/vectorization-guidelines.md | todo |  |
-| C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | todo |  |
+| C08 | JIT coding conventions | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-jit-coding-conventions.md | done | group 2, findings in C06.md (28): dotnet/runtime 472d9fd; netstandard 2.1 absent APIs (LibraryImport, SuppressGCTransition, NativeLibrary, ThrowIfNull, SkipLocalsInit, GetArrayDataReference), hot-path design-guideline exceptions, throw helpers, interop ABI and pinning rules, ARM64 memory-order bugs under IL2CPP, Allocator.Temp hoisting |
 | C09 | Performance guidelines | https://github.com/dotnet/runtime/blob/main/docs/project/performance-guidelines.md | todo |  |
 | C10 | Runtime design documentation | https://github.com/dotnet/runtime/tree/main/docs/design | todo |  |
 | C11 | Runtime Book of the Runtime | https://github.com/dotnet/runtime/tree/main/docs/design/coreclr/botr | todo |  |
@@ -476,3 +476,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z081 | Entities 6.6 PerformanceTests (local package) | com.unity.entities/Unity.Entities.PerformanceTests | todo | runnable benchmarks for E5 numbers (later phase) (found by B16) |
 
 | Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | todo | Boids pipeline design (found by B16) |
+
+| Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | todo | closure-avoiding API patterns (found by C06) |
+
+| Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | todo | async cost model (found by C06) |
+
+| Z085 | Source-generated P/Invokes design | https://github.com/dotnet/runtime/blob/main/docs/design/features/source-generator-pinvokes.md | todo | LibraryImport output, reproduce as blittable DllImport (found by C06) |
+
+| Z086 | LibraryImportGenerator compatibility | https://github.com/dotnet/runtime/blob/main/docs/design/libraries/LibraryImportGenerator/Compatibility.md | todo | marshaling differences (found by C06) |
+
+| Z087 | Span spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/span.md | todo | span design and cost model (found by C06) |
+
+| Z088 | Memory spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/memory.md | todo | Memory<T> ownership model (found by C06) |
+
+| Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | todo | GC safe points in Mono (found by C06) |
+
+| Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | todo | perf-map for Mono JIT profiling (found by C06) |
