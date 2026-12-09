@@ -44,6 +44,15 @@ Batch B agent groups (one agent each; prompt: "Follow research/AGENT_BRIEF.md ex
 8. B16, B18: Entities docs and ECS samples. Focus: only general perf rules (chunk layout, IJobEntity/IJobChunk batching, enableable components, structural changes); skip editor workflow.
 9. B19: UnityCsReference (6000.6 branch). Focus: managed-side costs of commonly used engine APIs (property getters that marshal, arrays returned by copy, GetComponent, Transform access, string/tag APIs, NonAlloc variants), Burst-facing APIs (BurstCompiler, FunctionPointer).
 
+Batch C agent groups (prompt as for B, with batch hint C; findings file named after the first ID):
+1. C02, C03, C04, C05: runtime AI instruction files (.github/instructions/*, copilot-instructions). Focus: every coding rule with performance or correctness weight, and which apply to Unity C#.
+2. C06, C08: coding-guidelines folder (all docs) and JIT coding conventions (skim; C++). Focus: performance-relevant guidelines (API design for perf, interop, exceptions, generics, async).
+3. C07: vectorization guidelines. Focus: every rule, mapped to what Unity has (System.Numerics Vector<T> on Mono/IL2CPP, Burst intrinsics, Unity.Mathematics); Vector128/256 APIs are absent in Unity.
+4. C09: performance guidelines plus the benchmarking docs it links. Focus: engineering practice (measuring, regressions, allocation rules).
+5. C10, C01: runtime design docs (features, specs) and repo docs not covered elsewhere. Focus: perf-relevant designs (GC, generics sharing, stackalloc, exceptions, threading, struct promotion, intrinsics), each checked against Unity.
+6. C11: Book of the Runtime. Focus: GC, type loader and layout, method calls and stubs, exceptions, threading, generics; what carries over to Mono/IL2CPP.
+7. C12, C13, C14: dotnet/skills performance agent and analysis skill. Focus: the workflow and anti-pattern catalogue, which items carry over to Unity, and ideas for this plugin's own skills.
+
 ## Errors found in existing knowledge (fix in the rules phase)
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
