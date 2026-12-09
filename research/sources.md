@@ -280,7 +280,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | N01 | JetBrains C# code inspections | https://www.jetbrains.com/help/rider/Reference__Code_Inspections_CSHARP.html | done | N01.md (23 findings): JetBrains C# inspections (IDE/InspectCode only, not Roslyn); several fixes cost perf on Unity 6.6 (method-group delegate alloc, UseMethodAny reversed, readonly NativeArray copies) |
 | N02 | JetBrains Unity code inspections | https://www.jetbrains.com/help/rider/Unity_code_inspections.html | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
 | N03 | ReSharper Unity source code | https://github.com/JetBrains/resharper-unity | done | N02.md (19 findings): resharper-unity perf-critical context, expensive-method list, Burst checks vs 6.6; several checks outdated (obsolete Find/NonAlloc, TagHandle missing, Burst try/foreach/boxing never raised) |
-| N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| N04 | Meziantou.Analyzer | https://github.com/meziantou/Meziantou.Analyzer | done | N04.md (13 findings): Meziantou 3.0.323 last loadable (roslyn4.8), MUA 1.28.0 loads and USP suppressors work; MA0004/0016/0008 misfit Unity, MA0192 boxes on Mono, MA0031 allocates |
 | N05 | Roslynator | https://github.com/dotnet/roslynator | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
 | N06 | ErrorProne.NET | https://github.com/SergeyTeplyakov/ErrorProne.NET | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
 
@@ -589,11 +589,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z138 | NetAnalyzers configuration options | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/docs/analyzer-configuration.md | todo | all dotnet_code_quality.* options (found by D01) |
 
-| Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | done | N04.md (13 findings): Meziantou 3.0.323 last loadable (roslyn4.8), MUA 1.28.0 loads and USP suppressors work; MA0004/0016/0008 misfit Unity, MA0192 boxes on Mono, MA0031 allocates |
 
 | Z140 | Unity Manual: analyzer scope and diagnostics | https://docs.unity3d.com/6000.6/Documentation/Manual/analyzer-scope-and-diagnostics.html | todo | ruleset scheme and RoslynAnalyzer label (found by D01) |
 
-| Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | todo | stopped at 92% (Mark) before any findings file was written; rerun the whole group |
+| Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | done | N04.md (13 findings): Meziantou 3.0.323 last loadable (roslyn4.8), MUA 1.28.0 loads and USP suppressors work; MA0004/0016/0008 misfit Unity, MA0192 boxes on Mono, MA0031 allocates |
 
 | Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | todo | allocation analyzers; alternative to the heap-allocation analyzer in analyzer-severity.md (found by D01) |
 
@@ -734,3 +734,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z210 | dotnet/coreclr#17391 ToLower/ToUpper fast paths | https://github.com/dotnet/coreclr/pull/17391 | todo | check-then-convert shape (found by E01) |
 
 | Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | todo | ring-buffer techniques (found by E01) |
+
+| Z212 | Unity Manual: Serialization rules analyzer reference | https://docs.unity3d.com/Manual/script-serialization-analyzer.html | todo | built-in UAC1000-UAC1022 serialization rules (found by N04) |
+
+| Z213 | Unity Manual: Incompatible .NET API reference | https://docs.unity3d.com/Manual/dotnet-incompatible-api.html | todo | built-in UAC compatibility rules, rejected BCL calls (found by N04) |
+
+| Z214 | Unity Manual: Domain reloading | https://docs.unity3d.com/Manual/domain-reloading.html | todo | statics-cleanup analysis (UAL), static reset (found by N04) |
+
+| Z215 | Meziantou.Analyzer comparison with other analyzers | https://github.com/meziantou/Meziantou.Analyzer/blob/main/docs/comparison-with-other-analyzers.md | todo | MA to CA/IDE rule map (found by N04) |
+
+| Z216 | Meziantou.Analyzer: Drop support for Roslyn 4.x | https://github.com/meziantou/Meziantou.Analyzer/commit/27cbef681bfa6ddaeb97ed68cb765004d589c113 | todo | Unity 6.6 loading cut-off (found by N04) |
+
+| Z217 | Optimize struct performances using StructLayout (Meziantou blog) | https://www.meziantou.net/optimize-struct-performances-using-structlayout.htm | todo | CoreCLR premise of MA0008, not shared by Unity (A19-F08) (found by N04) |
