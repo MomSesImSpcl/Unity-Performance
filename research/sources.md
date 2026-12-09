@@ -108,10 +108,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | E07 | Performance Improvements in .NET 9 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/ | done | E07.md (33 findings): .NET 9 gains absent; Mono x64 float-to-unsigned and float % are icalls, no csel on ARM64, 64-bit const division not reduced, MemoryMarshal.Write splits to byte stores on Mono, keep Volatile in lazy init (IL2CPP), Lock -> lock/SpinLock/Spinner |
 | E08 | Performance Improvements in .NET 10 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/ | done | E08.md (21 findings): .NET 10 gains absent; escape analysis/deabstraction gaps as manual rules; streams (BufferedStream, Deflate via zlib wrapper), Stopwatch.StartNew allocates, Type.Name allocs, IncrementalHash span copies, decimal GetBits allocates |
 | E09 | Performance Improvements in .NET 11 | https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/ | done | E09.md (15 findings): post exists (2026-09-15); no .NET 11 gains in 6.6; generic enum Equals boxes (UnsafeUtility.EnumEquals instead), span[start..] lowers to Slice(start, Length-start), Collections Sort<T,U> struct comparer, Task.WaitAsync missing |
-| E10 | Stephen Toub's complete article archive | https://devblogs.microsoft.com/dotnet/author/toub/ | todo |  |
-| E11 | .NET Blog performance category | https://devblogs.microsoft.com/dotnet/category/performance/ | todo |  |
-| E12 | .NET Blog performance tag | https://devblogs.microsoft.com/dotnet/tag/performance/ | todo |  |
-| E13 | .NET performance article collection | https://devblogs.microsoft.com/dotnet/tag/dotnetperf/ | todo |  |
+| E10 | Stephen Toub's complete article archive | https://devblogs.microsoft.com/dotnet/author/toub/ | done | E10.md (5 findings + triage of 383 posts, 133 new perf posts rated): async ValueTask allocates like Task once it suspends; main-thread await allocates SyncContext continuation; MRVTSC Tuple per completion with captured context; WhenAny loop O(n^2) |
+| E11 | .NET Blog performance category | https://devblogs.microsoft.com/dotnet/category/performance/ | done | E10.md (5 findings + triage of 383 posts, 133 new perf posts rated): async ValueTask allocates like Task once it suspends; main-thread await allocates SyncContext continuation; MRVTSC Tuple per completion with captured context; WhenAny loop O(n^2) |
+| E12 | .NET Blog performance tag | https://devblogs.microsoft.com/dotnet/tag/performance/ | done | E10.md (5 findings + triage of 383 posts, 133 new perf posts rated): async ValueTask allocates like Task once it suspends; main-thread await allocates SyncContext continuation; MRVTSC Tuple per completion with captured context; WhenAny loop O(n^2) |
+| E13 | .NET performance article collection | https://devblogs.microsoft.com/dotnet/tag/dotnetperf/ | done | E10.md (5 findings + triage of 383 posts, 133 new perf posts rated): async ValueTask allocates like Task once it suspends; main-thread await allocates SyncContext continuation; MRVTSC Tuple per completion with captured context; WhenAny loop O(n^2) |
 
 ## F
 
@@ -842,3 +842,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | todo | Unity staff on partial devirtualization, historical (found by K04) |
 
 | Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | Unity C# cost list (found by K04) |
+
+| Z266 | Understanding the Whys, Whats, and Whens of ValueTask | https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/ | done | read for E10 |
+
+| Z267 | ConfigureAwait FAQ | https://devblogs.microsoft.com/dotnet/configureawait-faq/ | done | read for E10 |
+
+| Z268 | ExecutionContext vs SynchronizationContext | https://devblogs.microsoft.com/dotnet/executioncontext-vs-synchronizationcontext/ | done | read for E10 |
+
+| Z269 | await anything; | https://devblogs.microsoft.com/dotnet/await-anything/ | done | read for E10 |
+
+| Z270 | New Task APIs in .NET 4.6 | https://devblogs.microsoft.com/dotnet/new-task-apis-in-net-4-6/ | done | read for E10 |
+
+| Z271 | Processing tasks as they complete | https://devblogs.microsoft.com/dotnet/processing-tasks-as-they-complete/ | done | read for E10 |
+
+| Z272 | Gallery of Processor Cache Effects (Ostrovsky) | https://igoro.com/archive/gallery-of-processor-cache-effects/ | todo | cache line, associativity, ILP, false sharing experiments (found by E10) |
+
+| Z273 | The C# Memory Model in Theory and Practice, part 1 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/december/csharp-the-csharp-memory-model-in-theory-and-practice | todo | reordering, volatile, Interlocked; IL2CPP ARM64 (found by E10) |
+
+| Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | todo | model on x86/x64 and ARM (found by E10) |
+
+| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | todo | partitioning, shared state, false sharing (found by E10) |
+
+| Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | todo | not in 6.6; model for worker-to-main queue (found by E10) |
+
+| Z277 | Performance Improvements in .NET MAUI | https://devblogs.microsoft.com/dotnet/performance-improvements-in-dotnet-maui/ | todo | fixes measured on Mono Android/iOS (found by E10) |
+
+| Z278 | Getting random numbers in a thread-safe way | https://devblogs.microsoft.com/dotnet/getting-random-numbers-in-a-thread-safe-way/ | todo | per-thread Random (found by E10) |
+
+| Z279 | Channels AsyncOperation (corefx) | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/AsyncOperation.cs | todo | reference pooled IValueTaskSource (found by E10) |
+
+| Z280 | ManualResetValueTaskSourceCore proposal | https://github.com/dotnet/corefx/issues/32664 | todo | design behind Unity's MRVTSC (found by E10) |
