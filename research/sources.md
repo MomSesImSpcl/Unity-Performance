@@ -135,12 +135,12 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| G01 | Complete software optimization resource collection | https://www.agner.org/optimize/ | todo |  |
-| G02 | Optimizing software in C++ | https://www.agner.org/optimize/optimizing_cpp.pdf | todo |  |
+| G01 | Complete software optimization resource collection | https://www.agner.org/optimize/ | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
+| G02 | Optimizing software in C++ | https://www.agner.org/optimize/optimizing_cpp.pdf | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
 | G03 | Optimizing subroutines in assembly language | https://www.agner.org/optimize/optimizing_assembly.pdf | todo |  |
 | G04 | CPU microarchitecture | https://www.agner.org/optimize/microarchitecture.pdf | todo |  |
 | G05 | Instruction latency and throughput tables | https://www.agner.org/optimize/instruction_tables.pdf | todo |  |
-| G06 | Calling conventions | https://www.agner.org/optimize/calling_conventions.pdf | todo |  |
+| G06 | Calling conventions | https://www.agner.org/optimize/calling_conventions.pdf | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
 | G07 | Intel architecture optimization manuals | https://www.intel.com/content/www/us/en/developer/articles/technical/intel64-and-ia32-architectures-optimization.html | todo |  |
 | G08 | Intel Intrinsics Guide | https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html | todo |  |
 | G09 | Intel performance analysis papers | https://www.intel.com/content/www/us/en/developer/articles/guide/processor-specific-performance-analysis-papers.html | todo |  |
@@ -1072,3 +1072,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z379 | LLVM InlineCost.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Analysis/InlineCost.cpp | todo | inline thresholds and bonuses (found by H03) |
 
 | Z380 | LLVM Transforms/Scalar llvmorg-21.1.3 (unroll, peel, unswitch, loop deletion) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Transforms/Scalar | todo | unroll, peel, unswitch, deletion rules (found by H03) |
+
+| Z381 | AAPCS64 (ARM abi-aa) | https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst | todo | HFA/HVA and composite passing, CC-BY-SA-4.0 (found by G02) |
+
+| Z382 | System V AMD64 psABI | https://gitlab.com/x86-psABIs/x86-64-ABI | todo | eightbyte struct classification (found by G02) |
+
+| Z383 | Microsoft x64 calling convention | https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention | todo | Windows struct passing (found by G02) |
+
+| Z384 | Microsoft __vectorcall | https://learn.microsoft.com/en-us/cpp/cpp/vectorcall | todo | HVA rules Burst uses on Windows (found by G02) |
+
+| Z385 | Android NDK ABIs | https://developer.android.com/ndk/guides/abis | todo | armeabi-v7a float argument convention (found by G02) |
+
+| Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | todo | NaN/INF propagation in vector code (found by G02) |
