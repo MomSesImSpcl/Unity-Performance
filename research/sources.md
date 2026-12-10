@@ -189,7 +189,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | I05 | Complete Game Programming Patterns book | https://gameprogrammingpatterns.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I06 | Research blog | https://lemire.me/blog/ | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I07 | Source code repositories | https://github.com/lemire | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
-| I08 | simdjson | https://github.com/simdjson/simdjson | todo |  |
+| I08 | simdjson | https://github.com/simdjson/simdjson | done | I08.md (11 findings): simdjson techniques map to Burst 2.0.0 except carry-less multiply (none on either ISA; prefix XOR via shift/XOR cascade); nibble-table classify = pshufb/pcmpeqb/pmovmskb, ARM tbl; plain C# byte-to-bit loop not turned into movemask; tzcnt/blsr; UTF-8 lookup validator; SWAR 8-digit parse (v<<64 guard); FloatMode.Fast breaks Clinger fast path. Apache-2.0 or MIT, shapes adaptable with notice |
 | I09 | Fast division using precomputed reciprocals | https://github.com/lemire/fastmod | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I10 | Fast integer division | https://github.com/ridiculousfish/libdivide | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I11 | Google Highway | https://github.com/google/highway | todo |  |
@@ -996,3 +996,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | todo | ARMv8 estimate accuracy and refinement steps (found by I01) |
 
 | Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | todo | Mathf.Epsilon and Approximately (found by I01) |
+
+| Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | todo | stage 2 design reusing stage 1 (found by I08) |
+
+| Z344 | Number Parsing at a Gigabyte per Second (Lemire) | https://arxiv.org/abs/2101.11408 | todo | Eisel-Lemire float parsing (found by I08) |
+
+| Z345 | Fast number parsing without fallback (Mushtak, Lemire) | https://arxiv.org/abs/2212.06644 | todo | removes the slow path (found by I08) |
+
+| Z346 | fast_float | https://github.com/fastfloat/fast_float | todo | reference float parser (found by I08) |
+
+| Z347 | lemire/validateutf8-experiments | https://github.com/lemire/validateutf8-experiments | todo | UTF-8 paper benchmarks (found by I08) |
+
+| Z348 | simdutf | https://github.com/simdutf/simdutf | todo | UTF-8/UTF-16 validation, transcoding, base64 (found by I08) |
+
+| Z349 | Hoehrmann UTF-8 DFA decoder | http://bjoern.hoehrmann.de/utf-8/decoder/dfa/ | todo | table DFA managed fallback (found by I08) |
+
+| Z350 | Mula, SIMD byte lookup | http://0x80.pl/articles/simd-byte-lookup.html | todo | nibble-table classification variants (found by I08) |
+
+| Z351 | Faster Base64 using AVX2 (Mula, Lemire) | https://arxiv.org/abs/1704.00605 | todo | shuffle lookup for base64 (found by I08) |
