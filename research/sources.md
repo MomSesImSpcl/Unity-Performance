@@ -262,7 +262,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| M01 | Adam Sitnik | https://adamsitnik.com/ | todo |  |
+| M01 | Adam Sitnik | https://adamsitnik.com/ | done | M01.md done (14 findings, x64 Mono embed runtime probes): ArrayPool.Shared rent+return 25-60 ns beats new byte[n] from 16 B (Boehm alloc ~45 ns), ArrayPool.Create 2.5-4x slower; BufferAllocated event never fires, LOH reason n/a; Mono object header 16 B, array header 32 B, 16 B granules; struct boxed to interface 71 ns vs 0.4 ns constrained; ref locals ~4x vs copy; fixed vs refs pinning argument n/a on Boehm; span indexing 17-30% slower than array on Mono (reloads ptr/len); Boehm benchmarks depend on heap size (1794 vs 17 GCs); mono --compile works on embed runtime. M10 triaged (51 sources added) |
 | M02 | Marc Gravell | https://blog.marcgravell.com/ | todo |  |
 | M03 | Andrew Lock | https://andrewlock.net/ | todo |  |
 | M04 | Steve Gordon | https://www.stevejgordon.co.uk/ | todo |  |
@@ -271,7 +271,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | M07 | 10x Performance with SIMD Vectorized Code in C#/.NET | https://xoofx.github.io/blog/2023/07/09/10x-performance-with-simd-in-csharp-dotnet/ | todo |  |
 | M08 | Nick Chapsas | https://www.youtube.com/@nickchapsas | todo |  |
 | M09 | .NET memory and performance research by Maoni Stephens | https://devblogs.microsoft.com/dotnet/author/maoni/ | todo |  |
-| M10 | Awesome .NET Performance | https://github.com/adamsitnik/awesome-dot-net-performance | todo |  |
+| M10 | Awesome .NET Performance | https://github.com/adamsitnik/awesome-dot-net-performance | done | M01.md done (14 findings, x64 Mono embed runtime probes): ArrayPool.Shared rent+return 25-60 ns beats new byte[n] from 16 B (Boehm alloc ~45 ns), ArrayPool.Create 2.5-4x slower; BufferAllocated event never fires, LOH reason n/a; Mono object header 16 B, array header 32 B, 16 B granules; struct boxed to interface 71 ns vs 0.4 ns constrained; ref locals ~4x vs copy; fixed vs refs pinning argument n/a on Boehm; span indexing 17-30% slower than array on Mono (reloads ptr/len); Boehm benchmarks depend on heap size (1794 vs 17 GCs); mono --compile works on embed runtime. M10 triaged (51 sources added) |
 
 ## N
 
@@ -1306,3 +1306,109 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | todo | IDE workaround for C# 10 override (found by J06) |
 
 | Z497 | dotnet/runtime issue 48492 CancellationTokenSource reuse | https://github.com/dotnet/runtime/issues/48492 | todo | why canceled CTS cannot be reused (found by J06) |
+
+| Z498 | Microsoft.IO.RecyclableMemoryStream | https://github.com/Microsoft/Microsoft.IO.RecyclableMemoryStream | todo | pooled MemoryStream; allocation-free serialization streams, needs Unity check (found by M01) |
+
+| Z499 | Vladimir Sadov: managed pointers | http://mustoverride.com/managed-refs-CLR/ | todo | GC-tracked interior pointers vs Boehm interior-pointer scanning (found by M01) |
+
+| Z500 | Vladimir Sadov: safe-to-return rules | http://mustoverride.com/safe-to-return/ | todo | ref-return escape rules under C# 9 (found by M01) |
+
+| Z501 | Vladimir Sadov: ref returns are not pointers | http://mustoverride.com/refs-not-ptrs/ | todo | ref vs pointer semantics (M01-F08) (found by M01) |
+
+| Z502 | Bruce Dawson: CPU performance counters on Windows | https://randomascii.wordpress.com/2016/11/27/cpu-performance-counters-on-windows/ | todo | PMC collection with WPR/xperf on Windows players (found by M01) |
+
+| Z503 | CERN openlab: overhead of profiling using PMU counters | https://openlab.web.cern.ch/sites/openlab.web.cern.ch/files/technical_documents/TheOverheadOfProfilingUsingPMUhardwareCounters.pdf | todo | sampling interval vs overhead (found by M01) |
+
+| Z504 | Intel: how General Exploration works in VTune | https://software.intel.com/en-us/articles/understanding-how-general-exploration-works-in-intel-vtune-amplifier-xe | todo | top-down analysis for native, IL2CPP and Burst code (found by M01) |
+
+| Z505 | PerfView | https://github.com/microsoft/perfview | todo | ETW viewer; Mono JIT frames via Unity ETW module (D20-F12) (found by M01) |
+
+| Z506 | speedscope | https://github.com/jlfwong/speedscope | todo | offline flame-graph viewer; check Unity capture conversion (found by M01) |
+
+| Z507 | Concurrency Visualizer | https://learn.microsoft.com/en-us/visualstudio/profiling/concurrency-visualizer | todo | thread and blocking timeline on Windows (found by M01) |
+
+| Z508 | Pro .NET Benchmarking (Akinshin 2019) | https://aakinshin.net/prodotnetbenchmarking/ | todo | benchmark methodology and statistics (found by M01) |
+
+| Z509 | Pro .NET Memory Management 2nd ed. (Kokosa et al. 2024) | https://prodotnetmemory.com | todo | CoreCLR GC internals as contrast with Boehm (found by M01) |
+
+| Z510 | Writing High-Performance .NET Code (Watson 2018) | https://www.amazon.com/dp/0990583457 | todo | allocation, JIT, measurement (CoreCLR) (found by M01) |
+
+| Z511 | Pro .NET Performance (Goldshtein et al. 2012) | https://www.amazon.com/dp/1430244585 | todo | measurement, type internals, collections (found by M01) |
+
+| Z512 | Writing Allocation Free Code in C# (Matt Ellis 2019) | https://www.youtube.com/watch?v=bMmuSXx5vsQ | todo | allocation-free patterns (found by M01) |
+
+| Z513 | Look Mommy, No GC! (Dina Goldshtein 2017) | https://www.youtube.com/watch?v=G49baWvzCOI | todo | allocation-free C# techniques (found by M01) |
+
+| Z514 | Patterns for high-performance C# (Federico Lois 2018) | https://www.youtube.com/watch?v=7GTpwgsmHgU | todo | low-level C# patterns (found by M01) |
+
+| Z515 | Scratched metal (Federico Lois 2018) | https://www.youtube.com/watch?v=eB_S9lQ4c4I | todo | hardware-aware C# micro-optimizations (found by M01) |
+
+| Z516 | What the game industry taught me about performance (Brian Rasmussen 2019) | https://vimeo.com/372255674 | todo | game-performance practice in .NET (found by M01) |
+
+| Z517 | Lessons in Extreme .NET Performance (Ben Watson 2016) | https://www.infoq.com/presentations/bing-net-performance | todo | allocation and GC discipline (found by M01) |
+
+| Z518 | Safe Systems Programming in C# and .NET (Joe Duffy 2016) | https://www.infoq.com/presentations/csharp-systems-programming | todo | span, stackalloc, value type design rationale (found by M01) |
+
+| Z519 | Squeezing the Hardware (Sasha Goldshtein 2017) | https://www.youtube.com/watch?v=5jKLVGI3B4g | todo | cache, branch, SIMD effects from C# (found by M01) |
+
+| Z520 | The Vector in Your CPU (Sasha Goldshtein 2016) | https://www.youtube.com/watch?v=WeJ8b3WRSmM | todo | SIMD from C#; compare Burst (found by M01) |
+
+| Z521 | Spanification (Adam Sitnik 2019) | https://www.youtube.com/watch?v=THXG5jv0BrU | todo | span adoption pitfalls (found by M01) |
+
+| Z522 | Performance Testing (Andrey Akinshin 2019) | https://www.youtube.com/watch?v=5S8c3j2HFpY | todo | regression testing in CI (found by M01) |
+
+| Z523 | Exceptional Exceptions in .NET (Adam Sitnik 2017) | https://youtu.be/U92Ts53win4?t=1786 | todo | exception cost; check Mono and IL2CPP (found by M01) |
+
+| Z524 | Matt Warren blog | http://mattwarren.org | todo | runtime internals and benchmarking (found by M01) |
+
+| Z525 | Andrey Akinshin blog | https://aakinshin.net | todo | timers, statistics, JIT micro-benchmarks (found by M01) |
+
+| Z526 | Egor Bogatov blog | https://egorbo.com/ | todo | CoreCLR JIT optimizations to compare (found by M01) |
+
+| Z527 | Konrad Kokosa blog | http://tooslowexception.com/ | todo | memory and GC internals (found by M01) |
+
+| Z528 | Kunal Pathak blog | https://kunalspathak.github.io/ | todo | loop alignment, vectorization, Arm64 codegen, barriers (found by M01) |
+
+| Z529 | Dan Shechter (damageboy) blog | https://bits.houmus.org/ | todo | AVX2 intrinsics case studies; maps to Burst (found by M01) |
+
+| Z530 | Vladimir Sadov blog | http://mustoverride.com/ | todo | ref semantics and runtime internals (found by M01) |
+
+| Z531 | The Art of Benchmarking (Matt Warren) | http://mattwarren.org/2014/09/19/the-art-of-benchmarking/ | todo | benchmark pitfalls (found by M01) |
+
+| Z532 | Adventures in Benchmarking: Memory Allocations (Matt Warren) | http://mattwarren.org/2016/02/17/adventures-in-benchmarking-memory-allocations/ | todo | allocations per operation (found by M01) |
+
+| Z533 | Micro-Benchmarking Done Wrong (Sasha Goldshtein) | https://web.archive.org/web/20190813030251/http://blogs.microsoft.co.il/sasha/2012/06/22/micro-benchmarking-done-wrong-and-for-the-wrong-reasons/ | todo | common benchmark errors (found by M01) |
+
+| Z534 | On stackalloc Performance and the LOH (Sasha Goldshtein) | https://web.archive.org/web/20190908190013/http://blogs.microsoft.co.il/sasha/2013/10/17/on-stackalloc-performance-and-the-large-object-heap/ | todo | stackalloc vs heap; LOH part not for Boehm (found by M01) |
+
+| Z535 | DateTime under the hood (Akinshin) | http://aakinshin.net/en/blog/dotnet/datetime/ | todo | clock resolution for timing in players (found by M01) |
+
+| Z536 | Acquiring high-resolution time stamps (Microsoft) | https://msdn.microsoft.com/library/windows/desktop/dn553408.aspx | todo | QPC behind Stopwatch on Windows (found by M01) |
+
+| Z537 | Performance exercise: Minimum (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-min/ | todo | branchless min across JITs (found by M01) |
+
+| Z538 | Performance exercise: Division (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-div/ | todo | division cost and replacements (found by M01) |
+
+| Z539 | High-performance .NET by example (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/high-performance-dotnet-by-example/ | todo | struct layout and cache effects (found by M01) |
+
+| Z540 | Hoisting in .NET Explained (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-explained/ | todo | loop-invariant hoisting; Mono reloads fields (found by M01) |
+
+| Z541 | Hoisting in .NET Examples (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-examples/ | todo | worked hoisting cases (found by M01) |
+
+| Z542 | Loop alignment in .NET (Kunal Pathak) | https://kunalspathak.github.io/2021-03-15-Loop-Alignment/ | todo | loop alignment as benchmark noise (found by M01) |
+
+| Z543 | Vectorization using .NET APIs (Kunal Pathak) | https://kunalspathak.github.io/2020-08-01-Vectorization-APIs/ | todo | Vector128 patterns; compare Burst (found by M01) |
+
+| Z544 | Decimating Array.Sort with AVX2 part 1 (damageboy) | https://bits.houmus.org/2020-01-28/this-goes-to-eleven-pt1 | todo | vectorized quicksort; Burst sorting candidate (found by M01) |
+
+| Z545 | .NET Core 3.0 Intrinsics in Real Life part 1 (damageboy) | https://bits.houmus.org/2018-08-18/netcoreapp3.0-intrinsics-in-real-life-pt1 | todo | intrinsics case study (found by M01) |
+
+| Z546 | Memory barriers in ARM64 (Kunal Pathak) | https://kunalspathak.github.io/2020-07-25-ARM64-Memory-Barriers/ | todo | barrier cost on ARM64 mobile (found by M01) |
+
+| Z547 | Arm64 Hardware Intrinsics APIs in .NET part 1 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-19-.NET-Hardware-Intrinsics-Part1/ | todo | Arm64 intrinsics; compare Burst (found by M01) |
+
+| Z548 | .NET Memory Performance Analysis (Maoni Stephens) | https://github.com/Maoni0/mem-doc | todo | GC analysis method; partly transfers (found by M01) |
+
+| Z549 | Threading in C# (Joseph Albahari) | http://www.albahari.com/threading/ | todo | threading primitives and memory model (found by M01) |
+
+| Z550 | profiler-md | https://github.com/TomerAberbach/profiler-md | todo | profiles to Markdown for agents; formats not checked (found by M01) |
