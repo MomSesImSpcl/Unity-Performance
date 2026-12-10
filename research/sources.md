@@ -192,10 +192,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | I08 | simdjson | https://github.com/simdjson/simdjson | done | I08.md (11 findings): simdjson techniques map to Burst 2.0.0 except carry-less multiply (none on either ISA; prefix XOR via shift/XOR cascade); nibble-table classify = pshufb/pcmpeqb/pmovmskb, ARM tbl; plain C# byte-to-bit loop not turned into movemask; tzcnt/blsr; UTF-8 lookup validator; SWAR 8-digit parse (v<<64 guard); FloatMode.Fast breaks Clinger fast path. Apache-2.0 or MIT, shapes adaptable with notice |
 | I09 | Fast division using precomputed reciprocals | https://github.com/lemire/fastmod | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
 | I10 | Fast integer division | https://github.com/ridiculousfish/libdivide | partial | I06.md partial (7 findings, stopped at 92%): fastmod, libdivide u32, Burst no vector div, umul128, Mono % by const not reduced, 32-bit Mono 64-bit multiply helper, fastrange; blog and repo triage in progress |
-| I11 | Google Highway | https://github.com/google/highway | todo |  |
-| I12 | Vector Class Library | https://github.com/vectorclass/version2 | todo |  |
-| I13 | SIMDe portable SIMD implementations | https://github.com/simd-everywhere/simde | todo |  |
-| I14 | xsimd | https://github.com/xtensor-stack/xsimd | todo |  |
+| I11 | Google Highway | https://github.com/google/highway | done | I11.md (13 findings): portable SIMD idioms mapped to Burst 2.0.0 (E4 asm X64_SSE2/SSE4/AVX2/ARMV8A): overlapping last vector tail, partial loads, compaction (math.compress branches on ARM; Neon tbl version), bitmask cost on ARM, cmin tree, SSE emulated ops, saturating shapes, no auto pshufb/tbl, transpose, no auto gather. Licenses permissive (Apache-2.0/BSD-3/MIT); xsimd partly read |
+| I12 | Vector Class Library | https://github.com/vectorclass/version2 | done | I11.md (13 findings): portable SIMD idioms mapped to Burst 2.0.0 (E4 asm X64_SSE2/SSE4/AVX2/ARMV8A): overlapping last vector tail, partial loads, compaction (math.compress branches on ARM; Neon tbl version), bitmask cost on ARM, cmin tree, SSE emulated ops, saturating shapes, no auto pshufb/tbl, transpose, no auto gather. Licenses permissive (Apache-2.0/BSD-3/MIT); xsimd partly read |
+| I13 | SIMDe portable SIMD implementations | https://github.com/simd-everywhere/simde | done | I11.md (13 findings): portable SIMD idioms mapped to Burst 2.0.0 (E4 asm X64_SSE2/SSE4/AVX2/ARMV8A): overlapping last vector tail, partial loads, compaction (math.compress branches on ARM; Neon tbl version), bitmask cost on ARM, cmin tree, SSE emulated ops, saturating shapes, no auto pshufb/tbl, transpose, no auto gather. Licenses permissive (Apache-2.0/BSD-3/MIT); xsimd partly read |
+| I14 | xsimd | https://github.com/xtensor-stack/xsimd | done | I11.md (13 findings): portable SIMD idioms mapped to Burst 2.0.0 (E4 asm X64_SSE2/SSE4/AVX2/ARMV8A): overlapping last vector tail, partial loads, compaction (math.compress branches on ARM; Neon tbl version), bitmask cost on ARM, cmin tree, SSE emulated ops, saturating shapes, no auto pshufb/tbl, transpose, no auto gather. Licenses permissive (Apache-2.0/BSD-3/MIT); xsimd partly read |
 | I15 | Bit Twiddling Hacks | https://graphics.stanford.edu/~seander/bithacks.html | todo |  |
 | I16 | Programming Parallel Computers | https://ppc.cs.aalto.fi/ | todo |  |
 | I17 | SLEEF vectorized mathematical functions | https://github.com/shibatch/sleef | todo |  |
@@ -1014,3 +1014,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z350 | Mula, SIMD byte lookup | http://0x80.pl/articles/simd-byte-lookup.html | todo | nibble-table classification variants (found by I08) |
 
 | Z351 | Faster Base64 using AVX2 (Mula, Lemire) | https://arxiv.org/abs/1704.00605 | todo | shuffle lookup for base64 (found by I08) |
+
+| Z352 | Highway instruction matrix | https://github.com/google/highway/blob/master/g3doc/instruction_matrix.md | todo | instruction count per op per target (found by I11) |
+
+| Z353 | Highway op wishlist | https://github.com/google/highway/blob/master/g3doc/op_wishlist.md | todo | ops missing or emulated poorly (found by I11) |
+
+| Z354 | Vectorized and performance-portable Quicksort (Blacher et al.) | https://arxiv.org/abs/2205.05982 | todo | compress table and partition design (found by I11) |
+
+| Z355 | VCL manual | https://github.com/vectorclass/manual | todo | performance chapter, permute and lookup costs (found by I11) |
+
+| Z356 | dzaima intrinsics viewer | https://github.com/dzaima/intrinsics-viewer | todo | searchable x86/Arm intrinsic reference, MIT (found by I11) |
