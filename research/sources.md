@@ -138,24 +138,24 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | G01 | Complete software optimization resource collection | https://www.agner.org/optimize/ | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
 | G02 | Optimizing software in C++ | https://www.agner.org/optimize/optimizing_cpp.pdf | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
 | G03 | Optimizing subroutines in assembly language | https://www.agner.org/optimize/optimizing_assembly.pdf | todo |  |
-| G04 | CPU microarchitecture | https://www.agner.org/optimize/microarchitecture.pdf | todo |  |
-| G05 | Instruction latency and throughput tables | https://www.agner.org/optimize/instruction_tables.pdf | todo |  |
+| G04 | CPU microarchitecture | https://www.agner.org/optimize/microarchitecture.pdf | done | G04.md (12 findings, x86 only): branch prediction, store forwarding (Burst non-inlined 24-byte struct return 4+16+4 store vs 16+8 reload fails), memory renaming vs Mono float locals, subnormals, uop cache and unrolling, AVX warm-up and vzeroupper before calls, 4K aliasing, FP add latency and accumulators (Default float mode keeps one scalar chain, Fast 4 FMA accumulators), div/sqrt, pdep/pext, gathers, masked stores, hybrid/SMT, Jaguar |
+| G05 | Instruction latency and throughput tables | https://www.agner.org/optimize/instruction_tables.pdf | done | G04.md (12 findings, x86 only): branch prediction, store forwarding (Burst non-inlined 24-byte struct return 4+16+4 store vs 16+8 reload fails), memory renaming vs Mono float locals, subnormals, uop cache and unrolling, AVX warm-up and vzeroupper before calls, 4K aliasing, FP add latency and accumulators (Default float mode keeps one scalar chain, Fast 4 FMA accumulators), div/sqrt, pdep/pext, gathers, masked stores, hybrid/SMT, Jaguar |
 | G06 | Calling conventions | https://www.agner.org/optimize/calling_conventions.pdf | done | G02.md (10 findings): Agner C++ advice vs Burst 2.0.0 asm (Win SSE4/AVX2, Linux x64, ARMv8A, ARMv7A): Burst internal calls vectorcall/fastcc, float4x4 by value copied 64 B per call (use in); v128 by value at entry BC1064; uint/float and long/double conversion costs on x86; ARMv7 integer division is a runtime call; float/double mixing; MXCSR needs Sse2 guard, no FPCR; branch rewrites already done; constant inner loop blocks outer vectorization. G01 triage only |
 | G07 | Intel architecture optimization manuals | https://www.intel.com/content/www/us/en/developer/articles/technical/intel64-and-ia32-architectures-optimization.html | todo |  |
 | G08 | Intel Intrinsics Guide | https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html | todo |  |
 | G09 | Intel performance analysis papers | https://www.intel.com/content/www/us/en/developer/articles/guide/processor-specific-performance-analysis-papers.html | todo |  |
 | G10 | Intel software developer manuals | https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html | todo |  |
-| G11 | AMD technical documentation | https://docs.amd.com/ | todo |  |
-| G12 | AMD Developer resources | https://www.amd.com/en/developer.html | todo |  |
-| G13 | AMD Family 19h Software Optimization Guide | https://docs.amd.com/v/u/en-US/56665 | todo |  |
+| G11 | AMD technical documentation | https://docs.amd.com/ | done | G11.md (18 findings): Zen 1-5 costs for Burst x86: PDEP/PEXT microcoded before Zen 3 (Burst AVX2 cannot detect), vpmaskmovd stores ~12 cyc Zen 1-4 (use select-store), SLEEF sin gathers, vpermps microcoded Zen 2/3, Zen 1 128-bit halves, no AVX-512 target in Burst 2.0.0; Zen 4 guide 57647 not retrievable |
+| G12 | AMD Developer resources | https://www.amd.com/en/developer.html | done | G11.md (18 findings): Zen 1-5 costs for Burst x86: PDEP/PEXT microcoded before Zen 3 (Burst AVX2 cannot detect), vpmaskmovd stores ~12 cyc Zen 1-4 (use select-store), SLEEF sin gathers, vpermps microcoded Zen 2/3, Zen 1 128-bit halves, no AVX-512 target in Burst 2.0.0; Zen 4 guide 57647 not retrievable |
+| G13 | AMD Family 19h Software Optimization Guide | https://docs.amd.com/v/u/en-US/56665 | done | G11.md (18 findings): Zen 1-5 costs for Burst x86: PDEP/PEXT microcoded before Zen 3 (Burst AVX2 cannot detect), vpmaskmovd stores ~12 cyc Zen 1-4 (use select-store), SLEEF sin gathers, vpermps microcoded Zen 2/3, Zen 1 128-bit halves, no AVX-512 target in Burst 2.0.0; Zen 4 guide 57647 not retrievable |
 | G14 | Arm Developer documentation | https://developer.arm.com/documentation | todo |  |
 | G15 | Arm SIMD optimization resources | https://developer.arm.com/servers-and-cloud-computing/arm-simd | todo |  |
 | G16 | Arm intrinsics reference | https://developer.arm.com/architectures/instruction-sets/intrinsics | todo |  |
 | G17 | Arm C Language Extensions | https://arm-software.github.io/acle/ | todo |  |
 | G18 | Arm Learning Paths | https://learn.arm.com/ | todo |  |
 | G19 | Porting architecture-specific intrinsics | https://learn.arm.com/learning-paths/cross-platform/intrinsics/ | todo |  |
-| G20 | uops.info | https://uops.info/ | todo | also listed in X |
-| G21 | Instruction performance tables | https://uops.info/table.html | todo |  |
+| G20 | uops.info | https://uops.info/ | done | G04.md (12 findings, x86 only): branch prediction, store forwarding (Burst non-inlined 24-byte struct return 4+16+4 store vs 16+8 reload fails), memory renaming vs Mono float locals, subnormals, uop cache and unrolling, AVX warm-up and vzeroupper before calls, 4K aliasing, FP add latency and accumulators (Default float mode keeps one scalar chain, Fast 4 FMA accumulators), div/sqrt, pdep/pext, gathers, masked stores, hybrid/SMT, Jaguar |
+| G21 | Instruction performance tables | https://uops.info/table.html | done | G04.md (12 findings, x86 only): branch prediction, store forwarding (Burst non-inlined 24-byte struct return 4+16+4 store vs 16+8 reload fails), memory renaming vs Mono float locals, subnormals, uop cache and unrolling, AVX warm-up and vzeroupper before calls, 4K aliasing, FP add latency and accumulators (Default float mode keeps one scalar chain, Fast 4 FMA accumulators), div/sqrt, pdep/pext, gathers, masked stores, hybrid/SMT, Jaguar |
 | G22 | Felix Cloutier x86 instruction reference | https://www.felixcloutier.com/x86/ | todo |  |
 | G23 | SIMD instruction reference | https://simd.dev/ | todo |  |
 
@@ -1100,3 +1100,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z393 | Clang 21.1.0 Users Manual | https://releases.llvm.org/21.1.0/tools/clang/docs/UsersManual.html | todo | version-pinned remark and aliasing text (found by H01) |
 
 | Z394 | lld ELF options (--opt-remarks-filename) | https://lld.llvm.org/ | todo | ThinLTO remarks written at link time (found by H01) |
+
+| Z395 | AMD Software Optimization Guide Family 17h 55723 Rev 3.01 (Zen 1/Zen+) | https://docs.amd.com/api/khub/documents/xR_iorwzNNLr_UtJSQ9RzA/content | todo | Zen 1 128-bit datapath, op cache, store forwarding; read by G11 (found by G11) |
+
+| Z396 | AMD SOG Family 17h Models 30h+ 56305 Rev 3.02 (Zen 2) | https://docs.amd.com/api/khub/documents/FV~LirVTUYeKqNKseox6aw/content | todo | Zen 2 microcoded PDEP, masked stores, permutes; read by G11 (found by G11) |
+
+| Z397 | AMD SOG Family 19h 56665 Rev 3.00 (Zen 3) direct PDF | https://docs.amd.com/api/khub/documents/evLVi6~ZqtLjeStmBSVThA/content | todo | direct PDF of G13 (portal URL serves a JS shell); read by G11 (found by G11) |
+
+| Z398 | AMD SOG for the Zen5 Microarchitecture 58455 Rev 1.00 | https://docs.amd.com/api/khub/documents/RCLISlZoOyWkKA9SYwLLDQ/content | todo | Zen 5 512-bit datapath, op cache, BTB; read by G11 (found by G11) |
+
+| Z399 | AMD GDC 2023 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC-2023-AMD-Ryzen-Processor-Software-Optimization.pdf | todo | Zen 4 changes, SMT sharing, game thread count and spin-lock advice; read by G11 (found by G11) |
+
+| Z400 | AMD GDC 2024 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC2024_AMD_Ryzen_Processor_Software_Optimization.pdf | todo | X3D, Ryzen 8000 update; read by G11 (found by G11) |
+
+| Z401 | AMD GPUOpen CPU core counts | https://gpuopen.com/learn/cpu-core-counts/ | todo | thread pool sizing for games (not fetched) (found by G11) |
+
+| Z402 | AMD Zen Software Studio (uProf, AOCC, AOCL) | https://www.amd.com/en/developer/zen-software-studio.html | todo | uProf FP dispatch-fault counter for missing vzeroupper (not fetched) (found by G11) |
+
+| Z403 | Apple Silicon CPU Optimization Guide | https://developer.apple.com/documentation/apple-silicon/cpu-optimization-guide | todo | Apple per-core guidance for M- and A-series players (found by G04) |
+
+| Z404 | uops.info paper (Abel and Reineke, ASPLOS 2019) | https://arxiv.org/abs/1810.04610 | todo | methodology behind G20/G21, latency per operand pair (found by G04) |
+
+| Z405 | nanoBench | https://github.com/andreas-abel/nanoBench | todo | uops.info benchmark tool for checking per-core claims (found by G04) |
+
+| Z406 | Agner Fog test programs | https://www.agner.org/optimize/testp.zip | todo | harness behind G04/G05 (performance counters, warm-up for variable clocks) (found by G04) |
