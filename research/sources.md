@@ -125,8 +125,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | F06 | Mono implementation in modern .NET | https://github.com/dotnet/runtime/tree/main/src/mono | todo |  |
 | F07 | .NET Framework Reference Source | https://github.com/microsoft/referencesource | todo |  |
 | F08 | .NET CoreFX historical class library repository | https://github.com/dotnet/corefx | todo |  |
-| F09 | Original Mono repository | https://github.com/mono/mono | todo |  |
-| F10 | Unity Mono fork — verify availability and relevant revision | https://github.com/Unity-Technologies/mono | todo |  |
+| F09 | Original Mono repository | https://github.com/mono/mono | done | F10.md (4 findings): unity-6000.6-mbe head 2afa1186 (corefx 5b4edb9b, corert 11136ad5, bdwgc adbb5d9f); mini intrinsic table = upstream non-netcore non-LLVM; source map of every section F type; Unity patches (legacy non-randomized string hash, no this-null-check for inlined struct methods, Thread.VolatileWrite full fence, SequenceEqual no vector path); corrects A11-F07, E03-F03, E01-F16 |
+| F10 | Unity Mono fork — verify availability and relevant revision | https://github.com/Unity-Technologies/mono | done | F10.md (4 findings): unity-6000.6-mbe head 2afa1186 (corefx 5b4edb9b, corert 11136ad5, bdwgc adbb5d9f); mini intrinsic table = upstream non-netcore non-LLVM; source map of every section F type; Unity patches (legacy non-randomized string hash, no this-null-check for inlined struct methods, Thread.VolatileWrite full fence, SequenceEqual no vector path); corrects A11-F07, E03-F03, E01-F16 |
 | F11 | Mono performance tips | https://www.mono-project.com/docs/advanced/performance-tips/ | todo |  |
 | F12 | Mono runtime overview | https://www.mono-project.com/docs/advanced/runtime/ | todo |  |
 | F13 | Mono runtime technical documentation | https://www.mono-project.com/docs/advanced/runtime/docs/ | todo |  |
@@ -1124,3 +1124,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z405 | nanoBench | https://github.com/andreas-abel/nanoBench | todo | uops.info benchmark tool for checking per-core claims (found by G04) |
 
 | Z406 | Agner Fog test programs | https://www.agner.org/optimize/testp.zip | todo | harness behind G04/G05 (performance counters, warm-up for variable clocks) (found by G04) |
+
+| Z407 | Unity mono external/corefx-bugfix | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/external/corefx-bugfix | todo | Unity overrides of corefx files (String hash, String fill) (found by F10) |
+
+| Z408 | Unity corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/corlib.dll.sources | todo | authority on which file each type comes from (found by F10) |
+
+| Z409 | Unity win32_build_corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/win32_build_corlib.dll.sources | todo | Windows-only corlib files (Number.Windows.cs) (found by F10) |
+
+| Z410 | Unity mono intrinsics.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/intrinsics.c | todo | JIT intrinsic table behind F10-F02 (found by F10) |
+
+| Z411 | Upstream mono intrinsics.c | https://github.com/mono/mono/blob/main/mono/mini/intrinsics.c | todo | baseline for Unity vs upstream comparison (found by F10) |
+
+| Z412 | Unity mono commit 729e02949f5e (revert of corlib System.Numerics intrinsification) | https://github.com/Unity-Technologies/mono/commit/729e02949f5e | todo | why Vector<T> in mscorlib is not SIMD (found by F10) |
+
+| Z413 | dotnet/runtime PR 58114 | https://github.com/dotnet/runtime/pull/58114 | todo | strength-reduction fix Unity cherry-picked (found by F10) |
+
+| Z414 | dotnet/runtime PR 71189 | https://github.com/dotnet/runtime/pull/71189 | todo | strength-reduction fix Unity cherry-picked (found by F10) |
