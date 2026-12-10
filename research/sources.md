@@ -167,16 +167,16 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | H02 | LLVM automatic vectorization | https://llvm.org/docs/Vectorizers.html | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
 | H03 | LLVM optimization passes | https://llvm.org/docs/Passes.html | done | H03.md (17 findings): Burst 2.0.0 (LLVM 21.1.3) = stock O3: unswitching, full unroll to ~56 iter, no partial/runtime unroll, no fusion/interchange/distribution/hot-cold; inline ~95 IR instr, AggressiveInlining not transitive; deletes side-effect-free possibly infinite loops (plain spin-wait vanishes); stepped loops need Hint.Assume/AssumeRange; no dereferenceable blocks hoisting; align 1 everywhere; a/b bare sdiv even with safety checks |
 | H04 | LLVM language reference | https://llvm.org/docs/LangRef.html | done | H03.md (17 findings): Burst 2.0.0 (LLVM 21.1.3) = stock O3: unswitching, full unroll to ~56 iter, no partial/runtime unroll, no fusion/interchange/distribution/hot-cold; inline ~95 IR instr, AggressiveInlining not transitive; deletes side-effect-free possibly infinite loops (plain spin-wait vanishes); stepped loops need Hint.Assume/AssumeRange; no dereferenceable blocks hoisting; align 1 everywhere; a/b bare sdiv even with safety checks |
-| H05 | LLVM machine code analyzer | https://llvm.org/docs/CommandGuide/llvm-mca.html | todo |  |
+| H05 | LLVM machine code analyzer | https://llvm.org/docs/CommandGuide/llvm-mca.html | done | H05.md (17 findings): llvm-mca valid on hand-cut Burst asm loops (L1-resident only; markers needed; X64_SSE4=x86-64-v2, AVX2=x86-64-v3; Apple cores use 2013 Cyclone model); llc 21.1.0 reproduces Burst asm from IROptimized; Compiler Explorer .NET Mono is dotnet/runtime Mono 10, not Unity's; SharpLab Roslyn 4.12 with .NET 9 refs (lowering differs from Unity); workflows per backend (MONO_VERBOSE_METHOD, il2cppOutput, bcl --dump). Licenses Apache-2.0 LLVM exc., BSD-2 |
 | H06 | LLVM source code | https://github.com/llvm/llvm-project | todo |  |
 | H07 | LLVM loop vectorizer implementation | https://github.com/llvm/llvm-project/tree/main/llvm/lib/Transforms/Vectorize | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
 | H08 | Clang documentation | https://clang.llvm.org/docs/ | todo |  |
 | H09 | Clang optimization diagnostics | https://clang.llvm.org/docs/UsersManual.html | todo |  |
 | H10 | GCC optimization options | https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html | todo |  |
-| H11 | Compiler Explorer | https://godbolt.org/ | todo |  |
-| H12 | Compiler Explorer repository | https://github.com/compiler-explorer/compiler-explorer | todo |  |
-| H13 | SharpLab | https://sharplab.io/ | todo |  |
-| H14 | SharpLab repository | https://github.com/ashmind/SharpLab | todo |  |
+| H11 | Compiler Explorer | https://godbolt.org/ | done | H05.md (17 findings): llvm-mca valid on hand-cut Burst asm loops (L1-resident only; markers needed; X64_SSE4=x86-64-v2, AVX2=x86-64-v3; Apple cores use 2013 Cyclone model); llc 21.1.0 reproduces Burst asm from IROptimized; Compiler Explorer .NET Mono is dotnet/runtime Mono 10, not Unity's; SharpLab Roslyn 4.12 with .NET 9 refs (lowering differs from Unity); workflows per backend (MONO_VERBOSE_METHOD, il2cppOutput, bcl --dump). Licenses Apache-2.0 LLVM exc., BSD-2 |
+| H12 | Compiler Explorer repository | https://github.com/compiler-explorer/compiler-explorer | done | H05.md (17 findings): llvm-mca valid on hand-cut Burst asm loops (L1-resident only; markers needed; X64_SSE4=x86-64-v2, AVX2=x86-64-v3; Apple cores use 2013 Cyclone model); llc 21.1.0 reproduces Burst asm from IROptimized; Compiler Explorer .NET Mono is dotnet/runtime Mono 10, not Unity's; SharpLab Roslyn 4.12 with .NET 9 refs (lowering differs from Unity); workflows per backend (MONO_VERBOSE_METHOD, il2cppOutput, bcl --dump). Licenses Apache-2.0 LLVM exc., BSD-2 |
+| H13 | SharpLab | https://sharplab.io/ | done | H05.md (17 findings): llvm-mca valid on hand-cut Burst asm loops (L1-resident only; markers needed; X64_SSE4=x86-64-v2, AVX2=x86-64-v3; Apple cores use 2013 Cyclone model); llc 21.1.0 reproduces Burst asm from IROptimized; Compiler Explorer .NET Mono is dotnet/runtime Mono 10, not Unity's; SharpLab Roslyn 4.12 with .NET 9 refs (lowering differs from Unity); workflows per backend (MONO_VERBOSE_METHOD, il2cppOutput, bcl --dump). Licenses Apache-2.0 LLVM exc., BSD-2 |
+| H14 | SharpLab repository | https://github.com/ashmind/SharpLab | done | H05.md (17 findings): llvm-mca valid on hand-cut Burst asm loops (L1-resident only; markers needed; X64_SSE4=x86-64-v2, AVX2=x86-64-v3; Apple cores use 2013 Cyclone model); llc 21.1.0 reproduces Burst asm from IROptimized; Compiler Explorer .NET Mono is dotnet/runtime Mono 10, not Unity's; SharpLab Roslyn 4.12 with .NET 9 refs (lowering differs from Unity); workflows per backend (MONO_VERBOSE_METHOD, il2cppOutput, bcl --dump). Licenses Apache-2.0 LLVM exc., BSD-2 |
 
 ## I
 
@@ -1084,3 +1084,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z385 | Android NDK ABIs | https://developer.android.com/ndk/guides/abis | todo | armeabi-v7a float argument convention (found by G02) |
 
 | Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | todo | NaN/INF propagation in vector code (found by G02) |
+
+| Z387 | OSACA | https://github.com/RRZE-HPC/OSACA | todo | second static analyzer to cross-check port models (found by H05) |
+
+| Z388 | uiCA | https://uica.uops.info/ | todo | x86 analyzer modelling front end and macro-fusion (found by H05) |
+
+| Z389 | LLVM 21 AArch64Processors.td | https://github.com/llvm/llvm-project/blob/release/21.x/llvm/lib/Target/AArch64/AArch64Processors.td | todo | scheduling model per -mcpu (found by H05) |
+
+| Z390 | Compiler Explorer API docs | https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/API.md | todo | scripted compiles and llvm-mca runs (found by H05) |
+
+| Z391 | Compiler Explorer infra | https://github.com/compiler-explorer/infra | todo | installer for an offline mirror (found by H05) |
+
+| Z392 | Mono debugging docs | https://www.mono-project.com/docs/debug+profile/debug/ | todo | MONO_VERBOSE_METHOD and related variables (found by H05) |
