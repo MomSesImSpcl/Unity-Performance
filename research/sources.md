@@ -119,10 +119,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | --- | --- | --- | --- | --- |
 | F01 | System.Private.CoreLib | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Private.CoreLib | todo |  |
 | F02 | .NET class libraries | https://github.com/dotnet/runtime/tree/main/src/libraries | todo |  |
-| F03 | Runtime pull requests | https://github.com/dotnet/runtime/pulls | todo |  |
-| F04 | Runtime issues | https://github.com/dotnet/runtime/issues | todo |  |
-| F05 | CoreCLR JIT source | https://github.com/dotnet/runtime/tree/main/src/coreclr/jit | todo |  |
-| F06 | Mono implementation in modern .NET | https://github.com/dotnet/runtime/tree/main/src/mono | todo |  |
+| F03 | Runtime pull requests | https://github.com/dotnet/runtime/pulls | partial | F03.md partial (5 findings, Mono E4/E5): sealed override never devirtualized on Unity Mono (non-virtual interface impl via class type is direct and inlined); throw helper needs AggressiveInlining to inline (#55061 absent); ((IFoo)struct).Foo() boxes, constrained generic inlines (#73456 absent); Math icalls go through a 293-byte wrapper (#77347 absent), Mathf.Sin same; Mono Array.Copy aligned blittable 25-40% slower than memmove, IL2CPP uses memmove. Left: ~7 Mono PRs vs fork, depth on #136605/#137582, #53652, #92556, StringBuilder indexer issues, keyword searches for unlabelled merged PRs |
+| F04 | Runtime issues | https://github.com/dotnet/runtime/issues | partial | F03.md partial (5 findings, Mono E4/E5): sealed override never devirtualized on Unity Mono (non-virtual interface impl via class type is direct and inlined); throw helper needs AggressiveInlining to inline (#55061 absent); ((IFoo)struct).Foo() boxes, constrained generic inlines (#73456 absent); Math icalls go through a 293-byte wrapper (#77347 absent), Mathf.Sin same; Mono Array.Copy aligned blittable 25-40% slower than memmove, IL2CPP uses memmove. Left: ~7 Mono PRs vs fork, depth on #136605/#137582, #53652, #92556, StringBuilder indexer issues, keyword searches for unlabelled merged PRs |
+| F05 | CoreCLR JIT source | https://github.com/dotnet/runtime/tree/main/src/coreclr/jit | partial | F05.md partial (8 findings, Mono x64 E4): sealed receiver does not devirtualize on Unity Mono (corrects A07-F08; modern Mono #75748 absent); typeof(T)==typeof(X) folds in value-type instantiations (settles A18-F06), != / is-pattern / GetType do not; EqualityComparer.Default direct non-inlined call for int and IEquatable, virtual for enums; every safe loop keeps per-element bounds check, (uint) guard adds a compare (corrects C02-F16 for Mono), spans worse than arrays, only fixed loops check-free; no struct promotion; throw new UserException blocks inlining even with AggressiveInlining (#84660 absent). Left: Burst typeof(T) folding in jobs, Mono ARM64, IL2CPP enum/OptimizeSize type test, Mono !(typeof==), interface calls via sealed type |
+| F06 | Mono implementation in modern .NET | https://github.com/dotnet/runtime/tree/main/src/mono | partial | F05.md partial (8 findings, Mono x64 E4): sealed receiver does not devirtualize on Unity Mono (corrects A07-F08; modern Mono #75748 absent); typeof(T)==typeof(X) folds in value-type instantiations (settles A18-F06), != / is-pattern / GetType do not; EqualityComparer.Default direct non-inlined call for int and IEquatable, virtual for enums; every safe loop keeps per-element bounds check, (uint) guard adds a compare (corrects C02-F16 for Mono), spans worse than arrays, only fixed loops check-free; no struct promotion; throw new UserException blocks inlining even with AggressiveInlining (#84660 absent). Left: Burst typeof(T) folding in jobs, Mono ARM64, IL2CPP enum/OptimizeSize type test, Mono !(typeof==), interface calls via sealed type |
 | F07 | .NET Framework Reference Source | https://github.com/microsoft/referencesource | todo |  |
 | F08 | .NET CoreFX historical class library repository | https://github.com/dotnet/corefx | todo |  |
 | F09 | Original Mono repository | https://github.com/mono/mono | done | F10.md (4 findings): unity-6000.6-mbe head 2afa1186 (corefx 5b4edb9b, corert 11136ad5, bdwgc adbb5d9f); mini intrinsic table = upstream non-netcore non-LLVM; source map of every section F type; Unity patches (legacy non-randomized string hash, no this-null-check for inlined struct methods, Thread.VolatileWrite full fence, SequenceEqual no vector path); corrects A11-F07, E03-F03, E01-F16 |
@@ -1200,3 +1200,29 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z443 | LLVM AArch64Processors.td (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/AArch64/AArch64Processors.td | todo | generic CPU scheduling model and features (found by H01) |
 
 | Z444 | compiler-rt aarch64 lse.S (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/builtins/aarch64/lse.S | todo | outline-atomics helpers Android IL2CPP atomics call (found by H01) |
+
+| Z445 | dotnet/runtime commit c2790d526e10 [mono][jit] box+callvirt optimization (#73456) | https://github.com/dotnet/runtime/commit/c2790d526e10 | todo | modern-Mono struct devirtualization, absent in Unity (found by F05) |
+
+| Z446 | dotnet/runtime commit f2de14d71ad4 Devirtualize ldarg(s)+callvirt (#75748) | https://github.com/dotnet/runtime/commit/f2de14d71ad4 | todo | devirtualization through sealed parameter type, absent in Unity (found by F05) |
+
+| Z447 | dotnet/runtime commit 8699942b7ed9 inline methods with ctor calls under AggressiveInlining (#84660) | https://github.com/dotnet/runtime/commit/8699942b7ed9 | todo | explains Unity Mono inline failed: ctor call (found by F05) |
+
+| Z448 | dotnet/runtime issue 33015 Mono: devirtualize sealed calls | https://github.com/dotnet/runtime/issues/33015 | todo | original report of the sealed-override gap (found by F03) |
+
+| Z449 | dotnet/runtime PR 55061 inline across ThrowHelper calls | https://github.com/dotnet/runtime/pull/55061 | todo | absent in Unity Mono (F03-F02) (found by F03) |
+
+| Z450 | dotnet/runtime PR 77347 Math icalls without exception check | https://github.com/dotnet/runtime/pull/77347 | todo | absent in Unity Mono (F03-F04) (found by F03) |
+
+| Z451 | dotnet/runtime issue 132690 overlapping Array.Copy on Windows CRT | https://github.com/dotnet/runtime/issues/132690 | todo | re-measure on recent Intel and IL2CPP Windows player (found by F03) |
+
+| Z452 | dotnet/runtime PR 136605 (and 137582) skip clearing reference-free entries | https://github.com/dotnet/runtime/pull/136605 | todo | technique for custom C# 9 collections (found by F03) |
+
+| Z453 | dotnet/runtime PR 53652 IndexOfAny worst-case complexity | https://github.com/dotnet/runtime/pull/53652 | todo | check Unity MemoryExtensions (found by F03) |
+
+| Z454 | dotnet/runtime issue 92556 non-randomized string hash collisions | https://github.com/dotnet/runtime/issues/92556 | todo | check against Unity legacy string hash (found by F03) |
+
+| Z455 | dotnet/runtime issue 24395 StringBuilder indexer over chunks | https://github.com/dotnet/runtime/issues/24395 | todo | likely applies to Unity 2.1-era StringBuilder (found by F03) |
+
+| Z456 | dotnet/runtime issue 96987 async state machines retain results | https://github.com/dotnet/runtime/issues/96987 | todo | GC retention in Unity async code (found by F03) |
+
+| Z457 | dotnet/runtime issue 57877 Task.Delay slow on Mono macOS | https://github.com/dotnet/runtime/issues/57877 | todo | check Unity timer implementation (found by F03) |
