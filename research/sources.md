@@ -198,9 +198,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | I14 | xsimd | https://github.com/xtensor-stack/xsimd | done | I11.md (13 findings): portable SIMD idioms mapped to Burst 2.0.0 (E4 asm X64_SSE2/SSE4/AVX2/ARMV8A): overlapping last vector tail, partial loads, compaction (math.compress branches on ARM; Neon tbl version), bitmask cost on ARM, cmin tree, SSE emulated ops, saturating shapes, no auto pshufb/tbl, transpose, no auto gather. Licenses permissive (Apache-2.0/BSD-3/MIT); xsimd partly read |
 | I15 | Bit Twiddling Hacks | https://graphics.stanford.edu/~seander/bithacks.html | todo |  |
 | I16 | Programming Parallel Computers | https://ppc.cs.aalto.fi/ | todo |  |
-| I17 | SLEEF vectorized mathematical functions | https://github.com/shibatch/sleef | todo |  |
-| I18 | Eigen | https://gitlab.com/libeigen/eigen | todo |  |
-| I19 | BLIS | https://github.com/flame/blis | todo |  |
+| I17 | SLEEF vectorized mathematical functions | https://github.com/shibatch/sleef | done | I17.md (16 findings): SLEEF reduction/minimax/Horner vs Estrin/special values mapped to Burst FloatPrecision (Standard=u35, High=u10, Low=u3500, Deterministic=purec); FloatMode.Fast folds Cody-Waite and reaches NoInlining helpers of Default classes; Burst does not fuse passes; register tile 12 float4 on x64; float4x4 mul on Mono and IL2CPP. Licenses: SLEEF BSL-1.0, BLIS BSD-3 (adapt with notice), Eigen MPL-2.0 (re-implement only) |
+| I18 | Eigen | https://gitlab.com/libeigen/eigen | done | I17.md (16 findings): SLEEF reduction/minimax/Horner vs Estrin/special values mapped to Burst FloatPrecision (Standard=u35, High=u10, Low=u3500, Deterministic=purec); FloatMode.Fast folds Cody-Waite and reaches NoInlining helpers of Default classes; Burst does not fuse passes; register tile 12 float4 on x64; float4x4 mul on Mono and IL2CPP. Licenses: SLEEF BSL-1.0, BLIS BSD-3 (adapt with notice), Eigen MPL-2.0 (re-implement only) |
+| I19 | BLIS | https://github.com/flame/blis | done | I17.md (16 findings): SLEEF reduction/minimax/Horner vs Estrin/special values mapped to Burst FloatPrecision (Standard=u35, High=u10, Low=u3500, Deterministic=purec); FloatMode.Fast folds Cody-Waite and reaches NoInlining helpers of Default classes; Burst does not fuse passes; register tile 12 float4 on x64; float4x4 mul on Mono and IL2CPP. Licenses: SLEEF BSL-1.0, BLIS BSD-3 (adapt with notice), Eigen MPL-2.0 (re-implement only) |
 
 ## J
 
@@ -1024,3 +1024,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z355 | VCL manual | https://github.com/vectorclass/manual | todo | performance chapter, permute and lookup costs (found by I11) |
 
 | Z356 | dzaima intrinsics viewer | https://github.com/dzaima/intrinsics-viewer | todo | searchable x86/Arm intrinsic reference, MIT (found by I11) |
+
+| Z357 | SLEEF paper (Shibata, Petrogalli, IEEE TPDS 2020) | https://doi.org/10.1109/TPDS.2019.2960333 | todo | design and accuracy of Burst math.* kernels (found by I17) |
+
+| Z358 | Sollya (fpminimax) | https://www.sollya.org/ | todo | fit minimax coefficients for custom-domain kernels (found by I17) |
+
+| Z359 | Anatomy of High-Performance Many-Threaded Matrix Multiplication (IPDPS 2014) | https://github.com/flame/blis#citations | todo | which GEMM loop to parallelize (found by I17) |
+
+| Z360 | BLIS PerformanceSmall.md | https://github.com/flame/blis/blob/master/docs/PerformanceSmall.md | todo | small and skinny products, closest to game data; not read (found by I17) |
+
+| Z361 | Eigen TopicAliasing and FixedSizeVectorizable docs | https://gitlab.com/libeigen/eigen/-/tree/master/doc | todo | aliasing rules, fixed-size alignment; not read (found by I17) |
