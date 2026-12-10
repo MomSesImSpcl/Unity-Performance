@@ -165,8 +165,8 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | --- | --- | --- | --- | --- |
 | H01 | LLVM documentation | https://llvm.org/docs/ | todo |  |
 | H02 | LLVM automatic vectorization | https://llvm.org/docs/Vectorizers.html | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
-| H03 | LLVM optimization passes | https://llvm.org/docs/Passes.html | todo |  |
-| H04 | LLVM language reference | https://llvm.org/docs/LangRef.html | todo |  |
+| H03 | LLVM optimization passes | https://llvm.org/docs/Passes.html | done | H03.md (17 findings): Burst 2.0.0 (LLVM 21.1.3) = stock O3: unswitching, full unroll to ~56 iter, no partial/runtime unroll, no fusion/interchange/distribution/hot-cold; inline ~95 IR instr, AggressiveInlining not transitive; deletes side-effect-free possibly infinite loops (plain spin-wait vanishes); stepped loops need Hint.Assume/AssumeRange; no dereferenceable blocks hoisting; align 1 everywhere; a/b bare sdiv even with safety checks |
+| H04 | LLVM language reference | https://llvm.org/docs/LangRef.html | done | H03.md (17 findings): Burst 2.0.0 (LLVM 21.1.3) = stock O3: unswitching, full unroll to ~56 iter, no partial/runtime unroll, no fusion/interchange/distribution/hot-cold; inline ~95 IR instr, AggressiveInlining not transitive; deletes side-effect-free possibly infinite loops (plain spin-wait vanishes); stepped loops need Hint.Assume/AssumeRange; no dereferenceable blocks hoisting; align 1 everywhere; a/b bare sdiv even with safety checks |
 | H05 | LLVM machine code analyzer | https://llvm.org/docs/CommandGuide/llvm-mca.html | todo |  |
 | H06 | LLVM source code | https://github.com/llvm/llvm-project | todo |  |
 | H07 | LLVM loop vectorizer implementation | https://github.com/llvm/llvm-project/tree/main/llvm/lib/Transforms/Vectorize | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
@@ -1064,3 +1064,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z375 | LLVM 21 Loads.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Analysis/Loads.cpp | todo | dereferenceability rule keeping Burst search loops scalar (found by H02) |
 
 | Z376 | LLVM 18.1.8 Vectorize sources | https://github.com/llvm/llvm-project/tree/llvmorg-18.1.8/llvm/lib/Transforms/Vectorize | todo | vectorizer in Android NDK clang 18 (IL2CPP) (found by H02) |
+
+| Z377 | LLVM 21.1.0 release docs (Passes, LangRef) | https://releases.llvm.org/21.1.0/docs/Passes.html | todo | version matching Burst's LLVM 21.1.3 (found by H03) |
+
+| Z378 | LLVM PassBuilderPipelines.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Passes/PassBuilderPipelines.cpp | todo | default pass pipeline (found by H03) |
+
+| Z379 | LLVM InlineCost.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Analysis/InlineCost.cpp | todo | inline thresholds and bonuses (found by H03) |
+
+| Z380 | LLVM Transforms/Scalar llvmorg-21.1.3 (unroll, peel, unswitch, loop deletion) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Transforms/Scalar | todo | unroll, peel, unswitch, deletion rules (found by H03) |
