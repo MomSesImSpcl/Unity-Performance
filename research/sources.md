@@ -182,7 +182,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | partial | I01.md partial (29 findings, saved at 88%): done SIMD, memory/caching, data structures, case studies, branch/predication, division by constants, rsqrt; left pipelining throughput/hazards, floats/IEEE/Newton/integer tricks, number theory (Montgomery, modular, hashing, ext. Euclid). Burst asm X64_SSE4/AVX2/ARMV8A; no license (describe only) |
+| I01 | High Performance Computing | https://en.algorithmica.org/hpc/ | done | I01.md (40 findings): SIMD, memory, data structures, case studies, pipelining, arithmetic, number theory; Burst asm X64_SSE4/AVX2/ARMV8A (Kahan survives Default but not FloatMode.Fast; pow(x,3f) Sleef call; ARM estimates 8-bit, never auto-used; Montgomery vectorizes, % runtime modulus does not); no license (describe only) |
 | I02 | Data-Oriented Design — Richard Fabian | https://www.dataorienteddesign.com/ | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I03 | Data Locality — Game Programming Patterns | https://gameprogrammingpatterns.com/data-locality.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
 | I04 | Object Pool — Game Programming Patterns | https://gameprogrammingpatterns.com/object-pool.html | done | I02.md (31 findings): DOD/GPP rules with managed (pointer-free struct arrays, Boehm) and Burst/Entities shapes; ObjectPool Get unbounded, maxSize caps inactive only, defaultCapacity creates nothing; NativeRingQueue full Enqueue silently drops without checks; SoA not always better without vectorization; dirty flag vs recompute trade-off. Licenses: book text none/CC BY-NC-ND (describe only), companion code MIT (adapt with notice) |
@@ -988,3 +988,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z337 | SIMD-ized index of minimum (Mula) | http://0x80.pl/notesen/2018-10-03-simd-index-of-min.html | todo | vector argmin (found by I01) |
 
 | Z338 | Faster Population Counts Using AVX2 Instructions (Mula, Kurz, Lemire) | https://arxiv.org/pdf/1611.07612.pdf | todo | popcount method (found by I01) |
+
+| Z339 | What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg) | https://www.itu.dk/~sestoft/bachelor/IEEE754_article.pdf | todo | rounding and error analysis (found by I01) |
+
+| Z340 | Printing Floating-Point Numbers Quickly and Accurately (Loitsch, Grisu) | https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf | todo | float-to-string algorithm; for strings research (found by I01) |
+
+| Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | todo | ARMv8 estimate accuracy and refinement steps (found by I01) |
+
+| Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | todo | Mathf.Epsilon and Approximately (found by I01) |
