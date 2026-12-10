@@ -203,6 +203,8 @@ Batch O agent groups (prompt as for B, with batch hint O; findings file named af
 
 ## Open decisions
 - Possible Burst 2.0.0 miscompile (B08): a non-inlined helper taking one by-value struct (e.g. NativeArray<float>) and one pointer marks the pointer noalias; overlapping inputs give wrong results (x64 AVX2, executed). Mark to decide whether to report it to Unity; the plugin rule should warn either way.
+- Burst 2.0.0 bug (G14-F10): Neon FP16 vector intrinsics and `vcvt_f32_f16` never compile (BC0102): the compiler looks up `f16` in an assembly named `Unity.Burst`, which in 2.0.0 is only a forwarding shim; scalar FP16 and x86 F16C compile. Mark decides whether to report it to Unity; the plugin rule should say these intrinsics are unusable in 2.0.0.
+- Apple's CPU Optimization Guide (the only source of Apple core latency tables) needs a developer account plus an extra agreement; agents did not accept it (G14). Mark decides whether to read it himself or leave the gap.
 - Burst 2.0.0 internal compiler error (I15-F08): `-(x < y ? 1 : 0)` used inside a binary operator fails to compile; workaround `cond ? -1 : 0` or a local. Mark decides whether to report it to Unity; how Editor and player builds react is open (E0).
 
 - Before any merge to `main`: whether `research/` ships with the plugin (the marketplace installs the whole repo) or stays on this branch only. Suggestion: keep it here and write the rule PRs from fresh `origin/main` branches.
