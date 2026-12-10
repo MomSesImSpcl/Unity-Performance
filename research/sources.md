@@ -207,23 +207,23 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | J01 | Cysharp repositories | https://github.com/Cysharp | todo | also listed in X |
-| J02 | ZString — zero-allocation string processing | https://github.com/Cysharp/ZString | todo |  |
-| J03 | ZLinq — zero-allocation LINQ | https://github.com/Cysharp/ZLinq | todo |  |
-| J04 | SimdLinq — SIMD-based collection processing | https://github.com/Cysharp/SimdLinq | todo |  |
-| J05 | MemoryPack — high-performance binary serialization | https://github.com/Cysharp/MemoryPack | todo |  |
-| J06 | UniTask — allocation-conscious asynchronous operations | https://github.com/Cysharp/UniTask | todo |  |
-| J07 | R3 — reactive programming | https://github.com/Cysharp/R3 | todo |  |
-| J08 | ZLogger — high-performance logging | https://github.com/Cysharp/ZLogger | todo |  |
+| J02 | ZString — zero-allocation string processing | https://github.com/Cysharp/ZString | partial | J02.md partial (10 findings, stopped at 88%): ZString builder 64 KB array per GC (ArrayPool trims), copy+double-dispose shares array, undisposed notNested breaks later Format, numbers via lossy culture-aware BCL formatting; ZLinq netstandard: no span/SIMD, delegate per element, 1.2-3x System.Linq, 2-5x slower than loop; SimdLinq .NET 7 only, archived. Left: ZLinq ToArray/OrderBy/traversals, IL2CPP timing (UnityLinker unityaot-win32 fails), unityaot Utf8Formatter |
+| J03 | ZLinq — zero-allocation LINQ | https://github.com/Cysharp/ZLinq | partial | J02.md partial (10 findings, stopped at 88%): ZString builder 64 KB array per GC (ArrayPool trims), copy+double-dispose shares array, undisposed notNested breaks later Format, numbers via lossy culture-aware BCL formatting; ZLinq netstandard: no span/SIMD, delegate per element, 1.2-3x System.Linq, 2-5x slower than loop; SimdLinq .NET 7 only, archived. Left: ZLinq ToArray/OrderBy/traversals, IL2CPP timing (UnityLinker unityaot-win32 fails), unityaot Utf8Formatter |
+| J04 | SimdLinq — SIMD-based collection processing | https://github.com/Cysharp/SimdLinq | partial | J02.md partial (10 findings, stopped at 88%): ZString builder 64 KB array per GC (ArrayPool trims), copy+double-dispose shares array, undisposed notNested breaks later Format, numbers via lossy culture-aware BCL formatting; ZLinq netstandard: no span/SIMD, delegate per element, 1.2-3x System.Linq, 2-5x slower than loop; SimdLinq .NET 7 only, archived. Left: ZLinq ToArray/OrderBy/traversals, IL2CPP timing (UnityLinker unityaot-win32 fails), unityaot Utf8Formatter |
+| J05 | MemoryPack — high-performance binary serialization | https://github.com/Cysharp/MemoryPack | partial | J05.md partial (14 findings, stopped at 88%): MemoryPack raw layout portable only for fixed-layout structs, netstandard one IL2CPP GVM call per nested object; MessagePack v4 struct buffers; Mono typed store/load 2-7x faster than Unsafe.ReadUnaligned, BinaryPrimitives 13-17 ns (IL2CPP 2.2-2.6 ns); module initializers eager on IL2CPP. Left: protobuf-net, FlatSharp (clones in scratchpad j05src) |
+| J06 | UniTask — allocation-conscious asynchronous operations | https://github.com/Cysharp/UniTask | partial | J06.md partial (16 findings, stopped at 88%): UniTask core at C# 9 on Mono with real UnitySynchronizationContext: suspending async UniTask 0 B vs 480 B Task; never-awaited 240 B, throwing cancel ~290 B 3-4 us, WhenAll pending 72 B, pools unbounded; R3 allocates per subscribe, UnsafeRegister shim captures context; ZLogger needs C# 10 in every calling assembly (CS8773), Unity sink string per message. Left: IL2CPP, UniTask with Unity defines and PlayerLoop, R3 and ZLogger probes |
+| J07 | R3 — reactive programming | https://github.com/Cysharp/R3 | partial | J06.md partial (16 findings, stopped at 88%): UniTask core at C# 9 on Mono with real UnitySynchronizationContext: suspending async UniTask 0 B vs 480 B Task; never-awaited 240 B, throwing cancel ~290 B 3-4 us, WhenAll pending 72 B, pools unbounded; R3 allocates per subscribe, UnsafeRegister shim captures context; ZLogger needs C# 10 in every calling assembly (CS8773), Unity sink string per message. Left: IL2CPP, UniTask with Unity defines and PlayerLoop, R3 and ZLogger probes |
+| J08 | ZLogger — high-performance logging | https://github.com/Cysharp/ZLogger | partial | J06.md partial (16 findings, stopped at 88%): UniTask core at C# 9 on Mono with real UnitySynchronizationContext: suspending async UniTask 0 B vs 480 B Task; never-awaited 240 B, throwing cancel ~290 B 3-4 us, WhenAll pending 72 B, pools unbounded; R3 allocates per subscribe, UnsafeRegister shim captures context; ZLogger needs C# 10 in every calling assembly (CS8773), Unity sink string per message. Left: IL2CPP, UniTask with Unity defines and PlayerLoop, R3 and ZLogger probes |
 | J09 | CommunityToolkit HighPerformance | https://github.com/CommunityToolkit/dotnet | todo |  |
 | J10 | HighPerformance API documentation | https://learn.microsoft.com/en-us/dotnet/communitytoolkit/high-performance/ | todo |  |
 | J11 | NetFabric.Hyperlinq | https://github.com/NetFabric/NetFabric.Hyperlinq | todo |  |
 | J12 | Collections.Pooled | https://github.com/jtmueller/Collections.Pooled | todo |  |
-| J13 | MessagePack for C# | https://github.com/MessagePack-CSharp/MessagePack-CSharp | todo |  |
-| J14 | protobuf-net | https://github.com/protobuf-net/protobuf-net | todo |  |
+| J13 | MessagePack for C# | https://github.com/MessagePack-CSharp/MessagePack-CSharp | partial | J05.md partial (14 findings, stopped at 88%): MemoryPack raw layout portable only for fixed-layout structs, netstandard one IL2CPP GVM call per nested object; MessagePack v4 struct buffers; Mono typed store/load 2-7x faster than Unsafe.ReadUnaligned, BinaryPrimitives 13-17 ns (IL2CPP 2.2-2.6 ns); module initializers eager on IL2CPP. Left: protobuf-net, FlatSharp (clones in scratchpad j05src) |
+| J14 | protobuf-net | https://github.com/protobuf-net/protobuf-net | todo | not read (J05 group stopped at 88%); see J05.md Left to do |
 | J15 | xxHash | https://github.com/Cyan4973/xxHash | todo |  |
 | J16 | K4os hashing implementations | https://github.com/MiloszKrajewski/K4os.Hash.xxHash | todo |  |
 | J17 | Disruptor-net | https://github.com/disruptor-net/Disruptor-net | todo |  |
-| J18 | FlatSharp | https://github.com/jamescourtney/FlatSharp | todo |  |
+| J18 | FlatSharp | https://github.com/jamescourtney/FlatSharp | todo | not read (J05 group stopped at 88%); see J05.md Left to do |
 | J19 | LiteNetLib | https://github.com/RevenantX/LiteNetLib | todo |  |
 
 ## K
@@ -1276,3 +1276,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z481 | Unity mono boehm-gc.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186/mono/metadata/boehm-gc.c | todo | GetTotalMemory on Boehm misses small reallocations (found by F02) |
 
 | Z482 | Unity bdwgc misc.c at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/blob/adbb5d9f63daa742274e67a9c95db3c91d39b1f3/misc.c | todo | GC_get_free_bytes counts only free heap blocks (found by F02) |
+
+| Z483 | Cysharp/SerializerFoundation | https://github.com/Cysharp/SerializerFoundation | todo | MessagePack v4 buffer layer, allocation-free struct buffers (found by J05) |
+
+| Z484 | neuecc: How to make the fastest .NET Serializer (MemoryPack) | https://medium.com/@neuecc/how-to-make-the-fastest-net-serializer-with-net-7-c-11-case-of-memorypack-ad28c0366516 | todo | MemoryPack design rationale (found by J05) |
+
+| Z485 | NuGetForUnity | https://github.com/GlitchEnzo/NuGetForUnity | todo | install route for R3, ZLogger, MessagePack v4 (found by J05) |
+
+| Z486 | Cysharp/NativeCompressions | https://github.com/Cysharp/NativeCompressions | todo | native LZ4/Zstd for MessagePack v4; no WebGL, no x86 (found by J05) |
+
+| Z487 | ZLinq PR 269 (issue 260) netstandard List layout hack | https://github.com/Cysharp/ZLinq/pull/269 | todo | Unity IL2CPP player measurements, ArrayPool trimming (found by J02) |
+
+| Z488 | aetos382 ZLinq Unity IL2CPP benchmark | https://github.com/aetos382/ZLinq/tree/bench/list-layout-2026-10-20/sandbox/UnityIl2cppBenchmark | todo | reusable IL2CPP benchmark setup for netstandard libraries (found by J02) |
+
+| Z489 | Cysharp/StructureOfArraysGenerator | https://github.com/Cysharp/StructureOfArraysGenerator | todo | SoA generator for SIMD-friendly data (found by J02) |
+
+| Z490 | Cysharp/Utf8StringInterpolation | https://github.com/Cysharp/Utf8StringInterpolation | todo | ZLogger UTF-8 core, C# 10 handlers; not read (found by J02) |
+
+| Z491 | neuecc: UniTask v2 zero allocation async/await | https://medium.com/@neuecc/unitask-v2-zero-allocation-async-await-for-unity-with-asynchronous-linq-1aa9c96aa7dd | todo | pooled builder and PlayerLoop design (found by J06) |
+
+| Z492 | neuecc PlayerLoopList gist | https://gist.github.com/neuecc/bc3a1cfd4d74501ad057e49efcd7bdae | todo | PlayerLoop systems and UniTask insertion points (found by J06) |
+
+| Z493 | Cysharp/ValueTaskSupplement | https://github.com/Cysharp/ValueTaskSupplement | todo | low-allocation WhenAll/WhenAny for ValueTask (found by J06) |
+
+| Z494 | mgravell/PooledAwait | https://github.com/mgravell/PooledAwait | todo | pooled async builders expressible in C# 9 (found by J06) |
+
+| Z495 | Microsoft.Bcl.TimeProvider | https://www.nuget.org/packages/Microsoft.Bcl.TimeProvider | todo | R3/ZLogger dependency Unity does not ship (found by J06) |
+
+| Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | todo | IDE workaround for C# 10 override (found by J06) |
+
+| Z497 | dotnet/runtime issue 48492 CancellationTokenSource reuse | https://github.com/dotnet/runtime/issues/48492 | todo | why canceled CTS cannot be reused (found by J06) |
