@@ -127,9 +127,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | F08 | .NET CoreFX historical class library repository | https://github.com/dotnet/corefx | partial | F01.md partial (4 findings, Mono x64 E5): Array/List.BinarySearch interface call per step in try, span BinarySearch generic and faster; Comparer<TEnum>.Default is ObjectComparer (boxes both, 471 ns 127 B vs 45 ns 0 B with int-cast comparer); SortedSet/SortedDictionary foreach ~190 B, SortedList boxed enumerator; Dictionary/HashSet throw on Remove and overwrite during foreach, Clear O(capacity). Left: List<T> write-up, HashCode.Combine not inlined on Mono, quicksort vs E03-F02, IL2CPP timings, cross-check of covered targets |
 | F09 | Original Mono repository | https://github.com/mono/mono | done | F10.md (4 findings): unity-6000.6-mbe head 2afa1186 (corefx 5b4edb9b, corert 11136ad5, bdwgc adbb5d9f); mini intrinsic table = upstream non-netcore non-LLVM; source map of every section F type; Unity patches (legacy non-randomized string hash, no this-null-check for inlined struct methods, Thread.VolatileWrite full fence, SequenceEqual no vector path); corrects A11-F07, E03-F03, E01-F16 |
 | F10 | Unity Mono fork — verify availability and relevant revision | https://github.com/Unity-Technologies/mono | done | F10.md (4 findings): unity-6000.6-mbe head 2afa1186 (corefx 5b4edb9b, corert 11136ad5, bdwgc adbb5d9f); mini intrinsic table = upstream non-netcore non-LLVM; source map of every section F type; Unity patches (legacy non-randomized string hash, no this-null-check for inlined struct methods, Thread.VolatileWrite full fence, SequenceEqual no vector path); corrects A11-F07, E03-F03, E01-F16 |
-| F11 | Mono performance tips | https://www.mono-project.com/docs/advanced/performance-tips/ | todo |  |
-| F12 | Mono runtime overview | https://www.mono-project.com/docs/advanced/runtime/ | todo |  |
-| F13 | Mono runtime technical documentation | https://www.mono-project.com/docs/advanced/runtime/docs/ | todo |  |
+| F11 | Mono performance tips | https://www.mono-project.com/docs/advanced/performance-tips/ | done | F11.md done (8 findings): Mono tips checked vs Unity fork; normal exit from try/finally calls finally as subroutine plus pending-abort check (x64, ARM64 source); preemptive suspend, no safepoint polls; Boehm thread-local alloc off in every configure build (extends C11-F02); -diag-mono-log-level/areas and MONO_* env vars for tracing (not run); String.Format advice outdated; no loadable profiler modules ship; icall wrapper ~2.2x trivial call (historical ARMv7) |
+| F12 | Mono runtime overview | https://www.mono-project.com/docs/advanced/runtime/ | done | F11.md done (8 findings): Mono tips checked vs Unity fork; normal exit from try/finally calls finally as subroutine plus pending-abort check (x64, ARM64 source); preemptive suspend, no safepoint polls; Boehm thread-local alloc off in every configure build (extends C11-F02); -diag-mono-log-level/areas and MONO_* env vars for tracing (not run); String.Format advice outdated; no loadable profiler modules ship; icall wrapper ~2.2x trivial call (historical ARMv7) |
+| F13 | Mono runtime technical documentation | https://www.mono-project.com/docs/advanced/runtime/docs/ | done | F11.md done (8 findings): Mono tips checked vs Unity fork; normal exit from try/finally calls finally as subroutine plus pending-abort check (x64, ARM64 source); preemptive suspend, no safepoint polls; Boehm thread-local alloc off in every configure build (extends C11-F02); -diag-mono-log-level/areas and MONO_* env vars for tracing (not run); String.Format advice outdated; no loadable profiler modules ship; icall wrapper ~2.2x trivial call (historical ARMv7) |
 
 ## G
 
@@ -1246,3 +1246,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z466 | referencesource asynclocal.cs (AsyncLocalValueMap) | https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/mscorlib/system/threading/asynclocal.cs | todo | immutable small-map design Unity copy lacks (found by F07) |
 
 | Z467 | mono/corert ExecutionContext.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/shared/System/Threading/ExecutionContext.cs | todo | non-allocating capture Unity Task.cs was written against (found by F07) |
+
+| Z468 | mono/website repository (mono-project.com sources) | https://github.com/mono/website | todo | exact Mono doc page text and dates (found by F11) |
+
+| Z469 | dotnet/runtime docs/design/mono/web | https://github.com/dotnet/runtime/tree/main/docs/design/mono/web | todo | newer copy of Mono technical docs (found by F11) |
+
+| Z470 | Unity mono configure.ac (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/configure.ac | todo | suspend policy and Boehm defaults (found by F11) |
+
+| Z471 | Unity mono mono/profiler (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/profiler | todo | profiler modules in the fork; none ship loadable (found by F11) |
+
+| Z472 | Mono log profiler documentation | https://www.mono-project.com/docs/debug+profile/profile/profiler/ | todo | not read: Unity ships no loadable module (found by F11) |
