@@ -164,12 +164,12 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | H01 | LLVM documentation | https://llvm.org/docs/ | todo |  |
-| H02 | LLVM automatic vectorization | https://llvm.org/docs/Vectorizers.html | todo | also listed in X |
+| H02 | LLVM automatic vectorization | https://llvm.org/docs/Vectorizers.html | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
 | H03 | LLVM optimization passes | https://llvm.org/docs/Passes.html | todo |  |
 | H04 | LLVM language reference | https://llvm.org/docs/LangRef.html | todo |  |
 | H05 | LLVM machine code analyzer | https://llvm.org/docs/CommandGuide/llvm-mca.html | todo |  |
 | H06 | LLVM source code | https://github.com/llvm/llvm-project | todo |  |
-| H07 | LLVM loop vectorizer implementation | https://github.com/llvm/llvm-project/tree/main/llvm/lib/Transforms/Vectorize | todo |  |
+| H07 | LLVM loop vectorizer implementation | https://github.com/llvm/llvm-project/tree/main/llvm/lib/Transforms/Vectorize | done | H02.md (13 findings): LLVM 21 loop and SLP vectorizers as Burst applies them (llvmorg-21.1.8; bcl probes X64_SSE4/AVX2/ARMV8A): interleave 2/4, epilogue only VF*IC>=16, no masked tails; conditional stores/loads; early exit only over constant stackalloc; reductions incl. FloatMode.Fast min/max not vectorized; i+=2 and while(p<end) never vectorize; float3 AoS rejected; ARM ordered float sum; IL2CPP NDK clang 18 gaps |
 | H08 | Clang documentation | https://clang.llvm.org/docs/ | todo |  |
 | H09 | Clang optimization diagnostics | https://clang.llvm.org/docs/UsersManual.html | todo |  |
 | H10 | GCC optimization options | https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html | todo |  |
@@ -1054,3 +1054,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z370 | Converting integers to fix-digit representations quickly (Lemire) | https://lemire.me/blog/2021/11/18/converting-integers-to-fix-digit-representations-quickly/ | todo | division-free score/timer formatting (found by I06) |
 
 | Z371 | simdutf/SimdBase64 | https://github.com/simdutf/SimdBase64 | todo | C# base64 with .NET intrinsics, MIT (found by I06) |
+
+| Z372 | LLVM Vectorizers.rst at llvmorg-21.1.8 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/docs/Vectorizers.rst | todo | doc text matching Burst's LLVM 21 (found by H02) |
+
+| Z373 | LLVM Vectorization Plan (VPlan) | https://llvm.org/docs/VectorizationPlan.html | todo | loop vectorizer planning layer design (found by H02) |
+
+| Z374 | LLVM 21 X86TargetTransformInfo.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Target/X86/X86TargetTransformInfo.cpp | todo | x86 interleave cap, masked ops, gather legality (found by H02) |
+
+| Z375 | LLVM 21 Loads.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Analysis/Loads.cpp | todo | dereferenceability rule keeping Burst search loops scalar (found by H02) |
+
+| Z376 | LLVM 18.1.8 Vectorize sources | https://github.com/llvm/llvm-project/tree/llvmorg-18.1.8/llvm/lib/Transforms/Vectorize | todo | vectorizer in Android NDK clang 18 (IL2CPP) (found by H02) |
