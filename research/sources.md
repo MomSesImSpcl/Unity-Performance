@@ -421,7 +421,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z054 | mimalloc | https://github.com/microsoft/mimalloc | done | Z011-F08: 6.6 players ship mimalloc v3.3 snapshot (Win x64/ARM64, Android, Web); cross-thread free is one atomic push, reuse waits for owner thread |
 
-| Z055 | .NET memory model | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Memory-model.md | todo | CoreCLR memory model baseline (found by A19) |
+| Z055 | .NET memory model | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Memory-model.md | done | Z055: IL2CPP clang deletes plain-field polling loops, MSVC spins forever; publication = two plain stores, no barrier |
 
 | Z056 | Unity Mono memory-access.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/memory-access.c | done | read by Z group 2 (see Z016.md) |
 
@@ -543,7 +543,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z115 | Unity mono intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
-| Z116 | Scalable Statistics Counters (Dice, Lev, Moir) | https://dl.acm.org/doi/10.1145/2486159.2486182 | todo | approximate counting under contention (found by C10) |
+| Z116 | Scalable Statistics Counters (Dice, Lev, Moir) | https://dl.acm.org/doi/10.1145/2486159.2486182 | skipped | covered (Z055 triage) |
 
 | Z117 | dotnet/designs platform-intrinsics | https://github.com/dotnet/designs/blob/main/accepted/2018/platform-intrinsics.md | todo | design rationale for the hardware intrinsics model (found by C10) |
 
@@ -561,7 +561,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z124 | dotnet/runtime issue #109677 | https://github.com/dotnet/runtime/issues/109677 | todo | bounds checks RyuJIT cannot remove; comparison for Mono/IL2CPP (found by D04) |
 
-| Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | todo | Interlocked failing on misaligned memory (found by D04) |
+| Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | done | Z055: misaligned Interlocked faults on ARM64 (both backends); x64 atomic within a cache line |
 
 | Z126 | SharpFuzz | https://github.com/Metalnem/sharpfuzz | todo | fuzzer for unsafe parsing code; .NET builds of a Unity library only (found by D04) |
 
@@ -633,7 +633,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z160 | crossbeam CachePadded | https://github.com/crossbeam-rs/crossbeam/blob/master/crossbeam-utils/src/cache_padded.rs | done | read for D14 |
 
-| Z161 | Custom partitioners for PLINQ and TPL | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/custom-partitioners-for-plinq-and-tpl | todo | chunking strategies; not analysed (found by D14) |
+| Z161 | Custom partitioners for PLINQ and TPL | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/custom-partitioners-for-plinq-and-tpl | skipped | covered (Z055 triage) |
 
 | Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | todo | spatial prefetcher, pause latency; primary source (found by D14) |
 
@@ -857,21 +857,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z272 | Gallery of Processor Cache Effects (Ostrovsky) | https://igoro.com/archive/gallery-of-processor-cache-effects/ | todo | cache line, associativity, ILP, false sharing experiments (found by E10) |
 
-| Z273 | The C# Memory Model in Theory and Practice, part 1 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/december/csharp-the-csharp-memory-model-in-theory-and-practice | todo | reordering, volatile, Interlocked; IL2CPP ARM64 (found by E10) |
+| Z273 | The C# Memory Model in Theory and Practice, part 1 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/december/csharp-the-csharp-memory-model-in-theory-and-practice | done | Z055: C# memory model checked against Mono and IL2CPP codegen |
 
-| Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | todo | model on x86/x64 and ARM (found by E10) |
+| Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | done | Z055: x64 vs ARM64 ordering on Unity backends |
 
-| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | todo | partitioning, shared state, false sharing (found by E10) |
+| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | skipped | not read: Download Center offers only a PDF; download not approved (Z055) |
 
-| Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | todo | not in 6.6; model for worker-to-main queue (found by E10) |
+| Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | done | Z055-F07: Channels absent; ConcurrentQueue poll or AwaitableCompletionSource |
 
 | Z277 | Performance Improvements in .NET MAUI | https://devblogs.microsoft.com/dotnet/performance-improvements-in-dotnet-maui/ | todo | fixes measured on Mono Android/iOS (found by E10) |
 
-| Z278 | Getting random numbers in a thread-safe way | https://devblogs.microsoft.com/dotnet/getting-random-numbers-in-a-thread-safe-way/ | todo | per-thread Random (found by E10) |
+| Z278 | Getting random numbers in a thread-safe way | https://devblogs.microsoft.com/dotnet/getting-random-numbers-in-a-thread-safe-way/ | skipped | covered (Z055 triage) |
 
-| Z279 | Channels AsyncOperation (corefx) | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/AsyncOperation.cs | todo | reference pooled IValueTaskSource (found by E10) |
+| Z279 | Channels AsyncOperation (corefx) | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/AsyncOperation.cs | done | Z055-F07: follow corefx AsyncOperation; Unity MRVTSC allocates a Tuple per completion |
 
-| Z280 | ManualResetValueTaskSourceCore proposal | https://github.com/dotnet/corefx/issues/32664 | todo | design behind Unity's MRVTSC (found by E10) |
+| Z280 | ManualResetValueTaskSourceCore proposal | https://github.com/dotnet/corefx/issues/32664 | skipped | covered (Z055 triage) |
 
 | Z281 | Clang SafeStack documentation | https://clang.llvm.org/docs/SafeStack.html | done | read by Z group 3 (see Z011.md) |
 
@@ -1403,13 +1403,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z545 | .NET Core 3.0 Intrinsics in Real Life part 1 (damageboy) | https://bits.houmus.org/2018-08-18/netcoreapp3.0-intrinsics-in-real-life-pt1 | todo | intrinsics case study (found by M01) |
 
-| Z546 | Memory barriers in ARM64 (Kunal Pathak) | https://kunalspathak.github.io/2020-07-25-ARM64-Memory-Barriers/ | todo | barrier cost on ARM64 mobile (found by M01) |
+| Z546 | Memory barriers in ARM64 (Kunal Pathak) | https://kunalspathak.github.io/2020-07-25-ARM64-Memory-Barriers/ | done | Z055: IL2CPP ARM64 volatile = call chain + dmb ish; Interlocked = outline atomics + dmb ish; Mono Volatile.* = ldar/stlr |
 
 | Z547 | Arm64 Hardware Intrinsics APIs in .NET part 1 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-19-.NET-Hardware-Intrinsics-Part1/ | todo | Arm64 intrinsics; compare Burst (found by M01) |
 
 | Z548 | .NET Memory Performance Analysis (Maoni Stephens) | https://github.com/Maoni0/mem-doc | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z549 | Threading in C# (Joseph Albahari) | http://www.albahari.com/threading/ | todo | threading primitives and memory model (found by M01) |
+| Z549 | Threading in C# (Joseph Albahari) | http://www.albahari.com/threading/ | skipped | triage only (Z055) |
 
 | Z550 | profiler-md | https://github.com/TomerAberbach/profiler-md | todo | profiles to Markdown for agents; formats not checked (found by M01) |
 
@@ -1626,3 +1626,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | Appendix 1 when not to use entities; download needs approval (found by Z059) |
 
 | Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | todo | runnable allocator and container benchmarks; fix single-thread harness mismatch first (found by Z059) |
+
+| Z658 | dotnet/runtime PR 34225 ConcurrentDictionary volatile hoist | https://github.com/dotnet/runtime/pull/34225 | skipped | covered by Z055 (Unity's ConcurrentDictionary lacks the hoist) |
+
+| Z659 | dotnet/runtime issue 79764 memory model compliance | https://github.com/dotnet/runtime/issues/79764 | todo | CoreCLR compliance check of object-assignment and data-dependency guarantees (found by Z055) |
+
+| Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | todo | outline atomics behind every IL2CPP Android Interlocked call (found by Z055) |
+
+| Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | todo | primary source for Z055-F05/F06 hardware claims (found by Z055) |
+
+| Z662 | Linux arm64 atomic_ll_sc.h | https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/atomic_ll_sc.h | todo | LL/SC plus dmb ish pattern libil2cpp reproduces (found by Z055) |
+
+| Z663 | corefx SingleConsumerUnboundedChannel.cs @89ab1e83 | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/SingleConsumerUnboundedChannel.cs | skipped | read for Z055-F07 |
