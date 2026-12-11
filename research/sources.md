@@ -333,9 +333,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z010 | IL2CPP Internals: garbage collector integration | https://unity.com/blog/engine-platform/il2cpp-internals-garbage-collector-integration | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z011 | IL2CPP Internals: P/Invoke wrappers | https://unity.com/blog/engine-platform/il2cpp-internals-pinvoke-wrappers | todo | marshaling cost (found by A08) |
+| Z011 | IL2CPP Internals: P/Invoke wrappers | https://unity.com/blog/engine-platform/il2cpp-internals-pinvoke-wrappers | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z012 | IL2CPP full generic sharing (Unity 2022.1) | https://unity.com/blog/engine-platform/il2cpp-full-generic-sharing-in-unity-2022-1-beta | todo | cost of _fshared code (found by A08) |
+| Z012 | IL2CPP full generic sharing (Unity 2022.1) | https://unity.com/blog/engine-platform/il2cpp-full-generic-sharing-in-unity-2022-1-beta | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z013 | dotnet/standard netstandard 2.1 ref source | https://github.com/dotnet/standard/tree/release/3.0/src/netstandard/ref | todo | exact 2.1 API (found by A11) |
 
@@ -413,9 +413,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z050 | C# standard ref-safe contexts | https://github.com/dotnet/csharpstandard/blob/draft-v8/standard/variables.md#972-ref-safe-contexts | todo | C# 7.2 ref safety rules (found by A17) |
 
-| Z051 | Blittable and non-blittable types | https://learn.microsoft.com/en-us/dotnet/framework/interop/blittable-and-non-blittable-types | todo | P/Invoke without conversion (found by A01) |
+| Z051 | Blittable and non-blittable types | https://learn.microsoft.com/en-us/dotnet/framework/interop/blittable-and-non-blittable-types | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z052 | Default marshalling for strings | https://learn.microsoft.com/en-us/dotnet/framework/interop/default-marshalling-for-strings | todo | string copy and free rules (found by A01) |
+| Z052 | Default marshalling for strings | https://learn.microsoft.com/en-us/dotnet/framework/interop/default-marshalling-for-strings | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z053 | SimplestPluginExample | https://github.com/Unity-Technologies/SimplestPluginExample | todo | minimal native plug-in (found by A01) |
 
@@ -481,9 +481,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | todo | async cost model (found by C06) |
 
-| Z085 | Source-generated P/Invokes design | https://github.com/dotnet/runtime/blob/main/docs/design/features/source-generator-pinvokes.md | todo | LibraryImport output, reproduce as blittable DllImport (found by C06) |
+| Z085 | Source-generated P/Invokes design | https://github.com/dotnet/runtime/blob/main/docs/design/features/source-generator-pinvokes.md | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z086 | LibraryImportGenerator compatibility | https://github.com/dotnet/runtime/blob/main/docs/design/libraries/LibraryImportGenerator/Compatibility.md | todo | marshaling differences (found by C06) |
+| Z086 | LibraryImportGenerator compatibility | https://github.com/dotnet/runtime/blob/main/docs/design/libraries/LibraryImportGenerator/Compatibility.md | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z087 | Span spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/span.md | todo | span design and cost model (found by C06) |
 
@@ -639,13 +639,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
 
-| Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | todo | CharSet per platform vs Unity UTF-8 Ansi (found by D17) |
+| Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | partial | Z group 3 partial (see Z011.md Left to do) |
 
-| Z165 | Type marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/type-marshalling | todo | default mapping tables (found by D17) |
+| Z165 | Type marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/type-marshalling | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | todo | MarshalAs on fields, ByValArray, ByValTStr (found by D17) |
+| Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | partial | Z group 3 partial (see Z011.md Left to do) |
 
-| Z167 | Disabled runtime marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/disabled-marshalling | todo | rules cited by D17; attribute absent in 6.6 (found by D17) |
+| Z167 | Disabled runtime marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/disabled-marshalling | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z168 | Unity mono etw-profiler.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/etw-profiler.c | done | read for D20 |
 
@@ -835,11 +835,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z261 | Unity corefx StringBuilder.cs at 5b4edb9b | https://github.com/Unity-Technologies/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/StringBuilder.cs | done | read for K04 |
 
-| Z262 | IL2CPP Internals: method calls | https://blog.unity.com/technology/il2cpp-internals-method-calls | todo | il2cpp virtual-call code (2016), outdated for 6.6 (found by K04) |
+| Z262 | IL2CPP Internals: method calls | https://blog.unity.com/technology/il2cpp-internals-method-calls | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z263 | IL2CPP optimizations: devirtualization | https://blog.unity.com/technology/il2cpp-optimizations-devirtualization | todo | origin of seal-for-IL2CPP advice; 6.6 does not do it (found by K04) |
+| Z263 | IL2CPP optimizations: devirtualization | https://blog.unity.com/technology/il2cpp-optimizations-devirtualization | done | read by Z group 3 (see Z011.md) |
 
-| Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | todo | Unity staff on partial devirtualization, historical (found by K04) |
+| Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | done | read by Z group 3 (see Z011.md) |
 
 | Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | Unity C# cost list (found by K04) |
 
@@ -873,9 +873,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z280 | ManualResetValueTaskSourceCore proposal | https://github.com/dotnet/corefx/issues/32664 | todo | design behind Unity's MRVTSC (found by E10) |
 
-| Z281 | Clang SafeStack documentation | https://clang.llvm.org/docs/SafeStack.html | todo | stack protection; open whether Unity player C++ flags enable it (K08-F15) (found by K08) |
+| Z281 | Clang SafeStack documentation | https://clang.llvm.org/docs/SafeStack.html | done | read by Z group 3 (see Z011.md) |
 
-| Z282 | Unity Manual 5.4 IL2CPP page | https://docs.unity3d.com/540/Documentation/Manual/IL2CPP.html | todo | Il2CppSetOption history, superseded (found by K08) |
+| Z282 | Unity Manual 5.4 IL2CPP page | https://docs.unity3d.com/540/Documentation/Manual/IL2CPP.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z283 | Roslyn wiki C# 6 exception filters | https://github.com/dotnet/roslyn/wiki/New-Language-Features-in-C%23-6#exception-filters | todo | filter semantics behind K08-F19 (found by K08) |
 
@@ -905,13 +905,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z296 | Unity 6.7 LTS is now available | https://unity.com/blog/unity-6.7-lts-is-now-available | done | read for K12 |
 
-| Z297 | UNITY_64 and DEVELOPMENT_BUILD deprecation and Managed Code Variants | https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546 | todo | 6.6 Managed Code Variant (found by K12) |
+| Z297 | UNITY_64 and DEVELOPMENT_BUILD deprecation and Managed Code Variants | https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546 | done | read by Z group 3 (see Z011.md) |
 
 | Z298 | In parameters in Burst | https://unity.com/blog/engine-platform/in-parameters-in-burst | todo | Burst removes defensive copies of in args; cheap 6.6 probe (found by K12) |
 
 | Z299 | Raising your game with Burst 1.7 | https://unity.com/blog/engine-platform/raising-your-game-with-burst-1-7 | todo | historical direct calls, SharedStatic init (found by K12) |
 
-| Z300 | IL2CPP runtime performance improvements in Unity 2021.2 | https://blog.unity.com/es/engine-platform/il2cpp-runtime-performance-improvements-in-unity-2021-2 | todo | generic virtual/interface calls, boxing, delegates; page 404 (found by K12) |
+| Z300 | IL2CPP runtime performance improvements in Unity 2021.2 | https://blog.unity.com/es/engine-platform/il2cpp-runtime-performance-improvements-in-unity-2021-2 | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z301 | Unity 6 game optimization guides | https://unity.com/blog/unity-6-game-optimization-guides | todo | Unity e-books, scripting chapters to triage (found by K12) |
 
@@ -923,7 +923,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z305 | How do Out, In, Ref params work with Burst? (Discussions) | https://discussions.unity.com/t/how-do-out-in-ref-params-work-with-burst/1571916 | todo | Burst parameter passing (found by K12) |
 
-| Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | todo | method-init check count (found by K12) |
+| Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | done | read by Z group 3 (see Z011.md) |
 
 | Z307 | Enforced synchronous GC.Collect on scene load/unload (Discussions) | https://discussions.unity.com/t/enforced-synchronous-gc-collect-on-scene-load-unload/1534459 | todo | Force GC on Scene Loads setting (found by K12) |
 
@@ -1173,7 +1173,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z430 | Intel VTune Top-Down Microarchitecture Analysis Method | https://www.intel.com/content/www/us/en/develop/documentation/vtune-cookbook/top/methodologies/top-down-microarchitecture-analysis-method.html | todo | TMA metrics such as Mixing_Vectors (not read) (found by G07) |
 
-| Z431 | Microsoft __faststorefence | https://learn.microsoft.com/en-us/cpp/intrinsics/faststorefence | todo | what IL2CPP MSVC seq_cst fence compiles to (not fetched) (found by G07) |
+| Z431 | Microsoft __faststorefence | https://learn.microsoft.com/en-us/cpp/intrinsics/faststorefence | done | read by Z group 3 (see Z011.md) |
 
 | Z432 | Linux kernel parameters (split_lock_detect) | https://docs.kernel.org/admin-guide/kernel-parameters.html | todo | OS policy for split-lock bus locks (not fetched) (found by G07) |
 
@@ -1419,7 +1419,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z553 | FlatSharp wiki | https://github.com/jamescourtney/FlatSharp/wiki | todo | modes, write-through, value structs, NativeArray vectors; not read (found by J05) |
 
-| Z554 | Unity Manual: Configure managed code stripping (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-stripping-configure.html | todo | stripping levels per backend (found by J05) |
+| Z554 | Unity Manual: Configure managed code stripping (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-stripping-configure.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z555 | xxHash wiki: Performance comparison | https://github.com/Cyan4973/xxHash/wiki/Performance-comparison | todo | native throughput and small-input latency vs J15-F04 managed numbers (found by J15) |
 
@@ -1501,7 +1501,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z594 | UnityCsReference Awaitable sources | https://github.com/Unity-Technologies/UnityCsReference/tree/master/Runtime/Export/Scripting | todo | managed Awaitable cancellation and scheduling (J06-F24) (found by J06) |
 
-| Z595 | Unity 6.6 Manual: managed code variants | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-variants.html | todo | define split 6000.6.11f1 Development builds do not follow (J06-F17) (found by J06) |
+| Z595 | Unity 6.6 Manual: managed code variants | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-variants.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
 | Z596 | ObjectLayoutInspector | https://github.com/SergeyTeplyakov/ObjectLayoutInspector | done | used by M05 (M05-F10: CoreCLR-only layout printer) |
 
@@ -1616,3 +1616,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z651 | dotnet/runtime mono mini-amd64.c (main) | https://github.com/dotnet/runtime/blob/main/src/mono/mono/mini/mini-amd64.c | done | read by Z group 1 (see Z007.md) |
 
 | Z652 | bdwgc upstream vs Unity fork compare | https://github.com/ivmai/bdwgc/compare/master...Unity-Technologies:bdwgc:adbb5d9f63daa742274e67a9c95db3c91d39b1f3 | done | read by Z group 4 (see Z010.md) |
+
+| Z653 | UnityCsReference 6000.6.11f1 BeeBuildPostprocessor.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6.11f1/Editor/Mono/Modules/BeeBuildPostprocessor.cs | todo | stripping levels to UnityLinker rule sets (High = Experimental), full generic sharing switch, linker roots (found by Z011) |
