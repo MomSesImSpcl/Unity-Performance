@@ -391,27 +391,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z039 | Unity Mono object.c (module cctor) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/object.c | done | read by Z group 2 (see Z016.md) |
 
-| Z040 | Roslyn PR 66081 length-based switch dispatch | https://github.com/dotnet/roslyn/pull/66081 | todo | string dispatch strategies (found by A18) |
+| Z040 | Roslyn PR 66081 length-based switch dispatch | https://github.com/dotnet/roslyn/pull/66081 | done | Z040-F01: length-based string switch 1.2-2.2x faster than hashed on IL2CPP, beats Dictionary at 8 keys; switch hash is per-assembly FNV-1a |
 
-| Z041 | Roslyn PR 61414 CreateSpan for array init | https://github.com/dotnet/roslyn/pull/61414 | todo | cached-array fallback without CreateSpan (found by A18) |
+| Z041 | Roslyn PR 61414 CreateSpan for array init | https://github.com/dotnet/roslyn/pull/61414 | done | Z040-F02: array initializer rules at Roslyn 85262f5f (zeros never stored; block copy needs >2 non-default constants) |
 
-| Z042 | Roslyn PR 71261 CreateSpan for stackalloc | https://github.com/dotnet/roslyn/pull/71261 | todo | stackalloc initializer codegen (found by A18) |
+| Z042 | Roslyn PR 71261 CreateSpan for stackalloc | https://github.com/dotnet/roslyn/pull/71261 | done | Z040-F02: stackalloc init needs 3+ initializers; equal bytes = one initblk; wider types one store per element (no CreateSpan) |
 
-| Z043 | Roslyn PR 58288 cache static method group delegates | https://github.com/dotnet/roslyn/pull/58288 | todo | C# 11 gate for delegate caching (found by A18) |
+| Z043 | Roslyn PR 58288 cache static method group delegates | https://github.com/dotnet/roslyn/pull/58288 | skipped | covered by earlier findings (see Z040 triage) |
 
-| Z044 | Roslyn Lowering at Unity's commit | https://github.com/dotnet/roslyn/tree/85262f5f51be12867c1c2776d7a2be55251c04be/src/Compilers/CSharp/Portable/Lowering | todo | what Unity's compiler emits (found by A18) |
+| Z044 | Roslyn Lowering at Unity's commit | https://github.com/dotnet/roslyn/tree/85262f5f51be12867c1c2776d7a2be55251c04be/src/Compilers/CSharp/Portable/Lowering | done | Z040-F06: lowering cross-check agrees with A14, A16, A18, M05; tuple-literal switch never builds the ValueTuple |
 
-| Z045 | ECMA-335 augments | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Ecma-335-Augments.md | todo | byref fields, byref-like generics rules (found by A17) |
+| Z045 | ECMA-335 augments | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Ecma-335-Augments.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z046 | Byref-like generics design | https://github.com/dotnet/runtime/blob/main/docs/design/features/byreflike-generics.md | todo | runtime needs for allows ref struct (found by A17) |
+| Z046 | Byref-like generics design | https://github.com/dotnet/runtime/blob/main/docs/design/features/byreflike-generics.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z047 | InlineArrayAttribute issue 61135 | https://github.com/dotnet/runtime/issues/61135 | todo | inline array layout rules (found by A17) |
+| Z047 | InlineArrayAttribute issue 61135 | https://github.com/dotnet/runtime/issues/61135 | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z048 | Collection-literals working group notes | https://github.com/dotnet/csharplang/tree/main/meetings/working-groups/collection-literals | todo | stack vs heap lowering decisions (found by A17) |
+| Z048 | Collection-literals working group notes | https://github.com/dotnet/csharplang/tree/main/meetings/working-groups/collection-literals | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z049 | NLinq (struct-functor LINQ) | https://github.com/agocke/NLinq | todo | struct functor example (found by A17) |
+| Z049 | NLinq (struct-functor LINQ) | https://github.com/agocke/NLinq | done | Z040-F04/F05: struct functor pipelines 2-8x a loop; IL2CPP generic nesting >6 levels silently becomes _fshared (3-6x slower) |
 
-| Z050 | C# standard ref-safe contexts | https://github.com/dotnet/csharpstandard/blob/draft-v8/standard/variables.md#972-ref-safe-contexts | todo | C# 7.2 ref safety rules (found by A17) |
+| Z050 | C# standard ref-safe contexts | https://github.com/dotnet/csharpstandard/blob/draft-v8/standard/variables.md#972-ref-safe-contexts | skipped | covered by earlier findings (see Z040 triage) |
 
 | Z051 | Blittable and non-blittable types | https://learn.microsoft.com/en-us/dotnet/framework/interop/blittable-and-non-blittable-types | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -485,9 +485,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z086 | LibraryImportGenerator compatibility | https://github.com/dotnet/runtime/blob/main/docs/design/libraries/LibraryImportGenerator/Compatibility.md | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z087 | Span spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/span.md | todo | span design and cost model (found by C06) |
+| Z087 | Span spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/span.md | done | Z040-F03: linked 6.6 IL2CPP span index is an intrinsic (one unsigned compare), equal to arrays; Mono span loop ~1.5x array |
 
-| Z088 | Memory spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/memory.md | todo | Memory<T> ownership model (found by C06) |
+| Z088 | Memory spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/memory.md | skipped | covered by earlier findings (see Z040 triage) |
 
 | Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | skipped | covered by F11-F07, confirmed by --version (Z016) |
 
@@ -555,7 +555,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z121 | Unity bdwgc at the Mono submodule commit | https://github.com/Unity-Technologies/bdwgc/tree/1113fefc4ba0e895767ac780d84e9e456fd624db | done | read for D04 |
 
-| Z122 | C# memory safety feature specification (unsafe-evolution) | https://github.com/dotnet/csharplang/blob/main/proposals/unsafe-evolution.md | todo | C# 15 unsafe model; conventions only, Unity is C# 9 (found by D04) |
+| Z122 | C# memory safety feature specification (unsafe-evolution) | https://github.com/dotnet/csharplang/blob/main/proposals/unsafe-evolution.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
 | Z123 | CLR code guide | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-code-guide.md | todo | how untracked pointers break the GC; CoreCLR-specific (found by D04) |
 
@@ -603,9 +603,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z145 | dotnet/runtime ArrayMemoryPool | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Memory/src/System/Buffers | skipped | covered by D08-F09 (Z031) |
 
-| Z146 | C# 11 low-level struct improvements spec | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-11.0/low-level-struct-improvements | todo | ref-safety changes C# 7.2 to 11; what breaks on a language upgrade (found by D08) |
+| Z146 | C# 11 low-level struct improvements spec | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-11.0/low-level-struct-improvements | skipped | covered by earlier findings (see Z040 triage) |
 
-| Z147 | ref struct types language reference | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/ref-struct | todo | ref struct restrictions by C# version (found by D08) |
+| Z147 | ref struct types language reference | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/ref-struct | skipped | covered by earlier findings (see Z040 triage) |
 
 | Z148 | Unity-Technologies/corefx at the Mono submodule commit | https://github.com/Unity-Technologies/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42 | done | read for D12 |
 
@@ -777,11 +777,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | todo | handlers Unity C# 9 lacks (found by E06) |
 
-| Z233 | .NET memory-safety design | https://github.com/dotnet/designs/blob/main/accepted/2025/memory-safety/memory-safety.md | todo | safe-over-unsafe trade-off, opposite on Mono/IL2CPP (found by E09) |
+| Z233 | .NET memory-safety design | https://github.com/dotnet/designs/blob/main/accepted/2025/memory-safety/memory-safety.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z234 | What's new in C# 15, memory safety | https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15#memory-safety | todo | preview unsafe feature (found by E09) |
+| Z234 | What's new in C# 15, memory safety | https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15#memory-safety | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z235 | dotnet/roslyn#82729 span range lowering | https://github.com/dotnet/roslyn/pull/82729 | todo | span[start..] lowering; Unity Roslyn 4.10 predates (found by E09) |
+| Z235 | dotnet/roslyn#82729 span range lowering | https://github.com/dotnet/roslyn/pull/82729 | skipped | Unity's Roslyn predates it; probed in A18-F01, E09-F10 (Z040) |
 
 | Z236 | How async/await really works in C# (Toub) | https://devblogs.microsoft.com/dotnet/how-async-await-really-works/ | skipped | covered by E01-F09, F07, J06, Z084-F01/F02 (Z084) |
 
@@ -877,7 +877,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z282 | Unity Manual 5.4 IL2CPP page | https://docs.unity3d.com/540/Documentation/Manual/IL2CPP.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z283 | Roslyn wiki C# 6 exception filters | https://github.com/dotnet/roslyn/wiki/New-Language-Features-in-C%23-6#exception-filters | todo | filter semantics behind K08-F19 (found by K08) |
+| Z283 | Roslyn wiki C# 6 exception filters | https://github.com/dotnet/roslyn/wiki/New-Language-Features-in-C%23-6#exception-filters | skipped | covered by earlier findings (see Z040 triage) |
 
 | Z284 | needle-mirror/com.unity.test-framework.performance | https://github.com/needle-mirror/com.unity.test-framework.performance | todo | all Performance Testing releases; historical harness defaults (found by K10) |
 
@@ -1311,9 +1311,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z499 | Vladimir Sadov: managed pointers | http://mustoverride.com/managed-refs-CLR/ | done | read by Z group 4 (see Z010.md) |
 
-| Z500 | Vladimir Sadov: safe-to-return rules | http://mustoverride.com/safe-to-return/ | todo | ref-return escape rules under C# 9 (found by M01) |
+| Z500 | Vladimir Sadov: safe-to-return rules | http://mustoverride.com/safe-to-return/ | skipped | covered by earlier findings (see Z040 triage) |
 
-| Z501 | Vladimir Sadov: ref returns are not pointers | http://mustoverride.com/refs-not-ptrs/ | todo | ref vs pointer semantics (M01-F08) (found by M01) |
+| Z501 | Vladimir Sadov: ref returns are not pointers | http://mustoverride.com/refs-not-ptrs/ | skipped | covered by earlier findings (see Z040 triage) |
 
 | Z502 | Bruce Dawson: CPU performance counters on Windows | https://randomascii.wordpress.com/2016/11/27/cpu-performance-counters-on-windows/ | todo | PMC collection with WPR/xperf on Windows players (found by M01) |
 
@@ -1666,3 +1666,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z676 | Unity mono referencesource thread.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/threading/thread.cs | skipped | read for Z084-F02 |
 
 | Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | algorithm of coreclr#12894; PDF only (found by Z084) |
+
+| Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | todo | per-call-site code size of struct pipelines vs System.Linq (NativeAOT); repeat with il2cpp for code-size advice (found by Z040) |
