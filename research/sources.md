@@ -1853,13 +1853,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z770 | dotnet/runtime Utf8JsonWriter.WriteValues.Float.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/System.Text.Json/src/System/Text/Json/Writer/Utf8JsonWriter.WriteValues.Float.cs | done | read; Z484-F08 |
 
-| Z771 | Cistern.ValueLinq | https://github.com/manofstick/Cistern.ValueLinq | todo | maintained struct LINQ (MIT); check Unity loadability, List<T> layout tricks (Z555-F04, J09-F12), IL2CPP code size per call site (Z555-F05) (found by Z555) |
+| Z771 | Cistern.ValueLinq | https://github.com/manofstick/Cistern.ValueLinq | partial | F01 (loadability, correctness, timings), F02 (struct-function boxing), F03 (`Vector<T>` path); IL2CPP code size per call site not finished |
 
-| Z772 | LinqAF | https://github.com/kevin-montrose/LinqAF | todo | allocation-free struct LINQ (Apache-2.0, 2018); IL2CPP code size per call site is the open risk (found by Z555) |
+| Z772 | LinqAF | https://github.com/kevin-montrose/LinqAF | partial | F06 (licence, targets, Mono run, IL2CPP Minimal build failure); IL2CPP run with Conservative stripping and code size not finished |
 
-| Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | todo | array and span LINQ with SIMD package (MIT); allocates per stage on CoreCLR; check SIMD path vs inactive System.Numerics.Vector (A06-F19) (found by Z555) |
+| Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | partial | F04 (eager allocations, fused forms), F03 (LinqFaster.SIMD on software `Vector<T>`); IL2CPP code size per call site not finished |
 
-| Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | todo | primary source for FastPFOR exception layout behind CSharpFastPFOR; complements Z092-F08 for a Burst port (found by Z555) |
+| Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | done | F05 (layouts, exceptions, differential coding; checked against Z092-F08) |
 
 | Z775 | Cox, Fast Unrounded Scaling: Proof by Ivy | https://research.swtch.com/fp-proof | skipped | exactness checked by probe in Z680-F03 (42,140 printed, 82,150 parsed values) |
 
@@ -1880,3 +1880,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z783 | com.unity.project-auditor-rules package manual 3.2 | https://docs.unity3d.com/Packages/com.unity.project-auditor-rules@3.2/manual/index.html | skipped | covered by Z762-F03 (3.2.0 installed and probed on 6000.6.11f1) |
 
 | Z784 | com.unity.project-auditor-rules registry metadata | https://packages.unity.com/com.unity.project-auditor-rules | skipped | covered by Z762-F03 (3.2.0 installed and probed on 6000.6.11f1) |
+
+| Z785 | Cistern.Linq | https://github.com/manofstick/Cistern.Linq | skipped | history only; Z771-F01 covers Cistern.ValueLinq |
+
+| Z786 | NoAlloq | https://github.com/VictorNicollet/NoAlloq | todo | LINQ over Span<T> as ref structs with caller-supplied buffers; check C# 9/netstandard2.1 fit (found by Z771) |
+
+| Z787 | LinqGen | https://github.com/cathei/LinqGen | todo | source generator emitting non-generic per-query code for AOT/Unity; may avoid per-instantiation IL2CPP code (Z555-F05) (found by Z771) |
+
+| Z788 | fast-pack/FastPFOR | https://github.com/fast-pack/FastPFOR | done | read; Z771-F05 |
+
+| Z789 | Cistern.ValueLinq AOT report | https://manofstick.github.io/Cistern.ValueLinq/Benchmark/Reports/Results/aot-report.html | skipped | NativeAOT, not IL2CPP; IL2CPP slope is Z771 Left to do |
