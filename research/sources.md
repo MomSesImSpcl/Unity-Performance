@@ -1671,9 +1671,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z679 | PerformanceSensitiveAnalyzers source in dotnet/roslyn | https://github.com/dotnet/roslyn/tree/main/src/RoslynAnalyzers/PerformanceSensitiveAnalyzers | skipped | read for Z126 (PSA attribute gate, unused Allow* flags) |
 
-| Z680 | JetBrains inspection: Lambda must not capture context | https://www.jetbrains.com/help/rider/LambdaShouldNotCaptureContext.html | todo | what RequireStaticDelegate triggers (found by Z126) |
+| Z680 | JetBrains inspection: Lambda must not capture context | https://www.jetbrains.com/help/rider/LambdaShouldNotCaptureContext.html | skipped | covered by N01-F03 (same page read 2026-12-09; re-read: unchanged, dated 11 Feb 2024). It fires only where a lambda passed to a `[RequireStaticDelegat |
 
-| Z681 | JetBrains inspection: Usage of default struct equality | https://www.jetbrains.com/help/rider/UsageOfDefaultStructEquality.html | todo | IDE check for boxing struct equality (found by Z126) |
+| Z681 | JetBrains inspection: Usage of default struct equality | https://www.jetbrains.com/help/rider/UsageOfDefaultStructEquality.html | done | the page restates N01-F12; new here: F01 measures default struct equality on Unity's x64 Mono and IL2CPP (cost, allocation, hash collisions, the NaN k |
 
 | Z682 | DapperAOT getting started | https://github.com/DapperLib/DapperAOT/blob/main/docs/gettingstarted.md | skipped | interceptor and SDK requirements Unity 6.6 cannot meet (Z126, Z581) |
 
@@ -1713,11 +1713,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z700 | Langdale, ARM NEON PMOVMSKB substitute (gist) | https://gist.github.com/geofflangdale/99393863c8cae3e83195a5e592e7dc82 | skipped | covered by Z131-F08 (vsri mask needs ld4; no gain in Burst) |
 
-| Z701 | Kutenin, Porting x86 vector bitmask optimizations to Arm NEON | https://developer.arm.com/community/arm-community-blogs/b/servers-and-cloud-computing-blog/posts/porting-x86-vector-bitmask-optimizations-to-arm-neon | todo | shrn nibble masks and their cost on Arm cores (found by Z131) |
+| Z701 | Kutenin, Porting x86 vector bitmask optimizations to Arm NEON | https://developer.arm.com/community/arm-community-blogs/b/servers-and-cloud-computing-blog/posts/porting-x86-vector-bitmask-optimizations-to-arm-neon | done | F02 (iteration and any-test shapes; Burst ARM64 asm); the post's main `shrn` trick is already E09-F13, I08-F05, Z131-F06 and F08 |
 
 | Z702 | aklomp/base64 | https://github.com/aklomp/base64 | skipped | technique reference only; Burst port path in Z131-F10 |
 
-| Z703 | Cox, Floating-Point Printing and Parsing Can Be Simple And Fast | https://research.swtch.com/fp | todo | alternative exact float conversion core cited by Sep's parser (found by Z131) |
+| Z703 | Cox, Floating-Point Printing and Parsing Can Be Simple And Fast | https://research.swtch.com/fp | done | F03 (C# 9 and Burst ports of the unrounded-scaling core: exact, BSD-3-Clause; on Mono 2-2.6 times faster than csFastFloat on 17-digit text and 4-30 ti |
 
 | Z704 | Superluminal documentation, Unity support | https://superluminal.eu/docs/documentation.html | done | read and cited in Z177.md |
 
@@ -1751,9 +1751,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z719 | MSVC blog: JCC Erratum Mitigation in MSVC (2020-02-04) | https://devblogs.microsoft.com/cppblog/jcc-erratum-mitigation-in-msvc | done | read and cited in Z162.md |
 
-| Z720 | Mozilla bug 1596565 (JCC erratum in a JIT) | https://bugzilla.mozilla.org/show_bug.cgi?id=1596565 | todo | a JIT's experience with the JCC erratum; relevant to Mono's JIT (found by Z162) |
+| Z720 | Mozilla bug 1596565 (JCC erratum in a JIT) | https://bugzilla.mozilla.org/show_bug.cgi?id=1596565 | done | F04 (with Z721): SpiderMonkey's JCC-erratum measurements and WONTFIX; Unity's Mono JIT has no mitigation |
 
-| Z721 | .NET JIT JCC erratum gist (kunalspathak) | https://gist.github.com/kunalspathak/fe97e3dea349b5a5aa714ef7228fee8e | todo | RyuJIT erratum analysis (found by Z162) |
+| Z721 | .NET JIT JCC erratum gist (kunalspathak) | https://gist.github.com/kunalspathak/fe97e3dea349b5a5aa714ef7228fee8e | done | F04 (with Z720): RyuJIT's mitigation is an unimplemented design (issue #93243 still open) |
 
 | Z722 | Linux arch/x86/kernel/cpu/bus_lock.c | https://github.com/torvalds/linux/blob/master/arch/x86/kernel/cpu/bus_lock.c | done | read and cited in Z162.md |
 
@@ -1765,7 +1765,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z726 | LLVM ARMTargetTransformInfo.h at llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/ARM/ARMTargetTransformInfo.h | done | read and cited in Z162.md |
 
-| Z727 | IEEE 754 min/max semantics gist (stephentyrone) | https://gist.github.com/stephentyrone/e523f63c0dd2c1d3bf27ee9d0e0d83f9 | todo | min/max semantics background (found by Z162) |
+| Z727 | IEEE 754 min/max semantics gist (stephentyrone) | https://gist.github.com/stephentyrone/e523f63c0dd2c1d3bf27ee9d0e0d83f9 | done | F05: the gist's commutativity and associativity axioms checked against Unity's min/max forms; `math.min/max/clamp/saturate` zero signs differ between  |
 
 | Z728 | Visual Studio Developer Community 10906320 (CRT copy slowdown, marked fixed) | https://developercommunity.visualstudio.com/t/10906320 | todo | fixed sibling of Z667; would name the fixed MSVC toolset; page needs JavaScript (found by Z341) |
 
@@ -1781,9 +1781,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z734 | Linux commit 8e86f0b409a4 (acquire + release is not a full barrier) | https://github.com/torvalds/linux/commit/8e86f0b409a44193f1587e87b69c5dcf8f65be67 | done | read and cited in Z163.md |
 
-| Z735 | Apple: Tuning your code's performance for Apple silicon | https://developer.apple.com/documentation/apple-silicon/tuning-your-code-s-performance-for-apple-silicon | todo | public Apple page on P/E cores and QoS; may cover part of gated Z403 (found by Z163) |
+| Z735 | Apple: Tuning your code's performance for Apple silicon | https://developer.apple.com/documentation/apple-silicon/tuning-your-code-s-performance-for-apple-silicon | done | F06: the public page's QoS, spin/yield and work-distribution advice mapped onto Unity's job system (Z163-F02 has the runtime side); Z403 stays gated,  |
 
-| Z736 | Unity Asset Store: Optimizing Collisions with Burst and Neon Intrinsics | https://assetstore.unity.com/packages/essentials/tutorial-projects/optimizing-collisions-with-burst-and-neon-intrinsics-196303 | todo | project behind Z418 (found by Z163) |
+| Z736 | Unity Asset Store: Optimizing Collisions with Burst and Neon Intrinsics | https://assetstore.unity.com/packages/essentials/tutorial-projects/optimizing-collisions-with-burst-and-neon-intrinsics-196303 | skipped | historical: public page shows publisher Arm, free, v1.0 released 2021-07-09 for Unity 2020.3.8, 82.1 KB, Standard Unity Asset Store EULA (Extension As |
 
 | Z737 | Arm Learning Path: sse2neon | https://learn.arm.com/learning-paths/cross-platform/intrinsics/sse2neon/ | skipped | C/C++ porting only; Burst Neon intrinsics covered by G14, I08 |
 
@@ -1860,3 +1860,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | todo | array and span LINQ with SIMD package (MIT); allocates per stage on CoreCLR; check SIMD path vs inactive System.Numerics.Vector (A06-F19) (found by Z555) |
 
 | Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | todo | primary source for FastPFOR exception layout behind CSharpFastPFOR; complements Z092-F08 for a Burst port (found by Z555) |
+
+| Z775 | Cox, Fast Unrounded Scaling: Proof by Ivy | https://research.swtch.com/fp-proof | skipped | exactness checked by probe in Z680-F03 (42,140 printed, 82,150 parsed values) |
+
+| Z776 | rsc/fpfmt | https://github.com/rsc/fpfmt | done | read and ported; Z680-F03 |
+
+| Z777 | Nigel Tao, The Eisel-Lemire ParseNumberF64 Algorithm | https://nigeltao.github.io/blog/2020/eisel-lemire.html | skipped | covered by Z131-F01 and Z680-F03 |
+
+| Z778 | nadezhin/verify-todec | https://github.com/nadezhin/verify-todec | skipped | proof background; Z680-F03 settles exactness by probe |
+
+| Z779 | dotnet/runtime issue 93243 | https://github.com/dotnet/runtime/issues/93243 | done | read; Z680-F04 |
+
+| Z780 | dotnet/runtime issue 35730 | https://github.com/dotnet/runtime/issues/35730 | skipped | covered by Z162-F06 and Z680-F04 |
+
+| Z781 | Mozilla bug 1596844 | https://bugzilla.mozilla.org/show_bug.cgi?id=1596844 | skipped | covered by Z680-F04 |
