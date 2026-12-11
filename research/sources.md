@@ -573,7 +573,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z130 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/simd-intrinsics.c | done | read for D06 |
 
-| Z131 | TensorPrimitives implementation | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Numerics.Tensors | todo | small-input tables, remainder masks, alignment, non-temporal stores; patterns portable to Burst (found by D06) |
+| Z131 | TensorPrimitives implementation | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Numerics.Tensors | skipped | covered by E07-F24, D06-F10 (Z131) |
 
 | Z132 | Unity mono monitor.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/monitor.c | done | read for C11 |
 
@@ -703,11 +703,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z195 | mono/corefx Regex.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/System.Text.RegularExpressions/src/System/Text/RegularExpressions/Regex.cs | done | read for E03 |
 
-| Z196 | Regex Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/regex-performance-improvements-in-net-5/ | todo | engine changes Unity's interpreter lacks; hand-written atomic groups (found by E03) |
+| Z196 | Regex Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/regex-performance-improvements-in-net-5/ | skipped | covered by E03-F16, E05-F16, E07-F27 (Z131) |
 
 | Z197 | Async ValueTask Pooling in .NET 5 | https://devblogs.microsoft.com/dotnet/async-valuetask-pooling-in-net-5/ | done | Z084-F07: Awaitable keeps up to 10,000 boxes per thread, copies state machine twice per await; AsyncMethodBuilderAttribute public in 6.6 |
 
-| Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | todo | SSE2/Vector<T> range-check, narrow, widen loops to port to Burst (found by E03) |
+| Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | done | Z131 (F01-F06; see triage) |
 
 | Z199 | dotnet/runtime#406 (Dictionary fastmod) | https://github.com/dotnet/runtime/pull/406 | skipped | covered by I06-F01, E05-F08 (Z092) |
 
@@ -747,23 +747,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z217 | Optimize struct performances using StructLayout (Meziantou blog) | https://www.meziantou.net/optimize-struct-performances-using-structlayout.htm | skipped | covered or triage only (see Z126 triage) |
 
-| Z218 | Faster remainders when the divisor is a constant (Lemire) | https://lemire.me/blog/2019/02/08/faster-remainders-when-the-divisor-is-a-constant-beating-compilers-and-libdivide | todo | fastmod by hand (found by E05) |
+| Z218 | Faster remainders when the divisor is a constant (Lemire) | https://lemire.me/blog/2019/02/08/faster-remainders-when-the-divisor-is-a-constant-beating-compilers-and-libdivide | skipped | covered by I06-F01/F06 (Z131) |
 
-| Z219 | Parsing floating-point numbers really fast in C++ (Lemire) | https://lemire.me/blog/2021/02/22/parsing-floating-point-numbers-really-fast-in-c | todo | algorithm behind .NET 7 double.Parse (found by E05) |
+| Z219 | Parsing floating-point numbers really fast in C++ (Lemire) | https://lemire.me/blog/2021/02/22/parsing-floating-point-numbers-really-fast-in-c | done | Z131 (F01-F06; see triage) |
 
-| Z220 | csFastFloat | https://github.com/CarlVerret/csFastFloat | todo | netstandard2.0 fast float parser; possible optional dependency, untested in Unity (found by E05) |
+| Z220 | csFastFloat | https://github.com/CarlVerret/csFastFloat | done | Z131 (F01-F06; see triage) |
 
-| Z221 | SIMD-friendly algorithms for substring searching (Mula) | http://0x80.pl/articles/simd-strfind.html | todo | first/last-char filter; maps to Burst intrinsics (found by E05) |
+| Z221 | SIMD-friendly algorithms for substring searching (Mula) | http://0x80.pl/articles/simd-strfind.html | done | Z131 (F01-F06; see triage) |
 
-| Z222 | Regular Expression Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/regular-expression-improvements-in-dotnet-7 | todo | pattern rewrites usable by hand (found by E05) |
+| Z222 | Regular Expression Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/regular-expression-improvements-in-dotnet-7 | skipped | covered by E03-F16, E05-F16, E07-F27 (Z131) |
 
 | Z223 | Euclidean Affine Functions (Neri, Schneider) | https://arxiv.org/pdf/2102.06959.pdf | skipped | no game hot-path case; code GPL-3.0 (Z092) |
 
 | Z224 | Unity mono branch-opts.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/branch-opts.c | done | read for E06 |
 
-| Z225 | SIMD byte lookup, universal algorithm (Mula) | http://0x80.pl/articles/simd-byte-lookup.html#universal-algorithm | todo | SearchValues ASCII set test; Burst pshufb/tbl (found by E06) |
+| Z225 | SIMD byte lookup, universal algorithm (Mula) | http://0x80.pl/articles/simd-byte-lookup.html#universal-algorithm | done | Z131 (F01-F06; see triage) |
 
-| Z226 | Validating hex parse (Mula, 2022) | http://0x80.pl/notesen/2022-01-17-validating-hex-parse.html#algorithm-3-by-geoff-langdale | todo | vectorized hex decode; Burst candidate (found by E06) |
+| Z226 | Validating hex parse (Mula, 2022) | http://0x80.pl/notesen/2022-01-17-validating-hex-parse.html#algorithm-3-by-geoff-langdale | done | Z131 (F01-F06; see triage) |
 
 | Z227 | Computing the number of digits of an integer even faster (Lemire) | https://lemire.me/blog/2021/06/03/computing-the-number-of-digits-of-an-integer-even-faster/ | done | Z092-F02: Willets digit count 1.5-2x faster than compare chain on x64 Mono with varying lengths |
 
@@ -797,9 +797,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z242 | Unity mono local-propagation.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/local-propagation.c | done | read for E07 |
 
-| Z243 | Teddy in AsciiStringSearchValuesTeddyBase.cs | https://github.com/dotnet/runtime/blob/122d97b4674681745a0c335ace2c5231b1da7a96/src/libraries/System.Private.CoreLib/src/System/SearchValues/Strings/AsciiStringSearchValuesTeddyBase.cs#L17-L94 | todo | vectorized multi-string prefilter; Burst candidate (found by E07) |
+| Z243 | Teddy in AsciiStringSearchValuesTeddyBase.cs | https://github.com/dotnet/runtime/blob/122d97b4674681745a0c335ace2c5231b1da7a96/src/libraries/System.Private.CoreLib/src/System/SearchValues/Strings/AsciiStringSearchValuesTeddyBase.cs#L17-L94 | skipped | covered by E07-F25 (Z131) |
 
-| Z244 | intel/hyperscan | https://github.com/intel/hyperscan | todo | SIMD multi-pattern search origin (found by E07) |
+| Z244 | intel/hyperscan | https://github.com/intel/hyperscan | todo | Z group 14 continuation (see Z131.md Left to do) |
 
 | Z245 | Arm64 Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/Arm64-performance-improvements-in-dotnet-7/ | todo | Arm64 codegen Mono lacks (found by E07) |
 
@@ -807,7 +807,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | todo | regex benchmark corpus (found by E07) |
+| Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | todo | Z group 14 continuation (see Z131.md Left to do) |
 
 | Z249 | Unity mono support/zlib-helper.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/support/zlib-helper.c | done | read for E08 |
 
@@ -997,23 +997,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | todo | Mathf.Epsilon and Approximately (found by I01) |
 
-| Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | todo | stage 2 design reusing stage 1 (found by I08) |
+| Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | todo | Z group 14 continuation (see Z131.md Left to do) |
 
-| Z344 | Number Parsing at a Gigabyte per Second (Lemire) | https://arxiv.org/abs/2101.11408 | todo | Eisel-Lemire float parsing (found by I08) |
+| Z344 | Number Parsing at a Gigabyte per Second (Lemire) | https://arxiv.org/abs/2101.11408 | done | Z131 (F01-F06; see triage) |
 
-| Z345 | Fast number parsing without fallback (Mushtak, Lemire) | https://arxiv.org/abs/2212.06644 | todo | removes the slow path (found by I08) |
+| Z345 | Fast number parsing without fallback (Mushtak, Lemire) | https://arxiv.org/abs/2212.06644 | done | Z131 (F01-F06; see triage) |
 
-| Z346 | fast_float | https://github.com/fastfloat/fast_float | todo | reference float parser (found by I08) |
+| Z346 | fast_float | https://github.com/fastfloat/fast_float | done | Z131 (F01-F06; see triage) |
 
-| Z347 | lemire/validateutf8-experiments | https://github.com/lemire/validateutf8-experiments | todo | UTF-8 paper benchmarks (found by I08) |
+| Z347 | lemire/validateutf8-experiments | https://github.com/lemire/validateutf8-experiments | done | Z131 (F01-F06; see triage) |
 
-| Z348 | simdutf | https://github.com/simdutf/simdutf | todo | UTF-8/UTF-16 validation, transcoding, base64 (found by I08) |
+| Z348 | simdutf | https://github.com/simdutf/simdutf | done | Z131 (F01-F06; see triage) |
 
-| Z349 | Hoehrmann UTF-8 DFA decoder | http://bjoern.hoehrmann.de/utf-8/decoder/dfa/ | todo | table DFA managed fallback (found by I08) |
+| Z349 | Hoehrmann UTF-8 DFA decoder | http://bjoern.hoehrmann.de/utf-8/decoder/dfa/ | done | Z131 (F01-F06; see triage) |
 
-| Z350 | Mula, SIMD byte lookup | http://0x80.pl/articles/simd-byte-lookup.html | todo | nibble-table classification variants (found by I08) |
+| Z350 | Mula, SIMD byte lookup | http://0x80.pl/articles/simd-byte-lookup.html | done | Z131 (F01-F06; see triage) |
 
-| Z351 | Faster Base64 using AVX2 (Mula, Lemire) | https://arxiv.org/abs/1704.00605 | todo | shuffle lookup for base64 (found by I08) |
+| Z351 | Faster Base64 using AVX2 (Mula, Lemire) | https://arxiv.org/abs/1704.00605 | done | Z131 (F01-F06; see triage) |
 
 | Z352 | Highway instruction matrix | https://github.com/google/highway/blob/master/g3doc/instruction_matrix.md | skipped | covered by I11-F06, I11-F04, E07-F09 (Z092) |
 
@@ -1053,7 +1053,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z370 | Converting integers to fix-digit representations quickly (Lemire) | https://lemire.me/blog/2021/11/18/converting-integers-to-fix-digit-representations-quickly/ | done | Z092-F03: fixed-digit conversion |
 
-| Z371 | simdutf/SimdBase64 | https://github.com/simdutf/SimdBase64 | todo | C# base64 with .NET intrinsics, MIT (found by I06) |
+| Z371 | simdutf/SimdBase64 | https://github.com/simdutf/SimdBase64 | done | Z131 (F01-F06; see triage) |
 
 | Z372 | LLVM Vectorizers.rst at llvmorg-21.1.8 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/docs/Vectorizers.rst | skipped | covered by H02 (llvmorg-21.1.8) (Z069) |
 
@@ -1559,9 +1559,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z623 | Ultra profiler (xoofx) | https://github.com/xoofx/ultra | todo | ETW sampling profiler; Mono JIT frames via Unity ETW module, IL2CPP/Burst via PDBs? (found by M06) |
 
-| Z624 | Introducing Sep (nietras) | https://nietras.com/2023/06/05/introducing-sep/ | todo | SIMD CSV parsing, pack-then-permute movemask (M06-F02) (found by M06) |
+| Z624 | Introducing Sep (nietras) | https://nietras.com/2023/06/05/introducing-sep/ | todo | Z group 14 continuation (see Z131.md Left to do) |
 
-| Z625 | Markdig repository | https://github.com/xoofx/markdig | todo | allocation-free parser helpers (StringSlice, CharacterMap IndexOfAny) (found by M06) |
+| Z625 | Markdig repository | https://github.com/xoofx/markdig | todo | Z group 14 continuation (see Z131.md Left to do) |
 
 | Z626 | Inigo Quilez, float small and random | https://iquilezles.org/articles/sfrand/ | done | Z092: exponent-bits float trick ~2x NextFloat |
 
@@ -1692,3 +1692,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z689 | jonmat/FastIndex | https://github.com/jonmat/FastIndex | todo | MIT C# xor-filter index; check C# 9 port (found by Z092) |
 
 | Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | todo | cited by simdcomp; I06-F13 covers the library (found by Z092) |
+
+| Z691 | Mula and Lemire, Base64 encoding and decoding at almost the speed of a memory copy | https://arxiv.org/abs/1910.05109 | todo | AVX-512 follow-up to Z351, basis of SimdBase64 kernels (found by Z131) |
+
+| Z692 | gfoidl.Base64 | https://github.com/gfoidl/Base64 | todo | managed SSSE3/AVX2 Base64 in C#, reference for a Burst port (found by Z131) |
+
+| Z693 | WojciechMula toys simd-parse-hex | https://github.com/WojciechMula/toys/tree/master/simd-parse-hex | todo | benchmark code for Z226 (found by Z131) |
