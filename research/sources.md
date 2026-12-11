@@ -963,39 +963,39 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z325 | ivmai/bdwgc ChangeLog | https://github.com/ivmai/bdwgc/blob/master/ChangeLog | done | read by Z group 4 (see Z010.md) |
 
-| Z326 | raspofabs/dodbooksourcecode (MIT) | https://github.com/raspofabs/dodbooksourcecode | todo | DOD book C++ benchmarks; candidates for Burst/IL2CPP E5 ports (found by I02) |
+| Z326 | raspofabs/dodbooksourcecode (MIT) | https://github.com/raspofabs/dodbooksourcecode | done | Z326: triage only; DOD-book kernels nominated for later E5 ports (MIT) |
 
-| Z327 | Pitfalls of Object Oriented Programming (Albrecht, GCAP 2009) | https://harmful.cat-v.org/software/OO_programming/_pdf/Pitfalls_of_Object_Oriented_Programming_GCAP_09.pdf | todo | dirty flag vs mispredict, scene-graph flattening (found by I02) |
+| Z327 | Pitfalls of Object Oriented Programming (Albrecht, GCAP 2009) | https://harmful.cat-v.org/software/OO_programming/_pdf/Pitfalls_of_Object_Oriented_Programming_GCAP_09.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z328 | Data-Oriented Design (Llopis, 2009) | https://gamesfromwithin.com/data-oriented-design | todo | article that named DOD (found by I02) |
+| Z328 | Data-Oriented Design (Llopis, 2009) | https://gamesfromwithin.com/data-oriented-design | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z329 | What Every Programmer Should Know About Memory (Drepper) | https://www.akkadia.org/drepper/cpumemory.pdf | todo | caches, TLB, non-temporal stores (found by I02) |
+| Z329 | What Every Programmer Should Know About Memory (Drepper) | https://www.akkadia.org/drepper/cpumemory.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z330 | Out of the Tar Pit (Moseley, Marks) | https://curtclifton.net/papers/MoseleyMarks06a.pdf | todo | relational model of state; design only (found by I02) |
+| Z330 | Out of the Tar Pit (Moseley, Marks) | https://curtclifton.net/papers/MoseleyMarks06a.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z331 | Valgrind Cachegrind manual | https://valgrind.org/docs/manual/cg-manual.html | todo | cache-miss measurement, native Linux only (found by I02) |
+| Z331 | Valgrind Cachegrind manual | https://valgrind.org/docs/manual/cg-manual.html | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z332 | Array Layouts for Comparison-Based Searching (Khuong, Morin) | https://arxiv.org/pdf/1509.05053.pdf | todo | Eytzinger and B-tree layouts (found by I01) |
+| Z332 | Array Layouts for Comparison-Based Searching (Khuong, Morin) | https://arxiv.org/pdf/1509.05053.pdf | done | Z326-F01/F02: Eytzinger fastest in cache (Mono 1.6-2x, IL2CPP 1.3-1.4x); in RAM touch-ahead Eytzinger or S+ tree; Burst S+ tree 2.4-4.6x |
 
-| Z333 | sslotin/amh-code | https://github.com/sslotin/amh-code | todo | Algorithmica benchmark code; no license, reference only (found by I01) |
+| Z333 | sslotin/amh-code | https://github.com/sslotin/amh-code | done | Z326: triage only; amh-code has no license, reference only |
 
-| Z334 | Practical Trade-Offs for the Prefix-Sum Problem (Pibiri, Venturini) | https://arxiv.org/pdf/2006.14552.pdf | todo | segment and Fenwick trees (found by I01) |
+| Z334 | Practical Trade-Offs for the Prefix-Sum Problem (Pibiri, Venturini) | https://arxiv.org/pdf/2006.14552.pdf | done | Z326-F04: linear scan to ~128 items, Fenwick beyond (6-70x at 512-16,384) when every pick follows an update |
 
-| Z335 | Faster Remainder by Direct Computation (Lemire, Kaser, Kurz) | https://arxiv.org/pdf/1902.01961.pdf | todo | fastmod and divisibility test (found by I01) |
+| Z335 | Faster Remainder by Direct Computation (Lemire, Kaser, Kurz) | https://arxiv.org/pdf/1902.01961.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z336 | Anatomy of High-Performance Matrix Multiplication (Goto, van de Geijn) | https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf | todo | blocking scheme (found by I01) |
+| Z336 | Anatomy of High-Performance Matrix Multiplication (Goto, van de Geijn) | https://www.cs.utexas.edu/~flame/pubs/GotoTOMS_revision.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z337 | SIMD-ized index of minimum (Mula) | http://0x80.pl/notesen/2018-10-03-simd-index-of-min.html | todo | vector argmin (found by I01) |
+| Z337 | SIMD-ized index of minimum (Mula) | http://0x80.pl/notesen/2018-10-03-simd-index-of-min.html | done | Z326-F03: Burst float4 math.select argmin 4-5x scalar, 2.6-3x I01-F24 block form; Mono/IL2CPP plain loop best |
 
-| Z338 | Faster Population Counts Using AVX2 Instructions (Mula, Kurz, Lemire) | https://arxiv.org/pdf/1611.07612.pdf | todo | popcount method (found by I01) |
+| Z338 | Faster Population Counts Using AVX2 Instructions (Mula, Kurz, Lemire) | https://arxiv.org/pdf/1611.07612.pdf | done | Z326-F05: Harley-Seal 1.5-1.7x SWAR on Mono and IL2CPP; Burst math.countbits 0.25 ns/word AVX2 |
 
-| Z339 | What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg) | https://www.itu.dk/~sestoft/bachelor/IEEE754_article.pdf | todo | rounding and error analysis (found by I01) |
+| Z339 | What Every Computer Scientist Should Know About Floating-Point Arithmetic (Goldberg) | https://www.itu.dk/~sestoft/bachelor/IEEE754_article.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z340 | Printing Floating-Point Numbers Quickly and Accurately (Loitsch, Grisu) | https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf | todo | float-to-string algorithm; for strings research (found by I01) |
+| Z340 | Printing Floating-Point Numbers Quickly and Accurately (Loitsch, Grisu) | https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
 | Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | todo | ARMv8 estimate accuracy and refinement steps (found by I01) |
 
-| Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | todo | Mathf.Epsilon and Approximately (found by I01) |
+| Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | partial | Z326-F06: Mathf.Approximately ~125 ns on Mono x64 (Mathf.Abs icall not inlined); IL2CPP Mathf code and timing left |
 
 | Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | todo | Z group 14 continuation (see Z131.md Left to do) |
 
@@ -1029,15 +1029,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z358 | Sollya (fpminimax) | https://www.sollya.org/ | skipped | covered by I17-F03 (tool triage) (Z069) |
 
-| Z359 | Anatomy of High-Performance Many-Threaded Matrix Multiplication (IPDPS 2014) | https://github.com/flame/blis#citations | todo | which GEMM loop to parallelize (found by I17) |
+| Z359 | Anatomy of High-Performance Many-Threaded Matrix Multiplication (IPDPS 2014) | https://github.com/flame/blis#citations | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z360 | BLIS PerformanceSmall.md | https://github.com/flame/blis/blob/master/docs/PerformanceSmall.md | todo | small and skinny products, closest to game data; not read (found by I17) |
+| Z360 | BLIS PerformanceSmall.md | https://github.com/flame/blis/blob/master/docs/PerformanceSmall.md | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z361 | Eigen TopicAliasing and FixedSizeVectorizable docs | https://gitlab.com/libeigen/eigen/-/tree/master/doc | todo | aliasing rules, fixed-size alignment; not read (found by I17) |
+| Z361 | Eigen TopicAliasing and FixedSizeVectorizable docs | https://gitlab.com/libeigen/eigen/-/tree/master/doc | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z362 | PPC Chapter 2 assembly pages | https://ppc.cs.aalto.fi/ch2/ | todo | annotated compiler output per kernel version (found by I15) |
+| Z362 | PPC Chapter 2 assembly pages | https://ppc.cs.aalto.fi/ch2/ | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z363 | PPC Lecture 6 (parallel algorithms) | https://ppc.cs.aalto.fi/lecture6/ | todo | prefix sum, pointer jumping, work-depth; not read (found by I15) |
+| Z363 | PPC Lecture 6 (parallel algorithms) | https://ppc.cs.aalto.fi/lecture6/ | skipped | covered, background or triage only (see Z326 triage) |
 
 | Z364 | lemire/testingRNG | https://github.com/lemire/testingRNG | skipped | covered by I06-F11 (Z092) |
 
@@ -1698,3 +1698,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z692 | gfoidl.Base64 | https://github.com/gfoidl/Base64 | todo | managed SSSE3/AVX2 Base64 in C#, reference for a Burst port (found by Z131) |
 
 | Z693 | WojciechMula toys simd-parse-hex | https://github.com/WojciechMula/toys/tree/master/simd-parse-hex | todo | benchmark code for Z226 (found by Z131) |
+
+| Z694 | Khuong and Morin arraylayout code and results | https://github.com/patmorin/arraylayout | todo | CC BY 4.0 code for every search layout, results from ~50 machines (found by Z326) |
+
+| Z695 | jermp/psds | https://github.com/jermp/psds | todo | MIT prefix-sum structures behind Z326-F04 (found by Z326) |
+
+| Z696 | WojciechMula/sse-popcount | https://github.com/WojciechMula/sse-popcount | todo | BSD-2 popcount kernels incl. scalar Harley-Seal and NEON (found by Z326) |
+
+| Z697 | CountOnes/hamming_weight | https://github.com/CountOnes/hamming_weight | todo | popcount paper code, license not checked (found by Z326) |
+
+| Z698 | WojciechMula toys simd-min-index | https://github.com/WojciechMula/toys/tree/master/simd-min-index | todo | Mula argmin code, license not checked (found by Z326) |
+
+| Z699 | Drepper on LWN (What every programmer should know about memory) | https://lwn.net/Articles/255364/ | todo | HTML route to the cpumemory PDF; only part 5 read (found by Z326) |
