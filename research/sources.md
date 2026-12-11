@@ -495,7 +495,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z091 | dotnet/runtime microbenchmark skill | https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md | todo | benchmark design rules (read by C02) (found by C02) |
 
-| Z092 | dotnet/runtime vectorization skill | https://github.com/dotnet/runtime/tree/main/.github/skills/vectorization | todo | SIMD rules, fits C07 (found by C02) |
+| Z092 | dotnet/runtime vectorization skill | https://github.com/dotnet/runtime/tree/main/.github/skills/vectorization | skipped | covered by C07, C12, B06, I11 (Z092) |
 
 | Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | todo | review criteria, ideas for plugin review skill (found by C02) |
 
@@ -503,11 +503,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z095 | Unity Reference-Only License | https://unity3d.com/legal/licenses/Unity_Reference_Only_License | todo | license of reference source: limits quoting (found by B19) |
 
-| Z096 | Previous full vectorization guideline | https://github.com/dotnet/runtime/blob/82d6d4678a8dc4661d2ab134cc1ff28922ae9f68/docs/coding-guidelines/vectorization-guidelines.md | todo | sections no longer on main (read by C07) (found by C07) |
+| Z096 | Previous full vectorization guideline | https://github.com/dotnet/runtime/blob/82d6d4678a8dc4661d2ab134cc1ff28922ae9f68/docs/coding-guidelines/vectorization-guidelines.md | skipped | covered by C07, C12, B06, I11 (Z092) |
 
 | Z097 | BoundedMemory (dotnet/runtime test utility) | https://github.com/dotnet/runtime/blob/main/src/libraries/Common/tests/TestUtilities/System/Buffers/BoundedMemory.Creation.cs | todo | guard-page design for a Unity test helper (found by C07) |
 
-| Z098 | dotnet/runtime vectorization tracking issue | https://github.com/dotnet/runtime/issues/64451 | todo | reviewed vectorized implementations (found by C07) |
+| Z098 | dotnet/runtime vectorization tracking issue | https://github.com/dotnet/runtime/issues/64451 | skipped | covered by C07, C12, B06, I11 (Z092) |
 
 | Z099 | dotnet/runtime GC hole PR | https://github.com/dotnet/runtime/pull/73768 | todo | managed-ref arithmetic failure case (found by C07) |
 
@@ -527,7 +527,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z107 | dotnet/skills microbenchmarking skill | https://github.com/dotnet/skills/tree/main/plugins/dotnet-diag/skills/microbenchmarking | todo | BDN design and run practice; main parts read for C12-F20, references skimmed (found by C12) |
 
-| Z108 | dotnet/skills vectorization skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-advanced/skills/vectorization/SKILL.md | todo | SIMD review checklist; duplicates C07 except LINQ note (C12-F13) (found by C12) |
+| Z108 | dotnet/skills vectorization skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-advanced/skills/vectorization/SKILL.md | skipped | covered by C07, C12, B06, I11 (Z092) |
 
 | Z109 | dotnet/skills eval quality gate | https://github.com/dotnet/skills/blob/main/eng/eval-quality/README.md | todo | 22 structural eval defects, sign-test derivation; model for plugin evals; not read (found by C12) |
 
@@ -545,7 +545,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z116 | Scalable Statistics Counters (Dice, Lev, Moir) | https://dl.acm.org/doi/10.1145/2486159.2486182 | skipped | covered (Z055 triage) |
 
-| Z117 | dotnet/designs platform-intrinsics | https://github.com/dotnet/designs/blob/main/accepted/2018/platform-intrinsics.md | todo | design rationale for the hardware intrinsics model (found by C10) |
+| Z117 | dotnet/designs platform-intrinsics | https://github.com/dotnet/designs/blob/main/accepted/2018/platform-intrinsics.md | done | Z092: design rationale checked against Burst |
 
 | Z118 | dotnet/runtime PR 108153 (deabstraction) | https://github.com/dotnet/runtime/pull/108153 | todo | .NET 10 escape-analysis work (found by C10) |
 
@@ -563,7 +563,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | done | Z055: misaligned Interlocked faults on ARM64 (both backends); x64 atomic within a cache line |
 
-| Z126 | SharpFuzz | https://github.com/Metalnem/sharpfuzz | todo | fuzzer for unsafe parsing code; .NET builds of a Unity library only (found by D04) |
+| Z126 | SharpFuzz | https://github.com/Metalnem/sharpfuzz | skipped | covered or triage only (see Z126 triage) |
 
 | Z127 | dotnet/docs SIMD article source and snippets | https://github.com/dotnet/docs/blob/main/docs/standard/simd.md | done | read for D06 |
 
@@ -585,19 +585,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z136 | dotnet/sdk NetAnalyzers source | https://github.com/dotnet/sdk/tree/main/src/Microsoft.CodeAnalysis.NetAnalyzers | done | read for D01 (main 20befcbb) |
 
-| Z137 | NetAnalyzers release table | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/src/Microsoft.CodeAnalysis.NetAnalyzers/AnalyzerReleases.Shipped.md | todo | release, category, default state per rule ID (found by D01) |
+| Z137 | NetAnalyzers release table | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/src/Microsoft.CodeAnalysis.NetAnalyzers/AnalyzerReleases.Shipped.md | done | Z126: NetAnalyzers 10.0.405 loads in 6.6 |
 
-| Z138 | NetAnalyzers configuration options | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/docs/analyzer-configuration.md | todo | all dotnet_code_quality.* options (found by D01) |
+| Z138 | NetAnalyzers configuration options | https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/docs/analyzer-configuration.md | done | Z126: one .globalconfig per assembly, is_global = true required, no merge, .editorconfig ignored |
 
 | Z139 | Microsoft.Unity.Analyzers | https://github.com/microsoft/Microsoft.Unity.Analyzers | done | N04.md (13 findings): Meziantou 3.0.323 last loadable (roslyn4.8), MUA 1.28.0 loads and USP suppressors work; MA0004/0016/0008 misfit Unity, MA0192 boxes on Mono, MA0031 allocates |
 
-| Z140 | Unity Manual: analyzer scope and diagnostics | https://docs.unity3d.com/6000.6/Documentation/Manual/analyzer-scope-and-diagnostics.html | todo | ruleset scheme and RoslynAnalyzer label (found by D01) |
+| Z140 | Unity Manual: analyzer scope and diagnostics | https://docs.unity3d.com/6000.6/Documentation/Manual/analyzer-scope-and-diagnostics.html | done | Z126: Assets-subfolder analyzer attaches to all assemblies incl. packages; Info diagnostics never reach Console (no /errorlog) |
 
 | Z141 | Unity built-in analyzers (local) | Editor/Data/Tools/BuildPipeline/Unity.Analyzers/ | done | N04.md (13 findings): Meziantou 3.0.323 last loadable (roslyn4.8), MUA 1.28.0 loads and USP suppressors work; MA0004/0016/0008 misfit Unity, MA0192 boxes on Mono, MA0031 allocates |
 
-| Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | todo | allocation analyzers; alternative to the heap-allocation analyzer in analyzer-severity.md (found by D01) |
+| Z142 | Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | https://www.nuget.org/packages/Microsoft.CodeAnalysis.PerformanceSensitiveAnalyzers | done | Z126: PSA loads up to 3.11.0-beta1.26226.5; reports only in [PerformanceSensitive] members; 3.12/5.0 fail silently (CS8032) |
 
-| Z143 | dotnet/runtime issue 49944 | https://github.com/dotnet/runtime/issues/49944 | todo | background for CA1852 (seal internal types) (found by D01) |
+| Z143 | dotnet/runtime issue 49944 | https://github.com/dotnet/runtime/issues/49944 | skipped | covered or triage only (see Z126 triage) |
 
 | Z144 | dotnet/docs source of C# performance pages | https://github.com/dotnet/docs/tree/main/docs/csharp/advanced-topics/performance | done | read for D08 |
 
@@ -671,7 +671,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z179 | ReSharper Heap Allocations Viewer plugin | https://github.com/controlflow/resharper-heapview | done | N05.md (16 findings): Roslynator 5.0.1 (roslyn4.7), ErrorProne Core 0.7.0-beta.1 and Structs 0.6.1-beta.1 load in 6.6; RCS1077 wrong on Unity LINQ, enable RCS1080/RCS1198; EPS threshold 80 B; HeapView IDE-only |
 
-| Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | todo | RequireStaticDelegate, NoEnumeration, Pure, DefaultEqualityUsage; not read (found by N01) |
+| Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | done | Z126: JetBrains annotation attributes with perf weight |
 
 | Z181 | Custom == operator, should we keep it? (Unity blog) | https://blogs.unity3d.com/2014/05/16/custom-operator-should-we-keep-it/ | todo | origin of null-comparison inspections (found by N02) |
 
@@ -691,7 +691,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z189 | mono/corefx at Unity's pinned commit | https://github.com/mono/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42 | done | read for E02 |
 
-| Z190 | Using .NET hardware intrinsics API to accelerate machine learning scenarios | https://devblogs.microsoft.com/dotnet/using-net-hardware-intrinsics-api-to-accelerate-machine-learning-scenarios/ | todo | worked SIMD kernels translatable to Burst (found by E02) |
+| Z190 | Using .NET hardware intrinsics API to accelerate machine learning scenarios | https://devblogs.microsoft.com/dotnet/using-net-hardware-intrinsics-api-to-accelerate-machine-learning-scenarios/ | skipped | covered by C07, C12, B06, I11 (Z092) |
 
 | Z191 | Performance Improvements in .NET Core (2.0) | https://blogs.msdn.microsoft.com/dotnet/2017/06/07/performance-improvements-in-net-core/ | todo | predecessor post; ConcurrentQueue design and LINQ iterators Unity's 2.1-era library still has (found by E02) |
 
@@ -709,13 +709,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | todo | SSE2/Vector<T> range-check, narrow, widen loops to port to Burst (found by E03) |
 
-| Z199 | dotnet/runtime#406 (Dictionary fastmod) | https://github.com/dotnet/runtime/pull/406 | todo | fastmod for prime-sized hash tables (found by E03) |
+| Z199 | dotnet/runtime#406 (Dictionary fastmod) | https://github.com/dotnet/runtime/pull/406 | skipped | covered by I06-F01, E05-F08 (Z092) |
 
 | Z200 | ErrorProne.NET hackathon branch | https://github.com/SergeyTeplyakov/ErrorProne.NET/tree/hackathon | done | read for N05 (f454c37) |
 
-| Z201 | Heap Allocation Analyzer (RoslynClrHeapAllocationAnalyzer) | https://github.com/microsoft/RoslynClrHeapAllocationAnalyzer | todo | compile-time allocation analyzer; knowledge cites HAA IDs; maintenance and Roslyn version open (audit.md) (found by N05) |
+| Z201 | Heap Allocation Analyzer (RoslynClrHeapAllocationAnalyzer) | https://github.com/microsoft/RoslynClrHeapAllocationAnalyzer | done | Z126: original Heap Allocation Analyzer archived (2020); PSA is its maintained form |
 
-| Z202 | Heap Allocations Viewer on JetBrains Marketplace | https://plugins.jetbrains.com/plugin/9223-heap-allocations-viewer | todo | supported Rider builds per version (found by N05) |
+| Z202 | Heap Allocations Viewer on JetBrains Marketplace | https://plugins.jetbrains.com/plugin/9223-heap-allocations-viewer | skipped | covered or triage only (see Z126 triage) |
 
 | Z203 | Boxing occurrence in C# (Stack Overflow) | http://stackoverflow.com/questions/7995606/boxing-occurrence-in-c-sharp | todo | boxing-case checklist against Unity backends (found by N05) |
 
@@ -735,17 +735,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | done | Z031-F03: Mono does not inline Queue MoveNext; hand pow2 ring 2x Mono, 1.1-1.9x IL2CPP |
 
-| Z212 | Unity Manual: Serialization rules analyzer reference | https://docs.unity3d.com/Manual/script-serialization-analyzer.html | todo | built-in UAC1000-UAC1022 serialization rules (found by N04) |
+| Z212 | Unity Manual: Serialization rules analyzer reference | https://docs.unity3d.com/Manual/script-serialization-analyzer.html | skipped | covered or triage only (see Z126 triage) |
 
-| Z213 | Unity Manual: Incompatible .NET API reference | https://docs.unity3d.com/Manual/dotnet-incompatible-api.html | todo | built-in UAC compatibility rules, rejected BCL calls (found by N04) |
+| Z213 | Unity Manual: Incompatible .NET API reference | https://docs.unity3d.com/Manual/dotnet-incompatible-api.html | skipped | covered or triage only (see Z126 triage) |
 
-| Z214 | Unity Manual: Domain reloading | https://docs.unity3d.com/Manual/domain-reloading.html | todo | statics-cleanup analysis (UAL), static reset (found by N04) |
+| Z214 | Unity Manual: Domain reloading | https://docs.unity3d.com/Manual/domain-reloading.html | done | Z126-F08: UAL0010-UAL0013 are errors; reset registration compiles into players |
 
-| Z215 | Meziantou.Analyzer comparison with other analyzers | https://github.com/meziantou/Meziantou.Analyzer/blob/main/docs/comparison-with-other-analyzers.md | todo | MA to CA/IDE rule map (found by N04) |
+| Z215 | Meziantou.Analyzer comparison with other analyzers | https://github.com/meziantou/Meziantou.Analyzer/blob/main/docs/comparison-with-other-analyzers.md | skipped | covered or triage only (see Z126 triage) |
 
-| Z216 | Meziantou.Analyzer: Drop support for Roslyn 4.x | https://github.com/meziantou/Meziantou.Analyzer/commit/27cbef681bfa6ddaeb97ed68cb765004d589c113 | todo | Unity 6.6 loading cut-off (found by N04) |
+| Z216 | Meziantou.Analyzer: Drop support for Roslyn 4.x | https://github.com/meziantou/Meziantou.Analyzer/commit/27cbef681bfa6ddaeb97ed68cb765004d589c113 | skipped | covered or triage only (see Z126 triage) |
 
-| Z217 | Optimize struct performances using StructLayout (Meziantou blog) | https://www.meziantou.net/optimize-struct-performances-using-structlayout.htm | todo | CoreCLR premise of MA0008, not shared by Unity (A19-F08) (found by N04) |
+| Z217 | Optimize struct performances using StructLayout (Meziantou blog) | https://www.meziantou.net/optimize-struct-performances-using-structlayout.htm | skipped | covered or triage only (see Z126 triage) |
 
 | Z218 | Faster remainders when the divisor is a constant (Lemire) | https://lemire.me/blog/2019/02/08/faster-remainders-when-the-divisor-is-a-constant-beating-compilers-and-libdivide | todo | fastmod by hand (found by E05) |
 
@@ -757,7 +757,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z222 | Regular Expression Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/regular-expression-improvements-in-dotnet-7 | todo | pattern rewrites usable by hand (found by E05) |
 
-| Z223 | Euclidean Affine Functions (Neri, Schneider) | https://arxiv.org/pdf/2102.06959.pdf | todo | multiply-shift date math (found by E05) |
+| Z223 | Euclidean Affine Functions (Neri, Schneider) | https://arxiv.org/pdf/2102.06959.pdf | skipped | no game hot-path case; code GPL-3.0 (Z092) |
 
 | Z224 | Unity mono branch-opts.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/branch-opts.c | done | read for E06 |
 
@@ -765,11 +765,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z226 | Validating hex parse (Mula, 2022) | http://0x80.pl/notesen/2022-01-17-validating-hex-parse.html#algorithm-3-by-geoff-langdale | todo | vectorized hex decode; Burst candidate (found by E06) |
 
-| Z227 | Computing the number of digits of an integer even faster (Lemire) | https://lemire.me/blog/2021/06/03/computing-the-number-of-digits-of-an-integer-even-faster/ | todo | branch-free digit count, C# 9 (found by E06) |
+| Z227 | Computing the number of digits of an integer even faster (Lemire) | https://lemire.me/blog/2021/06/03/computing-the-number-of-digits-of-an-integer-even-faster/ | done | Z092-F02: Willets digit count 1.5-2x faster than compare chain on x64 Mono with varying lengths |
 
-| Z228 | Three optimization tips for C++ (Alexandrescu) | https://engineering.fb.com/2013/03/15/developer-tools/three-optimization-tips-for-c/ | todo | digit counting, two digits per division (found by E06) |
+| Z228 | Three optimization tips for C++ (Alexandrescu) | https://engineering.fb.com/2013/03/15/developer-tools/three-optimization-tips-for-c/ | done | Z092-F03: hand int formatting 3-15x faster than TryFormat; FixedString.Append(int) 120-690 ns |
 
-| Z229 | lemire/fastrange | https://github.com/lemire/fastrange | todo | multiply-shift range mapping (found by E06) |
+| Z229 | lemire/fastrange | https://github.com/lemire/fastrange | skipped | covered by I06-F07 (Z092) |
 
 | Z230 | Arm64 Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/this-arm64-performance-in-dotnet-8 | todo | csel/cinc, ldp/stp pairing for ARM64 targets (found by E06) |
 
@@ -1015,15 +1015,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z351 | Faster Base64 using AVX2 (Mula, Lemire) | https://arxiv.org/abs/1704.00605 | todo | shuffle lookup for base64 (found by I08) |
 
-| Z352 | Highway instruction matrix | https://github.com/google/highway/blob/master/g3doc/instruction_matrix.md | todo | instruction count per op per target (found by I11) |
+| Z352 | Highway instruction matrix | https://github.com/google/highway/blob/master/g3doc/instruction_matrix.md | skipped | covered by I11-F06, I11-F04, E07-F09 (Z092) |
 
-| Z353 | Highway op wishlist | https://github.com/google/highway/blob/master/g3doc/op_wishlist.md | todo | ops missing or emulated poorly (found by I11) |
+| Z353 | Highway op wishlist | https://github.com/google/highway/blob/master/g3doc/op_wishlist.md | skipped | wishlist, nothing usable (Z092) |
 
-| Z354 | Vectorized and performance-portable Quicksort (Blacher et al.) | https://arxiv.org/abs/2205.05982 | todo | compress table and partition design (found by I11) |
+| Z354 | Vectorized and performance-portable Quicksort (Blacher et al.) | https://arxiv.org/abs/2205.05982 | done | Z092-F07: vqsort partition on math.compress table-driven on SSE4/AVX2, branches on ARM64/SSE2; Burst port untimed |
 
-| Z355 | VCL manual | https://github.com/vectorclass/manual | todo | performance chapter, permute and lookup costs (found by I11) |
+| Z355 | VCL manual | https://github.com/vectorclass/manual | skipped | covered by I11 (Z092) |
 
-| Z356 | dzaima intrinsics viewer | https://github.com/dzaima/intrinsics-viewer | todo | searchable x86/Arm intrinsic reference, MIT (found by I11) |
+| Z356 | dzaima intrinsics viewer | https://github.com/dzaima/intrinsics-viewer | skipped | lookup tool, no performance claim, MIT (Z092) |
 
 | Z357 | SLEEF paper (Shibata, Petrogalli, IEEE TPDS 2020) | https://doi.org/10.1109/TPDS.2019.2960333 | skipped | covered by I17-F01..F07, Z069-F06 (Z069) |
 
@@ -1039,19 +1039,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z363 | PPC Lecture 6 (parallel algorithms) | https://ppc.cs.aalto.fi/lecture6/ | todo | prefix sum, pointer jumping, work-depth; not read (found by I15) |
 
-| Z364 | lemire/testingRNG | https://github.com/lemire/testingRNG | todo | RNG quality and speed, Apache-2.0 (found by I06) |
+| Z364 | lemire/testingRNG | https://github.com/lemire/testingRNG | skipped | covered by I06-F11 (Z092) |
 
-| Z365 | lemire/batched_random | https://github.com/lemire/batched_random | todo | batched bounded random for shuffles, MIT (found by I06) |
+| Z365 | lemire/batched_random | https://github.com/lemire/batched_random | done | Z092: exact Lemire bounded random 1.5x NextInt; batching does not pay |
 
-| Z366 | fast-pack/streamvbyte | https://github.com/fast-pack/streamvbyte | todo | SIMD integer compression, Apache-2.0 (found by I06) |
+| Z366 | fast-pack/streamvbyte | https://github.com/fast-pack/streamvbyte | skipped | covered by I06-F13 (Z092) |
 
-| Z367 | fast-pack/simdcomp | https://github.com/fast-pack/simdcomp | todo | SIMD binary packing of sorted integers, BSD-3 (found by I06) |
+| Z367 | fast-pack/simdcomp | https://github.com/fast-pack/simdcomp | done | Z092-F08: simdcomp unpack needs one routine per bit width; untimed |
 
-| Z368 | FastFilter/xor_singleheader | https://github.com/FastFilter/xor_singleheader | todo | xor and binary fuse filters, Apache-2.0 (found by I06) |
+| Z368 | FastFilter/xor_singleheader | https://github.com/FastFilter/xor_singleheader | done | Z092: binary fuse filter 10-17 ns, 2-10x HashSet<ulong> |
 
-| Z369 | Word-aligned Bloom filters (Lemire) | https://lemire.me/blog/2021/10/03/word-aligned-bloom-filters/ | todo | one-cache-line Bloom filter for Burst (found by I06) |
+| Z369 | Word-aligned Bloom filters (Lemire) | https://lemire.me/blog/2021/10/03/word-aligned-bloom-filters/ | done | Z092: word-aligned Bloom filter 10-17 ns |
 
-| Z370 | Converting integers to fix-digit representations quickly (Lemire) | https://lemire.me/blog/2021/11/18/converting-integers-to-fix-digit-representations-quickly/ | todo | division-free score/timer formatting (found by I06) |
+| Z370 | Converting integers to fix-digit representations quickly (Lemire) | https://lemire.me/blog/2021/11/18/converting-integers-to-fix-digit-representations-quickly/ | done | Z092-F03: fixed-digit conversion |
 
 | Z371 | simdutf/SimdBase64 | https://github.com/simdutf/SimdBase64 | todo | C# base64 with .NET intrinsics, MIT (found by I06) |
 
@@ -1465,7 +1465,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z576 | Adam Sitnik: Array Pool | https://adamsitnik.com/Array-Pool/ | todo | CoreCLR ArrayPool internals vs Unity trimming (found by J09) |
 
-| Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | todo | switch-based enum generator, Roslyn 4.4; Unity load and IL2CPP untested (found by M03) |
+| Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | done | Z126: NetEscapades.EnumGenerators runs; attributes DLL must also be an analyzer (CS8784) |
 
 | Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | todo | only Unity-specific video; needs transcript (found by M03) |
 
@@ -1473,9 +1473,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z580 | Gravell RefForeach benchmark | https://github.com/mgravell/blog-preview/tree/main/RefForeach | todo | BDN project behind M02-F01 CoreCLR table (found by M02) |
 
-| Z581 | DapperAOT | https://github.com/DapperLib/DapperAOT/ | todo | reflection/emit library moved to a source generator (M02-F09) (found by M02) |
+| Z581 | DapperAOT | https://github.com/DapperLib/DapperAOT/ | skipped | covered or triage only (see Z126 triage) |
 
-| Z582 | Source Generators Cookbook | https://github.com/dotnet/roslyn/blob/main/docs/features/source-generators.cookbook.md | todo | generator patterns vs Unity Roslyn API limit (A05-F20) (found by M02) |
+| Z582 | Source Generators Cookbook | https://github.com/dotnet/roslyn/blob/main/docs/features/source-generators.cookbook.md | done | Z126: generator options and dependency DLLs need manual steps (no MSBuild) |
 
 | Z583 | PooledAwait docs | https://mgravell.github.io/PooledAwait/ | todo | pooled async ValueTask builders; covered by J06 (found by M02) |
 
@@ -1505,7 +1505,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z596 | ObjectLayoutInspector | https://github.com/SergeyTeplyakov/ObjectLayoutInspector | done | used by M05 (M05-F10: CoreCLR-only layout printer) |
 
-| Z597 | StructRecordsGenerator | https://github.com/SergeyTeplyakov/StructRecordsGenerator | todo | generated struct equality members; Unity generator support unchecked (found by M05) |
+| Z597 | StructRecordsGenerator | https://github.com/SergeyTeplyakov/StructRecordsGenerator | done | Z126: StructRecordGenerator runs in 6.6 |
 
 | Z598 | AllocSpy | https://github.com/SergeyTeplyakov/AllocSpy | todo | CoreCLR allocation profiler; does not run on Unity (found by M05) |
 
@@ -1563,7 +1563,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z625 | Markdig repository | https://github.com/xoofx/markdig | todo | allocation-free parser helpers (StringSlice, CharacterMap IndexOfAny) (found by M06) |
 
-| Z626 | Inigo Quilez, float small and random | https://iquilezles.org/articles/sfrand/ | todo | exponent-bits float trick in Unity.Mathematics Random (B15-F15) (found by M06) |
+| Z626 | Inigo Quilez, float small and random | https://iquilezles.org/articles/sfrand/ | done | Z092: exponent-bits float trick ~2x NextFloat |
 
 | Z627 | Microsoft.Extensions.Logging.Abstractions LoggerExtensions/FormattedLogValues (release/8.0) | https://github.com/dotnet/runtime/tree/release/8.0/src/libraries/Microsoft.Extensions.Logging.Abstractions/src | todo | why LogX(string, params object[]) costs before the level check (J06-F27) (found by J06) |
 
@@ -1668,3 +1668,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | algorithm of coreclr#12894; PDF only (found by Z084) |
 
 | Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | todo | per-call-site code size of struct pipelines vs System.Linq (NativeAOT); repeat with il2cpp for code-size advice (found by Z040) |
+
+| Z679 | PerformanceSensitiveAnalyzers source in dotnet/roslyn | https://github.com/dotnet/roslyn/tree/main/src/RoslynAnalyzers/PerformanceSensitiveAnalyzers | skipped | read for Z126 (PSA attribute gate, unused Allow* flags) |
+
+| Z680 | JetBrains inspection: Lambda must not capture context | https://www.jetbrains.com/help/rider/LambdaShouldNotCaptureContext.html | todo | what RequireStaticDelegate triggers (found by Z126) |
+
+| Z681 | JetBrains inspection: Usage of default struct equality | https://www.jetbrains.com/help/rider/UsageOfDefaultStructEquality.html | todo | IDE check for boxing struct equality (found by Z126) |
+
+| Z682 | DapperAOT getting started | https://github.com/DapperLib/DapperAOT/blob/main/docs/gettingstarted.md | skipped | interceptor and SDK requirements Unity 6.6 cannot meet (Z126, Z581) |
+
+| Z683 | Batched Ranged Random Integer Generation (Brackett-Rozinsky, Lemire) | https://arxiv.org/abs/2408.06213 | todo | paper behind Z365, CC BY 4.0 (found by Z092) |
+
+| Z684 | Binary Fuse Filters (Graf, Lemire) | https://arxiv.org/abs/2201.01174 | todo | construction and space bounds behind Z368 (found by Z092) |
+
+| Z685 | Xor Filters (Graf, Lemire) | https://arxiv.org/abs/1912.08258 | todo | original xor filter (found by Z092) |
+
+| Z686 | Computing the number of digits of an integer quickly (Lemire 2021-05-28) | https://lemire.me/blog/2021/05/28/computing-the-number-of-digits-of-an-integer-quickly/ | todo | predecessor of Z227 (found by Z092) |
+
+| Z687 | cassioneri/calendar | https://github.com/cassioneri/calendar | skipped | GPL-3.0 code; Z223 skipped (Z092) |
+
+| Z688 | Genbox/CSharpFastPFOR | https://github.com/Genbox/CSharpFastPFOR | todo | Apache-2.0 C# integer compression (netstandard2.0); check allocations (found by Z092) |
+
+| Z689 | jonmat/FastIndex | https://github.com/jonmat/FastIndex | todo | MIT C# xor-filter index; check C# 9 port (found by Z092) |
+
+| Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | todo | cited by simdcomp; I06-F13 covers the library (found by Z092) |
