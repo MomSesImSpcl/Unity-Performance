@@ -861,7 +861,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | done | Z055: x64 vs ARM64 ordering on Unity backends |
 
-| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | skipped | not read: Download Center offers only a PDF; download not approved (Z055) |
+| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | todo | PDF download approved by Mark 2026-12-11; Z group 22 |
 
 | Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | done | Z055-F07: Channels absent; ConcurrentQueue poll or AwaitableCompletionSource |
 
@@ -1623,7 +1623,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | todo | design behind Z011-F08; predates v3 (found by Z011) |
 
-| Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | Appendix 1 when not to use entities; download needs approval (found by Z059) |
+| Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | PDF download approved by Mark 2026-12-11; Appendix 1 (when not to use entities); Z group 21 |
 
 | Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | todo | runnable allocator and container benchmarks; fix single-thread harness mismatch first (found by Z059) |
 
@@ -1665,7 +1665,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z676 | Unity mono referencesource thread.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/threading/thread.cs | skipped | read for Z084-F02 |
 
-| Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | algorithm of coreclr#12894; PDF only (found by Z084) |
+| Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | PDF download approved by Mark 2026-12-11; Z group 22 |
 
 | Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | todo | per-call-site code size of struct pipelines vs System.Linq (NativeAOT); repeat with il2cpp for code-size advice (found by Z040) |
 
