@@ -499,9 +499,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | skipped | review process for dotnet/runtime PRs (independent reading, severity levels); its performance rules live in `.github/instructions`, already read by C0 |
 
-| Z094 | UnityCsReference at tag 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1 | todo | exact-version source (B19) (found by B19) |
+| Z094 | UnityCsReference at tag 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1 | done | Used for Z094-F02, F07, F10 (tag 6000.6.11f1 = bd985037); the general reading of this source is B19 (branch 6000.6, 6000.6.12f1 head) |
 
-| Z095 | Unity Reference-Only License | https://unity3d.com/legal/licenses/Unity_Reference_Only_License | todo | license of reference source: limits quoting (found by B19) |
+| Z095 | Unity Reference-Only License | https://unity3d.com/legal/licenses/Unity_Reference_Only_License | done | License terms recorded in the header: v1.1 of 2018-03-27 allows reproduction and use only to inspect functionality for understanding or improving the  |
 
 | Z096 | Previous full vectorization guideline | https://github.com/dotnet/runtime/blob/82d6d4678a8dc4661d2ab134cc1ff28922ae9f68/docs/coding-guidelines/vectorization-guidelines.md | skipped | covered by C07, C12, B06, I11 (Z092) |
 
@@ -673,15 +673,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z180 | JetBrains code annotation attributes reference | https://www.jetbrains.com/help/rider/Reference__Code_Annotation_Attributes.html | done | Z126: JetBrains annotation attributes with perf weight |
 
-| Z181 | Custom == operator, should we keep it? (Unity blog) | https://blogs.unity3d.com/2014/05/16/custom-operator-should-we-keep-it/ | todo | origin of null-comparison inspections (found by N02) |
+| Z181 | Custom == operator, should we keep it? (Unity blog) | https://blogs.unity3d.com/2014/05/16/custom-operator-should-we-keep-it/ | done | Z094-F03 (6.6 player and Editor timings, thread rule); semantics already in A09-F01, A09-F02, N02-F05 |
 
-| Z182 | 10000 Update() calls (Unity blog) | https://blogs.unity3d.com/2015/12/23/1k-update-calls/ | todo | per-message call cost; worth measuring on 6.6 (found by N02) |
+| Z182 | 10000 Update() calls (Unity blog) | https://blogs.unity3d.com/2015/12/23/1k-update-calls/ | done | Z094-F04 (6.6 per-call numbers on both backends); qualitative rule in A09-F14, K04-F19 |
 
-| Z183 | Camera.main is slow (Unity support) | https://support.unity3d.com/hc/en-us/articles/115000227183-Camera-main-is-slow | todo | pre-2019.4.9 behaviour, superseded by B19-F16 (found by N02) |
+| Z183 | Camera.main is slow (Unity support) | https://support.unity3d.com/hc/en-us/articles/115000227183-Camera-main-is-slow | done | Z094-F05 (6.6 timings). The support article now returns 404 (old and new hosts); its content is the pre-2019.4.9 behaviour already superseded by B19-F |
 
-| Z184 | Optimizing garbage collection in Unity games (Unity tutorial) | https://unity3d.com/learn/tutorials/topics/performance-optimization/optimizing-garbage-collection-unity-games | todo | older GC guidance (found by N02) |
+| Z184 | Optimizing garbage collection in Unity games (Unity tutorial) | https://unity3d.com/learn/tutorials/topics/performance-optimization/optimizing-garbage-collection-unity-games | skipped | URL is gone (learn.unity.com 404); its content lives on in 'Fixing Performance Problems - 2019.3' (read). Every claim is covered for 6.6: collection t |
 
-| Z185 | JetBrains/resharper-unity wiki | https://github.com/JetBrains/resharper-unity/wiki | todo | rationale page per perf inspection; not used (no revision) (found by N02) |
+| Z185 | JetBrains/resharper-unity wiki | https://github.com/JetBrains/resharper-unity/wiki | skipped | The wiki (head 51be7cb1, Home last edited 2020-03-26, 'Performance critical context and costly methods' 2023-07-07) holds 33 pages that are older copi |
 
 | Z186 | dotnet/corefx#35364 BitArray Get/Set | https://github.com/dotnet/corefx/pull/35364 | done | read for E02 |
 
@@ -825,11 +825,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | todo | not started |
 
-| Z257 | Unity PlayerLoop explained (tsubakit1, 2018) | https://tsubakit1.hateblo.jp/entry/2018/04/17/233000 | todo | player loop structure, historical (found by K03) |
+| Z257 | Unity PlayerLoop explained (tsubakit1, 2018) | https://tsubakit1.hateblo.jp/entry/2018/04/17/233000 | done | Z094-F06 (the 6.6 player loop as shipped); the 2018.1 post itself is historical (Experimental namespace, seven phases, no timings) |
 
-| Z258 | Heap Explorer | https://github.com/pschraut/UnityHeapExplorer | todo | memory snapshot tool with reference paths (found by K03) |
+| Z258 | Heap Explorer | https://github.com/pschraut/UnityHeapExplorer | done | Z094-F10 |
 
-| Z259 | UniTask v2 design article (Cygames, 2020) | https://tech.cygames.co.jp/archives/3417/ | todo | zero-allocation async design (found by K03) |
+| Z259 | UniTask v2 design article (Cygames, 2020) | https://tech.cygames.co.jp/archives/3417/ | skipped | J06-F01 to F07 (UniTask builder, pooled runners, single await, unlimited pool, Debug-build class state machines), K04-F14, K04-F15 (context capture),  |
 
 | Z260 | UnityCsReference Scripting @6000.6.11f1 (UnitySynchronizationContext, Coroutine bindings) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1/Runtime/Export/Scripting | done | read for K04 |
 
@@ -913,11 +913,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z300 | IL2CPP runtime performance improvements in Unity 2021.2 | https://blog.unity.com/es/engine-platform/il2cpp-runtime-performance-improvements-in-unity-2021-2 | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z301 | Unity 6 game optimization guides | https://unity.com/blog/unity-6-game-optimization-guides | todo | Unity e-books, scripting chapters to triage (found by K12) |
+| Z301 | Unity 6 game optimization guides | https://unity.com/blog/unity-6-game-optimization-guides | skipped | Blog post (2024-11-11) only announces the Unity 6 e-books; no C# or GC content of its own. The two performance e-books are Z615 and Z616 |
 
-| Z302 | Investigating Memory issues in Unity (Discussions) | https://discussions.unity.com/t/investigating-memory-issues-in-unity/1680721 | todo | memory guide thread (found by K12) |
+| Z302 | Investigating Memory issues in Unity (Discussions) | https://discussions.unity.com/t/investigating-memory-issues-in-unity/1680721 | skipped | Covered: incremental GC barrier overhead L01-F06; incremental off L01-F08; `GCMode` Manual/Disabled L01-F11, D20-F06; native allocators and sizing A01 |
 
-| Z303 | Understanding Memory Management in Unity (Discussions) | https://discussions.unity.com/t/understanding-memory-management-in-unity/1700107 | todo | memory guide thread (found by K12) |
+| Z303 | Understanding Memory Management in Unity (Discussions) | https://discussions.unity.com/t/understanding-memory-management-in-unity/1700107 | done | Z094-F01 (correction: block size and large-object threshold on mobile); the rest (non-moving conservative Boehm, dirty pages, unmapping after 6 collec |
 
 | Z304 | stackalloc vs NativeArray for temp in jobs (Discussions) | https://discussions.unity.com/t/is-it-faster-to-create-stackalloc-arrays-or-nativearrays-for-temp-operations-inside-jobs/1581049 | done | Z059: stackalloc = __chkstk+memset; Temp = MallocTracked+memset+FreeTracked; loops identical |
 
@@ -925,7 +925,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | done | read by Z group 3 (see Z011.md) |
 
-| Z307 | Enforced synchronous GC.Collect on scene load/unload (Discussions) | https://discussions.unity.com/t/enforced-synchronous-gc-collect-on-scene-load-unload/1534459 | todo | Force GC on Scene Loads setting (found by K12) |
+| Z307 | Enforced synchronous GC.Collect on scene load/unload (Discussions) | https://discussions.unity.com/t/enforced-synchronous-gc-collect-on-scene-load-unload/1534459 | done | Z094-F02 (players: what scene loads and `UnloadUnusedAssets` cost, measured); the thread's Editor-only setting is in K12 and the offline Manual |
 
 | Z308 | Unity-Technologies/bdwgc at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/tree/adbb5d9f63daa742274e67a9c95db3c91d39b1f3 | done | read for L01 |
 
@@ -1467,7 +1467,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | done | Z126: NetEscapades.EnumGenerators runs; attributes DLL must also be an analyzer (CS8784) |
 
-| Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | todo | only Unity-specific video; needs transcript (found by M03) |
+| Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | partial | No transcript reachable: the watch page served no captions or description to WebFetch, a transcript site answered 403, and no transcript tool is insta |
 
 | Z579 | SortOfProblem (Gravell sorting benchmarks) | https://github.com/mgravell/SortOfProblem | todo | key/index/radix sort code behind M02-F02 to F04 (found by M02) |
 
@@ -1541,9 +1541,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z614 | Ultimate guide to profiling Unity games | https://unity.com/resources/ultimate-guide-to-profiling-unity-games | skipped | PDF, download not approved; marker and deep-profiling questions answered by O01-F09/F11 |
 
-| Z615 | Optimize game performance for consoles and PCs (Unity 6) | https://unity.com/resources/console-pc-game-performance-optimization-unity-6 | todo | scripting and profiling chapters (may overlap Z301) (found by O01) |
+| Z615 | Optimize game performance for consoles and PCs (Unity 6) | https://unity.com/resources/console-pc-game-performance-optimization-unity-6 | partial | PDF only, needs Mark's yes. The resource page links only a PDF: https://cdn.bfldr.com/S5BC9Y64/at/xbhk7z8kvttn35t3nx45mm98/Optimize_your_game_performa |
 
-| Z616 | Optimize game performance for mobile, XR and web (Unity 6) | https://unity.com/resources/mobile-xr-web-game-performance-optimization-unity-6 | todo | mobile measurement and thermal advice (may overlap Z301) (found by O01) |
+| Z616 | Optimize game performance for mobile, XR and web (Unity 6) | https://unity.com/resources/mobile-xr-web-game-performance-optimization-unity-6 | partial | PDF only, needs Mark's yes. The resource page links only a PDF: https://cdn.bfldr.com/S5BC9Y64/at/3mp8w3wk36k2k6mmj5pbbr/Optimize_your_game_performanc |
 
 | Z617 | Memory Profiler 1.2 manual | https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.2/manual/index.html | done | Z177.md |
 
@@ -1555,7 +1555,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z621 | Windows Performance Toolkit | https://docs.microsoft.com/en-us/windows-hardware/test/wpt/ | done | Z177.md |
 
-| Z622 | Unity how-to: advanced programming and code architecture | https://unity.com/how-to/advanced-programming-and-code-architecture | todo | C# architecture and performance advice from Unity (found by O01) |
+| Z622 | Unity how-to: advanced programming and code architecture | https://unity.com/how-to/advanced-programming-and-code-architecture | done | Z094-F05 checks its one version claim ('Find, GetComponent and Camera.main are no longer expensive since 2020.2'). Its other advice is covered: Update |
 
 | Z623 | Ultra profiler (xoofx) | https://github.com/xoofx/ultra | done | Z177.md |
 
@@ -1569,7 +1569,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z628 | ZLogger README, source generator section | https://github.com/Cysharp/ZLogger#zloggermessage-source-generator | todo | [ZLoggerMessage] and the C# 11 langVersion requirement (J06-F28) (found by J06) |
 
-| Z629 | Unity Manual: Stack trace logging (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/stack-trace.html | todo | stack-trace types per log type and their cost (J06-F29) (found by J06) |
+| Z629 | Unity Manual: Stack trace logging (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/stack-trace.html | done | Z094-F07 (defaults read from a new 6.6 project; cost per log call measured for None, ScriptOnly and Full on both backends) |
 
 | Z630 | mono/corefx SpanHelpers.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/SpanHelpers.cs | done | read by Z group 2 (Z016-F06) |
 
@@ -1623,7 +1623,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | partial | not fetched yet (Left to do: HTML abstract page only) |
 
-| Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | PDF download approved by Mark 2026-12-11; Appendix 1 (when not to use entities); Z group 21 |
+| Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | done | Z094-F08, Z094-F09; claims already covered are listed in those findings |
 
 | Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | done | Z091-F01, Z091-F02, Z091-F03; its probe also gave Z091-F04 and Z091-F05 |
 
@@ -1808,3 +1808,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z747 | Unsafe Bounds Checking (damageboy) | https://bits.houmus.org/2019-11-08/unsafe-bounds-checking | todo | debug-only checks for pointer code; Il2CppSetOption and Burst (found by Z118) |
 
 | Z748 | This Goes to Eleven parts 2-5 (damageboy) | https://bits.houmus.org/2020-01-29/this-goes-to-eleven-pt2 | todo | vectorized partition details behind Z544 (found by Z118) |
+
+| Z749 | Fixing Performance Problems - 2019.3 (Unity Learn) | https://learn.unity.com/tutorial/fixing-performance-problems-2019-3 | skipped | claims covered by existing findings (Z094 triage of Z184) |
+
+| Z750 | Optimize your game performance for consoles and PCs (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/xbhk7z8kvttn35t3nx45mm98/Optimize_your_game_performance_for_consoles_and_PCs_in_Unity_Unity_6_edition_e-book.pdf | todo | Z615 content; PDF download needs Mark's yes (found by Z094) |
+
+| Z751 | Optimize your game performance for mobile, XR and the web (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/3mp8w3wk36k2k6mmj5pbbr/Optimize_your_game_performance_for_mobile__XR__and_the_web_in_Unity_Unity_6_edition_e-book.pdf | todo | Z616 content; PDF download needs Mark's yes (found by Z094) |
