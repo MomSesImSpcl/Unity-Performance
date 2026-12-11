@@ -206,7 +206,7 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| J01 | Cysharp repositories | https://github.com/Cysharp | todo | also listed in X |
+| J01 | Cysharp repositories | https://github.com/Cysharp | done | J15.md done (11 findings, Mono x64 + IL2CPP Release probes): K4os XXH32/64 fastest managed xxHash (2.6/3.6 GB/s Mono, 3.6/6.3 GB/s IL2CPP at 16 KB), System.IO.Hashing 8-22x slower on Mono; Collections xxHash3 from managed 20-80 ns even for 4 B keys; Hash128 buffer overloads are icalls; IL2CPP Volatile.Read/Write full fence ~18x plain read (17-21 ns), Mono same as plain; false sharing first Unity measurement: adjacent Interlocked counters 1.8-3.4x slower; SPSC ring batch-publish 5-7 ns/item, per-item publish slower than ConcurrentQueue, padding no gain; Disruptor-net only as DLL, Reflection.Emit on Mono; LiteNetLib Socket.ReceiveFrom 4 objects per datagram. J01 triaged (11 Cysharp repos added). No ARM64 |
 | J02 | ZString — zero-allocation string processing | https://github.com/Cysharp/ZString | done | J02.md done (20 findings, Mono x64 + IL2CPP Release timings): ZString builder 64 KB array per GC, double-dispose shares array, enum format 0 B for defined values ([Flags] combos allocate, :D/:X ignored); ZLinq IL2CPP 0 B, 2-4x System.Linq, ~3x slower than loop, Contains/Max slower than System.Linq (fence per Comparer.Default read), OptimizeSize 5-9x slower, OrderBy ~100x fewer collections but allocates per sort, ToArrayPool 0 B, JoinToString beats string.Join, hierarchy traversal quadratic for scene-root siblings, drop-in generator no Span overloads in Unity; SimdLinq .NET 7 only, archived. Not done: IL2CPP Master/ARM64, ZString IL2CPP timing |
 | J03 | ZLinq — zero-allocation LINQ | https://github.com/Cysharp/ZLinq | done | J02.md done (20 findings, Mono x64 + IL2CPP Release timings): ZString builder 64 KB array per GC, double-dispose shares array, enum format 0 B for defined values ([Flags] combos allocate, :D/:X ignored); ZLinq IL2CPP 0 B, 2-4x System.Linq, ~3x slower than loop, Contains/Max slower than System.Linq (fence per Comparer.Default read), OptimizeSize 5-9x slower, OrderBy ~100x fewer collections but allocates per sort, ToArrayPool 0 B, JoinToString beats string.Join, hierarchy traversal quadratic for scene-root siblings, drop-in generator no Span overloads in Unity; SimdLinq .NET 7 only, archived. Not done: IL2CPP Master/ARM64, ZString IL2CPP timing |
 | J04 | SimdLinq — SIMD-based collection processing | https://github.com/Cysharp/SimdLinq | done | J02.md done (20 findings, Mono x64 + IL2CPP Release timings): ZString builder 64 KB array per GC, double-dispose shares array, enum format 0 B for defined values ([Flags] combos allocate, :D/:X ignored); ZLinq IL2CPP 0 B, 2-4x System.Linq, ~3x slower than loop, Contains/Max slower than System.Linq (fence per Comparer.Default read), OptimizeSize 5-9x slower, OrderBy ~100x fewer collections but allocates per sort, ToArrayPool 0 B, JoinToString beats string.Join, hierarchy traversal quadratic for scene-root siblings, drop-in generator no Span overloads in Unity; SimdLinq .NET 7 only, archived. Not done: IL2CPP Master/ARM64, ZString IL2CPP timing |
@@ -220,11 +220,11 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | J12 | Collections.Pooled | https://github.com/jtmueller/Collections.Pooled | todo |  |
 | J13 | MessagePack for C# | https://github.com/MessagePack-CSharp/MessagePack-CSharp | done | J05.md done (21 findings): MemoryPack fixed-layout only, netstandard GVM call per nested object on IL2CPP; MessagePack v4 struct buffers; protobuf-net 3.4.51 generator needs C# 12, so Unity gets runtime model (IL emit on Mono, reflection interpreter on IL2CPP ~0.4-1 us per member, 0.7 us per object vs ~2 ns direct); FlatSharp 7.9.0 offline codegen, C# 8, AOT-safe, lazy mode re-decodes per access, scalar read ~40 ns Mono / 13 ns IL2CPP, Lazy/Progressive validate on read (use Greedy for untrusted input), NativeArray path calls NativeArrayUnsafeUtilityEx missing in 6.6; BinaryPrimitives 8-11 ns on Mono. Not built in a Unity project, no ARM64 |
 | J14 | protobuf-net | https://github.com/protobuf-net/protobuf-net | done | J05.md done (21 findings): MemoryPack fixed-layout only, netstandard GVM call per nested object on IL2CPP; MessagePack v4 struct buffers; protobuf-net 3.4.51 generator needs C# 12, so Unity gets runtime model (IL emit on Mono, reflection interpreter on IL2CPP ~0.4-1 us per member, 0.7 us per object vs ~2 ns direct); FlatSharp 7.9.0 offline codegen, C# 8, AOT-safe, lazy mode re-decodes per access, scalar read ~40 ns Mono / 13 ns IL2CPP, Lazy/Progressive validate on read (use Greedy for untrusted input), NativeArray path calls NativeArrayUnsafeUtilityEx missing in 6.6; BinaryPrimitives 8-11 ns on Mono. Not built in a Unity project, no ARM64 |
-| J15 | xxHash | https://github.com/Cyan4973/xxHash | todo |  |
-| J16 | K4os hashing implementations | https://github.com/MiloszKrajewski/K4os.Hash.xxHash | todo |  |
-| J17 | Disruptor-net | https://github.com/disruptor-net/Disruptor-net | todo |  |
+| J15 | xxHash | https://github.com/Cyan4973/xxHash | done | J15.md done (11 findings, Mono x64 + IL2CPP Release probes): K4os XXH32/64 fastest managed xxHash (2.6/3.6 GB/s Mono, 3.6/6.3 GB/s IL2CPP at 16 KB), System.IO.Hashing 8-22x slower on Mono; Collections xxHash3 from managed 20-80 ns even for 4 B keys; Hash128 buffer overloads are icalls; IL2CPP Volatile.Read/Write full fence ~18x plain read (17-21 ns), Mono same as plain; false sharing first Unity measurement: adjacent Interlocked counters 1.8-3.4x slower; SPSC ring batch-publish 5-7 ns/item, per-item publish slower than ConcurrentQueue, padding no gain; Disruptor-net only as DLL, Reflection.Emit on Mono; LiteNetLib Socket.ReceiveFrom 4 objects per datagram. J01 triaged (11 Cysharp repos added). No ARM64 |
+| J16 | K4os hashing implementations | https://github.com/MiloszKrajewski/K4os.Hash.xxHash | done | J15.md done (11 findings, Mono x64 + IL2CPP Release probes): K4os XXH32/64 fastest managed xxHash (2.6/3.6 GB/s Mono, 3.6/6.3 GB/s IL2CPP at 16 KB), System.IO.Hashing 8-22x slower on Mono; Collections xxHash3 from managed 20-80 ns even for 4 B keys; Hash128 buffer overloads are icalls; IL2CPP Volatile.Read/Write full fence ~18x plain read (17-21 ns), Mono same as plain; false sharing first Unity measurement: adjacent Interlocked counters 1.8-3.4x slower; SPSC ring batch-publish 5-7 ns/item, per-item publish slower than ConcurrentQueue, padding no gain; Disruptor-net only as DLL, Reflection.Emit on Mono; LiteNetLib Socket.ReceiveFrom 4 objects per datagram. J01 triaged (11 Cysharp repos added). No ARM64 |
+| J17 | Disruptor-net | https://github.com/disruptor-net/Disruptor-net | done | J15.md done (11 findings, Mono x64 + IL2CPP Release probes): K4os XXH32/64 fastest managed xxHash (2.6/3.6 GB/s Mono, 3.6/6.3 GB/s IL2CPP at 16 KB), System.IO.Hashing 8-22x slower on Mono; Collections xxHash3 from managed 20-80 ns even for 4 B keys; Hash128 buffer overloads are icalls; IL2CPP Volatile.Read/Write full fence ~18x plain read (17-21 ns), Mono same as plain; false sharing first Unity measurement: adjacent Interlocked counters 1.8-3.4x slower; SPSC ring batch-publish 5-7 ns/item, per-item publish slower than ConcurrentQueue, padding no gain; Disruptor-net only as DLL, Reflection.Emit on Mono; LiteNetLib Socket.ReceiveFrom 4 objects per datagram. J01 triaged (11 Cysharp repos added). No ARM64 |
 | J18 | FlatSharp | https://github.com/jamescourtney/FlatSharp | done | J05.md done (21 findings): MemoryPack fixed-layout only, netstandard GVM call per nested object on IL2CPP; MessagePack v4 struct buffers; protobuf-net 3.4.51 generator needs C# 12, so Unity gets runtime model (IL emit on Mono, reflection interpreter on IL2CPP ~0.4-1 us per member, 0.7 us per object vs ~2 ns direct); FlatSharp 7.9.0 offline codegen, C# 8, AOT-safe, lazy mode re-decodes per access, scalar read ~40 ns Mono / 13 ns IL2CPP, Lazy/Progressive validate on read (use Greedy for untrusted input), NativeArray path calls NativeArrayUnsafeUtilityEx missing in 6.6; BinaryPrimitives 8-11 ns on Mono. Not built in a Unity project, no ARM64 |
-| J19 | LiteNetLib | https://github.com/RevenantX/LiteNetLib | todo |  |
+| J19 | LiteNetLib | https://github.com/RevenantX/LiteNetLib | done | J15.md done (11 findings, Mono x64 + IL2CPP Release probes): K4os XXH32/64 fastest managed xxHash (2.6/3.6 GB/s Mono, 3.6/6.3 GB/s IL2CPP at 16 KB), System.IO.Hashing 8-22x slower on Mono; Collections xxHash3 from managed 20-80 ns even for 4 B keys; Hash128 buffer overloads are icalls; IL2CPP Volatile.Read/Write full fence ~18x plain read (17-21 ns), Mono same as plain; false sharing first Unity measurement: adjacent Interlocked counters 1.8-3.4x slower; SPSC ring batch-publish 5-7 ns/item, per-item publish slower than ConcurrentQueue, padding no gain; Disruptor-net only as DLL, Reflection.Emit on Mono; LiteNetLib Socket.ReceiveFrom 4 objects per datagram. J01 triaged (11 Cysharp repos added). No ARM64 |
 
 ## K
 
@@ -1420,3 +1420,37 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z553 | FlatSharp wiki | https://github.com/jamescourtney/FlatSharp/wiki | todo | modes, write-through, value structs, NativeArray vectors; not read (found by J05) |
 
 | Z554 | Unity Manual: Configure managed code stripping (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-stripping-configure.html | todo | stripping levels per backend (found by J05) |
+
+| Z555 | xxHash wiki: Performance comparison | https://github.com/Cyan4973/xxHash/wiki/Performance-comparison | todo | native throughput and small-input latency vs J15-F04 managed numbers (found by J15) |
+
+| Z556 | xxHash wiki: Collision ratio comparison | https://github.com/Cyan4973/xxHash/wiki/Collision-ratio-comparison | todo | collision rates behind 64-bit IDs (J15-F02) (found by J15) |
+
+| Z557 | LMAX Disruptor technical paper | https://lmax-exchange.github.io/disruptor/disruptor.html | todo | single writer, batching, false sharing rationale (J15-F08) (found by J15) |
+
+| Z558 | LMAX Disruptor (Java) | https://github.com/LMAX-Exchange/disruptor | todo | reference implementation Disruptor-net ports (found by J15) |
+
+| Z559 | InlineIL.Fody | https://github.com/ltrzesniewski/InlineIL.Fody | todo | IL weaver Disruptor-net relies on (J15-F09) (found by J15) |
+
+| Z560 | OpenUPM com.revenantx.litenetlib | https://openupm.com/packages/com.revenantx.litenetlib/ | todo | Unity install route keeping UNITY_* branches (J15-F10) (found by J15) |
+
+| Z561 | Cysharp/MessagePipe | https://github.com/Cysharp/MessagePipe | todo | in-process pub/sub; publish allocations, IL2CPP generics (found by J15) |
+
+| Z562 | Cysharp/MasterMemory | https://github.com/Cysharp/MasterMemory | todo | source-generated read-only game data tables; lookup and load cost (found by J15) |
+
+| Z563 | Cysharp/MagicOnion | https://github.com/Cysharp/MagicOnion | todo | realtime RPC with Unity clients; networking allocations (found by J15) |
+
+| Z564 | Cysharp/Ulid | https://github.com/Cysharp/Ulid | todo | allocation-free sortable 16-byte ID struct (found by J15) |
+
+| Z565 | Cysharp/ObservableCollections | https://github.com/Cysharp/ObservableCollections | todo | observable collections for UI; per-change event cost (found by J15) |
+
+| Z566 | Cysharp/NativeMemoryArray | https://github.com/Cysharp/NativeMemoryArray | todo | native arrays beyond 2 GB with Span; compare NativeArray (found by J15) |
+
+| Z567 | Cysharp/csbindgen | https://github.com/Cysharp/csbindgen | todo | Rust/C to C# P/Invoke generator with Unity options (found by J15) |
+
+| Z568 | Cysharp/UnitGenerator | https://github.com/Cysharp/UnitGenerator | todo | source-generated value-object structs (found by J15) |
+
+| Z569 | Cysharp/YetAnotherHttpHandler | https://github.com/Cysharp/YetAnotherHttpHandler | todo | HTTP/2 and gRPC for Unity on native Rust (found by J15) |
+
+| Z570 | Cysharp/Utf8StreamReader | https://github.com/Cysharp/Utf8StreamReader | todo | UTF-8 line reading without per-line strings (found by J15) |
+
+| Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | todo | run tests in IL2CPP player builds; on-device probe host (found by J15) |
