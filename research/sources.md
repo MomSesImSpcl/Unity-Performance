@@ -417,9 +417,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z052 | Default marshalling for strings | https://learn.microsoft.com/en-us/dotnet/framework/interop/default-marshalling-for-strings | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z053 | SimplestPluginExample | https://github.com/Unity-Technologies/SimplestPluginExample | todo | minimal native plug-in (found by A01) |
+| Z053 | SimplestPluginExample | https://github.com/Unity-Technologies/SimplestPluginExample | skipped | repo moved to Unity-Technologies/DesktopSamples (MIT); covered by A01-F30, D17-F05, C06-F18 (Z011) |
 
-| Z054 | mimalloc | https://github.com/microsoft/mimalloc | todo | design of default 6.6 native allocator (found by A01) |
+| Z054 | mimalloc | https://github.com/microsoft/mimalloc | done | Z011-F08: 6.6 players ship mimalloc v3.3 snapshot (Win x64/ARM64, Android, Web); cross-thread free is one atomic push, reuse waits for owner thread |
 
 | Z055 | .NET memory model | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Memory-model.md | todo | CoreCLR memory model baseline (found by A19) |
 
@@ -639,11 +639,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
 
-| Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | partial | Z group 3 partial (see Z011.md Left to do) |
+| Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | done | Z011-F09: CharSet.Auto is UTF-8 on Mono, UTF-16 on IL2CPP outside Windows |
 
 | Z165 | Type marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/type-marshalling | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | partial | Z group 3 partial (see Z011.md Left to do) |
+| Z166 | Customizing structure marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/customize-struct-marshalling | done | Z011-F10, F11: IL2CPP marshals struct array fields as SAFEARRAY; StructLayout.Size honored for non-blittable types |
 
 | Z167 | Disabled runtime marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/disabled-marshalling | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -1617,4 +1617,8 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z652 | bdwgc upstream vs Unity fork compare | https://github.com/ivmai/bdwgc/compare/master...Unity-Technologies:bdwgc:adbb5d9f63daa742274e67a9c95db3c91d39b1f3 | done | read by Z group 4 (see Z010.md) |
 
-| Z653 | UnityCsReference 6000.6.11f1 BeeBuildPostprocessor.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6.11f1/Editor/Mono/Modules/BeeBuildPostprocessor.cs | todo | stripping levels to UnityLinker rule sets (High = Experimental), full generic sharing switch, linker roots (found by Z011) |
+| Z653 | UnityCsReference 6000.6.11f1 BeeBuildPostprocessor.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6.11f1/Editor/Mono/Modules/BeeBuildPostprocessor.cs | skipped | Z011-F01 used the stripping mapping; rest covered by A05, A06-F08, A08-F10, A01, L01, H01-F08; boot.config gc-max-time-slice=3 detail in Z011 |
+
+| Z654 | Unity-Technologies/DesktopSamples | https://github.com/Unity-Technologies/DesktopSamples | skipped | covered by Z011 (Z053 triage: A01-F30, D17-F05, C06-F18) |
+
+| Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | todo | design behind Z011-F08; predates v3 (found by Z011) |
