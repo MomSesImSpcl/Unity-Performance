@@ -1279,35 +1279,35 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z483 | Cysharp/SerializerFoundation | https://github.com/Cysharp/SerializerFoundation | todo | MessagePack v4 buffer layer, allocation-free struct buffers (found by J05) |
 
-| Z484 | neuecc: How to make the fastest .NET Serializer (MemoryPack) | https://medium.com/@neuecc/how-to-make-the-fastest-net-serializer-with-net-7-c-11-case-of-memorypack-ad28c0366516 | todo | MemoryPack design rationale (found by J05) |
+| Z484 | neuecc: How to make the fastest .NET Serializer (MemoryPack) | https://medium.com/@neuecc/how-to-make-the-fastest-net-serializer-with-net-7-c-11-case-of-memorypack-ad28c0366516 | skipped | J05-F01 to J05-F06 (MemoryPack format, writer, buffer growth, AOT-safe formatter registration and per-call dispatch, read from README and source at 23 |
 
-| Z485 | NuGetForUnity | https://github.com/GlitchEnzo/NuGetForUnity | todo | install route for R3, ZLogger, MessagePack v4 (found by J05) |
+| Z485 | NuGetForUnity | https://github.com/GlitchEnzo/NuGetForUnity | done | Z484-F11 (pre-imported check: name match against compilation references, which include the 6.6 BCL extensions; no version comparison) |
 
 | Z486 | Cysharp/NativeCompressions | https://github.com/Cysharp/NativeCompressions | todo | native LZ4/Zstd for MessagePack v4; no WebGL, no x86 (found by J05) |
 
-| Z487 | ZLinq PR 269 (issue 260) netstandard List layout hack | https://github.com/Cysharp/ZLinq/pull/269 | todo | Unity IL2CPP player measurements, ArrayPool trimming (found by J02) |
+| Z487 | ZLinq PR 269 (issue 260) netstandard List layout hack | https://github.com/Cysharp/ZLinq/pull/269 | skipped | J02-F07 and J02-F15 (PR 269 read: netstandard `List<T>` access rewritten, IL2CPP player measurements, pooled-segment trimming) |
 
-| Z488 | aetos382 ZLinq Unity IL2CPP benchmark | https://github.com/aetos382/ZLinq/tree/bench/list-layout-2026-10-20/sandbox/UnityIl2cppBenchmark | todo | reusable IL2CPP benchmark setup for netstandard libraries (found by J02) |
+| Z488 | aetos382 ZLinq Unity IL2CPP benchmark | https://github.com/aetos382/ZLinq/tree/bench/list-layout-2026-10-20/sandbox/UnityIl2cppBenchmark | done | Z484-F12 (harness method, allocation-mode limits, BCL-extension conflict of its Unsafe copy on 6000.x) |
 
 | Z489 | Cysharp/StructureOfArraysGenerator | https://github.com/Cysharp/StructureOfArraysGenerator | todo | SoA generator for SIMD-friendly data (found by J02) |
 
 | Z490 | Cysharp/Utf8StringInterpolation | https://github.com/Cysharp/Utf8StringInterpolation | done | source read and measured by J06 (J06-F35) |
 
-| Z491 | neuecc: UniTask v2 zero allocation async/await | https://medium.com/@neuecc/unitask-v2-zero-allocation-async-await-for-unity-with-asynchronous-linq-1aa9c96aa7dd | todo | pooled builder and PlayerLoop design (found by J06) |
+| Z491 | neuecc: UniTask v2 zero allocation async/await | https://medium.com/@neuecc/unitask-v2-zero-allocation-async-await-for-unity-with-asynchronous-linq-1aa9c96aa7dd | skipped | J06-F01 to J06-F03, J06-F07, J06-F23 (UniTask's pooled builder, pool design, PlayerLoop injection, per-frame await costs measured in 6.6 players); Awa |
 
-| Z492 | neuecc PlayerLoopList gist | https://gist.github.com/neuecc/bc3a1cfd4d74501ad057e49efcd7bdae | todo | PlayerLoop systems and UniTask insertion points (found by J06) |
+| Z492 | neuecc PlayerLoopList gist | https://gist.github.com/neuecc/bc3a1cfd4d74501ad057e49efcd7bdae | skipped | Z094-F06 (the 6.6 default player loop, 144 systems) and J06-F07 (UniTask's insertion points); the gist (created 2020-05-06, edited 2026-02-15) lists a |
 
-| Z493 | Cysharp/ValueTaskSupplement | https://github.com/Cysharp/ValueTaskSupplement | todo | low-allocation WhenAll/WhenAny for ValueTask (found by J06) |
+| Z493 | Cysharp/ValueTaskSupplement | https://github.com/Cysharp/ValueTaskSupplement | done | Z484-F05 |
 
-| Z494 | mgravell/PooledAwait | https://github.com/mgravell/PooledAwait | todo | pooled async builders expressible in C# 9 (found by J06) |
+| Z494 | mgravell/PooledAwait | https://github.com/mgravell/PooledAwait | done | Z484-F04 |
 
-| Z495 | Microsoft.Bcl.TimeProvider | https://www.nuget.org/packages/Microsoft.Bcl.TimeProvider | todo | R3/ZLogger dependency Unity does not ship (found by J06) |
+| Z495 | Microsoft.Bcl.TimeProvider | https://www.nuget.org/packages/Microsoft.Bcl.TimeProvider | done | Z484-F07 |
 
-| Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | todo | IDE workaround for C# 10 override (found by J06) |
+| Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | skipped | Editor tool that edits the IDE `.csproj` files Unity generates (no runtime effect); the language-version requirement it works around is J06-F28. GitHu |
 
-| Z497 | dotnet/runtime issue 48492 CancellationTokenSource reuse | https://github.com/dotnet/runtime/issues/48492 | todo | why canceled CTS cannot be reused (found by J06) |
+| Z497 | dotnet/runtime issue 48492 CancellationTokenSource reuse | https://github.com/dotnet/runtime/issues/48492 | skipped | J06-F06 (no `TryReset` in Unity; `TimeoutController`), Z084-F05 (Unity's CTS design). The issue is the .NET 6 `TryReset` API proposal (approved, close |
 
-| Z498 | Microsoft.IO.RecyclableMemoryStream | https://github.com/Microsoft/Microsoft.IO.RecyclableMemoryStream | todo | pooled MemoryStream; allocation-free serialization streams, needs Unity check (found by M01) |
+| Z498 | Microsoft.IO.RecyclableMemoryStream | https://github.com/Microsoft/Microsoft.IO.RecyclableMemoryStream | done | Z484-F06 |
 
 | Z499 | Vladimir Sadov: managed pointers | http://mustoverride.com/managed-refs-CLR/ | done | read by Z group 4 (see Z010.md) |
 
@@ -1413,11 +1413,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z550 | profiler-md | https://github.com/TomerAberbach/profiler-md | done | Z177.md |
 
-| Z551 | Protocol Buffers encoding guide | https://protobuf.dev/programming-guides/encoding/ | todo | wire format behind J05-F16; not read (found by J05) |
+| Z551 | Protocol Buffers encoding guide | https://protobuf.dev/programming-guides/encoding/ | done | Z484-F10 |
 
-| Z552 | FlatBuffers overview | https://google.github.io/flatbuffers/index.html#flatbuffers_overview | todo | layout, alignment, vtable rules behind J05-F20; not read (found by J05) |
+| Z552 | FlatBuffers overview | https://google.github.io/flatbuffers/index.html#flatbuffers_overview | skipped | J05-F19, J05-F20 (FlatSharp writer, vtable sharing, layout and zero-copy reads). The page now redirects to flatbuffers.dev; its internals page adds on |
 
-| Z553 | FlatSharp wiki | https://github.com/jamescourtney/FlatSharp/wiki | todo | modes, write-through, value structs, NativeArray vectors; not read (found by J05) |
+| Z553 | FlatSharp wiki | https://github.com/jamescourtney/FlatSharp/wiki | skipped | J05-F17 to J05-F20 (FlatSharp 7.9.0 compiler, modes, writer, value structs, `NativeArray` views). The wiki adds: object pooling was removed in 7.8; it |
 
 | Z554 | Unity Manual: Configure managed code stripping (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-stripping-configure.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -1477,29 +1477,29 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z582 | Source Generators Cookbook | https://github.com/dotnet/roslyn/blob/main/docs/features/source-generators.cookbook.md | done | Z126: generator options and dependency DLLs need manual steps (no MSBuild) |
 
-| Z583 | PooledAwait docs | https://mgravell.github.io/PooledAwait/ | todo | pooled async ValueTask builders; covered by J06 (found by M02) |
+| Z583 | PooledAwait docs | https://mgravell.github.io/PooledAwait/ | done | Z484-F04 (the docs site's `docs/index.md` is the README text of the same repo at e1b18312) |
 
-| Z584 | Pipelines.Sockets.Unofficial | https://github.com/mgravell/Pipelines.Sockets.Unofficial | todo | pooled-buffer sockets; needs Pipelines (missing in Unity) (found by M02) |
+| Z584 | Pipelines.Sockets.Unofficial | https://github.com/mgravell/Pipelines.Sockets.Unofficial | skipped | Needs System.IO.Pipelines, which Unity 6.6 does not ship; a server-side socket transport, not a game-client path; buffer ownership without Pipelines i |
 
 | Z585 | stevejgordon/practical-performance-demo | https://github.com/stevejgordon/practical-performance-demo | todo | seven-stage optimisation with benchmarks; possible Unity harness (found by M02) |
 
 | Z586 | stevejgordon/TurbochargedDemos | https://github.com/stevejgordon/TurbochargedDemos | todo | string.Create key builder and span parsers (M02-F12) (found by M02) |
 
-| Z587 | stevejgordon/LoggingBenchmarks | https://github.com/stevejgordon/LoggingBenchmarks | todo | logging benchmark behind M02-F16 (found by M02) |
+| Z587 | stevejgordon/LoggingBenchmarks | https://github.com/stevejgordon/LoggingBenchmarks | skipped | M02-F16 (the benchmark's comparison re-measured on Unity's Mono with Unity's Logging.Abstractions 8) |
 
 | Z588 | stevejgordon/BenchmarkAndSpanExample | https://github.com/stevejgordon/BenchmarkAndSpanExample | todo | Split/Substring/span benchmark behind M02-F14 (found by M02) |
 
 | Z589 | stevejgordon/ObjectPoolSample | https://github.com/stevejgordon/ObjectPoolSample | todo | ObjectPool policy ideas; package not in Unity (found by M02) |
 
-| Z590 | Try the new System.Text.Json source generator | https://devblogs.microsoft.com/dotnet/try-the-new-system-text-json-source-generator/ | todo | metadata vs fast-path modes, not separated in M02-F20 (found by M02) |
+| Z590 | Try the new System.Text.Json source generator | https://devblogs.microsoft.com/dotnet/try-the-new-system-text-json-source-generator/ | done | Z484-F08 |
 
-| Z591 | High-performance logging with LoggerMessage | https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/loggermessage | todo | Define API reference (M02-F16) (found by M02) |
+| Z591 | High-performance logging with LoggerMessage | https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/loggermessage | skipped | M02-F16 (`LoggerMessage.Define` and `[LoggerMessage]` measured on Mono, generator works at C# 9); template cache limit in Z484-F09 |
 
 | Z592 | Adam Sitnik: Span | https://adamsitnik.com/Span/ | todo | span internals; check against D08 first (found by M02) |
 
 | Z593 | UniTask issue 321 (IL2CPP workaround removal) | https://github.com/Cysharp/UniTask/issues/321 | done | read by J06 (IL2CPP struct-call bug fixed in 2020.3.20f1, workaround not needed) |
 
-| Z594 | UnityCsReference Awaitable sources | https://github.com/Unity-Technologies/UnityCsReference/tree/master/Runtime/Export/Scripting | todo | managed Awaitable cancellation and scheduling (J06-F24) (found by J06) |
+| Z594 | UnityCsReference Awaitable sources | https://github.com/Unity-Technologies/UnityCsReference/tree/master/Runtime/Export/Scripting | done | Z484-F01, Z484-F02, Z484-F03 (6000.6.11f1 tag, checked against Z084-F03, J06-F23, J06-F24) |
 
 | Z595 | Unity 6.6 Manual: managed code variants | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-variants.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -1565,9 +1565,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z626 | Inigo Quilez, float small and random | https://iquilezles.org/articles/sfrand/ | done | Z092: exponent-bits float trick ~2x NextFloat |
 
-| Z627 | Microsoft.Extensions.Logging.Abstractions LoggerExtensions/FormattedLogValues (release/8.0) | https://github.com/dotnet/runtime/tree/release/8.0/src/libraries/Microsoft.Extensions.Logging.Abstractions/src | todo | why LogX(string, params object[]) costs before the level check (J06-F27) (found by J06) |
+| Z627 | Microsoft.Extensions.Logging.Abstractions LoggerExtensions/FormattedLogValues (release/8.0) | https://github.com/dotnet/runtime/tree/release/8.0/src/libraries/Microsoft.Extensions.Logging.Abstractions/src | done | Z484-F09 (1,024-template cache limit; per-call cost was M02-F16). The `release/8.0` branch in the URL no longer exists; read at tag v8.0.18 |
 
-| Z628 | ZLogger README, source generator section | https://github.com/Cysharp/ZLogger#zloggermessage-source-generator | todo | [ZLoggerMessage] and the C# 11 langVersion requirement (J06-F28) (found by J06) |
+| Z628 | ZLogger README, source generator section | https://github.com/Cysharp/ZLogger#zloggermessage-source-generator | skipped | J06-F28 |
 
 | Z629 | Unity Manual: Stack trace logging (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/stack-trace.html | done | Z094-F07 (defaults read from a new 6.6 project; cost per log call measured for None, ScriptOnly and Full on both backends) |
 
@@ -1844,3 +1844,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z765 | Vectorizer and parallelizer messages (Microsoft Learn) | https://learn.microsoft.com/en-us/cpp/error-messages/tool-errors/vectorizer-and-parallelizer-messages | done | read and cited in Z118.md (F04) |
 
 | Z766 | .NET Core 3.0 Intrinsics in Real Life parts 2-3 (damageboy) | https://bits.houmus.org/page2/ | skipped | low priority; F08 covers the Unity forms of the technique |
+
+| Z767 | FlatBuffers internals | https://flatbuffers.dev/internals/ | skipped | covered by J05-F19, J05-F20 (Z552 skipped) |
+
+| Z768 | UnityCsReference CompilationPipeline.cs at 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6.11f1/Editor/Mono/Scripting/ScriptCompilation/CompilationPipeline.cs | done | read; Z484-F11 |
+
+| Z769 | dotnet/runtime FormattedLogValues.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/Microsoft.Extensions.Logging.Abstractions/src/FormattedLogValues.cs | done | read; Z484-F09 |
+
+| Z770 | dotnet/runtime Utf8JsonWriter.WriteValues.Float.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/System.Text.Json/src/System/Text/Json/Writer/Utf8JsonWriter.WriteValues.Float.cs | done | read; Z484-F08 |
