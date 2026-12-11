@@ -449,15 +449,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z068 | Collections container performance comparison | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/performance-comparison-containers.html | done | Z059: container comparison conditions |
 
-| Z069 | Burst Arm Neon intrinsics reference (6.6) | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics/neon | todo | Neon method index (found by B06) |
+| Z069 | Burst Arm Neon intrinsics reference (6.6) | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics/neon | skipped | covered by G14-F01, I08-F03 (rechecked) (Z069) |
 
-| Z070 | Unity.Burst.Intrinsics Scripting API (6.6) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unity/burst/intrinsics | todo | per-method docs (found by B06) |
+| Z070 | Unity.Burst.Intrinsics Scripting API (6.6) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unity/burst/intrinsics | skipped | covered by B06-F01, G14-F01, I11-F10 (Z069) |
 
-| Z071 | LLVM loop vectorizer | https://llvm.org/docs/Vectorizers.html#loop-vectorizer | todo | what ExpectVectorized checks (found by B06) |
+| Z071 | LLVM loop vectorizer | https://llvm.org/docs/Vectorizers.html#loop-vectorizer | skipped | covered by H02-F01, H02-F10, B06-F13 (Z069) |
 
-| Z072 | LLVM LangRef parameter attributes | https://llvm.org/docs/LangRef.html#parameter-attributes | todo | noalias semantics Burst inherits (found by B08) |
+| Z072 | LLVM LangRef parameter attributes | https://llvm.org/docs/LangRef.html#parameter-attributes | skipped | covered by B08-F02, H03-F11, H03-F15 (Z069) |
 
-| Z073 | LLVM Vectorizers runtime pointer checks | https://llvm.org/docs/Vectorizers.html#runtime-checks-of-pointers | todo | loop versioning (found by B08) |
+| Z073 | LLVM Vectorizers runtime pointer checks | https://llvm.org/docs/Vectorizers.html#runtime-checks-of-pointers | done | Z069-F03: LLVM 21 runtime alias checks cap 128; each check raises the vector path's minimum trip count (15 checks: 28 elements on SSE4 vs 4 with NoAlias) |
 
 | Z074 | Burst static read-only fields and static constructors | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-static-read-only-support | skipped | covered by B03-F06..F09 (Z059) |
 
@@ -465,13 +465,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z076 | Burst generic jobs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/generic-jobs | skipped | covered by B03-F16 (Z059) |
 
-| Z077 | UnityCsReference Modules/Mathematics (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Modules/Mathematics | todo | Mathematics source Unity 6.6 ships (found by B15) |
+| Z077 | UnityCsReference Modules/Mathematics (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Modules/Mathematics | skipped | covered by B15-F01 (Z069) |
 
-| Z078 | Unity.Mathematics tests | https://github.com/Unity-Technologies/Unity.Mathematics/tree/master/src/Tests/Tests | todo | expected results hash/trig/Random (found by B15) |
+| Z078 | Unity.Mathematics tests | https://github.com/Unity-Technologies/Unity.Mathematics/tree/master/src/Tests/Tests | done | Z069-F08: Mathematics Random tests miss near-zero first draws of small consecutive seeds |
 
-| Z079 | SLEEF | https://sleef.org | todo | vector math library Burst calls (found by B15) |
+| Z079 | SLEEF | https://sleef.org | done | Z069-F06: per-function math.* routing to SLEEF or inlined kernels at Standard/Low/High; Low changes only sin, cos, pow, exp10, fmod |
 
-| Z080 | SMHasher / MurmurHash3 | https://github.com/aappleby/smhasher | todo | fmix32 finalizer (found by B15) |
+| Z080 | SMHasher / MurmurHash3 | https://github.com/aappleby/smhasher | done | Z069-F07: fmix32 bucket and avalanche numbers, Burst cost; quantize float3 to int3 before hashing |
 
 | Z081 | Entities 6.6 PerformanceTests (local package) | com.unity.entities/Unity.Entities.PerformanceTests | skipped | later phase; tests exist in local built-in Entities package (Z059) |
 
@@ -479,7 +479,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | todo | closure-avoiding API patterns (found by C06) |
 
-| Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | todo | async cost model (found by C06) |
+| Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | done | Z084-F06: async cost model checked on Unity Mono x64 |
 
 | Z085 | Source-generated P/Invokes design | https://github.com/dotnet/runtime/blob/main/docs/design/features/source-generator-pinvokes.md | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -705,7 +705,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z196 | Regex Performance Improvements in .NET 5 | https://devblogs.microsoft.com/dotnet/regex-performance-improvements-in-net-5/ | todo | engine changes Unity's interpreter lacks; hand-written atomic groups (found by E03) |
 
-| Z197 | Async ValueTask Pooling in .NET 5 | https://devblogs.microsoft.com/dotnet/async-valuetask-pooling-in-net-5/ | todo | pooled async builder; template for a C# 9 task-like type (found by E03) |
+| Z197 | Async ValueTask Pooling in .NET 5 | https://devblogs.microsoft.com/dotnet/async-valuetask-pooling-in-net-5/ | done | Z084-F07: Awaitable keeps up to 10,000 boxes per thread, copies state machine twice per await; AsyncMethodBuilderAttribute public in 6.6 |
 
 | Z198 | dotnet/runtime#32994 (Latin1Utility) | https://github.com/dotnet/runtime/pull/32994 | todo | SSE2/Vector<T> range-check, narrow, widen loops to port to Burst (found by E03) |
 
@@ -721,17 +721,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z204 | mono/corert at 11136ad5 | https://github.com/mono/corert/tree/11136ad55767485063226be08cfbd32ed574ca43 | done | read for E01 |
 
-| Z205 | dotnet/coreclr#14527 partitioned timer queues | https://github.com/dotnet/coreclr/pull/14527 | todo | lock striping for timer-like registries (found by E01) |
+| Z205 | dotnet/coreclr#14527 partitioned timer queues | https://github.com/dotnet/coreclr/pull/14527 | done | Z084-F04: Unity Timer re-sorts all live timers per firing (24 ms at 10,000) |
 
-| Z206 | dotnet/coreclr#12819 CancellationTokenSource rewrite | https://github.com/dotnet/coreclr/pull/12819 | todo | allocation-free registration design (found by E01) |
+| Z206 | dotnet/coreclr#12819 CancellationTokenSource rewrite | https://github.com/dotnet/coreclr/pull/12819 | done | Z084-F05: CancellationTokenSource costs per source, registration, linked source, CancelAfter |
 
-| Z207 | dotnet/coreclr#13105 async state machine box | https://github.com/dotnet/coreclr/pull/13105 | todo | four objects Unity async Task allocates (found by E01) |
+| Z207 | dotnet/coreclr#13105 async state machine box | https://github.com/dotnet/coreclr/pull/13105 | done | Z084-F01/F02: suspending async Task allocates 4 objects, 296 B; 480 B per chain level on main thread |
 
-| Z208 | dotnet/coreclr#13314 loop block layout | https://github.com/dotnet/coreclr/pull/13314 | todo | early-exit layout Mono still has (found by E01) |
+| Z208 | dotnet/coreclr#13314 loop block layout | https://github.com/dotnet/coreclr/pull/13314 | skipped | covered by E01-F04 (Z084) |
 
-| Z209 | dotnet/coreclr#12894 ecvt re-implementation | https://github.com/dotnet/coreclr/pull/12894 | todo | digit generation without snprintf; managed/Burst float formatter (found by E01) |
+| Z209 | dotnet/coreclr#12894 ecvt re-implementation | https://github.com/dotnet/coreclr/pull/12894 | skipped | covered by E01-F16, F10-F04, F02-F06 (Z084) |
 
-| Z210 | dotnet/coreclr#17391 ToLower/ToUpper fast paths | https://github.com/dotnet/coreclr/pull/17391 | todo | check-then-convert shape (found by E01) |
+| Z210 | dotnet/coreclr#17391 ToLower/ToUpper fast paths | https://github.com/dotnet/coreclr/pull/17391 | skipped | covered by E01-F12, F02-F01 (Z084) |
 
 | Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | done | Z031-F03: Mono does not inline Queue MoveNext; hand pow2 ring 2x Mono, 1.1-1.9x IL2CPP |
 
@@ -783,9 +783,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z235 | dotnet/roslyn#82729 span range lowering | https://github.com/dotnet/roslyn/pull/82729 | todo | span[start..] lowering; Unity Roslyn 4.10 predates (found by E09) |
 
-| Z236 | How async/await really works in C# (Toub) | https://devblogs.microsoft.com/dotnet/how-async-await-really-works/ | todo | state-machine costs (found by E09) |
+| Z236 | How async/await really works in C# (Toub) | https://devblogs.microsoft.com/dotnet/how-async-await-really-works/ | skipped | covered by E01-F09, F07, J06, Z084-F01/F02 (Z084) |
 
-| Z237 | runtime-async PRs (dotnet/runtime) | https://github.com/dotnet/runtime/issues?q=label%3Aruntime-async%20is%3Apr | todo | runtime-async change set, for Unity CoreCLR move (found by E09) |
+| Z237 | runtime-async PRs (dotnet/runtime) | https://github.com/dotnet/runtime/issues?q=label%3Aruntime-async%20is%3Apr | skipped | covered by E09-F02 (CoreCLR-only runtime-async) (Z084) |
 
 | Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | todo | Mono-to-CoreCLR mobile costs, comparable to Unity CoreCLR plan (found by E09) |
 
@@ -811,15 +811,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z249 | Unity mono support/zlib-helper.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/support/zlib-helper.c | done | read for E08 |
 
-| Z250 | dotnet/runtime PR 104822 BufferedStream.WriteByte | https://github.com/dotnet/runtime/pull/104822 | todo | fix whose flaw Unity still has (found by E08) |
+| Z250 | dotnet/runtime PR 104822 BufferedStream.WriteByte | https://github.com/dotnet/runtime/pull/104822 | skipped | covered by E08-F16 (Z084) |
 
-| Z251 | Unity-Technologies/zlib | https://github.com/Unity-Technologies/zlib | todo | zlib fork IL2CPP compiles for DeflateStream (found by E08) |
+| Z251 | Unity-Technologies/zlib | https://github.com/Unity-Technologies/zlib | skipped | covered by E08-F16 (plain zlib 1.3.1 plus IL2CPP symbol renaming) (Z084) |
 
-| Z252 | dotnet/runtime PR 107333 copy-on-write listener array | https://github.com/dotnet/runtime/pull/107333 | todo | reference implementation (found by E08) |
+| Z252 | dotnet/runtime PR 107333 copy-on-write listener array | https://github.com/dotnet/runtime/pull/107333 | skipped | covered by E08-F18 (Z084) |
 
-| Z253 | dotnet/runtime PR 116175 span hashing | https://github.com/dotnet/runtime/pull/116175 | todo | netstandard reused-buffer shape for Unity (found by E08) |
+| Z253 | dotnet/runtime PR 116175 span hashing | https://github.com/dotnet/runtime/pull/116175 | skipped | covered by E08-F20 (Z084) |
 
-| Z254 | dotnet/runtime PR 111834 Stopwatch.StartNew | https://github.com/dotnet/runtime/pull/111834 | todo | allocation removal needs escape analysis (found by E08) |
+| Z254 | dotnet/runtime PR 111834 Stopwatch.StartNew | https://github.com/dotnet/runtime/pull/111834 | skipped | covered by E08-F17 (CoreCLR-only escape analysis) (Z084) |
 
 | Z255 | UnityCsReference branch 6000.6 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6 | done | read for K03 |
 
@@ -1025,9 +1025,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z356 | dzaima intrinsics viewer | https://github.com/dzaima/intrinsics-viewer | todo | searchable x86/Arm intrinsic reference, MIT (found by I11) |
 
-| Z357 | SLEEF paper (Shibata, Petrogalli, IEEE TPDS 2020) | https://doi.org/10.1109/TPDS.2019.2960333 | todo | design and accuracy of Burst math.* kernels (found by I17) |
+| Z357 | SLEEF paper (Shibata, Petrogalli, IEEE TPDS 2020) | https://doi.org/10.1109/TPDS.2019.2960333 | skipped | covered by I17-F01..F07, Z069-F06 (Z069) |
 
-| Z358 | Sollya (fpminimax) | https://www.sollya.org/ | todo | fit minimax coefficients for custom-domain kernels (found by I17) |
+| Z358 | Sollya (fpminimax) | https://www.sollya.org/ | skipped | covered by I17-F03 (tool triage) (Z069) |
 
 | Z359 | Anatomy of High-Performance Many-Threaded Matrix Multiplication (IPDPS 2014) | https://github.com/flame/blis#citations | todo | which GEMM loop to parallelize (found by I17) |
 
@@ -1055,23 +1055,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z371 | simdutf/SimdBase64 | https://github.com/simdutf/SimdBase64 | todo | C# base64 with .NET intrinsics, MIT (found by I06) |
 
-| Z372 | LLVM Vectorizers.rst at llvmorg-21.1.8 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/docs/Vectorizers.rst | todo | doc text matching Burst's LLVM 21 (found by H02) |
+| Z372 | LLVM Vectorizers.rst at llvmorg-21.1.8 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/docs/Vectorizers.rst | skipped | covered by H02 (llvmorg-21.1.8) (Z069) |
 
-| Z373 | LLVM Vectorization Plan (VPlan) | https://llvm.org/docs/VectorizationPlan.html | todo | loop vectorizer planning layer design (found by H02) |
+| Z373 | LLVM Vectorization Plan (VPlan) | https://llvm.org/docs/VectorizationPlan.html | skipped | covered by H02 Excluded (Z069) |
 
-| Z374 | LLVM 21 X86TargetTransformInfo.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Target/X86/X86TargetTransformInfo.cpp | todo | x86 interleave cap, masked ops, gather legality (found by H02) |
+| Z374 | LLVM 21 X86TargetTransformInfo.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Target/X86/X86TargetTransformInfo.cpp | done | Z069-F01: Burst AVX2 target never auto-emits gathers (LLVM 21 needs AVX-512 or fast-gather tuning) |
 
-| Z375 | LLVM 21 Loads.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Analysis/Loads.cpp | todo | dereferenceability rule keeping Burst search loops scalar (found by H02) |
+| Z375 | LLVM 21 Loads.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Analysis/Loads.cpp | done | Z069-F02: early-exit search loops vectorize over static readonly arrays, min-capped stackalloc, local fixed-buffer struct copies |
 
 | Z376 | LLVM 18.1.8 Vectorize sources | https://github.com/llvm/llvm-project/tree/llvmorg-18.1.8/llvm/lib/Transforms/Vectorize | todo | vectorizer in Android NDK clang 18 (IL2CPP) (found by H02) |
 
-| Z377 | LLVM 21.1.0 release docs (Passes, LangRef) | https://releases.llvm.org/21.1.0/docs/Passes.html | todo | version matching Burst's LLVM 21.1.3 (found by H03) |
+| Z377 | LLVM 21.1.0 release docs (Passes, LangRef) | https://releases.llvm.org/21.1.0/docs/Passes.html | skipped | covered by H03 (Z069) |
 
-| Z378 | LLVM PassBuilderPipelines.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Passes/PassBuilderPipelines.cpp | todo | default pass pipeline (found by H03) |
+| Z378 | LLVM PassBuilderPipelines.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Passes/PassBuilderPipelines.cpp | skipped | covered by H03-F01, F05-F07, Z069-F04 (Z069) |
 
-| Z379 | LLVM InlineCost.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Analysis/InlineCost.cpp | todo | inline thresholds and bonuses (found by H03) |
+| Z379 | LLVM InlineCost.cpp llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Analysis/InlineCost.cpp | done | Z069-F04: inlining blockers: variable stackalloc, recursion, calls on throw paths; Hint/OptimizeFor.Size do not change threshold |
 
-| Z380 | LLVM Transforms/Scalar llvmorg-21.1.3 (unroll, peel, unswitch, loop deletion) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Transforms/Scalar | todo | unroll, peel, unswitch, deletion rules (found by H03) |
+| Z380 | LLVM Transforms/Scalar llvmorg-21.1.3 (unroll, peel, unswitch, loop deletion) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Transforms/Scalar | done | Z069-F05: LLVM 21 peels the last iteration only in != loops, after vectorization; hand peel still needed |
 
 | Z381 | AAPCS64 (ARM abi-aa) | https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst | todo | HFA/HVA and composite passing, CC-BY-SA-4.0 (found by G02) |
 
@@ -1223,9 +1223,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z455 | dotnet/runtime issue 24395 StringBuilder indexer over chunks | https://github.com/dotnet/runtime/issues/24395 | skipped | covered by F03-F10, F02-F04 (Z031) |
 
-| Z456 | dotnet/runtime issue 96987 async state machines retain results | https://github.com/dotnet/runtime/issues/96987 | todo | GC retention in Unity async code (found by F03) |
+| Z456 | dotnet/runtime issue 96987 async state machines retain results | https://github.com/dotnet/runtime/issues/96987 | done | Z084-F06: Roslyn 4.10 keeps a local living across await until method end unless declared in an inner block |
 
-| Z457 | dotnet/runtime issue 57877 Task.Delay slow on Mono macOS | https://github.com/dotnet/runtime/issues/57877 | todo | check Unity timer implementation (found by F03) |
+| Z457 | dotnet/runtime issue 57877 Task.Delay slow on Mono macOS | https://github.com/dotnet/runtime/issues/57877 | done | Z084-F04: Task.Delay(1) keeps timer thread spinning; delays round up to ~15.6 ms in host |
 
 | Z458 | dotnet/coreclr PR 18854 Remove version increment from Dictionary.Remove | https://github.com/dotnet/coreclr/pull/18854 | skipped | covered by F01-F04 (Z031) |
 
@@ -1243,9 +1243,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z465 | Unity mono msvc/mono.props at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/msvc/mono.props | skipped | covered by F07-F02 |
 
-| Z466 | referencesource asynclocal.cs (AsyncLocalValueMap) | https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/mscorlib/system/threading/asynclocal.cs | todo | immutable small-map design Unity copy lacks (found by F07) |
+| Z466 | referencesource asynclocal.cs (AsyncLocalValueMap) | https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/mscorlib/system/threading/asynclocal.cs | skipped | covered by F07-F04 (Z084) |
 
-| Z467 | mono/corert ExecutionContext.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/shared/System/Threading/ExecutionContext.cs | todo | non-allocating capture Unity Task.cs was written against (found by F07) |
+| Z467 | mono/corert ExecutionContext.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/shared/System/Threading/ExecutionContext.cs | skipped | covered by F07-F03 (Z084) |
 
 | Z468 | mono/website repository (mono-project.com sources) | https://github.com/mono/website | skipped | covered by F11 |
 
@@ -1265,11 +1265,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z476 | dotnet/runtime PR 82004 ConcurrentDictionary.TryRemove lock skip | https://github.com/dotnet/runtime/pull/82004 | done | Z031-F04: TryRemove locks on a miss (4-6x TryGetValue miss); struct value update allocates a node |
 
-| Z477 | mono/corert TaskContinuation.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/src/System/Threading/Tasks/TaskContinuation.cs | todo | RunCallback restores SynchronizationContext per continuation (found by F07) |
+| Z477 | mono/corert TaskContinuation.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/src/System/Threading/Tasks/TaskContinuation.cs | done | Z084-F02: RunCallback finally restores SynchronizationContext: ExecutionContext + LogicalCallContext clone, 144 B per level |
 
-| Z478 | Unity mono AsyncMethodBuilder.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/runtime/compilerservices/AsyncMethodBuilder.cs | todo | async builders Unity compiles; async void posting (found by F07) |
+| Z478 | Unity mono AsyncMethodBuilder.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/runtime/compilerservices/AsyncMethodBuilder.cs | done | Z084-F01: Unity AsyncMethodBuilder allocations traced |
 
-| Z479 | Unity Scripting API Awaitable.LogExceptionsAndForget | https://docs.unity3d.com/ScriptReference/Awaitable.LogExceptionsAndForget.html | todo | fire-and-forget helper, delegate per call (found by F07) |
+| Z479 | Unity Scripting API Awaitable.LogExceptionsAndForget | https://docs.unity3d.com/ScriptReference/Awaitable.LogExceptionsAndForget.html | skipped | covered by F07-F08 (Z084) |
 
 | Z480 | dotnet/docs Standard numeric format strings (156931bb) | https://github.com/dotnet/docs/blob/156931bb/docs/standard/base-types/standard-numeric-format-strings.md | skipped | covered by F02-F06 (Z031) |
 
@@ -1648,3 +1648,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | todo | MSVC CRT bug behind runtime #132690; IL2CPP links that CRT statically (found by Z031) |
 
 | Z668 | gfoidl Queue benchmarks for corefx#26087 | https://github.com/gfoidl/Benchmarks/tree/master/corefx/System/Collections/Generic/Queue/source/QueueBenchmarks | skipped | CoreCLR-only benchmark code, low value (Z031) |
+
+| Z669 | LLVM 21.1.3 X86.td | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/X86/X86.td | skipped | read for Z069 (F01, F03, F05) |
+
+| Z670 | LLVM 21.1.3 LoopVectorize.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Transforms/Vectorize/LoopVectorize.cpp | skipped | read for Z069 (F01, F03, F05) |
+
+| Z671 | LLVM 21.1.3 LoopPeel.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Transforms/Utils/LoopPeel.cpp | skipped | read for Z069 (F01, F03, F05) |
+
+| Z672 | SLEEF paper preprint (arXiv 2001.09258) | https://arxiv.org/abs/2001.09258 | skipped | open version of Z357; content covered by I17, Z069-F06 |
+
+| Z673 | xxHash32 specification | https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md | todo | finalizer math.hash(void*) applies (found by Z069) |
+
+| Z674 | dotnet/runtime PoolingAsyncValueTaskMethodBuilderT.cs | https://github.com/dotnet/runtime/blob/b94464c867fa49266d929548764ec4106913060f/src/libraries/System.Private.CoreLib/src/System/Runtime/CompilerServices/PoolingAsyncValueTaskMethodBuilderT.cs | skipped | read for Z084-F07 |
+
+| Z675 | Unity mono Timer.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/corlib/System.Threading/Timer.cs | skipped | read for Z084-F04 |
+
+| Z676 | Unity mono referencesource thread.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/threading/thread.cs | skipped | read for Z084-F02 |
+
+| Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | algorithm of coreclr#12894; PDF only (found by Z084) |
