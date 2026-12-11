@@ -477,7 +477,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | skipped | video without transcript (Z059) |
 
-| Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | skipped | A09-F07, A14-F20, C06 (state-argument callbacks), A13-F08, Z031-F05 cover every pattern of the post (2012-02-03, .NET 4.5 preview compiler): per-call  |
+| Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | done | F06 (lambda in a generic method: cached per instantiation under Unity's Roslyn 4.10 at C# 9, checked by IL and a run; the 2012 claim is outdated); the |
 
 | Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | done | Z084-F06: async cost model checked on Unity Mono x64 |
 
@@ -823,7 +823,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z255 | UnityCsReference branch 6000.6 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6 | done | read for K03 |
 
-| Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | todo | not started |
+| Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | skipped | Page updated 2023-10-03, a 2008 reprint (Framework Design Guidelines 2nd ed.) that itself warns it may be out of date. Each cost claim is settled for  |
 
 | Z257 | Unity PlayerLoop explained (tsubakit1, 2018) | https://tsubakit1.hateblo.jp/entry/2018/04/17/233000 | done | Z094-F06 (the 6.6 player loop as shipped); the 2018.1 post itself is historical (Experimental namespace, seven phases, no timings) |
 
@@ -841,7 +841,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | done | read by Z group 3 (see Z011.md) |
 
-| Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | not started |
+| Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | skipped | Page updated 2026-10-26 (HoloLens 2, UWP, Unity version not stated); every C# item is covered: `Camera.main` B19-F16, N02-F04 (the page's 'uses FindGa |
 
 | Z266 | Understanding the Whys, Whats, and Whens of ValueTask | https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/ | done | read for E10 |
 
@@ -1331,29 +1331,29 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z509 | Pro .NET Memory Management 2nd ed. (Kokosa et al. 2024) | https://prodotnetmemory.com | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z510 | Writing High-Performance .NET Code (Watson 2018) | https://www.amazon.com/dp/0990583457 | todo | allocation, JIT, measurement (CoreCLR) (found by M01) |
+| Z510 | Writing High-Performance .NET Code (Watson 2018) | https://www.amazon.com/dp/0990583457 | skipped | book, not freely readable; only bookseller pages public (Z083) |
 
-| Z511 | Pro .NET Performance (Goldshtein et al. 2012) | https://www.amazon.com/dp/1430244585 | todo | measurement, type internals, collections (found by M01) |
+| Z511 | Pro .NET Performance (Goldshtein et al. 2012) | https://www.amazon.com/dp/1430244585 | skipped | book, not freely readable; only chapter list public (Z083) |
 
-| Z512 | Writing Allocation Free Code in C# (Matt Ellis 2019) | https://www.youtube.com/watch?v=bMmuSXx5vsQ | todo | allocation-free patterns (found by M01) |
+| Z512 | Writing Allocation Free Code in C# (Matt Ellis 2019) | https://www.youtube.com/watch?v=bMmuSXx5vsQ | skipped | Slide text (48 slides, SlideShare upload by fwdays, about April 2019; examples in citizenmatt/RefSemantics): ref returns and locals, `in`, `ref readon |
 
-| Z513 | Look Mommy, No GC! (Dina Goldshtein 2017) | https://www.youtube.com/watch?v=G49baWvzCOI | todo | allocation-free C# techniques (found by M01) |
+| Z513 | Look Mommy, No GC! (Dina Goldshtein 2017) | https://www.youtube.com/watch?v=G49baWvzCOI | skipped | Slide text (NDC London 2017, SlideShare) and demos (dinazil/look-mommy-no-gc, MIT, commit de985905): struct `Equals` vs `IEquatable<T>` in `List<T>` s |
 
-| Z514 | Patterns for high-performance C# (Federico Lois 2018) | https://www.youtube.com/watch?v=7GTpwgsmHgU | todo | low-level C# patterns (found by M01) |
+| Z514 | Patterns for high-performance C# (Federico Lois 2018) | https://www.youtube.com/watch?v=7GTpwgsmHgU | skipped | No official slides; slide text from a third-party mirror (sambuz.com, 49 pages) and the talk's repo redknightlois/performance-course (no license, last |
 
-| Z515 | Scratched metal (Federico Lois 2018) | https://www.youtube.com/watch?v=eB_S9lQ4c4I | todo | hardware-aware C# micro-optimizations (found by M01) |
+| Z515 | Scratched metal (Federico Lois 2018) | https://www.youtube.com/watch?v=eB_S9lQ4c4I | skipped | Video only; no slides or transcript found. Topic per Ayende's post: CoreCLR 2.1 hardware intrinsics in RavenDB hot paths; `System.Runtime.Intrinsics`  |
 
-| Z516 | What the game industry taught me about performance (Brian Rasmussen 2019) | https://vimeo.com/372255674 | todo | game-performance practice in .NET (found by M01) |
+| Z516 | What the game industry taught me about performance (Brian Rasmussen 2019) | https://vimeo.com/372255674 | skipped | Video only (Vimeo); Øredev 2019 session page has an abstract only (CPU architecture, C# CPU optimizations, game practice); no slides or transcript fou |
 
-| Z517 | Lessons in Extreme .NET Performance (Ben Watson 2016) | https://www.infoq.com/presentations/bing-net-performance | todo | allocation and GC discipline (found by M01) |
+| Z517 | Lessons in Extreme .NET Performance (Ben Watson 2016) | https://www.infoq.com/presentations/bing-net-performance | done | F08 (slide text of the 74-slide deck on InfoQ's SlideShare upload, QCon San Francisco 2015, uploaded about March 2016; the InfoQ page itself has no tr |
 
-| Z518 | Safe Systems Programming in C# and .NET (Joe Duffy 2016) | https://www.infoq.com/presentations/csharp-systems-programming | todo | span, stackalloc, value type design rationale (found by M01) |
+| Z518 | Safe Systems Programming in C# and .NET (Joe Duffy 2016) | https://www.infoq.com/presentations/csharp-systems-programming | skipped | InfoQ page (QCon New York 2016) has a summary and timestamped notes, no transcript: span (A12-F05), ref returns (A14-A17), struct copy cost (A07-F13,  |
 
-| Z519 | Squeezing the Hardware (Sasha Goldshtein 2017) | https://www.youtube.com/watch?v=5jKLVGI3B4g | todo | cache, branch, SIMD effects from C# (found by M01) |
+| Z519 | Squeezing the Hardware (Sasha Goldshtein 2017) | https://www.youtube.com/watch?v=5jKLVGI3B4g | skipped | Slides exist only as a PDF (DotNext Moscow 2016 deck on a Wayback copy of a Contentful asset; not downloaded per instruction); video only otherwise. T |
 
-| Z520 | The Vector in Your CPU (Sasha Goldshtein 2016) | https://www.youtube.com/watch?v=WeJ8b3WRSmM | todo | SIMD from C#; compare Burst (found by M01) |
+| Z520 | The Vector in Your CPU (Sasha Goldshtein 2016) | https://www.youtube.com/watch?v=WeJ8b3WRSmM | skipped | No slides found; Live360 Orlando 2015 session listing (Microsoft.Bcl.Simd) and the companion workshop goldshtn/simd-workshop (no license, commit b05ed |
 
-| Z521 | Spanification (Adam Sitnik 2019) | https://www.youtube.com/watch?v=THXG5jv0BrU | todo | span adoption pitfalls (found by M01) |
+| Z521 | Spanification (Adam Sitnik 2019) | https://www.youtube.com/watch?v=THXG5jv0BrU | skipped | Video only; no slides or transcript found. Span internals are row Z592 (Sitnik's Span post, todo in another group); Unity's Span is the fast span (A12 |
 
 | Z522 | Performance Testing (Andrey Akinshin 2019) | https://www.youtube.com/watch?v=5S8c3j2HFpY | skipped | conference video without transcript; regression-testing method covered by C09-F12, O02-F11 and Z091-F08 |
 
@@ -1679,9 +1679,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z683 | Batched Ranged Random Integer Generation (Brackett-Rozinsky, Lemire) | https://arxiv.org/abs/2408.06213 | skipped | Z092-F05 (batched dice rolls: algorithm, 32-bit C# 9 form, exactness check, x64 Mono timing; paper CC BY 4.0) |
 
-| Z684 | Binary Fuse Filters (Graf, Lemire) | https://arxiv.org/abs/2201.01174 | skipped | Z092-F06 (binary fuse 8 ported and timed on Mono, Burst asm); the paper's 4-wise and 16-bit variants not checked (Left to do) |
+| Z684 | Binary Fuse Filters (Graf, Lemire) | https://arxiv.org/abs/2201.01174 | done | F07 (4-wise and 16-bit variants from the paper, arXiv HTML v1; Z092-F06 already ported and timed the 3-wise 8-bit filter) |
 
-| Z685 | Xor Filters (Graf, Lemire) | https://arxiv.org/abs/1912.08258 | skipped | Z092-F06 (xor and binary fuse construction by peeling); the xor+ compressed variant not checked |
+| Z685 | Xor Filters (Graf, Lemire) | https://arxiv.org/abs/1912.08258 | done | F07 (xor+ and xor 16 from the paper, arXiv HTML v3; construction by peeling already in Z092-F06) |
 
 | Z686 | Computing the number of digits of an integer quickly (Lemire 2021-05-28) | https://lemire.me/blog/2021/05/28/computing-the-number-of-digits-of-an-integer-quickly/ | skipped | Z092-F02 (the post's 9/32 log estimate with a 9-entry correction table was timed there on x64 Mono: 11.7-16.6 ns, slower than the Willets table) |
 
@@ -1814,3 +1814,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z750 | Optimize your game performance for consoles and PCs (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/xbhk7z8kvttn35t3nx45mm98/Optimize_your_game_performance_for_consoles_and_PCs_in_Unity_Unity_6_edition_e-book.pdf | todo | PDF download approved by Mark 2026-12-11; for Z615, Z group 21 |
 
 | Z751 | Optimize your game performance for mobile, XR and the web (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/3mp8w3wk36k2k6mmj5pbbr/Optimize_your_game_performance_for_mobile__XR__and_the_web_in_Unity_Unity_6_edition_e-book.pdf | todo | PDF download approved by Mark 2026-12-11; for Z616, Z group 21 |
+
+| Z752 | Lessons in Extreme .NET Performance, slide text | https://www.slideshare.net/InfoQ/lessons-in-extreme-net-performance | done | read in Z083 (F08) |
+
+| Z753 | Writing Allocation Free Code in C#, slide text | https://www.slideshare.net/slideshow/matt-ellis-writing-allocation-free-code-in-c/140921346 | done | read in Z083 (Z512 triage) |
+
+| Z754 | Look Mommy, No GC! slides | https://www.slideshare.net/dinazil/look-mommy-no-gc | done | read in Z083 (Z513 triage) |
+
+| Z755 | look-mommy-no-gc demos | https://github.com/dinazil/look-mommy-no-gc | skipped | demo code; talk covered per Z083 Z513 triage |
+
+| Z756 | redknightlois/performance-course | https://github.com/redknightlois/performance-course | skipped | no license, describe only; talk covered per Z083 Z514 triage |
+
+| Z757 | goldshtn/simd-workshop | https://github.com/goldshtn/simd-workshop | skipped | no license; SIMD covered by I08/I11/E07 |
+
+| Z758 | Binary Fuse Filters, arXiv HTML | https://arxiv.org/html/2201.01174v1 | done | read in Z083 (F07) |
+
+| Z759 | Xor Filters, arXiv HTML | https://arxiv.org/html/1912.08258v3 | done | read in Z083 (F07) |
+
+| Z760 | Unity mono fork icall.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/icall.c | done | read in Z083 (F08) |
+
+| Z761 | Squeezing the Hardware slides (PDF, Wayback) | https://webcf.waybackmachine.org/web/20240523053045/https://assets.contentful.com/9n3x4rtjlya6/3cEn7Rd4JqIu42ASugSAiY/17ee0ad51a6e15bfaa80c22e45dc747e/Sasha-Goldshtein_Squeezing-the-hardware-to-make-performance-juice.pdf | skipped | PDF, download not approved; Z519 skipped |
