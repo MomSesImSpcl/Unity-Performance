@@ -145,6 +145,34 @@ Batch O agent groups (prompt as for B, with batch hint O; findings file named af
 4. O10, O11, O12: BenchmarkDotNet, its docs and disassembly diagnostics. Focus: whether it can run against Unity's Mono or IL2CPP at all, what it measures there, and the method ideas worth porting.
 5. O13, O14, O15, O16: VTune, uProf, Tracy, Linux perf. Focus: profiling Unity players natively (IL2CPP symbols, Mono JIT frames and perf maps, Burst code), platforms, licenses.
 
+Batch Z agent groups (triage of the discovered-source rows, batch hint Z; findings file named after the group's first ID; planned 2026-12-11 from the 552 todo Z rows; Z102 goes with O10, Z596–Z602 with the M05 continuation; rows added later join the group of their topic). Order is by expected value; groups 19 and 20 wait for O10 and O13.
+1. Unity Mono JIT codegen and intrinsics: Z007 Z008 Z015 Z019 Z020 Z021 Z022 Z115 Z392 Z410–Z414 Z445–Z450.
+2. Unity Mono runtime, metadata, class-library build: Z016 Z034–Z039 Z056–Z058 Z089 Z407–Z409 Z465 Z468–Z473.
+3. IL2CPP, interop, marshaling, code variants: Z011 Z012 Z051–Z054 Z085 Z086 Z164–Z167 Z262–Z264 Z281 Z282 Z297 Z300 Z306 Z431 Z554 Z595.
+4. Unity GC, Boehm, managed memory: Z010 Z135 Z174–Z176 Z239 Z247 Z311–Z316 Z318 Z319 Z321–Z325 Z481 Z482 Z499 Z509 Z548.
+5. Burst and DOTS docs: Z059–Z068 Z074–Z076 Z081 Z082 Z298 Z299 Z304 Z305 Z317.
+6. LLVM vectorizer and pipeline (Burst's LLVM 21), Mathematics: Z069–Z073 Z077–Z080 Z357 Z358 Z372–Z375 Z377–Z380.
+7. Class library collections and strings: Z031 Z145 Z151 Z211 Z451–Z455 Z458–Z464 Z474–Z476 Z480.
+8. Class library async, threading, IO: Z084 Z197 Z205–Z210 Z236 Z237 Z250–Z254 Z456 Z457 Z466 Z467 Z477–Z479.
+9. Threading and memory model: Z055 Z116 Z125 Z161 Z273–Z276 Z278–Z280 Z546 Z549.
+10. C# language, Roslyn lowering, ref safety: Z040–Z050 Z087 Z088 Z122 Z146 Z147 Z233–Z235 Z283 Z500 Z501.
+11. .NET Standard, compiler configuration, API availability: Z001–Z006 Z009 Z013 Z014 Z017 Z018 Z023–Z030 Z032 Z033.
+12. Analyzers and source generators: Z126 Z137 Z138 Z140 Z142 Z143 Z180 Z201 Z202 Z212–Z217 Z577 Z581 Z582.
+13. Algorithms, data-oriented design, floating point: Z326–Z340 Z342 Z359–Z363.
+14. Parsing, text and search with SIMD: Z131 Z196 Z198 Z218–Z222 Z225 Z226 Z243 Z244 Z248 Z343–Z351 Z371 Z624 Z625.
+15. SIMD portability, integer tricks, RNG, filters: Z092 Z096 Z098 Z108 Z117 Z190 Z199 Z223 Z227–Z229 Z352–Z356 Z364–Z370 Z626.
+16. LLVM and Clang for IL2CPP, codegen tools: Z341 Z376 Z387–Z391 Z393 Z394 Z415 Z433–Z444.
+17. ABIs, x86 manuals, hardware measurement: Z162 Z231 Z272 Z381–Z386 Z404–Z406 Z425–Z430 Z432.
+18. AMD, Apple and Arm guides: Z163 Z230 Z245 Z246 Z395–Z403 Z416–Z424.
+19. Benchmarking method: Z091 Z093 Z097 Z099–Z101 Z103–Z107 Z109 Z110 Z284–Z287 Z508 Z522 Z531–Z538.
+20. Profiling tools: Z090 Z177 Z502–Z507 Z550 Z614 Z617–Z621 Z623.
+21. Unity docs, blogs, Discussions, e-books: Z094 Z095 Z181–Z185 Z257–Z259 Z301–Z303 Z307 Z578 Z615 Z616 Z622.
+22. Expert books, talks, older guidance: Z083 Z149 Z150 Z191 Z203 Z232 Z256 Z265 Z510–Z521 Z523.
+23. Expert blogs and runtime-internals posts: Z118 Z119 Z123 Z124 Z238 Z240 Z241 Z277 Z524–Z530 Z539–Z545 Z547.
+24. Async, serialization and logging libraries: Z484 Z485 Z487 Z488 Z490–Z498 Z551–Z553 Z583 Z584 Z587 Z590 Z591 Z593 Z594.
+25. Collections, hashing and LINQ libraries: Z555–Z560 Z572–Z576 Z579 Z580 Z585 Z586 Z588 Z589 Z592.
+26. Other Cysharp libraries: Z483 Z486 Z489 Z561–Z571.
+
 ## Errors found in existing knowledge (fix in the rules phase)
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
@@ -204,6 +232,7 @@ Batch O agent groups (prompt as for B, with batch hint O; findings file named af
   - Any knowledge text that relies on `DEBUG` being absent from Development builds (for example `[Conditional("DEBUG")]` log stripping): in 6000.6.11f1 Development players compile scripts with `DEBUG`, `DEVELOPMENT_BUILD`, `UNITY_ASSERTIONS` and `ENABLE_PROFILER`, contrary to the 6.6 Manual's managed code variants page (J06-F17, real player builds). Grep knowledge/ for `Conditional("DEBUG")` and DEVELOPMENT_BUILD.
   - Async pages: cancelling many pending `Awaitable.WaitForSecondsAsync` at once is quadratic (100,000 took 99–248 s); `Awaitable.NextFrameAsync` is 2–5x a coroutine `yield return null`; UniTask's full PlayerLoop set costs ~10 µs/frame idle on IL2CPP, 20–26 µs on Mono, Minimum set 2–3 µs; R3 frame-provider subscribe is O(n) in live subscriptions (J06-F23 to F26).
   - UniTask pages: pools have no size limit by default (10,000 objects still held after a burst); a never-awaited UniTask costs 240 B, a throwing cancellation about 290 B and 3–4 µs (J06). R3 `UnsafeRegister` shim on netstandard captures the execution context (~720 B per registration on the main thread, from F07-F06, not measured on R3).
+- Conflict to reconcile when merging: E01-F10 judged Unity's ordinal string equality "reasonable" from source; M06-F07 measured on x64 Mono: `string ==`/`Equals(Ordinal)` of distinct equal-length strings ~51 ns at 9 chars, ~258 ns at 65 (SpanHelpers.SequenceEqual calls UIntPtr.op_Inequality out of line), `CompareOrdinal` 14/23 ns; a CompareOrdinal comparer makes string Dictionary lookups 1.85x faster.
 - From O01 (player probe, 6000.6.11f1, Windows x64, Mono and IL2CPP): `knowledge/zero-gc/runtime-water-level.md` reads `ProfilerRecorder("GC.Alloc")` as bytes, but it gives nanoseconds plus a call count; bytes come from `GC Allocated In Frame` (Development players only, previous frame; release recorders are not Valid and return 0). `knowledge/measurement/deep-profiling.md` says Deep Profiling Support costs nothing until the toggle is on: it costs ~20 ns per managed call on Mono (no inlining) and ~4 ns on IL2CPP even unprofiled. The knowledge "about 10 ns" per marker pair is too low (13–45 ns idle Development player, 55–200 ns recording, +65–80 ns with a ProfilerRecorder; ~0 Release variant; 12–32 ns Instrumented variant without Development Build). `Auto()` is not null in release (~4 ns Mono). Player profiler buffer default is 128 MB, not the Manual's 16 MB.
 - `knowledge/zero-gc/ci-allocation-assertions.md` (O02): the EditMode template uses GC.GetAllocatedBytesForCurrentThread, always 0 on Unity, so it never fails; the PlayMode template expects a GC() group from Measure.Scope, which Scope does not offer.
 - `knowledge/measurement/unity-performance-testing.md` (O02): combines .GC() with timing; does not say Test Runner players are always Development builds (release timing needs ITestPlayerBuildModifier and own NUnit XML); allocation checks read 0 and pass without a profiler stream, so check allocations in Editor/Development players, time in release players. 6000.6.11f1 ships a Performance Testing 6.6.0 that differs from the online changelogs: record runs by Editor changeset.
