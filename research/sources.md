@@ -1277,19 +1277,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z482 | Unity bdwgc misc.c at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/blob/adbb5d9f63daa742274e67a9c95db3c91d39b1f3/misc.c | done | read by Z group 4 (see Z010.md) |
 
-| Z483 | Cysharp/SerializerFoundation | https://github.com/Cysharp/SerializerFoundation | todo | MessagePack v4 buffer layer, allocation-free struct buffers (found by J05) |
+| Z483 | Cysharp/SerializerFoundation | https://github.com/Cysharp/SerializerFoundation | skipped | covered by J05-F09, which read the same commit (1b0dc886, release 1.4.2): struct `IWriteBuffer`/`IReadBuffer`, `Compatible*` netstandard tier, segment |
 
 | Z484 | neuecc: How to make the fastest .NET Serializer (MemoryPack) | https://medium.com/@neuecc/how-to-make-the-fastest-net-serializer-with-net-7-c-11-case-of-memorypack-ad28c0366516 | skipped | J05-F01 to J05-F06 (MemoryPack format, writer, buffer growth, AOT-safe formatter registration and per-call dispatch, read from README and source at 23 |
 
 | Z485 | NuGetForUnity | https://github.com/GlitchEnzo/NuGetForUnity | done | Z484-F11 (pre-imported check: name match against compilation references, which include the 6.6 BCL extensions; no version comparison) |
 
-| Z486 | Cysharp/NativeCompressions | https://github.com/Cysharp/NativeCompressions | todo | native LZ4/Zstd for MessagePack v4; no WebGL, no x86 (found by J05) |
+| Z486 | Cysharp/NativeCompressions | https://github.com/Cysharp/NativeCompressions | done | Z483-F12 (Unity install, platforms, interop shape; native throughput not measured) |
 
 | Z487 | ZLinq PR 269 (issue 260) netstandard List layout hack | https://github.com/Cysharp/ZLinq/pull/269 | skipped | J02-F07 and J02-F15 (PR 269 read: netstandard `List<T>` access rewritten, IL2CPP player measurements, pooled-segment trimming) |
 
 | Z488 | aetos382 ZLinq Unity IL2CPP benchmark | https://github.com/aetos382/ZLinq/tree/bench/list-layout-2026-10-20/sandbox/UnityIl2cppBenchmark | done | Z484-F12 (harness method, allocation-mode limits, BCL-extension conflict of its Unsafe copy on 6000.x) |
 
-| Z489 | Cysharp/StructureOfArraysGenerator | https://github.com/Cysharp/StructureOfArraysGenerator | todo | SoA generator for SIMD-friendly data (found by J02) |
+| Z489 | Cysharp/StructureOfArraysGenerator | https://github.com/Cysharp/StructureOfArraysGenerator | done | Z483-F05, Z483-F06 |
 
 | Z490 | Cysharp/Utf8StringInterpolation | https://github.com/Cysharp/Utf8StringInterpolation | done | source read and measured by J06 (J06-F35) |
 
@@ -1433,27 +1433,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z560 | OpenUPM com.revenantx.litenetlib | https://openupm.com/packages/com.revenantx.litenetlib/ | done | F09 |
 
-| Z561 | Cysharp/MessagePipe | https://github.com/Cysharp/MessagePipe | todo | in-process pub/sub; publish allocations, IL2CPP generics (found by J15) |
+| Z561 | Cysharp/MessagePipe | https://github.com/Cysharp/MessagePipe | done | Z483-F01, Z483-F02 |
 
-| Z562 | Cysharp/MasterMemory | https://github.com/Cysharp/MasterMemory | todo | source-generated read-only game data tables; lookup and load cost (found by J15) |
+| Z562 | Cysharp/MasterMemory | https://github.com/Cysharp/MasterMemory | done | Z483-F09, Z483-F10 (v4.0.0 released during this run) |
 
-| Z563 | Cysharp/MagicOnion | https://github.com/Cysharp/MagicOnion | todo | realtime RPC with Unity clients; networking allocations (found by J15) |
+| Z563 | Cysharp/MagicOnion | https://github.com/Cysharp/MagicOnion | done | Z483-F13 for the Unity client; server side skipped: server or tooling only, no game-code consequence |
 
-| Z564 | Cysharp/Ulid | https://github.com/Cysharp/Ulid | todo | allocation-free sortable 16-byte ID struct (found by J15) |
+| Z564 | Cysharp/Ulid | https://github.com/Cysharp/Ulid | done | Z483-F03 |
 
-| Z565 | Cysharp/ObservableCollections | https://github.com/Cysharp/ObservableCollections | todo | observable collections for UI; per-change event cost (found by J15) |
+| Z565 | Cysharp/ObservableCollections | https://github.com/Cysharp/ObservableCollections | done | Z483-F07 |
 
-| Z566 | Cysharp/NativeMemoryArray | https://github.com/Cysharp/NativeMemoryArray | todo | native arrays beyond 2 GB with Span; compare NativeArray (found by J15) |
+| Z566 | Cysharp/NativeMemoryArray | https://github.com/Cysharp/NativeMemoryArray | done | Z483-F08 |
 
-| Z567 | Cysharp/csbindgen | https://github.com/Cysharp/csbindgen | todo | Rust/C to C# P/Invoke generator with Unity options (found by J15) |
+| Z567 | Cysharp/csbindgen | https://github.com/Cysharp/csbindgen | done | Z483-F14 (build-time tool; only its generated P/Invoke shape and Unity options matter) |
 
-| Z568 | Cysharp/UnitGenerator | https://github.com/Cysharp/UnitGenerator | todo | source-generated value-object structs (found by J15) |
+| Z568 | Cysharp/UnitGenerator | https://github.com/Cysharp/UnitGenerator | done | Z483-F04 |
 
-| Z569 | Cysharp/YetAnotherHttpHandler | https://github.com/Cysharp/YetAnotherHttpHandler | todo | HTTP/2 and gRPC for Unity on native Rust (found by J15) |
+| Z569 | Cysharp/YetAnotherHttpHandler | https://github.com/Cysharp/YetAnotherHttpHandler | done | Z483-F13 (player use: grpc-dotnet and HTTP/2 downloads; native, not measured) |
 
-| Z570 | Cysharp/Utf8StreamReader | https://github.com/Cysharp/Utf8StreamReader | todo | UTF-8 line reading without per-line strings (found by J15) |
+| Z570 | Cysharp/Utf8StreamReader | https://github.com/Cysharp/Utf8StreamReader | done | Z483-F11 |
 
-| Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | todo | run tests in IL2CPP player builds; on-device probe host (found by J15) |
+| Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | skipped | server or tooling only, no game-code consequence: a test-run tool (builds a player scene that runs PlayMode tests, CLI or GUI). One measurement fact f |
 
 | Z572 | NetFabric/LinqBenchmarks | https://github.com/NetFabric/LinqBenchmarks | done | F06 |
 
@@ -1874,3 +1874,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z780 | dotnet/runtime issue 35730 | https://github.com/dotnet/runtime/issues/35730 | skipped | covered by Z162-F06 and Z680-F04 |
 
 | Z781 | Mozilla bug 1596844 | https://bugzilla.mozilla.org/show_bug.cgi?id=1596844 | skipped | covered by Z680-F04 |
+
+| Z782 | hadashiA/VContainer | https://github.com/hadashiA/VContainer | todo | DI container MessagePipe Unity docs lead with; 1.14+ open-generic publishers on 2022.1+; resolve cost, IL2CPP code generation and allocation claims unchecked (found by Z483) |
