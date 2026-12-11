@@ -477,7 +477,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | skipped | video without transcript (Z059) |
 
-| Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | todo | closure-avoiding API patterns (found by C06) |
+| Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | skipped | A09-F07, A14-F20, C06 (state-argument callbacks), A13-F08, Z031-F05 cover every pattern of the post (2012-02-03, .NET 4.5 preview compiler): per-call  |
 
 | Z084 | Async Performance: Understanding the Costs of Async and Await | http://msdn.microsoft.com/en-us/magazine/hh456402.aspx | done | Z084-F06: async cost model checked on Unity Mono x64 |
 
@@ -547,9 +547,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z117 | dotnet/designs platform-intrinsics | https://github.com/dotnet/designs/blob/main/accepted/2018/platform-intrinsics.md | done | Z092: design rationale checked against Burst |
 
-| Z118 | dotnet/runtime PR 108153 (deabstraction) | https://github.com/dotnet/runtime/pull/108153 | todo | .NET 10 escape-analysis work (found by C10) |
+| Z118 | dotnet/runtime PR 108153 (deabstraction) | https://github.com/dotnet/runtime/pull/108153 | skipped | PR read (merged 2024-10-02, merge 6906730c): RyuJIT devirtualizes and inlines `IList<T>`/`IEnumerable<T>` calls on arrays of non-shared element types, |
 
-| Z119 | dotnet/runtime deep-dive blog list | https://github.com/dotnet/runtime/blob/main/docs/deep-dive-blog-posts.md | todo | index of runtime internals posts (boxing, delegates, safe points) (found by C10) |
+| Z119 | dotnet/runtime deep-dive blog list | https://github.com/dotnet/runtime/blob/main/docs/deep-dive-blog-posts.md | skipped | list read (dotnet/runtime `docs/deep-dive-blog-posts.md`, last commit 80dbb9f0, 2025-09-10): the ten 'Performance Improvements in .NET Core 2.0 to .NE |
 
 | Z120 | Unity Mono boehm-gc.c at the shipped merge | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/metadata/boehm-gc.c | done | read for D04 |
 
@@ -557,9 +557,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z122 | C# memory safety feature specification (unsafe-evolution) | https://github.com/dotnet/csharplang/blob/main/proposals/unsafe-evolution.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
-| Z123 | CLR code guide | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-code-guide.md | todo | how untracked pointers break the GC; CoreCLR-specific (found by D04) |
+| Z123 | CLR code guide | https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/clr-code-guide.md | skipped | already read by C06 (C06-F20, F21, F25; holders, contracts, GC-hole rules under C06 Excluded): CoreCLR VM C++ rules with no Unity C# counterpart |
 
-| Z124 | dotnet/runtime issue #109677 | https://github.com/dotnet/runtime/issues/109677 | todo | bounds checks RyuJIT cannot remove; comparison for Mono/IL2CPP (found by D04) |
+| Z124 | dotnet/runtime issue #109677 | https://github.com/dotnet/runtime/issues/109677 | partial | issue read (tracking list of about 35 RyuJIT bounds-check cases: loops, multi-dimensional arrays, `nint` indices, `i + cns`, manual checks, ref-struct |
 
 | Z125 | dotnet/runtime issue #91662 | https://github.com/dotnet/runtime/issues/91662 | done | Z055: misaligned Interlocked faults on ARM64 (both backends); x64 atomic within a cache line |
 
@@ -609,9 +609,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z148 | Unity-Technologies/corefx at the Mono submodule commit | https://github.com/Unity-Technologies/corefx/tree/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42 | done | read for D12 |
 
-| Z149 | Writing Faster Managed Code: Know What Things Cost | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973852(v=msdn.10) | todo | cost-model method; .NET 1.1 numbers, obsolete (found by D12) |
+| Z149 | Writing Faster Managed Code: Know What Things Cost | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973852(v=msdn.10) | skipped | Historical: .NET 1.1 cost table on a 1.1 GHz Pentium III (Jan Gray, June 2003). Unity facts per category: calls and inlining A07, A08, F05-F06; casts  |
 
-| Z150 | Performance Tips and Tricks in .NET Applications | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973839(v=msdn.10) | todo | exceptions, interop call granularity, value types; .NET 1.x (found by D12) |
+| Z150 | Performance Tips and Tricks in .NET Applications | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973839(v=msdn.10) | skipped | Historical (.NET 1.x, August 2001): exceptions M03-F06, D12-F06, J06-F22; interop transitions D17; rectangular vs jagged arrays E04-F06; the rest is A |
 
 | Z151 | dotnet/runtime CoreCLR ValueType.cs | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/ValueType.cs | skipped | covered by D12-F01 (Z031) |
 
@@ -693,7 +693,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z190 | Using .NET hardware intrinsics API to accelerate machine learning scenarios | https://devblogs.microsoft.com/dotnet/using-net-hardware-intrinsics-api-to-accelerate-machine-learning-scenarios/ | skipped | covered by C07, C12, B06, I11 (Z092) |
 
-| Z191 | Performance Improvements in .NET Core (2.0) | https://blogs.msdn.microsoft.com/dotnet/2017/06/07/performance-improvements-in-net-core/ | todo | predecessor post; ConcurrentQueue design and LINQ iterators Unity's 2.1-era library still has (found by E02) |
+| Z191 | Performance Improvements in .NET Core (2.0) | https://blogs.msdn.microsoft.com/dotnet/2017/06/07/performance-improvements-in-net-core/ | done | F05 |
 
 | Z192 | Unity mono System common.sources | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/System/common.sources | done | read for E03 |
 
@@ -717,7 +717,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z202 | Heap Allocations Viewer on JetBrains Marketplace | https://plugins.jetbrains.com/plugin/9223-heap-allocations-viewer | skipped | covered or triage only (see Z126 triage) |
 
-| Z203 | Boxing occurrence in C# (Stack Overflow) | http://stackoverflow.com/questions/7995606/boxing-occurrence-in-c-sharp | todo | boxing-case checklist against Unity backends (found by N05) |
+| Z203 | Boxing occurrence in C# (Stack Overflow) | http://stackoverflow.com/questions/7995606/boxing-occurrence-in-c-sharp | skipped | Boxing cases (answers 2011-2013): `GetType()` on a struct K08-F11; non-overridden `ValueType` methods via `constrained.` A16; `T == null` on unconstra |
 
 | Z204 | mono/corert at 11136ad5 | https://github.com/mono/corert/tree/11136ad55767485063226be08cfbd32ed574ca43 | done | read for E01 |
 
@@ -775,7 +775,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | done | Z162-F06; the white paper is a PDF and was not opened: its content was taken from Intel support article 000055650 (reviewed 2025-01-30) and Microsoft' |
 
-| Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | todo | handlers Unity C# 9 lacks (found by E06) |
+| Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | skipped | Interpolated string handlers are C# 10 (Unity is C# 9): E04-F20, E06-F10 |
 
 | Z233 | .NET memory-safety design | https://github.com/dotnet/designs/blob/main/accepted/2025/memory-safety/memory-safety.md | skipped | needs C# 11 or later, not in Unity's C# 9 (Z040) |
 
@@ -787,13 +787,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z237 | runtime-async PRs (dotnet/runtime) | https://github.com/dotnet/runtime/issues?q=label%3Aruntime-async%20is%3Apr | skipped | covered by E09-F02 (CoreCLR-only runtime-async) (Z084) |
 
-| Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | todo | Mono-to-CoreCLR mobile costs, comparable to Unity CoreCLR plan (found by E09) |
+| Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | skipped | CoreCLR-only: MAUI's .NET 11 switch from Mono to CoreCLR on Android and iOS; Unity 6.6 runs its own Mono fork and IL2CPP, and Unity's CoreCLR plan is  |
 
 | Z239 | Put a DPAD on that GC! | https://devblogs.microsoft.com/dotnet/put-a-dpad-on-that-gc/ | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z240 | LSRA heuristic tuning | https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/jit/lsra-heuristic-tuning.md | todo | register-allocator heuristics (found by E04) |
+| Z240 | LSRA heuristic tuning | https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/jit/lsra-heuristic-tuning.md | skipped | CoreCLR-only: RyuJIT LSRA heuristic tuning document; Unity's Mono JIT has its own linear-scan allocator (A07-F03), IL2CPP's register allocation belong |
 
-| Z241 | Conversation about crossgen2 | https://devblogs.microsoft.com/dotnet/conversation-about-crossgen2/ | todo | ReadyToRun/AOT trade-offs vs IL2CPP baseline ISA (found by E04) |
+| Z241 | Conversation about crossgen2 | https://devblogs.microsoft.com/dotnet/conversation-about-crossgen2/ | skipped | CoreCLR-only: crossgen2/ReadyToRun design conversation; the AOT baseline-ISA point is covered by C11 (BOTR vectors-and-intrinsics) and H01-F12 (IL2CPP |
 
 | Z242 | Unity mono local-propagation.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/local-propagation.c | done | read for E07 |
 
@@ -823,7 +823,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z255 | UnityCsReference branch 6000.6 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6 | done | read for K03 |
 
-| Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | todo | origin of 16-byte struct guideline, CoreCLR only (found by K03) |
+| Z256 | Choosing between class and struct (Microsoft) | https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/choosing-between-class-and-struct | todo | not started |
 
 | Z257 | Unity PlayerLoop explained (tsubakit1, 2018) | https://tsubakit1.hateblo.jp/entry/2018/04/17/233000 | todo | player loop structure, historical (found by K03) |
 
@@ -841,7 +841,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z264 | Is sealed Not Worked As Said Anymore In Unity 2018.3? (forum) | https://forum.unity.com/threads/il2cpp-is-sealed-not-worked-as-said-anymore-in-unity-2018-3.659017/#post-4412785 | done | read by Z group 3 (see Z011.md) |
 
-| Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | Unity C# cost list (found by K04) |
+| Z265 | Performance recommendations for Unity (Microsoft Mixed Reality) | https://learn.microsoft.com/en-us/windows/mixed-reality/develop/unity/performance-recommendations-for-unity | todo | not started |
 
 | Z266 | Understanding the Whys, Whats, and Whens of ValueTask | https://devblogs.microsoft.com/dotnet/understanding-the-whys-whats-and-whens-of-valuetask/ | done | read for E10 |
 
@@ -861,11 +861,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | done | Z055: x64 vs ARM64 ordering on Unity backends |
 
-| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | todo | PDF download approved by Mark 2026-12-11; Z group 22 |
+| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | partial | F03, F04 (C# PDF from the Microsoft Download Center details page, 'Last Updated July 1, 2010', © 2010 Microsoft, described only; all prose sections re |
 
 | Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | done | Z055-F07: Channels absent; ConcurrentQueue poll or AwaitableCompletionSource |
 
-| Z277 | Performance Improvements in .NET MAUI | https://devblogs.microsoft.com/dotnet/performance-improvements-in-dotnet-maui/ | todo | fixes measured on Mono Android/iOS (found by E10) |
+| Z277 | Performance Improvements in .NET MAUI | https://devblogs.microsoft.com/dotnet/performance-improvements-in-dotnet-maui/ | partial | not read yet (Left to do); E10 lists it as Mono Android/iOS app-level fixes |
 
 | Z278 | Getting random numbers in a thread-safe way | https://devblogs.microsoft.com/dotnet/getting-random-numbers-in-a-thread-safe-way/ | skipped | covered (Z055 triage) |
 
@@ -1357,21 +1357,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z522 | Performance Testing (Andrey Akinshin 2019) | https://www.youtube.com/watch?v=5S8c3j2HFpY | skipped | conference video without transcript; regression-testing method covered by C09-F12, O02-F11 and Z091-F08 |
 
-| Z523 | Exceptional Exceptions in .NET (Adam Sitnik 2017) | https://youtu.be/U92Ts53win4?t=1786 | todo | exception cost; check Mono and IL2CPP (found by M01) |
+| Z523 | Exceptional Exceptions in .NET (Adam Sitnik 2017) | https://youtu.be/U92Ts53win4?t=1786 | skipped | Exception cost on Unity: M03-F06 (Mono, 3-28 µs per throw), J06-F22 (IL2CPP, 15 µs per catch), C10-F06, D12-F06 |
 
-| Z524 | Matt Warren blog | http://mattwarren.org | todo | runtime internals and benchmarking (found by M01) |
+| Z524 | Matt Warren blog | http://mattwarren.org | skipped | archive triaged (76 posts, mattwarren.org/postsByYear): runtime-internals posts on boxing, delegates, reflection, safe points, NoGCRegion, arrays, str |
 
-| Z525 | Andrey Akinshin blog | https://aakinshin.net | todo | timers, statistics, JIT micro-benchmarks (found by M01) |
+| Z525 | Andrey Akinshin blog | https://aakinshin.net | skipped | post index triaged (254 titles, aakinshin.net/posts; most are statistics): performance titles already rows (Z104, Z535, Z537, Z538) or covered by M01- |
 
-| Z526 | Egor Bogatov blog | https://egorbo.com/ | todo | CoreCLR JIT optimizations to compare (found by M01) |
+| Z526 | Egor Bogatov blog | https://egorbo.com/ | partial | post list read (3 posts, 2019-2020: peephole optimizations in C++ and C#, LLVM range-check folding, adding a Clang peephole); posts not read (Left to  |
 
-| Z527 | Konrad Kokosa blog | http://tooslowexception.com/ | todo | memory and GC internals (found by M01) |
+| Z527 | Konrad Kokosa blog | http://tooslowexception.com/ | skipped | unreachable: tooslowexception.com returned HTTP 500 on 2026-12-11 (curl and WebFetch); the GC topics of its author are covered for Unity by D20, L01,  |
 
-| Z528 | Kunal Pathak blog | https://kunalspathak.github.io/ | todo | loop alignment, vectorization, Arm64 codegen, barriers (found by M01) |
+| Z528 | Kunal Pathak blog | https://kunalspathak.github.io/ | partial | post list read (24 posts, 2020-2021): rows Z542, Z543, Z546 (done in Z055), Z547; others are CoreCLR-only (genetic LSRA, Antigen fuzzer) or listed und |
 
-| Z529 | Dan Shechter (damageboy) blog | https://bits.houmus.org/ | todo | AVX2 intrinsics case studies; maps to Burst (found by M01) |
+| Z529 | Dan Shechter (damageboy) blog | https://bits.houmus.org/ | partial | post list read (10 posts): 'This Goes to Eleven' parts 1-5 (2020), 'Intrinsics in Real Life' parts 1-3 (2018), 'Unsafe Bounds Checking' (2019-11-08),  |
 
-| Z530 | Vladimir Sadov blog | http://mustoverride.com/ | todo | ref semantics and runtime internals (found by M01) |
+| Z530 | Vladimir Sadov blog | http://mustoverride.com/ | skipped | post list read (19 posts, 2016-2017, all C# language semantics): local functions vs lambdas (A16, K08-F14), tuples and `ValueTuple` (A14, K08-F17), re |
 
 | Z531 | The Art of Benchmarking (Matt Warren) | http://mattwarren.org/2014/09/19/the-art-of-benchmarking/ | skipped | read: .NET Framework 4.5 x86/x64 JIT advice (Release build, warm-up call, result kept in a field, many iterations, loop unrolling, `Stopwatch` not `Da |
 
@@ -1389,23 +1389,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z538 | Performance exercise: Division (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-div/ | skipped | division cost and replacements: E07-F21 (Unity's Mono and division by constants), E05-F08 (modulo in hash buckets) |
 
-| Z539 | High-performance .NET by example (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/high-performance-dotnet-by-example/ | todo | struct layout and cache effects (found by M01) |
+| Z539 | High-performance .NET by example (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/high-performance-dotnet-by-example/ | partial | not read yet (Left to do) |
 
-| Z540 | Hoisting in .NET Explained (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-explained/ | todo | loop-invariant hoisting; Mono reloads fields (found by M01) |
+| Z540 | Hoisting in .NET Explained (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-explained/ | done | Z118-F02 (post read: RyuJIT hoists only from do-while-shaped loops outside `try`, no statics, no throwing or side-effecting expressions; no Unity coun |
 
-| Z541 | Hoisting in .NET Examples (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-examples/ | todo | worked hoisting cases (found by M01) |
+| Z541 | Hoisting in .NET Examples (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/hoisting-in-net-examples/ | done | Z118-F02 (post read; its nine cases ported to the probe) |
 
-| Z542 | Loop alignment in .NET (Kunal Pathak) | https://kunalspathak.github.io/2021-03-15-Loop-Alignment/ | todo | loop alignment as benchmark noise (found by M01) |
+| Z542 | Loop alignment in .NET (Kunal Pathak) | https://kunalspathak.github.io/2021-03-15-Loop-Alignment/ | partial | not read; Z118-F02 records Mono x64 padding loop heads to 8 bytes; Burst and source check of Mono's `LOOP_ALIGNMENT` left to do |
 
-| Z543 | Vectorization using .NET APIs (Kunal Pathak) | https://kunalspathak.github.io/2020-08-01-Vectorization-APIs/ | todo | Vector128 patterns; compare Burst (found by M01) |
+| Z543 | Vectorization using .NET APIs (Kunal Pathak) | https://kunalspathak.github.io/2020-08-01-Vectorization-APIs/ | partial | not read yet (Left to do) |
 
-| Z544 | Decimating Array.Sort with AVX2 part 1 (damageboy) | https://bits.houmus.org/2020-01-28/this-goes-to-eleven-pt1 | todo | vectorized quicksort; Burst sorting candidate (found by M01) |
+| Z544 | Decimating Array.Sort with AVX2 part 1 (damageboy) | https://bits.houmus.org/2020-01-28/this-goes-to-eleven-pt1 | partial | not read yet (Left to do; compare with Z092-F07) |
 
-| Z545 | .NET Core 3.0 Intrinsics in Real Life part 1 (damageboy) | https://bits.houmus.org/2018-08-18/netcoreapp3.0-intrinsics-in-real-life-pt1 | todo | intrinsics case study (found by M01) |
+| Z545 | .NET Core 3.0 Intrinsics in Real Life part 1 (damageboy) | https://bits.houmus.org/2018-08-18/netcoreapp3.0-intrinsics-in-real-life-pt1 | partial | not read yet (Left to do) |
 
 | Z546 | Memory barriers in ARM64 (Kunal Pathak) | https://kunalspathak.github.io/2020-07-25-ARM64-Memory-Barriers/ | done | Z055: IL2CPP ARM64 volatile = call chain + dmb ish; Interlocked = outline atomics + dmb ish; Mono Volatile.* = ldar/stlr |
 
-| Z547 | Arm64 Hardware Intrinsics APIs in .NET part 1 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-19-.NET-Hardware-Intrinsics-Part1/ | todo | Arm64 intrinsics; compare Burst (found by M01) |
+| Z547 | Arm64 Hardware Intrinsics APIs in .NET part 1 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-19-.NET-Hardware-Intrinsics-Part1/ | partial | not read yet (Left to do) |
 
 | Z548 | .NET Memory Performance Analysis (Maoni Stephens) | https://github.com/Maoni0/mem-doc | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -1509,7 +1509,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z598 | AllocSpy | https://github.com/SergeyTeplyakov/AllocSpy | skipped | repo holds only .gitignore and LICENSE; CoreCLR events Unity lacks |
 
-| Z599 | DissectingTheCode | https://github.com/SergeyTeplyakov/DissectingTheCode | todo | drafts and sample code of Tepliakov's posts (found by M05) |
+| Z599 | DissectingTheCode | https://github.com/SergeyTeplyakov/DissectingTheCode | skipped | already read by M05 (DissectingTheCode at 6b4e6cd2: drafts of the premier-developer posts, nothing beyond them) |
 
 | Z600 | mem-doc presentations | https://github.com/Maoni0/mem-doc/tree/master/presentation | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -1621,7 +1621,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z654 | Unity-Technologies/DesktopSamples | https://github.com/Unity-Technologies/DesktopSamples | skipped | covered by Z011 (Z053 triage: A01-F30, D17-F05, C06-F18) |
 
-| Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | todo | design behind Z011-F08; predates v3 (found by Z011) |
+| Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | partial | not fetched yet (Left to do: HTML abstract page only) |
 
 | Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | PDF download approved by Mark 2026-12-11; Appendix 1 (when not to use entities); Z group 21 |
 
@@ -1629,7 +1629,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z658 | dotnet/runtime PR 34225 ConcurrentDictionary volatile hoist | https://github.com/dotnet/runtime/pull/34225 | skipped | covered by Z055 (Unity's ConcurrentDictionary lacks the hoist) |
 
-| Z659 | dotnet/runtime issue 79764 memory model compliance | https://github.com/dotnet/runtime/issues/79764 | todo | CoreCLR compliance check of object-assignment and data-dependency guarantees (found by Z055) |
+| Z659 | dotnet/runtime issue 79764 memory model compliance | https://github.com/dotnet/runtime/issues/79764 | skipped | issue read (open since 2022-12-16, priority 3, no analysis beyond the opening post): asks whether CoreCLR's JIT keeps data-dependent reads in order, a |
 
 | Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | skipped | `lse.S` on main differs from llvmorg-18.1.8 only by ARM64EC support and a GCS property note (diff of both files); same dispatch, covered by F06 |
 
@@ -1639,11 +1639,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z663 | corefx SingleConsumerUnboundedChannel.cs @89ab1e83 | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/SingleConsumerUnboundedChannel.cs | skipped | read for Z055-F07 |
 
-| Z664 | dotnet/runtime PR 87905 SharedArrayPool max arrays per partition 8 to 32 | https://github.com/dotnet/runtime/pull/87905 | todo | partition change Unity's 8-array stacks lack (found by Z031) |
+| Z664 | dotnet/runtime PR 87905 SharedArrayPool max arrays per partition 8 to 32 | https://github.com/dotnet/runtime/pull/87905 | done | Z118-F01 |
 
-| Z665 | dotnet/runtime PR 121851 AllocateUninitializedArray in SharedArrayPool | https://github.com/dotnet/runtime/pull/121851 | todo | uninitialized pool allocation absent in Unity (found by Z031) |
+| Z665 | dotnet/runtime PR 121851 AllocateUninitializedArray in SharedArrayPool | https://github.com/dotnet/runtime/pull/121851 | done | Z118-F01 (corrects Z031-F02's description of #121851) |
 
-| Z666 | dotnet/runtime PR 137490 single-threaded ArrayPool tracking | https://github.com/dotnet/runtime/pull/137490 | todo | latest SharedArrayPool change (2026-11-14), single-threaded Web builds (found by Z031) |
+| Z666 | dotnet/runtime PR 137490 single-threaded ArrayPool tracking | https://github.com/dotnet/runtime/pull/137490 | done | Z118-F01 |
 
 | Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | partial | the page needs JavaScript and returned no content; F08 records what Unity 6.6 players link (static CRT copy routines everywhere), which decides who ca |
 
@@ -1665,7 +1665,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z676 | Unity mono referencesource thread.cs at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mcs/class/referencesource/mscorlib/system/threading/thread.cs | skipped | read for Z084-F02 |
 
-| Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | todo | PDF download approved by Mark 2026-12-11; Z group 22 |
+| Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | done | F01, F02 (PDF: the sources.md URL now redirects to a department page; the identical file was read from the Wayback Machine snapshot of that URL, 2019- |
 
 | Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | todo | per-call-site code size of struct pipelines vs System.Linq (NativeAOT); repeat with il2cpp for code-size advice (found by Z040) |
 
@@ -1677,13 +1677,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z682 | DapperAOT getting started | https://github.com/DapperLib/DapperAOT/blob/main/docs/gettingstarted.md | skipped | interceptor and SDK requirements Unity 6.6 cannot meet (Z126, Z581) |
 
-| Z683 | Batched Ranged Random Integer Generation (Brackett-Rozinsky, Lemire) | https://arxiv.org/abs/2408.06213 | todo | paper behind Z365, CC BY 4.0 (found by Z092) |
+| Z683 | Batched Ranged Random Integer Generation (Brackett-Rozinsky, Lemire) | https://arxiv.org/abs/2408.06213 | skipped | Z092-F05 (batched dice rolls: algorithm, 32-bit C# 9 form, exactness check, x64 Mono timing; paper CC BY 4.0) |
 
-| Z684 | Binary Fuse Filters (Graf, Lemire) | https://arxiv.org/abs/2201.01174 | todo | construction and space bounds behind Z368 (found by Z092) |
+| Z684 | Binary Fuse Filters (Graf, Lemire) | https://arxiv.org/abs/2201.01174 | skipped | Z092-F06 (binary fuse 8 ported and timed on Mono, Burst asm); the paper's 4-wise and 16-bit variants not checked (Left to do) |
 
-| Z685 | Xor Filters (Graf, Lemire) | https://arxiv.org/abs/1912.08258 | todo | original xor filter (found by Z092) |
+| Z685 | Xor Filters (Graf, Lemire) | https://arxiv.org/abs/1912.08258 | skipped | Z092-F06 (xor and binary fuse construction by peeling); the xor+ compressed variant not checked |
 
-| Z686 | Computing the number of digits of an integer quickly (Lemire 2021-05-28) | https://lemire.me/blog/2021/05/28/computing-the-number-of-digits-of-an-integer-quickly/ | todo | predecessor of Z227 (found by Z092) |
+| Z686 | Computing the number of digits of an integer quickly (Lemire 2021-05-28) | https://lemire.me/blog/2021/05/28/computing-the-number-of-digits-of-an-integer-quickly/ | skipped | Z092-F02 (the post's 9/32 log estimate with a 9-entry correction table was timed there on x64 Mono: 11.7-16.6 ns, slower than the Willets table) |
 
 | Z687 | cassioneri/calendar | https://github.com/cassioneri/calendar | skipped | GPL-3.0 code; Z223 skipped (Z092) |
 
@@ -1691,7 +1691,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z689 | jonmat/FastIndex | https://github.com/jonmat/FastIndex | todo | MIT C# xor-filter index; check C# 9 port (found by Z092) |
 
-| Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | todo | cited by simdcomp; I06-F13 covers the library (found by Z092) |
+| Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | skipped | I06-F13 (Stream VByte, zigzag and delta coding timed on Mono) |
 
 | Z691 | Mula and Lemire, Base64 encoding and decoding at almost the speed of a memory copy | https://arxiv.org/abs/1910.05109 | skipped | AVX-512 VBMI; Burst has no AVX-512 (B06-F01); technique in Z131-F03/F06 |
 
@@ -1790,3 +1790,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z738 | Arm blog: Porting to Arm intrinsics with SIMDe | https://developer.arm.com/community/arm-community-blogs/b/tools-software-ides-blog/posts/porting-to-arm-intrinsics-with-simde | skipped | C/C++ porting only; Burst Neon intrinsics covered by G14, I08 |
 
 | Z739 | dawidborycki/Arm.SVE2 (GPL-3.0) | https://github.com/dawidborycki/Arm.SVE2 | skipped | C++ only, GPL-3.0; Burst has no SVE intrinsics (G14-F03, Z163) |
+
+| Z740 | Patterns for Parallel Programming, direct PDF | https://download.microsoft.com/download/3/4/d/34d13993-2132-4e04-ae48-53d3150057bd/Patterns_of_Parallel_Programming_CSharp.pdf | done | used by Z083 (read, describe only) |
+
+| Z741 | Burger and Dybvig PDF, Wayback copy | https://web.archive.org/web/20191026055912/https://cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | done | used by Z083 (read, describe only) |
+
+| Z742 | Why Exceptions should be Exceptional (Matt Warren) | http://mattwarren.org/2016/12/20/Why-Exceptions-should-be-Exceptional/ | todo | no finding has measured Unity's throw cost (found by Z118) |
+
+| Z743 | Analyzing distribution of Mono GC collections (Akinshin) | https://aakinshin.net/posts/mono-gc-collects/ | todo | Mono GC behaviour; check Boehm vs SGen (found by Z118) |
+
+| Z744 | Unrolling of small loops in different JIT versions (Akinshin) | https://aakinshin.net/posts/unrolling-of-small-loops-in-different-jit-versions/ | todo | may include Mono (found by Z118) |
+
+| Z745 | Arm64 Hardware Intrinsics APIs in .NET parts 2-7 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-26-.NET-Hardware-Intrinsics-Part2/ | todo | continuation of Z547; map to Burst Arm.Neon (found by Z118) |
+
+| Z746 | Peephole optimizations in .NET (Kunal Pathak) | https://kunalspathak.github.io/2020-08-08-ARM64-peephole-optimizations/ | todo | ARM64 ldp/stp pairing vs IL2CPP clang and Burst (found by Z118) |
+
+| Z747 | Unsafe Bounds Checking (damageboy) | https://bits.houmus.org/2019-11-08/unsafe-bounds-checking | todo | debug-only checks for pointer code; Il2CppSetOption and Burst (found by Z118) |
+
+| Z748 | This Goes to Eleven parts 2-5 (damageboy) | https://bits.houmus.org/2020-01-29/this-goes-to-eleven-pt2 | todo | vectorized partition details behind Z544 (found by Z118) |
