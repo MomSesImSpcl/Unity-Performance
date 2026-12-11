@@ -665,7 +665,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | todo | sampling profiler resolving managed Unity frames (found by D20) |
+| Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | done | Z177.md |
 
 | Z178 | InspectCode command-line tool | https://www.jetbrains.com/help/resharper/InspectCode.html | done | read for N01 |
 
@@ -995,7 +995,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | todo | ARMv8 estimate accuracy and refinement steps (found by I01) |
 
-| Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | partial | Z326-F06: Mathf.Approximately ~125 ns on Mono x64 (Mathf.Abs icall not inlined); IL2CPP Mathf code and timing left |
+| Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | done | Z326-F07 |
 
 | Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | done | Z131-F07 |
 
@@ -1315,17 +1315,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z501 | Vladimir Sadov: ref returns are not pointers | http://mustoverride.com/refs-not-ptrs/ | skipped | covered by earlier findings (see Z040 triage) |
 
-| Z502 | Bruce Dawson: CPU performance counters on Windows | https://randomascii.wordpress.com/2016/11/27/cpu-performance-counters-on-windows/ | todo | PMC collection with WPR/xperf on Windows players (found by M01) |
+| Z502 | Bruce Dawson: CPU performance counters on Windows | https://randomascii.wordpress.com/2016/11/27/cpu-performance-counters-on-windows/ | done | Z177.md |
 
-| Z503 | CERN openlab: overhead of profiling using PMU counters | https://openlab.web.cern.ch/sites/openlab.web.cern.ch/files/technical_documents/TheOverheadOfProfilingUsingPMUhardwareCounters.pdf | todo | sampling interval vs overhead (found by M01) |
+| Z503 | CERN openlab: overhead of profiling using PMU counters | https://openlab.web.cern.ch/sites/openlab.web.cern.ch/files/technical_documents/TheOverheadOfProfilingUsingPMUhardwareCounters.pdf | skipped | PDF, download not approved |
 
-| Z504 | Intel: how General Exploration works in VTune | https://software.intel.com/en-us/articles/understanding-how-general-exploration-works-in-intel-vtune-amplifier-xe | todo | top-down analysis for native, IL2CPP and Burst code (found by M01) |
+| Z504 | Intel: how General Exploration works in VTune | https://software.intel.com/en-us/articles/understanding-how-general-exploration-works-in-intel-vtune-amplifier-xe | done | Z177.md |
 
-| Z505 | PerfView | https://github.com/microsoft/perfview | todo | ETW viewer; Mono JIT frames via Unity ETW module (D20-F12) (found by M01) |
+| Z505 | PerfView | https://github.com/microsoft/perfview | done | Z177.md |
 
-| Z506 | speedscope | https://github.com/jlfwong/speedscope | todo | offline flame-graph viewer; check Unity capture conversion (found by M01) |
+| Z506 | speedscope | https://github.com/jlfwong/speedscope | done | Z177.md |
 
-| Z507 | Concurrency Visualizer | https://learn.microsoft.com/en-us/visualstudio/profiling/concurrency-visualizer | todo | thread and blocking timeline on Windows (found by M01) |
+| Z507 | Concurrency Visualizer | https://learn.microsoft.com/en-us/visualstudio/profiling/concurrency-visualizer | done | Z177.md |
 
 | Z508 | Pro .NET Benchmarking (Akinshin 2019) | https://aakinshin.net/prodotnetbenchmarking/ | todo | benchmark methodology and statistics (found by M01) |
 
@@ -1411,7 +1411,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z549 | Threading in C# (Joseph Albahari) | http://www.albahari.com/threading/ | skipped | triage only (Z055) |
 
-| Z550 | profiler-md | https://github.com/TomerAberbach/profiler-md | todo | profiles to Markdown for agents; formats not checked (found by M01) |
+| Z550 | profiler-md | https://github.com/TomerAberbach/profiler-md | done | Z177.md |
 
 | Z551 | Protocol Buffers encoding guide | https://protobuf.dev/programming-guides/encoding/ | todo | wire format behind J05-F16; not read (found by J05) |
 
@@ -1507,7 +1507,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z597 | StructRecordsGenerator | https://github.com/SergeyTeplyakov/StructRecordsGenerator | done | Z126: StructRecordGenerator runs in 6.6 |
 
-| Z598 | AllocSpy | https://github.com/SergeyTeplyakov/AllocSpy | todo | CoreCLR allocation profiler; does not run on Unity (found by M05) |
+| Z598 | AllocSpy | https://github.com/SergeyTeplyakov/AllocSpy | skipped | repo holds only .gitignore and LICENSE; CoreCLR events Unity lacks |
 
 | Z599 | DissectingTheCode | https://github.com/SergeyTeplyakov/DissectingTheCode | todo | drafts and sample code of Tepliakov's posts (found by M05) |
 
@@ -1539,25 +1539,25 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z613 | Unity Manual: profiler counters reference | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler/counters-reference | done | read by O02 as evidence (see O02.md) |
 
-| Z614 | Ultimate guide to profiling Unity games | https://unity.com/resources/ultimate-guide-to-profiling-unity-games | todo | check marker and deep-profiling claims against O01-F09/F11 (found by O01) |
+| Z614 | Ultimate guide to profiling Unity games | https://unity.com/resources/ultimate-guide-to-profiling-unity-games | skipped | PDF, download not approved; marker and deep-profiling questions answered by O01-F09/F11 |
 
 | Z615 | Optimize game performance for consoles and PCs (Unity 6) | https://unity.com/resources/console-pc-game-performance-optimization-unity-6 | todo | scripting and profiling chapters (may overlap Z301) (found by O01) |
 
 | Z616 | Optimize game performance for mobile, XR and web (Unity 6) | https://unity.com/resources/mobile-xr-web-game-performance-optimization-unity-6 | todo | mobile measurement and thermal advice (may overlap Z301) (found by O01) |
 
-| Z617 | Memory Profiler 1.2 manual | https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.2/manual/index.html | todo | managed heap views, capture cost, Editor vs player snapshots (found by O01) |
+| Z617 | Memory Profiler 1.2 manual | https://docs.unity3d.com/Packages/com.unity.memoryprofiler@1.2/manual/index.html | done | Z177.md |
 
-| Z618 | Profile Analyzer 1.5 manual | https://docs.unity3d.com/Packages/com.unity.performance.profile-analyzer@1.5/manual/index.html | todo | before/after capture comparison by marker median (found by O01) |
+| Z618 | Profile Analyzer 1.5 manual | https://docs.unity3d.com/Packages/com.unity.performance.profile-analyzer@1.5/manual/index.html | done | Z177.md |
 
-| Z619 | Profiling Core ProfilerMarker guide | https://docs.unity3d.com/Packages/com.unity.profiling.core@latest/index.html?subfolder=/manual/profilermarker-guide.html | todo | parameterized markers, Burst; release wording conflicts with O01-F09 (found by O01) |
+| Z619 | Profiling Core ProfilerMarker guide | https://docs.unity3d.com/Packages/com.unity.profiling.core@latest/index.html?subfolder=/manual/profilermarker-guide.html | done | Z177.md |
 
-| Z620 | Unity Discussions: Profiling Tools | https://discussions.unity.com/lists/profiling-tools | todo | staff answers on profiler overhead and capture bugs (found by O01) |
+| Z620 | Unity Discussions: Profiling Tools | https://discussions.unity.com/lists/profiling-tools | partial | forum listing read; Discourse search 403 to scripts, no full-text search |
 
-| Z621 | Windows Performance Toolkit | https://docs.microsoft.com/en-us/windows-hardware/test/wpt/ | todo | ETW sampling profiler for Windows players (found by O01) |
+| Z621 | Windows Performance Toolkit | https://docs.microsoft.com/en-us/windows-hardware/test/wpt/ | done | Z177.md |
 
 | Z622 | Unity how-to: advanced programming and code architecture | https://unity.com/how-to/advanced-programming-and-code-architecture | todo | C# architecture and performance advice from Unity (found by O01) |
 
-| Z623 | Ultra profiler (xoofx) | https://github.com/xoofx/ultra | todo | ETW sampling profiler; Mono JIT frames via Unity ETW module, IL2CPP/Burst via PDBs? (found by M06) |
+| Z623 | Ultra profiler (xoofx) | https://github.com/xoofx/ultra | done | Z177.md |
 
 | Z624 | Introducing Sep (nietras) | https://nietras.com/2023/06/05/introducing-sep/ | done | Z131-F08 |
 
@@ -1699,17 +1699,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z693 | WojciechMula toys simd-parse-hex | https://github.com/WojciechMula/toys/tree/master/simd-parse-hex | skipped | sample code; algorithm compiled in Z131-F06 |
 
-| Z694 | Khuong and Morin arraylayout code and results | https://github.com/patmorin/arraylayout | todo | CC BY 4.0 code for every search layout, results from ~50 machines (found by Z326) |
+| Z694 | Khuong and Morin arraylayout code and results | https://github.com/patmorin/arraylayout | skipped | covered by Z326-F01; CC BY 4.0 src/ |
 
-| Z695 | jermp/psds | https://github.com/jermp/psds | todo | MIT prefix-sum structures behind Z326-F04 (found by Z326) |
+| Z695 | jermp/psds | https://github.com/jermp/psds | skipped | covered by Z326-F04; MIT |
 
-| Z696 | WojciechMula/sse-popcount | https://github.com/WojciechMula/sse-popcount | todo | BSD-2 popcount kernels incl. scalar Harley-Seal and NEON (found by Z326) |
+| Z696 | WojciechMula/sse-popcount | https://github.com/WojciechMula/sse-popcount | done | Z326-F08 |
 
-| Z697 | CountOnes/hamming_weight | https://github.com/CountOnes/hamming_weight | todo | popcount paper code, license not checked (found by Z326) |
+| Z697 | CountOnes/hamming_weight | https://github.com/CountOnes/hamming_weight | skipped | covered by Z326-F05; Apache-2.0 |
 
-| Z698 | WojciechMula toys simd-min-index | https://github.com/WojciechMula/toys/tree/master/simd-min-index | todo | Mula argmin code, license not checked (found by Z326) |
+| Z698 | WojciechMula toys simd-min-index | https://github.com/WojciechMula/toys/tree/master/simd-min-index | skipped | covered by Z326-F03; BSD-2-Clause |
 
-| Z699 | Drepper on LWN (What every programmer should know about memory) | https://lwn.net/Articles/255364/ | todo | HTML route to the cpumemory PDF; only part 5 read (found by Z326) |
+| Z699 | Drepper on LWN (What every programmer should know about memory) | https://lwn.net/Articles/255364/ | done | Z326-F09 (parts 2, 3, 6) |
 
 | Z700 | Langdale, ARM NEON PMOVMSKB substitute (gist) | https://gist.github.com/geofflangdale/99393863c8cae3e83195a5e592e7dc82 | skipped | covered by Z131-F08 (vsri mask needs ld4; no gain in Burst) |
 
@@ -1718,3 +1718,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z702 | aklomp/base64 | https://github.com/aklomp/base64 | skipped | technique reference only; Burst port path in Z131-F10 |
 
 | Z703 | Cox, Floating-Point Printing and Parsing Can Be Simple And Fast | https://research.swtch.com/fp | todo | alternative exact float conversion core cited by Sep's parser (found by Z131) |
+
+| Z704 | Superluminal documentation, Unity support | https://superluminal.eu/docs/documentation.html | done | read and cited in Z177.md |
+
+| Z705 | Intel VTune Cookbook: Profiling games built with Unity (2025.4) | https://www.intel.com/content/www/us/en/docs/vtune-profiler/cookbook/2025-4/profiling-games-built-with-unity.html | done | read and cited in Z177.md |
+
+| Z706 | Unity Discussions: Intel VTune function names | https://discussions.unity.com/t/intel-vtune-function-names/705552 | done | read and cited in Z177.md |
+
+| Z707 | Microsoft: Recording hardware performance (PMU) events | https://learn.microsoft.com/en-us/windows-hardware/test/wpt/recording-pmu-events | done | read and cited in Z177.md |
+
+| Z708 | VTune user guide 2026.1, Microarchitecture Exploration | https://www.intel.com/content/www/us/en/docs/vtune-profiler/user-guide/2026-1/general-exploration-analysis.html | done | read and cited in Z177.md |
+
+| Z709 | MSO-Scripts wiki, Symbol Resolution | https://github.com/microsoft/MSO-Scripts/wiki/Symbol-Resolution | done | read and cited in Z177.md |
+
+| Z710 | Profile Analyzer 1.5 changelog | https://docs.unity3d.com/Packages/com.unity.performance.profile-analyzer@1.5/changelog/CHANGELOG.html | done | read and cited in Z177.md |
+
+| Z711 | UltraMcp | https://github.com/KirillOsenkov/UltraMcp | done | read and cited in Z177.md |
+
+| Z712 | libpopcnt | https://github.com/kimwalisch/libpopcnt | skipped | C library; popcount shapes covered by Z326-F05/F08 |
+
+| Z713 | LWN Drepper part 7 (memory performance tools) | https://lwn.net/Articles/257209/ | skipped | Linux-era tools; O13 covers perf |
