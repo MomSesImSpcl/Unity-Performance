@@ -331,7 +331,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | todo | flag meanings (found by A03) |
 
-| Z010 | IL2CPP Internals: garbage collector integration | https://unity.com/blog/engine-platform/il2cpp-internals-garbage-collector-integration | todo | write barriers, GC hooks in generated code (found by A08) |
+| Z010 | IL2CPP Internals: garbage collector integration | https://unity.com/blog/engine-platform/il2cpp-internals-garbage-collector-integration | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z011 | IL2CPP Internals: P/Invoke wrappers | https://unity.com/blog/engine-platform/il2cpp-internals-pinvoke-wrappers | todo | marshaling cost (found by A08) |
 
@@ -581,7 +581,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z134 | Unity mono mini (amd64, arm64, method-to-ir) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/mini | done | read for C11 |
 
-| Z135 | bdwgc gcdescr.md | https://github.com/ivmai/bdwgc/blob/master/docs/gcdescr.md | todo | size classes, large blocks, lazy sweep, incremental mode (found by C11) |
+| Z135 | bdwgc gcdescr.md | https://github.com/ivmai/bdwgc/blob/master/docs/gcdescr.md | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z136 | dotnet/sdk NetAnalyzers source | https://github.com/dotnet/sdk/tree/main/src/Microsoft.CodeAnalysis.NetAnalyzers | done | read for D01 (main 20befcbb) |
 
@@ -659,11 +659,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z173 | Unity mono WeakReference_T.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/System/WeakReference_T.cs | done | read for D20 |
 
-| Z174 | .NET GC runtime config | https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector | todo | CoreCLR GC knobs with no Unity counterpart; not read (found by D20) |
+| Z174 | .NET GC runtime config | https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z175 | Unity ScriptReference GarbageCollector | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Scripting.GarbageCollector.html | todo | time slice, CollectIncremental, GCMode (found by D20) |
+| Z175 | Unity ScriptReference GarbageCollector | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Scripting.GarbageCollector.html | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | todo | GC counters in release players (found by D20) |
+| Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | todo | sampling profiler resolving managed Unity frames (found by D20) |
 
@@ -789,7 +789,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z238 | .NET MAUI moves to CoreCLR in .NET 11 | https://devblogs.microsoft.com/dotnet/dotnet-maui-moves-to-coreclr-in-dotnet-11/ | todo | Mono-to-CoreCLR mobile costs, comparable to Unity CoreCLR plan (found by E09) |
 
-| Z239 | Put a DPAD on that GC! | https://devblogs.microsoft.com/dotnet/put-a-dpad-on-that-gc/ | todo | regions GC, CoreCLR-only background (found by E04) |
+| Z239 | Put a DPAD on that GC! | https://devblogs.microsoft.com/dotnet/put-a-dpad-on-that-gc/ | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z240 | LSRA heuristic tuning | https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/jit/lsra-heuristic-tuning.md | todo | register-allocator heuristics (found by E04) |
 
@@ -805,7 +805,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z246 | Arm64 Performance in .NET 5 | https://devblogs.microsoft.com/dotnet/Arm64-performance-in-net-5/ | todo | Arm64 codegen Mono lacks (found by E07) |
 
-| Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | todo | CoreCLR GC background, excluded for Unity (found by E07) |
+| Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | todo | regex benchmark corpus (found by E07) |
 
@@ -933,35 +933,35 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z310 | GarbageCollector Scripting API (6.6) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/scripting/garbagecollector | done | read for L01 |
 
-| Z311 | Garbage collector introduction (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/garbage-collector | todo | trigger wording, loading retention (found by L01) |
+| Z311 | Garbage collector introduction (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/garbage-collector | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z312 | Tracking garbage collection allocations (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/track-garbage-collection | todo | Profiler GC markers (found by L01) |
+| Z312 | Tracking garbage collection allocations (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/track-garbage-collection | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z313 | Optimizing your code for managed memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory | todo | L06 sibling pages (found by L01) |
+| Z313 | Optimizing your code for managed memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/managed-memory/optimizing-code-managed-memory | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z314 | C# unmanaged memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/unmanaged-memory | todo | allocator types and limits (found by L01) |
+| Z314 | C# unmanaged memory (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/performance-memory/unmanaged-memory | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z315 | Web Player settings (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/class-player-settings-web-gl | todo | memory growth defaults (found by L01) |
+| Z315 | Web Player settings (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/class-player-settings-web-gl | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z316 | WebAssembly64 support (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/wasm-64bit-support | todo | heap above 4 GB (found by L01) |
+| Z316 | WebAssembly64 support (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/wasm-64bit-support | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z317 | Web multithreading with Burst (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst | todo | bypass-the-GC path (found by L01) |
 
-| Z318 | Resources.UnloadUnusedAssets (6.6 API) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/resources/unloadunusedassets | todo | what the asset collector walks (found by L01) |
+| Z318 | Resources.UnloadUnusedAssets (6.6 API) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/resources/unloadunusedassets | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z319 | Use object pooling to boost performance (Unity Learn) | https://learn.unity.com/course/design-patterns-unity-6/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity | todo | linked from L06, not read (found by L01) |
+| Z319 | Use object pooling to boost performance (Unity Learn) | https://learn.unity.com/course/design-patterns-unity-6/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z320 | Unity-Technologies/bdwgc (Unity fork) | https://github.com/Unity-Technologies/bdwgc | done | read for L08 (4314cf4a2b) |
 
-| Z321 | Unity mono boehm-gc.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/boehm-gc.c | todo | Mono collector glue; descriptor thresholds open (found by L08) |
+| Z321 | Unity mono boehm-gc.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/boehm-gc.c | done | read by Z group 4 (see Z010.md) |
 
-| Z322 | Unity mono build.pl (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/external/buildscripts/build.pl | todo | per-platform Mono configure flags (found by L08) |
+| Z322 | Unity mono build.pl (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/external/buildscripts/build.pl | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z323 | Unity mono ConditionalWeakTable.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/System.Runtime.CompilerServices/ConditionalWeakTable.cs | todo | ephemeron array per table and rehash (found by L08) |
+| Z323 | Unity mono ConditionalWeakTable.cs | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/System.Runtime.CompilerServices/ConditionalWeakTable.cs | done | read by Z group 4 (see Z010.md) |
 
-| Z324 | Boehm GC papers (Mostly Parallel GC, Space Efficient Conservative GC) | https://www.hboehm.info/gc/papers/ | todo | dirty-page algorithm, black-listing (found by L08) |
+| Z324 | Boehm GC papers (Mostly Parallel GC, Space Efficient Conservative GC) | https://www.hboehm.info/gc/papers/ | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z325 | ivmai/bdwgc ChangeLog | https://github.com/ivmai/bdwgc/blob/master/ChangeLog | todo | changes between Unity's 7.7 snapshot and 8.2.x (found by L08) |
+| Z325 | ivmai/bdwgc ChangeLog | https://github.com/ivmai/bdwgc/blob/master/ChangeLog | done | read by Z group 4 (see Z010.md) |
 
 | Z326 | raspofabs/dodbooksourcecode (MIT) | https://github.com/raspofabs/dodbooksourcecode | todo | DOD book C++ benchmarks; candidates for Burst/IL2CPP E5 ports (found by I02) |
 
@@ -1273,9 +1273,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z480 | dotnet/docs Standard numeric format strings (156931bb) | https://github.com/dotnet/docs/blob/156931bb/docs/standard/base-types/standard-numeric-format-strings.md | todo | R round-trip failures, G17/G9 advice (found by F02) |
 
-| Z481 | Unity mono boehm-gc.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186/mono/metadata/boehm-gc.c | todo | GetTotalMemory on Boehm misses small reallocations (found by F02) |
+| Z481 | Unity mono boehm-gc.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186/mono/metadata/boehm-gc.c | done | read by Z group 4 (see Z010.md) |
 
-| Z482 | Unity bdwgc misc.c at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/blob/adbb5d9f63daa742274e67a9c95db3c91d39b1f3/misc.c | todo | GC_get_free_bytes counts only free heap blocks (found by F02) |
+| Z482 | Unity bdwgc misc.c at adbb5d9f | https://github.com/Unity-Technologies/bdwgc/blob/adbb5d9f63daa742274e67a9c95db3c91d39b1f3/misc.c | done | read by Z group 4 (see Z010.md) |
 
 | Z483 | Cysharp/SerializerFoundation | https://github.com/Cysharp/SerializerFoundation | todo | MessagePack v4 buffer layer, allocation-free struct buffers (found by J05) |
 
@@ -1309,7 +1309,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z498 | Microsoft.IO.RecyclableMemoryStream | https://github.com/Microsoft/Microsoft.IO.RecyclableMemoryStream | todo | pooled MemoryStream; allocation-free serialization streams, needs Unity check (found by M01) |
 
-| Z499 | Vladimir Sadov: managed pointers | http://mustoverride.com/managed-refs-CLR/ | todo | GC-tracked interior pointers vs Boehm interior-pointer scanning (found by M01) |
+| Z499 | Vladimir Sadov: managed pointers | http://mustoverride.com/managed-refs-CLR/ | done | read by Z group 4 (see Z010.md) |
 
 | Z500 | Vladimir Sadov: safe-to-return rules | http://mustoverride.com/safe-to-return/ | todo | ref-return escape rules under C# 9 (found by M01) |
 
@@ -1329,7 +1329,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z508 | Pro .NET Benchmarking (Akinshin 2019) | https://aakinshin.net/prodotnetbenchmarking/ | todo | benchmark methodology and statistics (found by M01) |
 
-| Z509 | Pro .NET Memory Management 2nd ed. (Kokosa et al. 2024) | https://prodotnetmemory.com | todo | CoreCLR GC internals as contrast with Boehm (found by M01) |
+| Z509 | Pro .NET Memory Management 2nd ed. (Kokosa et al. 2024) | https://prodotnetmemory.com | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z510 | Writing High-Performance .NET Code (Watson 2018) | https://www.amazon.com/dp/0990583457 | todo | allocation, JIT, measurement (CoreCLR) (found by M01) |
 
@@ -1407,7 +1407,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z547 | Arm64 Hardware Intrinsics APIs in .NET part 1 (Kunal Pathak) | https://kunalspathak.github.io/2020-09-19-.NET-Hardware-Intrinsics-Part1/ | todo | Arm64 intrinsics; compare Burst (found by M01) |
 
-| Z548 | .NET Memory Performance Analysis (Maoni Stephens) | https://github.com/Maoni0/mem-doc | todo | GC analysis method; partly transfers (found by M01) |
+| Z548 | .NET Memory Performance Analysis (Maoni Stephens) | https://github.com/Maoni0/mem-doc | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z549 | Threading in C# (Joseph Albahari) | http://www.albahari.com/threading/ | todo | threading primitives and memory model (found by M01) |
 
@@ -1511,7 +1511,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z599 | DissectingTheCode | https://github.com/SergeyTeplyakov/DissectingTheCode | todo | drafts and sample code of Tepliakov's posts (found by M05) |
 
-| Z600 | mem-doc presentations | https://github.com/Maoni0/mem-doc/tree/master/presentation | todo | pinning, object journey, leak diagnosis talks (found by M05) |
+| Z600 | mem-doc presentations | https://github.com/Maoni0/mem-doc/tree/master/presentation | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
 | Z601 | Meziantou: ConcurrentDictionary and closures | https://www.meziantou.net/concurrentdictionary-closure.htm | todo | GetOrAdd overloads closing over locals allocate per call (found by M05) |
 
@@ -1614,3 +1614,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z650 | Unity mono PR 2236 (GCHandle regression into 6000.6) | https://github.com/Unity-Technologies/mono/pull/2236 | done | read by Z group 1 (see Z007.md) |
 
 | Z651 | dotnet/runtime mono mini-amd64.c (main) | https://github.com/dotnet/runtime/blob/main/src/mono/mono/mini/mini-amd64.c | done | read by Z group 1 (see Z007.md) |
+
+| Z652 | bdwgc upstream vs Unity fork compare | https://github.com/ivmai/bdwgc/compare/master...Unity-Technologies:bdwgc:adbb5d9f63daa742274e67a9c95db3c91d39b1f3 | done | read by Z group 4 (see Z010.md) |
