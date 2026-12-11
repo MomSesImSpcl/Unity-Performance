@@ -799,7 +799,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z243 | Teddy in AsciiStringSearchValuesTeddyBase.cs | https://github.com/dotnet/runtime/blob/122d97b4674681745a0c335ace2c5231b1da7a96/src/libraries/System.Private.CoreLib/src/System/SearchValues/Strings/AsciiStringSearchValuesTeddyBase.cs#L17-L94 | skipped | covered by E07-F25 (Z131) |
 
-| Z244 | intel/hyperscan | https://github.com/intel/hyperscan | todo | Z group 14 continuation (see Z131.md Left to do) |
+| Z244 | intel/hyperscan | https://github.com/intel/hyperscan | skipped | native C library, never a dependency; Teddy idea in E07-F25 |
 
 | Z245 | Arm64 Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/Arm64-performance-improvements-in-dotnet-7/ | todo | Arm64 codegen Mono lacks (found by E07) |
 
@@ -807,7 +807,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | todo | Z group 14 continuation (see Z131.md Left to do) |
+| Z248 | BurntSushi/rebar | https://github.com/BurntSushi/rebar | skipped | CoreCLR Regex benchmark harness; Unity runs pre-.NET 5 interpreter (E03-F16) |
 
 | Z249 | Unity mono support/zlib-helper.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/support/zlib-helper.c | done | read for E08 |
 
@@ -997,7 +997,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | partial | Z326-F06: Mathf.Approximately ~125 ns on Mono x64 (Mathf.Abs icall not inlined); IL2CPP Mathf code and timing left |
 
-| Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | todo | Z group 14 continuation (see Z131.md Left to do) |
+| Z343 | On-Demand JSON (Keiser, Lemire) | https://arxiv.org/abs/2312.17149 | done | Z131-F07 |
 
 | Z344 | Number Parsing at a Gigabyte per Second (Lemire) | https://arxiv.org/abs/2101.11408 | done | Z131 (F01-F06; see triage) |
 
@@ -1559,9 +1559,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z623 | Ultra profiler (xoofx) | https://github.com/xoofx/ultra | todo | ETW sampling profiler; Mono JIT frames via Unity ETW module, IL2CPP/Burst via PDBs? (found by M06) |
 
-| Z624 | Introducing Sep (nietras) | https://nietras.com/2023/06/05/introducing-sep/ | todo | Z group 14 continuation (see Z131.md Left to do) |
+| Z624 | Introducing Sep (nietras) | https://nietras.com/2023/06/05/introducing-sep/ | done | Z131-F08 |
 
-| Z625 | Markdig repository | https://github.com/xoofx/markdig | todo | Z group 14 continuation (see Z131.md Left to do) |
+| Z625 | Markdig repository | https://github.com/xoofx/markdig | done | Z131-F09 |
 
 | Z626 | Inigo Quilez, float small and random | https://iquilezles.org/articles/sfrand/ | done | Z092: exponent-bits float trick ~2x NextFloat |
 
@@ -1693,11 +1693,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | todo | cited by simdcomp; I06-F13 covers the library (found by Z092) |
 
-| Z691 | Mula and Lemire, Base64 encoding and decoding at almost the speed of a memory copy | https://arxiv.org/abs/1910.05109 | todo | AVX-512 follow-up to Z351, basis of SimdBase64 kernels (found by Z131) |
+| Z691 | Mula and Lemire, Base64 encoding and decoding at almost the speed of a memory copy | https://arxiv.org/abs/1910.05109 | skipped | AVX-512 VBMI; Burst has no AVX-512 (B06-F01); technique in Z131-F03/F06 |
 
-| Z692 | gfoidl.Base64 | https://github.com/gfoidl/Base64 | todo | managed SSSE3/AVX2 Base64 in C#, reference for a Burst port (found by Z131) |
+| Z692 | gfoidl.Base64 | https://github.com/gfoidl/Base64 | done | Z131-F10 |
 
-| Z693 | WojciechMula toys simd-parse-hex | https://github.com/WojciechMula/toys/tree/master/simd-parse-hex | todo | benchmark code for Z226 (found by Z131) |
+| Z693 | WojciechMula toys simd-parse-hex | https://github.com/WojciechMula/toys/tree/master/simd-parse-hex | skipped | sample code; algorithm compiled in Z131-F06 |
 
 | Z694 | Khuong and Morin arraylayout code and results | https://github.com/patmorin/arraylayout | todo | CC BY 4.0 code for every search layout, results from ~50 machines (found by Z326) |
 
@@ -1710,3 +1710,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z698 | WojciechMula toys simd-min-index | https://github.com/WojciechMula/toys/tree/master/simd-min-index | todo | Mula argmin code, license not checked (found by Z326) |
 
 | Z699 | Drepper on LWN (What every programmer should know about memory) | https://lwn.net/Articles/255364/ | todo | HTML route to the cpumemory PDF; only part 5 read (found by Z326) |
+
+| Z700 | Langdale, ARM NEON PMOVMSKB substitute (gist) | https://gist.github.com/geofflangdale/99393863c8cae3e83195a5e592e7dc82 | skipped | covered by Z131-F08 (vsri mask needs ld4; no gain in Burst) |
+
+| Z701 | Kutenin, Porting x86 vector bitmask optimizations to Arm NEON | https://developer.arm.com/community/arm-community-blogs/b/servers-and-cloud-computing-blog/posts/porting-x86-vector-bitmask-optimizations-to-arm-neon | todo | shrn nibble masks and their cost on Arm cores (found by Z131) |
+
+| Z702 | aklomp/base64 | https://github.com/aklomp/base64 | skipped | technique reference only; Burst port path in Z131-F10 |
+
+| Z703 | Cox, Floating-Point Printing and Parsing Can Be Simple And Fast | https://research.swtch.com/fp | todo | alternative exact float conversion core cited by Sep's parser (found by Z131) |
