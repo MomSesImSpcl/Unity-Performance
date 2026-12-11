@@ -1835,9 +1835,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z761 | Squeezing the Hardware slides (PDF, Wayback) | https://webcf.waybackmachine.org/web/20240523053045/https://assets.contentful.com/9n3x4rtjlya6/3cEn7Rd4JqIu42ASugSAiY/17ee0ad51a6e15bfaa80c22e45dc747e/Sasha-Goldshtein_Squeezing-the-hardware-to-make-performance-juice.pdf | skipped | PDF, download not approved; Z519 skipped |
 
-| Z762 | Game engine-specific optimization techniques for Unity (Menyus777) | https://github.com/Menyus777/Game-engine-specific-optimization-techniques-for-Unity | todo | update-manager example the Unity e-books cite; check version and method vs Z094-F04 (found by Z094) |
+| Z762 | Game engine-specific optimization techniques for Unity (Menyus777) | https://github.com/Menyus777/Game-engine-specific-optimization-techniques-for-Unity | done | Z762-F01 (update manager: 2019.4 Development-player numbers checked against Z094-F04), Z762-F02 (hand-expanded `Vector3` math, re-measured on 6.6 Mono |
 
-| Z763 | Unity Project Auditor | https://github.com/Unity-Technologies/ProjectAuditor | todo | static-analysis rules for allocating and slow C#, built into the 6.6 Editor; com.unity.project-auditor-rules (found by Z094) |
+| Z763 | Unity Project Auditor | https://github.com/Unity-Technologies/ProjectAuditor | done | Z762-F03 (how it ships in 6.6, rules package versions, bundled 1.0.1 broken), Z762-F04 (critical-context model), Z762-F05 (IL allocation and boxing ru |
 
 | Z764 | JetBrains blog: Unusual ways of boosting up app performance, lambdas and LINQs (2014) | https://blog.jetbrains.com/dotnet/2014/07/24/unusual-ways-of-boosting-up-app-performance-lambdas-and-linqs/ | skipped | .NET Framework era; 6.6 rules covered by A09-F07, K04-F02 |
 
@@ -1876,3 +1876,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z781 | Mozilla bug 1596844 | https://bugzilla.mozilla.org/show_bug.cgi?id=1596844 | skipped | covered by Z680-F04 |
 
 | Z782 | hadashiA/VContainer | https://github.com/hadashiA/VContainer | todo | DI container MessagePipe Unity docs lead with; 1.14+ open-generic publishers on 2022.1+; resolve cost, IL2CPP code generation and allocation claims unchecked (found by Z483) |
+
+| Z783 | com.unity.project-auditor-rules package manual 3.2 | https://docs.unity3d.com/Packages/com.unity.project-auditor-rules@3.2/manual/index.html | skipped | covered by Z762-F03 (3.2.0 installed and probed on 6000.6.11f1) |
+
+| Z784 | com.unity.project-auditor-rules registry metadata | https://packages.unity.com/com.unity.project-auditor-rules | skipped | covered by Z762-F03 (3.2.0 installed and probed on 6000.6.11f1) |
