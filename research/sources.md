@@ -264,12 +264,12 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | --- | --- | --- | --- | --- |
 | M01 | Adam Sitnik | https://adamsitnik.com/ | done | M01.md done (14 findings, x64 Mono embed runtime probes): ArrayPool.Shared rent+return 25-60 ns beats new byte[n] from 16 B (Boehm alloc ~45 ns), ArrayPool.Create 2.5-4x slower; BufferAllocated event never fires, LOH reason n/a; Mono object header 16 B, array header 32 B, 16 B granules; struct boxed to interface 71 ns vs 0.4 ns constrained; ref locals ~4x vs copy; fixed vs refs pinning argument n/a on Boehm; span indexing 17-30% slower than array on Mono (reloads ptr/len); Boehm benchmarks depend on heap size (1794 vs 17 GCs); mono --compile works on embed runtime. M10 triaged (53 sources added) |
 | M02 | Marc Gravell | https://blog.marcgravell.com/ | todo |  |
-| M03 | Andrew Lock | https://andrewlock.net/ | todo |  |
+| M03 | Andrew Lock | https://andrewlock.net/ | done | M03.md done (6 findings + triage of Lock posts and 339 Chapsas videos): interceptors on Unity Roslyn 4.10 only in old path form with -features:InterceptorsPreviewNamespaces; Enum.ToString/IsDefined/TryParse 1-4.5 us and 41-98 B per call vs switch 1.6-115 ns 0 B; shared seeded System.Random from 4 threads returns 0 permanently; foreach via IEnumerable<T> ~48 B per loop, 1.5-3x slower; no PriorityQueue in 6.6; exception one frame up 3.4-7.8 us 184-246 B, 10 frames 15-28 us. No IL2CPP timing |
 | M04 | Steve Gordon | https://www.stevejgordon.co.uk/ | todo |  |
 | M05 | Sergey Tepliakov | https://github.com/SergeyTeplyakov | todo |  |
 | M06 | Alexandre Mutel — xoofx | https://xoofx.github.io/blog/ | todo |  |
 | M07 | 10x Performance with SIMD Vectorized Code in C#/.NET | https://xoofx.github.io/blog/2023/07/09/10x-performance-with-simd-in-csharp-dotnet/ | todo |  |
-| M08 | Nick Chapsas | https://www.youtube.com/@nickchapsas | todo |  |
+| M08 | Nick Chapsas | https://www.youtube.com/@nickchapsas | done | M03.md done (6 findings + triage of Lock posts and 339 Chapsas videos): interceptors on Unity Roslyn 4.10 only in old path form with -features:InterceptorsPreviewNamespaces; Enum.ToString/IsDefined/TryParse 1-4.5 us and 41-98 B per call vs switch 1.6-115 ns 0 B; shared seeded System.Random from 4 threads returns 0 permanently; foreach via IEnumerable<T> ~48 B per loop, 1.5-3x slower; no PriorityQueue in 6.6; exception one frame up 3.4-7.8 us 184-246 B, 10 frames 15-28 us. No IL2CPP timing |
 | M09 | .NET memory and performance research by Maoni Stephens | https://devblogs.microsoft.com/dotnet/author/maoni/ | todo |  |
 | M10 | Awesome .NET Performance | https://github.com/adamsitnik/awesome-dot-net-performance | done | M01.md done (14 findings, x64 Mono embed runtime probes): ArrayPool.Shared rent+return 25-60 ns beats new byte[n] from 16 B (Boehm alloc ~45 ns), ArrayPool.Create 2.5-4x slower; BufferAllocated event never fires, LOH reason n/a; Mono object header 16 B, array header 32 B, 16 B granules; struct boxed to interface 71 ns vs 0.4 ns constrained; ref locals ~4x vs copy; fixed vs refs pinning argument n/a on Boehm; span indexing 17-30% slower than array on Mono (reloads ptr/len); Boehm benchmarks depend on heap size (1794 vs 17 GCs); mono --compile works on embed runtime. M10 triaged (53 sources added) |
 
@@ -1464,3 +1464,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z575 | Collections.Pooled core-3 branch | https://github.com/jtmueller/Collections.Pooled/tree/core-3 | todo | unreleased 2.0 line, netstandard2.1, Span APIs (found by J09) |
 
 | Z576 | Adam Sitnik: Array Pool | https://adamsitnik.com/Array-Pool/ | todo | CoreCLR ArrayPool internals vs Unity trimming (found by J09) |
+
+| Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | todo | switch-based enum generator, Roslyn 4.4; Unity load and IL2CPP untested (found by M03) |
+
+| Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | todo | only Unity-specific video; needs transcript (found by M03) |
