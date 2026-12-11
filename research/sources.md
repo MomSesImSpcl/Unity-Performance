@@ -300,10 +300,10 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | O10 | BenchmarkDotNet | https://github.com/dotnet/BenchmarkDotNet | done | O10.md done (11 findings, probes on Unity Mono x86 Editor exe and x64 player DLL host): BDN runs on Unity 6.6 standalone Mono with unityjit BCL (0.15.8 via .NET Framework host + custom Mono path + MonoBclPath; in-process Emit/NoEmit; 0.16-preview.2 host on Unity Mono), corrects M01-F10; default toolchain on Mono host fails validation, .NET Core host CS1069; MemoryDiagnoser 0 on Unity, Gen columns one Boehm counter; DisassemblyDiagnoser needs binutils, ignores MONO_PATH; no IL2CPP/Burst toolchain (issue 1860); 0.15.8 still subtracts overhead, 0.16 previews do not; method rules to port F06-F09 (pilot 2% clock error + 500 ms, warmup 4 flips, 99.9% CI half-width < 2%, Tukey RemoveUpper, unroll 16, report baseline, mValue, Mann-Whitney); F10 knowledge errors |
 | O11 | BenchmarkDotNet documentation | https://benchmarkdotnet.org/ | done | O10.md done (11 findings, probes on Unity Mono x86 Editor exe and x64 player DLL host): BDN runs on Unity 6.6 standalone Mono with unityjit BCL (0.15.8 via .NET Framework host + custom Mono path + MonoBclPath; in-process Emit/NoEmit; 0.16-preview.2 host on Unity Mono), corrects M01-F10; default toolchain on Mono host fails validation, .NET Core host CS1069; MemoryDiagnoser 0 on Unity, Gen columns one Boehm counter; DisassemblyDiagnoser needs binutils, ignores MONO_PATH; no IL2CPP/Burst toolchain (issue 1860); 0.15.8 still subtracts overhead, 0.16 previews do not; method rules to port F06-F09 (pilot 2% clock error + 500 ms, warmup 4 flips, 99.9% CI half-width < 2%, Tukey RemoveUpper, unroll 16, report baseline, mValue, Mann-Whitney); F10 knowledge errors |
 | O12 | BenchmarkDotNet disassembly diagnostics | https://benchmarkdotnet.org/articles/features/disassembler.html | done | O10.md done (11 findings, probes on Unity Mono x86 Editor exe and x64 player DLL host): BDN runs on Unity 6.6 standalone Mono with unityjit BCL (0.15.8 via .NET Framework host + custom Mono path + MonoBclPath; in-process Emit/NoEmit; 0.16-preview.2 host on Unity Mono), corrects M01-F10; default toolchain on Mono host fails validation, .NET Core host CS1069; MemoryDiagnoser 0 on Unity, Gen columns one Boehm counter; DisassemblyDiagnoser needs binutils, ignores MONO_PATH; no IL2CPP/Burst toolchain (issue 1860); 0.15.8 still subtracts overhead, 0.16 previews do not; method rules to port F06-F09 (pilot 2% clock error + 500 ms, warmup 4 flips, 99.9% CI half-width < 2%, Tukey RemoveUpper, unroll 16, report baseline, mValue, Mann-Whitney); F10 knowledge errors |
-| O13 | Intel VTune Profiler | https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html | todo |  |
-| O14 | AMD uProf | https://www.amd.com/en/developer/uprof.html | todo |  |
-| O15 | Tracy Profiler | https://github.com/wolfpld/tracy | todo |  |
-| O16 | Linux perf | https://perf.wiki.kernel.org/ | todo |  |
+| O13 | Intel VTune Profiler | https://www.intel.com/content/www/us/en/developer/tools/oneapi/vtune-profiler.html | done | O13.md done (11 findings; amd.com unreachable: uProf Intel support and EULA unverified; no profiler installed or run): native C# profiling in 6.6 needs IL2CPP; Unity Mono players emit no perf map/jitdump (Windows: only ETW names Mono JIT frames); IL2CPP symbols from BackUpThisFolder PDB + Editor engine PDBs, C# lines only with --emit-source-mapping; Burst release exports hashed names, Force Debug Information adds PDB; counters: VTune (Intel, Windows), uProf (AMD), perf (Linux), simpleperf (Android, in NDK r27c); VTune non-Intel works except hardware event sampling; no maintained Tracy Unity integration; knowledge pc.md/profiling-tools.md errors; C06-F22 --jitmap cannot work |
+| O14 | AMD uProf | https://www.amd.com/en/developer/uprof.html | done | O13.md done (11 findings; amd.com unreachable: uProf Intel support and EULA unverified; no profiler installed or run): native C# profiling in 6.6 needs IL2CPP; Unity Mono players emit no perf map/jitdump (Windows: only ETW names Mono JIT frames); IL2CPP symbols from BackUpThisFolder PDB + Editor engine PDBs, C# lines only with --emit-source-mapping; Burst release exports hashed names, Force Debug Information adds PDB; counters: VTune (Intel, Windows), uProf (AMD), perf (Linux), simpleperf (Android, in NDK r27c); VTune non-Intel works except hardware event sampling; no maintained Tracy Unity integration; knowledge pc.md/profiling-tools.md errors; C06-F22 --jitmap cannot work |
+| O15 | Tracy Profiler | https://github.com/wolfpld/tracy | done | O13.md done (11 findings; amd.com unreachable: uProf Intel support and EULA unverified; no profiler installed or run): native C# profiling in 6.6 needs IL2CPP; Unity Mono players emit no perf map/jitdump (Windows: only ETW names Mono JIT frames); IL2CPP symbols from BackUpThisFolder PDB + Editor engine PDBs, C# lines only with --emit-source-mapping; Burst release exports hashed names, Force Debug Information adds PDB; counters: VTune (Intel, Windows), uProf (AMD), perf (Linux), simpleperf (Android, in NDK r27c); VTune non-Intel works except hardware event sampling; no maintained Tracy Unity integration; knowledge pc.md/profiling-tools.md errors; C06-F22 --jitmap cannot work |
+| O16 | Linux perf | https://perf.wiki.kernel.org/ | done | O13.md done (11 findings; amd.com unreachable: uProf Intel support and EULA unverified; no profiler installed or run): native C# profiling in 6.6 needs IL2CPP; Unity Mono players emit no perf map/jitdump (Windows: only ETW names Mono JIT frames); IL2CPP symbols from BackUpThisFolder PDB + Editor engine PDBs, C# lines only with --emit-source-mapping; Burst release exports hashed names, Force Debug Information adds PDB; counters: VTune (Intel, Windows), uProf (AMD), perf (Linux), simpleperf (Android, in NDK r27c); VTune non-Intel works except hardware event sampling; no maintained Tracy Unity integration; knowledge pc.md/profiling-tools.md errors; C06-F22 --jitmap cannot work |
 
 
 ## Z
@@ -491,7 +491,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | skipped | covered by F11-F07, confirmed by --version (Z016) |
 
-| Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | todo | perf-map for Mono JIT profiling (found by C06) |
+| Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | done | read by O13 (perf map format; Unity Mono players cannot emit one) |
 
 | Z091 | dotnet/runtime microbenchmark skill | https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md | todo | benchmark design rules (read by C02) (found by C02) |
 
@@ -1582,3 +1582,25 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z634 | BenchmarkDotNet PR 2285 custom runtimes use Executor | https://github.com/dotnet/BenchmarkDotNet/pull/2285 | todo | extension point for a Unity toolchain (found by O10) |
 
 | Z635 | Perfolizer | https://github.com/AndreyAkinshin/perfolizer | todo | MIT mValue and Mann-Whitney to port into a Unity harness (found by O10) |
+
+| Z636 | Intel VTune Profiler system requirements 2025.1 | https://intel.com/content/www/us/en/developer/articles/system-requirements/vtune-profiler/2025-1.html | done | read by O13 (see O13.md) |
+
+| Z637 | VTune user guide 2026.1, Managed Code Targets | https://www.intel.com/content/www/us/en/docs/vtune-profiler/user-guide/2026-1/managed-code-profiling.html | done | read by O13 (see O13.md) |
+
+| Z638 | VTune user guide 2026.1, JIT Profiling API | https://www.intel.com/content/www/us/en/docs/vtune-profiler/user-guide/2026-1/jit-profiling-api.html | done | read by O13 (see O13.md) |
+
+| Z639 | AMD uProf user guide 6.0 | https://docs.amd.com/r/en-US/57368-uProf-user-guide/uProf-User-Guide | done | read by O13 (see O13.md) |
+
+| Z640 | Linux perf-stat documentation | https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt | done | read by O13 (see O13.md) |
+
+| Z641 | perf wiki (migrated) | https://perfwiki.github.io/ | done | read by O13 (see O13.md) |
+
+| Z642 | simpleperf documentation | https://android.googlesource.com/platform/system/extras/+/main/simpleperf/doc/README.md | done | read by O13 (see O13.md) |
+
+| Z643 | Tracy issue 284, crash handler vs Mono GC | https://github.com/wolfpld/tracy/issues/284 | done | read by O13 (see O13.md) |
+
+| Z644 | PER.Tracy | https://github.com/cgytrus/PER.Tracy | done | read by O13 (see O13.md) |
+
+| Z645 | Unity Manual 6000.6: Low-level native plug-in Profiler API | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/plug-ins/native-plugin-interface/low-level-native-plugin-profiler | done | read by O13 (see O13.md) |
+
+| Z646 | Unity Manual 6000.6: IL2CPP managed stack traces | https://docs.unity3d.com/6000.6/Documentation/Manual/il2cpp-managed-stack-traces.html | done | read by O13 (see O13.md) |
