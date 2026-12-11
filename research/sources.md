@@ -635,7 +635,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z161 | Custom partitioners for PLINQ and TPL | https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/custom-partitioners-for-plinq-and-tpl | skipped | covered (Z055 triage) |
 
-| Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | todo | spatial prefetcher, pause latency; primary source (found by D14) |
+| Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | done | Z162-F05 (PAUSE latency, spatial prefetcher, false-sharing threshold); read from the 248966-051US (October 2026) text extract G07 made, no new downloa |
 
 | Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
 
@@ -773,7 +773,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z230 | Arm64 Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/this-arm64-performance-in-dotnet-8 | todo | csel/cinc, ldp/stp pairing for ARM64 targets (found by E06) |
 
-| Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | todo | code-alignment noise in small-loop benchmarks (found by E06) |
+| Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | done | Z162-F06; the white paper is a PDF and was not opened: its content was taken from Intel support article 000055650 (reviewed 2025-01-30) and Microsoft' |
 
 | Z232 | String Interpolation in C# 10 and .NET 6 (Toub) | https://devblogs.microsoft.com/dotnet/string-interpolation-in-c-10-and-net-6/ | todo | handlers Unity C# 9 lacks (found by E06) |
 
@@ -855,7 +855,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z271 | Processing tasks as they complete | https://devblogs.microsoft.com/dotnet/processing-tasks-as-they-complete/ | done | read for E10 |
 
-| Z272 | Gallery of Processor Cache Effects (Ostrovsky) | https://igoro.com/archive/gallery-of-processor-cache-effects/ | todo | cache line, associativity, ILP, false sharing experiments (found by E10) |
+| Z272 | Gallery of Processor Cache Effects (Ostrovsky) | https://igoro.com/archive/gallery-of-processor-cache-effects/ | skipped | I01-F09 (examples 1-3: cache lines, cache sizes), I01-F30 (example 4: dependency chains), I01-F13 (example 5: associativity), D14-F18 and knowledge/me |
 
 | Z273 | The C# Memory Model in Theory and Practice, part 1 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2012/december/csharp-the-csharp-memory-model-in-theory-and-practice | done | Z055: C# memory model checked against Mono and IL2CPP codegen |
 
@@ -1073,17 +1073,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z380 | LLVM Transforms/Scalar llvmorg-21.1.3 (unroll, peel, unswitch, loop deletion) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Transforms/Scalar | done | Z069-F05: LLVM 21 peels the last iteration only in != loops, after vectorization; hand peel still needed |
 
-| Z381 | AAPCS64 (ARM abi-aa) | https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst | todo | HFA/HVA and composite passing, CC-BY-SA-4.0 (found by G02) |
+| Z381 | AAPCS64 (ARM abi-aa) | https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst | done | Z162-F03, Z162-F04; abi-aa commit 353c2f24 (2026-10-29, CC-BY-SA-4.0), the same revision G02-F01 read |
 
-| Z382 | System V AMD64 psABI | https://gitlab.com/x86-psABIs/x86-64-ABI | todo | eightbyte struct classification (found by G02) |
+| Z382 | System V AMD64 psABI | https://gitlab.com/x86-psABIs/x86-64-ABI | done | Z162-F04; `low-level-sys-info.tex` at gitlab commit e1ce0983 (2025-03-12), licence not stated on the file |
 
-| Z383 | Microsoft x64 calling convention | https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention | todo | Windows struct passing (found by G02) |
+| Z383 | Microsoft x64 calling convention | https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention | done | Z162-F04; Microsoft Learn page updated 2026-05-21 |
 
-| Z384 | Microsoft __vectorcall | https://learn.microsoft.com/en-us/cpp/cpp/vectorcall | todo | HVA rules Burst uses on Windows (found by G02) |
+| Z384 | Microsoft __vectorcall | https://learn.microsoft.com/en-us/cpp/cpp/vectorcall | done | Z162-F04 (HVA rules are not used by Burst; Unity's boundaries use the C convention); page updated 2025-10-03 |
 
-| Z385 | Android NDK ABIs | https://developer.android.com/ndk/guides/abis | todo | armeabi-v7a float argument convention (found by G02) |
+| Z385 | Android NDK ABIs | https://developer.android.com/ndk/guides/abis | done | Z162-F04, Z162-F02 (softfp float arguments, x86_64 = x86-64-v2, arm64 Armv8.0); page as served 2026-12-11, no date shown |
 
-| Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | todo | NaN/INF propagation in vector code (found by G02) |
+| Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | partial | the paper is a PDF (not opened) and Agner's blog thread on it was down; its Unity consequence (min/max NaN semantics per ISA) is settled by probes in  |
 
 | Z387 | OSACA | https://github.com/RRZE-HPC/OSACA | todo | second static analyzer to cross-check port models (found by H05) |
 
@@ -1119,11 +1119,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z403 | Apple Silicon CPU Optimization Guide | https://developer.apple.com/documentation/apple-silicon/cpu-optimization-guide | todo | Apple per-core guidance for M- and A-series players (found by G04) |
 
-| Z404 | uops.info paper (Abel and Reineke, ASPLOS 2019) | https://arxiv.org/abs/1810.04610 | todo | methodology behind G20/G21, latency per operand pair (found by G04) |
+| Z404 | uops.info paper (Abel and Reineke, ASPLOS 2019) | https://arxiv.org/abs/1810.04610 | done | Z162-F09 (method summary from the arXiv abstract page, v3 2019-03-05, arXiv non-exclusive licence; the full paper is a PDF); the measurements themselv |
 
-| Z405 | nanoBench | https://github.com/andreas-abel/nanoBench | todo | uops.info benchmark tool for checking per-core claims (found by G04) |
+| Z405 | nanoBench | https://github.com/andreas-abel/nanoBench | done | Z162-F09; commit 36c077fd (2026-03-29), AGPL-3.0 |
 
-| Z406 | Agner Fog test programs | https://www.agner.org/optimize/testp.zip | todo | harness behind G04/G05 (performance counters, warm-up for variable clocks) (found by G04) |
+| Z406 | Agner Fog test programs | https://www.agner.org/optimize/testp.zip | skipped | G02-F10 (x86 harness needing a driver), Z162-F09; zip not downloaded |
 
 | Z407 | Unity mono external/corefx-bugfix | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/external/corefx-bugfix | skipped | covered by F10-F01, F10-F04 |
 
@@ -1161,21 +1161,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z424 | simd.dev data repository | https://github.com/MarcinZukowski/simd.dev | todo | per-intrinsic Arm costs from llvm-mca over LLVM models (found by G14) |
 
-| Z425 | Intel Gather Data Sampling technical documentation | https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/technical-documentation/gather-data-sampling.html | todo | GDS microcode mitigation adds gather latency up to 50% (found by G07) |
+| Z425 | Intel Gather Data Sampling technical documentation | https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/technical-documentation/gather-data-sampling.html | done | Z162-F07; Intel document 785676 version 1.0, updated 2024-12-05; Intel copyright, described only |
 
-| Z426 | Linux kernel admin guide: Gather Data Sampling | https://docs.kernel.org/admin-guide/hw-vuln/gather_data_sampling.html | todo | mitigation on by default, opt-out, AVX-disable fallback (found by G07) |
+| Z426 | Linux kernel admin guide: Gather Data Sampling | https://docs.kernel.org/admin-guide/hw-vuln/gather_data_sampling.html | done | Z162-F07; docs.kernel.org labelled 7.4.0-rc6, kernel-parameters.txt at b51cf74e (2026-12-03), GPL-2.0 kernel documentation |
 
-| Z427 | Intel affected-processor table (May 2024) | https://www.intel.com/content/dam/develop/public/us/en/include/software-security/affected-processors-2022tab-may2024.html | todo | which CPU generations GDS affects (not read) (found by G07) |
+| Z427 | Intel affected-processor table (May 2024) | https://www.intel.com/content/dam/develop/public/us/en/include/software-security/affected-processors-2022tab-may2024.html | done | Z162-F07 (GDS column; the HTML columns are hard to align, rows read through WebFetch) |
 
-| Z428 | Intel Optimization Reference Manual Vol 2 (356477-051US) | https://cdrdv2.intel.com/v1/dl/getContent/787036 | todo | older-core chapters and latency tables (title page only) (found by G07) |
+| Z428 | Intel Optimization Reference Manual Vol 2 (356477-051US) | https://cdrdv2.intel.com/v1/dl/getContent/787036 | done | Z162-F05 (Sandy Bridge spatial prefetcher, Goldmont and Skylake `pause`); the other older-core chapters are covered by G07; read from G07's extract of |
 
-| Z429 | Intel Xeon tuning guides | https://www.intel.com/content/www/us/en/developer/articles/guide/xeon-performance-tuning-and-solution-guides.html | todo | dedicated-server tuning, frequency licenses (not read) (found by G07) |
+| Z429 | Intel Xeon tuning guides | https://www.intel.com/content/www/us/en/developer/articles/guide/xeon-performance-tuning-and-solution-guides.html | skipped | index page (updated 2023-04-23) of BIOS, OS and workload guides for databases, HPC, AI, networking and web tiers; nothing on game servers, .NET or cod |
 
-| Z430 | Intel VTune Top-Down Microarchitecture Analysis Method | https://www.intel.com/content/www/us/en/develop/documentation/vtune-cookbook/top/methodologies/top-down-microarchitecture-analysis-method.html | todo | TMA metrics such as Mixing_Vectors (not read) (found by G07) |
+| Z430 | Intel VTune Top-Down Microarchitecture Analysis Method | https://www.intel.com/content/www/us/en/develop/documentation/vtune-cookbook/top/methodologies/top-down-microarchitecture-analysis-method.html | done | Z162-F09; the row URL now redirects to a 404 page, read at the cookbook's current URL (version 2025.4, ID 766316, 2025-06-30); `Mixing_Vectors` is not |
 
 | Z431 | Microsoft __faststorefence | https://learn.microsoft.com/en-us/cpp/intrinsics/faststorefence | done | read by Z group 3 (see Z011.md) |
 
-| Z432 | Linux kernel parameters (split_lock_detect) | https://docs.kernel.org/admin-guide/kernel-parameters.html | todo | OS policy for split-lock bus locks (not fetched) (found by G07) |
+| Z432 | Linux kernel parameters (split_lock_detect) | https://docs.kernel.org/admin-guide/kernel-parameters.html | done | Z162-F08; kernel-parameters.txt at b51cf74e plus `arch/x86/kernel/cpu/bus_lock.c` at 8d75c338 and the bus-lock and sysctl pages (7.4.0-rc6); Windows p |
 
 | Z433 | Clang 18.1.8 Users Manual | https://releases.llvm.org/18.1.8/tools/clang/docs/UsersManual.html | todo | matches NDK clang 18 building Android IL2CPP (found by H01) |
 
@@ -1746,3 +1746,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z716 | GetSystemTimePreciseAsFileTime (Microsoft docs) | https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimepreciseasfiletime | done | read and cited in Z091.md |
 
 | Z717 | Unity mono fork method-to-ir.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/method-to-ir.c | done | read and cited in Z091.md |
+
+| Z718 | Intel support article 000055650, JCC erratum | https://www.intel.com/content/www/us/en/support/articles/000055650.html | done | read and cited in Z162.md |
+
+| Z719 | MSVC blog: JCC Erratum Mitigation in MSVC (2020-02-04) | https://devblogs.microsoft.com/cppblog/jcc-erratum-mitigation-in-msvc | done | read and cited in Z162.md |
+
+| Z720 | Mozilla bug 1596565 (JCC erratum in a JIT) | https://bugzilla.mozilla.org/show_bug.cgi?id=1596565 | todo | a JIT's experience with the JCC erratum; relevant to Mono's JIT (found by Z162) |
+
+| Z721 | .NET JIT JCC erratum gist (kunalspathak) | https://gist.github.com/kunalspathak/fe97e3dea349b5a5aa714ef7228fee8e | todo | RyuJIT erratum analysis (found by Z162) |
+
+| Z722 | Linux arch/x86/kernel/cpu/bus_lock.c | https://github.com/torvalds/linux/blob/master/arch/x86/kernel/cpu/bus_lock.c | done | read and cited in Z162.md |
+
+| Z723 | Linux sysctl kernel docs, split_lock_mitigate | https://docs.kernel.org/admin-guide/sysctl/kernel.html | done | read and cited in Z162.md |
+
+| Z724 | Linux: Bus lock detection and handling | https://docs.kernel.org/arch/x86/buslock.html | done | read and cited in Z162.md |
+
+| Z725 | VTune Cookbook: Top-down Microarchitecture Analysis Method (current) | https://www.intel.com/content/www/us/en/docs/vtune-profiler/cookbook/current/top-down-microarchitecture-analysis-method.html | done | read and cited in Z162.md |
+
+| Z726 | LLVM ARMTargetTransformInfo.h at llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/ARM/ARMTargetTransformInfo.h | done | read and cited in Z162.md |
+
+| Z727 | IEEE 754 min/max semantics gist (stephentyrone) | https://gist.github.com/stephentyrone/e523f63c0dd2c1d3bf27ee9d0e0d83f9 | todo | min/max semantics background (found by Z162) |
