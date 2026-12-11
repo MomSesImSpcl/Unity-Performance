@@ -1421,17 +1421,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z554 | Unity Manual: Configure managed code stripping (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/managed-code-stripping-configure.html | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z555 | xxHash wiki: Performance comparison | https://github.com/Cyan4973/xxHash/wiki/Performance-comparison | todo | native throughput and small-input latency vs J15-F04 managed numbers (found by J15) |
+| Z555 | xxHash wiki: Performance comparison | https://github.com/Cyan4973/xxHash/wiki/Performance-comparison | done | F03 (performance page); F01, F02 (Unity probes of the hash choice) |
 
-| Z556 | xxHash wiki: Collision ratio comparison | https://github.com/Cyan4973/xxHash/wiki/Collision-ratio-comparison | todo | collision rates behind 64-bit IDs (J15-F02) (found by J15) |
+| Z556 | xxHash wiki: Collision ratio comparison | https://github.com/Cyan4973/xxHash/wiki/Collision-ratio-comparison | done | F03 (collision page, birthday-bound arithmetic), F01 |
 
-| Z557 | LMAX Disruptor technical paper | https://lmax-exchange.github.io/disruptor/disruptor.html | todo | single writer, batching, false sharing rationale (J15-F08) (found by J15) |
+| Z557 | LMAX Disruptor technical paper | https://lmax-exchange.github.io/disruptor/disruptor.html | done | F07 (HTML page; the PDF was not read) |
 
-| Z558 | LMAX Disruptor (Java) | https://github.com/LMAX-Exchange/disruptor | todo | reference implementation Disruptor-net ports (found by J15) |
+| Z558 | LMAX Disruptor (Java) | https://github.com/LMAX-Exchange/disruptor | done | F07 (`Sequence` padding and fences at c871ca49; the rest is J15-F09's port) |
 
-| Z559 | InlineIL.Fody | https://github.com/ltrzesniewski/InlineIL.Fody | todo | IL weaver Disruptor-net relies on (J15-F09) (found by J15) |
+| Z559 | InlineIL.Fody | https://github.com/ltrzesniewski/InlineIL.Fody | done | F08 |
 
-| Z560 | OpenUPM com.revenantx.litenetlib | https://openupm.com/packages/com.revenantx.litenetlib/ | todo | Unity install route keeping UNITY_* branches (J15-F10) (found by J15) |
+| Z560 | OpenUPM com.revenantx.litenetlib | https://openupm.com/packages/com.revenantx.litenetlib/ | done | F09 |
 
 | Z561 | Cysharp/MessagePipe | https://github.com/Cysharp/MessagePipe | todo | in-process pub/sub; publish allocations, IL2CPP generics (found by J15) |
 
@@ -1455,23 +1455,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | todo | run tests in IL2CPP player builds; on-device probe host (found by J15) |
 
-| Z572 | NetFabric/LinqBenchmarks | https://github.com/NetFabric/LinqBenchmarks | todo | struct-enumerable LINQ replacement benchmarks (found by J09) |
+| Z572 | NetFabric/LinqBenchmarks | https://github.com/NetFabric/LinqBenchmarks | done | F06 |
 
-| Z573 | StructLinq | https://github.com/reegeek/StructLinq | todo | value-delegate struct LINQ; check netstandard/Unity path vs J09-F12/F13 (found by J09) |
+| Z573 | StructLinq | https://github.com/reegeek/StructLinq | done | F04 (loadability, list bug, timings), F05 (IL2CPP code size) |
 
-| Z574 | MicrosoftDocs/CommunityToolkit | https://github.com/MicrosoftDocs/CommunityToolkit | todo | source of J10 pages; stale HighPerformance docs (found by J09) |
+| Z574 | MicrosoftDocs/CommunityToolkit | https://github.com/MicrosoftDocs/CommunityToolkit | skipped | J09-F01 to F09 used these pages at their current state: `docs/high-performance` last changed at 17cfa20d (2026-03-16), repository head 10bd5e0d (2026- |
 
-| Z575 | Collections.Pooled core-3 branch | https://github.com/jtmueller/Collections.Pooled/tree/core-3 | todo | unreleased 2.0 line, netstandard2.1, Span APIs (found by J09) |
+| Z575 | Collections.Pooled core-3 branch | https://github.com/jtmueller/Collections.Pooled/tree/core-3 | skipped | J09-F14 to F16 read core-3 523c46d and 2.0.0-preview.27; Z031-F01, Z031-F02. A Mono probe here of the preview.27 netstandard2.1 DLL agreed: it loads w |
 
-| Z576 | Adam Sitnik: Array Pool | https://adamsitnik.com/Array-Pool/ | todo | CoreCLR ArrayPool internals vs Unity trimming (found by J09) |
+| Z576 | Adam Sitnik: Array Pool | https://adamsitnik.com/Array-Pool/ | skipped | CoreCLR pool internals; Unity's pool settled by D08-F10, Z031-F02, J09-F15, J09-F16 |
 
 | Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | done | Z126: NetEscapades.EnumGenerators runs; attributes DLL must also be an analyzer (CS8784) |
 
 | Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | partial | No transcript reachable: the watch page served no captions or description to WebFetch, a transcript site answered 403, and no transcript tool is insta |
 
-| Z579 | SortOfProblem (Gravell sorting benchmarks) | https://github.com/mgravell/SortOfProblem | todo | key/index/radix sort code behind M02-F02 to F04 (found by M02) |
+| Z579 | SortOfProblem (Gravell sorting benchmarks) | https://github.com/mgravell/SortOfProblem | skipped | CoreCLR benchmark code; its shapes measured on Unity in M02-F02 to F04 and F01-F07 |
 
-| Z580 | Gravell RefForeach benchmark | https://github.com/mgravell/blog-preview/tree/main/RefForeach | todo | BDN project behind M02-F01 CoreCLR table (found by M02) |
+| Z580 | Gravell RefForeach benchmark | https://github.com/mgravell/blog-preview/tree/main/RefForeach | skipped | M02-F01 |
 
 | Z581 | DapperAOT | https://github.com/DapperLib/DapperAOT/ | skipped | covered or triage only (see Z126 triage) |
 
@@ -1481,21 +1481,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z584 | Pipelines.Sockets.Unofficial | https://github.com/mgravell/Pipelines.Sockets.Unofficial | skipped | Needs System.IO.Pipelines, which Unity 6.6 does not ship; a server-side socket transport, not a game-client path; buffer ownership without Pipelines i |
 
-| Z585 | stevejgordon/practical-performance-demo | https://github.com/stevejgordon/practical-performance-demo | todo | seven-stage optimisation with benchmarks; possible Unity harness (found by M02) |
+| Z585 | stevejgordon/practical-performance-demo | https://github.com/stevejgordon/practical-performance-demo | skipped | M02-F15, M02-F19 |
 
-| Z586 | stevejgordon/TurbochargedDemos | https://github.com/stevejgordon/TurbochargedDemos | todo | string.Create key builder and span parsers (M02-F12) (found by M02) |
+| Z586 | stevejgordon/TurbochargedDemos | https://github.com/stevejgordon/TurbochargedDemos | skipped | M02-F12 |
 
 | Z587 | stevejgordon/LoggingBenchmarks | https://github.com/stevejgordon/LoggingBenchmarks | skipped | M02-F16 (the benchmark's comparison re-measured on Unity's Mono with Unity's Logging.Abstractions 8) |
 
-| Z588 | stevejgordon/BenchmarkAndSpanExample | https://github.com/stevejgordon/BenchmarkAndSpanExample | todo | Split/Substring/span benchmark behind M02-F14 (found by M02) |
+| Z588 | stevejgordon/BenchmarkAndSpanExample | https://github.com/stevejgordon/BenchmarkAndSpanExample | skipped | M02-F14 |
 
-| Z589 | stevejgordon/ObjectPoolSample | https://github.com/stevejgordon/ObjectPoolSample | todo | ObjectPool policy ideas; package not in Unity (found by M02) |
+| Z589 | stevejgordon/ObjectPoolSample | https://github.com/stevejgordon/ObjectPoolSample | skipped | Microsoft.Extensions.ObjectPool is not in Unity (M02 discovered sources); pool policy in A09-F13, I02-F08 |
 
 | Z590 | Try the new System.Text.Json source generator | https://devblogs.microsoft.com/dotnet/try-the-new-system-text-json-source-generator/ | done | Z484-F08 |
 
 | Z591 | High-performance logging with LoggerMessage | https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/loggermessage | skipped | M02-F16 (`LoggerMessage.Define` and `[LoggerMessage]` measured on Mono, generator works at C# 9); template cache limit in Z484-F09 |
 
-| Z592 | Adam Sitnik: Span | https://adamsitnik.com/Span/ | todo | span internals; check against D08 first (found by M02) |
+| Z592 | Adam Sitnik: Span | https://adamsitnik.com/Span/ | skipped | span internals measured on Unity in A12-F05, Z040-F03, M01-F09, D08 (D10/D11) |
 
 | Z593 | UniTask issue 321 (IL2CPP workaround removal) | https://github.com/Cysharp/UniTask/issues/321 | done | read by J06 (IL2CPP struct-call bug fixed in 2020.3.20f1, workaround not needed) |
 
@@ -1657,7 +1657,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z672 | SLEEF paper preprint (arXiv 2001.09258) | https://arxiv.org/abs/2001.09258 | skipped | open version of Z357; content covered by I17, Z069-F06 |
 
-| Z673 | xxHash32 specification | https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md | todo | finalizer math.hash(void*) applies (found by Z069) |
+| Z673 | xxHash32 specification | https://github.com/Cyan4973/xxHash/blob/dev/doc/xxhash_spec.md | skipped | J15-F01 read spec v0.2.0 at 2ec67cae; finalizer use in Z069-F07; behaviour on Unity keys in F01 |
 
 | Z674 | dotnet/runtime PoolingAsyncValueTaskMethodBuilderT.cs | https://github.com/dotnet/runtime/blob/b94464c867fa49266d929548764ec4106913060f/src/libraries/System.Private.CoreLib/src/System/Runtime/CompilerServices/PoolingAsyncValueTaskMethodBuilderT.cs | skipped | read for Z084-F07 |
 
@@ -1667,7 +1667,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z677 | Burger and Dybvig, Printing Floating-Point Numbers Quickly and Accurately (PLDI 1996) | https://www.cs.indiana.edu/~dyb/pubs/FP-Printing-PLDI96.pdf | done | F01, F02 (PDF: the sources.md URL now redirects to a department page; the identical file was read from the Wayback Machine snapshot of that URL, 2019- |
 
-| Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | todo | per-call-site code size of struct pipelines vs System.Linq (NativeAOT); repeat with il2cpp for code-size advice (found by Z040) |
+| Z678 | NLinq aot-size-bench RESULTS.md | https://github.com/agocke/NLinq/blob/main/aot-size-bench/RESULTS.md | done | F05 |
 
 | Z679 | PerformanceSensitiveAnalyzers source in dotnet/roslyn | https://github.com/dotnet/roslyn/tree/main/src/RoslynAnalyzers/PerformanceSensitiveAnalyzers | skipped | read for Z126 (PSA attribute gate, unused Allow* flags) |
 
@@ -1687,9 +1687,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z687 | cassioneri/calendar | https://github.com/cassioneri/calendar | skipped | GPL-3.0 code; Z223 skipped (Z092) |
 
-| Z688 | Genbox/CSharpFastPFOR | https://github.com/Genbox/CSharpFastPFOR | todo | Apache-2.0 C# integer compression (netstandard2.0); check allocations (found by Z092) |
+| Z688 | Genbox/CSharpFastPFOR | https://github.com/Genbox/CSharpFastPFOR | done | F10 |
 
-| Z689 | jonmat/FastIndex | https://github.com/jonmat/FastIndex | todo | MIT C# xor-filter index; check C# 9 port (found by Z092) |
+| Z689 | jonmat/FastIndex | https://github.com/jonmat/FastIndex | done | F11 |
 
 | Z690 | Stream VByte paper | https://arxiv.org/abs/1709.08990 | skipped | I06-F13 (Stream VByte, zigzag and delta coding timed on Mono) |
 
@@ -1852,3 +1852,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z769 | dotnet/runtime FormattedLogValues.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/Microsoft.Extensions.Logging.Abstractions/src/FormattedLogValues.cs | done | read; Z484-F09 |
 
 | Z770 | dotnet/runtime Utf8JsonWriter.WriteValues.Float.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/System.Text.Json/src/System/Text/Json/Writer/Utf8JsonWriter.WriteValues.Float.cs | done | read; Z484-F08 |
+
+| Z771 | Cistern.ValueLinq | https://github.com/manofstick/Cistern.ValueLinq | todo | maintained struct LINQ (MIT); check Unity loadability, List<T> layout tricks (Z555-F04, J09-F12), IL2CPP code size per call site (Z555-F05) (found by Z555) |
+
+| Z772 | LinqAF | https://github.com/kevin-montrose/LinqAF | todo | allocation-free struct LINQ (Apache-2.0, 2018); IL2CPP code size per call site is the open risk (found by Z555) |
+
+| Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | todo | array and span LINQ with SIMD package (MIT); allocates per stage on CoreCLR; check SIMD path vs inactive System.Numerics.Vector (A06-F19) (found by Z555) |
+
+| Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | todo | primary source for FastPFOR exception layout behind CSharpFastPFOR; complements Z092-F08 for a Burst port (found by Z555) |
