@@ -1811,6 +1811,6 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z749 | Fixing Performance Problems - 2019.3 (Unity Learn) | https://learn.unity.com/tutorial/fixing-performance-problems-2019-3 | skipped | claims covered by existing findings (Z094 triage of Z184) |
 
-| Z750 | Optimize your game performance for consoles and PCs (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/xbhk7z8kvttn35t3nx45mm98/Optimize_your_game_performance_for_consoles_and_PCs_in_Unity_Unity_6_edition_e-book.pdf | todo | Z615 content; PDF download needs Mark's yes (found by Z094) |
+| Z750 | Optimize your game performance for consoles and PCs (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/xbhk7z8kvttn35t3nx45mm98/Optimize_your_game_performance_for_consoles_and_PCs_in_Unity_Unity_6_edition_e-book.pdf | todo | PDF download approved by Mark 2026-12-11; for Z615, Z group 21 |
 
-| Z751 | Optimize your game performance for mobile, XR and the web (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/3mp8w3wk36k2k6mmj5pbbr/Optimize_your_game_performance_for_mobile__XR__and_the_web_in_Unity_Unity_6_edition_e-book.pdf | todo | Z616 content; PDF download needs Mark's yes (found by Z094) |
+| Z751 | Optimize your game performance for mobile, XR and the web (Unity 6) PDF | https://cdn.bfldr.com/S5BC9Y64/at/3mp8w3wk36k2k6mmj5pbbr/Optimize_your_game_performance_for_mobile__XR__and_the_web_in_Unity_Unity_6_edition_e-book.pdf | todo | PDF download approved by Mark 2026-12-11; for Z616, Z group 21 |
