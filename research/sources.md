@@ -373,7 +373,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z030 | dotnet/standard PR 821 | https://github.com/dotnet/standard/pull/821 | todo | why Numerics vectors joined in 2.1 (found by A13) |
 
-| Z031 | dotnet/runtime SharedArrayPool.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Buffers/SharedArrayPool.cs | todo | pool design Unity inherits (found by A13) |
+| Z031 | dotnet/runtime SharedArrayPool.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Buffers/SharedArrayPool.cs | done | Z031-F02: Shared lock-free only for first array per size per thread; miss locks all 12 stacks; >1,048,576 elements never pooled; Create() slower |
 
 | Z032 | apisof.net | https://apisof.net | todo | per-API framework availability lookup (found by A13) |
 
@@ -601,7 +601,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z144 | dotnet/docs source of C# performance pages | https://github.com/dotnet/docs/tree/main/docs/csharp/advanced-topics/performance | done | read for D08 |
 
-| Z145 | dotnet/runtime ArrayMemoryPool | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Memory/src/System/Buffers | todo | owner object per rent behind MemoryPool<T>.Shared (D08-F09) (found by D08) |
+| Z145 | dotnet/runtime ArrayMemoryPool | https://github.com/dotnet/runtime/tree/main/src/libraries/System.Memory/src/System/Buffers | skipped | covered by D08-F09 (Z031) |
 
 | Z146 | C# 11 low-level struct improvements spec | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-11.0/low-level-struct-improvements | todo | ref-safety changes C# 7.2 to 11; what breaks on a language upgrade (found by D08) |
 
@@ -613,7 +613,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z150 | Performance Tips and Tricks in .NET Applications | https://learn.microsoft.com/en-us/previous-versions/dotnet/articles/ms973839(v=msdn.10) | todo | exceptions, interop call granularity, value types; .NET 1.x (found by D12) |
 
-| Z151 | dotnet/runtime CoreCLR ValueType.cs | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/ValueType.cs | todo | CoreCLR struct equality fast path, for contrast with D12 (found by D12) |
+| Z151 | dotnet/runtime CoreCLR ValueType.cs | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/ValueType.cs | skipped | covered by D12-F01 (Z031) |
 
 | Z152 | When to use a thread-safe collection | https://learn.microsoft.com/en-us/dotnet/standard/collections/thread-safe/when-to-use-a-thread-safe-collection | done | read for D14 |
 
@@ -733,7 +733,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z210 | dotnet/coreclr#17391 ToLower/ToUpper fast paths | https://github.com/dotnet/coreclr/pull/17391 | todo | check-then-convert shape (found by E01) |
 
-| Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | todo | ring-buffer techniques (found by E01) |
+| Z211 | dotnet/corefx#26087 Queue<T> Dequeue | https://github.com/dotnet/corefx/pull/26087 | done | Z031-F03: Mono does not inline Queue MoveNext; hand pow2 ring 2x Mono, 1.1-1.9x IL2CPP |
 
 | Z212 | Unity Manual: Serialization rules analyzer reference | https://docs.unity3d.com/Manual/script-serialization-analyzer.html | todo | built-in UAC1000-UAC1022 serialization rules (found by N04) |
 
@@ -1213,33 +1213,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z450 | dotnet/runtime PR 77347 Math icalls without exception check | https://github.com/dotnet/runtime/pull/77347 | skipped | covered by F03-F04 |
 
-| Z451 | dotnet/runtime issue 132690 overlapping Array.Copy on Windows CRT | https://github.com/dotnet/runtime/issues/132690 | todo | re-measure on recent Intel and IL2CPP Windows player (found by F03) |
+| Z451 | dotnet/runtime issue 132690 overlapping Array.Copy on Windows CRT | https://github.com/dotnet/runtime/issues/132690 | partial | Z031-F07: no Array.Copy left-shift penalty in IL2CPP on Haswell-E (CRT linked statically); Alder Lake or later Intel not timed |
 
-| Z452 | dotnet/runtime PR 136605 (and 137582) skip clearing reference-free entries | https://github.com/dotnet/runtime/pull/136605 | todo | technique for custom C# 9 collections (found by F03) |
+| Z452 | dotnet/runtime PR 136605 (and 137582) skip clearing reference-free entries | https://github.com/dotnet/runtime/pull/136605 | done | Z031-F01: IsReferenceOrContainsReferences folds on both backends (IL2CPP _fshared calls out of line) |
 
-| Z453 | dotnet/runtime PR 53652 IndexOfAny worst-case complexity | https://github.com/dotnet/runtime/pull/53652 | todo | check Unity MemoryExtensions (found by F03) |
+| Z453 | dotnet/runtime PR 53652 IndexOfAny worst-case complexity | https://github.com/dotnet/runtime/pull/53652 | skipped | covered by F03-F08 (Z031) |
 
-| Z454 | dotnet/runtime issue 92556 non-randomized string hash collisions | https://github.com/dotnet/runtime/issues/92556 | todo | check against Unity legacy string hash (found by F03) |
+| Z454 | dotnet/runtime issue 92556 non-randomized string hash collisions | https://github.com/dotnet/runtime/issues/92556 | skipped | covered by F03-F09 (Z031) |
 
-| Z455 | dotnet/runtime issue 24395 StringBuilder indexer over chunks | https://github.com/dotnet/runtime/issues/24395 | todo | likely applies to Unity 2.1-era StringBuilder (found by F03) |
+| Z455 | dotnet/runtime issue 24395 StringBuilder indexer over chunks | https://github.com/dotnet/runtime/issues/24395 | skipped | covered by F03-F10, F02-F04 (Z031) |
 
 | Z456 | dotnet/runtime issue 96987 async state machines retain results | https://github.com/dotnet/runtime/issues/96987 | todo | GC retention in Unity async code (found by F03) |
 
 | Z457 | dotnet/runtime issue 57877 Task.Delay slow on Mono macOS | https://github.com/dotnet/runtime/issues/57877 | todo | check Unity timer implementation (found by F03) |
 
-| Z458 | dotnet/coreclr PR 18854 Remove version increment from Dictionary.Remove | https://github.com/dotnet/coreclr/pull/18854 | todo | Core 3.0 enumeration semantics Unity lacks (found by F01) |
+| Z458 | dotnet/coreclr PR 18854 Remove version increment from Dictionary.Remove | https://github.com/dotnet/coreclr/pull/18854 | skipped | covered by F01-F04 (Z031) |
 
-| Z459 | dotnet/runtime PR 34667 Allow Dictionary overwrites during enumeration | https://github.com/dotnet/runtime/pull/34667 | todo | .NET 5 overwrite semantics Unity lacks (found by F01) |
+| Z459 | dotnet/runtime PR 34667 Allow Dictionary overwrites during enumeration | https://github.com/dotnet/runtime/pull/34667 | skipped | covered by F01-F04 (Z031) |
 
-| Z460 | dotnet/runtime ComparerHelpers.cs (CoreCLR) | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/Collections/Generic/ComparerHelpers.cs | todo | modern default comparer selection with EnumComparer (found by F01) |
+| Z460 | dotnet/runtime ComparerHelpers.cs (CoreCLR) | https://github.com/dotnet/runtime/blob/main/src/coreclr/System.Private.CoreLib/src/System/Collections/Generic/ComparerHelpers.cs | skipped | covered by F01-F02 (Z031) |
 
-| Z461 | dotnet/runtime SortedSet.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Collections/src/System/Collections/Generic/SortedSet.cs | todo | enumerator still allocates a stack (found by F01) |
+| Z461 | dotnet/runtime SortedSet.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Collections/src/System/Collections/Generic/SortedSet.cs | skipped | covered by F01-F03 (Z031) |
 
-| Z462 | mono/corefx ValueStringBuilder.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/ValueStringBuilder.cs | todo | internal builder in Unity 6.6, template for C# 9 copy (found by F02) |
+| Z462 | mono/corefx ValueStringBuilder.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/ValueStringBuilder.cs | skipped | covered by F02-F05 (Z031) |
 
-| Z463 | dotnet/runtime ValueStringBuilder.cs | https://github.com/dotnet/runtime/blob/6552dd31a4cb488f79850863cf0a117ca5f8575f/src/libraries/Common/src/System/Text/ValueStringBuilder.cs | todo | modern shape for the diff (found by F02) |
+| Z463 | dotnet/runtime ValueStringBuilder.cs | https://github.com/dotnet/runtime/blob/6552dd31a4cb488f79850863cf0a117ca5f8575f/src/libraries/Common/src/System/Text/ValueStringBuilder.cs | skipped | covered by F02-F05 (Z031) |
 
-| Z464 | mono/corefx StringBuilder.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/StringBuilder.cs | todo | chunk growth, Clear, indexer, cache limit (found by F02) |
+| Z464 | mono/corefx StringBuilder.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/StringBuilder.cs | skipped | covered by F02-F04 (Z031) |
 
 | Z465 | Unity mono msvc/mono.props at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/msvc/mono.props | skipped | covered by F07-F02 |
 
@@ -1259,11 +1259,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z473 | dotnet/runtime PR 64129 (and 96946) Mono rgctx entries as loads | https://github.com/dotnet/runtime/pull/64129 | skipped | covered by F03-F06 |
 
-| Z474 | dotnet/coreclr PR 17530 StringBuilder.GetChunks | https://github.com/dotnet/coreclr/pull/17530 | todo | sequential-access API Unity 6.6 lacks (found by F03) |
+| Z474 | dotnet/coreclr PR 17530 StringBuilder.GetChunks | https://github.com/dotnet/coreclr/pull/17530 | skipped | covered by F03-F10 (Z031) |
 
-| Z475 | dotnet/runtime PR 77005 ConcurrentDictionary static check in shared generics | https://github.com/dotnet/runtime/pull/77005 | todo | static read shared generic code cannot fold (found by F03) |
+| Z475 | dotnet/runtime PR 77005 ConcurrentDictionary static check in shared generics | https://github.com/dotnet/runtime/pull/77005 | done | Z031-F04: ConcurrentDictionary costs on Unity corefx |
 
-| Z476 | dotnet/runtime PR 82004 ConcurrentDictionary.TryRemove lock skip | https://github.com/dotnet/runtime/pull/82004 | todo | check Unity corefx ConcurrentDictionary (found by F03) |
+| Z476 | dotnet/runtime PR 82004 ConcurrentDictionary.TryRemove lock skip | https://github.com/dotnet/runtime/pull/82004 | done | Z031-F04: TryRemove locks on a miss (4-6x TryGetValue miss); struct value update allocates a node |
 
 | Z477 | mono/corert TaskContinuation.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/src/System/Threading/Tasks/TaskContinuation.cs | todo | RunCallback restores SynchronizationContext per continuation (found by F07) |
 
@@ -1271,7 +1271,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z479 | Unity Scripting API Awaitable.LogExceptionsAndForget | https://docs.unity3d.com/ScriptReference/Awaitable.LogExceptionsAndForget.html | todo | fire-and-forget helper, delegate per call (found by F07) |
 
-| Z480 | dotnet/docs Standard numeric format strings (156931bb) | https://github.com/dotnet/docs/blob/156931bb/docs/standard/base-types/standard-numeric-format-strings.md | todo | R round-trip failures, G17/G9 advice (found by F02) |
+| Z480 | dotnet/docs Standard numeric format strings (156931bb) | https://github.com/dotnet/docs/blob/156931bb/docs/standard/base-types/standard-numeric-format-strings.md | skipped | covered by F02-F06 (Z031) |
 
 | Z481 | Unity mono boehm-gc.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186/mono/metadata/boehm-gc.c | done | read by Z group 4 (see Z010.md) |
 
@@ -1513,9 +1513,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z600 | mem-doc presentations | https://github.com/Maoni0/mem-doc/tree/master/presentation | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z601 | Meziantou: ConcurrentDictionary and closures | https://www.meziantou.net/concurrentdictionary-closure.htm | todo | GetOrAdd overloads closing over locals allocate per call (found by M05) |
+| Z601 | Meziantou: ConcurrentDictionary and closures | https://www.meziantou.net/concurrentdictionary-closure.htm | done | Z031-F05: capturing GetOrAdd allocates 160-178 B even on hits; use TArg overload with static lambda |
 
-| Z602 | David Fowler ConcurrentDictionary thread | https://threadreaderapp.com/thread/1357540029485219841.html | todo | GetOrAdd factory can run more than once (found by M05) |
+| Z602 | David Fowler ConcurrentDictionary thread | https://threadreaderapp.com/thread/1357540029485219841.html | done | Z031-F06: factory ran 5-7 times per key with 8 threads; Lazy<T> once |
 
 | Z603 | BenchmarkDotNet issue 1802 / PR 3007 overhead off by default | https://github.com/dotnet/BenchmarkDotNet/issues/1802 | done | read by O05 as evidence (see O05.md) |
 
@@ -1638,3 +1638,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z662 | Linux arm64 atomic_ll_sc.h | https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/atomic_ll_sc.h | todo | LL/SC plus dmb ish pattern libil2cpp reproduces (found by Z055) |
 
 | Z663 | corefx SingleConsumerUnboundedChannel.cs @89ab1e83 | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/SingleConsumerUnboundedChannel.cs | skipped | read for Z055-F07 |
+
+| Z664 | dotnet/runtime PR 87905 SharedArrayPool max arrays per partition 8 to 32 | https://github.com/dotnet/runtime/pull/87905 | todo | partition change Unity's 8-array stacks lack (found by Z031) |
+
+| Z665 | dotnet/runtime PR 121851 AllocateUninitializedArray in SharedArrayPool | https://github.com/dotnet/runtime/pull/121851 | todo | uninitialized pool allocation absent in Unity (found by Z031) |
+
+| Z666 | dotnet/runtime PR 137490 single-threaded ArrayPool tracking | https://github.com/dotnet/runtime/pull/137490 | todo | latest SharedArrayPool change (2026-11-14), single-threaded Web builds (found by Z031) |
+
+| Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | todo | MSVC CRT bug behind runtime #132690; IL2CPP links that CRT statically (found by Z031) |
+
+| Z668 | gfoidl Queue benchmarks for corefx#26087 | https://github.com/gfoidl/Benchmarks/tree/master/corefx/System/Collections/Generic/Queue/source/QueueBenchmarks | skipped | CoreCLR-only benchmark code, low value (Z031) |
