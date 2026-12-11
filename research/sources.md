@@ -263,9 +263,9 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | M01 | Adam Sitnik | https://adamsitnik.com/ | done | M01.md done (14 findings, x64 Mono embed runtime probes): ArrayPool.Shared rent+return 25-60 ns beats new byte[n] from 16 B (Boehm alloc ~45 ns), ArrayPool.Create 2.5-4x slower; BufferAllocated event never fires, LOH reason n/a; Mono object header 16 B, array header 32 B, 16 B granules; struct boxed to interface 71 ns vs 0.4 ns constrained; ref locals ~4x vs copy; fixed vs refs pinning argument n/a on Boehm; span indexing 17-30% slower than array on Mono (reloads ptr/len); Boehm benchmarks depend on heap size (1794 vs 17 GCs); mono --compile works on embed runtime. M10 triaged (53 sources added) |
-| M02 | Marc Gravell | https://blog.marcgravell.com/ | todo |  |
+| M02 | Marc Gravell | https://blog.marcgravell.com/ | done | M02.md done (21 findings, triage of 176+176 posts, x64 Mono probes; IL2CPP/Burst not run): List<T> foreach of 32 B structs ~10x slower than ref loop over array, ref-readonly enumerator needs AggressiveInlining; key+index sort 2.8x vs IComparer, 8-bit LSD radix another 2.8x, xor-mask float key 4.3x; sync fast-path 27 ns vs async ValueTask 76 ns; Boehm GC.Collect 1M live objects 22 ms, pointer-free struct arrays 0.15 ms, struct arrays with a reference field 8-11 ms even when null; string.Create not faster; span Base64 GUID 4-5x, 80 B; LoggerMessage 14x enabled, 26-33x disabled, 0 B; STJ 8 reflection-only in Unity, source-gen 4x/4.6x, first call ~160 ms; missing in 6.6: CollectionsMarshal, Pipelines, Channels, AlternateLookup |
 | M03 | Andrew Lock | https://andrewlock.net/ | done | M03.md done (6 findings + triage of Lock posts and 339 Chapsas videos): interceptors on Unity Roslyn 4.10 only in old path form with -features:InterceptorsPreviewNamespaces; Enum.ToString/IsDefined/TryParse 1-4.5 us and 41-98 B per call vs switch 1.6-115 ns 0 B; shared seeded System.Random from 4 threads returns 0 permanently; foreach via IEnumerable<T> ~48 B per loop, 1.5-3x slower; no PriorityQueue in 6.6; exception one frame up 3.4-7.8 us 184-246 B, 10 frames 15-28 us. No IL2CPP timing |
-| M04 | Steve Gordon | https://www.stevejgordon.co.uk/ | todo |  |
+| M04 | Steve Gordon | https://www.stevejgordon.co.uk/ | done | M02.md done (21 findings, triage of 176+176 posts, x64 Mono probes; IL2CPP/Burst not run): List<T> foreach of 32 B structs ~10x slower than ref loop over array, ref-readonly enumerator needs AggressiveInlining; key+index sort 2.8x vs IComparer, 8-bit LSD radix another 2.8x, xor-mask float key 4.3x; sync fast-path 27 ns vs async ValueTask 76 ns; Boehm GC.Collect 1M live objects 22 ms, pointer-free struct arrays 0.15 ms, struct arrays with a reference field 8-11 ms even when null; string.Create not faster; span Base64 GUID 4-5x, 80 B; LoggerMessage 14x enabled, 26-33x disabled, 0 B; STJ 8 reflection-only in Unity, source-gen 4x/4.6x, first call ~160 ms; missing in 6.6: CollectionsMarshal, Pipelines, Channels, AlternateLookup |
 | M05 | Sergey Tepliakov | https://github.com/SergeyTeplyakov | todo |  |
 | M06 | Alexandre Mutel — xoofx | https://xoofx.github.io/blog/ | todo |  |
 | M07 | 10x Performance with SIMD Vectorized Code in C#/.NET | https://xoofx.github.io/blog/2023/07/09/10x-performance-with-simd-in-csharp-dotnet/ | todo |  |
@@ -1468,3 +1468,31 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | todo | switch-based enum generator, Roslyn 4.4; Unity load and IL2CPP untested (found by M03) |
 
 | Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | todo | only Unity-specific video; needs transcript (found by M03) |
+
+| Z579 | SortOfProblem (Gravell sorting benchmarks) | https://github.com/mgravell/SortOfProblem | todo | key/index/radix sort code behind M02-F02 to F04 (found by M02) |
+
+| Z580 | Gravell RefForeach benchmark | https://github.com/mgravell/blog-preview/tree/main/RefForeach | todo | BDN project behind M02-F01 CoreCLR table (found by M02) |
+
+| Z581 | DapperAOT | https://github.com/DapperLib/DapperAOT/ | todo | reflection/emit library moved to a source generator (M02-F09) (found by M02) |
+
+| Z582 | Source Generators Cookbook | https://github.com/dotnet/roslyn/blob/main/docs/features/source-generators.cookbook.md | todo | generator patterns vs Unity Roslyn API limit (A05-F20) (found by M02) |
+
+| Z583 | PooledAwait docs | https://mgravell.github.io/PooledAwait/ | todo | pooled async ValueTask builders; covered by J06 (found by M02) |
+
+| Z584 | Pipelines.Sockets.Unofficial | https://github.com/mgravell/Pipelines.Sockets.Unofficial | todo | pooled-buffer sockets; needs Pipelines (missing in Unity) (found by M02) |
+
+| Z585 | stevejgordon/practical-performance-demo | https://github.com/stevejgordon/practical-performance-demo | todo | seven-stage optimisation with benchmarks; possible Unity harness (found by M02) |
+
+| Z586 | stevejgordon/TurbochargedDemos | https://github.com/stevejgordon/TurbochargedDemos | todo | string.Create key builder and span parsers (M02-F12) (found by M02) |
+
+| Z587 | stevejgordon/LoggingBenchmarks | https://github.com/stevejgordon/LoggingBenchmarks | todo | logging benchmark behind M02-F16 (found by M02) |
+
+| Z588 | stevejgordon/BenchmarkAndSpanExample | https://github.com/stevejgordon/BenchmarkAndSpanExample | todo | Split/Substring/span benchmark behind M02-F14 (found by M02) |
+
+| Z589 | stevejgordon/ObjectPoolSample | https://github.com/stevejgordon/ObjectPoolSample | todo | ObjectPool policy ideas; package not in Unity (found by M02) |
+
+| Z590 | Try the new System.Text.Json source generator | https://devblogs.microsoft.com/dotnet/try-the-new-system-text-json-source-generator/ | todo | metadata vs fast-path modes, not separated in M02-F20 (found by M02) |
+
+| Z591 | High-performance logging with LoggerMessage | https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/loggermessage | todo | Define API reference (M02-F16) (found by M02) |
+
+| Z592 | Adam Sitnik: Span | https://adamsitnik.com/Span/ | todo | span internals; check against D08 first (found by M02) |
