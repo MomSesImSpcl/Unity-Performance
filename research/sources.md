@@ -637,7 +637,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z162 | Intel 64 and IA-32 Optimization Reference Manual | https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-optimization-manual.pdf | done | Z162-F05 (PAUSE latency, spatial prefetcher, false-sharing threshold); read from the 248966-051US (October 2026) text extract G07 made, no new downloa |
 
-| Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | todo | cited for 128-byte ARM64 padding (found by D14) |
+| Z163 | Mono blog: ARM64 icache | https://www.mono-project.com/news/2016/09/12/arm64-icache/ | done | F01 (Kumpera and Urban, 2016-09-12; checked against Unity mono 2afa1186) |
 
 | Z164 | Charsets and marshalling | https://learn.microsoft.com/en-us/dotnet/standard/native-interop/charset | done | Z011-F09: CharSet.Auto is UTF-8 on Mono, UTF-16 on IL2CPP outside Windows |
 
@@ -771,7 +771,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z229 | lemire/fastrange | https://github.com/lemire/fastrange | skipped | covered by I06-F07 (Z092) |
 
-| Z230 | Arm64 Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/this-arm64-performance-in-dotnet-8 | todo | csel/cinc, ldp/stp pairing for ARM64 targets (found by E06) |
+| Z230 | Arm64 Performance Improvements in .NET 8 | https://devblogs.microsoft.com/dotnet/this-arm64-performance-in-dotnet-8 | done | F06 (.NET 8 post, Kunal Pathak, 2023-10-03); Mono ARM64 `csel`/`ldp` gaps already in E06-F04, E06-F07, E07-F05 |
 
 | Z231 | Intel JCC erratum mitigation paper | https://www.intel.com/content/dam/support/us/en/documents/processors/mitigations-jump-conditional-code-erratum.pdf | done | Z162-F06; the white paper is a PDF and was not opened: its content was taken from Intel support article 000055650 (reviewed 2025-01-30) and Microsoft' |
 
@@ -801,9 +801,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z244 | intel/hyperscan | https://github.com/intel/hyperscan | skipped | native C library, never a dependency; Teddy idea in E07-F25 |
 
-| Z245 | Arm64 Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/Arm64-performance-improvements-in-dotnet-7/ | todo | Arm64 codegen Mono lacks (found by E07) |
+| Z245 | Arm64 Performance Improvements in .NET 7 | https://devblogs.microsoft.com/dotnet/Arm64-performance-improvements-in-dotnet-7/ | done | F06 (.NET 7 post, 2022-09-12); barrier and LSE items mapped through Z055-F04, F07 |
 
-| Z246 | Arm64 Performance in .NET 5 | https://devblogs.microsoft.com/dotnet/Arm64-performance-in-net-5/ | todo | Arm64 codegen Mono lacks (found by E07) |
+| Z246 | Arm64 Performance in .NET 5 | https://devblogs.microsoft.com/dotnet/Arm64-performance-in-net-5/ | done | F06 (.NET 5 post, 2020-09-02); library items covered by E03-F10, volatile hoist by Z055-F04 |
 
 | Z247 | Dynamically adapting to application sizes (DATAS) | https://maoni0.medium.com/dynamically-adapting-to-application-sizes-2d72fcb6f1ea | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -1101,23 +1101,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z394 | lld ELF options (--opt-remarks-filename) | https://lld.llvm.org/ | done | F03 (lld LTO remark files, reached through clang's `-fsave-optimization-record` at link time in a real Unity Android Master build) |
 
-| Z395 | AMD Software Optimization Guide Family 17h 55723 Rev 3.01 (Zen 1/Zen+) | https://docs.amd.com/api/khub/documents/xR_iorwzNNLr_UtJSQ9RzA/content | todo | Zen 1 128-bit datapath, op cache, store forwarding; read by G11 (found by G11) |
+| Z395 | AMD Software Optimization Guide Family 17h 55723 Rev 3.01 (Zen 1/Zen+) | https://docs.amd.com/api/khub/documents/xR_iorwzNNLr_UtJSQ9RzA/content | skipped | read and extracted by G11 (Zen 1/Zen+ guide 55723 Rev 3.01): G11-F01 to F18; PDF, not downloaded again |
 
-| Z396 | AMD SOG Family 17h Models 30h+ 56305 Rev 3.02 (Zen 2) | https://docs.amd.com/api/khub/documents/FV~LirVTUYeKqNKseox6aw/content | todo | Zen 2 microcoded PDEP, masked stores, permutes; read by G11 (found by G11) |
+| Z396 | AMD SOG Family 17h Models 30h+ 56305 Rev 3.02 (Zen 2) | https://docs.amd.com/api/khub/documents/FV~LirVTUYeKqNKseox6aw/content | skipped | read and extracted by G11 (Zen 2 guide 56305 Rev 3.02): G11-F01, F02, F03 and others; PDF, not downloaded again |
 
-| Z397 | AMD SOG Family 19h 56665 Rev 3.00 (Zen 3) direct PDF | https://docs.amd.com/api/khub/documents/evLVi6~ZqtLjeStmBSVThA/content | todo | direct PDF of G13 (portal URL serves a JS shell); read by G11 (found by G11) |
+| Z397 | AMD SOG Family 19h 56665 Rev 3.00 (Zen 3) direct PDF | https://docs.amd.com/api/khub/documents/evLVi6~ZqtLjeStmBSVThA/content | skipped | read and extracted by G11 (Zen 3 guide 56665 Rev 3.00, G13): G11-F01 to F18; PDF, not downloaded again |
 
-| Z398 | AMD SOG for the Zen5 Microarchitecture 58455 Rev 1.00 | https://docs.amd.com/api/khub/documents/RCLISlZoOyWkKA9SYwLLDQ/content | todo | Zen 5 512-bit datapath, op cache, BTB; read by G11 (found by G11) |
+| Z398 | AMD SOG for the Zen5 Microarchitecture 58455 Rev 1.00 | https://docs.amd.com/api/khub/documents/RCLISlZoOyWkKA9SYwLLDQ/content | skipped | read and extracted by G11 (Zen 5 guide 58455 Rev 1.00): AVX-512 G11-F06, SMT G11-F16, PAUSE and CCX atomics G11-F17, caches per CCX G11-F18; PDF, not  |
 
-| Z399 | AMD GDC 2023 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC-2023-AMD-Ryzen-Processor-Software-Optimization.pdf | todo | Zen 4 changes, SMT sharing, game thread count and spin-lock advice; read by G11 (found by G11) |
+| Z399 | AMD GDC 2023 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC-2023-AMD-Ryzen-Processor-Software-Optimization.pdf | skipped | read and extracted by G11 (GDC 2023 deck): G11-F06, F16 (SMT, thread count, spin locks), F17, F18; PDF, not downloaded again; thread-count advice take |
 
-| Z400 | AMD GDC 2024 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC2024_AMD_Ryzen_Processor_Software_Optimization.pdf | todo | X3D, Ryzen 8000 update; read by G11 (found by G11) |
+| Z400 | AMD GDC 2024 AMD Ryzen Processor Software Optimization | https://gpuopen.com/download/GDC2024_AMD_Ryzen_Processor_Software_Optimization.pdf | skipped | read and extracted by G11 (GDC 2024 deck, mostly repeats 2023); X3D and CCD placement excluded in G11 (no Unity affinity control); PDF, not downloaded |
 
-| Z401 | AMD GPUOpen CPU core counts | https://gpuopen.com/learn/cpu-core-counts/ | todo | thread pool sizing for games (not fetched) (found by G11) |
+| Z401 | AMD GPUOpen CPU core counts | https://gpuopen.com/learn/cpu-core-counts/ | done | F05 (GPUOpen page and the MIT cpu-core-counts sample) |
 
-| Z402 | AMD Zen Software Studio (uProf, AOCC, AOCL) | https://www.amd.com/en/developer/zen-software-studio.html | todo | uProf FP dispatch-fault counter for missing vzeroupper (not fetched) (found by G11) |
+| Z402 | AMD Zen Software Studio (uProf, AOCC, AOCL) | https://www.amd.com/en/developer/zen-software-studio.html | skipped | product page only (uProf, AOCC, AOCL): uProf use for Unity players in O13-F06, the missing-`vzeroupper` dispatch counter in G11-F14; AOCC and AOCL are |
 
-| Z403 | Apple Silicon CPU Optimization Guide | https://developer.apple.com/documentation/apple-silicon/cpu-optimization-guide | todo | Apple per-core guidance for M- and A-series players (found by G04) |
+| Z403 | Apple Silicon CPU Optimization Guide | https://developer.apple.com/documentation/apple-silicon/cpu-optimization-guide | skipped | gated, Mark decides: needs an Apple developer account plus an extra agreement, not accepted (open decision for HANDOFF) |
 
 | Z404 | uops.info paper (Abel and Reineke, ASPLOS 2019) | https://arxiv.org/abs/1810.04610 | done | Z162-F09 (method summary from the arXiv abstract page, v3 2019-03-05, arXiv non-exclusive licence; the full paper is a PDF); the measurements themselv |
 
@@ -1143,23 +1143,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z415 | LLVM AArch64 scheduling models and subtarget tuning (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Target/AArch64 | done | scheduling-model values are in G14-F06; F05 reads `AArch64Subtarget.cpp` at llvmorg-21.1.3 (and 18.1.8) for the non-scheduling tuning per CPU |
 
-| Z416 | Apple tech talk: Tune CPU job scheduling for Apple silicon games | https://developer.apple.com/videos/play/tech-talks/110147/ | todo | job granularity on P/E cores, busy-wait and yield costs, 128-byte lines (found by G14) |
+| Z416 | Apple tech talk: Tune CPU job scheduling for Apple silicon games | https://developer.apple.com/videos/play/tech-talks/110147/ | done | F02 |
 
-| Z417 | Apple WWDC25 session 308 (CPU performance) | https://developer.apple.com/videos/play/wwdc2025/308/ | todo | CPU Counters profiling on Apple silicon (not read) (found by G14) |
+| Z417 | Apple WWDC25 session 308 (CPU performance) | https://developer.apple.com/videos/play/wwdc2025/308/ | done | F03 |
 
-| Z418 | Arm Learning Path: Using Neon intrinsics to optimize Unity on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/using-neon-intrinsics-to-optimize-unity-on-android/ | todo | Burst Neon collision sample and practices (found by G14) |
+| Z418 | Arm Learning Path: Using Neon intrinsics to optimize Unity on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/using-neon-intrinsics-to-optimize-unity-on-android/ | skipped | covered by G14-F08 (same learning path; path unchanged since commit 45db9939c9, 2026-10-06) |
 
-| Z419 | Arm Learning Path: Profiling Unity apps on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/profiling-unity-apps-on-android/ | todo | Profiler and Profile Analyzer workflow on Arm devices (not read) (found by G14) |
+| Z419 | Arm Learning Path: Profiling Unity apps on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/profiling-unity-apps-on-android/ | skipped | generic Unity Profiler and Profile Analyzer walkthrough (path last changed 2fd98ab8ea, 2026-08-24): Development builds, `Profiler.BeginSample`, Deep P |
 
-| Z420 | Arm Learning Path: SVE2 on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/android_sve2/ | todo | SVE2 claim is vs scalar, not Neon (found by G14) |
+| Z420 | Arm Learning Path: SVE2 on Android | https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/android_sve2/ | skipped | covered by G14-F03 (path at b9dcd223c5, 2026-08-05: C++ with `-march=armv8.2-a+sve2` on a Galaxy S22, 5x vs a scalar `std::vector` baseline); confirme |
 
-| Z421 | Arm Learning Path: Floating-point behavior across architectures | https://learn.arm.com/learning-paths/cross-platform/floating-point-behavior/ | todo | x86 vs Arm float results (A16, D06 cover; not read) (found by G14) |
+| Z421 | Arm Learning Path: Floating-point behavior across architectures | https://learn.arm.com/learning-paths/cross-platform/floating-point-behavior/ | done | F04 |
 
-| Z422 | Arm blog: Thinking in parallel, branchless conditionals | https://community.arm.com/arm-community-blogs/b/tools-software-ides-blog/posts/thinking-in-parallel-branchless-conditionals | todo | branchless Neon idioms (not read) (found by G14) |
+| Z422 | Arm blog: Thinking in parallel, branchless conditionals | https://community.arm.com/arm-community-blogs/b/tools-software-ides-blog/posts/thinking-in-parallel-branchless-conditionals | skipped | covered by I01-F01 (masked sums), I01-F24 and H02-F06 (branchless argmin), B15-F10, E07-F05 (Mono ARM64 has no `csel`); the article (Laurence Bank, 20 |
 
-| Z423 | Arm blog: Porting SSE to Neon, are libraries the way forward? | https://community.arm.com/arm-community-blogs/b/ai-and-ml-blog/posts/porting-sse-to-neon-are-libraries-the-way-forward | todo | sse2neon vs SIMDe (not read) (found by G14) |
+| Z423 | Arm blog: Porting SSE to Neon, are libraries the way forward? | https://community.arm.com/arm-community-blogs/b/ai-and-ml-blog/posts/porting-sse-to-neon-are-libraries-the-way-forward | skipped | sse2neon and SIMDe are C/C++ header libraries with no route from Unity C# (Burst mirrors ACLE names directly, I11-F12; G14 Excluded); the URL now retu |
 
-| Z424 | simd.dev data repository | https://github.com/MarcinZukowski/simd.dev | todo | per-intrinsic Arm costs from llvm-mca over LLVM models (found by G14) |
+| Z424 | simd.dev data repository | https://github.com/MarcinZukowski/simd.dev | skipped | simd.dev data repo (commit 2b081e066a85, 2026-06-19; work in progress, no licence file): a table generated from ACLE, the Intel guide and clang header |
 
 | Z425 | Intel Gather Data Sampling technical documentation | https://www.intel.com/content/www/us/en/developer/articles/technical/software-security-guidance/technical-documentation/gather-data-sampling.html | done | Z162-F07; Intel document 785676 version 1.0, updated 2024-12-05; Intel copyright, described only |
 
@@ -1633,9 +1633,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | skipped | `lse.S` on main differs from llvmorg-18.1.8 only by ARM64EC support and a GCS property note (diff of both files); same dispatch, covered by F06 |
 
-| Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | todo | primary source for Z055-F05/F06 hardware claims (found by Z055) |
+| Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | partial | Arm ARM not readable (script-only landing page, PDF not downloaded); backed instead by Arm's herdtools7 model and QEMU's implementation of `AArch64.Ch |
 
-| Z662 | Linux arm64 atomic_ll_sc.h | https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/atomic_ll_sc.h | todo | LL/SC plus dmb ish pattern libil2cpp reproduces (found by Z055) |
+| Z662 | Linux arm64 atomic_ll_sc.h | https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/atomic_ll_sc.h | done | F07 (Linux `atomic_ll_sc.h`, `atomic_lse.h`, commit 8e86f0b409a4) |
 
 | Z663 | corefx SingleConsumerUnboundedChannel.cs @89ab1e83 | https://github.com/dotnet/corefx/blob/89ab1e83a7e00d869e1580151e24f01226acaf3f/src/System.Threading.Channels/src/System/Threading/Channels/SingleConsumerUnboundedChannel.cs | skipped | read for Z055-F07 |
 
@@ -1772,3 +1772,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z729 | LLVM FunctionImport.cpp (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Transforms/IPO/FunctionImport.cpp | done | read and cited in Z341.md |
 
 | Z730 | LLVM AArch64Subtarget.cpp (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/AArch64/AArch64Subtarget.cpp | done | read and cited in Z341.md |
+
+| Z731 | AMD GPUOpen cpu-core-counts sample (MIT) | https://github.com/GPUOpen-LibrariesAndSDKs/cpu-core-counts | done | read and cited in Z163.md |
+
+| Z732 | Arm herdtools7 Armv8 memory model | https://github.com/herd/herdtools7 | done | read and cited in Z163.md |
+
+| Z733 | QEMU AArch64 translator (translate-a64.c) | https://github.com/qemu/qemu/blob/master/target/arm/tcg/translate-a64.c | done | read and cited in Z163.md |
+
+| Z734 | Linux commit 8e86f0b409a4 (acquire + release is not a full barrier) | https://github.com/torvalds/linux/commit/8e86f0b409a44193f1587e87b69c5dcf8f65be67 | done | read and cited in Z163.md |
+
+| Z735 | Apple: Tuning your code's performance for Apple silicon | https://developer.apple.com/documentation/apple-silicon/tuning-your-code-s-performance-for-apple-silicon | todo | public Apple page on P/E cores and QoS; may cover part of gated Z403 (found by Z163) |
+
+| Z736 | Unity Asset Store: Optimizing Collisions with Burst and Neon Intrinsics | https://assetstore.unity.com/packages/essentials/tutorial-projects/optimizing-collisions-with-burst-and-neon-intrinsics-196303 | todo | project behind Z418 (found by Z163) |
+
+| Z737 | Arm Learning Path: sse2neon | https://learn.arm.com/learning-paths/cross-platform/intrinsics/sse2neon/ | skipped | C/C++ porting only; Burst Neon intrinsics covered by G14, I08 |
+
+| Z738 | Arm blog: Porting to Arm intrinsics with SIMDe | https://developer.arm.com/community/arm-community-blogs/b/tools-software-ides-blog/posts/porting-to-arm-intrinsics-with-simde | skipped | C/C++ porting only; Burst Neon intrinsics covered by G14, I08 |
+
+| Z739 | dawidborycki/Arm.SVE2 (GPL-3.0) | https://github.com/dawidborycki/Arm.SVE2 | skipped | C++ only, GPL-3.0; Burst has no SVE intrinsics (G14-F03, Z163) |
