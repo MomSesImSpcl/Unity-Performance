@@ -343,7 +343,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | todo | which BCL calls become inline instructions (found by A11) |
 
-| Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | todo | stubbed GC APIs (found by A11) |
+| Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | skipped | covered by A11-F06, D20-F03, D20-F05 |
 
 | Z017 | Scripting symbol reference | https://docs.unity3d.com/6000.6/Documentation/Manual/scripting-symbol-reference.html | todo | defines per level (found by A04) |
 
@@ -379,17 +379,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z033 | dotnet/csharpstandard (draft-v9) | https://github.com/dotnet/csharpstandard | todo | Markdown spec source; draft-v9 matches Unity (found by A16) |
 
-| Z034 | Unity mono class-init.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/metadata/class-init.c | todo | field layout algorithm (found by A16) |
+| Z034 | Unity mono class-init.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/metadata/class-init.c | done | read by Z group 2 (see Z016.md) |
 
-| Z035 | Unity Mono jit-icalls.c (mono_ldftn) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/jit-icalls.c | todo | cost of taking a function pointer on Mono (found by A15) |
+| Z035 | Unity Mono jit-icalls.c (mono_ldftn) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/jit-icalls.c | done | read by Z group 2 (see Z016.md) |
 
-| Z036 | Unity Mono mini-trampolines.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/mini-trampolines.c | todo | jump trampolines behind ldftn (found by A15) |
+| Z036 | Unity Mono mini-trampolines.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/mini-trampolines.c | done | read by Z group 2 (see Z016.md) |
 
-| Z037 | Unity Mono mini-amd64.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/mini-amd64.c | todo | delegate invoke stubs closed vs open (found by A15) |
+| Z037 | Unity Mono mini-amd64.c | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/mini-amd64.c | done | read by Z group 2 (see Z016.md) |
 
-| Z038 | Unity Mono metadata (marshal.c, metadata.c) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/metadata | todo | UnmanagedCallersOnly, SuppressGCTransition (found by A15) |
+| Z038 | Unity Mono metadata (marshal.c, metadata.c) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/metadata | done | read by Z group 2 (see Z016.md) |
 
-| Z039 | Unity Mono object.c (module cctor) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/object.c | todo | when module initializers run (found by A15) |
+| Z039 | Unity Mono object.c (module cctor) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/metadata/object.c | done | read by Z group 2 (see Z016.md) |
 
 | Z040 | Roslyn PR 66081 length-based switch dispatch | https://github.com/dotnet/roslyn/pull/66081 | todo | string dispatch strategies (found by A18) |
 
@@ -423,11 +423,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z055 | .NET memory model | https://github.com/dotnet/runtime/blob/main/docs/design/specs/Memory-model.md | todo | CoreCLR memory model baseline (found by A19) |
 
-| Z056 | Unity Mono memory-access.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/memory-access.c | todo | cpblk/unaligned/barrier lowering (found by A19) |
+| Z056 | Unity Mono memory-access.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/memory-access.c | done | read by Z group 2 (see Z016.md) |
 
-| Z057 | Unity Mono mini-arm64.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/mini-arm64.c | todo | ARM64 barrier and localloc codegen (found by A19) |
+| Z057 | Unity Mono mini-arm64.c | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mono/mini/mini-arm64.c | skipped | covered by A19-F02, F03, F10 |
 
-| Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | todo | managed memcpy behind cpblk (found by A19) |
+| Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | done | read by Z group 2 (see Z016.md) |
 
 | Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | todo | Unity 6 DOTS e-book; Appendix 1 when not to use entities (found by B13) |
 
@@ -489,7 +489,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z088 | Memory spec (corefxlab) | https://github.com/dotnet/corefxlab/blob/master/docs/specs/memory.md | todo | Memory<T> ownership model (found by C06) |
 
-| Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | todo | GC safe points in Mono (found by C06) |
+| Z089 | Mono cooperative suspend | https://www.mono-project.com/docs/advanced/runtime/docs/coop-suspend/ | skipped | covered by F11-F07, confirmed by --version (Z016) |
 
 | Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | todo | perf-map for Mono JIT profiling (found by C06) |
 
@@ -1125,11 +1125,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z406 | Agner Fog test programs | https://www.agner.org/optimize/testp.zip | todo | harness behind G04/G05 (performance counters, warm-up for variable clocks) (found by G04) |
 
-| Z407 | Unity mono external/corefx-bugfix | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/external/corefx-bugfix | todo | Unity overrides of corefx files (String hash, String fill) (found by F10) |
+| Z407 | Unity mono external/corefx-bugfix | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/external/corefx-bugfix | skipped | covered by F10-F01, F10-F04 |
 
-| Z408 | Unity corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/corlib.dll.sources | todo | authority on which file each type comes from (found by F10) |
+| Z408 | Unity corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/corlib.dll.sources | skipped | covered by F10-F03 |
 
-| Z409 | Unity win32_build_corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/win32_build_corlib.dll.sources | todo | Windows-only corlib files (Number.Windows.cs) (found by F10) |
+| Z409 | Unity win32_build_corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/win32_build_corlib.dll.sources | skipped | covered by F10-F03 |
 
 | Z410 | Unity mono intrinsics.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/intrinsics.c | todo | JIT intrinsic table behind F10-F02 (found by F10) |
 
@@ -1241,23 +1241,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z464 | mono/corefx StringBuilder.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/Text/StringBuilder.cs | todo | chunk growth, Clear, indexer, cache limit (found by F02) |
 
-| Z465 | Unity mono msvc/mono.props at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/msvc/mono.props | todo | GC defines per runtime flavour, lock-word and hash behaviour (found by F07) |
+| Z465 | Unity mono msvc/mono.props at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/msvc/mono.props | skipped | covered by F07-F02 |
 
 | Z466 | referencesource asynclocal.cs (AsyncLocalValueMap) | https://github.com/microsoft/referencesource/blob/ec9fa9ae770d522a5b5f0607898044b7478574a3/mscorlib/system/threading/asynclocal.cs | todo | immutable small-map design Unity copy lacks (found by F07) |
 
 | Z467 | mono/corert ExecutionContext.cs at 11136ad5 | https://github.com/mono/corert/blob/11136ad5/src/System.Private.CoreLib/shared/System/Threading/ExecutionContext.cs | todo | non-allocating capture Unity Task.cs was written against (found by F07) |
 
-| Z468 | mono/website repository (mono-project.com sources) | https://github.com/mono/website | todo | exact Mono doc page text and dates (found by F11) |
+| Z468 | mono/website repository (mono-project.com sources) | https://github.com/mono/website | skipped | covered by F11 |
 
-| Z469 | dotnet/runtime docs/design/mono/web | https://github.com/dotnet/runtime/tree/main/docs/design/mono/web | todo | newer copy of Mono technical docs (found by F11) |
+| Z469 | dotnet/runtime docs/design/mono/web | https://github.com/dotnet/runtime/tree/main/docs/design/mono/web | skipped | duplicate of docs read by F11 and C10 |
 
-| Z470 | Unity mono configure.ac (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/configure.ac | todo | suspend policy and Boehm defaults (found by F11) |
+| Z470 | Unity mono configure.ac (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/configure.ac | skipped | covered by F11-F07 |
 
-| Z471 | Unity mono mono/profiler (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/profiler | todo | profiler modules in the fork; none ship loadable (found by F11) |
+| Z471 | Unity mono mono/profiler (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe/mono/profiler | skipped | covered by F11-F01; players ship no profiler modules (Z016) |
 
-| Z472 | Mono log profiler documentation | https://www.mono-project.com/docs/debug+profile/profile/profiler/ | todo | not read: Unity ships no loadable module (found by F11) |
+| Z472 | Mono log profiler documentation | https://www.mono-project.com/docs/debug+profile/profile/profiler/ | skipped | covered by F11-F01 |
 
-| Z473 | dotnet/runtime PR 64129 (and 96946) Mono rgctx entries as loads | https://github.com/dotnet/runtime/pull/64129 | todo | what Unity Mono lacks for shared generic code (F03-F06) (found by F03) |
+| Z473 | dotnet/runtime PR 64129 (and 96946) Mono rgctx entries as loads | https://github.com/dotnet/runtime/pull/64129 | skipped | covered by F03-F06 |
 
 | Z474 | dotnet/coreclr PR 17530 StringBuilder.GetChunks | https://github.com/dotnet/coreclr/pull/17530 | todo | sequential-access API Unity 6.6 lacks (found by F03) |
 
@@ -1570,3 +1570,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z628 | ZLogger README, source generator section | https://github.com/Cysharp/ZLogger#zloggermessage-source-generator | todo | [ZLoggerMessage] and the C# 11 langVersion requirement (J06-F28) (found by J06) |
 
 | Z629 | Unity Manual: Stack trace logging (6000.6) | https://docs.unity3d.com/6000.6/Documentation/Manual/stack-trace.html | todo | stack-trace types per log type and their cost (J06-F29) (found by J06) |
+
+| Z630 | mono/corefx SpanHelpers.cs at 5b4edb9b | https://github.com/mono/corefx/blob/5b4edb9b0a721aed60c9c8ddeed441bdd7451e42/src/Common/src/CoreLib/System/SpanHelpers.cs | done | read by Z group 2 (Z016-F06) |
