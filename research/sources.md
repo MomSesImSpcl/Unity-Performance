@@ -325,9 +325,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z006 | UnityCsReference 6000.6 EditorCompilation.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Editor/Mono/Scripting/ScriptCompilation/EditorCompilation.cs | todo | compiler args origin (found by A03) |
 
-| Z007 | Unity mono fork method-to-ir.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/method-to-ir.c | todo | zero-init, inlining switch (found by A03) |
+| Z007 | Unity mono fork method-to-ir.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/method-to-ir.c | done | read by Z group 1 (see Z007.md) |
 
-| Z008 | Unity mono fork driver.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/driver.c | todo | default JIT opt flags, no BCE by default (found by A03) |
+| Z008 | Unity mono fork driver.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/driver.c | done | read by Z group 1 (see Z007.md) |
 
 | Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | todo | flag meanings (found by A03) |
 
@@ -341,7 +341,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z014 | dotnet/dotnet-api-docs XML | https://github.com/dotnet/dotnet-api-docs | todo | per-member netstandard versions (found by A11) |
 
-| Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | todo | which BCL calls become inline instructions (found by A11) |
+| Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
 | Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | skipped | covered by A11-F06, D20-F03, D20-F05 |
 
@@ -349,13 +349,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z018 | EditorAssembliesCompatibilityLevel | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/EditorAssembliesCompatibilityLevel.html | todo | editor assemblies default to .NET Framework (found by A04) |
 
-| Z019 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/simd-intrinsics.c | todo | Mono JIT SIMD for Mono.Simd and System.Numerics; 2025 revert of corlib Vector speedup (found by A04) |
+| Z019 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/simd-intrinsics.c | skipped | covered by A07-F19, D06-F01 |
 
-| Z020 | Unity mono branch unity-6000.6-mbe | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe | todo | exact JIT source for 6.6 (found by A07) |
+| Z020 | Unity mono branch unity-6000.6-mbe | https://github.com/Unity-Technologies/mono/tree/unity-6000.6-mbe | done | read by Z group 1 (see Z007.md) |
 
-| Z021 | Unity mono PR 2257 (GCHandle/IntPtr inlining) | https://github.com/Unity-Technologies/mono/pull/2257 | todo | JIT codegen notes, 6.6 GCHandle regression (found by A07) |
+| Z021 | Unity mono PR 2257 (GCHandle/IntPtr inlining) | https://github.com/Unity-Technologies/mono/pull/2257 | done | read by Z group 1 (see Z007.md) |
 
-| Z022 | Unity mono commit 20030fc5 (JIT phase timers) | https://github.com/Unity-Technologies/mono/commit/20030fc59537993f386896d33eb026451efe0198 | todo | JIT time overhead in Editor (found by A07) |
+| Z022 | Unity mono commit 20030fc5 (JIT phase timers) | https://github.com/Unity-Technologies/mono/commit/20030fc59537993f386896d33eb026451efe0198 | done | read by Z group 1 (see Z007.md) |
 
 | Z023 | Relationships between language features and library types | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/relationships-between-language-and-library | todo | library types each C# version needs (found by A14) |
 
@@ -541,7 +541,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z114 | Unity mono marshal-ilgen.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/marshal-ilgen.c | done | read for C10-F10 |
 
-| Z115 | Unity mono intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/intrinsics.c | todo | full list of BCL calls the Mono JIT inlines (Volatile, Interlocked, Math) (found by C10) |
+| Z115 | Unity mono intrinsics.c | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
 | Z116 | Scalable Statistics Counters (Dice, Lev, Moir) | https://dl.acm.org/doi/10.1145/2486159.2486182 | todo | approximate counting under contention (found by C10) |
 
@@ -1095,7 +1095,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z391 | Compiler Explorer infra | https://github.com/compiler-explorer/infra | todo | installer for an offline mirror (found by H05) |
 
-| Z392 | Mono debugging docs | https://www.mono-project.com/docs/debug+profile/debug/ | todo | MONO_VERBOSE_METHOD and related variables (found by H05) |
+| Z392 | Mono debugging docs | https://www.mono-project.com/docs/debug+profile/debug/ | skipped | covered by H05-F15, M01-F12; page has no MONO_VERBOSE_METHOD |
 
 | Z393 | Clang 21.1.0 Users Manual | https://releases.llvm.org/21.1.0/tools/clang/docs/UsersManual.html | todo | version-pinned remark and aliasing text (found by H01) |
 
@@ -1131,15 +1131,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z409 | Unity win32_build_corlib.dll.sources | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mcs/class/corlib/win32_build_corlib.dll.sources | skipped | covered by F10-F03 |
 
-| Z410 | Unity mono intrinsics.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/intrinsics.c | todo | JIT intrinsic table behind F10-F02 (found by F10) |
+| Z410 | Unity mono intrinsics.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
-| Z411 | Upstream mono intrinsics.c | https://github.com/mono/mono/blob/main/mono/mini/intrinsics.c | todo | baseline for Unity vs upstream comparison (found by F10) |
+| Z411 | Upstream mono intrinsics.c | https://github.com/mono/mono/blob/main/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
-| Z412 | Unity mono commit 729e02949f5e (revert of corlib System.Numerics intrinsification) | https://github.com/Unity-Technologies/mono/commit/729e02949f5e | todo | why Vector<T> in mscorlib is not SIMD (found by F10) |
+| Z412 | Unity mono commit 729e02949f5e (revert of corlib System.Numerics intrinsification) | https://github.com/Unity-Technologies/mono/commit/729e02949f5e | skipped | covered by F10-F04 |
 
-| Z413 | dotnet/runtime PR 58114 | https://github.com/dotnet/runtime/pull/58114 | todo | strength-reduction fix Unity cherry-picked (found by F10) |
+| Z413 | dotnet/runtime PR 58114 | https://github.com/dotnet/runtime/pull/58114 | skipped | covered by F10-F04 |
 
-| Z414 | dotnet/runtime PR 71189 | https://github.com/dotnet/runtime/pull/71189 | todo | strength-reduction fix Unity cherry-picked (found by F10) |
+| Z414 | dotnet/runtime PR 71189 | https://github.com/dotnet/runtime/pull/71189 | skipped | covered by F10-F04; x64 multiply confirmed by Z007 probe |
 
 | Z415 | LLVM AArch64 scheduling models and subtarget tuning (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Target/AArch64 | todo | per-core latencies and pipe counts from Arm guides; CPU to model map; SVE tuning width (found by G14) |
 
@@ -1201,17 +1201,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z444 | compiler-rt aarch64 lse.S (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/builtins/aarch64/lse.S | todo | outline-atomics helpers Android IL2CPP atomics call (found by H01) |
 
-| Z445 | dotnet/runtime commit c2790d526e10 [mono][jit] box+callvirt optimization (#73456) | https://github.com/dotnet/runtime/commit/c2790d526e10 | todo | modern-Mono struct devirtualization, absent in Unity (found by F05) |
+| Z445 | dotnet/runtime commit c2790d526e10 [mono][jit] box+callvirt optimization (#73456) | https://github.com/dotnet/runtime/commit/c2790d526e10 | skipped | covered by F03-F03, F05-F08 |
 
-| Z446 | dotnet/runtime commit f2de14d71ad4 Devirtualize ldarg(s)+callvirt (#75748) | https://github.com/dotnet/runtime/commit/f2de14d71ad4 | todo | devirtualization through sealed parameter type, absent in Unity (found by F05) |
+| Z446 | dotnet/runtime commit f2de14d71ad4 Devirtualize ldarg(s)+callvirt (#75748) | https://github.com/dotnet/runtime/commit/f2de14d71ad4 | skipped | covered by F03-F01, F05-F03 |
 
-| Z447 | dotnet/runtime commit 8699942b7ed9 inline methods with ctor calls under AggressiveInlining (#84660) | https://github.com/dotnet/runtime/commit/8699942b7ed9 | todo | explains Unity Mono inline failed: ctor call (found by F05) |
+| Z447 | dotnet/runtime commit 8699942b7ed9 inline methods with ctor calls under AggressiveInlining (#84660) | https://github.com/dotnet/runtime/commit/8699942b7ed9 | skipped | covered by F05-F06 |
 
-| Z448 | dotnet/runtime issue 33015 Mono: devirtualize sealed calls | https://github.com/dotnet/runtime/issues/33015 | todo | original report of the sealed-override gap (found by F03) |
+| Z448 | dotnet/runtime issue 33015 Mono: devirtualize sealed calls | https://github.com/dotnet/runtime/issues/33015 | skipped | covered by F03-F01 |
 
-| Z449 | dotnet/runtime PR 55061 inline across ThrowHelper calls | https://github.com/dotnet/runtime/pull/55061 | todo | absent in Unity Mono (F03-F02) (found by F03) |
+| Z449 | dotnet/runtime PR 55061 inline across ThrowHelper calls | https://github.com/dotnet/runtime/pull/55061 | skipped | covered by F03-F02 |
 
-| Z450 | dotnet/runtime PR 77347 Math icalls without exception check | https://github.com/dotnet/runtime/pull/77347 | todo | absent in Unity Mono (F03-F04) (found by F03) |
+| Z450 | dotnet/runtime PR 77347 Math icalls without exception check | https://github.com/dotnet/runtime/pull/77347 | skipped | covered by F03-F04 |
 
 | Z451 | dotnet/runtime issue 132690 overlapping Array.Copy on Windows CRT | https://github.com/dotnet/runtime/issues/132690 | todo | re-measure on recent Intel and IL2CPP Windows player (found by F03) |
 
@@ -1604,3 +1604,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z645 | Unity Manual 6000.6: Low-level native plug-in Profiler API | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/plug-ins/native-plugin-interface/low-level-native-plugin-profiler | done | read by O13 (see O13.md) |
 
 | Z646 | Unity Manual 6000.6: IL2CPP managed stack traces | https://docs.unity3d.com/6000.6/Documentation/Manual/il2cpp-managed-stack-traces.html | done | read by O13 (see O13.md) |
+
+| Z647 | Unity mono PR 1636 Optimize Boehm GCHandle Target Access | https://github.com/Unity-Technologies/mono/pull/1636 | done | read by Z group 1 (see Z007.md) |
+
+| Z648 | Unity mono PR 2258 (GCHandle fix to 6000.3) | https://github.com/Unity-Technologies/mono/pull/2258 | done | read by Z group 1 (see Z007.md) |
+
+| Z649 | Unity mono PR 2259 (GCHandle fix to 6000.7) | https://github.com/Unity-Technologies/mono/pull/2259 | done | read by Z group 1 (see Z007.md) |
+
+| Z650 | Unity mono PR 2236 (GCHandle regression into 6000.6) | https://github.com/Unity-Technologies/mono/pull/2236 | done | read by Z group 1 (see Z007.md) |
+
+| Z651 | dotnet/runtime mono mini-amd64.c (main) | https://github.com/dotnet/runtime/blob/main/src/mono/mono/mini/mini-amd64.c | done | read by Z group 1 (see Z007.md) |
