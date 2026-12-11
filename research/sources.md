@@ -493,11 +493,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z090 | Linux perf JIT interface | https://git.kernel.org/cgit/linux/kernel/git/namhyung/linux-perf.git/tree/tools/perf/Documentation/jit-interface.txt | done | read by O13 (perf map format; Unity Mono players cannot emit one) |
 
-| Z091 | dotnet/runtime microbenchmark skill | https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md | todo | benchmark design rules (read by C02) (found by C02) |
+| Z091 | dotnet/runtime microbenchmark skill | https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md | skipped | C02-F24 read this skill and states what carries into Unity; O05-F10 covers its runtime-exclusion advice; file last changed 2026-09-30, before C02's re |
 
 | Z092 | dotnet/runtime vectorization skill | https://github.com/dotnet/runtime/tree/main/.github/skills/vectorization | skipped | covered by C07, C12, B06, I11 (Z092) |
 
-| Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | todo | review criteria, ideas for plugin review skill (found by C02) |
+| Z093 | dotnet/runtime code-review skill | https://github.com/dotnet/runtime/tree/main/.github/skills/code-review | skipped | review process for dotnet/runtime PRs (independent reading, severity levels); its performance rules live in `.github/instructions`, already read by C0 |
 
 | Z094 | UnityCsReference at tag 6000.6.11f1 | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6.11f1 | todo | exact-version source (B19) (found by B19) |
 
@@ -505,33 +505,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z096 | Previous full vectorization guideline | https://github.com/dotnet/runtime/blob/82d6d4678a8dc4661d2ab134cc1ff28922ae9f68/docs/coding-guidelines/vectorization-guidelines.md | skipped | covered by C07, C12, B06, I11 (Z092) |
 
-| Z097 | BoundedMemory (dotnet/runtime test utility) | https://github.com/dotnet/runtime/blob/main/src/libraries/Common/tests/TestUtilities/System/Buffers/BoundedMemory.Creation.cs | todo | guard-page design for a Unity test helper (found by C07) |
+| Z097 | BoundedMemory (dotnet/runtime test utility) | https://github.com/dotnet/runtime/blob/main/src/libraries/Common/tests/TestUtilities/System/Buffers/BoundedMemory.Creation.cs | skipped | C07-F07 (guard-page bounds testing; Unity has no `BoundedMemory`) |
 
 | Z098 | dotnet/runtime vectorization tracking issue | https://github.com/dotnet/runtime/issues/64451 | skipped | covered by C07, C12, B06, I11 (Z092) |
 
-| Z099 | dotnet/runtime GC hole PR | https://github.com/dotnet/runtime/pull/73768 | todo | managed-ref arithmetic failure case (found by C07) |
+| Z099 | dotnet/runtime GC hole PR | https://github.com/dotnet/runtime/pull/73768 | skipped | C07-F15 (the `LastIndexOf` GC hole) |
 
-| Z100 | BenchmarkDotNet memory randomization | https://github.com/dotnet/BenchmarkDotNet/pull/1587 | todo | alignment noise in benchmarks (found by C07) |
+| Z100 | BenchmarkDotNet memory randomization | https://github.com/dotnet/BenchmarkDotNet/pull/1587 | skipped | O05-F02 (alignment randomization) |
 
-| Z101 | dotnet/performance ResultsComparer | https://github.com/dotnet/performance/tree/main/src/tools/ResultsComparer | todo | equivalence-test regression gate model (found by C09) |
+| Z101 | dotnet/performance ResultsComparer | https://github.com/dotnet/performance/tree/main/src/tools/ResultsComparer | skipped | C09-F12 read ResultsComparer; Z091-F08 updates its statistics library (Perfolizer's tests are now obsolete) |
 
 | Z102 | dotnet/performance BenchmarkDotNet guide | https://github.com/dotnet/performance/blob/main/docs/benchmarkdotnet.md | done | O10.md done (11 findings, probes on Unity Mono x86 Editor exe and x64 player DLL host): BDN runs on Unity 6.6 standalone Mono with unityjit BCL (0.15.8 via .NET Framework host + custom Mono path + MonoBclPath; in-process Emit/NoEmit; 0.16-preview.2 host on Unity Mono), corrects M01-F10; default toolchain on Mono host fails validation, .NET Core host CS1069; MemoryDiagnoser 0 on Unity, Gen columns one Boehm counter; DisassemblyDiagnoser needs binutils, ignores MONO_PATH; no IL2CPP/Burst toolchain (issue 1860); 0.15.8 still subtracts overhead, 0.16 previews do not; method rules to port F06-F09 (pilot 2% clock error + 500 ms, warmup 4 flips, 99.9% CI half-width < 2%, Tukey RemoveUpper, unroll 16, report baseline, mValue, Mann-Whitney); F10 knowledge errors |
 
-| Z103 | dotnet/performance RecommendedConfig.cs | https://github.com/dotnet/performance/blob/main/src/harness/BenchmarkDotNet.Extensions/RecommendedConfig.cs | todo | settings behind ~6 s per benchmark (found by C09) |
+| Z103 | dotnet/performance RecommendedConfig.cs | https://github.com/dotnet/performance/blob/main/src/harness/BenchmarkDotNet.Extensions/RecommendedConfig.cs | skipped | O05-F01 |
 
-| Z104 | Akinshin, Stopwatch pitfalls | https://aakinshin.net/posts/stopwatch/#pitfalls | todo | timer resolution and overhead (found by C09) |
+| Z104 | Akinshin, Stopwatch pitfalls | https://aakinshin.net/posts/stopwatch/#pitfalls | done | Z091-F06 (source read, plus Unity 6.6 measurements) |
 
-| Z105 | BenchmarkDotNet How it works | https://benchmarkdotnet.org/articles/guides/how-it-works.html | todo | pilot, warmup, overhead stages (found by C09) |
+| Z105 | BenchmarkDotNet How it works | https://benchmarkdotnet.org/articles/guides/how-it-works.html | skipped | O10-F06, O10-F07, O10-F08 (pilot, warm-up, stopping, overhead) |
 
-| Z106 | Brendan Gregg skid-testing | https://github.com/brendangregg/skid-testing | todo | sample skid in hardware-event profiling (found by C09) |
+| Z106 | Brendan Gregg skid-testing | https://github.com/brendangregg/skid-testing | skipped | C09-F14, M01-F11, O13-F10 (sample skid and how to read hardware-event profiles) |
 
-| Z107 | dotnet/skills microbenchmarking skill | https://github.com/dotnet/skills/tree/main/plugins/dotnet-diag/skills/microbenchmarking | todo | BDN design and run practice; main parts read for C12-F20, references skimmed (found by C12) |
+| Z107 | dotnet/skills microbenchmarking skill | https://github.com/dotnet/skills/tree/main/plugins/dotnet-diag/skills/microbenchmarking | skipped | C12-F20 and C02-F24 read the skill; its BenchmarkDotNet steps have their Unity port in O10-F06 to O10-F09 |
 
 | Z108 | dotnet/skills vectorization skill | https://github.com/dotnet/skills/blob/main/plugins/dotnet-advanced/skills/vectorization/SKILL.md | skipped | covered by C07, C12, B06, I11 (Z092) |
 
-| Z109 | dotnet/skills eval quality gate | https://github.com/dotnet/skills/blob/main/eng/eval-quality/README.md | todo | 22 structural eval defects, sign-test derivation; model for plugin evals; not read (found by C12) |
+| Z109 | dotnet/skills eval quality gate | https://github.com/dotnet/skills/blob/main/eng/eval-quality/README.md | skipped | plugin-evaluation design, no Unity rule; C12-F22 holds the ideas |
 
-| Z110 | dotnet/skills analysis eval fixtures | https://github.com/dotnet/skills/tree/main/tests/dotnet-diag/analyzing-dotnet-performance/fixtures | todo | real-library C# review fixtures; template for Unity eval fixtures; not read (found by C12) |
+| Z110 | dotnet/skills analysis eval fixtures | https://github.com/dotnet/skills/tree/main/tests/dotnet-diag/analyzing-dotnet-performance/fixtures | skipped | eval fixtures for the same design; C12-F22 |
 
 | Z111 | Unity mono reference-source Regex.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/System/regex/system/text/regularexpressions/Regex.cs | done | read for C12-F11 |
 
@@ -879,13 +879,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z283 | Roslyn wiki C# 6 exception filters | https://github.com/dotnet/roslyn/wiki/New-Language-Features-in-C%23-6#exception-filters | skipped | covered by earlier findings (see Z040 triage) |
 
-| Z284 | needle-mirror/com.unity.test-framework.performance | https://github.com/needle-mirror/com.unity.test-framework.performance | todo | all Performance Testing releases; historical harness defaults (found by K10) |
+| Z284 | needle-mirror/com.unity.test-framework.performance | https://github.com/needle-mirror/com.unity.test-framework.performance | skipped | O02-F01 to O02-F07 and K10-F01 state the 6.6.0 harness defaults from the local package source; earlier releases do not apply to Unity 6.6 |
 
-| Z285 | needle-mirror/com.unity.test-framework | https://github.com/needle-mirror/com.unity.test-framework | todo | Test Runner players always Development (found by K10) |
+| Z285 | needle-mirror/com.unity.test-framework | https://github.com/needle-mirror/com.unity.test-framework | skipped | O02-F09 (Test Runner players are always Development builds; how to get a release test player) |
 
-| Z286 | Unity-Technologies/PerformanceBenchmarkReporter | https://github.com/Unity-Technologies/PerformanceBenchmarkReporter | todo | baseline comparison for regression workflow (found by K10) |
+| Z286 | Unity-Technologies/PerformanceBenchmarkReporter | https://github.com/Unity-Technologies/PerformanceBenchmarkReporter | skipped | O02-F11 (Benchmark Reporter: median against baseline at 15%) |
 
-| Z287 | steve3003/unity-performance-benchmark | https://github.com/steve3003/unity-performance-benchmark | todo | 2020 Unity benchmark repo, untriaged (found by K10) |
+| Z287 | steve3003/unity-performance-benchmark | https://github.com/steve3003/unity-performance-benchmark | skipped | read at aef5d470eb55: a 2017 Unity 5.6 harness (interface `Run()`, an iterator calling it N times between `CustomSampler.Begin/End`, timings read from |
 
 | Z288 | Path to CoreCLR, 2026: Upgrade Guide | https://discussions.unity.com/t/path-to-coreclr-2026-upgrade-guide/1714279 | done | read for K12 |
 
@@ -1327,7 +1327,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z507 | Concurrency Visualizer | https://learn.microsoft.com/en-us/visualstudio/profiling/concurrency-visualizer | done | Z177.md |
 
-| Z508 | Pro .NET Benchmarking (Akinshin 2019) | https://aakinshin.net/prodotnetbenchmarking/ | todo | benchmark methodology and statistics (found by M01) |
+| Z508 | Pro .NET Benchmarking (Akinshin 2019) | https://aakinshin.net/prodotnetbenchmarking/ | skipped | book; the publisher page lists the nine chapter titles but no free HTML chapter; topics covered by C09, O05 and O10 |
 
 | Z509 | Pro .NET Memory Management 2nd ed. (Kokosa et al. 2024) | https://prodotnetmemory.com | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -1355,7 +1355,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z521 | Spanification (Adam Sitnik 2019) | https://www.youtube.com/watch?v=THXG5jv0BrU | todo | span adoption pitfalls (found by M01) |
 
-| Z522 | Performance Testing (Andrey Akinshin 2019) | https://www.youtube.com/watch?v=5S8c3j2HFpY | todo | regression testing in CI (found by M01) |
+| Z522 | Performance Testing (Andrey Akinshin 2019) | https://www.youtube.com/watch?v=5S8c3j2HFpY | skipped | conference video without transcript; regression-testing method covered by C09-F12, O02-F11 and Z091-F08 |
 
 | Z523 | Exceptional Exceptions in .NET (Adam Sitnik 2017) | https://youtu.be/U92Ts53win4?t=1786 | todo | exception cost; check Mono and IL2CPP (found by M01) |
 
@@ -1373,21 +1373,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z530 | Vladimir Sadov blog | http://mustoverride.com/ | todo | ref semantics and runtime internals (found by M01) |
 
-| Z531 | The Art of Benchmarking (Matt Warren) | http://mattwarren.org/2014/09/19/the-art-of-benchmarking/ | todo | benchmark pitfalls (found by M01) |
+| Z531 | The Art of Benchmarking (Matt Warren) | http://mattwarren.org/2014/09/19/the-art-of-benchmarking/ | skipped | read: .NET Framework 4.5 x86/x64 JIT advice (Release build, warm-up call, result kept in a field, many iterations, loop unrolling, `Stopwatch` not `Da |
 
-| Z532 | Adventures in Benchmarking: Memory Allocations (Matt Warren) | http://mattwarren.org/2016/02/17/adventures-in-benchmarking-memory-allocations/ | todo | allocations per operation (found by M01) |
+| Z532 | Adventures in Benchmarking: Memory Allocations (Matt Warren) | http://mattwarren.org/2016/02/17/adventures-in-benchmarking-memory-allocations/ | skipped | read: allocation per operation from ETW `GCAllocationTick` events through BenchmarkDotNet on .NET Framework; Windows/CoreCLR-only; Unity routes in O10 |
 
-| Z533 | Micro-Benchmarking Done Wrong (Sasha Goldshtein) | https://web.archive.org/web/20190813030251/http://blogs.microsoft.co.il/sasha/2012/06/22/micro-benchmarking-done-wrong-and-for-the-wrong-reasons/ | todo | common benchmark errors (found by M01) |
+| Z533 | Micro-Benchmarking Done Wrong (Sasha Goldshtein) | https://web.archive.org/web/20190813030251/http://blogs.microsoft.co.il/sasha/2012/06/22/micro-benchmarking-done-wrong-and-for-the-wrong-reasons/ | skipped | only an archive.org copy exists and the fetch tool refuses that host; general micro-benchmark errors are covered by C09, O05-F01 and O10-F06 to O10-F0 |
 
-| Z534 | On stackalloc Performance and the LOH (Sasha Goldshtein) | https://web.archive.org/web/20190908190013/http://blogs.microsoft.co.il/sasha/2013/10/17/on-stackalloc-performance-and-the-large-object-heap/ | todo | stackalloc vs heap; LOH part not for Boehm (found by M01) |
+| Z534 | On stackalloc Performance and the LOH (Sasha Goldshtein) | https://web.archive.org/web/20190908190013/http://blogs.microsoft.co.il/sasha/2013/10/17/on-stackalloc-performance-and-the-large-object-heap/ | skipped | archive.org only (unreachable as above); `stackalloc` rules in Unity are C06-F06 and A16-F21; the LOH part does not apply to Boehm (D20-F04) |
 
-| Z535 | DateTime under the hood (Akinshin) | http://aakinshin.net/en/blog/dotnet/datetime/ | todo | clock resolution for timing in players (found by M01) |
+| Z535 | DateTime under the hood (Akinshin) | http://aakinshin.net/en/blog/dotnet/datetime/ | done | Z091-F07 |
 
-| Z536 | Acquiring high-resolution time stamps (Microsoft) | https://msdn.microsoft.com/library/windows/desktop/dn553408.aspx | todo | QPC behind Stopwatch on Windows (found by M01) |
+| Z536 | Acquiring high-resolution time stamps (Microsoft) | https://msdn.microsoft.com/library/windows/desktop/dn553408.aspx | done | Z091-F06, Z091-F07 |
 
-| Z537 | Performance exercise: Minimum (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-min/ | todo | branchless min across JITs (found by M01) |
+| Z537 | Performance exercise: Minimum (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-min/ | skipped | branchless min across JITs: E06-F04 (if-conversion), E07-F05 (Unity's ARM64 Mono emits no `csel`), G02-F08 (Burst already branchless) |
 
-| Z538 | Performance exercise: Division (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-div/ | todo | division cost and replacements (found by M01) |
+| Z538 | Performance exercise: Division (Akinshin) | http://aakinshin.net/en/blog/dotnet/perfex-div/ | skipped | division cost and replacements: E07-F21 (Unity's Mono and division by constants), E05-F08 (modulo in hash buckets) |
 
 | Z539 | High-performance .NET by example (Alexandr Nikitin) | https://alexandrnikitin.github.io/blog/high-performance-dotnet-by-example/ | todo | struct layout and cache effects (found by M01) |
 
@@ -1579,9 +1579,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z633 | BenchmarkDotNet PR 3232 Refactor toolchains and runtimes | https://github.com/dotnet/BenchmarkDotNet/pull/3232 | done | read by O10 (see O10.md) |
 
-| Z634 | BenchmarkDotNet PR 2285 custom runtimes use Executor | https://github.com/dotnet/BenchmarkDotNet/pull/2285 | todo | extension point for a Unity toolchain (found by O10) |
+| Z634 | BenchmarkDotNet PR 2285 custom runtimes use Executor | https://github.com/dotnet/BenchmarkDotNet/pull/2285 | skipped | O10-F05 (no BenchmarkDotNet route to IL2CPP or Burst) |
 
-| Z635 | Perfolizer | https://github.com/AndreyAkinshin/perfolizer | todo | MIT mValue and Mann-Whitney to port into a Unity harness (found by O10) |
+| Z635 | Perfolizer | https://github.com/AndreyAkinshin/perfolizer | done | Z091-F08 |
 
 | Z636 | Intel VTune Profiler system requirements 2025.1 | https://intel.com/content/www/us/en/developer/articles/system-requirements/vtune-profiler/2025-1.html | done | read by O13 (see O13.md) |
 
@@ -1625,7 +1625,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | PDF download approved by Mark 2026-12-11; Appendix 1 (when not to use entities); Z group 21 |
 
-| Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | todo | runnable allocator and container benchmarks; fix single-thread harness mismatch first (found by Z059) |
+| Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | done | Z091-F01, Z091-F02, Z091-F03; its probe also gave Z091-F04 and Z091-F05 |
 
 | Z658 | dotnet/runtime PR 34225 ConcurrentDictionary volatile hoist | https://github.com/dotnet/runtime/pull/34225 | skipped | covered by Z055 (Unity's ConcurrentDictionary lacks the hoist) |
 
@@ -1738,3 +1738,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z712 | libpopcnt | https://github.com/kimwalisch/libpopcnt | skipped | C library; popcount shapes covered by Z326-F05/F08 |
 
 | Z713 | LWN Drepper part 7 (memory performance tools) | https://lwn.net/Articles/257209/ | skipped | Linux-era tools; O13 covers perf |
+
+| Z714 | Pragmastat | https://github.com/AndreyAkinshin/pragmastat | done | read and cited in Z091.md |
+
+| Z715 | Pragmastat manual (HTML) | https://pragmastat.dev/ | done | read and cited in Z091.md |
+
+| Z716 | GetSystemTimePreciseAsFileTime (Microsoft docs) | https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimepreciseasfiletime | done | read and cited in Z091.md |
+
+| Z717 | Unity mono fork method-to-ir.c (unity-6000.6-mbe) | https://github.com/Unity-Technologies/mono/blob/unity-6000.6-mbe/mono/mini/method-to-ir.c | done | read and cited in Z091.md |
