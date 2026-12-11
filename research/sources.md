@@ -429,25 +429,25 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | done | read by Z group 2 (see Z016.md) |
 
-| Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | todo | Unity 6 DOTS e-book; Appendix 1 when not to use entities (found by B13) |
+| Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | skipped | article covered by B13; e-book PDF (Appendix 1) unread, download needs Mark's approval, see Z656 (Z059) |
 
-| Z060 | Entities 6.6 manual | https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/index.html | todo | structural change costs, job overhead (found by B13) |
+| Z060 | Entities 6.6 manual | https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/index.html | skipped | covered by B16, B13-F23 (Z059) |
 
-| Z061 | CoreCLR and .NET Modernization thread | https://discussions.unity.com/t/coreclr-and-net-modernization-unite-2024/1519272/346 | todo | Burst compile-time cost critique (found by B13) |
+| Z061 | CoreCLR and .NET Modernization thread | https://discussions.unity.com/t/coreclr-and-net-modernization-unite-2024/1519272/346 | skipped | covered by B13-F16, K12-F06 (Z059) |
 
-| Z062 | Burst float precision and determinism | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/float-precision-determinism | todo | FloatMode/FloatPrecision rules (found by B01) |
+| Z062 | Burst float precision and determinism | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/float-precision-determinism | done | Z059: float mode belongs to the entry point; Deterministic ignores FloatPrecision.Low; ARMv7 no FTZ |
 
-| Z063 | Burst building projects | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-projects | todo | target features, dynamic dispatch (found by B01) |
+| Z063 | Burst building projects | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/building-projects | done | Z059: dispatch fallback = lowest target without CPU check; keep SSE2; 6.6 x64 default SSE2+AVX2 (IL) |
 
-| Z064 | Burst compilation warnings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation-warnings | todo | BC1370 unguarded throw becomes abort (found by B01) |
+| Z064 | Burst compilation warnings | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation-warnings | done | Z059: Burst 2.0.0 has 4 warnings (BC1305, BC1322, BC1370, BC1371) and info BC10590 |
 
-| Z065 | Burst debugging and profiling tools | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/debugging-profiling-tools | todo | native debugging, player symbols (found by B01) |
+| Z065 | Burst debugging and profiling tools | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/debugging-profiling-tools | skipped | covered by B01-F06, B01-F14, O13 (Z059) |
 
-| Z066 | Burst Inspector | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-burst-inspector | todo | verifying codegen per job (found by B01) |
+| Z066 | Burst Inspector | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/editor-burst-inspector | skipped | covered by B01-F14 (Z059) |
 
-| Z067 | Collections allocator benchmarks | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/allocator-benchmarks.html | todo | allocator cost numbers (found by B14) |
+| Z067 | Collections allocator benchmarks | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/allocator-benchmarks.html | done | Z059: harness mismatch (Schedule().Complete() vs Run()); Temp ~ Rewindable single-thread |
 
-| Z068 | Collections container performance comparison | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/performance-comparison-containers.html | todo | Native vs BCL container ratios (found by B14) |
+| Z068 | Collections container performance comparison | https://docs.unity3d.com/Packages/com.unity.collections@6.6/manual/performance-comparison-containers.html | done | Z059: container comparison conditions |
 
 | Z069 | Burst Arm Neon intrinsics reference (6.6) | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-burst-intrinsics/neon | todo | Neon method index (found by B06) |
 
@@ -459,11 +459,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z073 | LLVM Vectorizers runtime pointer checks | https://llvm.org/docs/Vectorizers.html#runtime-checks-of-pointers | todo | loop versioning (found by B08) |
 
-| Z074 | Burst static read-only fields and static constructors | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-static-read-only-support | todo | covered in B03 (found by B03) |
+| Z074 | Burst static read-only fields and static constructors | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-static-read-only-support | skipped | covered by B03-F06..F09 (Z059) |
 
-| Z075 | Burst function pointers | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-function-pointers | todo | covered in B03; B19 may add API detail (found by B03) |
+| Z075 | Burst function pointers | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/csharp-language-support/csharp-function-pointers | skipped | covered by B03-F27, B19-F24/F25 (Z059) |
 
-| Z076 | Burst generic jobs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/generic-jobs | todo | covered in B03 (found by B03) |
+| Z076 | Burst generic jobs | https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/burst/compilation/generic-jobs | skipped | covered by B03-F16 (Z059) |
 
 | Z077 | UnityCsReference Modules/Mathematics (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Modules/Mathematics | todo | Mathematics source Unity 6.6 ships (found by B15) |
 
@@ -473,9 +473,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z080 | SMHasher / MurmurHash3 | https://github.com/aappleby/smhasher | todo | fmix32 finalizer (found by B15) |
 
-| Z081 | Entities 6.6 PerformanceTests (local package) | com.unity.entities/Unity.Entities.PerformanceTests | todo | runnable benchmarks for E5 numbers (later phase) (found by B16) |
+| Z081 | Entities 6.6 PerformanceTests (local package) | com.unity.entities/Unity.Entities.PerformanceTests | skipped | later phase; tests exist in local built-in Entities package (Z059) |
 
-| Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | todo | Boids pipeline design (found by B16) |
+| Z082 | Mike Acton, A Data Oriented Approach to Using Component Systems | https://youtu.be/p65Yt20pw0g?t=1446 | skipped | video without transcript (Z059) |
 
 | Z083 | Know Thine Implicit Allocations (Toub) | https://devblogs.microsoft.com/pfxteam/know-thine-implicit-allocations/ | todo | closure-avoiding API patterns (found by C06) |
 
@@ -907,9 +907,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z297 | UNITY_64 and DEVELOPMENT_BUILD deprecation and Managed Code Variants | https://discussions.unity.com/t/unity-64-and-development-build-deprecation-and-managed-code-variants/1721546 | done | read by Z group 3 (see Z011.md) |
 
-| Z298 | In parameters in Burst | https://unity.com/blog/engine-platform/in-parameters-in-burst | todo | Burst removes defensive copies of in args; cheap 6.6 probe (found by K12) |
+| Z298 | In parameters in Burst | https://unity.com/blog/engine-platform/in-parameters-in-burst | done | Z059: in-copy stays for non-readonly non-inlined member; arr[i] to in param copies per iteration |
 
-| Z299 | Raising your game with Burst 1.7 | https://unity.com/blog/engine-platform/raising-your-game-with-burst-1-7 | todo | historical direct calls, SharedStatic init (found by K12) |
+| Z299 | Raising your game with Burst 1.7 | https://unity.com/blog/engine-platform/raising-your-game-with-burst-1-7 | skipped | historical (Burst 1.7, LLVM 12) (Z059) |
 
 | Z300 | IL2CPP runtime performance improvements in Unity 2021.2 | https://blog.unity.com/es/engine-platform/il2cpp-runtime-performance-improvements-in-unity-2021-2 | skipped | covered or historical: reason per row in Z011.md triage table |
 
@@ -919,9 +919,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z303 | Understanding Memory Management in Unity (Discussions) | https://discussions.unity.com/t/understanding-memory-management-in-unity/1700107 | todo | memory guide thread (found by K12) |
 
-| Z304 | stackalloc vs NativeArray for temp in jobs (Discussions) | https://discussions.unity.com/t/is-it-faster-to-create-stackalloc-arrays-or-nativearrays-for-temp-operations-inside-jobs/1581049 | todo | Temp allocator vs stackalloc (found by K12) |
+| Z304 | stackalloc vs NativeArray for temp in jobs (Discussions) | https://discussions.unity.com/t/is-it-faster-to-create-stackalloc-arrays-or-nativearrays-for-temp-operations-inside-jobs/1581049 | done | Z059: stackalloc = __chkstk+memset; Temp = MallocTracked+memset+FreeTracked; loops identical |
 
-| Z305 | How do Out, In, Ref params work with Burst? (Discussions) | https://discussions.unity.com/t/how-do-out-in-ref-params-work-with-burst/1571916 | todo | Burst parameter passing (found by K12) |
+| Z305 | How do Out, In, Ref params work with Burst? (Discussions) | https://discussions.unity.com/t/how-do-out-in-ref-params-work-with-burst/1571916 | skipped | covered by H03-F15, G02-F02, B03-F15, D08-F03, Z059-F09/F10 |
 
 | Z306 | Removing s_Il2CppMethodInitialized from IL2CPP output (forum) | https://forum.unity.com/threads/removing-s_il2cppmethodinitialized-from-il2cpp-output.1593750/ | done | read by Z group 3 (see Z011.md) |
 
@@ -945,7 +945,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z316 | WebAssembly64 support (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/wasm-64bit-support | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z317 | Web multithreading with Burst (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst | todo | bypass-the-GC path (found by L01) |
+| Z317 | Web multithreading with Burst (6.6 Manual) | https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/develop/web-multithreading/burst | skipped | covered by A01-F40, B06-F16 (Z059) |
 
 | Z318 | Resources.UnloadUnusedAssets (6.6 API) | https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/resources/unloadunusedassets | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -1622,3 +1622,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z654 | Unity-Technologies/DesktopSamples | https://github.com/Unity-Technologies/DesktopSamples | skipped | covered by Z011 (Z053 triage: A01-F30, D17-F05, C06-F18) |
 
 | Z655 | Mimalloc: Free List Sharding in Action (tech report) | https://www.microsoft.com/en-us/research/publication/mimalloc-free-list-sharding-in-action | todo | design behind Z011-F08; predates v3 (found by Z011) |
+
+| Z656 | Introduction to DOTS, Unity 6 edition (PDF) | https://cdn.bfldr.com/S5BC9Y64/at/n778qmcfrfp9kcr5psrtgsxc/Introduction_to_DOTS_Unity_6_edition_1.pdf | todo | Appendix 1 when not to use entities; download needs approval (found by Z059) |
+
+| Z657 | Collections 6.6.0 performance test harness (local) | Library/PackageCache/com.unity.collections@c70d71c1212e/Unity.Collections.PerformanceTests | todo | runnable allocator and container benchmarks; fix single-thread harness mismatch first (found by Z059) |
