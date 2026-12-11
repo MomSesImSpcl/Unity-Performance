@@ -313,23 +313,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 
-| Z001 | Announcing .NET Standard 2.1 | https://devblogs.microsoft.com/dotnet/announcing-net-standard-2-1/ | todo | why span APIs, Emit, SIMD need runtime support (found by A12) |
+| Z001 | Announcing .NET Standard 2.1 | https://devblogs.microsoft.com/dotnet/announcing-net-standard-2-1/ | skipped | covered by A12 (Z001) |
 
-| Z002 | The future of .NET Standard | https://devblogs.microsoft.com/dotnet/the-future-of-net-standard/ | todo | why no version after 2.1 (found by A12) |
+| Z002 | The future of .NET Standard | https://devblogs.microsoft.com/dotnet/the-future-of-net-standard/ | skipped | covered by A12 (Z001) |
 
-| Z003 | Cross-platform targeting for .NET libraries | https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/cross-platform-targeting | todo | multi-targeting rules (found by A12) |
+| Z003 | Cross-platform targeting for .NET libraries | https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/cross-platform-targeting | skipped | covered by A12 (Z001) |
 
-| Z004 | netstandard2.1 API list | https://github.com/dotnet/standard/blob/v2.1.0/docs/versions/netstandard2.1.md | todo | full contract; A13 scope (found by A12) |
+| Z004 | netstandard2.1 API list | https://github.com/dotnet/standard/blob/v2.1.0/docs/versions/netstandard2.1.md | skipped | covered by A13 (Z001) |
 
-| Z005 | UnityCsReference 6000.6 compilers (rsp parsing) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Editor/Mono/Scripting/Compilers | todo | csc.rsp rules (found by A03) |
+| Z005 | UnityCsReference 6000.6 compilers (rsp parsing) | https://github.com/Unity-Technologies/UnityCsReference/tree/6000.6/Editor/Mono/Scripting/Compilers | done | Z001: Development Build flag adds DEBUG TRACE DEVELOPMENT_BUILD UNITY_ASSERTIONS ENABLE_PROFILER, never changes /optimize; variants per code |
 
-| Z006 | UnityCsReference 6000.6 EditorCompilation.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Editor/Mono/Scripting/ScriptCompilation/EditorCompilation.cs | todo | compiler args origin (found by A03) |
+| Z006 | UnityCsReference 6000.6 EditorCompilation.cs | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Editor/Mono/Scripting/ScriptCompilation/EditorCompilation.cs | done | Z001: Editor Code Optimization changes only /optimize (146 defines identical) |
 
 | Z007 | Unity mono fork method-to-ir.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/method-to-ir.c | done | read by Z group 1 (see Z007.md) |
 
 | Z008 | Unity mono fork driver.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/driver.c | done | read by Z group 1 (see Z007.md) |
 
-| Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | todo | flag meanings (found by A03) |
+| Z009 | C# compiler options | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-options/ | skipped | covered by A03 (Z001) |
 
 | Z010 | IL2CPP Internals: garbage collector integration | https://unity.com/blog/engine-platform/il2cpp-internals-garbage-collector-integration | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
@@ -337,17 +337,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z012 | IL2CPP full generic sharing (Unity 2022.1) | https://unity.com/blog/engine-platform/il2cpp-full-generic-sharing-in-unity-2022-1-beta | skipped | covered or historical: reason per row in Z011.md triage table |
 
-| Z013 | dotnet/standard netstandard 2.1 ref source | https://github.com/dotnet/standard/tree/release/3.0/src/netstandard/ref | todo | exact 2.1 API (found by A11) |
+| Z013 | dotnet/standard netstandard 2.1 ref source | https://github.com/dotnet/standard/tree/release/3.0/src/netstandard/ref | skipped | covered by A11 (Z001) |
 
-| Z014 | dotnet/dotnet-api-docs XML | https://github.com/dotnet/dotnet-api-docs | todo | per-member netstandard versions (found by A11) |
+| Z014 | dotnet/dotnet-api-docs XML | https://github.com/dotnet/dotnet-api-docs | skipped | covered by A11 (Z001) |
 
 | Z015 | Unity Mono JIT intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/intrinsics.c | skipped | covered by F10-F02, A11-F07, F02-F10, F05-F08 |
 
 | Z016 | Unity Mono gc.cs | https://github.com/Unity-Technologies/mono/blob/unity-main/mcs/class/referencesource/mscorlib/system/gc.cs | skipped | covered by A11-F06, D20-F03, D20-F05 |
 
-| Z017 | Scripting symbol reference | https://docs.unity3d.com/6000.6/Documentation/Manual/scripting-symbol-reference.html | todo | defines per level (found by A04) |
+| Z017 | Scripting symbol reference | https://docs.unity3d.com/6000.6/Documentation/Manual/scripting-symbol-reference.html | done | Z001: defines per build type and variant; UNITY_64 missing on Android, iOS, Web |
 
-| Z018 | EditorAssembliesCompatibilityLevel | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/EditorAssembliesCompatibilityLevel.html | todo | editor assemblies default to .NET Framework (found by A04) |
+| Z018 | EditorAssembliesCompatibilityLevel | https://docs.unity3d.com/6000.6/Documentation/ScriptReference/EditorAssembliesCompatibilityLevel.html | done | Z001: EditorAssembliesCompatibilityLevel applies only to Editor-only assemblies |
 
 | Z019 | Unity mono simd-intrinsics.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/mini/simd-intrinsics.c | skipped | covered by A07-F19, D06-F01 |
 
@@ -357,27 +357,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z022 | Unity mono commit 20030fc5 (JIT phase timers) | https://github.com/Unity-Technologies/mono/commit/20030fc59537993f386896d33eb026451efe0198 | done | read by Z group 1 (see Z007.md) |
 
-| Z023 | Relationships between language features and library types | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/relationships-between-language-and-library | todo | library types each C# version needs (found by A14) |
+| Z023 | Relationships between language features and library types | https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/relationships-between-language-and-library | skipped | covered by A03-F01, A14-F02, A02, A15 (Z001) |
 
-| Z024 | C# language versioning | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning | todo | version vs target framework support (found by A14) |
+| Z024 | C# language versioning | https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning | skipped | covered by A01, A14, A17 (Z001) |
 
-| Z025 | csharplang Language-Version-History | https://github.com/dotnet/csharplang/blob/main/Language-Version-History.md | todo | feature per version (found by A14) |
+| Z025 | csharplang Language-Version-History | https://github.com/dotnet/csharplang/blob/main/Language-Version-History.md | skipped | covered by A01, A14, A17 (Z001) |
 
-| Z026 | Roslyn Language Feature Status | https://github.com/dotnet/roslyn/blob/main/docs/Language%20Feature%20Status.md | todo | upcoming features (found by A14) |
+| Z026 | Roslyn Language Feature Status | https://github.com/dotnet/roslyn/blob/main/docs/Language%20Feature%20Status.md | skipped | features Unity's C# 9 compiler cannot use (Z001) |
 
-| Z027 | Roslyn breaking changes for .NET 10 | https://github.com/dotnet/roslyn/blob/main/docs/compilers/CSharp/Compiler%20Breaking%20Changes%20-%20DotNet%2010.md | todo | C# 14 span rebinding hazards (found by A14) |
+| Z027 | Roslyn breaking changes for .NET 10 | https://github.com/dotnet/roslyn/blob/main/docs/compilers/CSharp/Compiler%20Breaking%20Changes%20-%20DotNet%2010.md | skipped | features Unity's C# 9 compiler cannot use (Z001) |
 
-| Z028 | csharplang C# 15 proposals | https://github.com/dotnet/csharplang/tree/main/proposals/csharp-15.0 | todo | unions, closed hierarchies (found by A14) |
+| Z028 | csharplang C# 15 proposals | https://github.com/dotnet/csharplang/tree/main/proposals/csharp-15.0 | skipped | features Unity's C# 9 compiler cannot use (Z001) |
 
-| Z029 | .NET Standard 2.1 planning doc | https://github.com/dotnet/standard/blob/v2.1.0/docs/planning/netstandard-2.1/README.md | todo | how 2.1 set was chosen, runtime-support APIs (found by A13) |
+| Z029 | .NET Standard 2.1 planning doc | https://github.com/dotnet/standard/blob/v2.1.0/docs/planning/netstandard-2.1/README.md | skipped | covered by A13 (Z001) |
 
-| Z030 | dotnet/standard PR 821 | https://github.com/dotnet/standard/pull/821 | todo | why Numerics vectors joined in 2.1 (found by A13) |
+| Z030 | dotnet/standard PR 821 | https://github.com/dotnet/standard/pull/821 | skipped | covered by A13 (Z001) |
 
 | Z031 | dotnet/runtime SharedArrayPool.cs | https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/System/Buffers/SharedArrayPool.cs | done | Z031-F02: Shared lock-free only for first array per size per thread; miss locks all 12 stacks; >1,048,576 elements never pooled; Create() slower |
 
-| Z032 | apisof.net | https://apisof.net | todo | per-API framework availability lookup (found by A13) |
+| Z032 | apisof.net | https://apisof.net | skipped | covered by A11-F01 (Z001) |
 
-| Z033 | dotnet/csharpstandard (draft-v9) | https://github.com/dotnet/csharpstandard | todo | Markdown spec source; draft-v9 matches Unity (found by A16) |
+| Z033 | dotnet/csharpstandard (draft-v9) | https://github.com/dotnet/csharpstandard | skipped | covered by A16-F01 (Z001) |
 
 | Z034 | Unity mono class-init.c | https://github.com/Unity-Technologies/mono/blob/unity-main/mono/metadata/class-init.c | done | read by Z group 2 (see Z016.md) |
 
