@@ -993,7 +993,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z340 | Printing Floating-Point Numbers Quickly and Accurately (Loitsch, Grisu) | https://www.cs.tufts.edu/~nr/cs257/archive/florian-loitsch/printf.pdf | skipped | covered, background or triage only (see Z326 triage) |
 
-| Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | todo | ARMv8 estimate accuracy and refinement steps (found by I01) |
+| Z341 | LLVM AArch64ISelLowering.cpp | https://github.com/llvm/llvm-project/blob/7c3202eec3c6d33bd3cf1d42ec33a7ad87849789/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp | skipped | AArch64ISelLowering.cpp at 7c3202ee was read by I01 for the estimate accuracy, step formulas and when LLVM uses `frecpe`/`frsqrte` (I01-F29, I01-F35,  |
 
 | Z342 | UnityCsReference Mathf.cs (6000.6) | https://github.com/Unity-Technologies/UnityCsReference/blob/6000.6/Runtime/Export/Math/Mathf.cs | done | Z326-F07 |
 
@@ -1063,7 +1063,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z375 | LLVM 21 Loads.cpp | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.8/llvm/lib/Analysis/Loads.cpp | done | Z069-F02: early-exit search loops vectorize over static readonly arrays, min-capped stackalloc, local fixed-buffer struct copies |
 
-| Z376 | LLVM 18.1.8 Vectorize sources | https://github.com/llvm/llvm-project/tree/llvmorg-18.1.8/llvm/lib/Transforms/Vectorize | todo | vectorizer in Android NDK clang 18 (IL2CPP) (found by H02) |
+| Z376 | LLVM 18.1.8 Vectorize sources | https://github.com/llvm/llvm-project/tree/llvmorg-18.1.8/llvm/lib/Transforms/Vectorize | done | H02-F13 read the LLVM 18.1.8 vectorizer sources and inferred which loops NDK clang cannot vectorize; F07 settles that inference by probe |
 
 | Z377 | LLVM 21.1.0 release docs (Passes, LangRef) | https://releases.llvm.org/21.1.0/docs/Passes.html | skipped | covered by H03 (Z069) |
 
@@ -1085,21 +1085,21 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | partial | the paper is a PDF (not opened) and Agner's blog thread on it was down; its Unity consequence (min/max NaN semantics per ISA) is settled by probes in  |
 
-| Z387 | OSACA | https://github.com/RRZE-HPC/OSACA | todo | second static analyzer to cross-check port models (found by H05) |
+| Z387 | OSACA | https://github.com/RRZE-HPC/OSACA | done | F09 (OSACA: license, targets, models, offline use on Burst and IL2CPP output) |
 
-| Z388 | uiCA | https://uica.uops.info/ | todo | x86 analyzer modelling front end and macro-fusion (found by H05) |
+| Z388 | uiCA | https://uica.uops.info/ | done | F09 (uiCA: Intel-only, up to Rocket Lake, offline) |
 
-| Z389 | LLVM 21 AArch64Processors.td | https://github.com/llvm/llvm-project/blob/release/21.x/llvm/lib/Target/AArch64/AArch64Processors.td | todo | scheduling model per -mcpu (found by H05) |
+| Z389 | LLVM 21 AArch64Processors.td | https://github.com/llvm/llvm-project/blob/release/21.x/llvm/lib/Target/AArch64/AArch64Processors.td | skipped | `AArch64Processors.td` (release/21.x) CPU-to-model map and the `generic` = Cortex-A510 model are in G14-F06, H05-F03 and H01-F11; F05 adds the subtarg |
 
-| Z390 | Compiler Explorer API docs | https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/API.md | todo | scripted compiles and llvm-mca runs (found by H05) |
+| Z390 | Compiler Explorer API docs | https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/API.md | done | F09 (Compiler Explorer REST API for scripted compiles and llvm-mca/OSACA runs) |
 
-| Z391 | Compiler Explorer infra | https://github.com/compiler-explorer/infra | todo | installer for an offline mirror (found by H05) |
+| Z391 | Compiler Explorer infra | https://github.com/compiler-explorer/infra | done | F09 (Compiler Explorer infra: Linux installer only needed to mirror godbolt's compiler set) |
 
 | Z392 | Mono debugging docs | https://www.mono-project.com/docs/debug+profile/debug/ | skipped | covered by H05-F15, M01-F12; page has no MONO_VERBOSE_METHOD |
 
-| Z393 | Clang 21.1.0 Users Manual | https://releases.llvm.org/21.1.0/tools/clang/docs/UsersManual.html | todo | version-pinned remark and aliasing text (found by H01) |
+| Z393 | Clang 21.1.0 Users Manual | https://releases.llvm.org/21.1.0/tools/clang/docs/UsersManual.html | skipped | Clang 21.1.0 Users Manual: remark options and the Strict Aliasing section were checked in H01-F02 and H01-F09; the Unity-side route to remarks is new  |
 
-| Z394 | lld ELF options (--opt-remarks-filename) | https://lld.llvm.org/ | todo | ThinLTO remarks written at link time (found by H01) |
+| Z394 | lld ELF options (--opt-remarks-filename) | https://lld.llvm.org/ | done | F03 (lld LTO remark files, reached through clang's `-fsave-optimization-record` at link time in a real Unity Android Master build) |
 
 | Z395 | AMD Software Optimization Guide Family 17h 55723 Rev 3.01 (Zen 1/Zen+) | https://docs.amd.com/api/khub/documents/xR_iorwzNNLr_UtJSQ9RzA/content | todo | Zen 1 128-bit datapath, op cache, store forwarding; read by G11 (found by G11) |
 
@@ -1141,7 +1141,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z414 | dotnet/runtime PR 71189 | https://github.com/dotnet/runtime/pull/71189 | skipped | covered by F10-F04; x64 multiply confirmed by Z007 probe |
 
-| Z415 | LLVM AArch64 scheduling models and subtarget tuning (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Target/AArch64 | todo | per-core latencies and pipe counts from Arm guides; CPU to model map; SVE tuning width (found by G14) |
+| Z415 | LLVM AArch64 scheduling models and subtarget tuning (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/tree/llvmorg-21.1.3/llvm/lib/Target/AArch64 | done | scheduling-model values are in G14-F06; F05 reads `AArch64Subtarget.cpp` at llvmorg-21.1.3 (and 18.1.8) for the non-scheduling tuning per CPU |
 
 | Z416 | Apple tech talk: Tune CPU job scheduling for Apple silicon games | https://developer.apple.com/videos/play/tech-talks/110147/ | todo | job granularity on P/E cores, busy-wait and yield costs, 128-byte lines (found by G14) |
 
@@ -1177,29 +1177,29 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z432 | Linux kernel parameters (split_lock_detect) | https://docs.kernel.org/admin-guide/kernel-parameters.html | done | Z162-F08; kernel-parameters.txt at b51cf74e plus `arch/x86/kernel/cpu/bus_lock.c` at 8d75c338 and the bus-lock and sysctl pages (7.4.0-rc6); Windows p |
 
-| Z433 | Clang 18.1.8 Users Manual | https://releases.llvm.org/18.1.8/tools/clang/docs/UsersManual.html | todo | matches NDK clang 18 building Android IL2CPP (found by H01) |
+| Z433 | Clang 18.1.8 Users Manual | https://releases.llvm.org/18.1.8/tools/clang/docs/UsersManual.html | skipped | Clang 18.1.8 Users Manual (no Strict Aliasing section; remark options) was read in H01-F02 and H01-F09 |
 
-| Z434 | Clang command guide 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/CommandGuide/clang.html | todo | -O0 to -Oz definitions (found by H01) |
+| Z434 | Clang command guide 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/CommandGuide/clang.html | skipped | Clang command guide 21.1.0 `-O0`..`-Oz` definitions are cited in H01-F01, H01-F04 and H01-F15 |
 
-| Z435 | Clang command line reference 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/ClangCommandLineReference.html | todo | stack protector, -fwrapv-pointer, -fsplit-machine-functions, -flto modes (found by H01) |
+| Z435 | Clang command line reference 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/ClangCommandLineReference.html | done | `-flto` modes and `-fstack-protector`/`-fwrapv-pointer`/`-fsplit-machine-functions` text was read by H01 (F02, F05, F13); F01 adds which LTO mode each |
 
-| Z436 | Clang ThinLTO 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/ThinLTO.html | todo | optimization and remarks at link time (found by H01) |
+| Z436 | Clang ThinLTO 21.1.0 | https://releases.llvm.org/21.1.0/tools/clang/docs/ThinLTO.html | done | F02 and F04 (ThinLTO in Unity's default Android Master build: what it imports, what it does not propagate, and a vectorization loss) |
 
-| Z437 | LLVM Remarks 21.1.0 | https://releases.llvm.org/21.1.0/docs/Remarks.html | todo | remark options for compiles and LTO links (found by H01) |
+| Z437 | LLVM Remarks 21.1.0 | https://releases.llvm.org/21.1.0/docs/Remarks.html | done | F03 (remarks from Unity IL2CPP builds: compile, ThinLTO link, MSVC); Burst side already in H03-F08 and B01-F14 |
 
-| Z438 | LLVM Code Generator 21.1.0 | https://releases.llvm.org/21.1.0/docs/CodeGenerator.html | todo | register allocators and scheduling phases (found by H01) |
+| Z438 | LLVM Code Generator 21.1.0 | https://releases.llvm.org/21.1.0/docs/CodeGenerator.html | skipped | LLVM CodeGenerator 21.1.0 (greedy allocator default, fast at -O0, SelectionDAG scheduling) is cited in H01-F11; no further Unity consequence |
 
-| Z439 | LLVM LangRef 21.1.0 | https://releases.llvm.org/21.1.0/docs/LangRef.html | todo | allockind/allocsize (found by H01) |
+| Z439 | LLVM LangRef 21.1.0 | https://releases.llvm.org/21.1.0/docs/LangRef.html | skipped | LangRef 21.1.0 `allockind`/`allocsize` is cited in H01-F10 (why clang cannot remove a non-escaping `il2cpp_codegen_object_new`) |
 
-| Z440 | GCC Code Gen Options | https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html | todo | -fwrapv and negated -fstrict-overflow (found by H01) |
+| Z440 | GCC Code Gen Options | https://gcc.gnu.org/onlinedocs/gcc/Code-Gen-Options.html | skipped | GCC 16.2 Code-Gen-Options (`-fwrapv`, negated `-fstrict-overflow`) is cited in H01-F02; no 6.6 player target compiles IL2CPP with GCC (H01-F08) |
 
-| Z441 | LLVM HotColdSplitting.cpp (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Transforms/IPO/HotColdSplitting.cpp | todo | which blocks count as cold (found by H01) |
+| Z441 | LLVM HotColdSplitting.cpp (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Transforms/IPO/HotColdSplitting.cpp | skipped | HotColdSplitting.cpp at llvmorg-21.1.3 (and 18.1.8) was read in H01-F13: pass off by default, noreturn blocks not counted as cold; Burst side in H03-F |
 
-| Z442 | LLVM BranchProbabilityInfo.cpp (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Analysis/BranchProbabilityInfo.cpp | todo | noreturn blocks lowest weight (found by H01) |
+| Z442 | LLVM BranchProbabilityInfo.cpp (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Analysis/BranchProbabilityInfo.cpp | skipped | BranchProbabilityInfo.cpp at llvmorg-18.1.8 (`BlockExecWeight::NORETURN = LOWEST_NON_ZERO`) was read in H01-F13; `Hint.Unlikely` layout in B06-F10 |
 
-| Z443 | LLVM AArch64Processors.td (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/AArch64/AArch64Processors.td | todo | generic CPU scheduling model and features (found by H01) |
+| Z443 | LLVM AArch64Processors.td (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/AArch64/AArch64Processors.td | skipped | `generic` CPU = Cortex-A510 scheduling model with its feature list (llvmorg-21.1.3) is in H01-F11; Burst ARMV8A matching `-mcpu=generic` is H05-F09; F |
 
-| Z444 | compiler-rt aarch64 lse.S (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/builtins/aarch64/lse.S | todo | outline-atomics helpers Android IL2CPP atomics call (found by H01) |
+| Z444 | compiler-rt aarch64 lse.S (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/compiler-rt/lib/builtins/aarch64/lse.S | done | F06 (outline-atomics helper cost per call, driver default per Unity target triple); extends H01-F12 and Z055-F04 |
 
 | Z445 | dotnet/runtime commit c2790d526e10 [mono][jit] box+callvirt optimization (#73456) | https://github.com/dotnet/runtime/commit/c2790d526e10 | skipped | covered by F03-F03, F05-F08 |
 
@@ -1631,7 +1631,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z659 | dotnet/runtime issue 79764 memory model compliance | https://github.com/dotnet/runtime/issues/79764 | todo | CoreCLR compliance check of object-assignment and data-dependency guarantees (found by Z055) |
 
-| Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | todo | outline atomics behind every IL2CPP Android Interlocked call (found by Z055) |
+| Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | skipped | `lse.S` on main differs from llvmorg-18.1.8 only by ARM64EC support and a GCS property note (diff of both files); same dispatch, covered by F06 |
 
 | Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | todo | primary source for Z055-F05/F06 hardware claims (found by Z055) |
 
@@ -1645,7 +1645,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z666 | dotnet/runtime PR 137490 single-threaded ArrayPool tracking | https://github.com/dotnet/runtime/pull/137490 | todo | latest SharedArrayPool change (2026-11-14), single-threaded Web builds (found by Z031) |
 
-| Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | todo | MSVC CRT bug behind runtime #132690; IL2CPP links that CRT statically (found by Z031) |
+| Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | partial | the page needs JavaScript and returned no content; F08 records what Unity 6.6 players link (static CRT copy routines everywhere), which decides who ca |
 
 | Z668 | gfoidl Queue benchmarks for corefx#26087 | https://github.com/gfoidl/Benchmarks/tree/master/corefx/System/Collections/Generic/Queue/source/QueueBenchmarks | skipped | CoreCLR-only benchmark code, low value (Z031) |
 
@@ -1766,3 +1766,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z726 | LLVM ARMTargetTransformInfo.h at llvmorg-21.1.3 | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/ARM/ARMTargetTransformInfo.h | done | read and cited in Z162.md |
 
 | Z727 | IEEE 754 min/max semantics gist (stephentyrone) | https://gist.github.com/stephentyrone/e523f63c0dd2c1d3bf27ee9d0e0d83f9 | todo | min/max semantics background (found by Z162) |
+
+| Z728 | Visual Studio Developer Community 10906320 (CRT copy slowdown, marked fixed) | https://developercommunity.visualstudio.com/t/10906320 | todo | fixed sibling of Z667; would name the fixed MSVC toolset; page needs JavaScript (found by Z341) |
+
+| Z729 | LLVM FunctionImport.cpp (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Transforms/IPO/FunctionImport.cpp | done | read and cited in Z341.md |
+
+| Z730 | LLVM AArch64Subtarget.cpp (llvmorg-21.1.3) | https://github.com/llvm/llvm-project/blob/llvmorg-21.1.3/llvm/lib/Target/AArch64/AArch64Subtarget.cpp | done | read and cited in Z341.md |
