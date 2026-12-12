@@ -1929,15 +1929,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | skipped | Duplicate of B13: the same Brian Will article (Unity Learn 'General C# and DOTS-specific performance tips') republished by TechnicalContentTeam on Uni |
 
-| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | todo | entity id bit layout, paged sparse arrays and groups, missing from the Z794 posts (found by Z792) |
+| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | done | Z809-F01..F05 (Z809.md): EnTT id layout, version wrap after 4,095 reuses, paged sparse sets; Entities 6.6 Entity table compared |
 
-| Z810 | BitSquid: Managing decoupling part 4, the ID lookup table | http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html | todo | index-plus-generation table with an in-place free list (found by Z792) |
+| Z810 | BitSquid: Managing decoupling part 4, the ID lookup table | http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html | done | Z809-F06, F13: BitSquid ID table, FIFO reuse bound, packed array capacity-1 |
 
-| Z811 | Molecular Matters: Adventures in data-oriented design part 3c, external references | https://blog.molecular-matters.com/2013/07/24/adventures-in-data-oriented-design-part-3c-external-references/ | todo | handle bit layouts and generation checks (found by Z792) |
+| Z811 | Molecular Matters: Adventures in data-oriented design part 3c, external references | https://blog.molecular-matters.com/2013/07/24/adventures-in-data-oriented-design-part-3c-external-references/ | done | Z809-F07 (with part 3b): handle layout, generation checks stripped only where stale handles are bugs (UNITY_ENABLE_CHECKS) |
 
-| Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | todo | measured heaps with and without decrease-key; backs the duplicate-insert rule (found by Z792) |
+| Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | done | Z809-F08 (PDF from cs.utexas.edu): duplicate insert beats decrease-key >=1.4x on sparse graphs; dense graphs favour decrease-key |
 
-| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | todo | C# heap Red Blob recommends; Unity and IL2CPP compatibility unchecked (found by Z792) |
+| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | done | Z809-F09..F12: BlueRaja queues compile and run in IL2CPP; Fast/Stable/Generic 0 B per op; Simple and enum priorities allocate; Editor DEBUG check trap |
 
 | Z814 | Anton Ertl: Memory Dependency Microbenchmark | https://www.complang.tuwien.ac.at/anton/memdep/ | done | used in Z790-F03 |
 
@@ -1970,3 +1970,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z828 | Intel patent US8549263 (memory disambiguation watchdog) | https://patents.google.com/patent/US8549263 | todo | hardware background for Z821-F01; low value (found by Z821) |
 
 | Z829 | RealWorldTech robsize thread (Downs register files) | http://www.realworldtech.com/forum/?threadid=166772&curpostid=167685 | todo | Skylake and Haswell register-file measurements; not read (found by Z821) |
+
+| Z830 | EnTT source, entity folder | https://github.com/skypjack/entt/tree/main/src/entt/entity | todo | implementation behind the wiki: version in sparse slots, paging, deletion policies (found by Z809) |
+
+| Z831 | Russ Cox, Using uninitialized memory for fun and profit | https://research.swtch.com/sparse | todo | classic back-pointer sparse set (background for DOD-11) (found by Z809) |
+
+| Z832 | Sanders, Fast priority queues for cached memory | https://doi.org/10.1145/351827.384249 | todo | fastest heap in TR-07-54 (found by Z809) |
+
+| Z833 | LaMarca and Ladner, The influence of caches on the performance of heaps | https://doi.org/10.1145/235141.235145 | todo | aligned d-ary heaps; ALGO-21 binary vs 4-ary conflict (found by Z809) |
+
+| Z834 | Mo Chen, honors thesis CS-HR-07-36 | https://www.cs.utexas.edu/ftp/techreports/honor_theses/cs-07-36-chen.pdf | todo | more decrease-key vs duplicate-insert data; not read (found by Z809) |
+
+| Z835 | Molecular Matters, Adventures in data-oriented design part 3b: internal references | https://blog.molecular-matters.com/2013/05/17/adventures-in-data-oriented-design-part-3b-internal-references/ | done | read with Z811 in Z809-F07 |
