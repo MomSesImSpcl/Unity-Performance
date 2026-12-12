@@ -1467,7 +1467,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z577 | NetEscapades.EnumGenerators | https://github.com/andrewlock/NetEscapades.EnumGenerators | done | Z126: NetEscapades.EnumGenerators runs; attributes DLL must also be an analyzer (CS8784) |
 
-| Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | partial | No transcript reachable: the watch page served no captions or description to WebFetch, a transcript site answered 403, and no transcript tool is insta |
+| Z578 | Nick Chapsas: Unity C# is Terrible (2025-05-08) | https://www.youtube.com/watch?v=iiLJsw0fiZs | skipped | Z578.md: captions read (52-second clip, code-style opinions only: singletons, no DI, testability); no performance or runtime claims |
 
 | Z579 | SortOfProblem (Gravell sorting benchmarks) | https://github.com/mgravell/SortOfProblem | skipped | CoreCLR benchmark code; its shapes measured on Unity in M02-F02 to F04 and F01-F07 |
 
