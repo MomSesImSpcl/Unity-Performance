@@ -288,7 +288,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Do not apply when: the loop is legitimately scalar; managed (non-Burst) code (the calls are no-ops); code that is also compiled for the Web (WASM32) target, where Burst emits no SIMD, so the call fails the Web build with BC1321 (B06-F16).
 - Backends: Burst 2.0.0 on x86-64 and ARM64; not WASM32 (no SIMD, BC1321).
 - Mechanism: the intrinsic is a compile-time check of LLVM's vectorization outcome for the enclosing loop.
-- Evidence: Burst E4 B06-F13; WASM32 E4 B06-F16 (not a loops input; homed in the simd merge, added 2026-12-12 per Z792).
+- Evidence: Burst E4 B06-F13; WASM32 E4 B06-F16 (added 2026-12-12 per Z792; homed here).
 - Conflicts: none (the Manual says it gives no error inside `if`; B06-F13 saw BC1321 there in 6000.6.11f1).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:10 (Inspector only; missing the compile-time check).
 - Verify: behaviour after the API leaves experimental status; whether a scripting-define guard (for example `#if !UNITY_WEBGL`) keeps the check on other targets and out of Web builds (not probed).

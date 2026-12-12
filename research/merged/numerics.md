@@ -315,7 +315,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 
 ### NUMERICS-29: Use the math bit functions (lzcnt, tzcnt, countbits, reversebits, rol, ispow2) instead of hand bit hacks or intrinsics
 - Class: default
-- Rule: For bit scans, population count, rotation, reversal and power-of-two tests, call `math.lzcnt`, `math.tzcnt`, `math.countbits`, `math.reversebits`, `math.rol`/`ror`, `math.ispow2` and `math.ceilpow2`; `System.Numerics.BitOperations` does not exist in Unity. In Burst they lower to single instructions (except `lzcnt`, which is `bsr` plus `xor` on x86 even with AVX2) with no CPU guards; outside Burst their managed bodies are the usual bit hacks, as fast as hand tables on x64 Mono. On 32-bit x86 Mono split 64-bit variants into two 32-bit calls. Use the simple idioms `(i & 1) == 0` and `(a | b) == 0`.
+- Rule: For bit scans, population count, rotation, reversal and power-of-two tests, call `math.lzcnt`, `math.tzcnt`, `math.countbits`, `math.reversebits`, `math.rol`/`ror`, `math.ispow2` and `math.ceilpow2`; `System.Numerics.BitOperations` does not exist in Unity. In Burst they lower to single instructions (except `lzcnt`, which is `bsr` plus `xor` on x86 even with AVX2) with no CPU guards; outside Burst their managed bodies are the usual bit hacks, as fast as hand tables on x64 Mono except `math.tzcnt(ulong)`, which a 64-bit De Bruijn table beats about 2x there (F02-F09, I06-F10; corrected 2026-12-12 per the simd merge). On 32-bit x86 Mono split 64-bit variants into two 32-bit calls. Use the simple idioms `(i & 1) == 0` and `(a | b) == 0`.
 - Do not apply when: a measured hot loop on Mono or IL2CPP-MSVC needs a bulk popcount (NUMERICS-30); explicit intrinsics are already used for vector code.
 - Backends: Burst x86-64 SSE2/SSE4/AVX2 and ARM64; IL2CPP (clang recognizes the parallel popcount, MSVC recognizes no popcount idiom); Mono x64 and 32-bit x86 (no popcount, rotate or byte-swap instruction).
 - Mechanism: Burst maps the `math` bit functions to LLVM intrinsics; Mono and IL2CPP compile the managed bodies, and only clang recognizes some idioms.
@@ -532,8 +532,8 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 ## Coverage
 
 - unity-compat: A01-F05, A01-F06, A01-F07, A02-F09, A02-F10, A04-F02, A06-F18, A09-F22, A10-F05, A11-F01, A11-F04, A12-F08, A13-F11, C02-F03, F10-F03
-- simd: A06-F19, C07-F04, C07-F21, C07-F23, C07-F24, C07-F25, C07-F28, D06-F01, D06-F02, D06-F03, E07-F09, E07-F24, E08-F10 (its Topics line has the invalid tag "burst"), E09-F07, G14-F05, H02-F12, I01-F03, I01-F25, I11-F05, I11-F06, I11-F07, I17-F13
-- loops: B06-F07, C07-F12, E07-F04, E09-F03, G04-F08, G11-F12, G14-F06, H02-F06, H02-F10, H02-F11, I01-F08, I01-F30, I16-F01, I16-F02
+- simd: A06-F19, C07-F04, C07-F21, C07-F24, C07-F25, C07-F28, D06-F01, D06-F02, D06-F03, E07-F09, E07-F24, E08-F10 (its Topics line has the invalid tag "burst"), E09-F07, G14-F05, H02-F12, I01-F03, I01-F25, I11-F05, I11-F06, I11-F07, I17-F13
+- loops: B06-F07, C07-F12, C07-F23, E07-F04, E09-F03, G04-F08, G11-F12, G14-F06, H02-F06, H02-F10, H02-F11, I01-F08, I01-F30, I16-F01, I16-F02
 - compiler: B06-F12, B08-F15, B08-F16, H03-F15, E03-F08, E05-F09, E08-F06, E09-F04
 - algorithms-collections: B03-F24, B15-F17, E02-F16, E03-F17, E05-F08, E06-F12, F01-F06, J09-F05, J15-F01, M02-F02, Z069-F07, Z555-F01, Z555-F03
 - strings-serialization: C02-F35, E01-F11, E04-F18, E04-F27, E05-F13, E06-F09, E07-F20, E08-F09 (its Topics line has the invalid tag "strings-text", so the strings merge may miss it; its random-bias part is covered by NUMERICS-37's mechanism), I06-F09, I08-F09, J02-F05, Z092-F02, Z092-F03
