@@ -1947,18 +1947,26 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z817 | Preshing: Memory Reordering Caught in the Act | https://preshing.com/20120515/memory-reordering-caught-in-the-act/ | done | used in Z790.md (ARM64 litmus probe design) |
 
-| Z818 | Chen, Qu, Zhang: Dissecting Conditional Branch Predictors of Apple Firestorm and Qualcomm Oryon | https://arxiv.org/abs/2411.13900 | partial | abstract only read (Z790.md) |
+| Z818 | Chen, Qu, Zhang: Dissecting Conditional Branch Predictors of Apple Firestorm and Qualcomm Oryon | https://arxiv.org/abs/2411.13900 | done | Z821-F06 (Z821.md): full paper; Firestorm and Oryon TAGE sizes, path history, code-layout scatter; no mispredict penalty stated |
 
 | Z819 | bionic pthread_internal.h (Android) | https://github.com/aosp-mirror/platform_bionic/blob/main/libc/bionic/pthread_internal.h | done | used in Z799-F01 |
 
 | Z820 | pthread_create(3), Linux man-pages | https://man7.org/linux/man-pages/man3/pthread_create.3.html | done | used in Z799-F01 |
 
-| Z821 | Travis Downs: Memory Disambiguation on Skylake | https://github.com/travisdowns/uarch-bench/wiki/Memory-Disambiguation-on-Skylake | todo | cost of alias prediction on Intel (found by Z790) |
+| Z821 | Travis Downs: Memory Disambiguation on Skylake | https://github.com/travisdowns/uarch-bench/wiki/Memory-Disambiguation-on-Skylake | done | Z821-F01: Skylake memory disambiguation predictor, watchdog, 32-33 cycle wrong hoist |
 
-| Z822 | Henry Wong, Measuring Reorder Buffer Capacity | http://blog.stuffedcow.net/2013/05/measuring-rob-capacity/ | todo | robsize method behind out-of-order buffer sizes; could measure a target core's window (found by Z801) |
+| Z822 | Henry Wong, Measuring Reorder Buffer Capacity | http://blog.stuffedcow.net/2013/05/measuring-rob-capacity/ | done | Z821-F02: robsize method, ROB windows per core (Ertl table), MLP rule |
 
-| Z823 | Henry Wong, Return address stack microbenchmarks | http://blog.stuffedcow.net/2018/04/ras-microbenchmarks/ | todo | source of Intel's 48 branches and 14-15 calls in flight; call-depth limits (found by Z801) |
+| Z823 | Henry Wong, Return address stack microbenchmarks | http://blog.stuffedcow.net/2018/04/ras-microbenchmarks/ | done | Z821-F04: return address stack depth, call and return cost, in-flight call limit |
 
-| Z824 | Fabian Giesen, A whirlwind introduction to dataflow graphs | https://fgiesen.wordpress.com/2018/03/05/a-whirlwind-introduction-to-dataflow-graphs/ | todo | finding loop-carried chains; how latency and throughput bounds combine (found by Z801) |
+| Z824 | Fabian Giesen, A whirlwind introduction to dataflow graphs | https://fgiesen.wordpress.com/2018/03/05/a-whirlwind-introduction-to-dataflow-graphs/ | done | Z821-F05: dataflow-graph bound, loop-carried chains |
 
-| Z825 | Veedrac, microarchitecturometer | https://github.com/Veedrac/microarchitecturometer | todo | robsize-style buffer measurement that runs on ARM64; could measure Android core windows (found by Z801) |
+| Z825 | Veedrac, microarchitecturometer | https://github.com/Veedrac/microarchitecturometer | done | Z821-F03: builds with Unity's NDK clang for Android arm64 (not run); padding range must widen for big cores |
+
+| Z826 | Henry Wong, Store-to-Load Forwarding and Memory Disambiguation in x86 Processors | http://blog.stuffedcow.net/2014/01/x86-memory-disambiguation/ | todo | aliasing costs in steady state across x86 cores, possibly Haswell (the test machine) (found by Z821) |
+
+| Z827 | Anton Ertl, Reorder buffer size of various CPUs | http://www.complang.tuwien.ac.at/anton/robsize/ | todo | ROB and register-file sizes incl. Arm mobile big cores and Oryon; per-core result files not read (found by Z821) |
+
+| Z828 | Intel patent US8549263 (memory disambiguation watchdog) | https://patents.google.com/patent/US8549263 | todo | hardware background for Z821-F01; low value (found by Z821) |
+
+| Z829 | RealWorldTech robsize thread (Downs register files) | http://www.realworldtech.com/forum/?threadid=166772&curpostid=167685 | todo | Skylake and Haswell register-file measurements; not read (found by Z821) |
