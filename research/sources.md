@@ -1891,9 +1891,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z789 | Cistern.ValueLinq AOT report | https://manofstick.github.io/Cistern.ValueLinq/Benchmark/Reports/Results/aot-report.html | skipped | NativeAOT, not IL2CPP; IL2CPP slope is Z771 Left to do |
 
-| Z790 | Apple Firestorm microarchitecture (Dougall Johnson) | https://dougallj.github.io/applecpu/firestorm.html | todo | public Apple core latency and buffer data; substitute for gated Z403 (found by coverage.md) |
+| Z790 | Apple Firestorm microarchitecture (Dougall Johnson) | https://dougallj.github.io/applecpu/firestorm.html | done | F01 (width, units, buffers), F02 (arithmetic latencies), F03 (loads, store forwarding, register-file crossings), F04 (atomics and barriers); Ertl's me |
 
-| Z791 | Weak vs. Strong Memory Models (Preshing) | https://preshing.com/20120930/weak-vs-strong-memory-models/ | todo | ARM vs x86 reorderings; frames an ARM64 litmus probe (found by coverage.md) |
+| Z791 | Weak vs. Strong Memory Models (Preshing) | https://preshing.com/20120930/weak-vs-strong-memory-models/ | done | F01 (reorderings per backend), F02 (ARM64 litmus probe design); also read Preshing's companion posts 2012-05-15 and 2012-10-19 |
 
 | Z792 | Emscripten: Using SIMD with WebAssembly | https://emscripten.org/docs/porting/simd.html | done | F01 (what wasm SIMD128 offers and what Emscripten emulates), F02 (which Unity 6.6 Web code gets SIMD128, under which Player settings) |
 
@@ -1907,13 +1907,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | skipped | Covered by I02-F25 (the same Nystrom chapter, read under I05: grid first, quadtree/k-d/BSP trade-offs, counting-sorted grid shape for Unity), B16-F23  |
 
-| Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | todo | lock cost vs hold time and contention (found by coverage.md) |
+| Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | done | Z798-F01 (contention, frequency, Unity's no-spin lock); contended timing still needs the probe in Follow-ups |
 
-| Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | todo | 1 MB default reserve, guard page; bounds stackalloc rules (found by coverage.md) |
+| Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | done | Z799-F01 (with Z800); job worker stack sizes unknown, probe in Follow-ups |
 
-| Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | todo | iOS/macOS main and secondary thread stack sizes (found by coverage.md) |
+| Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | done | Z799-F01 (Apple defaults and the IL2CPP/Mono paths on iOS and macOS) |
 
-| Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | todo | ports, front end, bandwidth, dependency chains, OoO buffers (found by coverage.md) |
+| Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | partial | read in full, finding not written; notes in Left to do |
 
 | Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | todo | baseline of VContainer's 5-10x faster claim; reflection baking and IL2CPP costs unchecked (found by Z782) |
 
@@ -1938,3 +1938,19 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | todo | measured heaps with and without decrease-key; backs the duplicate-insert rule (found by Z792) |
 
 | Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | todo | C# heap Red Blob recommends; Unity and IL2CPP compatibility unchecked (found by Z792) |
+
+| Z814 | Anton Ertl: Memory Dependency Microbenchmark | https://www.complang.tuwien.ac.at/anton/memdep/ | done | used in Z790-F03 |
+
+| Z815 | Dougall Johnson: Apple M1 Load and Store Queue Measurements | https://dougallj.wordpress.com/2021/04/08/apple-m1-load-and-store-queue-measurements/ | done | used in Z790.md |
+
+| Z816 | Preshing: This Is Why They Call It a Weakly-Ordered CPU | https://preshing.com/20121019/this-is-why-they-call-it-a-weakly-ordered-cpu/ | done | used in Z791.md findings (Z790.md) |
+
+| Z817 | Preshing: Memory Reordering Caught in the Act | https://preshing.com/20120515/memory-reordering-caught-in-the-act/ | done | used in Z790.md (ARM64 litmus probe design) |
+
+| Z818 | Chen, Qu, Zhang: Dissecting Conditional Branch Predictors of Apple Firestorm and Qualcomm Oryon | https://arxiv.org/abs/2411.13900 | partial | abstract only read (Z790.md) |
+
+| Z819 | bionic pthread_internal.h (Android) | https://github.com/aosp-mirror/platform_bionic/blob/main/libc/bionic/pthread_internal.h | done | used in Z799-F01 |
+
+| Z820 | pthread_create(3), Linux man-pages | https://man7.org/linux/man-pages/man3/pthread_create.3.html | done | used in Z799-F01 |
+
+| Z821 | Travis Downs: Memory Disambiguation on Skylake | https://github.com/travisdowns/uarch-bench/wiki/Memory-Disambiguation-on-Skylake | todo | cost of alias prediction on Intel (found by Z790) |
