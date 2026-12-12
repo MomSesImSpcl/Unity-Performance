@@ -1919,11 +1919,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | todo | DI container in VContainer's benchmark project; resolve cost and IL2CPP behaviour unchecked (found by Z782) |
 
-| Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | todo | runtime generic lookups in nested struct LINQ (CoreCLR), cited by LinqGen; background for Z555-F05 and J02-F14 (found by Z782) |
+| Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | done | Z804-F01 (Z804.md): CoreCLR lookup cost does not apply: Mono specializes, IL2CPP shared body calls direct; nested-class generic statics still use RGCTX |
 
-| Z805 | Unity forum: IL2CPP max nested generic types | https://forum.unity.com/threads/il2cpp-max-nested-generic-types.540534/ | todo | claimed IL2CPP generic nesting limit on struct-LINQ chain depth; unverified on 6.6 (found by Z782) |
+| Z805 | Unity forum: IL2CPP max nested generic types | https://forum.unity.com/threads/il2cpp-max-nested-generic-types.540534/ | done | Z804-F02, F03: IL2CPP specializes only depth <=6 (method counts a level), silent fully shared fallback beyond; --maximum-recursive-generic-depth via SetAdditionalIl2CppArgs works; GVM iterations |
 
-| Z806 | Like regular LINQ but faster and without allocations | https://blog.devgenius.io/like-regular-linq-but-faster-and-without-allocations-is-it-possible-3d4724632e2a | todo | limits of struct LINQ, linked from LinqGen's README (found by Z782) |
+| Z806 | Like regular LINQ but faster and without allocations | https://blog.devgenius.io/like-regular-linq-but-faster-and-without-allocations-is-it-possible-3d4724632e2a | skipped | page unreachable (Z804.md) |
 
 | Z807 | VS Developer Community 11190143: x64 VCRuntime 14.51/14.52 masked AVX-512 copies slow at page end (Zen 5) | https://developercommunity.visualstudio.com/t/11190143 | done | read in the browser pane by the coordinator; Z386-F06 |
 
@@ -1982,3 +1982,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z834 | Mo Chen, honors thesis CS-HR-07-36 | https://www.cs.utexas.edu/ftp/techreports/honor_theses/cs-07-36-chen.pdf | todo | more decrease-key vs duplicate-insert data; not read (found by Z809) |
 
 | Z835 | Molecular Matters, Adventures in data-oriented design part 3b: internal references | https://blog.molecular-matters.com/2013/05/17/adventures-in-data-oriented-design-part-3b-internal-references/ | done | read with Z811 in Z809-F07 |
+
+| Z836 | Roslyn interceptors | https://github.com/dotnet/roslyn/blob/main/docs/features/interceptors.md | todo | LinqGen-style call replacement; unknown whether Unity 6.6 Roslyn 4.10 accepts it at C# 9 (found by Z804) |
+
+| Z837 | Stack Overflow answer 67065104 (nested-class generic static lookup) | https://stackoverflow.com/a/67065104/3133823 | todo | CoreCLR background; Unity behaviour in Z804-F01 (found by Z804) |
