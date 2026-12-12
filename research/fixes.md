@@ -4,14 +4,14 @@ Status: done
 
 One section per knowledge file that needs a fix, sorted by path, then the open conflicts, then errors that no existing file covers. Line numbers and quotes are from `origin/main` at 3a16532 (the commit the audit read; `knowledge/` and `rules/` on this branch are identical to it). Rule PRs are made later from `origin/main`; this file edits nothing in `knowledge/`.
 
-- Sources: `HANDOFF.md` section "Errors found in existing knowledge" and the per-file "Issues:" lists in `audit.md`. Audit issues that are only form (missing Sources line, heading level or numbering, hash-locked lines, duplicates or overlaps, labels, budget) are not listed. Audit claims no finding backs are marked "Unverified:" and their Findings line says so.
+- Sources: `HANDOFF.md` section "Errors found in existing knowledge" (every entry, including the later Z762, Z771 (partial and continuation), Z782, Z386 (unblocked rows), Z792 (27b) and Z790 (27a) entries), the per-file "Issues:" lists in `audit.md`, and every knowledge target, knowledge contradiction and conflict in `merged/loops.md` and `merged/numerics.md` (2026-12-12). Where a later finding backs an audit claim, the entry cites it and keeps "Unverified" only for the unbacked part. Errors in research files that touch no knowledge file (Z782's harness label, Z386's discovered-source line, the LOOPS-26 Web condition already fixed in `merged/loops.md`) are not listed. Audit issues that are only form (missing Sources line, heading level or numbering, hash-locked lines, duplicates or overlaps, labels, budget) are not listed. Audit claims no finding backs are marked "Unverified:" and their Findings line says so.
 - Kinds: wrong, outdated for 6.6, missing condition, missing backend split, gap, stale: line gone, stale: already fixed. Evidence levels are copied from each finding's Evidence line (E0 to E5, see `README.md`); none were raised.
 - Finding-to-finding corrections recorded in `HANDOFF.md` (for example A07-F08 corrected by F05, A15-F04 by D17 and Z016) are applied inside the entries that rely on them and are not repeated as entries.
 - Mono timings: HANDOFF line 224 warns that the Editor's command-line Mono is 32-bit x86; Mono numbers taken with it may not hold for x64 players. Entries copy each finding's stated runtime; check it before a number goes into a rule.
 - Entries marked "(Extra: ...)" were not in HANDOFF or the audit; they were noticed while reading a cited finding.
 - Hash-locked lines: most knowledge lines are recorded in `evals/content-preservation.json`; a reworded line needs its hash replaced in the same PR (see `audit.md` contentPreservation).
 
-Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing condition 251, missing backend split 38, gap 85, stale: line gone 1, stale: already fixed 2.
+Files with fixes: 141. Entries by kind: wrong 103, outdated for 6.6 27, missing condition 263, missing backend split 39, gap 90, stale: line gone 1, stale: already fixed 2 (525 in all).
 
 ## knowledge/algorithms/antipatterns-a1-a6.md
 
@@ -63,6 +63,10 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L7 "for "look up then modify," GetValueRefOrNullRef avoids the second" — **wrong**
   - Fix: `CollectionsMarshal`, and with it `GetValueRefOrNullRef` for `Dictionary`, does not exist in Unity 6.6 (does not compile; only inaccessible internal copies exist). `FrozenDictionary.GetValueRefOrNullRef(key)` compiles but serves only frozen tables. Unverified (audit): the row gives no Unity fallback.
   - Findings: A11-F01 (E4)
+- L9 "`foreach` over List/Dictionary/HashSet allocates nothing" — **missing condition**
+  - Fix: Allocation-free is not cost-free in hot loops. On Mono and IL2CPP a `List<T>` costs a non-inlined call per element: `for` calls `get_Item` (its own range check plus the array's), `foreach` calls `Enumerator.MoveNext` (version check, inside a `try`/`finally`); an `IEnumerable<T>`-typed source adds two interface calls per element besides the boxed enumerator, and a 2-stage struct-functor pipeline still cost 2-8 times a hand loop. In hot loops iterate an array or your own array plus count (`for` and `foreach` over a local array give the same code). In Burst, `foreach` over native containers inlines fully.
+  - Findings: K08-F02 (E4, E3), K08-F03 (E4, E3), A18-F07 (E4), Z040-F04 (E5, E4, E2), A16-F07 (E1, E4), E08-F11 (E2, E4), B03-F17 (E1, E4), K07-F12 (E3, E4)
+  - Conflict: K04-F05 (book: cache `List<T>.Count` in a local) versus K07-F12 (6.6 Mono inlines the 7-byte `get_Count`, so caching saves at most a field load); IL2CPP is unread: K08-F02 probed an uncached `for`, but not the 6.6 cost of `get_Count` per iteration. Settle by reading that loop's C++ and assembly from a 6.6 IL2CPP build.
 - L10 "Read-only hot lookup tables (.NET 8+)" — **outdated for 6.6**
   - Fix: Since Unity 6.5 every compilation references System.Collections.Immutable 8.0, so `FrozenDictionary`/`FrozenSet` are available in 6.6 without a package. The shipped build targets netstandard2.0: specialized string and integer strategies, no vector code. "Faster than Dictionary" is .NET 8 data; on Mono and IL2CPP it is unmeasured, so measure against `Dictionary` on the target backend.
   - Findings: C12-F14 (E4, E2, E0), A02-F11 (E4, E1)
@@ -77,8 +81,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: `Span<T>.Sort` does not compile in Unity 6.6 (CS1061); use `Array.Sort`. Collections' native sort is a scalar introsort. Unverified (audit): the alternatives are `Array.Sort(array, index, length)`, `List<T>.Sort` and the Collections `NativeArray`/`NativeList` sorts; these sorts are unstable, and a `Comparison<T>` delegate comparer can allocate.
   - Findings: E03-F21 (E4), Z092-F07 (E2, E1, E4); alternatives part: none (audit claim, unverified)
 - L— — **gap**
-  - Fix: (1) No key-hash quality rule. On signed or float grid keys, Unity's `Vector3`, `Vector3Int` and `ValueTuple` hashes and raw `math.hash(floatN)` lose half to three quarters of their distinct values; xxHash32 (`math.hash(void*)`), Collections `xxHash3` and `HashCode.Combine` stay uniform. For managed `Dictionary`/`HashSet` grid keys, pass an `IEqualityComparer<T>` with a multiply-add plus finalizer; `HashCode.Combine` is uniform but slower and seeded per process. Hash values are the same on Mono, IL2CPP and Burst. (2) Unverified: the ContainsKey-then-indexer double lookup anti-pattern is missing.
-  - Findings: Z555-F01 (E4); item 2: none (audit claim, unverified)
+  - Fix: (1) No key-hash quality rule. On signed or float grid keys, Unity's `Vector3`, `Vector3Int` and `ValueTuple` hashes and raw `math.hash(floatN)` lose half to three quarters of their distinct values; xxHash32 (`math.hash(void*)`), Collections `xxHash3` and `HashCode.Combine` stay uniform. For managed `Dictionary`/`HashSet` grid keys, pass an `IEqualityComparer<T>` with a multiply-add plus finalizer; `HashCode.Combine` is uniform but slower and seeded per process. Hash values are the same on Mono, IL2CPP and Burst. (2) No float-key rule: default struct equality treats a NaN field as equal to itself on Mono and as unequal on IL2CPP, so an IL2CPP dictionary stores a NaN key twice and `ContainsKey` returns false, and Editor tests do not show it; a struct key with `float` or `double` fields needs `IEquatable<T>` with `float.Equals` semantics. (3) Unverified: the ContainsKey-then-indexer double lookup anti-pattern is missing.
+  - Findings: Z555-F01 (E4); item 2: D12-F02 (E1, E2), confirmed at run time by Z680-F01 (E5, E1); item 3: none (audit claim, unverified)
 
 ## knowledge/algorithms/complexity-discipline.md
 
@@ -95,8 +99,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/algorithms/container-costs.md
 
 - L— — **gap**
-  - Fix: Unverified: (1) the C# row lacks Unity-native containers (`NativeArray`, `NativeList`, `NativeHashMap`, `UnsafeList`, `FixedList*Bytes`, `FixedString`) and their Editor safety-check cost compared with players; (2) it lacks the access cost of a `List<T>` indexer versus an array versus a `Span<T>` on Mono and IL2CPP (list bounds check plus array bounds check, version field).
-  - Findings: none (audit claim, unverified)
+  - Fix: (1) Unverified: the C# row lacks Unity-native containers (`NativeArray`, `NativeList`, `NativeHashMap`, `UnsafeList`, `FixedList*Bytes`, `FixedString`) and their Editor safety-check cost compared with players. (2) It lacks the per-element access cost: a `List<T>` indexer is a non-inlined call with its own range check plus the array's on Mono and IL2CPP, and `foreach` over it a `MoveNext` call (see collection-internals.md L9); the `Span<T>` comparison is in bounds-check-elimination.md L14.
+  - Findings: item 1: none (audit claim, unverified); item 2: K08-F02 (E4, E3), Z040-F03 (E5, E4), F05-F04 (E1, E4)
 
 ## knowledge/algorithms/data-structure-selection.md
 
@@ -166,24 +170,25 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L14 "Fix: slice a Span first to fix the range, then iterate in the standard shape" — **missing backend split**
   - Fix: On Unity's Mono (x64) the slice removes no check and a span index loop runs about 1.5 times an array loop, so prefer the array (or pointers) in Mono-only hot loops. In a linked IL2CPP build (Release x64) span indexing is an il2cpp intrinsic (one unsigned compare plus pointer index), timed equal to array indexing. Unverified (audit): `Il2CppSetOption(ArrayBoundsChecks)` likely does not strip span checks.
   - Findings: F05-F04 (E1, E4), Z040-F03 (E5, E4)
+  - Conflict: A08-F03 and D08-F06 say IL2CPP span indexing runs the C# indexer with a generic-context lookup; Z040-F03 shows an il2cpp intrinsic in a linked build (MSVC x64) and says A08's probe ran without UnityLinker. Settle by reading the span loop's C++ from a linked 6.6 player build on clang and MSVC (research/merged/loops.md LOOPS-02).
 - L19 "generates its own checks, and relying on shape-based elimination is unreliable there" — **missing backend split**
   - Fix: Split by C++ compiler. MSVC 14.52 Release (Windows x64 IL2CPP) removes no bounds check: in read loops it hoists the field, null test and `Length` and folds the check into the loop compare; store loops reload a field array and `Length` every iteration. NDK clang removes the check only in simple read loops; K08-F01's "and vectorizes" holds only at `-O2` without LTO or with full LTO, not in shipped Android Release (`-Os`) or Master (ThinLTO). Unverified (audit): Burst emits checks only with safety checks on (normally Editor or development builds).
   - Findings: Z118-F03 (E4), K08-F01 (E4, E3), corrected by Z341-F02 (E4, E1)
 - L— — **gap**
-  - Fix: Add loop facts the file lacks: field-held arrays and `Length` are re-read every iteration on Mono (all loops) and on MSVC IL2CPP (store loops), so copy them to locals. Unverified (audit): also missing jagged versus multidimensional arrays and `List<T>` indexer cost.
-  - Findings: Z118-F02 (E4, E2, E0 for timings), Z118-F03 (E4)
+  - Fix: Add loop facts the file lacks: field-held arrays and `Length` are re-read every iteration on Mono (all loops) and on MSVC IL2CPP (store loops), so copy them to locals. Also missing (audit; now backed elsewhere): jagged versus multidimensional arrays (see memory-layout/hotpath-structure.md L5) and `List<T>` indexer cost (see algorithms/collection-internals.md L9).
+  - Findings: Z118-F02 (E4, E2, E0 for timings), Z118-F03 (E4); other items: see the entries named
 
 ## knowledge/compiler-runtime/branch-optimization.md
 
 - L5 "the JIT usually already emits cmov; read the assembly before acting" — **missing backend split**
-  - Fix: Unverified: this describes RyuJIT on x64. IL2CPP depends on clang or MSVC, ARM64 uses `csel`, Burst is LLVM, and the Mono JIT is unverified; say which backend and architecture.
-  - Findings: none (audit claim, unverified)
+  - Fix: That is RyuJIT. Unity's Mono x64 if-converts only a diamond whose arms are single integer instructions; float selects and multi-instruction arms stay branches, and ARM64 Mono never emits a conditional select. Burst, clang and MSVC (IL2CPP) already turn a ternary into a conditional move or `andps`, though Burst's x86 backend turns most branchless lower-bound shapes back into a branch. So bit-mask forms of abs, min, max and sign pay only on Mono with unpredictable data (a float sort-key xor mask ran 4.3 times faster than the ternary with random signs, Mono x64); elsewhere read the generated code.
+  - Findings: E06-F04 (E4, E1, E2), I15-F07 (E4), I01-F18 (E4, E2), M02-F04 (E5, E2, E4), K07-F14 (E3)
 - L6 "manual bit tricks: only when you've proven cmov wasn't emitted" — **missing condition**
   - Fix: Unverified: `(x - threshold) >> 31` gives a wrong mask when `x - threshold` overflows `int`; state the range precondition and show how the mask is applied.
   - Findings: none (audit claim, unverified)
 - L7 "Use the BCL versions of Math.Min/Max/Clamp (already optimal and vectorizable)" — **wrong**
-  - Fix: Each min/max form has its own NaN rule and cost per ISA. In Burst 2.0.0 (x64 and ARM64) `Math.Min(float)` and `MathF.Min` are the slowest forms; the ternary and `Mathf.Min` are one `minss` on x86 but two instructions on ARM64; `math.min` is one `fminnm` on ARM64 but four to six on x86. `math.clamp`/`math.saturate` turn NaN into the upper bound, `Mathf.Clamp` returns NaN. Pick by the NaN contract, then by target. Instruction counts, not timed. Unverified (audit): scalar BCL calls are not vectorized.
-  - Findings: Z162-F01 (E4, E2, E1)
+  - Fix: Each min/max form has its own NaN rule and cost per ISA. In Burst 2.0.0 (x64 and ARM64) `Math.Min(float)` and `MathF.Min` are the slowest forms; the ternary and `Mathf.Min` are one `minss` on x86 but two instructions on ARM64; `math.min` is one `fminnm` on ARM64 but four to six on x86. `math.clamp`/`math.saturate` turn NaN into the upper bound, `Mathf.Clamp` returns NaN. Signed zeros differ too: no min/max form is commutative on -0 and +0, and `math.min`/`max`/`clamp`/`saturate` give different zero signs in managed code, Burst x86 and Burst ARM64 (canonicalize before hashing results). Pick by the NaN and zero contract, then by target. Instruction counts, not timed. In Burst loops, a float min or max reduction vectorizes with `math.min`/`math.max` in the default float mode (a ternary does not; under `FloatMode.Fast` it stayed scalar), and a float argmin vectorizes in the value-plus-index form (`float4`/`int4` pairs with `math.select`, 4-5 times scalar). Unverified (audit): scalar BCL calls are not vectorized.
+  - Findings: Z162-F01 (E4, E2, E1), Z680-F05 (E5, E4, E1), B03-F22 (E1, E4), B15-F09 (E1, E4), I16-F02 (E4), Z326-F03 (E5, E4, E2)
 - L9 "Make branches predictable (more often useful than eliminating them): pre-sort or bucket" — **missing condition**
   - Fix: Unverified: the sort or bucketing cost must be amortized over the work it speeds up; the "toward 99%" hit rate on L11 is uncited.
   - Findings: none (audit claim, unverified)
@@ -235,11 +240,14 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/compiler-runtime/il2cpp-check-stripping.md
 
 - L7 "[Il2CppSetOption(Option.ArrayBoundsChecks, false)] // strip array bounds checks" — **missing condition**
-  - Fix: Unverified: state that the attribute has no effect on Mono or in the Editor, and that checks written in BCL code (the `Span<T>` and `List<T>` indexers) are likely not stripped (verify).
-  - Findings: none (audit claim, unverified)
+  - Fix: State the reach: the attribute removes il2cpp's per-access null checks and array bounds checks only; checks inside `List<T>`, `Dictionary` and other library code stay (span indexing untested). It changes code only in some loops: on NDK clang a single-array read loop already loses its checks (the attribute removes one hoisted null test), while a loop that also writes a second array becomes a vectorized copy only with both options off. Unverified (audit): it has no effect on Mono or in the Editor.
+  - Findings: A08-F03 (E4), K08-F06 (E4, E3), A08-F02 (E4), A06-F11 (E1); Mono and Editor part: audit claim, unverified
 - L8 "[Il2CppSetOption(Option.DivideByZeroChecks, false)]" — **wrong**
-  - Fix: Unverified: DivideByZeroChecks is already off by default (6000.6 Manual; il2cpp-generics-limits.md L12), so the line strips nothing and implies the check is on.
-  - Findings: none (audit claim, unverified)
+  - Fix: DivideByZeroChecks is already off by default (il2cpp-generics-limits.md L12), so the line strips nothing and implies the check is on. Add the consequence: with it off, an integer division by zero or `MinValue / -1` is plain C++ division with undefined behaviour; Burst never checks either, even with safety checks forced on (x64 faults, ARM64 `sdiv` returns 0, and the optimizer deletes a check placed after the division). Check every run-time divisor before dividing.
+  - Findings: A02-F17 (E4), A08-F04 (E4, E2), H03-F16 (E4, E1), B03-F05 (E1, E4); audit claim agrees
+- L— — **gap**
+  - Fix: Missing the class-init cost: on IL2CPP, `Math.Min`/`Max`/`Abs` call sites get a method prologue plus a `Math` class-init test (`Math.Min` stays a call), and a static method that reads a `static readonly` field gets the prologue and test in the caller and again in the inlined callee, while `const` folds away. `Mathf`, `Vector2`, `Vector3`, `Quaternion` and `Matrix4x4` call sites carry no test. Use `const` for numeric constants in hot IL2CPP code.
+  - Findings: K08-F08 (E4, E3), A02-F13 (E4), A01-F12 (E4)
 
 ## knowledge/compiler-runtime/il2cpp-compile-time.md
 
@@ -259,17 +267,23 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/compiler-runtime/il2cpp-generics-limits.md
 
 - L— — **gap**
-  - Fix: The fallback list on L5 lacks the depth limit: under OptimizeSpeed, IL2CPP silently compiles generic types nested more than 6 levels deep as fully shared code (an 8-level struct pipeline ran 3-6 times slower than on Mono), with no warning, and the Editor never raises the limit.
-  - Findings: Z040-F05 (E5, E4)
+  - Fix: (1) The fallback list on L5 lacks the depth limit: under OptimizeSpeed, IL2CPP silently compiles generic types nested more than 6 levels deep as fully shared code (an 8-level struct pipeline ran 3-6 times slower than on Mono), with no warning, and the Editor never raises the limit. (2) L5 treats generic virtual methods only as a run-time fallback; it lacks their code-size cross product. IL2CPP emits every instantiation of a generic method declared on an interface for every type that implements it, so a library whose interfaces declare generic methods and are implemented by many structs grows `GameAssembly.dll` with the square of its call sites: Cistern.ValueLinq 0.0.11 measured 6.1 MB at 8 sites and 17.1 MB (2.2 GB of C++) at 40, while `--generics-option=EnableFullSharing` (OptimizeSize) made it linear at 2,176 B per site (run-time cost not measured). For comparison, bytes per `Where/Select/Sum` site over a struct (Conservative stripping, MSVC x64): hand loop 864, LinqFaster 1,984, LinqAF 3,856, System.Linq 12,912. Review rule: search a library's IL for generic methods on interfaces and build it at two or three call-site counts before adopting it.
+  - Findings: item 1: Z040-F05 (E5, E4); item 2: Z771-F09 (E5, E4)
 
 ## knowledge/compiler-runtime/inlining.md
 
+- L8 "the call **blocks cross-function optimization**" — **missing backend split**
+  - Fix: Inlining brings that optimization only where the compiler optimizes across the inlined body. Unity's Mono inlines the `Vector3` operators (marked `AggressiveInlining`) but keeps the struct temporaries the inliner creates, so `Vector3` math written per component was still 1.4-2.8 times faster than the operators (6.6 Mono x64 player runtime, two runs on a loaded machine). IL2CPP's C++ compiler can remove such temporaries (not measured on 6.6). Hand-expand only measured Mono hot loops, or move them to Burst with `float3`.
+  - Findings: Z762-F02 (E5, E4, E3), A07-F07 (E4, E1)
 - L13 "a hint, not a command; the JIT still refuses when the body is too large" — **missing backend split**
   - Fix: That is CoreCLR. On IL2CPP 6.6 the attribute makes il2cpp emit a force-inline copy: a real force on clang targets (Android, iOS, Web), a hint on MSVC (Windows, Xbox). On Unity's Mono it lifts the 20-IL-byte limit, but not for methods with exception handlers, virtual calls, `stackalloc`, or a `throw new` of a non-corlib exception.
   - Findings: K04-F18 (E4, E1, E3), F05-F06 (E1, E4), Z007-F03 (E4, E1)
 - L20 "translated to a C++ inline hint, usually more aggressive" — **wrong**
   - Fix: IL2CPP: `AggressiveInlining` is a force on clang and a hint on MSVC; plain methods get no marker and are left to the C++ compiler. On Android Release (`-Os`) a plain callee inlines only up to cost 75 (337 at `-O2`), and nothing inlines across generated .cpp files (other assemblies, shared Generics files) without LTO. Mono: plain callees inline only up to 20 IL bytes; the attribute lifts that, with the exceptions above.
   - Findings: K04-F18 (E4, E1, E3), H01-F14 (E4, E1), F05-F06 (E1, E4)
+- L20 "Mono ⚠️ weak" — **missing condition**
+  - Fix: Name the math calls that never inline on Unity's Mono: `MathF.*` and float overloads such as `Math.Abs(float)` are icalls behind a ~300-byte managed-to-native wrapper (`Mathf.Abs` about 9 ns, `Mathf.Approximately` about 120 ns on the x64 player runtime); `Mathf`'s trig wrappers call icalls and `Mathf` has no `AggressiveInlining`; many UnityEngine math methods (`Quaternion.Euler`, `Slerp`, `LookRotation`, `Matrix4x4.inverse`, `TRS`, `Bounds.Contains` and others) are native calls. The double `Math.Sqrt`/`Abs`/`Floor` inline on x64; on ARM64 Mono no math call is an intrinsic. Keep these out of Mono hot loops, write own `AggressiveInlining` helpers, or move the loop to Burst.
+  - Findings: Z326-F06 (E5, E4), F02-F10 (E4, E5), F03-F04 (E4, E1), B19-F15 (E4), A07-F07 (E4, E1), A07-F18 (E1)
 - L21 "The JIT almost never inlines a method containing a `throw`" — **missing backend split**
   - Fix: That is CoreCLR's inliner. Unity's Mono: an inline `throw new` of a non-corlib exception blocks inlining even with `AggressiveInlining` (corlib exceptions built with string arguments do not); without the attribute neither the inline-throw nor the helper form inlines, with it only the helper form can. IL2CPP: the inline throw is already a cold block after the return; a `NoInlining` helper in the same class shrinks the function (25 against 42 ARM64 instructions at `-O2`), but one in another assembly adds register saves and loop reloads (33) unless the build uses full LTO; ThinLTO (Android Master default) does not help.
   - Findings: C02-F01 (E4, E1), F05-F06 (E1, E4), H01-F13 (E4, E1), Z341-F04 (E1, E4)
@@ -291,6 +305,9 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L14 "For benchmarking method, see benchmarking methodology" — **missing backend split**
   - Fix: BenchmarkDotNet measures CoreCLR (and Unity's Mono only outside the engine); it cannot measure IL2CPP, Burst, the Editor or players, and its MemoryDiagnoser reads 0 on Unity's Mono. Point Unity measurement to the Performance Testing package as well.
   - Findings: O10-F10 (E1, E4)
+- L— — **gap**
+  - Fix: The ladder has no loop-level layer and L3 (L10) lists no loop transforms, although which compiler does them differs by backend. Burst (LLVM 21) hoists invariant arithmetic, unswitches invariant `bool` and `switch` mode tests into separate loops, and fully unrolls constant trip counts up to about 56 short iterations, but does no partial or runtime unrolling of scalar loops; IL2CPP gets loop transforms from the platform C++ compiler; Unity's Mono applies none. On Mono and IL2CPP hoist invariant work by hand and, where a mode test in a measured hot loop matters, write one loop per mode. Do not hand-unroll by default: unrolling a loop-carried chain gains nothing (use independent accumulators), and hot loop bodies should stay within the micro-op cache (about 1.5K to 6K ops depending on core, halved under SMT). research/merged/loops.md proposes a new file, knowledge/compiler-runtime/loop-optimization.md.
+  - Findings: H03-F05 (E4, E1), H03-F17 (E4), H03-F06 (E4, E2, E1), G04-F05 (E1, E4), G11-F07 (E1, E4)
 
 ## knowledge/compiler-runtime/runtime-compatibility.md
 
@@ -330,6 +347,7 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L22 "in 90% of cases the safe API is already the same speed" — **missing backend split**
   - Fix: Holds on linked IL2CPP builds, where span indexing was timed equal to array indexing (Release x64). On Unity's Mono a span index loop runs about 1.5 times an array loop and only pointers avoid bounds checks, so in Mono-only hot loops the array or pointer form is faster.
   - Findings: Z040-F03 (E5, E4), F05-F04 (E1, E4)
+  - Conflict: same as bounds-check-elimination.md L14 (IL2CPP span indexing: A08-F03 and D08-F06 versus Z040-F03; clang builds not read).
 - L— — **gap**
   - Fix: Unverified: missing the Allow 'unsafe' Code / `allowUnsafeCode` requirement; Unity-native equivalents (`UnsafeUtility.As`, `AsRef`, `AddressOf`, `ReadArrayElement`, `MemCpy`, `PinGCArrayAndGetDataAddress`; `NativeArray` `GetUnsafePtr`); `FixedString` and `FixedList` as alternatives to fixed buffers; Burst pointer and `[NoAlias]` notes; pinning cost.
   - Findings: none (audit claim, unverified)
@@ -420,6 +438,9 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L4 "No hidden O(N) inside loops: `List.Contains`/`Remove(item)`/`IndexOf`" — **missing condition**
   - Fix: Unverified: for small N a linear scan over a contiguous array can beat hashing, and hash sets cost memory; give an N condition. Swap-remove changes element order; say so.
   - Findings: none (audit claim, unverified)
+- L5 "Hoist invariants out of loops (`GetComponent`, config lookups)" — **missing condition**
+  - Fix: Hoisting must also cover instance fields, statics, field-held arrays and their counts, and values read through `ref`, `in` or pointers: copy them into locals before a hot loop, keep sums, counters, output cursors and found flags in locals and write them back once after it, and take SoA member spans once per loop instead of a property per element (10-30 times slower on Mono and IL2CPP). Unity's x64 Mono JIT hoists nothing and reloads fields, statics, field-held arrays and `Length` every iteration; IL2CPP's C++ is built with `-fno-strict-aliasing`, so MSVC store loops reload a field array and `Length` each iteration (its read loops already hoist them); Burst does not hoist a conditional load through a `ref` or pointer parameter, nor keep a conditionally written pointer target in a register. Only when nothing (another thread, a called method, an aliasing store) changes those values during the loop.
+  - Findings: Z118-F02 (E4, E2, E0 for timings), A07-F03 (E1, E4), Z118-F03 (E4), K10-F08 (E3), Z483-F06 (E4), B08-F05 (E4), H03-F11 (E4, E2, E1), G04-F03 (E1)
 - L5 "across frames use a cache plus a dirty flag. [HARD RULE]" — **missing condition**
   - Fix: A dirty flag pays only when the source changes more often than the result is read and recomputation is expensive. If per-element work is cheap or most elements change, recompute everything (a predictable loop that Burst can vectorize); if the result can be updated incrementally, keep a running total; if few elements change and the work is expensive, keep a dirty list of indices instead of a per-element flag.
   - Findings: I02-F23 (E2)
@@ -427,8 +448,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: Unverified: applies to comparisons only; true distance is still needed for normalization and falloff, and sqrt latency is hardware-dependent. In Burst code the equivalents are `math.distancesq` and `math.lengthsq`.
   - Findings: none (audit claim, unverified)
 - L— — **gap**
-  - Fix: Unverified: no loop-level rules: `for` versus `foreach` over arrays, `List<T>` and `Span<T>`; copying fields and `Length` into locals because the JIT cannot prove there is no aliasing; bounds-check elimination.
-  - Findings: none (audit claim, unverified)
+  - Fix: Unverified: no loop-level rules: `for` versus `foreach` over `Span<T>`; bounds-check elimination. Now backed elsewhere: copying fields and `Length` into locals (L5 entry), and `List<T>` against array loops (collection-internals.md L9).
+  - Findings: none (audit claim, unverified); for the parts backed elsewhere see those entries
 
 ## knowledge/csharp-rules/write-data-types.md
 
@@ -614,8 +635,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: Generic APIs avoid boxing only when constrained: an unconstrained `T.Equals(T)` binds to `Object.Equals(object)` and boxes the argument for every value type, `int` included, on Mono and IL2CPP; `where T : IEquatable<T>` makes it a direct call with no box. Under IL2CPP OptimizeSize the shared body also pays runtime generic lookups.
   - Findings: K04-F03 (E4, E3)
 - L— — **gap**
-  - Fix: Add (1) default struct equality cost in Unity 6.6 (x64 Mono and IL2CPP): 30-2,400 ns and 0-176 B per `Equals`/`GetHashCode` call (Mono boxes receiver and argument, IL2CPP the argument; non-primitive fields come back boxed in a new `object[]`) against 1-23 ns and 0 B with `IEquatable<T>`; the hash XORs all fields, so swapped or equal values collide (coordinate key sets collapsed to 32 or 79 distinct hashes, dictionary hits about 100-1,800x slower), and its seed is a runtime address, so never persist it. Fix: `IEquatable<T>`, `Equals(object)` and a mixing `GetHashCode` (`System.HashCode.Combine`). (2) Struct keys without `IEquatable<T>` in `Dictionary`: hashing bypasses the comparer and the argument box happens per hash-matching entry; a key with only `Equals(object)` boxes per compared entry. (3) Unverified (audit): boxing through `string.Format`/`params object[]`, `Enum.HasFlag`/`ToString`, a struct passed as an interface-typed parameter, `is`/pattern matching through an interface.
-  - Findings: Z680-F01 (E5, E1), D01-F09 (E4), D12-F01 (E2, E1, E4), D12-F03 (E1, E4); item 3 audit claim, unverified
+  - Fix: Add (1) default struct equality cost in Unity 6.6 (x64 Mono and IL2CPP): 30-2,400 ns and 0-176 B per `Equals`/`GetHashCode` call (Mono boxes receiver and argument, IL2CPP the argument; non-primitive fields come back boxed in a new `object[]`) against 1-23 ns and 0 B with `IEquatable<T>`; the hash XORs all fields, so swapped or equal values collide (coordinate key sets collapsed to 32 or 79 distinct hashes, dictionary hits about 100-1,800x slower), and its seed is a runtime address, so never persist it. Fix: `IEquatable<T>`, `Equals(object)` and a mixing `GetHashCode` (`System.HashCode.Combine`). (2) Struct keys without `IEquatable<T>` in `Dictionary`: hashing bypasses the comparer and the argument box happens per hash-matching entry; a key with only `Equals(object)` boxes per compared entry. (3) A cast of a generic value to an interface (`value is IFoo f`, `(IFoo)(object)value`, IL `box !T` followed by `isinst` or `castclass`) allocates on every call on Mono and IL2CPP even when the type argument is a struct (Cistern.ValueLinq 0.0.11's struct-function overloads: 32-64 B and 99-226 ns per element); call through a constrained type parameter instead (`where TFunc : struct, IFunc<T>`), which does not box. `typeof(T) == typeof(int)` tests with a `(T)(object)` round trip back to the same type are folded and do not box. (4) Unverified (audit): boxing through `string.Format`/`params object[]`, `Enum.HasFlag`/`ToString`, a struct passed as an interface-typed parameter.
+  - Findings: Z680-F01 (E5, E1), D01-F09 (E4), D12-F01 (E2, E1, E4), D12-F03 (E1, E4); item 3: Z771-F02 (E5, E4), J09-F13 (E5, E4, E1) for the constrained form, A18-F06 (E4, E1) for the fold; item 4 audit claim, unverified
 
 ## knowledge/gc-allocation/closures-delegates.md
 
@@ -817,14 +838,26 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: The e-book example is Editor Mono main-thread code against a Burst-compiled job, one historical Editor measurement; treat it as such, not as a Burst-versus-Mono codegen ratio. Unverified (audit): the job side also gains from parallelism, which the ratio mixes in.
   - Findings: Z094-F08 (E5, E1, E4 via Z001-F03 and Z059-F12); parallelism part: audit claim, unverified
 - L3 "LLVM compiles the IL into vectorized native code targeting the CPU" — **missing condition**
-  - Fix: Unverified: Burst vectorizes only some loops; whether it does depends on loop shape, aliasing, branches and data layout.
-  - Findings: none (audit claim, unverified)
+  - Fix: Burst vectorizes only some loops: it needs a unit-step counter over a count known before the loop, no conditional loads on SSE4 and NEON, visible sizes for early-exit searches, and several accumulators (or `FloatMode.Fast`) for float reductions; may-alias pointers add runtime overlap checks, `float3` array-of-struct loops do not vectorize across elements, `FloatMode.Deterministic` turns loop vectorization off and the Web target has no SIMD. Details and findings in simd.md L33.
+  - Findings: H02-F07 (E1, E4), H02-F04 (E1, E4), H02-F05 (E1, E4), refined by Z069-F02 (E1, E4), D06-F09 (E4, E2), B08-F03 (E4, E1), H02-F09 (E1, E4), B01-F09 (E1, E4), B06-F16 (E4, E1)
 - L3 "targeting the CPU ... it works on mobile too (ARM NEON)" — **missing condition**
   - Fix: Unverified: name the target instruction sets and their conditions: SSE2/SSE4/AVX/AVX2 on desktop x64, ARMv7/ARMv8 NEON on mobile, and the Web (Wasm) case.
   - Findings: none (audit claim, unverified)
 - L7 "**Not allowed**: managed objects, classes, strings, ordinary arrays, boxing, or `throw` (restricted)." — **wrong**
   - Fix: Burst rejects managed objects, `new` of classes or arrays, boxing and non-readonly statics, but `static readonly` primitive and struct arrays compile and fold to constant data (index and `Length` in place only; never pass, write or nest them). Strings work only as literals or interpolation for `Debug.Log`, FixedString and exception messages; reading a `static readonly string` compiles silently into a bogus pointer. Simple `throw` compiles: the Editor catches and logs it, players abort, `finally` does not run on that path, `catch` is unsupported (BC1006). Guard throws with `[Conditional("ENABLE_UNITY_COLLECTIONS_CHECKS")]`, otherwise warning BC1370 and an abort in players.
   - Findings: B03-F01 (E1, E4), B03-F02 (E1, E4), B03-F04 (E1, E4), B03-F06 (E1, E4), B03-F08 (E1, E4), B03-F09 (E4), B03-F11 (E1, E4)
+- L8 "Prefer `Unity.Mathematics` (`math.xxx`, `float3`) over `Mathf` / `Vector3` for math" — **missing condition**
+  - Fix: Give the reason and the limit. In Burst, `Mathf` and `System.Math` calls compile to double-precision kernels (half the vector lanes) and `Matrix4x4 *` stays an out-of-line call, while `math.*` runs float kernels and the `float4` types are native SIMD types; batch transcendental calls (`sin`, `exp`, `log`, `pow`) over arrays so they vectorize (scalar calls go to SLEEF). Outside Burst, `math` transcendentals and rounding call `System.Math` in double and `float4x4` products run scalar (memcpy plus scalar math on Mono, scalar C++ on IL2CPP), so switching from `Mathf` gains nothing there. Conversions between UnityEngine and Mathematics types are inlined field copies: convert at the job boundary.
+  - Findings: B15-F03 (E4), B15-F04 (E4), D06-F04 (E4), B03-F21 (E1, E4), B15-F02 (E4, E1), I17-F15 (E4, E1), B15-F19 (E1), K07-F08 (E3)
+- L8 "they are slower in some cases and vectorize worse" — **wrong**
+  - Fix: Wrong for array-of-struct loops: Burst vectorizes loops over plain `float` fields and over `UnityEngine.Vector3` as interleaved groups, while loops over `float3` fields stay one element per iteration (Burst reads a `float3` as a 3-lane vector, which the loop vectorizer rejects). For full width store x, y and z as separate arrays or `float4` packs (see memory-layout/aos-to-soa.md L16).
+  - Findings: H02-F09 (E1, E4), B15-F14 (E4)
+- L9 "Use `Unity.Mathematics.Random` for random numbers (a value type, reproducible, one instance per thread)" — **missing condition**
+  - Fix: Add how and the pitfalls. In jobs create one generator per index with `Random.CreateFromIndex(index)` (a generator copied into parallel jobs repeats one sequence; the job-copy behaviour is not tested). It is xorshift32: a zero state returns 0 forever (the Editor throws on a zero seed, players do not check), small consecutive seeds give near-zero first draws (hash the seed), and it fails BigCrush and PractRand (splitmix64 or pcg32 cost about the same in C# where quality matters). On Mono keep the generator struct in a local inside the loop. A `System.Random` shared by several threads on Mono collapses to returning 0 permanently, and Unity's `System.Random` is the Knuth subtractive generator behind virtual calls: keep it out of hot code.
+  - Findings: B15-F16 (E1, E0 for the job copy), B15-F15 (E1, E4), I06-F11 (E2, E1, E4), Z069-F08 (E1), M03-F03 (E5, E2), E04-F15 (E4, E2)
+- L10 "Jobs > Burst > Inspector shows the generated assembly" — **missing condition**
+  - Fix: Add the compile-time check: `Loop.ExpectVectorized()` called unconditionally in a hot Burst loop's body fails compilation (BC1321) when the loop stops vectorizing. Do not put it inside an `if` (6000.6.11f1 reported BC1321 there, although the Manual says it gives no error); it is no width guard for float sums, because on ARMV8A an in-order float reduction counts as vectorized; and the Web (WASM32) target emits no SIMD, so the call fails Web builds: keep it out of code compiled for the Web.
+  - Findings: B06-F13 (E4, E1), H02-F10 (E1, E4), B06-F16 (E4, E1)
 - L10 "`[BurstCompile(CompileSynchronously = true)]` guarantees the first call already runs the optimized version" — **missing condition**
   - Fix: The flag matters in the Editor, where Play mode compiles Burst asynchronously and runs the managed version until compilation finishes. Unverified (audit): players are compiled ahead of time, so it has no effect there.
   - Findings: B13-F15 (E0, E1, E4); player part: audit claim, unverified
@@ -832,8 +865,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: In 6.6 managed code can call a `[BurstCompile]` static method directly (static, non-generic, in a non-generic `[BurstCompile]` type; anything else silently stays managed); IL post-processing turns the call into a function-pointer call. Each read of `FunctionPointer<T>.Invoke` creates a delegate (a new allocation under IL2CPP; Mono unverified), so cache it in a static field. A small function can be slower than plain C# because of the interop transition: pass a batch per call, never one element. Prefer jobs: in the manual's sqrt kernel a plain `IJobParallelFor` beat a batched function pointer 1.26x and an unbatched one 1.93x.
   - Findings: B03-F14 (E1, E4), B03-F27 (E1, E4), B19-F24 (E4, E1)
 - L— — **gap**
-  - Fix: Unverified: missing FloatMode/FloatPrecision, OptimizeFor, DisableSafetyChecks, `[NoAlias]`, Unity.Burst.CompilerServices hints and Burst intrinsics.
-  - Findings: none (audit claim, unverified)
+  - Fix: Missing: (1) FloatMode guidance. `FloatMode.Fast` allows reciprocals, reassociation and FMA contraction, folds `math.isfinite`, `math.isinf` and `x != x` to constants (`math.isnan` survives), deletes Kahan compensation and reassociates hand-written polynomials and range reductions: use it only where results may change and are tested with a tolerance. `FloatMode.Deterministic` sets flush-to-zero around each entry point, disables loop vectorization (integer loops too), ignores `FloatPrecision.Low`, rejects intrinsics (BC1305), and on ARMv7 sets no flush-to-zero without any diagnostic. FloatPrecision and default targets: see the Gaps entry "Burst float mode and default targets". (2) Aliasing: a may-alias affine loop still vectorizes behind runtime overlap checks that run on every loop entry, and each may-alias pointer pair raises the trip count below which the scalar loop runs; values reloaded from memory the loop may write block vectorization outright. Mark written raw pointers `[NoAlias]` when they cannot overlap and copy pointers and bounds held in a struct passed by `ref` into locals. (3) Types: `decimal` (16-byte software arithmetic) is documented as unsupported and only partly compiles; use `char` only as a 16-bit integer. (4) Unverified (audit): OptimizeFor, DisableSafetyChecks, Unity.Burst.CompilerServices hints and Burst intrinsics (hints and intrinsics are partly covered in branch-optimization.md and simd.md L29).
+  - Findings: item 1: B01-F08 (E1, E4), B15-F06 (E4, E1), B15-F07 (E4), I01-F32 (E4, E2), I17-F09 (E4), B01-F09 (E1, E4), Z059-F04 (E4), Z059-F05 (E4, E1); item 2: B08-F03 (E4, E1), B08-F04 (E4), B08-F05 (E4), Z069-F03 (E1, E4); item 3: B03-F18 (E1, E4); item 4: none (audit claim, unverified)
 
 ## knowledge/jobs-burst-dots/dots-2022-lts-ecosystem.md
 
@@ -978,8 +1011,11 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/measurement/deep-profiling.md
 
 - L11 "Leaving the support flag on costs nothing until the toggle is on." — **wrong**
-  - Fix: A Deep Profiling Support build is slower even when nobody profiles: Mono adds about 20 ns to every managed call and stops inlining (22.4 ns against 2.0 ns per call), IL2CPP about 4 ns (6.6 against 2.5 ns); recording then deep-profiles every call without the toggle. Never time anything in such a build and do not leave the flag on for ordinary captures (6000.6.11f1 Development players, Windows x64, one machine).
-  - Findings: O01-F11 (E5, E4, E1)
+  - Fix: A Deep Profiling Support build is slower even when nobody profiles: Mono adds about 20 ns to every managed call and stops inlining (22.4 ns against 2.0 ns per call), IL2CPP about 4 ns (6.6 against 2.5 ns); recording then deep-profiles every call without the toggle. Never time anything in such a build and do not leave the flag on for ordinary captures (6000.6.11f1 Development players, Windows x64, one machine). The line likely comes from Unity's 2022 profiling e-book, which says the same; drop it rather than cite the e-book.
+  - Findings: O01-F11 (E5, E4, E1), Z386-F04 (E1; E5/E4 through O01-F11)
+- L12 "add `-deepprofiling` to the player's arguments" — **wrong**
+  - Fix: Not the switch in 6000.6.11f1 players: a Deep Profiling Support player deep-profiles every call as soon as recording starts, with or without `-deepprofiling` (Mono Development player: about 99 ns per call recording without the argument, 106 ns with it). For automation, build with Deep Profiling Support and start recording. Same origin as L11 (2022 profiling e-book).
+  - Findings: O01-F11 (E5, E4, E1), Z386-F04 (E1; E5/E4 through O01-F11)
 - L12 "`adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity`" — **outdated for 6.6**
   - Fix: Unverified: Unity 6 Android projects default to GameActivity (UnityPlayerGameActivity), so the activity name may be wrong; verify for 6.6.
   - Findings: none (audit claim, unverified)
@@ -1055,6 +1091,9 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L6 "compare against the baseline, and alert when regression exceeds a threshold (say 15%)" — **missing condition**
   - Fix: A fixed percentage against a mean baseline (L7 records "mean X ns") is weaker than an interval test. Use independent sample units (rounds or process launches, A and B interleaved on the same device, Editor changeset and settings), compare medians with a rank-based interval against a relative threshold plus an absolute noise floor, and flag multimodal samples. Perfolizer's Mann-Whitney and equivalence tests are obsolete upstream; Pragmastat `Compare2` replaces them (Greater, Less or Inconclusive; at least 7 samples per side at its default misrate), run in CI tooling outside Unity.
   - Findings: C09-F12 (E1, E4), Z091-F05 (E5), Z091-F08 (E1)
+- L— — **gap**
+  - Fix: Missing a numeric-equivalence step: an optimization that can change precision, rounding, exception behaviour or evaluation order (float reassociation, `FloatMode.Fast`, a reciprocal multiply, another math library) ships only with a test that compares old and new results under a stated tolerance; changes that are exact by construction need none.
+  - Findings: C06-F16 (E1)
 
 ## knowledge/measurement/profiler-marker.md
 
@@ -1104,7 +1143,7 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: The IL allocation and boxing rules (PAC2000 to PAC2006) report mostly real issues, with false positives (cached non-capturing lambdas, constant `HasFlag`, `T == null`) and false negatives (boxing through a constrained `T`, `foreach` over an interface-typed list, `ToString`); review those patterns by hand.
   - Findings: Z762-F05 (E4, E2)
 - L5 "Fix Major issues first, especially in per-frame paths such as `Update`." — **wrong**
-  - Fix: Hot-path context never raises severity in 6.6 (allocations stay Info, boxing Moderate), contrary to the Manual; filter on the critical-context column. Its roots are ten MonoBehaviour messages followed through direct calls only: coroutines, physics stay callbacks, `OnGUI`, interface and generic callees are never marked; review those by hand.
+  - Fix: Hot-path context never raises severity in 6.6 (allocations stay Info, boxing Moderate), contrary to the Manual; filter on the critical-context column. Its roots are ten MonoBehaviour messages followed through direct calls only: coroutines and ECS system updates (both listed as hot in the 6.6 Manual; the module has no root for either), physics stay callbacks, `OnGUI`, interface and generic callees are never marked; review those by hand.
   - Findings: Z762-F04 (E4, E2)
 - L7 "**Custom rules** for project-specific checks (texture settings, sizes, or more complex rules)." — **missing condition**
   - Fix: Projects can add asset and settings rules (and Roslyn analyzers) but no IL code rules: the code-rule base class is internal.
@@ -1151,6 +1190,9 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 
 ## knowledge/memory-layout/advanced-allocation.md
 
+- L3 "≤512 B uses `stackalloc`" — **missing condition**
+  - Fix: (Extra: not in HANDOFF; Z799-F01 names this line next to three-tier-buffers.md L7.) Same fix as knowledge/zero-gc/three-tier-buffers.md L7 (512 B stays a sound default; bound larger buffers and recursion by the thread's stack: job workers unknown, Web 512 KB with silent overflow, IL2CPP threads on Android, Linux and macOS ignore `maxStackSize`); this line repeats that tier.
+  - Findings: Z799-F01 (E4, E1)
 - L3 "medium uses `ArrayPool<T>.Shared` rent/return" — **missing condition**
   - Fix: In Unity 6.6, `ArrayPool<T>.Shared` (the .NET Core 3.0 pool) trims its per-thread arrays after every GC, so steady rent/return re-allocates after each collection (Mono run; IL2CPP same IL, not run). Only the first array of a size per thread is lock-free; each further one held at once costs two monitor operations; a miss locks every per-core stack; arrays over 1,048,576 elements are never pooled; a single-thread hand pool was 4 to 6x faster (Mono x64, IL2CPP x64 Release). For per-frame main-thread scratch keep a resident buffer or a small owned pool; `ArrayPool<T>.Create()` does not trim but is not faster.
   - Findings: D08-F10 (E4), Z031-F02 (E5, E4, E1)
@@ -1242,8 +1284,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/memory-layout/data-oriented-pipeline.md
 
 - L14 "Steps that read the same data: merge them wholly or partly" — **missing condition**
-  - Fix: Unverified: merging steps (loop fusion) can raise register pressure or block vectorization, where splitting (fission) helps; the trade-off is unstated.
-  - Findings: none (audit claim, unverified)
+  - Fix: State who merges and when not to: Burst (LLVM 21.1.3) runs no loop fusion, distribution, interchange or unroll-and-jam, and Mono and IL2CPP do not fuse either (not probed), so the merge is written by hand. Keep a separate pass when an intermediate is reused by many outputs or the next step needs a global result first (reduction, prefix sum), and split a loop-carried recurrence from independent work so the independent part can vectorize. Unverified (audit): merging can also raise register pressure.
+  - Findings: H03-F01 (E1, E4), H03-F14 (E4), I17-F12 (E1, E4), I16-F03 (E2); register pressure: audit claim, unverified
 - L20 "it is loaded at most about once per frame instead of at scattered call sites" — **missing condition**
   - Fix: Unverified: this simplifies instruction-cache and ITLB behavior; the code-size and inlining trade-off and how to measure it are missing.
   - Findings: none (audit claim, unverified)
@@ -1272,9 +1314,13 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L3 "pass by value at ≤16 B, and above that use an `in` parameter" — **missing backend split**
   - Fix: The 16 B boundary holds only for System V x64 calls and Burst's internal x64 calls. Windows x64 (IL2CPP with MSVC, and Mono) passes every struct that is not 1, 2, 4 or 8 bytes as a hidden copy in memory, so `Vector3`, `float3` and `Vector4` are already stack copies. Burst's internal by-value limit is 12 B on ARM64 (every `float3`/`float4`/`int4` through memory) and 8 B on ARMv7.
   - Findings: Z162-F04 (E1, E4), Z162-F03 (E4), C11-F11 (E1, E4)
+- L3 "Avoid copying large mutable structs around." — **missing condition**
+  - Fix: Name the loop copies: `foreach` over an array and the `List<T>` indexer and `foreach` hand out element copies. For structs over about 16 B in hot loops read and update through `ref var e = ref arr[i]` or `foreach (ref readonly var e in span)`: on Unity's Mono `foreach` over a `List<T>` of 32-byte structs ran about 10 times slower than a `ref` loop over an array, and a `ref` local update 4.1 times faster than copy-in/copy-out (IL2CPP not timed). `CollectionsMarshal.AsSpan` is missing in Unity 6.6, so keep large structs in your own array plus count.
+  - Findings: M02-F01 (E5, E4, E2), M01-F08 (E5, E1, E2), A16-F05 (E1, E4), A11-F01 (E4)
 - L5 "`T[][]` or a flattened 1-D array is faster than `T[,]`" — **missing condition**
-  - Fix: Unverified: jagged arrays add a pointer chase and lose row locality, and Mono and IL2CPP implement multidimensional access differently; a flattened 1-D array is the robust choice, the rest depends on measurement.
-  - Findings: none (audit claim, unverified)
+  - Fix: `T[,]` is slower on both backends: a flat loop took 1.53 (Mono) and 0.58 (IL2CPP) ns per element against 3.03 and 1.04 for `int[,]` (x64), because under IL2CPP `GetLength` is a call and every `a[i, j]` reads the bounds block and checks both indices, and the loop is not vectorized. Flatten to `T[]` indexed `row * width + col` with the row offset in a local; for a 2D view type (`Span2D<T>`) loop over row spans, not its element indexer (2-3 times a flat loop). Whether jagged equals flat is open (see Conflict). Unverified (audit): jagged arrays add a pointer chase and lose row locality.
+  - Findings: J09-F03 (E5, E1), K08-F04 (E4), E05-F05 (E2, E1), D01-F18 (E1, E4 via A07-F09), N02-F15 (source; E4 via D01-F18); pointer-chase part: audit claim, unverified
+  - Conflict: D01-F18 says flatten instead of going jagged; K08-F04 and N02-F15 accept jagged or flat. No 6.6 timing compares jagged with flat; settle by timing both on Mono and IL2CPP (research/merged/loops.md LOOPS-07).
 - L6 "plus sequential iteration is an order of magnitude faster than jumping randomly" — **missing condition**
   - Fix: Unverified: "an order of magnitude" holds only for some data sizes and access patterns; state the conditions or drop the figure.
   - Findings: none (audit claim, unverified)
@@ -1282,8 +1328,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: On Unity's Mono a method with any exception clause (including the try/finally of `foreach` over `List<T>`) is never inlined and keeps handler-live locals in memory, so keep the `try` in an outer, non-hot method. IL2CPP emits C++ `try` blocks; in Burst `finally` does not run on the exception path and throws abort in players. `throw` is expensive everywhere. Unverified (audit): Web/wasm exception modes add overhead to try regions.
   - Findings: C10-F06 (E1, E4, E0), A07-F05 (E1); Web part: none (audit claim, unverified)
 - L— — **gap**
-  - Fix: `stackalloc` zero-initializes its buffer, and `SkipLocalsInitAttribute` is missing in Unity 6.6: a self-declared copy compiles, but Unity's Mono JIT ignores it by default (IL2CPP unverified).
-  - Findings: A11-F01 (E4), A11-F08 (E1, E4)
+  - Fix: `stackalloc` zero-initializes its buffer, and `SkipLocalsInitAttribute` is missing in Unity 6.6: a self-declared copy compiles and works (IL2CPP drops the `memset`, Unity's Mono x64 drops the `stackalloc` clear; Mono ARM64 always zeroes); see function-pointers.md L10 and its conflict. (Extra: corrected while folding in later entries; the earlier text said Mono ignores the attribute, which Z007-F02 corrects.)
+  - Findings: A11-F01 (E4), A11-F08 (E1, E4), corrected by Z007-F02 (E4, E1); A19-F10 (E1, E4)
 
 ## knowledge/memory-layout/struct-layout.md
 
@@ -1308,6 +1354,13 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L— — **gap**
   - Fix: Unverified: `Marshal.SizeOf` returns the marshaled size, not the managed one (no warning in the file); Unity's own `UnsafeUtility.SizeOf<T>()` is not mentioned.
   - Findings: none (audit claim, unverified)
+
+## knowledge/networking/latency-prediction.md
+
+- L20 "**[HARD RULE] True rollback, re-simulation and lag compensation need a deterministic simulation**" — **missing condition**
+  - Fix: Add the float facts per backend. Plain float math on Mono and IL2CPP is not reproducible across backends or machines: Unity starts Mono with float32 disabled, so float math runs in double (see Conflict), IL2CPP maps `Mathf` functions to each platform's C library, and conversion and FMA rules differ (Gaps entry "Float conversion and FMA differ per backend"). For state that must match, use fixed-point integers (bit-identical on every backend; a Q16.16 multiply vectorizes in Burst) or Burst with `FloatMode.Deterministic` on every entry point that computes it (it turns loop vectorization off, and on ARMv7 it sets no flush-to-zero, so it is not reproducible there). Before hashing, comparing or serializing raw float bits, canonicalize NaN and signed zeros: `float.NaN` is `FFC00000` on Mono and `7FC00000` on IL2CPP, a computed NaN `FFC00000` on x64 and `7FC00000` on ARM64, which payload survives `a + b` depends on operand order, `Math.Pow(1, NaN)`, `Math.Pow(NaN, 0)` and `Math.Pow(-1, ±∞)` return NaN on IL2CPP but 1 on Mono, and `math.min`/`max`/`clamp`/`saturate` give different zero signs in managed code, Burst x86 and Burst ARM64. Only "the value is NaN" is portable.
+  - Findings: A07-F04 (E4, E1), A02-F13 (E4), I01-F36 (E4, E2), B01-F09 (E1, E4), Z059-F05 (E4, E1), Z386-F01 (E5, E4, E1), Z680-F05 (E5, E4, E1)
+  - Conflict: A16-F19 says Unity's Mono keeps float arithmetic in single precision; A07-F04 reads `-O=-float32` in the 6000.6.11f1 Unity.dll and UnityPlayer.dll strings (E4), and K10-F02's Mono timings (float slower than double, E3) fit A07-F04. Settle in a Mono player with an expression whose float result differs from its double-rounded result, or a JIT dump of a float add.
 
 ## knowledge/physics/physics-colliders-2d.md
 
@@ -1384,14 +1437,14 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/platforms/web.md
 
 - L18 "**On** if you can require Firefox ≥ 89, Chrome ≥ 91, Safari ≥ 16.4" — **wrong**
-  - Fix: WebAssembly 2023 is on by default in new 6.6 projects; present it as the default, and turning it off as the choice for browsers older than Firefox 89, Chrome 91 or Safari 16.4. Besides smaller code it brings native Wasm exceptions and SIMD with auto-vectorization.
-  - Findings: Z094-F12 (E1; E4 via the findings it names)
+  - Fix: WebAssembly 2023 is on by default in new 6.6 projects; present it as the default, and turning it off as the choice for browsers older than Firefox 89, Chrome 91 or Safari 16.4. Besides smaller code it brings native Wasm exceptions and SIMD with auto-vectorization, but the SIMD reaches only code Emscripten compiles (IL2CPP output, engine, plug-ins built from source): Burst code on Web stays scalar (see the gap entry).
+  - Findings: Z094-F12 (E1; E4 via the findings it names), Z792-F02 (E1; E4 for Burst via B06-F16)
 - L19 "**Disk Size with LTO** for release builds (LTO builds are very slow)" — **missing condition**
-  - Fix: Disk Size with LTO is a size choice, not the fastest CPU code; Code Optimization also offers Runtime Speed with LTO. The 6.6 Manual recommends Disk Size where mobile browsers limit Wasm size. When scripts are the bottleneck, measure Runtime Speed with LTO against Disk Size with LTO.
-  - Findings: Z094-F12 (E1; E4 via the findings it names)
+  - Fix: Disk Size with LTO is a size choice, not the fastest CPU code; Code Optimization also offers Runtime Speed with LTO. The 6.6 Manual recommends Disk Size where mobile browsers limit Wasm size. When scripts are the bottleneck, measure Runtime Speed with LTO against Disk Size with LTO: Disk Size with LTO compiles at `-Oz`, which runs no loop vectorizer, so it also drops the SIMD128 auto-vectorization.
+  - Findings: Z094-F12 (E1; E4 via the findings it names), Z792-F02 (E1)
 - L— — **gap**
-  - Fix: Unverified: no statement that managed C# threads are unavailable on Web, that Wasm SIMD is 128-bit only, what limits Burst SIMD on Web, or what i64 and pointer operations cost under Wasm64.
-  - Findings: none (audit claim, unverified; file issue plus the audit Gaps list)
+  - Fix: Add the Web SIMD facts. Wasm SIMD128 is one fixed 128-bit width; Emscripten maps SSE up to SSE4.2 and NEON headers onto it, and only lane-wise 128-bit forms are native (variable shifts, gathers, float-to-int conversions and most 64-bit NEON forms are slow or scalar). The 6.6 Web toolchain compiles IL2CPP output and the engine with `-msimd128 -msse4.2` only when Target WebAssembly 2023 is on (default for new projects) or implied by wasm64 (Maximum Memory Size over 4 GB). Burst has no SIMD128 option, so Burst code on Web is scalar under every setting. Read from the toolchain's IL and strings; no `.wasm` was inspected. Unverified (audit): managed C# threads are unavailable on Web, and the cost of i64 and pointer operations under Wasm64.
+  - Findings: Z792-F02 (E1; E4 for Burst via B06-F16), Z792-F01 (E1), B06-F16 (E4, E1); threads and Wasm64 part: audit claim, unverified (file issue plus the audit Gaps list)
 
 ## knowledge/platforms/xr.md
 
@@ -1408,8 +1461,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: Spin-then-inflate is CoreCLR. On Unity's Mono and IL2CPP a contended `lock` never spins: the waiter blocks (condition variable or semaphore), so even a lock held for nanoseconds costs a kernel block and wake-up. IL2CPP also attaches and detaches a monitor record on every uncontended `lock` (several atomics plus an internal lock). `SpinLock`'s benefit on Unity was not measured.
   - Findings: C11-F08 (E1, E4)
 - L12 "an immutable snapshot (replacing a volatile reference wholesale) is frequently the faster answer" — **missing condition**
-  - Fix: Add memory-model rules for every backend: publish with `Volatile.Write` (or `volatile`, `Interlocked`, `lock`) and read once with `Volatile.Read` into a local. IL2CPP gives plain reference stores no release, so fence-free publication and double-checked locking on a plain field are not guaranteed on ARM64; a polling loop on a plain field is deleted by clang and becomes endless under MSVC, while the Editor (Mono) hides it. IL2CPP volatile accesses are full fences. Test threading code in an IL2CPP ARM64 player.
-  - Findings: Z055-F01 (E1, E4), Z055-F02 (E4, E1), Z055-F03 (E4, E1, E0 for an observed failure)
+  - Fix: Add memory-model rules for every backend: publish with `Volatile.Write` (or `volatile`, `Interlocked`, `lock`) and read once with `Volatile.Read` into a local. IL2CPP gives plain reference stores no release, so fence-free publication and double-checked locking on a plain field are not guaranteed on ARM64; a polling loop on a plain field is deleted by clang, becomes endless under MSVC and compiles to nothing in Burst, while the Editor (Mono) hides it. IL2CPP volatile accesses are full fences. Add the hardware-ordering rule: data published through a plain `int`/`bool` "ready" flag breaks on Mono ARM64 too (Mono's barrier comes only before reference stores), and on IL2CPP and Burst ARM64; publishing an object through a plain reference works on Mono ARM64 only by accident; a store-then-load handshake (set mine, read yours) can fail on x86 as on ARM unless `Thread.MemoryBarrier()` sits between the store and the load, and `Volatile` alone is not enough. Code tested only in the Editor or an x64 IL2CPP player proves nothing for an ARM64 IL2CPP player.
+  - Findings: Z055-F01 (E1, E4), Z055-F02 (E4, E1), Z055-F03 (E4, E1, E0 for an observed failure), H03-F10 (E4, E2, E1), Z791-F01 (E2, E1, E4 via A19-F01, A19-F03, A08-F14, Z163-F07)
 - L14 "The correct form of a parallel loop:" — **missing condition**
   - Fix: In Unity, `Parallel.For` runs part of the loop on the calling thread (called from the main thread it blocks the frame, and main-thread-only APIs or waits on the main thread fail or deadlock), allocates per call, competes with the job workers and hangs on the Web. Per-frame data-parallel work belongs in `IJobFor`/`IJobParallelFor` with Burst; keep `Parallel` for editor tools or offline work, with `MaxDegreeOfParallelism` and `localInit`/`localFinally`.
   - Findings: D14-F05 (E1, E4, E0 for timing)
@@ -1447,11 +1500,14 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: True for .NET intrinsics only. Unity's Burst intrinsics (X86 up to AVX2 with FMA, F16C, BMI1/2, POPCNT; Arm Neon v8.0-v8.2) compile everywhere but accelerate only under Burst. In Burst, each intrinsic, and each helper method that uses one, needs its own `IsXXXSupported` guard (else BC1200); write the dispatch as a ladder ending in plain C#. Unverified (audit): .NET dispatch uses `Sse2.IsSupported`/`AdvSimd.IsSupported`, not `Vector128.IsHardwareAccelerated`.
   - Findings: B06-F01 (E4, E1), B06-F03 (E4, E1), B06-F04 (E4, E1), B06-F05 (E4, E1), Z131-F06 (E4, E2)
 - L33 "Burst vectorizes automatically with per-platform SIMD (including NEON)" — **missing condition**
-  - Fix: Not on the Web: the WASM32 target emits no SIMD (every `IsXXXSupported` false, loops not vectorized). `Loop.ExpectVectorized` turns vectorization into a compile check (BC1321) besides the Inspector. Unverified (audit): auto-vectorization also depends on loop shape, aliasing (`[NoAlias]`), no early exit and FloatMode; strict-FP float reductions likely need FloatMode.Fast or manual `float4` accumulators.
-  - Findings: B06-F16 (E4, E1), B06-F13 (E4, E1)
+  - Fix: Not on the Web: the WASM32 target emits no SIMD (every `IsXXXSupported` false, loops not vectorized). `Loop.ExpectVectorized` turns vectorization into a compile check (BC1321) besides the Inspector (see burst.md L10 for its limits). Auto-vectorization also needs: (1) a unit-step `int` counter bounded by a count computed before the loop (`i += 2`, `i += 3` and `while (p < end)` pointer walks stay scalar; a short fixed inner loop inside a per-element loop blocks the outer loop until written out); (2) no aliasing doubt: may-alias pointer pairs add runtime overlap checks (mark written pointers `[NoAlias]`, copy struct-held pointers into locals); (3) early-exit searches vectorize only when LLVM sees the memory size and a constant maximum bound (`static readonly` arrays, `math.min(n, C)`-capped stack buffers), otherwise write multi-vector compares with `math.any` by hand; (4) float reductions stay one serial chain in the default float mode on x86 (an in-order reduction on ARM): use several `float4` accumulators or `FloatMode.Fast` where the order may change; integer reductions are split automatically only in loops Burst vectorizes (a `math.countbits` sum on X64_SSE4 stays one `popcnt` chain; four accumulators ran 2 times faster). `FloatMode.Deterministic` disables loop vectorization.
+  - Findings: B06-F16 (E4, E1), B06-F13 (E4, E1), H02-F07 (E1, E4), H03-F08 (E4, E1), H03-F09 (E4, E1), G02-F09 (E1, E4), B08-F03 (E4, E1), B08-F04 (E4), Z069-F03 (E1, E4), H02-F05 (E1, E4), refined by Z069-F02 (E1, E4), I01-F01 (E4, E2), M06-F01 (E5, E4, E2), D06-F09 (E4, E2), B06-F07 (E4), H02-F10 (E1, E4), I01-F08 (E4, E2), refined by Z326-F08 (E5, E4, E2), I01-F30 (E4, E2), B01-F09 (E1, E4)
+- L33 "keep the inner loop branch-free or use `math.select`" — **missing condition**
+  - Fix: The select-store form (load inputs unconditionally, write `o[i] = c ? a[i] : o[i]` or `math.select`) needs the whole range to be valid memory and no other thread writing those elements, because it rewrites every element. Conditional loads block vectorization on SSE4 and NEON (the default x64 and ARM targets) and conditional stores become a branch and a scalar store per lane there; on AVX2 they become masked stores, which are microcode (about 12 cycles each) on AMD Zen 1 to Zen 4. Where stores are rare the per-lane branch form can win; byte and short data get no masked store even on AVX2.
+  - Findings: H02-F03 (E1, E4), H02-F04 (E1, E4), G11-F02 (E4, E1, E2), G07-F11 (E1, E4)
 - L— — **gap**
-  - Fix: Add C++-compiler vectorization of IL2CPP code: MSVC (Windows IL2CPP, 14.52 Release `/Ox`) never auto-vectorizes a C# loop, because il2cpp emits loops as `goto` blocks, even with checks off or `fixed` pointers. NDK clang in Unity's Android Master (ThinLTO) leaves array `for`/`foreach` sums scalar but vectorizes the `Span<T>` loop (LTO Mode Full restores array loops); Release (`-Os`) vectorizes none. Burst intrinsic and hint content is also missing (B06; see L29, L33).
-  - Findings: Z118-F04 (E4, E5), Z341-F02 (E4, E1)
+  - Fix: Add C++-compiler vectorization of IL2CPP code: MSVC (Windows IL2CPP, 14.52 Release `/Ox`) never auto-vectorizes a C# loop, because il2cpp emits loops as `goto` blocks, even with checks off or `fixed` pointers. NDK clang in Unity's Android Master (ThinLTO) leaves array `for`/`foreach` sums scalar but vectorizes the `Span<T>` loop (LTO Mode Full restores array loops); Release (`-Os`) vectorizes none. Burst intrinsic and hint content is also missing (B06; see L29, L33). Also missing: loop tails (the Route A example at L10-23 shows only a scalar tail). In order of preference: pad data to a multiple of the vector width; re-process an overlapping last vector for idempotent out-of-place work (search, contains, `dst = f(src)`); mask the overlapped lanes to the identity for reductions; a scalar remainder loop last. On X64_SSE4 and ARMV8A a 32-bit loop needs 8 elements before any vector code runs and has no vector epilogue, and below 16 iterations a loop vectorizes only if no scalar tail is needed (AVX2 folds the tail into one masked operation), so size small fixed arrays in multiples of 4 (SSE4, NEON) or 8 (AVX2). Test the small-input case first, check the length before unsigned `length - width` arithmetic, and take start references with `MemoryMarshal.GetReference` (safe for empty buffers). Masked loads and stores are native only on AVX2 (32/64-bit lanes); on SSE and Neon they are emulated.
+  - Findings: Z118-F04 (E4, E5), Z341-F02 (E4, E1); tails: I11-F01 (E1, E4), H02-F02 (E1, E4), H02-F08 (E1, E4), D06-F10 (E4, E1), C07-F11 (E1, E4), C07-F12 (E1, E4), C07-F05 (E1, E4), I11-F02 (E1, E2, E4), C07-F10 (E1, E4 via A11)
 
 ## knowledge/span-simd-concurrency/span-family.md
 
@@ -1485,6 +1541,10 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L4 "Interpolated strings have a handler optimization in .NET 6+" — **missing condition**
   - Fix: Unverified: interpolated string handlers need C# 10; Unity 6.6 compiles C# 9, so they are unavailable there.
   - Findings: none (audit claim, unverified)
+- L4 "hot paths should still prefer TryFormat into a pooled buffer" — **missing condition**
+  - Fix: Add the float text rules. Default `ToString()` is G7 (float) or G15 (double) and loses precision; text that must parse back uses `"G9"` for float and `"G17"` for double (not `"R"`, see Conflict), always with `CultureInfo.InvariantCulture`. Unity formats every float and double through the C runtime (`_ecvt_s` on Windows, `snprintf` elsewhere) and re-parses the text, 0.4-1.2 µs per call on x64 Mono, which `TryFormat` does not remove: never format floats per frame. For shortest exact output at speed, a C# port of Cox's algorithm printed 4-30 times faster than `double.ToString("R")` on Mono.
+  - Findings: F02-F06 (E4, E5, E2), Z083-F01 (E1, E5), E01-F16 (E2, E1), Z680-F03 (E5, E4, E1, E2)
+  - Conflict: same as the Gaps entry "Shortest round-trip float text" (double "R" round trip: F02-F06 versus Z083-F01); `"G17"` is safe under both.
 - L5 "the default culture-sensitive comparison is an order of magnitude slower" — **wrong**
   - Fix: Unverified (audit): `string.Equals` and `==` are already ordinal; culture-sensitive defaults apply to `Compare`, `CompareTo`, `StartsWith(string)`, `EndsWith(string)` and `IndexOf(string)`; "order of magnitude" is uncited. Measured on Unity's Mono (x64): ordinal equality of two distinct equal-length strings costs about 51 ns at 9 chars and 258 ns at 65, `string.CompareOrdinal(a, b) == 0` 14 and 23 ns.
   - Findings: M06-F07 (E5, E4), E01-F10 (E2, E1, E4 via A06-F19)
@@ -1568,6 +1628,12 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L— — **gap**
   - Fix: Unverified: no note on the serialization and load cost of `[SerializeReference]` (managed references).
   - Findings: none (audit claim, unverified)
+
+## knowledge/unity-api/time-delta-handling.md
+
+- L— — **gap**
+  - Fix: Missing the float precision limit (the file covers caps and smoothing only): a float holds integers exactly only up to 2^24 (16,777,216) and its spacing grows with magnitude, so frame counters, ticks and long-running time belong in `int`, `long` or `double` (`Time.timeAsDouble`), not `float`. `Mathf.Epsilon` is the smallest denormal, not machine epsilon: never use it as a comparison tolerance; `Mathf.Approximately`'s relative tolerance fails near zero, so pick a tolerance for the value's scale.
+  - Findings: I01-F33 (E1, E2)
 
 ## knowledge/unity-api/update-architecture.md
 
@@ -1860,11 +1926,11 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 ## knowledge/zero-gc/three-tier-buffers.md
 
 - L7 "≤512 B, consumed within the current stack frame" — **missing condition**
-  - Fix: Unverified: the 512 B threshold is unsourced and lacks a stack-size condition (job worker threads, mobile IL2CPP thread stacks).
-  - Findings: none (audit claim, unverified)
+  - Fix: 512 B is far below every known thread stack in Unity 6.6 and stays a sound default; state the stack-size condition for larger buffers and recursion. Main thread: 1 MB on Windows (every player exe and Unity.exe reserve 1 MB) and iOS, 8 MB on macOS. Managed threads: 1 MB on Windows and iOS IL2CPP, 2 MB on Mono macOS and Linux; IL2CPP on Android, Linux and macOS ignores `maxStackSize` and uses the OS default (bionic 1 MiB minus 32 KiB, Apple secondary threads 512 KB, glibc the stack rlimit). Web: emscripten `STACK_SIZE` 512 KB for the whole call chain, and an overflow corrupts memory silently. Job worker stacks: unknown on every platform. The Manual's "Main Thread Block Size" (4 MB) and "Job Worker Block Size" (256 KB) are `Allocator.Temp` blocks, not stack sizes. Bound `stackalloc` lengths by a small constant and recursion depth, above all on job workers, the Web and 512 KB Apple secondary threads.
+  - Findings: Z799-F01 (E4, E1); K03-F04 (E0, E1; its 1 MB figure corrected by Z799-F01)
 - L7 "Don't repeatedly stackalloc large amounts inside a loop" — **wrong**
-  - Fix: Unverified: `stackalloc` memory is freed only when the method returns, so never `stackalloc` inside a loop; hoist it.
-  - Findings: none (audit claim, unverified)
+  - Fix: `stackalloc` memory is freed only when the method returns, on every Unity backend, so never `stackalloc` inside a loop body, whatever the size; allocate once before the loop and reuse the span.
+  - Findings: C12-F07 (E1; E4 via A15-F07); audit claim agrees
 - L8 "`ArrayPool<T>.Shared` rent/return, or a collection pool | KB–MB scale" — **missing condition**
   - Fix: Unity's `ArrayPool<T>.Shared` never pools arrays over 1,048,576 elements (the MB end of "KB–MB" for byte arrays), trims its per-thread arrays after every GC (re-allocation after collections), and costs two monitor pairs for each further array of a size held per thread; `Create()` does not trim but is slower. "`finally` must return it" is safe only when nothing else (job, callback, pending async I/O) still holds the buffer.
   - Findings: D08-F10 (E4), Z031-F02 (E5, E4, E1), D04-F21 (E1); audit claim agrees (max length)
@@ -1874,6 +1940,9 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
 - L12 "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" — **missing condition**
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L4 (unverified small-N condition).
   - Findings: none (audit claim, unverified)
+- L12 "hoist invariants" — **missing condition**
+  - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L5 (also hoist fields, statics, field-held arrays and counts, `ref`/pointer targets, and keep accumulators in locals); this line repeats that rule.
+  - Findings: Z118-F02 (E4, E2, E0 for timings), Z118-F03 (E4), B08-F05 (E4), H03-F11 (E4, E2, E1); full list in that entry
 - L12 "cache plus dirty flag across frames" — **missing condition**
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L5; this line repeats that rule.
   - Findings: I02-F23 (E2)
@@ -1884,8 +1953,8 @@ Files with fixes: 139. Entries by kind: wrong 101, outdated for 6.6 27, missing 
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-pools-boxing-logging.md L6 (`Transform` enumerator allocation, not boxing). Unverified (audit): `params T[]` allocates its array for any element type, not only `params object[]`.
   - Findings: B19-F12 (E4); `params` part: audit claim, unverified
 - L14 "temporary memory via `stackalloc` + `Span<T>` (≤512 B)" — **missing condition**
-  - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 (`stackalloc`). Unverified (audit): `stackalloc` inside a loop grows the stack until the method returns; the zero-init cost and `[SkipLocalsInit]` (self-declared under .NET Standard 2.1, needs `unsafe`) are not mentioned.
-  - Findings: A19-F10 (E1, E4), Z007-F01 (E4, E1); loop and SkipLocalsInit part: audit claim, unverified
+  - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 (`stackalloc`). `stackalloc` inside a loop grows the stack until the method returns on every Unity backend, so never inside a loop body (as zero-gc/three-tier-buffers.md L7). Unverified (audit): the zero-init cost and `[SkipLocalsInit]` (self-declared under .NET Standard 2.1, needs `unsafe`) are not mentioned.
+  - Findings: A19-F10 (E1, E4), Z007-F01 (E4, E1), C12-F07 (E1; E4 via A15-F07); SkipLocalsInit part: audit claim, unverified
 - L14 "or pools returned in `finally`/`using`" — **missing condition**
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 (return in `finally` only when nothing can still hold the buffer); this line repeats that rule.
   - Findings: D04-F21 (E1)
@@ -1925,12 +1994,26 @@ Open:
 - Double "R" round-trip failures (Gaps): F02-F06 reports 6 per million in ±1000 with both Unity's and an exact parser; Z083 found 0 of 196,622 with Unity's parser and about 76 per million with exact parsers. Settle by rerunning both probes on the same inputs and recording the failing bit patterns.
 - `[SkipLocalsInit]` route (`compiler-runtime/function-pointers.md` L10 and the `runtime-compatibility.md` row): the audit and the 6000.6 Manual call suppressing `localsinit` unsupported; A02-F04, A15-F07 and Z007-F02 show a self-declared attribute compiles and works on IL2CPP and Mono x64. Not a fact conflict: Mark decides whether knowledge may recommend a route the Manual lists as unsupported.
 - `Camera.main` cost (`csharp-rules/write-unity-api.md` L3, `rules/unity-csharp-core.md` L15): the audit says it is cached internally since 2020.2; B19-F16 (E4, E1) says every access in 6.6 is a native `FindMainCamera` call. The code reading favours B19-F16; a 6.6 player timing against a cached field on Mono and IL2CPP would close it.
+- IL2CPP span indexing (`compiler-runtime/bounds-check-elimination.md` L14, `compiler-runtime/unsafe.md` L22): A08-F03 and D08-F06 say the indexer runs the C# body with a generic-context lookup; Z040-F03 (E5, E4) shows an il2cpp intrinsic timed equal to arrays in a linked MSVC build and says A08's probe ran without UnityLinker. Settle by reading the span loop's C++ from a linked 6.6 player build on clang and MSVC (merged/loops.md LOOPS-02).
+- Jagged against flat arrays (`memory-layout/hotpath-structure.md` L5): D01-F18 says flatten instead of going jagged; K08-F04 and N02-F15 accept jagged or flat. Settle by timing jagged against flat on Mono and IL2CPP (LOOPS-07).
+- `List<T>.Count` caching (`algorithms/collection-internals.md` L9): K04-F05 (book) says cache it; K07-F12 shows 6.6 Mono inlines the 7-byte `get_Count`. IL2CPP is open: read the C++ and assembly of an uncached `for` over `List<T>` from a 6.6 IL2CPP build (LOOPS-05).
+- Mono float32 mode (`networking/latency-prediction.md` L20): A16-F19 says Unity's Mono keeps float arithmetic in single precision; A07-F04 (E4) reads `-O=-float32` in the 6000.6.11f1 binaries, and K10-F02's timings (E3) fit it. Settle in a Mono player with an expression whose float result differs from its double-rounded result, or a JIT dump of a float add (merged/numerics.md Conflicts).
+- Default x64 Burst targets (Gaps entry "Burst float mode and default targets"): B15-F05 follows the 6.6 Manual (SSE2 plus SSE4); Z059-F06 (E4) reads SSE2 plus AVX2 in the 6000.6.11f1 Editor IL. It decides whether FMA and `vroundps` are available by default. Settle by reading the target list in a player build's Burst output (merged/numerics.md Conflicts).
 
 Settled (an E4 or E5 finding outranks an unverified audit claim; keep the finding's version):
 - Collections safety checks in players (`jobs-burst-dots/job-rules-and-scaling.md` L12, `jobs-burst-dots/job-system.md` L32): no 6.6 player build, Development included, defines `ENABLE_UNITY_COLLECTIONS_CHECKS` (Z001-F03, E4). A Development-player leak probe would add runtime confirmation.
 - `sealed` and exact-type devirtualization (`compiler-runtime/devirtualization.md` L3, `design/patterns-branching.md` L12, `design/solid.md` L—, `memory-layout/data-oriented-pipeline.md` L27): `sealed` alone gives no direct call on 6.6 IL2CPP or Mono (A08-F08, K04-F17, Z011-F01, F03-F01, F05-F03, E4). Recheck after Unity upgrades.
 - Physics2D NonAlloc (`workflows/zero-gc-plan.md` L18): the methods exist but are obsolete and hidden (B19-F19, E4).
 - Frozen collections (`algorithms/collection-internals.md` L10): referenced by default from Unity 6.5, no NuGet package needed (A02-F11, E4).
+
+Settled in `merged/loops.md` and `merged/numerics.md` (finding against finding, by a condition or by generated code; each entry uses the settled version):
+- NDK clang vectorizing a plain array loop (`compiler-runtime/bounds-check-elimination.md` L19): K08-F01 holds only at `-O2` without LTO or with full LTO, not in Android Master ThinLTO or Release (Z341-F02).
+- Burst splitting integer reductions (`span-simd-concurrency/simd.md` L33): I01-F08 holds only for loops Burst vectorizes (Z326-F08).
+- Float argmin in Burst (`compiler-runtime/branch-optimization.md` L7): I01-F24's block form stays scalar for floats; Z326-F03's value-plus-index form vectorizes and is faster (I01-F24's form stays the int alternative).
+- Early-exit vectorization (`span-simd-concurrency/simd.md` L33, `jobs-burst-dots/burst.md` L3): H02-F05's "constant-size local buffers only" is refined by Z069-F02 (also `static readonly` arrays and `math.min`-capped buffers).
+- IL2CPP float-to-int on ARM64 (Gaps entry "Float conversion and FMA differ per backend"): A16-F19's x86 emulation holds only for MSVC ARM64; clang ARM64 saturates (Z163-F04).
+- `FloatPrecision.Low` scope (Gaps entry "Burst float mode and default targets"): only `sin`, `cos`, `pow`, `exp10` and `fmod` change (Z069-F06), not most transcendentals (B15-F08, I17-F03, I17-F07).
+- Utf8Parser for floats (`span-simd-concurrency/string-parsing.md` L3): E08-F09's recommendation holds for speed only; Z131-F01 shows it is not correctly rounded.
 
 ## Gaps: no file covers this
 
@@ -1946,8 +2029,8 @@ Errors and checks from `HANDOFF.md` that name no knowledge file and that no file
   - Fix: Under IL2CPP's clang flags (`-fno-strict-aliasing`), a store loop over a managed array re-reads `Length` every iteration and does not vectorize; the same loop over `Span<T>` or a `fixed` pointer does. `fixed` on a null array is undefined behavior that clang deletes, so its player behavior is untested. Applies to clang targets (Android, iOS, Web), not MSVC (see `span-simd-concurrency/simd.md` for Z118-F04). Closest files: `compiler-runtime/bounds-check-elimination.md`, `span-simd-concurrency/simd.md`.
   - Findings: H01-F03 (E4)
 - `Volatile` and `Interlocked` cost per backend (HANDOFF lines 225, 236, 251, 253, 269) — **gap**
-  - Fix: No file gives the per-backend mapping. IL2CPP: `Volatile.*` and `Interlocked.CompareExchange`/`Exchange` inline; `Increment`, `Add`, `Read` and `Thread.Volatile*` are runtime calls; every volatile access carries a full fence, which on Windows x64 is a locked instruction called out of line in Release and inlined only in Master. Burst ARMV8A `Interlocked` uses `ldaxr`/`stlxr` with no `dmb`, so it is not a full fence. A misaligned `Interlocked` faults on ARM64 on both backends except inside a 16-byte block on LSE2 cores. Closest file: `span-simd-concurrency/concurrency-async.md` (its L12 entry covers only publication rules).
-  - Findings: F07-F01 (E4, E1), Z011-F05 (E1, E4, E2), Z011-F12 (E4), Z163-F07 (E1, E4), Z055-F06 (E2, E1, E4, E0), Z163-F08 (E1)
+  - Fix: No file gives the per-backend mapping. IL2CPP: `Volatile.*` and `Interlocked.CompareExchange`/`Exchange` inline; `Increment`, `Add`, `Read` and `Thread.Volatile*` are runtime calls; every volatile access carries a full fence, which on Windows x64 is a locked instruction called out of line in Release and inlined only in Master. Burst ARMV8A `Interlocked` uses `ldaxr`/`stlxr` with no `dmb`, so it is not a full fence. A misaligned `Interlocked` faults on ARM64 on both backends, except on LSE2 cores, where one inside a 16-byte block runs and one crossing a 16-byte boundary may fault or run (the Arm ARM leaves it CONSTRAINED UNPREDICTABLE; the fault Z163-F08 reports is QEMU's choice): align atomics naturally. Closest file: `span-simd-concurrency/concurrency-async.md` (its L12 entry covers only publication and ordering rules).
+  - Findings: F07-F01 (E4, E1), Z011-F05 (E1, E4, E2), Z011-F12 (E4), Z163-F07 (E1, E4), Z055-F06 (E2, E1, E4, E0), Z163-F08 (E1), refined by Z386-F05 (E1; E4 through Z163-F07)
 - `ConcurrentDictionary` and timer costs in Unity's class library (HANDOFF lines 254, 256) — **gap**
   - Fix: No file covers them. `TryRemove` takes the stripe lock on a miss (guard with `TryGetValue`); struct value updates allocate a node; a capturing `GetOrAdd` lambda allocates 160-178 B per call, hits included (use the `TArg` overload with a static lambda); the factory can run several times per key under contention (use `Lazy<T>` when it must run once). `Task.Delay(1)` keeps the timer thread spinning and each timer firing re-sorts all live timers (24 ms per firing at 10,000). Closest files: `span-simd-concurrency/concurrency-async.md`, `unity-api/antipatterns-b18-b20.md` (B18 names `Task.Delay`).
   - Findings: Z031-F04 (E5, E4, E2), Z031-F05 (E5, E4, E2), Z031-F06 (E5, E4, E2), Z084-F04 (E4)
@@ -1972,8 +2055,9 @@ Errors and checks from `HANDOFF.md` that name no knowledge file and that no file
 - Burst float mode and default targets (HANDOFF lines 252, 255) — **gap**
   - Fix: Float mode belongs to the entry point: a Deterministic helper called from Burst code in another mode compiles in the caller's mode without a warning; under Deterministic, `FloatPrecision.Low` is ignored. `FloatPrecision.Low` changes only `sin`, `cos`, `pow`, `exp10` and `fmod` (Low `fmod` is wrong once |x/y| reaches 2^31; Low `pow` drops NaN and infinity rules). The 6000.6.11f1 Editor defaults x64 Burst targets to SSE2 + AVX2, not the Manual's SSE2 + SSE4. Closest file: `jobs-burst-dots/burst.md` (its gap entry lists FloatMode/FloatPrecision as missing).
   - Findings: Z059-F03 (E4), Z059-F04 (E4), Z069-F06 (E4, E1), Z059-F06 (E4, E1)
+  - Conflict: B15-F05 (E1 from the Manual, E4 for the per-target code) gives SSE2 plus SSE4 as the default x64 targets; Z059-F06 reads SSE2 plus AVX2 in the 6000.6.11f1 Editor IL. Settle by reading the target list in a player build's Burst output.
 - Float conversion and FMA differ per backend (HANDOFF line 269) — **gap**
-  - Fix: `(uint)` of a negative float is 0 on ARM64 IL2CPP (saturating `fcvtzu`) and wraps on x64; IL2CPP ARM64 does not fuse multiply-add, Burst fuses only under `FloatMode.Fast`. Matters for cross-platform determinism. Closest file: none (no numerics topic; `algorithms/antipatterns-a1-a6.md` and `gc-allocation/gc-strategy.md` mention determinism only in passing).
+  - Fix: `(uint)` of a negative float is 0 on ARM64 IL2CPP (saturating `fcvtzu`) and wraps on x64; IL2CPP ARM64 does not fuse multiply-add, Burst fuses only under `FloatMode.Fast`. Matters for cross-platform determinism. Closest file: `networking/latency-prediction.md` (its Determinism section; its L20 entry points here); research/merged/numerics.md proposes a new numerics file.
   - Findings: Z163-F04 (E2, E4, E1)
 - Small objects and statics share cache lines (HANDOFF lines 270, 262) — **gap**
   - Fix: Unity's Boehm heap hands out small objects 32 bytes apart, also when two threads allocate at the same moment, so allocating counters as separate objects does not separate their cache lines (Toub's .NET fix does not carry over). Mono and IL2CPP keep a class's statics in one small block next to other runtime allocations, so a static written by one thread can false-share. Pad explicitly. Closest file: `memory-layout/false-sharing.md`.
@@ -1995,3 +2079,6 @@ Errors and checks from `HANDOFF.md` that name no knowledge file and that no file
 - Managed stripping and very large generic libraries (HANDOFF line 281) — **gap**
   - Fix: Managed Stripping Level Minimal leaves plugin DLLs unstripped. A very large generic library then makes IL2CPP builds impractical (LinqAF's 26 MB DLL: il2cpp.exe reached 24 GB with no output); Conservative stripped it to 13 KB. Check plugin DLL size and the stripping level before adopting a generic-heavy library. Closest files: `compiler-runtime/il2cpp-compile-time.md`, `zero-gc/library-selection.md`.
   - Findings: Z771-F06 (E5, E4)
+- Division cost on Apple cores (HANDOFF Z790 entry) — **gap**
+  - Fix: No file covers division cost per core, and G04-F09's x86 rules (keep run-time-divisor division in `int`, not `long`; a float divide costs 6-19 multiplies) do not transfer to Apple cores. Firestorm (P core): `sdiv`/`udiv` 7-9 cycles at one per 2 cycles, 64-bit about as fast as 32-bit; a vector float divide 8 cycles at one per cycle, so hoisting `1f / d` saves less than on Skylake, and an estimate-plus-Newton reciprocal (`frecpe` plus two `frecps` steps) is slower in latency than one `fdiv`. Icestorm (E core): integer division is not pipelined, up to 21 cycles for 64-bit slow cases, so a hash `% length` in a job is several times dearer there; power-of-two masks stay the portable fix. Hardware tables, not measured in Unity. Closest: research/merged/numerics.md NUMERICS-24 (states the Skylake 4-14x gap without this condition) and NUMERICS-33 (reciprocal estimates), both proposing new files.
+  - Findings: Z790-F02 (E1), G04-F09 (E1, E4; holds for x86 cores)

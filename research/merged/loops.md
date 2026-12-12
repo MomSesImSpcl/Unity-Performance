@@ -1,6 +1,6 @@
 # Merged findings: loops
 
-Status: done (ID check passed: 186 of 186 input IDs placed exactly once, 143 in candidate Evidence lines, 5 in Dropped, 38 in Coverage; none missing, none duplicated, no unknown IDs)
+Status: done (ID check passed: 186 of 186 input IDs placed exactly once, 143 in candidate Evidence lines, 5 in Dropped, 38 in Coverage; none missing, none duplicated, no unknown IDs). 2026-12-12 cross-pilot check: I06-F02, I01-F28 and I01-F38 were homed in both LOOPS-19 and numerics.md; they now stay homed in numerics and LOOPS-19 cites them.
 Inputs: 186 findings read (every finding in research/findings/*.md whose Topics line includes `loops`, including Z782-F03, which appeared during the run), plus the loop-related entries of research/HANDOFF.md "Errors found in existing knowledge"; 2026-12-12.
 
 Reading notes: each input finding ID has exactly one home, either in one candidate's Evidence line, in Dropped or in Coverage. Rule, Conflicts and Verify lines may mention IDs homed elsewhere. Knowledge line numbers refer to origin/main.
@@ -211,7 +211,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Do not apply when: the divisor changes per element; exact float division semantics are required (reciprocal multiply rounds differently).
 - Backends: Burst 2.0.0 (X64_SSE4, AVX2, ARMV8A_AARCH64 probed); Mono and IL2CPP same C# shapes, not probed (Mono leaves 64-bit constant division as a hardware divide).
 - Mechanism: hardware division takes 10 to 20+ cycles, is poorly pipelined and never vectorizes in Burst on x86 (one scalar `div` per element); multiply-based forms vectorize.
-- Evidence: Burst E4 I06-F02, I01-F28, I01-F38, H02-F11; general E1 E02-F16 (shift and mask instead of signed `/ 32` and `% 32`).
+- Evidence: Burst E4 I06-F02 (homed in NUMERICS-25), I01-F28 (homed in NUMERICS-23), I01-F38 (homed in NUMERICS-26), H02-F11; general E1 E02-F16 (shift and mask instead of signed `/ 32` and `% 32`).
 - Conflicts: none.
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (strength reduction; missing everywhere).
 - Verify: Mono and IL2CPP timing of `% n` against the conditional subtract.
