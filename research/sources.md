@@ -1890,3 +1890,27 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z788 | fast-pack/FastPFOR | https://github.com/fast-pack/FastPFOR | done | read; Z771-F05 |
 
 | Z789 | Cistern.ValueLinq AOT report | https://manofstick.github.io/Cistern.ValueLinq/Benchmark/Reports/Results/aot-report.html | skipped | NativeAOT, not IL2CPP; IL2CPP slope is Z771 Left to do |
+
+| Z790 | Apple Firestorm microarchitecture (Dougall Johnson) | https://dougallj.github.io/applecpu/firestorm.html | todo | public Apple core latency and buffer data; substitute for gated Z403 (found by coverage.md) |
+
+| Z791 | Weak vs. Strong Memory Models (Preshing) | https://preshing.com/20120930/weak-vs-strong-memory-models/ | todo | ARM vs x86 reorderings; frames an ARM64 litmus probe (found by coverage.md) |
+
+| Z792 | Emscripten: Using SIMD with WebAssembly | https://emscripten.org/docs/porting/simd.html | todo | -msimd128, autovectorization, emulated SSE/NEON forms on wasm (found by coverage.md) |
+
+| Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | todo | SoA and blocked AoSoA layouts vs gathers (found by coverage.md) |
+
+| Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | todo | sparse-set storage (found by coverage.md) |
+
+| Z795 | Handles are the better pointers (Andre Weissflog) | https://floooh.github.io/2018/06/17/handles-vs-pointers.html | todo | index-plus-generation handles (found by coverage.md) |
+
+| Z796 | Implementation of A* (Red Blob Games) | https://www.redblobgames.com/pathfinding/a-star/implementation.html | todo | BFS, Dijkstra, A* in C#, priority-queue choices (graph traversal gap) (found by coverage.md) |
+
+| Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | todo | fixed grid first, quadtrees as variants (found by coverage.md) |
+
+| Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | todo | lock cost vs hold time and contention (found by coverage.md) |
+
+| Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | todo | 1 MB default reserve, guard page; bounds stackalloc rules (found by coverage.md) |
+
+| Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | todo | iOS/macOS main and secondary thread stack sizes (found by coverage.md) |
+
+| Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | todo | ports, front end, bandwidth, dependency chains, OoO buffers (found by coverage.md) |
