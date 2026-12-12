@@ -1875,7 +1875,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z781 | Mozilla bug 1596844 | https://bugzilla.mozilla.org/show_bug.cgi?id=1596844 | skipped | covered by Z680-F04 |
 
-| Z782 | hadashiA/VContainer | https://github.com/hadashiA/VContainer | todo | DI container MessagePipe Unity docs lead with; 1.14+ open-generic publishers on 2022.1+; resolve cost, IL2CPP code generation and allocation claims unchecked (found by Z483) |
+| Z782 | hadashiA/VContainer | https://github.com/hadashiA/VContainer | done | F01 (package, codegen, stripping), F02 (resolve cost), F03 (PlayerLoop and tick-loop cost) |
 
 | Z783 | com.unity.project-auditor-rules package manual 3.2 | https://docs.unity3d.com/Packages/com.unity.project-auditor-rules@3.2/manual/index.html | skipped | covered by Z762-F03 (3.2.0 installed and probed on 6000.6.11f1) |
 
@@ -1883,9 +1883,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z785 | Cistern.Linq | https://github.com/manofstick/Cistern.Linq | skipped | history only; Z771-F01 covers Cistern.ValueLinq |
 
-| Z786 | NoAlloq | https://github.com/VictorNicollet/NoAlloq | todo | LINQ over Span<T> as ref structs with caller-supplied buffers; check C# 9/netstandard2.1 fit (found by Z771) |
+| Z786 | NoAlloq | https://github.com/VictorNicollet/NoAlloq | done | F04 |
 
-| Z787 | LinqGen | https://github.com/cathei/LinqGen | todo | source generator emitting non-generic per-query code for AOT/Unity; may avoid per-instantiation IL2CPP code (Z555-F05) (found by Z771) |
+| Z787 | LinqGen | https://github.com/cathei/LinqGen | done | F05 (generator in 6.6, emitted code, `ToList` layout, timings), F06 (IL2CPP code size per call site) |
 
 | Z788 | fast-pack/FastPFOR | https://github.com/fast-pack/FastPFOR | done | read; Z771-F05 |
 
@@ -1914,3 +1914,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | todo | iOS/macOS main and secondary thread stack sizes (found by coverage.md) |
 
 | Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | todo | ports, front end, bandwidth, dependency chains, OoO buffers (found by coverage.md) |
+
+| Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | todo | baseline of VContainer's 5-10x faster claim; reflection baking and IL2CPP costs unchecked (found by Z782) |
+
+| Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | todo | DI container in VContainer's benchmark project; resolve cost and IL2CPP behaviour unchecked (found by Z782) |
+
+| Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | todo | runtime generic lookups in nested struct LINQ (CoreCLR), cited by LinqGen; background for Z555-F05 and J02-F14 (found by Z782) |
+
+| Z805 | Unity forum: IL2CPP max nested generic types | https://forum.unity.com/threads/il2cpp-max-nested-generic-types.540534/ | todo | claimed IL2CPP generic nesting limit on struct-LINQ chain depth; unverified on 6.6 (found by Z782) |
+
+| Z806 | Like regular LINQ but faster and without allocations | https://blog.devgenius.io/like-regular-linq-but-faster-and-without-allocations-is-it-possible-3d4724632e2a | todo | limits of struct LINQ, linked from LinqGen's README (found by Z782) |
