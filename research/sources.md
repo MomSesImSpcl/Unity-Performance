@@ -1895,17 +1895,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z791 | Weak vs. Strong Memory Models (Preshing) | https://preshing.com/20120930/weak-vs-strong-memory-models/ | todo | ARM vs x86 reorderings; frames an ARM64 litmus probe (found by coverage.md) |
 
-| Z792 | Emscripten: Using SIMD with WebAssembly | https://emscripten.org/docs/porting/simd.html | todo | -msimd128, autovectorization, emulated SSE/NEON forms on wasm (found by coverage.md) |
+| Z792 | Emscripten: Using SIMD with WebAssembly | https://emscripten.org/docs/porting/simd.html | done | F01 (what wasm SIMD128 offers and what Emscripten emulates), F02 (which Unity 6.6 Web code gets SIMD128, under which Player settings) |
 
-| Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | todo | SoA and blocked AoSoA layouts vs gathers (found by coverage.md) |
+| Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | done | F03 (blocked SoA / AoSoA as a Unity 6.6 layout condition), F04 (coherent-branch, uniform, 32-bit and tiling rules mapped to Burst); gathers and plain  |
 
-| Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | todo | sparse-set storage (found by coverage.md) |
+| Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | done | F05 (sparse-set operations, when they win against hash maps and Entities chunks); read with its 'part 2, insights' follow-up for removal and groups |
 
-| Z795 | Handles are the better pointers (Andre Weissflog) | https://floooh.github.io/2018/06/17/handles-vs-pointers.html | todo | index-plus-generation handles (found by coverage.md) |
+| Z795 | Handles are the better pointers (Andre Weissflog) | https://floooh.github.io/2018/06/17/handles-vs-pointers.html | done | F06 (generation handles: check, slot retirement, `ref` lifetime, when they win) |
 
-| Z796 | Implementation of A* (Red Blob Games) | https://www.redblobgames.com/pathfinding/a-star/implementation.html | todo | BFS, Dijkstra, A* in C#, priority-queue choices (graph traversal gap) (found by coverage.md) |
+| Z796 | Implementation of A* (Red Blob Games) | https://www.redblobgames.com/pathfinding/a-star/implementation.html | done | F07 (BFS, Dijkstra, A* shapes and priority-queue choices on Unity 6.6) |
 
-| Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | todo | fixed grid first, quadtrees as variants (found by coverage.md) |
+| Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | skipped | Covered by I02-F25 (the same Nystrom chapter, read under I05: grid first, quadtree/k-d/BSP trade-offs, counting-sorted grid shape for Unity), B16-F23  |
 
 | Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | todo | lock cost vs hold time and contention (found by coverage.md) |
 
@@ -1927,4 +1927,14 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z807 | VS Developer Community 11190143: x64 VCRuntime 14.51/14.52 masked AVX-512 copies slow at page end (Zen 5) | https://developercommunity.visualstudio.com/t/11190143 | done | read in the browser pane by the coordinator; Z386-F06 |
 
-| Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | todo | 32-item Unity staff checklist tied to the DOTS e-book; one triage pass against I02, Z094-F08/F09 and knowledge dod files (found by Z386) |
+| Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | skipped | Duplicate of B13: the same Brian Will article (Unity Learn 'General C# and DOTS-specific performance tips') republished by TechnicalContentTeam on Uni |
+
+| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | todo | entity id bit layout, paged sparse arrays and groups, missing from the Z794 posts (found by Z792) |
+
+| Z810 | BitSquid: Managing decoupling part 4, the ID lookup table | http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html | todo | index-plus-generation table with an in-place free list (found by Z792) |
+
+| Z811 | Molecular Matters: Adventures in data-oriented design part 3c, external references | https://blog.molecular-matters.com/2013/07/24/adventures-in-data-oriented-design-part-3c-external-references/ | todo | handle bit layouts and generation checks (found by Z792) |
+
+| Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | todo | measured heaps with and without decrease-key; backs the duplicate-insert rule (found by Z792) |
+
+| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | todo | C# heap Red Blob recommends; Unity and IL2CPP compatibility unchecked (found by Z792) |
