@@ -1853,13 +1853,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z770 | dotnet/runtime Utf8JsonWriter.WriteValues.Float.cs at v8.0.18 | https://github.com/dotnet/runtime/blob/v8.0.18/src/libraries/System.Text.Json/src/System/Text/Json/Writer/Utf8JsonWriter.WriteValues.Float.cs | done | read; Z484-F08 |
 
-| Z771 | Cistern.ValueLinq | https://github.com/manofstick/Cistern.ValueLinq | partial | F01 (loadability, correctness, timings), F02 (struct-function boxing), F03 (`Vector<T>` path); IL2CPP code size per call site not finished |
+| Z771 | Cistern.ValueLinq | https://github.com/manofstick/Cistern.ValueLinq | done | F01 (loadability, correctness, timings), F02 (struct-function boxing), F03 (`Vector<T>` path), F09 (IL2CPP code size grows with the square of the site |
 
-| Z772 | LinqAF | https://github.com/kevin-montrose/LinqAF | partial | F06 (licence, targets, Mono run, IL2CPP Minimal build failure); IL2CPP run with Conservative stripping and code size not finished |
+| Z772 | LinqAF | https://github.com/kevin-montrose/LinqAF | done | F06 (licence, targets, Mono run, IL2CPP Minimal build failure), F07 (IL2CPP run with Conservative stripping), F09 (code size per site) |
 
-| Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | partial | F04 (eager allocations, fused forms), F03 (LinqFaster.SIMD on software `Vector<T>`); IL2CPP code size per call site not finished |
+| Z773 | JM.LinqFaster | https://github.com/jackmott/LinqFaster | done | F04 (eager allocations, fused forms), F03 (LinqFaster.SIMD on software `Vector<T>`), F08 (second and third Mono runs), F09 (code size per site) |
 
-| Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | done | F05 (layouts, exceptions, differential coding; checked against Z092-F08) |
+| Z774 | Decoding billions of integers per second through vectorization (Lemire, Boytsov) | https://arxiv.org/abs/1209.2137 | done | F05 (layouts, exceptions, differential coding; checked against Z092-F08), F10 (Burst asm of the patch loop and block width) |
 
 | Z775 | Cox, Fast Unrounded Scaling: Proof by Ivy | https://research.swtch.com/fp-proof | skipped | exactness checked by probe in Z680-F03 (42,140 printed, 82,150 parsed values) |
 
