@@ -1915,9 +1915,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | done | Z790.md F09 (speed-limit method, Unity asm and counter mapping), F10 (per-core limits not in F01); page at 6485cf49 |
 
-| Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | todo | baseline of VContainer's 5-10x faster claim; reflection baking and IL2CPP costs unchecked (found by Z782) |
+| Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | partial | Z802-F01..F08 (Z802.md): Extenject needs Addressables to compile; reflection baking required under Medium stripping (InjectAttribute stripped, silent); bytes per resolve measured in IL2CPP; timings and Low/High stripping left |
 
-| Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | todo | DI container in VContainer's benchmark project; resolve cost and IL2CPP behaviour unchecked (found by Z782) |
+| Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | partial | Z802.md: Reflex 14.5.0 0 B beyond objects except 48 B per parameterless ctor (libil2cpp empty ParameterInfo[]), pool bug, 9 KB per Scope; reflective [Inject] members fail silently under Medium stripping; timings left |
 
 | Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | done | Z804-F01 (Z804.md): CoreCLR lookup cost does not apply: Mono specializes, IL2CPP shared body calls direct; nested-class generic statics still use RGCTX |
 
@@ -1986,3 +1986,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z836 | Roslyn interceptors | https://github.com/dotnet/roslyn/blob/main/docs/features/interceptors.md | todo | LinqGen-style call replacement; unknown whether Unity 6.6 Roslyn 4.10 accepts it at C# 9 (found by Z804) |
 
 | Z837 | Stack Overflow answer 67065104 (nested-class generic static lookup) | https://stackoverflow.com/a/67065104/3133823 | todo | CoreCLR background; Unity behaviour in Z804-F01 (found by Z804) |
+
+| Z838 | svermeulen/IocPerformance | https://github.com/svermeulen/IocPerformance | todo | Zenject author's container benchmark fork; what it measures, which runtime (found by Z802) |
+
+| Z839 | Reflex benchmark scene and harness | https://github.com/gustavopsantos/Reflex/tree/main/Assets/Reflex.Benchmark | todo | source of README tables; re-run on 6.6 players with a sub-ms timer (found by Z802) |
