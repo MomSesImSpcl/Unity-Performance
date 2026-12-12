@@ -632,7 +632,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Do not apply when: the test machine (Haswell-E) showed no penalty; affected CPUs were not available, so measure on the target CPU before acting on the copy itself.
 - Backends: IL2CPP and Mono Windows x64 players (ARM64 checked for imports only); native plug-ins.
 - Mechanism: a statically linked routine is frozen at link time.
-- Evidence: IL2CPP and Mono E4/E2 Z341-F08 (import tables of shipped binaries; dotnet/runtime issue measurements E2); Mono and IL2CPP E4/E2 Z386-F06 (import tables and Rich-header toolset versions of 6000.6.11f1 binaries; Developer Community reports E2). Z031-F03 (homed in algorithms-collections) and Z031-F07 (homed in cpu-architecture) for the ring-buffer rule and the Haswell-E timing.
+- Evidence: IL2CPP and Mono E4/E2 Z341-F08 (import tables of shipped binaries; dotnet/runtime issue measurements E2); Mono and IL2CPP E4/E2 Z386-F06 (import tables and Rich-header toolset versions of 6000.6.11f1 binaries; Developer Community reports E2). IL2CPP and Mono Windows x64 E5/E4 Z031-F07 (Haswell-E timings show no left-shift penalty; import table of the IL2CPP `GameAssembly.dll` shows the statically linked CRT `memmove`; re-homed here from cpu-architecture 2026-12-12). Z031-F03 (homed in algorithms-collections) for the ring-buffer rule.
 - Conflicts: none (Z386-F06 extends Z341-F08 and names the fixed toolset that Z341-F08 could not read).
 - Knowledge target: missing: no knowledge file covers CRT linkage; knowledge/algorithms/collection-internals.md (related: `RemoveAt(0)` cost).
 - Verify: timing on an Ice Lake or later Intel CPU and on Zen 3/4 (none available); where Burst DLL copies go (not traced).
