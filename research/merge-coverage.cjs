@@ -15,7 +15,7 @@ for (const l of md.split(/\r?\n/)) {
   const s = l.match(/^## (.+)/); if (s) { sec = s[1].trim(); continue; }
   let ids = [];
   if (sec === 'Candidates' && /^- Evidence:/.test(l)) ids = [...l.matchAll(ID)].filter(m => !/^\s*\(homed in/.test(l.slice(m.index + m[0].length))).map(m => m[0]);
-  else if (sec.startsWith('Candidates') && /^\|/.test(l)) ids = [...l.matchAll(ID)].filter(m => !/^\s*\(homed in/.test(l.slice(m.index + m[0].length))).map(m => m[0]); // evidence tables
+  else if (sec.startsWith('Candidates') && /^\s*\|/.test(l)) ids = [...l.matchAll(ID)].filter(m => !/^\s*\(homed in/.test(l.slice(m.index + m[0].length))).map(m => m[0]); // evidence tables
   else if (sec === 'Dropped') { const m = l.match(/^- ([A-Z]\d+-F\d+)/); if (m) ids = [m[1]]; }
   else if (sec === 'Re-home') { const m = l.match(/^- ([A-Z]\d+-F\d+)\s*\|\s*([a-z-]+)/); if (m) { ids = [m[1]]; rehome.push(`${m[1]} -> ${m[2]}`); } }
   ids.forEach(id => count.set(id, (count.get(id) || 0) + 1));
