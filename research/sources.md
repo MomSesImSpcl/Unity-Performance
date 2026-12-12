@@ -1909,7 +1909,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | done | Z798-F01 (contention, frequency, Unity's no-spin lock); contended timing still needs the probe in Follow-ups |
 
-| Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | done | Z799-F01 (with Z800); job worker stack sizes unknown, probe in Follow-ups |
+| Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | done | Z799-F01 to F04 (Z790.md): Windows x64 stack sizes measured in Mono and IL2CPP players; EnsureSufficientExecutionStack a no-op on IL2CPP; other platforms hardware-limited |
 
 | Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | done | Z799-F01 (Apple defaults and the IL2CPP/Mono paths on iOS and macOS) |
 
