@@ -861,7 +861,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z274 | The C# Memory Model in Theory and Practice, part 2 | https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/january/csharp-the-csharp-memory-model-in-theory-and-practice-part-2 | done | Z055: x64 vs ARM64 ordering on Unity backends |
 
-| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | partial | F03, F04 (C# PDF from the Microsoft Download Center details page, 'Last Updated July 1, 2010', © 2010 Microsoft, described only; all prose sections re |
+| Z275 | Patterns for Parallel Programming (Toub) | https://www.microsoft.com/en-us/download/details.aspx?id=19222 | done | Z083-F03, F04, F09: false-sharing timed on i7-5930K: plain 1.1-1.5x, Interlocked 4-17x, 64 B padding enough |
 
 | Z276 | An Introduction to System.Threading.Channels | https://devblogs.microsoft.com/dotnet/an-introduction-to-system-threading-channels/ | done | Z055-F07: Channels absent; ConcurrentQueue poll or AwaitableCompletionSource |
 
@@ -1907,7 +1907,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | skipped | Covered by I02-F25 (the same Nystrom chapter, read under I05: grid first, quadtree/k-d/BSP trade-offs, counting-sorted grid shape for Unity), B16-F23  |
 
-| Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | done | Z798-F01 (contention, frequency, Unity's no-spin lock); contended timing still needs the probe in Follow-ups |
+| Z798 | Locks Aren't Slow; Lock Contention Is (Preshing) | https://preshing.com/20111118/locks-arent-slow-lock-contention-is/ | done | Z798-F01..F03 (Z790.md): contended lock timings on i7-5930K Mono and IL2CPP (Preshing model); IL2CPP locks share one process-wide monitor free-list ceiling (3-4 M/s) |
 
 | Z799 | Thread Stack Size (Microsoft Learn) | https://learn.microsoft.com/en-us/windows/win32/procthread/thread-stack-size | done | Z799-F01 to F04 (Z790.md): Windows x64 stack sizes measured in Mono and IL2CPP players; EnsureSufficientExecutionStack a no-op on IL2CPP; other platforms hardware-limited |
 
@@ -1990,3 +1990,5 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z838 | svermeulen/IocPerformance | https://github.com/svermeulen/IocPerformance | todo | Zenject author's container benchmark fork; what it measures, which runtime (found by Z802) |
 
 | Z839 | Reflex benchmark scene and harness | https://github.com/gustavopsantos/Reflex/tree/main/Assets/Reflex.Benchmark | todo | source of README tables; re-run on 6.6 players with a sub-ms timer (found by Z802) |
+
+| Z840 | Preshing, LockCompetition.zip | http://preshing.com/files/LockCompetition.zip | todo | source of the 2011 benchmark behind Z798-F01; license not stated, not downloaded (found by Z798) |
