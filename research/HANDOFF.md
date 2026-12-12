@@ -175,6 +175,10 @@ Batch Z agent groups (triage of the discovered-source rows, batch hint Z; findin
 26. Other Cysharp libraries: Z483 Z486 Z489 Z561–Z571 (done, Z483.md 14 findings; NativeCompressions and YetAnotherHttpHandler throughput, ARM and NativeArray on IL2CPP not checked); later pass Z782 VContainer.
 27. Coverage gaps from research/coverage.md (2026-12-12): Z790 Z791 Z792 Z793 Z794 Z795 Z796 Z797 Z798 Z799 Z800 Z801 (todo; plus probe-only gaps listed in coverage.md section 4: job overhead in players, IL2CPP P/Invoke cost, vectorization break-even, numerics reproducibility).
 
+## Merge phase format (pilot: research/merged/loops.md, 2026-12-12)
+
+Pilot loops.md: 186 findings placed exactly once (143 candidate evidence, 5 dropped, 38 coverage), 29 candidates, 7 conflicts; proposes knowledge/compiler-runtime/loop-optimization.md. Changes for the other topics: (1) Evidence lines may cite IDs homed in another candidate, marked "(homed in X-nn)"; (2) Coverage is decided by judgment, not by the first Topics tag; (3) CoreCLR-only findings: drop as duplicate when the Unity hand form is already a candidate, else keep as CoreCLR E2 evidence; (4) fix the input set at a commit before starting (findings appearing mid-run are left for the next merge); (5) Class may hold two values (for example backend-specific, benchmark-dependent).
+
 ## Errors found in existing knowledge (fix in the rules phase)
 
 - `GC.GetAllocatedBytesForCurrentThread()` returns 0 on Unity Mono and IL2CPP, so allocation tests built on it can never fail: `knowledge/zero-gc/ci-allocation-assertions.md`, `knowledge/memory-layout/advanced-allocation.md`, `knowledge/zero-gc/runtime-water-level.md`. Use `Is.Not.AllocatingGCMemory()` or `ProfilerRecorder("GC.Alloc")` (A12-F04).
