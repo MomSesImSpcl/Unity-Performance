@@ -1913,7 +1913,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z800 | Threading Programming Guide: Thread Management (Apple) | https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/CreatingThreads/CreatingThreads.html | done | Z799-F01 (Apple defaults and the IL2CPP/Mono paths on iOS and macOS) |
 
-| Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | partial | read in full, finding not written; notes in Left to do |
+| Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | done | Z790.md F09 (speed-limit method, Unity asm and counter mapping), F10 (per-core limits not in F01); page at 6485cf49 |
 
 | Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | todo | baseline of VContainer's 5-10x faster claim; reflection baking and IL2CPP costs unchecked (found by Z782) |
 
@@ -1954,3 +1954,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z820 | pthread_create(3), Linux man-pages | https://man7.org/linux/man-pages/man3/pthread_create.3.html | done | used in Z799-F01 |
 
 | Z821 | Travis Downs: Memory Disambiguation on Skylake | https://github.com/travisdowns/uarch-bench/wiki/Memory-Disambiguation-on-Skylake | todo | cost of alias prediction on Intel (found by Z790) |
+
+| Z822 | Henry Wong, Measuring Reorder Buffer Capacity | http://blog.stuffedcow.net/2013/05/measuring-rob-capacity/ | todo | robsize method behind out-of-order buffer sizes; could measure a target core's window (found by Z801) |
+
+| Z823 | Henry Wong, Return address stack microbenchmarks | http://blog.stuffedcow.net/2018/04/ras-microbenchmarks/ | todo | source of Intel's 48 branches and 14-15 calls in flight; call-depth limits (found by Z801) |
+
+| Z824 | Fabian Giesen, A whirlwind introduction to dataflow graphs | https://fgiesen.wordpress.com/2018/03/05/a-whirlwind-introduction-to-dataflow-graphs/ | todo | finding loop-carried chains; how latency and throughput bounds combine (found by Z801) |
+
+| Z825 | Veedrac, microarchitecturometer | https://github.com/Veedrac/microarchitecturometer | todo | robsize-style buffer measurement that runs on ARM64; could measure Android core windows (found by Z801) |

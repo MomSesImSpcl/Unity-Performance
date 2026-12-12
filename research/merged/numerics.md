@@ -414,12 +414,12 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 
 ### NUMERICS-38: Round-trip floats through text with G9 (float) and G17 (double) and the invariant culture; never format floats per frame
 - Class: hard
-- Rule: Default `ToString()` (G7 for float, G15 for double) loses precision; for text that must parse back to the same value, use `"G9"` for float (whether `"R"` round-trips floats is disputed, see Conflicts) and `"G17"` for double (not `"R"`), always with `CultureInfo.InvariantCulture`. Float formatting in Unity calls the C runtime's `snprintf("%.40e")` and re-parses the text on every call, so never format floats per frame; for shortest exact output at speed, a C# port of Cox's algorithm is 4-30x faster than `ToString("R")` (Burger-Dybvig is slower than Unity's own).
+- Rule: Default `ToString()` (G7 for float, G15 for double) loses precision; for text that must parse back to the same value, use `"G9"` or `"R"` for float (both round-tripped every float sample in F02-F06 and Z083-F01) and `"G17"` for double (not `"R"`; how often double `"R"` fails is disputed, see Conflicts), always with `CultureInfo.InvariantCulture`. Float formatting in Unity calls the C runtime's `snprintf("%.40e")` and re-parses the text on every call, so never format floats per frame; for shortest exact output at speed, a C# port of Cox's algorithm is 4-30x faster than `ToString("R")` (Burger-Dybvig is slower than Unity's own).
 - Do not apply when: text is for display only and precision loss is acceptable.
 - Backends: Mono (timed x64 and 32-bit x86); IL2CPP (same class library, untimed); not Burst.
 - Mechanism: G7 and G15 print fewer digits than needed to identify a float or double uniquely (9 and 17).
 - Evidence: Mono x64 E5 (Z083-F01, F02-F06, Z083-F02, Z680-F03); class-library source E1 (E01-F16)
-- Conflicts: F02-F06 vs Z083-F01 on whether float `"R"` round-trips (see Conflicts); `"G9"` is safe under both.
+- Conflicts: F02-F06 vs Z083-F01 on whether double `"R"` fails with Unity's own parser (see Conflicts); `"G17"` is safe under both.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:4 (Utf8Formatter) is missing the round-trip formats; proposed new section there.
 - Verify: rerun both round-trip probes over the same float inputs with failing bit patterns logged; IL2CPP player run.
 
@@ -514,7 +514,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 ## Conflicts
 
 - Mono float32 mode: A16-F19 says Unity's Mono keeps float arithmetic in single precision; A07-F04 reads `-O=-float32` in the 6000.6.11f1 Unity.dll and UnityPlayer.dll strings (E4), and K10-F02's Mono timings (float slower than double, E3) fit A07-F04. Settle with a run in a Mono player: an expression whose float result differs from its double-rounded result, or a JIT dump of a float add.
-- Float "R" round trip: F02-F06 (E5) reports that "R" fails for 6 floats per million in ±1000 with both Unity's parser and an exact parser; Z083-F01 (E5) reports 0 failures in 196,622 with Unity's parser and about 76 per million with exact parsers. Settle by rerunning both probes over the same inputs with the failing bit patterns logged.
+- Double "R" round trip (corrected 2026-12-12: both findings say float "R" round-trips every sample): F02-F06 (E5) reports that "R" fails for 6 doubles per million in ±1000 with both Unity's parser and an exact parser; Z083-F01 (E5) reports 0 failures in 196,622 with Unity's parser and about 76 per million with exact parsers. Settle by rerunning both probes over the same inputs with the failing bit patterns logged.
 - Mono explicit divide checks: A07-F20 says all Mono backends insert an explicit divide-by-zero compare; I06-F06 reads the source and says x64 Mono does not (the hardware fault is translated), except on tvOS and watchOS. Both agree that Mono throws DivideByZeroException; only the cost of the compare differs.
 - Default x64 Burst target: B15-F05 follows the Manual (SSE2 plus SSE4); Z059 reads `CpuTargetsX64` = 72 in the 6.6 IL (SSE2 plus AVX2). This decides whether FMA and `vroundps` are available by default and what `floor` costs. Settle by reading the target list in a player build's Burst manifest.
 - Utf8Parser for floats: E08-F09 recommends Utf8Parser for parsing; Z131-F01 (E5) shows Utf8Parser, like double.Parse, is not correctly rounded for doubles. The candidate keeps Utf8Parser for speed only where exactness is not needed.
