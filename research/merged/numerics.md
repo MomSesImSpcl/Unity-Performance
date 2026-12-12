@@ -1,0 +1,547 @@
+# Merged candidates: numerics
+
+Status: done (ID check passed: all 249 input finding IDs appear exactly once across Candidates Evidence lines, Dropped and Coverage; no unknown IDs. research/findings/Z386.md is still partial, so later Z386 rows tagged numerics are not included)
+Inputs: 249 findings read (every finding in research/findings/*.md whose Topics line includes numerics), plus the numerics entries in research/HANDOFF.md; 2026-12-12
+
+## Candidates
+
+### NUMERICS-01: Do not use Mathf.Round on IL2CPP for values just below a half or for odd values in [2^23, 2^24)
+- Class: hard
+- Rule: On IL2CPP, `Mathf.Round` returns wrong results for some inputs (`Mathf.Round(0.49999997f)` = 1, `Mathf.Round(-0.49999997f)` = -1, `Mathf.Round(8388609f)` = 8388610), and `Math.Round(double)` is wrong for odd values above 2^52. Where such inputs can occur, use `Mathf.RoundToInt` (correct for floats on both backends) or, for round-half-up, `(int)Math.Floor((double)x + 0.5)`; never `Mathf.Floor(x + 0.5f)`, which repeats the float rounding error. Keep `Mathf.Round`/`RoundToInt` out of hot IL2CPP loops (10-17 ns against 2-4 ns for the floor form).
+- Do not apply when: the code runs only on Mono (Mono returns 0, 0, 8388609), or the value range provably cannot reach these inputs.
+- Backends: IL2CPP on MSVC x64 (timed and generated code) and clang ARM64 (asm); every IL2CPP target not built with Arm Compiler; Mono correct; Burst not covered.
+- Mechanism: libil2cpp's `bankers_roundf` (used unless built with Arm Compiler) checks for an exact half with `modf`, otherwise returns `floorf(x + 0.5f)` (`ceilf(x - 0.5f)` below zero); the float addition rounds first.
+- Evidence: IL2CPP x64 E5, IL2CPP ARM64 E4, Mono x64 E5 (Z326-F07)
+- Conflicts: none. Open decision from research/HANDOFF.md: whether to report the libil2cpp bug to Unity (Mark decides).
+- Knowledge target: proposed new file knowledge/compiler-runtime/numeric-correctness.md; missing (no numerics file exists on origin/main).
+- Verify: an IL2CPP player on x64 and ARM64 prints the three `Mathf.Round` values and `Math.Round(4503599627370497.0)`; compare with a Mono player.
+
+### NUMERICS-02: Clamp and handle NaN before casting a float or double to an integer
+- Class: hard
+- Rule: Before an unchecked cast from float or double to an integer type, clamp the value to the target range and decide what NaN maps to, whenever the value can leave that range. Cast negative values to a signed type first, never straight to an unsigned type. `Mathf.FloorToInt(3e9f)` returns int.MinValue, not int.MaxValue.
+- Do not apply when: the value is in range by construction (already clamped, bounded input).
+- Backends: Mono x64 and IL2CPP x64: `cvttss2si` returns int.MinValue for out-of-range values and NaN. IL2CPP clang ARM64: saturates, NaN gives 0. IL2CPP MSVC ARM64: still emulates the x86 results. `(uint)-1f` is 0 on ARM64 and 4294967295 on x64. Burst: LLVM `fptosi`/`fptoui` give poison, the instruction is per target. C# 9 leaves the unchecked result unspecified.
+- Mechanism: C# does not specify out-of-range unchecked conversions, so each backend emits the target's own convert instruction or libil2cpp's conversion macros, which differ in saturation and NaN handling.
+- Evidence: IL2CPP ARM64 E4, x64 source E1 (Z163-F04); Mono and IL2CPP E1 (A16-F19)
+- Conflicts: A16-F19 says IL2CPP emulates x86 results on ARM; Z163-F04 shows only MSVC ARM64 does (see Conflicts).
+- Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
+- Verify: a player test casts NaN, 3e9f, -1f and -3e9f to int and uint on x64 and ARM64, on Mono and IL2CPP, and in a Burst job.
+
+### NUMERICS-03: Convert through a signed 32-bit type when converting unsigned or 64-bit integers to and from float in hot x86 code
+- Class: architecture-specific
+- Rule: In hot code on x86-64, write `(float)(int)u` instead of `(float)u` (and the matching double and 64-bit forms) when the value fits in int; unsigned and float-to-ulong conversions are emulated.
+- Do not apply when: the value can exceed the int range; ARM64 targets (one instruction for every form).
+- Backends: Mono x64: float-to-ulong and unsigned conversions go through icalls such as `mono_fconv_u8`. Burst x86 (SSE4, AVX2): uint to float and back is 5-6 vector operations per conversion; ARM64 one instruction. IL2CPP x86: same hardware limit (not verified).
+- Mechanism: x86-64 before AVX-512 has no unsigned integer to float conversion instruction, so compilers emulate it.
+- Evidence: Mono x64 E1 (E07-F07); Burst E4 (G02-F04)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: Burst Inspector asm of a uint-to-float loop on AVX2 and ARMv8; Mono JIT dump of `(ulong)f`.
+
+### NUMERICS-04: Guard integer division against zero and MinValue / -1 before dividing in Burst and IL2CPP code
+- Class: hard
+- Rule: In Burst and IL2CPP code, check every run-time divisor for zero (and signed `MinValue / -1`) before the division or remainder; never rely on DivideByZeroException there, and never place the check after the division.
+- Do not apply when: the divisor is a nonzero constant or proven nonzero; Mono-only code (Mono throws, but catching it is still not a control-flow tool).
+- Backends: Burst, all targets: no zero or overflow check, even with safety checks ForceOn; x64 faults in hardware (crash), ARM64 `sdiv` returns 0; the optimizer deletes a check placed after the division. IL2CPP: DivideByZeroChecks is off by default, so the division is plain C++ with undefined behaviour. Mono: throws DivideByZeroException.
+- Mechanism: LLVM `sdiv`/`udiv` by zero is undefined behaviour, and IL2CPP emits a plain C++ `/` without the runtime check.
+- Evidence: Burst x64 and ARM64 E4 (B03-F05, H03-F16); IL2CPP E4 (A08-F04)
+- Conflicts: none for this rule (the Mono check style is listed under Conflicts).
+- Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:12 agrees (DivideByZeroChecks defaults off); knowledge/compiler-runtime/il2cpp-check-stripping.md:8 shows the option and :15 the discipline, both missing the undefined-behaviour consequence and the Burst behaviour.
+- Verify: Burst Inspector of a division followed by a zero check with ForceOn (check removed); IL2CPP generated C++ of `a / b` (no check).
+
+### NUMERICS-05: Keep -checked+ off; wrap only overflow-sensitive arithmetic in local checked blocks
+- Class: default
+- Rule: Do not add `-checked+` to runtime assemblies (csc.rsp or Additional Compiler Arguments); put `checked(...)` or a `checked { }` block only around arithmetic on untrusted sizes, counts or money. `checked` never covers shifts, bitwise operators, float arithmetic or pointer arithmetic; `decimal` and integer division by zero always throw.
+- Do not apply when: a test or tool assembly enables checked arithmetic for itself.
+- Backends: Mono and IL2CPP (IL level: `add.ovf`, `mul.ovf`, `conv.ovf.*` on every operation, including loop counters); Burst compiles the same IL (its handling of `.ovf` not verified); C# 9.
+- Mechanism: `-checked+` makes Roslyn emit overflow-checking opcodes for every integer `+ - *` and narrowing cast, each a compare and branch.
+- Evidence: IL E4 (A03-F04, A16-F20)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
+- Verify: IL of a loop with and without `-checked+`; Burst Inspector of a `checked` block.
+
+### NUMERICS-06: Know the integer semantics before replacing operations: signed division by powers of two, shift masking, promotion, Abs(MinValue)
+- Class: hard
+- Rule: Replace `x / 2^k` and `x % 2^k` with a shift or mask only when x is unsigned or proven non-negative (signed forms need a sign fix-up and give different results for negative x). Shift counts are masked to 5 (int) or 6 (long) bits. `byte`/`short` arithmetic is promoted to int. `Math.Abs(int.MinValue)` throws in managed code, while Burst and `math.abs` return int.MinValue.
+- Do not apply when: the operand type is already unsigned.
+- Backends: general managed (Mono, IL2CPP) for the C# semantics; Burst x86-64 SSE4/AVX2 and ARM64 for `math.abs` and the codegen of signed power-of-two division.
+- Mechanism: C# defines truncating signed division and masked shift counts; the compilers emit extra fix-up instructions for signed power-of-two division to keep that meaning.
+- Evidence: IL E4, C# spec E1 (A16-F18); Burst E4 (I01-F37)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
+- Verify: Burst Inspector of `x % 8` for int vs uint; unit test of `Math.Abs(int.MinValue)` on Mono and `math.abs` in Burst.
+
+### NUMERICS-07: Write IEquatable<T> for structs with float fields used as keys; test NaN with the right idiom per float mode
+- Class: hard
+- Rule: Every struct with float or double fields used as a dictionary or set key implements `IEquatable<T>` with `float.Equals` semantics: default struct equality treats a NaN field as equal to itself on Mono and as unequal on IL2CPP, so a NaN key is stored twice on IL2CPP and `ContainsKey` returns false. To test NaN in managed code `f != f` avoids the `float.IsNaN` call; in Burst use `math.isnan`, which survives FloatMode.Fast. `x + 0f` is not a no-op (it turns -0 into +0) and is kept in Default float mode.
+- Do not apply when: the struct never holds NaN and the project accepts the Mono/IL2CPP difference; `f != f` under Burst FloatMode.Fast (folded to false).
+- Backends: Mono and IL2CPP, all ISAs (equality); Burst x86-64 and ARM64 (`x + 0f`, `math.isnan`).
+- Mechanism: the runtimes' `ValueType.Equals` compare float fields differently (Mono bitwise, IL2CPP by value); IEEE 754 keeps signed zero, so `x + 0f` changes -0.
+- Evidence: Mono and IL2CPP source E1 (D12-F02); IL E4 (E03-F22); Burst E4 (I01-F34)
+- Conflicts: none (`f != f` versus Fast mode is a condition, see NUMERICS-11).
+- Knowledge target: knowledge/algorithms/collection-internals.md is missing the float-key rule; proposed new knowledge/compiler-runtime/numeric-correctness.md.
+- Verify: an IL2CPP player adds the same NaN key twice to `Dictionary<S, int>` (runtime confirmation exists in Z680-F01, an algorithms-collections finding).
+
+### NUMERICS-08: Choose min, max and clamp by their NaN and signed-zero contract, then by target
+- Class: backend-specific
+- Rule: The float min/max/clamp functions differ in NaN and signed-zero results; pick the one whose contract the code needs, then the fastest on the target. `math.clamp` and `math.saturate` turn NaN into the upper bound; `Mathf.Clamp` propagates NaN. Burst x86: `Mathf.Min` or a ternary `a < b ? a : b` is one `minss`; ARM64: `math.min` is one `fminnm`. `Math.Min(float)` and `MathF.Min` are the slowest on every target (NaN handling). Results for `-0`/`+0` differ between managed code, Burst x86 and Burst ARM64: canonicalize zeros (`x + 0f`) before hashing or comparing results across machines.
+- Do not apply when: integer min/max (one instruction everywhere); lockstep or hashed results make the hard part apply always.
+- Backends: Burst X64_SSE2/SSE4/AVX2, ARMV8A, ARMV7A; Mono x64 (run); IL2CPP through MSVC x64 and clang ARM64 (equivalent C).
+- Mechanism: x86 `minss` returns the second operand for NaN and equal zeros, ARM `fminnm` follows IEEE minNum, and the BCL `Math.Min(float)` adds explicit NaN and sign checks; each library maps to a different one.
+- Evidence: Burst E4 (B03-F22, B15-F09, Z162-F01); Mono x64 and Burst x64 E5 (Z680-F05)
+- Conflicts: contradicts knowledge/compiler-runtime/branch-optimization.md:7 (see Conflicts).
+- Knowledge target: knowledge/compiler-runtime/branch-optimization.md:7 contradicts it ("Use the BCL versions of Math.Min/Max/Clamp (already optimal and vectorizable)"); proposed new knowledge/compiler-runtime/numeric-correctness.md for the NaN and zero table.
+- Verify: Burst Inspector of each min form on AVX2 and ARMv8; a run that prints min(-0, +0) and min(NaN, 1) per form and backend.
+
+### NUMERICS-09: Respect float precision limits: integers above 2^24, long-running clocks, Mathf.Epsilon
+- Class: hard
+- Rule: float represents integers exactly only up to 2^24 (16,777,216); keep frame counters, ticks and long-running time as int, long or double (`Time.timeAsDouble`), not float. `Mathf.Epsilon` is the smallest denormal, not machine epsilon: never use it as a comparison tolerance. Compare floats with a tolerance chosen for the value's scale; `Mathf.Approximately`'s relative tolerance fails near zero.
+- Do not apply when: values are known to stay small (for example a normalized timer reset each level).
+- Backends: all backends and ISAs (IEEE 754 binary32); UnityEngine and Unity.Mathematics in 6000.6.
+- Mechanism: binary32 has a 24-bit significand, so spacing between floats grows with magnitude (1 at 2^24, about 0.0078 at 65,536 s of time).
+- Evidence: all backends E1 (I01-F33)
+- Conflicts: none
+- Knowledge target: knowledge/unity-api/time-delta-handling.md is missing the precision note (it covers caps and smoothing only); proposed new knowledge/compiler-runtime/numeric-correctness.md for Epsilon and tolerances.
+- Verify: unit test: `16777217f == 16777216f`; a float time accumulator diverging from `Time.timeAsDouble` after hours.
+
+### NUMERICS-10: For lockstep, replays and cross-platform hashes, use fixed point or Burst FloatMode.Deterministic, never plain float on Mono or IL2CPP
+- Class: hard
+- Rule: Simulation results that must match across machines or backends (lockstep netcode, replays, hashes of state) use fixed-point integers (bit-identical everywhere; Q16.16 vectorizes in Burst) or Burst with `FloatMode.Deterministic` on every entry point that computes them. Plain float math on Mono and IL2CPP is not reproducible: Mono computes in double, IL2CPP's Mathf functions call each platform's C library, and only Burst Fast fuses multiply-adds.
+- Do not apply when: results stay on one machine and are not compared or replayed.
+- Backends: Mono x86-64, ARM64, ARMv7 (float math in double; 32-bit x86 uses x87); IL2CPP all platforms (C library float kernels differ in the last bit); Burst all targets (Default mode may differ between AVX2 and SSE4 kernels; Fast contracts FMA).
+- Mechanism: the Unity Mono player runs with `-O=-float32`, so float operations are evaluated in double and rounded later; IL2CPP's C++ shape blocks FMA contraction but calls platform `sinf` and similar.
+- Evidence: Mono E4 (A07-F04); Burst E4 (I01-F36)
+- Conflicts: A16-F19 vs A07-F04 on Mono float32 mode (see Conflicts).
+- Knowledge target: knowledge/networking/latency-prediction.md:18-22 (Determinism section, [HARD RULE] at :20) is missing the float backend specifics; proposed new knowledge/compiler-runtime/numeric-correctness.md.
+- Verify: run the same simulation step on Mono, IL2CPP x64 and IL2CPP ARM64 and compare state hashes; Burst Deterministic on AVX2 vs ARMv8.
+
+### NUMERICS-11: Use Burst FloatMode.Fast only where results may change, and never on code that tests for NaN or infinity or compensates rounding
+- Class: conditional
+- Rule: `FloatMode.Fast` allows reciprocals, reassociation and FMA contraction; use it only for code whose results may change in the last bits and that is verified with a tolerance. Never use it on code that relies on `math.isfinite`, `math.isinf` or `x != x` (folded to constants; `math.isnan` survives), on Kahan or other compensated summation (the compensation is deleted), or on hand-written range reductions and polynomials (constants are collapsed and the evaluation order changes).
+- Do not apply when: the job has no float math; results must be reproducible (NUMERICS-10).
+- Backends: Burst x64 SSE4/AVX2 and ARMv8-A (observed); not Mono or IL2CPP (no fast-math mode).
+- Mechanism: Fast sets LLVM fast-math flags (nnan, ninf, reassoc, contract, arcp), which let the optimizer assume no NaN or infinity and reorder operations.
+- Evidence: Burst E4 (B01-F08, B15-F06, B15-F07, I01-F32, I17-F09)
+- Conflicts: none
+- Knowledge target: knowledge/jobs-burst-dots/burst.md is missing any FloatMode guidance; proposed new knowledge/jobs-burst-dots/burst-float-modes.md.
+- Verify: Burst Inspector of `isfinite` and a Kahan loop in Default and Fast; a test comparing Fast results with a double reference.
+
+### NUMERICS-12: Put FloatMode, FloatPrecision and the target on every Burst entry point, not on helpers
+- Class: hard
+- Rule: Set float mode and precision on each `[BurstCompile]` job or function-pointer entry point; a helper method's own `[BurstCompile(FloatMode = ...)]` is ignored when it is called from another entry point, even with `NoInlining`.
+- Do not apply when: the whole project uses one float mode set by every entry point already.
+- Backends: Burst 2.0.0; observed on x64 SSE4 and AVX2 (AArch64 same mechanism).
+- Mechanism: Burst compiles each entry point as one unit with its options and clones callees into it, so a callee takes the caller's mode.
+- Evidence: Burst E4 (I17-F11, Z059-F03)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
+- Verify: Burst Inspector of a Fast entry point calling a Default-marked `NoInlining` helper (the helper body shows fast-math folding).
+
+### NUMERICS-13: Use FloatMode.Deterministic only where reproducibility pays for its cost, and know its limits
+- Class: conditional
+- Rule: `FloatMode.Deterministic` wraps each entry point in an FTZ setup, disables loop auto-vectorization (integer loops included), ignores `FloatPrecision.Low`, uses 1-ulp portable kernels with `FloatPrecision.High`, and rejects explicit intrinsics (error BC1305). On ARMv7 it sets no flush-to-zero and gives no diagnostic, so it is not reproducible there. Use it only on the entry points whose results must match across machines.
+- Do not apply when: the code is not part of reproducible state; ARMv7 builds that need cross-device determinism (use fixed point, NUMERICS-10).
+- Backends: Burst 2.0.0; x64 SSE4/AVX2 and ARMv8-A observed; ARMv7 differs.
+- Mechanism: Deterministic switches math calls to portable kernels and turns off transformations whose results depend on vector width.
+- Evidence: Burst E4 (B01-F09, Z059-F04, Z059-F05)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing; knowledge/networking/latency-prediction.md:18-22 missing the link.
+- Verify: Burst Inspector of a vectorizable loop in Default and Deterministic; ARMv7 asm shows no FPSCR setup.
+
+### NUMERICS-14: Know what FloatPrecision changes before relying on it
+- Class: conditional
+- Rule: `FloatPrecision.Standard` gives about 3.5 ulp (SLEEF u35), `High` about 1 ulp (u10). `Low` changes only `sin`, `cos`, `pow`, `exp10` and `fmod` (about 350 ulp); its `fmod` is wrong once |x/y| reaches 2^31, and its `pow` drops the NaN and infinity special cases. Use Low only where those functions dominate and inputs are bounded; verify against a double reference.
+- Do not apply when: other transcendentals dominate (Low does not change them); Deterministic mode (Low ignored).
+- Backends: Burst 2.0.0; AVX2, SSE4, ARMv8-A.
+- Mechanism: FloatPrecision selects SLEEF kernel variants per function, and only some functions have a Low variant.
+- Evidence: Burst E4 (B01-F10, B15-F08, I17-F07, Z069-F06)
+- Conflicts: B15-F08 and I17-F07 describe Low as wider; Z069-F06 resolves it (see Conflicts).
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
+- Verify: Burst Inspector of each function under Standard, Low and High; error test of Low `fmod` near 2^31.
+
+### NUMERICS-15: In Burst use Unity.Mathematics math functions and types; outside Burst they bring no speedup
+- Class: backend-specific
+- Rule: Inside Burst code use `Unity.Mathematics` types and `math.*` functions: `Mathf` and `System.Math` calls compile to double-precision kernels at half the vector lanes, and `Matrix4x4 *` stays an out-of-line call. Batch transcendental calls (`sin`, `exp`, `log`, `pow`) over arrays so they vectorize; they are SLEEF calls in scalar code, and `math.fmod` is computed in double. Outside Burst, `math` transcendentals call `System.Math` in double, so switching from `Mathf` gains nothing there; `float4x4` products are memcpy plus scalar math on Mono and scalar C++ on IL2CPP. Converting between UnityEngine and Mathematics types is an inlined field copy, so convert at the job boundary.
+- Do not apply when: the code never runs in Burst and is not planned to (keep the project's existing types).
+- Backends: Burst x64 SSE2/SSE4/AVX2 and AArch64 (asm); Mono and IL2CPP all ISAs (call targets); Unity.Mathematics module 6000.6.
+- Mechanism: Burst treats `math` methods as intrinsics and lowers them to LLVM operations or float SLEEF kernels; `Mathf` forwards to `System.Math` in double, and outside Burst `math` does the same.
+- Evidence: Burst E4 (B15-F03, B15-F04, D06-F04, B03-F21); Mono and IL2CPP E4 (B15-F02, I17-F15); Burst vs IL2CPP jobs E3 (K07-F08); all backends E1 (B15-F19)
+- Conflicts: none
+- Knowledge target: knowledge/jobs-burst-dots/burst.md:8 agrees ("prefer Unity.Mathematics over Mathf/Vector3") but is missing the reason (double kernels) and the outside-Burst caveat; proposed new knowledge/compiler-runtime/math-library-costs.md for the per-backend table.
+- Verify: Burst Inspector of a `Mathf.Sin` loop and a `math.sin` loop on AVX2 and ARMv8; IL call targets of `math.sin` in the module DLL.
+
+### NUMERICS-16: On Mono, keep Math/MathF icalls, Mathf.Approximately and native UnityEngine math out of hot loops
+- Class: backend-specific
+- Rule: In hot code that runs on Mono, avoid calls that are icalls or native transitions: `MathF.*` and the float overloads such as `Math.Abs(float)` (each goes through a wrapper of about 300 bytes), `Mathf.Abs` (about 9 ns), `Mathf.Approximately` (about 120-230 ns), `Mathf.Pow(x, 2f)` (about 50 ns), and the UnityEngine methods that are internal calls (`Quaternion.Euler`, `Slerp`, `LookRotation`, `Matrix4x4.inverse`, `TRS`, `Bounds.Contains` and others). Use the double `System.Math` forms that the x64 JIT inlines (`Sqrt`, `Abs`, `Floor`), write simple helpers with `[MethodImpl(MethodImplOptions.AggressiveInlining)]` (`Mathf` has none), or move the loop into Burst. On ARM64 Mono no math call is an intrinsic.
+- Do not apply when: the code runs only on IL2CPP or in Burst; cold code.
+- Backends: Mono x64 (timed); Mono ARM64 and 32-bit x86 have fewer or no math intrinsics; .NET Standard 2.1 profile.
+- Mechanism: the Unity Mono JIT replaces only a short list of double `Math` methods with instructions; every other math method is a managed-to-native icall with an LMF frame and an interruption check, which also blocks inlining of its caller.
+- Evidence: Mono x64 E5 (Z326-F06); Mono E4 (F02-F10, F03-F04, F10-F02, B19-F15, A07-F07); Mono source E1 (A07-F18)
+- Conflicts: none
+- Knowledge target: knowledge/compiler-runtime/inlining.md:13 and :20 are missing the icall list; proposed new knowledge/compiler-runtime/math-library-costs.md.
+- Verify: Mono player timing of `Mathf.Abs` vs `Math.Abs((double)x)` in a loop; `MONO_VERBOSE_METHOD` dump shows the wrapper call.
+
+### NUMERICS-17: On IL2CPP, Mathf maps to C float functions and Math.Min/Max/Abs carry a class-init test; prefer const over static readonly
+- Class: backend-specific
+- Rule: On IL2CPP, `Mathf` Abs, trig, Exp, Log, Pow, Round, Sqrt and similar map to the C `float` functions (`fabsf`, `sinf`, ...), while Clamp, Lerp, Min, Max and Sign stay managed. `Math.Min/Max/Abs` call sites carry a `Math` class-init test, and `Math.Max(int, int)` stays out of line; `Mathf` and `Vector3` are exempt. Use `const` instead of `static readonly` for numeric constants in hot code (`static readonly` costs a class-init test in the caller and again in the inlined callee).
+- Do not apply when: values that cannot be `const` (computed at startup); cold code.
+- Backends: IL2CPP 6000.6, all architectures (ARM64 assembly probed for the class-init test).
+- Mechanism: libil2cpp's intrinsic table replaces a fixed list of BCL and Unity methods with C++ code; other static calls go through class-initialization checks unless the type is marked to skip them.
+- Evidence: IL2CPP E4 (A02-F13, A01-F12, K08-F08); IL2CPP mapping E4/E1 (A06-F20)
+- Conflicts: none
+- Knowledge target: knowledge/compiler-runtime/il2cpp-check-stripping.md is missing the class-init cost of `Math`; proposed new knowledge/compiler-runtime/math-library-costs.md.
+- Verify: IL2CPP generated C++ and ARM64 asm of `Math.Min` vs `Mathf.Min` and `const` vs `static readonly`.
+
+### NUMERICS-18: Do not mix float and double in hot float code
+- Class: backend-specific
+- Rule: In Burst, keep float expressions in float: a double literal (missing `f` suffix) or a `Math` call widens the expression, adds conversions and halves the vector width. On Mono, float code is not faster than double (float math runs in double plus conversions); choose the type for storage and precision, not for scalar speed.
+- Do not apply when: double precision is needed for the result (accumulators, long time values, NUMERICS-09).
+- Backends: Burst X64_SSE4, AVX2, ARMV8A (asm); Mono x86-64 (measured); IL2CPP not measured.
+- Mechanism: C# promotes a float operand to double when the other operand is double; Mono's `-O=-float32` evaluates float operations in double.
+- Evidence: Burst E4 (G02-F06); Mono x64 E3 (K10-F02)
+- Conflicts: K10-F02 is part of the Mono float32 conflict (see Conflicts).
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: Burst Inspector of a loop with `x * 0.5` vs `x * 0.5f`; Mono player timing of a float and a double loop.
+
+### NUMERICS-19: On Mono, write hot Vector3 math per component
+- Class: benchmark-dependent
+- Rule: In hot loops that run on Mono, write `Vector3` arithmetic per component (`x = a.x + b.x * s`, ...) instead of the operators; measured 1.4-2.8x faster on Unity 6.6 Mono x64 although the operators inline.
+- Do not apply when: IL2CPP or Burst builds (IL2CPP not re-measured; the older thesis showed operators faster there); readability matters more than a measured gain.
+- Backends: Mono x64 player runtime (timed); not Burst.
+- Mechanism: inlined operators still create and copy temporary structs that the Mono JIT does not scalar-replace.
+- Evidence: Mono x64 E5 (Z762-F02)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: Mono player benchmark of operator vs per-component form; IL2CPP player benchmark to fill the gap.
+
+### NUMERICS-20: Multiply scalars together before multiplying the vector
+- Class: default
+- Rule: In expressions with a vector and several scalars, group the scalars first (`v * (a * b)`, not `v * a * b`); the Unity analyzer reports it (UNT0024 / InefficientMultiplicationOrder). The change can alter the last bits of the result.
+- Do not apply when: results must stay bit-identical to existing data or replays (rounding changes); Burst FloatMode.Fast may reorder it anyway.
+- Backends: Mono and IL2CPP (managed float math, all architectures); Burst only without FloatMode.Fast; UnityEngine vector types.
+- Mechanism: each vector-scalar multiply is three or four multiplies, and the compilers may not reassociate float math themselves.
+- Evidence: analyzer source and IL E4 (N02-F14, N04-F06)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: IL of both forms; Unity analyzer fires on `v * a * b`.
+
+### NUMERICS-21: A performance change must not change numeric results without tests and a stated tolerance
+- Class: hard
+- Rule: An optimization that can change precision, rounding, exception behaviour or evaluation order (float reassociation, Fast mode, reciprocal multiply, different library) ships only with a test that compares old and new results under a stated tolerance.
+- Do not apply when: the change is exact by construction (integer rewrites with the same semantics, power-of-two reciprocals).
+- Backends: general managed and Burst.
+- Mechanism: float operations are not associative, and libraries round differently, so "the same formula" can give different results.
+- Evidence: rule text E1 (C06-F16)
+- Conflicts: none
+- Knowledge target: knowledge/measurement/perf-regression-guardrails.md is missing a numeric-equivalence step; proposed new knowledge/compiler-runtime/numeric-correctness.md.
+- Verify: review checklist item; a test comparing results before and after.
+
+### NUMERICS-22: Write small integer powers as products, not Pow
+- Class: default
+- Rule: Write `x * x` and `x * x * x` instead of `Math.Pow`, `Mathf.Pow` or `math.pow` with small integer exponents; use binary exponentiation for run-time integer exponents and `math.sqrt`/`math.rsqrt` for 0.5 and -0.5. Precompute constant powers.
+- Do not apply when: the exponent is a non-integer run-time value.
+- Backends: Burst (`math.pow(x, 2f)` becomes one multiply, `pow(x, 3f)` is a SLEEF call on all three targets); Mono (`Mathf.Pow(x, 2f)` about 50 ns, double icall); IL2CPP (`Math.Pow` is an icall).
+- Mechanism: only Burst special-cases the exponent 2; every other path calls a general `pow` kernel.
+- Evidence: Burst E4 (I01-F39); Mono and IL2CPP source E1, IL E4 (E04-F08)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: Burst Inspector of `math.pow(x, 3f)`; Mono timing of `Mathf.Pow(x, 2f)` vs `x * x`.
+
+### NUMERICS-23: On Mono, rewrite remainder by a constant and 64-bit division by a constant by hand
+- Class: backend-specific
+- Rule: In hot Mono code, Mono reduces 32-bit division by a constant to a multiply but not remainder (`x % c`) and not 64-bit division or remainder by a constant (except a power-of-two remainder). Write `x - (x / c) * c` for a 32-bit remainder and the multiply-inverse test for divisibility; keep 64-bit values in 32-bit types where the range allows. Burst and the IL2CPP C++ compilers reduce all of these themselves.
+- Do not apply when: IL2CPP or Burst only; cold code.
+- Backends: Mono all architectures (source), x64 IR; Burst x64 and ARM64 (asm, reduces all).
+- Mechanism: Mono's local-propagation pass strength-reduces only 32-bit `OP_IDIV_IMM`/`OP_IDIV_UN_IMM`.
+- Evidence: Mono E4 (I06-F05); Mono source E1 (A07-F20, E07-F21); Burst E4 (I01-F28)
+- Conflicts: A07-F20 vs I06-F06 on Mono's explicit divide checks (see Conflicts); does not change this rule.
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Mono JIT dump of `x % 10` and `x / 10L`; timing on a Mono player.
+
+### NUMERICS-24: Avoid division in hot loops: hoist divisors, use exact reciprocals, prefer 32-bit integer division
+- Class: conditional
+- Rule: Hoist a loop-invariant divisor out of the loop; replace float division by a multiply with the reciprocal when the reciprocal is exact (powers of two) or the rounding change is acceptable (NUMERICS-21); Mono does not do this even for powers of two. Keep integer division 32-bit where possible (64-bit is 4-14x slower on Skylake-family cores). Prefer division-free algorithms such as binary GCD with trailing-zero counts.
+- Do not apply when: the divisor changes per element and is not reused; the reciprocal changes results that must be exact.
+- Backends: all backends (hardware latencies); Mono x64 (float divide by a power-of-two constant stays `divsd`); MSVC and clang turn it into a multiply; Burst emits `idiv` for every variable divisor.
+- Mechanism: a float divide costs the throughput of 6-10 multiplies on big x86 cores and 10-19 on small ones; integer division latency halved from Zen 2 to Zen 3 but stays far above a multiply.
+- Evidence: hardware E1 and Burst E4 (G04-F09, G11-F10); hardware E1 (G11-F11); Mono x64 E4 (Z118-F09); Burst E4 (I01-F26)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Mono JIT dump of `x / 4f`; Burst Inspector of a loop with a hoisted reciprocal.
+
+### NUMERICS-25: For a run-time divisor reused many times, use a precomputed multiply (fastmod, libdivide, Montgomery)
+- Class: benchmark-dependent
+- Rule: When the same run-time divisor is used for many divisions or remainders (hashing into a table, a ring of fixed size chosen at startup), precompute a multiplier: fastmod for 32-bit remainders (about 2.8x faster than `%` on Mono x64, indicative), libdivide's schemes for quotients, Montgomery form for chains of modular products. In Burst these multiply forms auto-vectorize; hardware division never does on x86.
+- Do not apply when: 32-bit Mono (64-bit multiply is a helper call, NUMERICS-27); the divisor changes per call; few divisions per divisor; signed 32-bit division by a constant (the compiler's form is nearly as good).
+- Backends: Mono x64 and ARM64, IL2CPP 64-bit, Burst x86-64 SSE4/AVX2 and ARM64; 64-bit targets only.
+- Mechanism: a division by d equals a multiply by a precomputed fixed-point inverse plus a shift, using 64-bit or 128-bit high products.
+- Evidence: Mono x64 E4 and Burst E4 (I06-F01, I06-F03, I06-F08, I06-F12); Burst E4 (I06-F02, I01-F40)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Burst Inspector of a fastmod loop (vectorized) vs `%` loop; Mono player benchmark with correctness test against `%`.
+
+### NUMERICS-26: Wrap ring-buffer indices with a conditional subtract instead of %
+- Class: default
+- Rule: When an index advances by less than the size, wrap it with `i++; if (i == size) i = 0;` (or a subtract), not `i % size`; with a power-of-two size, a mask also works.
+- Do not apply when: the step can exceed the size; the size is a compile-time power of two (the compiler already emits a mask for unsigned values).
+- Backends: all backends (Burst probed).
+- Mechanism: a compare and select replaces a run-time hardware division, which is far slower than a compare (latency per core in NUMERICS-24).
+- Evidence: Burst E4 (I01-F38)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Burst Inspector of both ring forms; benchmark on Mono.
+
+### NUMERICS-27: On 32-bit targets, avoid 64-bit multiplies and run-time division in hot code
+- Class: architecture-specific
+- Rule: On 32-bit targets (Android ARMv7, 32-bit x86 Mono), 64-bit multiplies are helper calls on Mono and run-time integer division is a runtime call in both Burst and Mono on ARMv7; avoid them in hot code. Burst on ARMv7 does not auto-vectorize float loops in Default float mode (Neon is not IEEE compliant) and differs in flush-to-zero and default-NaN behaviour.
+- Do not apply when: the project ships no 32-bit targets.
+- Backends: Mono x86 and ARMv7 (source, x86 IR and timing); Burst ARMV7A_NEON32; IL2CPP armeabi-v7a (by compiler equivalence); not 64-bit targets.
+- Mechanism: ARMv7 Android baselines have no guaranteed hardware divide in Mono's CPU model, and 32-bit Mono emulates 64-bit `OP_LMUL`, `OP_LDIV` and `OP_LREM`.
+- Evidence: Mono x86 E4, ARMv7 source E1 (I06-F06); Burst ARMv7 E4 (G02-F05, Z162-F02)
+- Conflicts: none for this rule (I06-F06 also carries the Mono x64 divide-check conflict, see Conflicts).
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Burst Inspector on ARMV7A_NEON32 of a float add loop and an integer division; Mono x86 JIT dump of a long multiply.
+
+### NUMERICS-28: Get the 64x64-to-128-bit high product from Common.umul128 in Burst; use the split form outside Burst
+- Class: backend-specific
+- Rule: For a 128-bit product (hashing, fixed-point, fastmod), use `Unity.Burst.Intrinsics.Common.umul128` in Burst (one instruction); outside Burst write the split 32-bit form, because `Math.BigMul(ulong, ulong, out ulong)` does not exist in Unity's API profile.
+- Do not apply when: 32-bit targets (NUMERICS-27).
+- Backends: Burst X64_SSE4 and ARM64 (`umul128`); Mono x64/ARM64 and IL2CPP 64-bit (split form).
+- Mechanism: x86-64 `mul` and ARM64 `umulh` give the high half directly; managed code without the intrinsic needs four 32-bit products.
+- Evidence: Burst E4 and Mono x64 E4 (I06-F04); Burst API E1 (E09-F09)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
+- Verify: Burst Inspector of `umul128`; correctness test of the split form against `BigInteger`.
+
+### NUMERICS-29: Use the math bit functions (lzcnt, tzcnt, countbits, reversebits, rol, ispow2) instead of hand bit hacks or intrinsics
+- Class: default
+- Rule: For bit scans, population count, rotation, reversal and power-of-two tests, call `math.lzcnt`, `math.tzcnt`, `math.countbits`, `math.reversebits`, `math.rol`/`ror`, `math.ispow2` and `math.ceilpow2`; `System.Numerics.BitOperations` does not exist in Unity. In Burst they lower to single instructions (except `lzcnt`, which is `bsr` plus `xor` on x86 even with AVX2) with no CPU guards; outside Burst their managed bodies are the usual bit hacks, as fast as hand tables on x64 Mono. On 32-bit x86 Mono split 64-bit variants into two 32-bit calls. Use the simple idioms `(i & 1) == 0` and `(a | b) == 0`.
+- Do not apply when: a measured hot loop on Mono or IL2CPP-MSVC needs a bulk popcount (NUMERICS-30); explicit intrinsics are already used for vector code.
+- Backends: Burst x86-64 SSE2/SSE4/AVX2 and ARM64; IL2CPP (clang recognizes the parallel popcount, MSVC recognizes no popcount idiom); Mono x64 and 32-bit x86 (no popcount, rotate or byte-swap instruction).
+- Mechanism: Burst maps the `math` bit functions to LLVM intrinsics; Mono and IL2CPP compile the managed bodies, and only clang recognizes some idioms.
+- Evidence: Burst E4 (B06-F14, I15-F01, I15-F03, I15-F04, I15-F05, I15-F12, I01-F04); Burst and IL2CPP C++ E4 (I15-F02); Mono x64 and x86 E5 (F02-F09); Mono IL E4 and source E1 (E04-F09, E03-F10, E01-F18)
+- Conflicts: I15-F03 vs I15-F01 and Z092 on `lzcnt` (see Conflicts).
+- Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
+- Verify: Burst Inspector of each function on AVX2 and ARMv8; Mono timing of `math.lzcnt` vs a De Bruijn table on x64 and x86.
+
+### NUMERICS-30: For bulk popcount outside Burst, use a Harley-Seal carry-save tree
+- Class: benchmark-dependent
+- Rule: When counting bits over large arrays on Mono or IL2CPP (no popcount instruction is emitted), a Harley-Seal carry-save tree over 16 words is 1.5-1.7x faster than per-word SWAR and 3-5x faster than a byte table; in Burst keep `math.countbits` (about 0.25 ns per word on AVX2).
+- Do not apply when: arrays are short; the code runs in Burst; IL2CPP with clang (it may already emit the popcount instruction for SWAR).
+- Backends: Mono x64, IL2CPP x64 MSVC, Burst X64_SSE4/AVX2 (timed).
+- Mechanism: the carry-save tree defers most popcounts, so the slow software popcount runs once per 16 words.
+- Evidence: Mono, IL2CPP and Burst x64 E5 (Z326-F05)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
+- Verify: benchmark over 1 MB of words per backend, results asserted equal.
+
+### NUMERICS-31: Use pdep only in Burst AVX2 code behind IsBmi2Supported, for Morton codes and selecting the n-th set bit
+- Class: architecture-specific
+- Rule: For Morton interleaving and selecting the n-th set bit, use `Bmi2.pdep_u32`/`_u64` in Burst under `if (X86.Bmi2.IsBmi2Supported)` with a portable fallback (magic-number spread, clear-lowest-bit loop or narrowing by halves); everywhere else use the fallback. Skip whole words by popcount first.
+- Do not apply when: ARM targets, Mono or IL2CPP (no `pdep`); AMD Zen 1 and Zen 2, where `pdep` is microcoded (latency note E0).
+- Backends: Burst AVX2 target (`pdep`); all targets for the loop form; Mono and IL2CPP scalar.
+- Mechanism: BMI2 `pdep` deposits bits under a mask in one instruction, replacing about 25-30 shift-and-mask operations.
+- Evidence: Burst E4 (I15-F06); Burst mapping E4, post E2 (Z118-F08)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
+- Verify: Burst Inspector of the guarded path on AVX2; benchmark on an Intel and a Zen 3 or newer CPU.
+
+### NUMERICS-32: Snap tiny values to zero in decaying loops; treat FTZ/DAZ as x86-only
+- Class: conditional
+- Rule: In loops where values decay toward zero (filters, damping, audio, physics relaxation), snap values below a small threshold to zero; subnormal operands cost 100-200 cycles per operation on Intel big cores, Goldmont/Tremont and Jaguar. Burst can set MXCSR FTZ/DAZ on x86 only (a serializing read-modify-write; set it once per job, not per element); there is no Arm equivalent and no managed API on Mono or IL2CPP. Never poll MXCSR exception flags per element: to know whether a job produced NaN or infinity, test the outputs once per batch (an OR-reduction of `math.isnan` or `!math.isfinite`).
+- Do not apply when: values never become subnormal; AMD Zen targets only (a few cycles, though multiply, divide and sqrt still re-execute).
+- Backends: hardware cost on all backends (x86-64 cores named); MXCSR control only in Burst x86.
+- Mechanism: most x86 cores handle subnormal operands or results with a microcode assist.
+- Evidence: Burst E4 (G02-F07); hardware E1 (G04-F04, G11-F13); paper E1 (Z386-F02)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
+- Verify: benchmark a decaying loop with and without the snap on an Intel core.
+
+### NUMERICS-33: Use approximate reciprocal and rsqrt only through explicit intrinsics or FloatMode.Fast, with Newton steps where precision matters
+- Class: architecture-specific
+- Rule: `math.rcp` and `math.rsqrt` are a full divide and `sqrt` plus divide in Default mode; Burst emits hardware estimates only under FloatMode.Fast, and never for `math.rsqrt` on ARM64. For an estimate in Default mode, call `X86.Sse.rcp_ps`/`rsqrt_ps` or `Arm.Neon.vrecpeq_f32`/`vrsqrteq_f32` and add Newton steps (ARM estimates need two steps for float precision). Never hand-roll `sqrt` or the 0x5f3759df trick where a hardware `sqrt` exists. The results differ per platform.
+- Do not apply when: results must be reproducible (NUMERICS-10); Mono or IL2CPP (no intrinsics; only hoisting a reciprocal helps there).
+- Backends: Burst X64_SSE4, AVX2, ARMV8A (asm); not Mono or IL2CPP.
+- Mechanism: hardware estimate instructions give a low-precision result (fewer bits on ARM than on x86); each Newton-Raphson step roughly doubles the correct bits.
+- Evidence: Burst E4 (I01-F29, I01-F35); Burst E1 with E4 support (D06-F12); SLEEF source E1 (I17-F08)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
+- Verify: Burst Inspector of `math.rsqrt` in Default and Fast on AVX2 and ARMv8; error test of the Newton form against `1 / sqrt(x)`.
+
+### NUMERICS-34: Write your own polynomial approximation only for a bounded input range with a tested error budget
+- Class: experimental
+- Rule: Replace `math.sin`/`cos`/`exp`/`log` with a hand-written kernel only when the input range is known and bounded, the call is on SSE4 or ARM targets or must stay inlined with neighbouring math, and the error budget is stated and tested against a double reference over the whole domain. Build it as SLEEF does: range reduction (Cody-Waite with a multi-part pi; a single constant is accurate only to about |x| < 30), minimax coefficients (not Taylor), Horner for short and Estrin for long polynomials, lane masks for special values, exponent tricks for 2^q. Try `FloatPrecision.Low` first. Keep such kernels out of FloatMode.Fast (NUMERICS-11).
+- Do not apply when: inputs are unbounded or accuracy must match the library; Mono or IL2CPP (no SIMD gain; prefer moving the work into Burst); the gain is not measured.
+- Backends: Burst (SIMD); Mono and IL2CPP scalar (gain not measured, E0); x86-64 and ARM64.
+- Mechanism: a vectorized elementary function is range reduction, a short polynomial and reconstruction; a bounded domain removes the reduction and the out-of-range branch.
+- Evidence: Burst E4 (I17-F10); SLEEF and Eigen source E1 (I17-F01, I17-F02, I17-F03, I17-F04, I17-F05, I17-F06, I17-F16)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
+- Verify: error sweep against a double reference over the domain plus special values; Burst Inspector and benchmark against `math.sin` on AVX2, SSE4 and ARMv8.
+
+### NUMERICS-35: Never share a System.Random or Unity.Mathematics.Random instance across threads or jobs
+- Class: hard
+- Rule: Give each thread, job or parallel index its own generator: a shared `System.Random` used from several threads can collapse to returning 0 permanently, and a `Unity.Mathematics.Random` copied into parallel jobs repeats the same sequence (follows from its value-type state; the job-copy behaviour itself is E0). In jobs, create one with `Random.CreateFromIndex(index)` per index.
+- Do not apply when: the generator is used only from one thread.
+- Backends: Mono x64 (tested), IL2CPP (same class-library code, not run); Burst, Mono and IL2CPP for Unity.Mathematics.Random.
+- Mechanism: `System.Random`'s unsynchronized state update can be corrupted by concurrent calls; `Unity.Mathematics.Random` is a value type copied with its state.
+- Evidence: Mono x64 E5 (M03-F03); module source E1 (B15-F16)
+- Conflicts: none
+- Knowledge target: knowledge/jobs-burst-dots/burst.md:9 agrees ("one instance per thread") but is missing `CreateFromIndex` and the System.Random collapse; proposed new knowledge/algorithms/random-numbers.md.
+- Verify: a multithreaded test on a shared `System.Random` counting zero results; a parallel job writing first draws per index.
+
+### NUMERICS-36: Seed Unity.Mathematics.Random correctly and pick the generator by quality and backend
+- Class: default
+- Rule: `Unity.Mathematics.Random` is xorshift32: a zero state returns 0 forever (the Editor throws on a zero seed, players do not check), small consecutive seeds give near-zero first draws (hash the seed or use `CreateFromIndex`), and it fails BigCrush and PractRand. Where statistical quality matters, use splitmix64 or pcg32 (about the same cost in C#). On Mono keep the generator struct in a local inside the loop and write it back. Avoid `System.Random` in hot code (Knuth subtractive generator behind virtual calls in Unity).
+- Do not apply when: gameplay randomness where xorshift32 quality is enough and seeds are already hashed.
+- Backends: Burst, Mono and IL2CPP; Unity.Mathematics module 6000.6; x86-64 and ARM64.
+- Mechanism: xorshift32's state is the output's source, so small states give small early outputs; a struct field on Mono is reloaded and stored each call.
+- Evidence: IL E4 (E04-F15); module source E1, Burst E4 (B15-F15); PRNG test results E2, IL E1 (I06-F11); module tests E1 (Z069-F08)
+- Conflicts: none
+- Knowledge target: knowledge/jobs-burst-dots/burst.md:9 is missing the seeding pitfalls; proposed new knowledge/algorithms/random-numbers.md.
+- Verify: print the first draws for seeds 1-10; PractRand or BigCrush run is out of scope (cite Lemire's results).
+
+### NUMERICS-37: Build random floats and bounded integers without bias or out-of-range results
+- Class: hard
+- Rule: For a float in [0, 1) build it from 23 random bits (`asfloat(0x3F800000 | (x >> 9)) - 1f`) or multiply 24 bits by 2^-24; never multiply a full 32-bit uint by 2^-32 in float, which rounds to 1.0. For an integer in [0, n) use Lemire's multiply-shift with rejection (unbiased) instead of `x % n`; plain fastrange `(uint)(((ulong)x * n) >> 32)` is fast but slightly biased and is not a remainder (it uses the high bits).
+- Do not apply when: bias of order n/2^32 is acceptable (then fastrange is fine).
+- Backends: Mono x64 (timed); IL2CPP (same C#); Burst (asm; fastrange vectorizes).
+- Mechanism: float has a 24-bit significand, so values near 1 round up; a remainder maps 2^32 values unevenly onto n buckets.
+- Evidence: Mono x64 E5, Burst E4 (Z092-F04, Z092-F05); Mono x64 and Burst E4 (I06-F07)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/algorithms/random-numbers.md; missing.
+- Verify: exhaustive 16-bit test of the bounded method; check that `0xFFFFFFFFu * (1f / 4294967296f)` is 1.0.
+
+### NUMERICS-38: Round-trip floats through text with G9 (float) and G17 (double) and the invariant culture; never format floats per frame
+- Class: hard
+- Rule: Default `ToString()` (G7 for float, G15 for double) loses precision; for text that must parse back to the same value, use `"G9"` for float (whether `"R"` round-trips floats is disputed, see Conflicts) and `"G17"` for double (not `"R"`), always with `CultureInfo.InvariantCulture`. Float formatting in Unity calls the C runtime's `snprintf("%.40e")` and re-parses the text on every call, so never format floats per frame; for shortest exact output at speed, a C# port of Cox's algorithm is 4-30x faster than `ToString("R")` (Burger-Dybvig is slower than Unity's own).
+- Do not apply when: text is for display only and precision loss is acceptable.
+- Backends: Mono (timed x64 and 32-bit x86); IL2CPP (same class library, untimed); not Burst.
+- Mechanism: G7 and G15 print fewer digits than needed to identify a float or double uniquely (9 and 17).
+- Evidence: Mono x64 E5 (Z083-F01, F02-F06, Z083-F02, Z680-F03); class-library source E1 (E01-F16)
+- Conflicts: F02-F06 vs Z083-F01 on whether float `"R"` round-trips (see Conflicts); `"G9"` is safe under both.
+- Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:4 (Utf8Formatter) is missing the round-trip formats; proposed new section there.
+- Verify: rerun both round-trip probes over the same float inputs with failing bit patterns logged; IL2CPP player run.
+
+### NUMERICS-39: Do not rely on double.Parse, float.Parse or Utf8Parser for correctly rounded results
+- Class: conditional
+- Rule: Unity's `double.Parse`, `float.Parse` and `Utf8Parser.TryParse` (and `Utf8JsonReader.GetDouble`, which uses it) are not correctly rounded (9,765 of 20,000 midpoint inputs wrong by one ulp), throw on overflow, and parse "-0" as +0. Where exact parsing matters (save files compared bit-for-bit, deterministic data), use an exact parser: csFastFloat (netstandard2.0, exact, 1.2-3.5x faster) would be a new dependency and needs Mark's decision; a hand Clinger fast path covers common cases. Keep parsers out of Burst FloatMode.Fast (division by a power of ten becomes an inexact reciprocal multiply). Pass the invariant culture (the current culture adds about 70 ns to `int.Parse` on Mono x64).
+- Do not apply when: a one-ulp error is acceptable (most configuration and UI input).
+- Backends: Mono (timed x64), IL2CPP (same class library, untimed); Burst for the Clinger path (X64_SSE4, ARMV8A); all ISAs.
+- Mechanism: Unity's class library uses the pre-.NET Core 3.0 digit-buffer conversion with a lossy 64-bit multiply, not an exact algorithm.
+- Evidence: Mono x64 E5 (Z131-F01, F02-F07, Z131-F07); source E1 (E05-F11); Burst E4 (I08-F10)
+- Conflicts: E08-F09 recommends Utf8Parser (see Conflicts).
+- Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 contradicts it (recommends Utf8Parser end to end and names ISpanParsable<T>, which Unity lacks).
+- Verify: parse the 20,000 midpoint set on a Mono and an IL2CPP player and count results different from an exact reference.
+
+### NUMERICS-40: Unity.Mathematics matrices are column-major: use math.mul, never * for matrix products
+- Class: hard
+- Rule: In `Unity.Mathematics`, `*` on matrices and vectors is component-wise; use `math.mul(m, v)` and `math.mul(a, b)`. When porting `System.Numerics` code, `a * b` there equals `math.mul(b, a)` here (row-vector vs column-vector convention), although the memory layouts match.
+- Do not apply when: component-wise multiplication is intended.
+- Backends: general managed (Mono, IL2CPP) and Burst; any architecture.
+- Mechanism: Unity.Mathematics follows the shader convention (column vectors, `mul`), System.Numerics the row-vector convention.
+- Evidence: Burst E4 (B15-F13); Mono runtime probe E4 (D06-F05)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
+- Verify: unit test that `math.mul(m, v)` matches `Matrix4x4.MultiplyPoint3x4` for a TRS matrix.
+
+### NUMERICS-41: Use half for storage only; convert to float for math
+- Class: default
+- Rule: Keep `half`/`halfN` for storage and transfer; convert to float before arithmetic. Neon FP16 vector intrinsics and `vcvt_f32_f16` do not compile in Burst 2.0.0, and `System.Half` does not exist in Unity's API profile.
+- Do not apply when: never for arithmetic; storage use is the point.
+- Backends: IL2CPP and Burst (x64 AVX2 conversion probed); Burst ARM64 FP16 targets (ARMV8A_AARCH64_HALFFP, ARMV9A) fail to compile the intrinsics.
+- Mechanism: `half` in Unity.Mathematics has no arithmetic operators, and Burst 2.0.0 looks for the `f16` type in a forwarding shim assembly.
+- Evidence: Burst and IL2CPP E4 (B15-F20); Burst ARM64 E4 (G14-F10)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
+- Verify: Burst Inspector of a half4-to-float4 conversion; compile a `vaddh_f16` probe on ARMV8A_AARCH64_HALFFP.
+
+### NUMERICS-42: Write generic numeric code with a struct operations type parameter, not generic math
+- Class: hard
+- Rule: Generic math and static abstract interface members (C# 11, .NET 7) are not available in Unity; write numeric generics with a struct "operations" type parameter (`where TOps : struct, IOps<T>`) so each instantiation specializes.
+- Do not apply when: the code is not generic.
+- Backends: general managed; C# 9 (Unity's language version).
+- Mechanism: the runtime feature behind static abstract members is missing, so the compiler rejects it; a struct type argument gets its own specialized code.
+- Evidence: Unity compiler probe E4 (A14-F21)
+- Conflicts: none
+- Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing (knowledge/compiler-runtime/il2cpp-generics-limits.md covers generics but not this pattern).
+- Verify: compile a static abstract member in a Unity 6.6 project (error), and the struct-ops form (compiles, specialized in IL2CPP output).
+
+### NUMERICS-43: Compare squared lengths instead of lengths
+- Class: default
+- Rule: For distance comparisons use `sqrMagnitude` or `math.lengthsq`/`distancesq` against a squared threshold instead of `magnitude`/`length`.
+- Do not apply when: the actual length is needed.
+- Backends: Mono, IL2CPP and Burst; x86-64 (AVX2 machine) measured.
+- Mechanism: the squared form skips a square root.
+- Evidence: Mono, IL2CPP and Burst E3 (K10-F03)
+- Conflicts: none
+- Knowledge target: knowledge/csharp-rules/write-algorithms.md:7 and knowledge/unity-api/antipatterns-b10-b17.md:6 (row 11) agree.
+- Verify: no new check needed; existing rule.
+
+### NUMERICS-44: Use branchless abs, min and sign masks only on Mono with unpredictable data
+- Class: benchmark-dependent
+- Rule: Native compilers (Burst, clang, MSVC) already turn a ternary into a conditional move or `andps`, so bit-mask forms of abs, min, max and sign help only on Mono, and only when the data is unpredictable; in Burst use the library `abs` or a ternary, not `if`/`else`. For float sort keys on Mono, the xor-mask transform was 4.3x faster than the ternary with random signs.
+- Do not apply when: IL2CPP or Burst (the compiler already emits branchless code); predictable data on Mono.
+- Backends: Burst and IL2CPP C++ under clang and MSVC (asm); Mono x64 (timed).
+- Mechanism: Unity's Mono keeps a ternary as a branch, which mispredicts on random data.
+- Evidence: Burst and IL2CPP E4 (I15-F07); Burst E3 (K07-F14); Mono x64 E5 (M02-F04)
+- Conflicts: none
+- Knowledge target: knowledge/compiler-runtime/branch-optimization.md:5 is partly wrong ("the JIT usually already emits cmov": not Unity's Mono).
+- Verify: Mono player benchmark of ternary vs mask with random and sorted data.
+
+### NUMERICS-45: Keep decimal out of hot code and Burst; treat char in Burst as a 16-bit integer only
+- Class: default
+- Rule: Do not use `decimal` in hot code (16-byte software arithmetic, always checked) or in Burst (documented as unsupported, only partly compiles); use `char` in Burst only as a 16-bit integer, never with char APIs.
+- Do not apply when: money or exact decimal fractions in cold code (use decimal there).
+- Backends: Burst x86-64 (probed); Mono and IL2CPP for the cost.
+- Mechanism: `decimal` has no hardware support and its operations are library calls.
+- Evidence: Burst E4 (B03-F18)
+- Conflicts: none
+- Knowledge target: knowledge/jobs-burst-dots/burst.md is missing the type list; proposed new knowledge/compiler-runtime/math-library-costs.md.
+- Verify: compile a decimal and a char probe in Burst and read the errors.
+
+### NUMERICS-46: Never hash, compare or serialize raw float bits that can hold NaN; canonicalize first
+- Class: hard
+- Rule: Before hashing, comparing bitwise or serializing raw float bits (lockstep checksums, replay hashes, `math.asuint`, `BitConverter`, unsafe casts, `Equals` on bit-copied structs), replace NaN with one canonical value (`math.isnan(x) ? canonicalNaN : x`) and canonicalize signed zeros (NUMERICS-08). Only "the value is NaN" is portable: the same computation gives `FFC00000` on x64 (Mono, IL2CPP and Burst) and `7FC00000` on ARM64, constant folding in LLVM may give another pattern, and which payload survives `a + b` depends on operand order. Do not encode error information in NaN payloads.
+- Do not apply when: the value is proven never to be NaN; the bits never leave one process run.
+- Backends: Mono x64 (run); IL2CPP x64 and Burst x64 by the same SSE instructions (not run); ARM64 from the Arm architecture rules; Burst Deterministic mode does not promise NaN bit patterns.
+- Mechanism: x86 creates a negative default NaN and keeps the first operand's payload, Arm's default-NaN mode returns a positive default NaN, and IEEE 754 does not say which NaN wins when two meet.
+- Evidence: Mono x64 E5, ARM64 E1 (Z386-F01)
+- Conflicts: none
+- Knowledge target: knowledge/networking/latency-prediction.md:18-22 is missing it; proposed new knowledge/compiler-runtime/numeric-correctness.md.
+- Verify: print `math.asuint(0f / zero)` on x64 and ARM64 players (IL2CPP and Burst), and `p1 + p2` vs `p2 + p1` for two NaN payloads.
+
+## Conflicts
+
+- Mono float32 mode: A16-F19 says Unity's Mono keeps float arithmetic in single precision; A07-F04 reads `-O=-float32` in the 6000.6.11f1 Unity.dll and UnityPlayer.dll strings (E4), and K10-F02's Mono timings (float slower than double, E3) fit A07-F04. Settle with a run in a Mono player: an expression whose float result differs from its double-rounded result, or a JIT dump of a float add.
+- Float "R" round trip: F02-F06 (E5) reports that "R" fails for 6 floats per million in ±1000 with both Unity's parser and an exact parser; Z083-F01 (E5) reports 0 failures in 196,622 with Unity's parser and about 76 per million with exact parsers. Settle by rerunning both probes over the same inputs with the failing bit patterns logged.
+- Mono explicit divide checks: A07-F20 says all Mono backends insert an explicit divide-by-zero compare; I06-F06 reads the source and says x64 Mono does not (the hardware fault is translated), except on tvOS and watchOS. Both agree that Mono throws DivideByZeroException; only the cost of the compare differs.
+- Default x64 Burst target: B15-F05 follows the Manual (SSE2 plus SSE4); Z059 reads `CpuTargetsX64` = 72 in the 6.6 IL (SSE2 plus AVX2). This decides whether FMA and `vroundps` are available by default and what `floor` costs. Settle by reading the target list in a player build's Burst manifest.
+- Utf8Parser for floats: E08-F09 recommends Utf8Parser for parsing; Z131-F01 (E5) shows Utf8Parser, like double.Parse, is not correctly rounded for doubles. The candidate keeps Utf8Parser for speed only where exactness is not needed.
+- IL2CPP float-to-int on ARM: A16-F19 says IL2CPP emulates x86 conversion results on ARM; Z163-F04 (generated C++ and ARM64 asm, E4) shows clang ARM64 builds saturate (NaN gives 0) and only MSVC ARM64 still emulates. Resolved in favour of Z163-F04; listed so the rules phase sees it.
+- `math.lzcnt` on x86: I15-F03 calls it a single instruction; I15-F01 and Z092 (asm, E4) show `bsr` plus `xor` even with AVX2, because Burst does not assume LZCNT. Resolved in favour of the asm.
+- FloatPrecision.Low scope: B15-F08, I17-F03 and I17-F07 describe Low as switching most transcendentals to the 350-ulp kernels; Z069-F06 (asm and coefficient matches, E4) shows Low changes only sin, cos, pow, exp10 and fmod. Resolved in favour of Z069-F06.
+- `branch-optimization.md:7` on origin/main says the BCL Math.Min/Max/Clamp are already optimal and vectorizable; Z162-F01, Z680-F05, K08-F08 and F02-F10 contradict it for float (NaN handling blocks a single min instruction, icall or class-init cost on Mono and IL2CPP).
+- `string-parsing.md:3` on origin/main recommends Utf8Parser end to end and names ISpanParsable<T>; Z131-F01 shows the float path is not correctly rounded, and ISpanParsable<T> does not exist in Unity's API profile.
+
+## Dropped
+
+- E01-F05: CoreCLR-only `bt` code generation; the finding itself says no source change is needed, no Unity effect.
+- E07-F23: .NET 9 BigInteger implementation lessons; not actionable for game code (BigInteger is not on a hot path in Unity projects and the changes are CoreCLR-only).
+
+## Coverage
+
+- unity-compat: A01-F05, A01-F06, A01-F07, A02-F09, A02-F10, A04-F02, A06-F18, A09-F22, A10-F05, A11-F01, A11-F04, A12-F08, A13-F11, C02-F03, F10-F03
+- simd: A06-F19, C07-F04, C07-F21, C07-F23, C07-F24, C07-F25, C07-F28, D06-F01, D06-F02, D06-F03, E07-F09, E07-F24, E08-F10 (its Topics line has the invalid tag "burst"), E09-F07, G14-F05, H02-F12, I01-F03, I01-F25, I11-F05, I11-F06, I11-F07, I17-F13
+- loops: B06-F07, C07-F12, E07-F04, E09-F03, G04-F08, G11-F12, G14-F06, H02-F06, H02-F10, H02-F11, I01-F08, I01-F30, I16-F01, I16-F02
+- compiler: B06-F12, B08-F15, B08-F16, H03-F15, E03-F08, E05-F09, E08-F06, E09-F04
+- algorithms-collections: B03-F24, B15-F17, E02-F16, E03-F17, E05-F08, E06-F12, F01-F06, J09-F05, J15-F01, M02-F02, Z069-F07, Z555-F01, Z555-F03
+- strings-serialization: C02-F35, E01-F11, E04-F18, E04-F27, E05-F13, E06-F09, E07-F20, E08-F09 (its Topics line has the invalid tag "strings-text", so the strings merge may miss it; its random-bias part is covered by NUMERICS-37's mechanism), I06-F09, I08-F09, J02-F05, Z092-F02, Z092-F03
+- interop-unsafe: A14-F24, A15-F08, A15-F09, C02-F17
+- allocation-gc: A16-F15, E01-F03
+- csharp-general: E02-F19
+- memory-layout: A14-F34 (C# 14, not available in Unity), K07-F13
+- burst-jobs: B06-F09, B15-F05 (default x64 target; see Conflicts)
+- cpu-architecture: G04-F12, G11-F03
+- concurrency: I02-F16
+- measurement: C09-F10, C09-F11, O05-F12
