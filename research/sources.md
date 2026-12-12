@@ -429,7 +429,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z058 | Unity Mono Buffer.cs | https://github.com/Unity-Technologies/mono/blob/457d27eb9a99b8e6e7de464bf19a29ed9e2f30f1/mcs/class/corlib/ReferenceSources/Buffer.cs | done | read by Z group 2 (see Z016.md) |
 
-| Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | skipped | article covered by B13; e-book PDF (Appendix 1) unread, download needs Mark's approval, see Z656 (Z059) |
+| Z059 | Introduction to DOTS concepts (Unity 6 edition) | https://unity.com/resources/dots-concepts-features-samples-resources-unity-6 | skipped | Appendix I ('Misconceptions about DOTS and Unity Entities', pp. 40-46 of the 2025 Unity 6 edition) read from Z094's copy of the same PDF (Z656): Z094- |
 
 | Z060 | Entities 6.6 manual | https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/index.html | skipped | covered by B16, B13-F23 (Z059) |
 
@@ -1083,7 +1083,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z385 | Android NDK ABIs | https://developer.android.com/ndk/guides/abis | done | Z162-F04, Z162-F02 (softfp float arguments, x86_64 = x86-64-v2, arm64 Armv8.0); page as served 2026-12-11, no date shown |
 
-| Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | partial | the paper is a PDF (not opened) and Agner's blog thread on it was down; its Unity consequence (min/max NaN semantics per ISA) is settled by probes in  |
+| Z386 | Agner Fog, NaN propagation | https://www.agner.org/optimize/nan_propagation.pdf | done | Z386-F01, Z386-F02 (min/max NaN semantics per ISA already in Z162-F01 and Z680-F05; NaN-to-int conversion in A16-F19 and Z163-F04; FloatMode.Fast NaN  |
 
 | Z387 | OSACA | https://github.com/RRZE-HPC/OSACA | done | F09 (OSACA: license, targets, models, offline use on Burst and IL2CPP output) |
 
@@ -1317,7 +1317,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z502 | Bruce Dawson: CPU performance counters on Windows | https://randomascii.wordpress.com/2016/11/27/cpu-performance-counters-on-windows/ | done | Z177.md |
 
-| Z503 | CERN openlab: overhead of profiling using PMU counters | https://openlab.web.cern.ch/sites/openlab.web.cern.ch/files/technical_documents/TheOverheadOfProfilingUsingPMUhardwareCounters.pdf | skipped | PDF, download not approved |
+| Z503 | CERN openlab: overhead of profiling using PMU counters | https://openlab.web.cern.ch/sites/openlab.web.cern.ch/files/technical_documents/TheOverheadOfProfilingUsingPMUhardwareCounters.pdf | done | Z386-F03 (Wayback copy of 2017-08-29; original URL 404) |
 
 | Z504 | Intel: how General Exploration works in VTune | https://software.intel.com/en-us/articles/understanding-how-general-exploration-works-in-intel-vtune-amplifier-xe | done | Z177.md |
 
@@ -1349,7 +1349,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z518 | Safe Systems Programming in C# and .NET (Joe Duffy 2016) | https://www.infoq.com/presentations/csharp-systems-programming | skipped | InfoQ page (QCon New York 2016) has a summary and timestamped notes, no transcript: span (A12-F05), ref returns (A14-A17), struct copy cost (A07-F13,  |
 
-| Z519 | Squeezing the Hardware (Sasha Goldshtein 2017) | https://www.youtube.com/watch?v=5jKLVGI3B4g | skipped | Slides exist only as a PDF (DotNext Moscow 2016 deck on a Wayback copy of a Contentful asset; not downloaded per instruction); video only otherwise. T |
+| Z519 | Squeezing the Hardware (Sasha Goldshtein 2017) | https://www.youtube.com/watch?v=5jKLVGI3B4g | skipped | same talk as Z761 (video); the slides are covered there |
 
 | Z520 | The Vector in Your CPU (Sasha Goldshtein 2016) | https://www.youtube.com/watch?v=WeJ8b3WRSmM | skipped | No slides found; Live360 Orlando 2015 session listing (Microsoft.Bcl.Simd) and the companion workshop goldshtn/simd-workshop (no license, commit b05ed |
 
@@ -1539,7 +1539,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z613 | Unity Manual: profiler counters reference | https://docs.unity.com/en-us/engine/6000.6/manual/analysis/profiler/counters-reference | done | read by O02 as evidence (see O02.md) |
 
-| Z614 | Ultimate guide to profiling Unity games | https://unity.com/resources/ultimate-guide-to-profiling-unity-games | skipped | PDF, download not approved; marker and deep-profiling questions answered by O01-F09/F11 |
+| Z614 | Ultimate guide to profiling Unity games | https://unity.com/resources/ultimate-guide-to-profiling-unity-games | done | Z386-F04 (PDF from the unity.com page's direct link, 2022 edition; claims marked right, wrong, conditional, outdated) |
 
 | Z615 | Optimize game performance for consoles and PCs (Unity 6) | https://unity.com/resources/console-pc-game-performance-optimization-unity-6 | done | Z094-F11 to F16 (e-book PDFs read) |
 
@@ -1551,7 +1551,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z619 | Profiling Core ProfilerMarker guide | https://docs.unity3d.com/Packages/com.unity.profiling.core@latest/index.html?subfolder=/manual/profilermarker-guide.html | done | Z177.md |
 
-| Z620 | Unity Discussions: Profiling Tools | https://discussions.unity.com/lists/profiling-tools | partial | forum listing read; Discourse search 403 to scripts, no full-text search |
+| Z620 | Unity Discussions: Profiling Tools | https://discussions.unity.com/lists/profiling-tools | done | Z386-F07 (threads 936953, 949605, 899171, 946787 read; 923354, 1573841, 1565430, 900344, 1703550, 1585181, 1609597 not read in depth: crash report, Me |
 
 | Z621 | Windows Performance Toolkit | https://docs.microsoft.com/en-us/windows-hardware/test/wpt/ | done | Z177.md |
 
@@ -1633,7 +1633,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z660 | compiler-rt aarch64 lse.S | https://github.com/llvm/llvm-project/blob/main/compiler-rt/lib/builtins/aarch64/lse.S | skipped | `lse.S` on main differs from llvmorg-18.1.8 only by ARM64EC support and a GCS property note (diff of both files); same dispatch, covered by F06 |
 
-| Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | partial | Arm ARM not readable (script-only landing page, PDF not downloaded); backed instead by Arm's herdtools7 model and QEMU's implementation of `AArch64.Ch |
+| Z661 | Arm ARM A-profile (FEAT_LSE2, alignment, acquire/release) | https://developer.arm.com/documentation/ddi0487/latest | done | Z386-F05 (issue M.d; B2.2, B2.3, B2.6.10, B2.8.2 and A1.5.7 read; confirms Z163-F07, refines Z163-F08); A1.5.7 also used in Z386-F01 |
 
 | Z662 | Linux arm64 atomic_ll_sc.h | https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/atomic_ll_sc.h | done | F07 (Linux `atomic_ll_sc.h`, `atomic_lse.h`, commit 8e86f0b409a4) |
 
@@ -1645,7 +1645,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z666 | dotnet/runtime PR 137490 single-threaded ArrayPool tracking | https://github.com/dotnet/runtime/pull/137490 | done | Z118-F01 |
 
-| Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | partial | the page needs JavaScript and returned no content; F08 records what Unity 6.6 players link (static CRT copy routines everywhere), which decides who ca |
+| Z667 | VS Developer Community: memcpy 10-40 times slower | https://developercommunity.visualstudio.com/t/memcpy-running-10---40-times-slower-when/10943533 | done | Z386-F06 (page read by the coordinator in a browser; Under Investigation, no fix) |
 
 | Z668 | gfoidl Queue benchmarks for corefx#26087 | https://github.com/gfoidl/Benchmarks/tree/master/corefx/System/Collections/Generic/Queue/source/QueueBenchmarks | skipped | CoreCLR-only benchmark code, low value (Z031) |
 
@@ -1767,7 +1767,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z727 | IEEE 754 min/max semantics gist (stephentyrone) | https://gist.github.com/stephentyrone/e523f63c0dd2c1d3bf27ee9d0e0d83f9 | done | F05: the gist's commutativity and associativity axioms checked against Unity's min/max forms; `math.min/max/clamp/saturate` zero signs differ between  |
 
-| Z728 | Visual Studio Developer Community 10906320 (CRT copy slowdown, marked fixed) | https://developercommunity.visualstudio.com/t/10906320 | todo | fixed sibling of Z667; would name the fixed MSVC toolset; page needs JavaScript (found by Z341) |
+| Z728 | Visual Studio Developer Community 10906320 (CRT copy slowdown, marked fixed) | https://developercommunity.visualstudio.com/t/10906320 | done | Z386-F06 (Closed - Fixed in VS 18.0, toolset 14.50; Unity engine and Mono runtime binaries are older) |
 
 | Z729 | LLVM FunctionImport.cpp (llvmorg-18.1.8) | https://github.com/llvm/llvm-project/blob/llvmorg-18.1.8/llvm/lib/Transforms/IPO/FunctionImport.cpp | done | read and cited in Z341.md |
 
@@ -1833,7 +1833,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z760 | Unity mono fork icall.c at 2afa1186 | https://github.com/Unity-Technologies/mono/blob/2afa1186d972584e9f51fe1472f516f8bd15fdc8/mono/metadata/icall.c | done | read in Z083 (F08) |
 
-| Z761 | Squeezing the Hardware slides (PDF, Wayback) | https://webcf.waybackmachine.org/web/20240523053045/https://assets.contentful.com/9n3x4rtjlya6/3cEn7Rd4JqIu42ASugSAiY/17ee0ad51a6e15bfaa80c22e45dc747e/Sasha-Goldshtein_Squeezing-the-hardware-to-make-performance-juice.pdf | skipped | PDF, download not approved; Z519 skipped |
+| Z761 | Squeezing the Hardware slides (PDF, Wayback) | https://webcf.waybackmachine.org/web/20240523053045/https://assets.contentful.com/9n3x4rtjlya6/3cEn7Rd4JqIu42ASugSAiY/17ee0ad51a6e15bfaa80c22e45dc747e/Sasha-Goldshtein_Squeezing-the-hardware-to-make-performance-juice.pdf | skipped | PDF fetched on retry (Wayback `id_` copy, 1.88 MB, 36 slides, DotNext Moscow 2016). Read in full; every technique is already covered and its numbers a |
 
 | Z762 | Game engine-specific optimization techniques for Unity (Menyus777) | https://github.com/Menyus777/Game-engine-specific-optimization-techniques-for-Unity | done | Z762-F01 (update manager: 2019.4 Development-player numbers checked against Z094-F04), Z762-F02 (hand-expanded `Vector3` math, re-measured on 6.6 Mono |
 
@@ -1924,3 +1924,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z805 | Unity forum: IL2CPP max nested generic types | https://forum.unity.com/threads/il2cpp-max-nested-generic-types.540534/ | todo | claimed IL2CPP generic nesting limit on struct-LINQ chain depth; unverified on 6.6 (found by Z782) |
 
 | Z806 | Like regular LINQ but faster and without allocations | https://blog.devgenius.io/like-regular-linq-but-faster-and-without-allocations-is-it-possible-3d4724632e2a | todo | limits of struct LINQ, linked from LinqGen's README (found by Z782) |
+
+| Z807 | VS Developer Community 11190143: x64 VCRuntime 14.51/14.52 masked AVX-512 copies slow at page end (Zen 5) | https://developercommunity.visualstudio.com/t/11190143 | done | read in the browser pane by the coordinator; Z386-F06 |
+
+| Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | todo | 32-item Unity staff checklist tied to the DOTS e-book; one triage pass against I02, Z094-F08/F09 and knowledge dod files (found by Z386) |
