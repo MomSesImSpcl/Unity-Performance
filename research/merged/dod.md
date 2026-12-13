@@ -142,6 +142,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/frame-data-structures.md:4 (extends); knowledge/algorithms/data-structure-selection.md (missing: sparse sets); new file knowledge/memory-layout/handles-and-sparse-sets.md.
 - Verify: Z794-F05's proposed probe: sparse-set lookup and iteration against `Dictionary<int,T>` and `NativeHashMap<int,T>` at 1k, 64k and 1M ids, dense and sparse ranges, in Mono, IL2CPP and Burst players on the i7-5930K.
+- Phase 2 (2026-12-13, Z794-F06, Z795-F07, E5, i7-5930K): done. The Rule's "for ids spread over a large range ... use a hash map" is wrong as a speed rule: a sparse set still beat `Dictionary<int,T>` on every operation at ids spread over 16x the live count; the limit is memory (4 B per possible id), so the hash map is for ranges hundreds of times larger, 64-bit or hashed keys. A generation-handle slot pool gave the fastest lookups (10-13x `Dictionary` at 1M) but iterates at 1.7-2.9x a packed array with 11% free slots.
 - Also relevant: ALGO-08 (dense keys indexed directly; bitsets for membership only).
 
 ### DOD-12: Classify each batch pass as mutation, filter, emission or generator; the class fixes the output buffer and how the pass runs in parallel
