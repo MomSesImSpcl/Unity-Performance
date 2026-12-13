@@ -29,7 +29,8 @@ A line can split: for example its x64 half is C and its ARM64 half is D.
 
 1. Triage pass, one topic file per agent, one agent at a time: classes A, B, D, E are closed in that pass; C lines are only listed with what a probe must build. Smallest files first after the pilot.
 2. Probe batches: C lines grouped across topics by project setup (managed Mono plus IL2CPP player; Burst job; Editor-only), one agent per batch, quiet machine, Release players only, warm-up plus repeated runs with medians and spread, `GC.GetTotalMemory` deltas for allocations, findings file saved after every measurement block, stale `Library/Bee/Player*.dag*` deleted in copied projects.
-3. After each agent: commit and push its files; `merge-coverage.cjs` and `merge-cites.cjs` rerun on any merged file it touched.
+3. Probe filter (Mark agreed 2026-12-13): a C line gets a probe only if either result could change the rule: its text, a condition, the class, the Backends line or a number it cites. Otherwise the result line says `class C, deferred: no rule change` and the rule keeps its "not verified" wording. Example: unity-compat line 52 (C# 10-12 IL) matters only if a project adopts a language override, so it is deferred. The triage agent applies the filter and names, for each probe kept, which rule text the result would change.
+4. After each agent: commit and push its files; `merge-coverage.cjs` and `merge-cites.cjs` rerun on any merged file it touched.
 
 ## Pilot: merged/unity-compat.md (18 open lines)
 
