@@ -285,6 +285,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: binary against 4-ary arity: unresolved (see Conflicts).
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:12 (agrees on a fixed-capacity array heap); fixes.md: algorithms/data-structure-selection.md gap item 1 (PriorityQueue missing; A11-F01).
 - Verify: binary against 4-ary heap on IL2CPP Master and in Burst, quiet machine.
+- Phase 2 (2026-12-13, Z813-F15, E5, i7-5930K): "IL2CPP and Burst not measured" (Backends line) is now measured for IL2CPP: the struct heap beats BlueRaja's `FastPriorityQueue` and `StablePriorityQueue` 2-6x on Mono and IL2CPP with incremental GC on (the 6.6 default; write barriers). Binary against 4-ary is still open (Z809.md Follow-ups).
 - Also relevant: E04-F24 (homed in ALGO-24: `PriorityQueue` absent); ALGO-05 (enum priorities box); E07-F32 (homed in ALGO-26: heapify once, skip it when all keys are equal).
 
 ### ALGO-22: Run grid BFS, Dijkstra and A* on flat arrays indexed by cell id, with a hand heap and lazy reset
@@ -297,6 +298,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:12 (agrees); knowledge/algorithms/data-structure-selection.md:8 (agrees: direct indexing); new file knowledge/algorithms/specialized-structures.md.
 - Verify: Z796-F07's proposed probe: 256 x 256 grid A* with random walls, dictionary-and-placeholder shape against flat arrays plus a binary heap, and a binary heap against a bucket queue with `int` costs, in Mono, IL2CPP and Burst players.
+- Phase 2 (2026-12-13, Z796-F08, Z812-F16, E5, i7-5930K): answered. Flat arrays plus the struct heap take 2.1-2.9 ms per 256 x 256 search on IL2CPP and Burst, 4.2-4.8 ms on Mono; int-keyed dictionaries cost 1.5-2.2x that; add the bucket queue for small integer costs (1.6-2.5x faster than the heap). On grids duplicate insert and decrease-key tie within about 7%; Z812-F08's 1.4x figure holds for sparse random graphs, not grids. IL2CPP trap: default struct `GetHashCode` is a per-type constant XOR the fields, so an `(x, y)` key on a 256 grid has only 256 distinct hashes (Red Blob A* sample 400-600x slower per node).
 - Also relevant: I02-F30 (homed in ALGO-08: bitsets); B14-F14 (homed in ALGO-37: `NativeQueue` is built for parallel enqueue).
 
 ### ALGO-23: Use Queue<T> for tens of items per frame and a power-of-two ring buffer for thousands
@@ -457,6 +459,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/native-containers.md; knowledge/zero-gc/library-selection.md:12 (agrees).
 - Verify: a Burst timing of lookups with raw `int3` keys against mixed keys (bucket counts are computed in Z555-F01; time not measured).
+- Phase 2 (2026-12-13, Z794-F06, E5, i7-5930K): enumeration visits bucket order, so out of cache each entry is a miss (Burst 2.2 ns per item at 1k, 22 ns at 1M); B14-F10's "enumeration 0.5x `Dictionary`" holds only at 1M.
 - Also relevant: Z555-F01 (homed in ALGO-10); E05-F08 (homed in ALGO-07: masking against Unity's `Dictionary` prime modulus).
 
 ### ALGO-36: Use NativeParallelHashMap only for parallel writers, sized before the job
