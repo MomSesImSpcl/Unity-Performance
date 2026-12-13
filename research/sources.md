@@ -1899,11 +1899,11 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | done | F03 (blocked SoA / AoSoA as a Unity 6.6 layout condition), F04 (coherent-branch, uniform, 32-bit and tiling rules mapped to Burst); gathers and plain  |
 
-| Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | done | F05 (sparse-set operations, when they win against hash maps and Entities chunks); read with its 'part 2, insights' follow-up for removal and groups |
+| Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | done | Z794-F01..F06 (Z792.md); F06 timed on i7-5930K: sparse set beats Dictionary 2-17x on Mono/IL2CPP at 1k-1M incl. 16x id range |
 
-| Z795 | Handles are the better pointers (Andre Weissflog) | https://floooh.github.io/2018/06/17/handles-vs-pointers.html | done | F06 (generation handles: check, slot retirement, `ref` lifetime, when they win) |
+| Z795 | Handles are the better pointers (Andre Weissflog) | https://floooh.github.io/2018/06/17/handles-vs-pointers.html | done | Z795-F01..F07 (Z792.md); F07 timed: generation-handle slot pool fastest lookup (~10.5 ns at 1M), scans 1.7-3x a packed array |
 
-| Z796 | Implementation of A* (Red Blob Games) | https://www.redblobgames.com/pathfinding/a-star/implementation.html | done | F07 (BFS, Dijkstra, A* shapes and priority-queue choices on Unity 6.6) |
+| Z796 | Implementation of A* (Red Blob Games) | https://www.redblobgames.com/pathfinding/a-star/implementation.html | done | Z796-F01..F08 (Z792.md); F08 timed grid A*: flat arrays plus struct heap 2.1-4.8 ms at 256; Red Blob sample 400-600x slower per node from default struct hash |
 
 | Z797 | Spatial Partition (Game Programming Patterns) | https://gameprogrammingpatterns.com/spatial-partition.html | skipped | Covered by I02-F25 (the same Nystrom chapter, read under I05: grid first, quadtree/k-d/BSP trade-offs, counting-sorted grid shape for Unity), B16-F23  |
 
@@ -1929,15 +1929,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | skipped | Duplicate of B13: the same Brian Will article (Unity Learn 'General C# and DOTS-specific performance tips') republished by TechnicalContentTeam on Uni |
 
-| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | done | Z809-F01..F05 (Z809.md): EnTT id layout, version wrap after 4,095 reuses, paged sparse sets; Entities 6.6 Entity table compared |
+| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | done | Z809-F01..F05, F14 (Z809.md); F14 timed sparse-set variants: version-in-sparse, paging, tombstones |
 
 | Z810 | BitSquid: Managing decoupling part 4, the ID lookup table | http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html | done | Z809-F06, F13: BitSquid ID table, FIFO reuse bound, packed array capacity-1 |
 
 | Z811 | Molecular Matters: Adventures in data-oriented design part 3c, external references | https://blog.molecular-matters.com/2013/07/24/adventures-in-data-oriented-design-part-3c-external-references/ | done | Z809-F07 (with part 3b): handle layout, generation checks stripped only where stale handles are bugs (UNITY_ENABLE_CHECKS) |
 
-| Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | done | Z809-F08 (PDF from cs.utexas.edu): duplicate insert beats decrease-key >=1.4x on sparse graphs; dense graphs favour decrease-key |
+| Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | done | Z812-F08, F16 (Z809.md); F16 timed: on grids duplicate insert and decrease-key tie within ~7% |
 
-| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | done | Z809-F09..F12: BlueRaja queues compile and run in IL2CPP; Fast/Stable/Generic 0 B per op; Simple and enum priorities allocate; Editor DEBUG check trap |
+| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | done | Z813-F09..F12, F15 (Z809.md); F15 timed: struct heap 2-6x faster than BlueRaja with incremental GC on |
 
 | Z814 | Anton Ertl: Memory Dependency Microbenchmark | https://www.complang.tuwien.ac.at/anton/memdep/ | done | used in Z790-F03 |
 
