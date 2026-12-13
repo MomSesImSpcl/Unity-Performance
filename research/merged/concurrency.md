@@ -154,6 +154,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C11-F08 (hashing a locked object inflates it on Mono) vs F07-F02: settled from source, only SGen builds inflate on hashing; Unity ships Boehm.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:9 (contradicts; fixes.md: concurrency-async.md L9 already corrects "spins then escalates" with C11-F08; add F07-F02 and Z798-F01 to that entry); new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: Z798-F01's Unity contention curve is inferred from Preshing's curve and the uncontended times, not measured; a contended `lock` probe at several hold times on both backends would settle the slope.
+- Phase 2 (2026-12-13, Z798-F02, Z798-F03, E5, i7-5930K): slope measured. Splitting locks does not help on IL2CPP: all monitors share one process-wide free list, so 16 striped locks top out at 3.4-4.4 M/s like one lock (Mono 20 M/s; mechanism E4, causation E0). At saturation `lock` gives 3-6x less throughput than `SpinLock`. Add Z798-F02 and Z798-F03 to Evidence in the rules phase.
 
 ### CONC-08: Do not use SpinLock, SpinWait loops, SemaphoreSlim or ReaderWriterLockSlim as fast locks; tune any spin by time, not by count
 - Class: default (performance)
@@ -176,6 +177,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:10 (extends: "SpinLock only for extremely short sections, measured" lacks the Unity defaults); knowledge/span-simd-concurrency/concurrency-async.md:11 (extends: add the `Sleep(1)` stall); new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: none of the Unity spin lengths were timed; a `SpinWait` and `SpinLock` probe on both backends would give numbers for the test machine.
+- Phase 2 (2026-12-13, Z798-F02, E5, i7-5930K): "use `lock` instead" holds for short holds only; `SpinLock` wins on throughput at long holds, paid for with CPU burned while waiting. `SpinWait` spin lengths are still untimed.
 
 ### CONC-09: Read thread statics once per operation, initialize them per thread, and keep static constructors free of cross-thread waits
 - Class: hard (correctness: initializers and constructor waits); default (performance: access cost)
