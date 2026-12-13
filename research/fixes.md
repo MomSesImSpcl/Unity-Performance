@@ -257,7 +257,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 
 ## knowledge/compiler-runtime/il2cpp-check-stripping.md
 
-- L7 "[Il2CppSetOption(Option.ArrayBoundsChecks, false)] // strip array bounds checks" — **missing condition**
+- L7 "[Il2CppSetOption(Option.ArrayBoundsChecks, false)]" — **missing condition**
   - Fix: State the reach: the attribute removes il2cpp's per-access null checks and array bounds checks only; checks inside `List<T>`, `Dictionary` and other library code stay (span indexing untested). It changes code only in some loops: on NDK clang a single-array read loop already loses its checks (the attribute removes one hoisted null test), while a loop that also writes a second array becomes a vectorized copy only with both options off. Unverified (audit): it has no effect on Mono or in the Editor.
   - Findings: A08-F03 (E4), K08-F06 (E4, E3), A08-F02 (E4), A06-F11 (E1); Mono and Editor part: audit claim, unverified
 - L8 "[Il2CppSetOption(Option.DivideByZeroChecks, false)]" — **wrong**
@@ -329,7 +329,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L14 "Work the layers in order." — **missing condition**
   - Fix: Unverified: the absolute order conflicts with the core HARD RULE to apply every fitting layer while writing; cheap L3 habits such as a throw helper do not wait for L2.
   - Findings: none (audit claim, unverified)
-- L14 "For benchmarking method, see benchmarking methodology" — **missing backend split**
+- L14 "For benchmarking method, see [benchmarking methodology]" — **missing backend split**
   - Fix: BenchmarkDotNet measures CoreCLR (and Unity's Mono only outside the engine); it cannot measure IL2CPP, Burst, the Editor or players, and its MemoryDiagnoser reads 0 on Unity's Mono. Point Unity measurement to the Performance Testing package as well.
   - Findings: O10-F10 (E1, E4)
 - L— — **gap**
@@ -961,7 +961,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "consider it only when the main-thread cost exceeds 0.5 ms" — **missing backend split**
   - Fix: Unverified: the 0.5 ms break-even is unsourced and the same for every backend; Mono, IL2CPP and Burst move it, so state it as a rule of thumb to re-measure on the shipping backend.
   - Findings: none (audit claim, unverified)
-- L25 "`JobHandle h = job.Schedule(pos.Length, 64); // 64 = items per batch`" — **missing condition**
+- L25 "JobHandle h = job.Schedule(pos.Length, 64);" — **missing condition**
   - Fix: Unverified: add guidance for choosing innerloopBatchCount: small batches for heavy per-item work, larger batches for light work.
   - Findings: none (audit claim, unverified)
 - L32 "**you must Dispose when done** (leaks are reported by the safety checks)" — **missing condition**
@@ -986,7 +986,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 
 ## knowledge/jobs-burst-dots/main-thread-scheduling.md
 
-- L10 "`if (Time.realtimeSinceStartupAsDouble - t > 0.004) { // at most 4 ms per frame`" — **missing condition**
+- L10 "if (Time.realtimeSinceStartupAsDouble - t > 0.004) {" — **missing condition**
   - Fix: Unverified: derive the slice from the frame budget (frame-budgets.md) instead of a fixed 4 ms, and note that reading the clock per item has its own cost when items are cheap.
   - Findings: none (audit claim, unverified)
 - L18 "can be thrown onto the thread pool with `Task.Run` or Unity 6's `Awaitable.BackgroundThreadAsync()`" — **missing condition**
@@ -1007,10 +1007,10 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "## 1. On the .NET side: BenchmarkDotNet (the single standard)" — **missing backend split**
   - Fix: The standard for CoreCLR, but a CoreCLR BDN result is not Unity evidence; say so. BDN's stock MonoJob targets stock Mono; it can run on Unity 6.6's standalone Mono with the unityjit class library (0.15.8 from a .NET Framework host with a custom Mono path and MonoBclPath, in process inside the hosted runtime, or a 0.16-preview host on Unity's Mono), never inside the Editor or a player.
   - Findings: O10-F10 (E1, E4), O10-F01 (E4, E1)
-- L11 "`[MemoryDiagnoser]` // always on: emits the Allocated column (bytes per call)" — **wrong**
+- L11 "// always on: emits the Allocated column (bytes per call)" — **wrong**
   - Fix: MemoryDiagnoser is opt-in (the default config adds no diagnosers) and reports managed bytes per operation (divided by OperationsPerInvoke), all threads on .NET Core 3.0+. On Unity's Mono it reads 0 for allocating code (`GC.GetAllocatedBytesForCurrentThread` returns 0) and its Gen columns are one Boehm collection count. In Unity use `Is.Not.AllocatingGCMemory()` or the Profiler's GC.Alloc samples.
   - Findings: O10-F10 (E1, E4), O10-F02 (E4, E1)
-- L12 "`[DisassemblyDiagnoser]` // optional: emits the JIT's assembly, to verify inlining/vectorization" — **missing backend split**
+- L12 "// optional: emits the JIT's assembly, to verify inlining/vectorization" — **missing backend split**
   - Fix: It shows RyuJIT code (through ClrMD) for CoreCLR and .NET Framework jobs. For Mono jobs it shells out to `mono --compile` and GNU binutils, ignoring MONO_PATH, Unity's class library and runtime options, so the listing does not match the measured Unity run. It never shows IL2CPP or Burst code (read the generated C++ and the Burst Inspector), is rejected with InProcessNoEmitToolchain, and crashes on Linux.
   - Findings: O10-F10 (E1, E4), O10-F03 (E4, E1), C02-F24 (E1, E4/E1 via A10-F10 and A02-F16)
 - L37 "If the error column (StdDev) exceeds the difference itself, the conclusion is invalid." — **wrong**
@@ -1064,7 +1064,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L12 "add `-deepprofiling` to the player's arguments" — **wrong**
   - Fix: Not the switch in 6000.6.11f1 players: a Deep Profiling Support player deep-profiles every call as soon as recording starts, with or without `-deepprofiling` (Mono Development player: about 99 ns per call recording without the argument, 106 ns with it). For automation, build with Deep Profiling Support and start recording. Same origin as L11 (2022 profiling e-book).
   - Findings: O01-F11 (E5, E4, E1), Z386-F04 (E1; E5/E4 through O01-F11)
-- L12 "`adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity`" — **outdated for 6.6**
+- L12 "adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity" — **outdated for 6.6**
   - Fix: Unverified: Unity 6 Android projects default to GameActivity (UnityPlayerGameActivity), so the activity name may be wrong; verify for 6.6.
   - Findings: none (audit claim, unverified)
 - L13 "default 128 MB in players, 512 MB in the Editor" — **stale: already fixed**
@@ -1229,16 +1229,16 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "BenchmarkDotNet can't run inside Unity; the standard substitute:" — **missing condition**
   - Fix: True for the Editor and players. BDN does run on Unity 6.6's standalone Mono with the unityjit class library (0.15.8 from a .NET Framework host with a custom Mono path and MonoBclPath, in process inside the hosted x64 runtime, or a 0.16-preview host on Unity's Mono); there MemoryDiagnoser reads 0, the Gen columns are one Boehm counter, and DisassemblyDiagnoser needs binutils and ignores MONO_PATH. IL2CPP and Burst cannot be measured with it.
   - Findings: O10-F01 (E4, E1), O10-F05 (E1, E0), O10-F10 (E1, E4), M01-F10 (E5, E2), corrected by O10-F01
-- L11 "`.WarmupCount(10)` // warm-up: skip JIT and first-time cache misses" — **missing backend split**
+- L11 "// warm-up: skip JIT and first-time cache misses" — **missing backend split**
   - Fix: Warm-up is needed on every backend for different reasons: first-call JIT on Mono, metadata initialization on IL2CPP (no JIT), Burst compilation in Editor runs, plus caches and lazy static initialization.
   - Findings: O05-F01 (E1)
-- L11 "`.WarmupCount(10)`" — **missing condition**
+- L11 ".WarmupCount(10)" — **missing condition**
   - Fix: Keep WarmupCount and say why: with an explicit MeasurementCount the 6.6.0 package runs zero warm-up unless WarmupCount is set (the documented default warm-up happens only on the probing path), and WarmupCount without MeasurementCount throws.
   - Findings: C09-F08 (E1, E4), K10-F01 (E1)
-- L13 "`.IterationsPerMeasurement(100)`" — **missing condition**
+- L13 ".IterationsPerMeasurement(100)" — **missing condition**
   - Fix: With MeasurementCount set, each sample is the total time of all 100 calls, not a per-call time; divide yourself and compare only results taken with identical settings. A fixed 100 can still give sub-millisecond samples; aim for samples of at least 1 ms, preferably 10 to 100 ms, since the timer counts in 100 ns steps.
   - Findings: C09-F08 (E1, E4), O02-F13 (E0), K10-F01 (E1)
-- L14 "`.GC()` // record GC allocation per iteration" — **wrong**
+- L14 "// record GC allocation per iteration" — **wrong**
   - Fix: `.GC()` records a ProfilerRecorder on GC.Alloc for the current thread only: a count of allocation calls, not bytes, integer-divided by the call count (amortized allocations can read 0), and it forces a blocking `GC.Collect()` before each timed region, so timings with and without it are not comparable. Check allocations in a separate test (`Is.Not.AllocatingGCMemory()`) in the Editor or a Development player, where the GC.Alloc stream exists (release players can read 0 and pass), and take timings in a release player.
   - Findings: C09-F15 (E1, E4), O02-F08 (E4, E1, E0), O02-F13 (E0)
 - L19 "The conclusion must come from an **IL2CPP on-device Player**" — **missing backend split**
@@ -1368,10 +1368,10 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "write **different variables within the same 64-byte cache line**" — **missing condition**
   - Fix: 64 B is the false-sharing unit on current Intel cores and the value of `JobsUtility.CacheLineSize` on every platform. Apple ARM64 (iOS, macOS) has 128-byte lines, so the 64-byte padding of L11 can still false-share there. On x86, padding to 128 B is a hedge against the L2 spatial prefetcher's pair-line traffic, not Intel's rule. Use a 128-byte stride for hot per-thread slots where measured to matter. The slowdown is not unconditional: on Mono and IL2CPP x64 (i7-5930K, threads pinned to different cores) a shared line multiplied `Interlocked.Increment` cost 1.8-3.4x and IL2CPP `Volatile.Write` about 2x, but barely changed plain stores and Mono volatile stores, and threads on hyper-thread siblings showed no effect. Pad slots written with `Interlocked` on any backend or with `Volatile.Write` on IL2CPP. Lines 6-8 (parallel slower than serial) hold only for atomics or fences: plain `counts[i]++` counters on a shared line cost 1.1-1.5x, and Burst folds that loop away (i7-5930K, Mono and IL2CPP release players).
   - Findings: D14-F18 (E4, E1, E0), corrected by Z162-F05 (E1), J15-F07 (E5), Z083-F09 (E5) (LAYOUT-19)
-- L11 "`[StructLayout(LayoutKind.Explicit, Size = 64)]`" — **missing condition**
+- L11 "[StructLayout(LayoutKind.Explicit, Size = 64)]" — **missing condition**
   - Fix: Padding pays only for data written by different threads at high rates (per-thread counters, queue indices, per-worker accumulators); elsewhere it wastes memory and cache. Per-thread accumulation merged once avoids the problem. On Haswell-E (i7-5930K) a 64-byte stride was enough; the 128-byte hedge (L3 entry) gained nothing there and matters only for Apple ARM64 (not measured, hardware-limited).
   - Findings: D14-F18 (E4, E1, E0), Z083-F09 (E5)
-- L11 "`[StructLayout(LayoutKind.Explicit, Size = 64)]`" — **missing condition**
+- L11 "[StructLayout(LayoutKind.Explicit, Size = 64)]" — **missing condition**
   - Fix: Padding fixes the stride, not the alignment: on 64-bit Mono and IL2CPP array data starts 32 B after the object and is only 16-byte aligned, so 64-byte elements can straddle two lines. For line alignment allocate with `UnsafeUtility.Malloc(size, alignment, allocator)`.
   - Findings: D04-F11 (E4, E1)
 - L— — **gap**
@@ -1708,7 +1708,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L12 "deep hierarchies also cost extra transform computation and GC" — **wrong**
   - Fix: Drop "and GC": hierarchy shape does not change GC cost. A collection pays for live managed wrappers (about 5-12 ns per GameObject-plus-Transform pair) and MonoBehaviours (12-20 ns each, one run 45 ns) per full collection, measured in Mono and IL2CPP release players on Windows x64. Deep hierarchies cost CPU: a write to a transform with 20 children costs about twice a leaf write, and transform jobs parallelize per root.
   - Findings: Z094-F14 (E5), Z094-F13 (E5, E4); the audit flags the same line as dubious
-- L17 "Release builds: set Stack Trace to None for the log types you keep" — **missing backend split**
+- L17 "**Release builds: set Stack Trace to None** for the log types you keep" — **missing backend split**
   - Fix: (Extra: not in HANDOFF or audit; noticed while reading the cited finding.) New 6.6 projects default every log type to ScriptOnly. Per `Debug.Log`, ScriptOnly adds about 50-110 µs on IL2CPP release players and nothing on Mono release players (no trace is written); Full adds about 20-30 µs on both. Full stack traces on IL2CPP also write the build machine's local source paths into player logs (HANDOFF line 272). Changes need a rebuild.
   - Findings: Z094-F07 (E5, E4, E1)
 - L21 "create one `static readonly Regex` (with `RegexOptions.Compiled` where the runtime supports it)" — **wrong**
