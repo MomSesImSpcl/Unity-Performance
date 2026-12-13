@@ -1,6 +1,6 @@
 # Verify step plan (TASK.md Phase 4)
 
-Status: draft, waiting for Mark's OK. Nothing run yet.
+Status: approved by Mark 2026-12-13; pilot (unity-compat) done 2026-12-13, see Pilot result.
 
 ## Scope
 
@@ -35,3 +35,10 @@ A line can split: for example its x64 half is C and its ARM64 half is D.
 
 - Triage all 18 lines and close classes A, B, D and E. Measure the cost per line to estimate the rest of the step.
 - First reading: about half are C (record `init` in players, module initializer timing, `GetEntityId()` on a destroyed object, IL2CPP startup at Minimal against High stripping, the `ENABLE_SCRIPTING_GC_WBARRIERS` setting, `Mono.Simd` reference in IL2CPP). The pilot only lists them; they run in the first probe batch, after the quota reset, unless Mark wants them run in the pilot.
+
+## Pilot result (2026-12-13)
+
+- Open lines: 21, not 18. The count above skipped lines that start `Verify: none for ...` but hold an open part (7 such lines across `merged/`), so the step has about 481 open lines.
+- Cost: one Sonnet agent, 46 tool calls, about 144k tokens, about 6 minutes; 5-hour window +5%, weekly under 1%. About 7k tokens per line, so the triage pass for all files is about 3.3M agent tokens, roughly two 5-hour windows.
+- Classes: no line closed fully by reading. A or B settled a part of 6 lines (85, 107, 118, 164, 198, 300); 19 lines have a C part, 3 a D part, 5 an E part (Rider or ReSharper for 265 and 276, an older 6000.x project for 221, a newer 6.6 patch for 107 and 322). The probe list by setup is in the agent's Verify result lines.
+- Lesson: for unity-compat the triage pass mostly turns Verify lines into probe descriptions; the work and the quota go into class C probes.

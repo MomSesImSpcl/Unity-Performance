@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md:16 (contradicts; fixes.md: runtime-compatibility.md L16 already pins it to 6.6); knowledge/compiler-runtime/runtime-compatibility.md:6 (missing: a Unity 6.6 baseline row "C# 9.0, Roslyn 4.10"; fixes.md: runtime-compatibility.md L— gap); new file knowledge/compiler-runtime/csharp-language-support.md (C# 9 feature status, the four gates, C# 10+ status from COMPAT-04).
 - Verify: none for the pin itself. Whether Unity's IL post-processors, serializer and Burst accept IL from every C# 9 feature listed was not run (compile probes only).
+- Verify result (2026-12-13, class C): probe to build: one assembly using every listed C# 9 feature (records with `init`, target-typed `new`, static lambdas, `nint`, `delegate*`, local-function attributes) in a Windows x64 Release Mono player and IL2CPP player, with a serialized type round trip, plus the same code in a Burst job in the Editor; run each and check no post-processor error and equal results. No later finding settles it (A02-F01 and A09-F21 are compile probes, E4).
 
 ### COMPAT-02: Declare an internal `IsExternalInit` for records and `init`; never use records in serialized types; covariant returns are impossible
 - Class: hard rule
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none. The Manual lists init-only setters as unsupported while documenting the `IsExternalInit` workaround (A01-F01); runtime behavior of the modreq on Mono and IL2CPP was not executed.
 - Knowledge target: new file knowledge/compiler-runtime/csharp-language-support.md (C# 9 table); knowledge/compiler-runtime/runtime-compatibility.md:6 (missing: init-only and covariant returns rows; fixes.md: runtime-compatibility.md L— gap lists them as unverified rows, which these findings now back).
 - Verify: run a record with `init` properties in a Mono and an IL2CPP player to confirm the modreq loads and behaves.
+- Verify result (2026-12-13, class C): probe to build: managed Mono and IL2CPP Windows x64 Release players of one assembly with an internal `IsExternalInit`, a positional record and an `init` class; construct, `with`-copy, compare and print values. No later finding runs it (A02-F02, A02-F03: compile probes, E4).
 
 ### COMPAT-03: Do not use module initializers for setup; use `[RuntimeInitializeOnLoadMethod]`
 - Class: hard rule
@@ -39,6 +41,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/static-reset-no-domain-reload.md:5 (extends: module initializers do not re-run without a domain reload); new file knowledge/compiler-runtime/csharp-language-support.md (C# 9 row).
 - Verify: neither backend was executed: confirm the IL2CPP startup run and the Mono first-use trigger in players, and the no-re-run behavior in the Editor with domain reload off.
+- Verify result (2026-12-13, class C): probe to build: two assemblies with a module initializer that logs a timestamp counter, one static constructor and one class touched later; run in Mono and IL2CPP Windows x64 Release players (log order against startup and first use) and, as an Editor-only probe, enter Play Mode twice with domain reload off and count initializer runs. No later finding executes it (A02-F05, A15-F10: source and IL, E4/E1).
 
 ### COMPAT-04: C# 10 and later are unavailable; never raise the language version through `csc.rsp`, and runtime-gated features never compile
 - Class: hard rule
@@ -50,6 +53,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A01-F02 and A05-F12 say a user `-langversion` override was not tested; A03-F02 (homed in compiler) shows the options are appended after Unity's and take effect. Settled by A03-F02 (homed in compiler) for "compiles"; "supported" stays no.
 - Knowledge target: knowledge/zero-gc/commitment-tiers.md:3 (contradicts; fixes.md: commitment-tiers.md L3); knowledge/zero-gc/library-selection-more.md:9 (contradicts: `csc.rsp -langVersion:10` presented as a plain requirement; fixes.md: library-selection-more.md L9 already calls it an unsupported override); new file knowledge/compiler-runtime/csharp-language-support.md (C# 10 to 15 status with the C# 9 substitutes).
 - Verify: if a project ever adopts an override, run Unity's IL post-processors, serialization and Burst on C# 10 to 12 IL first; generic attributes compile but their runtime behavior on Mono and IL2CPP is unverified.
+- Verify result (2026-12-13, class C): conditional on a project adopting a `-langversion` override, which no rule recommends. Probe to build if wanted: `csc.rsp` `-langversion:12` assembly with a generic attribute, `record struct`, file-scoped namespace and `required` members, run in Mono and IL2CPP Release players, with a serialized type and a Burst job in the Editor (A03-F02, A05-F12: compiles, E4; runtime unverified).
 
 ### COMPAT-05: Keep the API Compatibility Level at .NET Standard 2.1; the .NET Framework level adds no performance API and does not change the runtime class library
 - Class: default
@@ -61,6 +65,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A02-F12 and A01-F11 left open (E0) whether IL2CPP players use the shipped .NET 10 class library; A04-F01 (E4, build response files) settles it: they convert `unityaot` at both selectable levels (see COMPAT-09).
 - Knowledge target: knowledge/platforms/mobile-build-size.md:13 (missing condition; fixes.md: mobile-build-size.md L13 already corrects the size claim with A04-F11); knowledge/compiler-runtime/runtime-compatibility.md:6 (missing: API level row and class library per backend; fixes.md: runtime-compatibility.md L— gap); knowledge/guides/project-settings-checklist.md:16 (missing: an Api Compatibility Level row "keep .NET Standard 2.1; not a size or speed lever").
 - Verify: what an IL2CPP build does with a reference to `Mono.Simd` or Dataflow (linker error or runtime failure) was not tested; build size on iOS, Android and with High stripping not measured.
+- Verify result (2026-12-13, class C+D): C part (Windows x64): IL2CPP Release build of a project with a `csc.rsp` reference to `Mono.Simd` and to Dataflow at the .NET Framework level, noting linker error against runtime failure, plus Win64 Mono and IL2CPP size at Minimal against High stripping. D part: iOS and Android build size is hardware-limited (Mark's 2026-12-12 decision). Static basis: `unityaot-win32` has none of `Mono.Simd`, Dataflow, Rx, `Mono.Posix` (A04-F08, E4), not run.
 
 ### COMPAT-06: Set the Editor assemblies level to .NET Standard and branch per level only with `NET_STANDARD_2_1` / `NET_UNITY_4_8`
 - Class: default
@@ -83,6 +88,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A06-F18 says `System.Runtime.CompilerServices.Unsafe` is public in no 6.6 assembly; A11-F03, A01-F08 and A11-F05 compile against it from the BCL extensions. Settled: A06-F18 holds for mscorlib's internal `Unsafe` only (see COMPAT-10). A11-F01 (citing A11-F08 (homed in compiler)) says Unity's Mono ignores a self-declared `[SkipLocalsInit]`; Z007-F02 (homed in compiler) shows Mono x64 drops the `stackalloc` clear: already recorded in fixes.md: runtime-compatibility.md L— and function-pointers.md L9.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:17 (contradicts; fixes.md: unsafe.md L17); knowledge/span-simd-concurrency/span-family.md:24 (contradicts; fixes.md: span-family.md L24); knowledge/memory-layout/advanced-allocation.md:4 (contradicts; fixes.md: advanced-allocation.md L4); knowledge/algorithms/collection-internals.md:11 and :12 (contradicts; fixes.md: collection-internals.md L11, L12); knowledge/span-simd-concurrency/simd.md:29 (missing condition; fixes.md: simd.md L29); new file knowledge/compiler-runtime/unity66-api-availability.md (the missing-API table with equivalents).
 - Verify: managed (non-Burst) speed of the `math` bit functions on Mono and IL2CPP; the .NET Framework half of A11-F05 used a reconstructed reference list.
+- Verify result (2026-12-13, class A+C): A part (Framework half): A04-F02 (E4) diffed the real 6000.6.11f1 `unity-4.8-api` reference set: every .NET Standard 2.1 type is present and none of the 11,788 extra types is in `System.Numerics`, `System.Buffers`, `System.Memory`, `System.Collections`, `System.Threading` or `System.Text`, so the probed modern APIs are not newly available at the Framework level; a real Framework-level compile was not run (strong indication, E4). C part: probe to build: Mono and IL2CPP Windows x64 Release players timing `math.lzcnt`, `tzcnt`, `countbits`, `rol`, `ror`, `reversebits`, `ceilpow2` outside Burst against hand-written bit loops, medians over repeated runs after warm-up, i7-5930K named.
 
 ### COMPAT-08: Use the netstandard-2.1 view of the .NET API browser as the compile oracle, never as proof that an API works or is fast in Unity
 - Class: default
@@ -94,6 +100,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (A01-F05 and A02-F09 count 2,588 public types, A13-F01 2,592 from the source diff and A04-F02 2,586: counting methods differ, nested types included or not; no rule depends on the number).
 - Knowledge target: new file knowledge/compiler-runtime/unity66-api-availability.md (how to check an API: oracle, BCL extensions, stub warning); knowledge/compiler-runtime/runtime-compatibility.md:16 (contradicts "go with your knowledge"; fixes.md: runtime-compatibility.md L16).
 - Verify: the stub scan is noisy and incomplete (A12-F03); member-level runtime behavior of the 2.1 additions in A13-F11 was not checked beyond `Random.NextBytes(Span<byte>)`.
+- Verify result (2026-12-13, class C): probe to build: Mono and IL2CPP Windows x64 Release players that call each A13-F11 2.1 addition once inside try/catch for `NotSupportedException` and `PlatformNotSupportedException`, logging the result against the IL throw-stub list of `unityjit-win32` and `unityaot-win32`; this also tests the scan's noise. No later finding does it (A12-F03, A13-F11: E4/E1).
 
 ### COMPAT-09: Treat Unity's class library and runtimes as their own: no BCL performance guarantee, no .NET Core 3.0+ or .NET 10 library gains, and CoreCLR advice does not apply to 6.6
 - Class: hard rule
@@ -105,6 +112,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A01-F11 and A02-F12 leave the IL2CPP class library open (E0); A04-F01 (homed here in COMPAT-05; E4 UnityLinker and il2cpp response files of Win64 player builds) and K12-F02 (E1) settle it for 6.6: `unityaot` at both levels. F10-F04 corrects three findings homed elsewhere: E03-F03 (homed in memory-layout; `Buffer.Memmove` is not an inline `OP_MEMMOVE`, that mapping is LLVM-only), A11-F07 (homed in compiler; `Math.IEEERemainder` is a call, not an x64 intrinsic) and E01-F16 (homed in numerics; `double.ToString` uses `_ecvt_s` on Windows, `snprintf` elsewhere); settled by F10-F04 (E4 source and IL).
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md:16 (contradicts; fixes.md: runtime-compatibility.md L16); knowledge/compiler-runtime/runtime-compatibility.md:6 (missing: a class-library row "Mono-based unityaot/unityjit, .NET Core 2.1 era"; fixes.md: runtime-compatibility.md L— gap); new file knowledge/compiler-runtime/unity66-api-availability.md (class-library origin and the Unity patches).
 - Verify: the exact build commit of 6000.6.11f1 is inferred (A07-F02, F10-F01); later 6.6 patch releases may pick up newer branch commits (the bdwgc XMM register scan landed after 6000.6.11f1). The IL2CPP class library was confirmed from Win64 build response files only; check one non-Windows IL2CPP player's `Data/Managed` or IL2CPP output.
+- Verify result (2026-12-13, class B+C+E): B part (partial, E4, install listing of 6000.6.11f1): the install ships Mono-based `MonoBleedingEdge/lib/mono/unityaot-linux` and `unityaot-macos` (mscorlib 4,457,984 bytes each, against 4,496,384 for `unityaot-win32`), and the iOS, tvOS and visionOS support folders carry `il2cpp/build/deploy_*/mscorlib.dll` (59 KB); the listing does not say which one a given player converts. C part: IL2CPP Android build on this machine (NDK ships in the install, not checked complete) or Web build, reading the il2cpp response files only, no run; iOS/macOS/Linux builds are hardware-limited (D). E part: the exact commit of 6000.6.11f1 and later 6.6 patches cannot be checked here (only 6000.6.11f1 is installed); needs Mark to install a patch.
 
 ### COMPAT-10: Use the BCL extensions Unity 6.5+ ships; never ship your own System.Memory, System.Buffers, Unsafe, Immutable or System.Text.Json DLLs
 - Class: hard rule
@@ -116,6 +124,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A06-F18 (placed in COMPAT-07) says no public `Unsafe` exists in any 6.6 assembly; settled by A11-F03 and A11-F05 (E4 compile probes): the public type comes from the BCL-extension assembly, A06-F18 checked mscorlib's internal copy. Open: A01-F08 gives System.Text.Json 8.0.18, A02-F11 gives 8.0.6 (A09-F21: 8.0); settle by reading the file and package version of `BCLExtensions/.../System.Text.Json.dll` and of the `System.Text.Json.SourceGeneration` analyzer in the 6000.6.11f1 install.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:14 (contradicts: "needs System.Memory, System.Buffers, Unsafe DLLs"; fixes.md: library-selection-more.md L14); knowledge/algorithms/collection-internals.md:10 (contradicts ".NET 8+" for Frozen collections; fixes.md: collection-internals.md L10, settled conflict); knowledge/compiler-runtime/unsafe.md:17 (extends: `Unsafe` is available from the BCL extensions without `BitCast`); new file knowledge/compiler-runtime/unity66-api-availability.md (BCL extension list and the no-duplicates rule).
 - Verify: whether the runtime System.Threading.Tasks.Extensions facade 4.2.0.0 loads a reference to package version 4.2.0.1 (A12-F06) was not executed, and IL2CPP binding of such references was not checked; whether the BCL extensions are also referenced at the .NET Framework level (A09-F21); whether Unity's assembly version validation reports a newer-version dependency (Z484-F11).
+- Verify result (2026-12-13, class A+C): A part: the BCL extensions are also referenced at the .NET Framework level: A04-F02 (E4) verified the same BCL extension references in both a .NET Standard and a .NET Framework response file of one project. C part: probe to build: a DLL referencing Tasks.Extensions 4.2.0.1 run in Mono and IL2CPP Windows x64 Release players (does the 4.2.0.0 facade bind), and an Editor-only import of a DLL referencing a newer System.Collections.Immutable, reading the Console for a version-validation message (A12-F06, Z484-F11: not executed).
 
 ### COMPAT-11: Take a library's netstandard2.1 build; never a net5+ or .NET Core build, and add `|| NETSTANDARD2_1` to `_OR_GREATER` guards in source-imported code
 - Class: default
@@ -127,6 +136,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-adoption.md:6 (extends: add TFM and symbol checks to the adoption criteria); new file knowledge/packages/third-party-compat.md (TFM rules and the symbol caveat, see COMPAT-26); knowledge/authoring/build-profiles.md:55 (extends: no knowledge file names the profile and platform symbols; missing: the `UNITY_64` and `_OR_GREATER` caveats).
 - Verify: whether `ENABLE_SCRIPTING_GC_WBARRIERS` follows the Incremental GC setting (only default settings probed, Z001-F06).
+- Verify result (2026-12-13, class C): partly answered by L01-F06 and L01-F08 (E4, E1): on IL2CPP the barrier exists only in builds made with Incremental GC on, and 6000.6.11f1 `UnityEditor.dll` sets `GcIncremental` from `BuildPipeline.IsFeatureSupported("ENABLE_SCRIPTING_GC_WBARRIERS", target)` and `PlayerSettings.gcIncremental`; that does not show whether the C# define follows the setting. Probe to build: a script that logs `#if ENABLE_SCRIPTING_GC_WBARRIERS`, built Windows x64 Mono and IL2CPP with Incremental GC on and off.
 
 ### COMPAT-12: Do not use `RuntimeHelpers.PrepareMethod` for warm-up in Unity; call the method once in an untimed pass
 - Class: hard rule
@@ -138,6 +148,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: fixes.md Gaps "Pre-JIT warm-up does nothing" (closest knowledge/measurement/measurement-traps.md or knowledge/compiler-runtime/il2cpp-compile-time.md); knowledge/measurement/measurement-traps.md (missing: `PrepareMethod` is a no-op in Unity).
 - Verify: Mono timings were taken on a loaded machine; repeat on an idle one if exact numbers are cited. Hardware not named in the finding.
+- Verify result (2026-12-13, class C): probe to build: rerun the Z083-F08 probe (400-statement method, first call unprepared, after `PrepareMethod`, after `GetFunctionPointer()`) on the quiet i7-5930K (Haswell-E, Windows 10), Mono Release x64, warm-up plus repeated runs, medians and spread. Z083-F08 stays E5 on a loaded machine; Z083-F09 (E5, i7-5930K) is a different measurement.
 
 ### COMPAT-13: Raise Managed Stripping Level for build size and IL2CPP build time, not for speed; preserve reflection targets narrowly
 - Class: default
@@ -150,6 +161,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-compile-time.md:4 (missing condition: High edits only class-library bodies; Low is deprecated; `link.xml` is not read inside packages; the narrower dependency annotations); knowledge/guides/project-settings-checklist.md:16 (agrees on the reflection trade-off; missing: Minimal is the IL2CPP default and the level does not change project code speed).
 - Verify: il2cpp-compile-time.md:4 says stripping "speeds loading"; no finding measured load time against stripping level (K03-F27 says size, not run time). Measure startup of one IL2CPP player at Minimal and High.
+- Verify result (2026-12-13, class C): probe to build: one IL2CPP Windows x64 Release player of one project built at Managed Stripping Level Minimal and High; measure process start to first frame and build size, cold and warm runs, medians, i7-5930K named. No finding measures it (K03-F27: size only, E0/E1).
 
 ### COMPAT-14: Never ship `Reflection.Emit` or `DynamicMethod` paths without a `RuntimeFeature.IsDynamicCodeCompiled` branch; they compile but throw on IL2CPP
 - Class: hard rule
@@ -162,6 +174,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/aot-prohibitions.md:3 (missing condition; fixes.md: aot-prohibitions.md L3 marks the Emit behavior unverified, A06-F04 now backs it with E4); knowledge/compiler-runtime/runtime-compatibility.md:13 (missing condition; fixes.md: runtime-compatibility.md L13).
 - Verify: none for the throw; the cost of the IL2CPP fallback path depends on what replaces Emit.
+- Verify result (2026-12-13, class A): the open part is not a checkable claim, the fallback cost is the cost of whatever the project writes instead; a measured instance: protobuf-net's interpreted path on IL2CPP is about 0.4 to 1 µs per member access against about 2 ns direct (J05-F15 citing J05-F21, E5 x64 IL2CPP; throw itself A06-F04, E4).
 
 ### COMPAT-15: State and verify every mobile, Web and console rule on IL2CPP; know the 6.6 Player setting defaults with scripting cost
 - Class: default
@@ -196,6 +209,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (A06-F23 and A10-F05 both give Mathematics 1.4.0: the package version; the code is the module).
 - Knowledge target: knowledge/packages/dots-performance.md:8 (contradicts: links `com.unity.mathematics@1.3` docs; new error, see New errors); knowledge/platforms/web-memory-loading.md:24 (outdated; fixes.md: web-memory-loading.md L24); knowledge/jobs-burst-dots/ecs-dots.md:1 and knowledge/jobs-burst-dots/ecs-systems.md:1 (outdated; fixes.md: ecs-dots.md L1, ecs-systems.md L1 are marked unverified, A10-F01 and A10-F08 now back them with E4); knowledge/jobs-burst-dots/dots-2022-lts-ecosystem.md:3 (outdated; fixes.md: dots-2022-lts-ecosystem.md L3); knowledge/packages/profiling-testing.md:10 (agrees: test-framework@1.8); knowledge/measurement/project-auditor.md:3 (outdated; fixes.md: project-auditor.md L3).
 - Verify: the compile-time cost of the Project Auditor rules analyzer (Z762-F03); which of the four LLVM backends Burst uses by default in 6000.6.11f1 (A10-F02); whether assemblies with `noEngineReferences: true` lose the Burst module types (inferred); how `ENABLE_UNITY_COLLECTIONS_CHECKS` and `UNITY_DOTS_DEBUG` map to the managed code variants (A10-F06; Z001-F03 (homed in burst-jobs) says no player build defines them).
+- Verify result (2026-12-13, class A+C): A part (variant mapping): Z001-F03 (E4) probed all variants (Development, Instrumented, Checked, Debug, IL2CPP, four targets, two API levels): only the Editor adds `ENABLE_UNITY_COLLECTIONS_CHECKS`, none adds `UNITY_DOTS_DEBUG`; Collections 6.6.0 keys only on those two symbols. C part (Editor-only unless noted): time compile of a project with and without the Project Auditor rules analyzer; read the Burst compiler log or inspector to see which `burst-llvm-18/19/20/21` backend loads (the 6000.6.11f1 Manual Burst pages do not name the default, E1; A10-F02 undetermined); compile an asmdef with `noEngineReferences: true` that uses `Unity.Burst`.
 
 ### COMPAT-18: Do not judge player behavior or cost from the Editor or from UnityCsReference: engine and Mathematics assemblies differ between Editor and players
 - Class: default
@@ -207,6 +221,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md (missing: Editor and player engine assemblies differ; reference source is the Editor build); knowledge/jobs-burst-dots/ (missing: Mathematics validation is Editor-only); new file knowledge/compiler-runtime/unity66-api-availability.md (EntityId migration row).
 - Verify: run `GetEntityId()` on a destroyed object in a player (B19-F03 is static reading).
+- Verify result (2026-12-13, class C): probe to build: Mono and IL2CPP Windows x64 Release players that store `GetEntityId()` of a live object, `DestroyImmediate` it and log `GetEntityId()` again, plus the same in the Editor; expected from B19-F03 (E4): `EntityId.None` in players, the old id in the Editor.
 
 ### COMPAT-19: With domain reload off (the 6.5+ default), reset session statics with the lifecycle attributes; `[AutoStaticsCleanup]` does not re-run static constructors
 - Class: hard rule
@@ -219,6 +234,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A01-F21 implies the generator matters in the Editor only; Z126-F08 (E4) shows its registration compiles into players. Already recorded in fixes.md: static-reset-no-domain-reload.md L—.
 - Knowledge target: knowledge/csharp-rules/static-reset-no-domain-reload.md:5 (missing condition; fixes.md: static-reset-no-domain-reload.md L5); :6 (fixes.md L6); :7 (wrong; fixes.md L7, two entries); knowledge/csharp-rules/static-reset-no-domain-reload.md (gap; fixes.md: static-reset-no-domain-reload.md L—); knowledge/csharp-rules/static-reset-no-domain-reload.md (missing: static constructors are not re-run; UAL0001 seal switch).
 - Verify: the player-side registration cost was not measured; whether upgraded projects keep their old Enter Play Mode setting (fixes.md L5, audit).
+- Verify result (2026-12-13, class C): player part: Mono and IL2CPP Windows x64 Release players timing the startup registration of `[AutoStaticsCleanup]` with 0, 100 and 1,000 registered statics. Upgrade part (Editor-only): open a project last saved in an older 6000.x Editor in 6000.6.11f1 and read `EditorSettings.enterPlayModeOptions`; needs an old-version project (Mark to supply, or an older Editor install).
 
 ### COMPAT-20: Replace the APIs Unity's built-in analyzers flag: `AppDomain.GetAssemblies`, `Assembly.Location`, `Assembly.LoadFile`, `BinaryFormatter`, `#if DEVELOPMENT_BUILD`
 - Class: default
@@ -241,6 +257,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: D01-F01 expected NetAnalyzers 10 to load without testing it; Z126-F05 (E4) shows 10.0.405 loads and runs: settled. D12-F11 left open whether any ErrorProne.NET release loads; N05-F02 (E4) settles it: CoreAnalyzers 0.7.0-beta.1.
 - Knowledge target: knowledge/zero-gc/analyzer-severity.md:7 (missing condition: Microsoft.Unity.Analyzers reaches Unity's compile only when its DLL is in the project; new error, see New errors); knowledge/zero-gc/analyzer-severity.md:8 (outdated; fixes.md: analyzer-severity.md L8); new file knowledge/packages/analyzers.md (loadable analyzer versions and the two silent-drop codes), or extend knowledge/zero-gc/analyzer-severity.md.
 - Verify: none for loading; whether the Console shows Microsoft.Unity.Analyzers' suppression lines (N04-F12).
+- Verify result (2026-12-13, class C): Editor-only probe: Microsoft.Unity.Analyzers 1.28.0 in a 6000.6.11f1 project with code that triggers USP-suppressed IDE0051/CA1822; read the Console and the Editor log for suppression lines. N04-F12 (E4, E1) shows the suppressors run in Unity's compile; what is printed was not checked.
 
 ### COMPAT-22: Configure analyzers in one `<asmdef>.globalconfig` with `is_global = true` per assembly, raise wanted rules to Warning, and place analyzer DLLs beside the asmdef they serve
 - Class: hard rule
@@ -263,6 +280,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/packages/analyzers.md (silent rules and their Unity equivalents), or knowledge/zero-gc/analyzer-severity.md (missing).
 - Verify: whether the API-gated ReSharper inspections stay silent against Unity's references (N01-F23); CA1873 and CA1874 with NetAnalyzers 10.0.405 (Z126-F05 saw CA1874 fire; CA1873 was not tested).
+- Verify result (2026-12-13, class C+E): C part (Editor-only compile): NetAnalyzers 10.0.405 in a 6000.6.11f1 project with code that should trigger CA1873 (expensive logging arguments), read the Console (Z126-F05, E4; D01-F04: CA1873 needs NetAnalyzers 10). E part: the ReSharper inspections (N01-F23) need Rider or ReSharper InspectCode; whether either is on this machine was not checked, ask Mark.
 
 ### COMPAT-24: ReSharper/Rider inspections and JetBrains annotations are IDE-only; use InspectCode for CI and declare the missing annotations yourself
 - Class: default
@@ -274,6 +292,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/analyzer-severity.md (missing: IDE-only tools and InspectCode for CI).
 - Verify: whether Rider honors a project-declared `RequireStaticDelegate` next to the CoreModule annotation set (N01-F01, Z126-F09).
+- Verify result (2026-12-13, class E): needs Rider (or ReSharper InspectCode) running on a generated Unity project with a declared `RequireStaticDelegate`; whether it is installed was not checked, ask Mark. No later finding runs it (N01-F01, Z126-F09: E1, E4 file reading).
 
 ### COMPAT-25: Wire source generators by hand in Unity; do not rely on interceptors or Fody weaving
 - Class: hard rule
@@ -298,6 +317,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: J06-F02 (homed in concurrency) describes UniTask's IL2CPP deferred runner return as part of the IL2CPP path; J06-F19 (E5) shows the reuse pattern it guards is correct without it on 6000.6.11f1 (x64 IL2CPP Development players, one pattern): open for other platforms and patterns; the workaround stays on unless the package is edited.
 - Knowledge target: knowledge/zero-gc/library-selection.md:8 (wrong; fixes.md: library-selection.md L8, ZLinq); knowledge/zero-gc/library-selection-more.md:9 (wrong; fixes.md: library-selection-more.md L9, ZLogger C# 10); knowledge/zero-gc/library-selection-more.md:10 (outdated; fixes.md L10, MessagePack v4); knowledge/zero-gc/library-selection-more.md:12 (missing condition: no Web and no console build for NativeCompressions; new error, see New errors); knowledge/zero-gc/library-combinations.md:10 (wrong; fixes.md: library-combinations.md L10, 2022.3.12f1); knowledge/zero-gc/library-adoption.md:6 (missing condition; fixes.md: library-adoption.md L6); new file knowledge/packages/third-party-compat.md (the per-library table: version, asset Unity loads, C# need, dependencies to drop or keep, IL2CPP path, platforms).
 - Verify: whether Unity's assembly version validation accepts protobuf-net's Immutable 10.0.13 reference against Unity's 8.0 (J05-F15); NativeCompressions' 32-bit coverage (Z483-F12 lists an Android arm library but also says there is no 32-bit library); UniTask without the IL2CPP workaround on ARM64 and other patterns (J06-F19).
+- Verify result (2026-12-13, class B+C+D): B part (NativeCompressions 32-bit): not settled in the pilot; Z483-F12 contradicts itself (lists Android `arm` yet says no 32-bit library), read the repository's runtimes list with a web read. C part: protobuf-net 10.0.13 Immutable reference against Unity's 8.0 in an Editor import (Console message) and a Windows x64 IL2CPP player; other UniTask patterns in an IL2CPP Development x64 player. D part: UniTask on ARM64 is hardware-limited.
 
 ### COMPAT-27: Never use libraries that write `List<T>` or other BCL objects through a fake object layout
 - Class: hard rule
@@ -320,6 +340,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md (missing: `Unsafe.Unbox<T>` over a method type parameter breaks IL2CPP conversion); knowledge/compiler-runtime/unsafe.md (missing condition for `Unsafe.Unbox`).
 - Verify: type parameters of a generic class (not a method) were not checked; other Unity versions not checked; whether a newer 6.6 patch fixes the il2cpp internal error, and whether to report it to Unity (open decision in research/HANDOFF.md).
+- Verify result (2026-12-13, class C+E): C part: rerun the J09 standalone il2cpp.exe probe (Release x64) with `Unsafe.Unbox<T>` where T is a type parameter of a generic class, not a method (J09-F10, J09-F17: E4). Other Unity versions and a newer 6.6 patch are not installed (E: Mark installs one); whether to report it is already an open decision in research/HANDOFF.md (Mark).
 
 ## Conflicts
 
