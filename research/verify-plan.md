@@ -40,5 +40,5 @@ A line can split: for example its x64 half is C and its ARM64 half is D.
 
 - Open lines: 21, not 18. The count above skipped lines that start `Verify: none for ...` but hold an open part (7 such lines across `merged/`), so the step has about 481 open lines.
 - Cost: one Sonnet agent, 46 tool calls, about 144k tokens, about 6 minutes; 5-hour window +5%, weekly under 1%. About 7k tokens per line, so the triage pass for all files is about 3.3M agent tokens, roughly two 5-hour windows.
-- Classes: no line closed fully by reading. A or B settled a part of 6 lines (85, 107, 118, 164, 198, 300); 19 lines have a C part, 3 a D part, 5 an E part (Rider or ReSharper for 265 and 276, an older 6000.x project for 221, a newer 6.6 patch for 107 and 322). The probe list by setup is in the agent's Verify result lines.
+- Classes: one line closed by reading (164, class A); A or B settled a part of 5 more (85, 107, 118, 198, 300). 19 lines have a C part, 2 a D part (63, 300), 4 an E part (Rider or ReSharper for 265 and 276, a newer 6.6 patch for 107 and 322); 221's C part also needs a project from an older 6000.x version. The probe list by setup is in the agent's Verify result lines.
 - Lesson: for unity-compat the triage pass mostly turns Verify lines into probe descriptions; the work and the quota go into class C probes.
