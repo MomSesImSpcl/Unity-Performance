@@ -203,6 +203,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: H02-F01 (Burst has no remark switch) against H01-F09 (Burst's `--dump=IRPassAnalysis` holds pass remarks): see COMP-54 and Conflicts.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:22 (missing: Unity has no DisassemblyDiagnoser route; fixes.md: compiler-runtime/inlining.md L22); new file knowledge/compiler-runtime/build-configuration.md.
 - Verify: remarks from a Windows Release (no `/GL`) Unity build; whether `--maximum-recursive-generic-depth` passed as an additional argument raises the generic depth limit (COMP-18).
+- Phase 2 (2026-12-13, Z804-F02, Z804-F05, E5): settled, the additional argument raises the limit (COMP-18 Phase 2 line). Remarks from a Release build are still open.
 
 ### COMP-18: Keep IL2CPP hot generic code specialized: value-type arguments, statically visible instantiations, at most 6 nesting levels, no enum arguments where it shows
 - Class: backend-specific
@@ -214,6 +215,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:5 (missing: the depth limit; fixes.md: compiler-runtime/il2cpp-generics-limits.md L—, item 1); knowledge/compiler-runtime/il2cpp-compile-time.md:6 (missing condition; fixes.md: compiler-runtime/il2cpp-compile-time.md L6); knowledge/compiler-runtime/devirtualization.md:15 (missing condition: strategy structs are specialized only within the depth limit and under OptimizeSpeed; fixes.md: compiler-runtime/devirtualization.md L13).
 - Verify: the counting rule at the depth boundary for other shapes (Z040-F05 probed one pipeline shape); whether an additional argument raises the limit.
+- Phase 2 (2026-12-13, Z804-F04, Z804-F05, E5, i7-5930K): "at most 6 nesting levels" omits that the terminal generic method counts one more level, so 6 operators already run the terminal loop fully shared (about 20% slower). The quoted 8-stage 92-173 ns against Mono 25-49 ns is shape-dependent (T4 shape: 39 against 33 ns). The fallback costs 3.1x (IL2CPP default against a raised limit). Raising the limit with `--maximum-recursive-generic-depth` via additional IL2CPP arguments works (Z804-F02, F05); see also the Z804 build-pass entry in HANDOFF.
 
 ### COMP-19: Do not ship hot generic code under IL2CPP Code Generation "Optimize for code size"
 - Class: backend-specific, benchmark-dependent
