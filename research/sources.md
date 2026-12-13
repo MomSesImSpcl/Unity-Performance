@@ -1915,9 +1915,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z801 | Performance speed limits (Travis Downs) | https://travisdowns.github.io/blog/2019/06/11/speed-limits.html | done | Z790.md F09 (speed-limit method, Unity asm and counter mapping), F10 (per-core limits not in F01); page at 6485cf49 |
 
-| Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | partial | Z802-F01..F09 (Z802.md): Extenject needs Addressables to compile; reflection baking required under Medium stripping (InjectAttribute stripped, silent); bytes per resolve measured in IL2CPP; F09 resolve/inject/prefab/container-build timings, Zenject baked vs Reflex 14.5.0, IL2CPP and Mono, i7-5930K; left VContainer, chain-of-6 (Reflex pool bug), unbaked Mono, Low/High stripping |
+| Z802 | Extenject (Zenject fork) | https://github.com/Mathijs-Bakker/Extenject | done | Z802.md F01-F13; F10-F13 2026-12-13: VContainer timings, chain of 6, unbaked Zenject Mono, Low/High stripping; left optional: Mono Low/High, F10 vs F07/F09 Reflex setter conflict |
 
-| Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | partial | Z802.md: Reflex 14.5.0 0 B beyond objects except 48 B per parameterless ctor (libil2cpp empty ParameterInfo[]), pool bug, 9 KB per Scope; reflective [Inject] members fail silently under Medium stripping; timings left |
+| Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | done | Z802.md (with Z802) |
 
 | Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | done | Z804-F01..F05 (Z804.md): F01 CoreCLR lookup cost does not apply (Mono specializes, IL2CPP shared body calls direct; nested-class generic statics use RGCTX); F02 IL2CPP generic depth; F04 struct pipeline vs System.Linq vs loop, IL2CPP step to fully shared at 8 operators (39 ns, slower than System.Linq); F05 --maximum-recursive-generic-depth=20 removes the step (3.1x), i7-5930K |
 
