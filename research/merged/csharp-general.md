@@ -71,6 +71,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection.md:8 (contradicts "0 B no matter how long the chain; includes LINQ to Span/SIMD/Tree"; fixes.md: knowledge/zero-gc/library-selection.md L8); knowledge/zero-gc/library-combinations.md:3 (agrees); knowledge/gc-allocation/linq-iterators.md (missing: allocation-free LINQ libraries are still slower than a loop).
 - Verify: ARM64 timings; the drop-in generator under Unity's compiler (needs C# 14 to build); `ZLinq.Unity` traversal timings in a player with a scene.
+- Phase 2 (2026-12-13, Z804-F04, E5, i7-5930K): the Rule's "1.2-2x faster than System.Linq on Mono" comes from a 2-operator chain; with 3 or more operators the gain was 1.02-1.1x. On IL2CPP past 5 operators over a non-generic source the chain goes fully shared and can run slower than System.Linq (COMP-18).
 - Also relevant: J02-F07 (homed in unity-compat) for which ZLinq build Unity loads; J02-F11 and J02-F13 (homed in compiler) for the IL2CPP specialization and comparer reads.
 
 ### CSG-06: Choose other allocation-free LINQ libraries by their measured Unity shape; CoreCLR library tables do not carry over
@@ -94,6 +95,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Z771-F04 ("`SumF`/`MaxF` within 1.4x of a hand loop on Mono") against Z771-F08 (0.46-2.6x per pass): settled by Z771-F08's three runs: the gap is inside run-to-run noise, read it as "about a hand loop".
 - Knowledge target: knowledge/zero-gc/library-selection.md (missing: LinqGen, LinqFaster, LinqAF and NoAlloq with these limits, or a line saying none replaces a loop); fixes.md Gaps "Managed stripping and very large generic libraries" (Z771-F06); knowledge/gc-allocation/linq-iterators.md (missing).
 - Verify: IL2CPP code size per call site (Z771-F09 and Z555-F05, homed in compiler); ARM64 timings.
+- Phase 2 (2026-12-13, Z804-F04, E5, i7-5930K): "1.7-7x a loop" does not hold for nested struct-functor pipelines: 3.6-10.6x a loop on IL2CPP, 8.1-9.1x on Mono. The cost comes from non-inlined per-level calls and delegates, not runtime lookups (Z804-F01).
 - Also relevant: Z555-F04 (homed in unity-compat) and J09-F13 (homed in compiler) for StructLinq and Hyperlinq in Unity; Z771-F03 (homed in simd) for software `Vector<T>`.
 
 ### CSG-07: No exceptions for expected outcomes on any Unity backend; use `TryXxx` or a status return, and do not cache exception instances for speed
