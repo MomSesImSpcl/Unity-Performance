@@ -28,6 +28,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none among the homed findings; E07-F18 is CoreCLR-only and is evidence that the .NET 9 simplification must not be copied to Unity code.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:12 (extends; fixes.md: concurrency-async.md L12 already adds the publication rule with Z055-F01, Z055-F03, Z791-F01); new file knowledge/span-simd-concurrency/memory-model.md.
 - Verify: the IL2CPP ARM64 failure is inferred from generated code (E4) and the Arm memory model (E1), never observed; Z791-F02 (CONC-03) designs an ARM64 litmus probe, which needs an ARM64 device that Mark does not have. Keep the levels until someone runs it.
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 device and IL2CPP ARM64 player; Mark has no ARM hardware); the rule states the limit and keeps E4/E1 (CONC-01 text, Z791-F02 probe design, E4).
 
 ### CONC-02: Never wait on a plain field in a loop; read it with Volatile.Read, and prefer not to spin at all
 - Class: hard (correctness)
@@ -46,6 +47,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C10-F01's cost line ("a full barrier on Mono ARM64") vs Z055-F08 (CONC-04): settled, Mono ARM64 lowers `Volatile.Read` to a lone `ldar`; the volatile-field path is the `dmb ish` one.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:9-10 (missing: the plain-read polling trap; same target as LOOPS-28, which covers Burst only; this candidate answers LOOPS-28's Verify line for Mono and IL2CPP, so merge both into one knowledge line).
 - Verify: Mono's "works by accident" comes from the Editor run in Z055-F02; a Mono player loop was not disassembled.
+- Verify result (2026-12-17, class C, deferred): no rule change (a Mono player loop that reloads or hangs leaves the rule unchanged; it already requires `Volatile.Read` and calls Mono's reload an accident; Z055-F02, C10-F01, E4).
 
 ### CONC-03: Put Thread.MemoryBarrier or an Interlocked store between a store and a later load that must not pass it; on Burst ARMV8A, Interlocked does not order plain accesses
 - Class: hard (correctness)
@@ -67,6 +69,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A19-F03 (IL2CPP's fence "happens to forbid" the store-load reorder) vs Z055-F05: settled by generated code, the fences are not between the store and the load. Z055-F05 ("Burst ARM64 orders `Volatile.Write` then `Volatile.Read`") vs Z163-F07: settled, true for ARMV8A and HALFFP only, not ARMV9A. B03-F23 and Z055-F04 ("LL/SC loops with `dmb`" on ARMV8A) vs Z163-F07: settled by Burst 2.0.0 asm and the Arm ARM (Z386-F05), the loops have no `dmb`; whether that is a Burst deviation to report or behaviour to document is Mark's open decision (HANDOFF Open decisions).
 - Knowledge target: missing: store-then-load ordering and Burst ARM64 `Interlocked` semantics are not in knowledge; new file knowledge/span-simd-concurrency/memory-model.md (with CONC-01).
 - Verify: every ARM64 claim here comes from generated code and Arm's documents, never from a run; Z791-F02's probe (MP and SB tests, plain vs `Volatile` vs fenced, counts per million) needs an ARM64 device and an IL2CPP ARM64 player. Mark has no ARM hardware: keep E4/E1 and do not state an observed failure rate.
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 device; Z791-F02's MP and SB litmus needs an IL2CPP ARM64 player); the rule states the limit and no observed failure rate (Z791-F02, E4/E1).
 
 ### CONC-04: Keep volatile and Interlocked accesses out of per-element and polling loops on IL2CPP and ARM64; read once per batch, publish once per batch
 - Class: default (performance)
@@ -98,6 +101,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A08-F14 "on x86 it is usually cheaper" vs Z011-F12 and J15-F06: settled, on x64 the fence is a locked instruction, measured at 17-21x a plain read. C10-F01 cost line vs Z055-F08: settled from Mono source.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:5 (extends: the line has the contention cost, not the per-backend fence cost); fixes.md gap "Volatile and Interlocked cost per backend" (fixes.md L2031-2033) already lists F07-F01, Z011-F05, Z011-F12, Z163-F07, Z055-F06, Z163-F08, Z386-F05; add J15-F06 (E5) to it.
 - Verify: ARM64 costs are instruction counts and Apple's uncontended cycle tables, not Unity timings (no ARM hardware). The x64 numbers come from one machine (i7-5930K); newer x86 cores were not measured. On IL2CPP x64 a single-thread `CompareExchange` (27.9 ns) cost three times `Increment` (8.9 ns) in J15-F06; how they compare under contention and on ARM64 is not measured.
+- Verify result (2026-12-17, class A (x64 contended part), D (ARM64 and newer x86 part) and C deferred (CompareExchange against Increment under contention)): contended `Interlocked.Increment` on a shared line was timed in 6.6 release players, 4-5x two cores and 13-17x six cores against uncontended 5.5-9.5 ns, i7-5930K (Z083-F09, E5); ARM64 costs stay instruction counts and Apple uncontended tables, newer x86 untimed (hardware-limited, the rule states the limit); a contended CompareExchange probe changes no rule text (the rule already keeps both out of per-element loops) (Z083-F09, Z790-F04, E5/E1).
 
 ### CONC-05: Keep atomic targets naturally aligned and never share wider-than-word values without a lock
 - Class: hard (correctness)
@@ -121,6 +125,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Z055-F06 ("a misaligned `Interlocked` faults on every ARM64 CPU" for Mono) vs Z163-F08 and Z386-F05: settled by the Arm ARM text, it works inside one 16-byte block on LSE2 cores and faults otherwise. C10-F02 (64-bit atomic forms are runtime calls on 32-bit targets) vs F07-F01 (IL2CPP inlines `Volatile.Read(long)` as a plain load plus fence): open for 32-bit IL2CPP targets, where a plain 64-bit load may not be atomic.
 - Knowledge target: missing: alignment and tearing rules for shared data; new file knowledge/span-simd-concurrency/memory-model.md (with CONC-01, CONC-03).
 - Verify: no ARM64 or 32-bit run (no hardware); check the IL2CPP ARMv7 lowering of `Volatile.Read(ref long)` in generated C++ and its compiled form.
+- Verify result (2026-12-17, class B (IL2CPP lowering) and D (compiled ARMv7 form, 32-bit run)): libil2cpp `codegen/il2cpp-codegen.h:1867-1872` lowers `Volatile.Read` of any type, `long` included, to `T result = *location;` plus `il2cpp_codegen_memory_barrier()`, a plain 64-bit load with no `Read64`; only `Interlocked.Read` goes through `os/Atomic.h:77-83` (`Baselib_atomic_fetch_add_64_seq_cst(addr, 0)`); so the C10-F02 against F07-F01 conflict is settled by source: on 32-bit IL2CPP `Volatile.Read(ref long)` is not atomic by construction, `Interlocked.Read` is; candidate text wrong: the Rule says 32-bit `long` may be shared "through `Interlocked` or `Volatile`", which fails for `Volatile.Read(ref long)` on IL2CPP 32-bit; the ARMv7 machine code was not compiled or run (no hardware) (F07-F01, C10-F02, libil2cpp 6000.6.11f1, E1/E4).
 
 ### CONC-06: Use one Interlocked operation instead of a lock for single-word state, within Unity's narrower Interlocked surface
 - Class: default (performance)
@@ -132,6 +137,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:5 (agrees: "faster than lock"; extends with the 6.6 overload surface); new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: K07-F09's ratios are historical (2019 IL2CPP, managed threads, one counter); a 6.6 rerun on the test machine would give current ratios for both backends.
+- Verify result (2026-12-17, class A): the 6.6 rerun exists: `lock` against a shared `Interlocked.Increment` counter was timed on Mono and IL2CPP release players on i7-5930K, with the contended lock slope and the 3-6x `lock` against `SpinLock` gap at saturation (Z798-F02, Z798-F03, E5); a CAS-loop ratio was not rerun, which changes no rule text (the rule only says prefer one `Interlocked` operation); replace the 2019 K07-F09 ratios by Z798-F02 in the rules phase (Z798-F02, Z798-F03, E5).
 
 ### CONC-07: Treat every contended lock in Unity as a kernel block; keep critical sections short and rare, and lock only on a private readonly object
 - Class: hard (correctness: lock targets and main-thread waits); default (performance: lock frequency)
@@ -155,6 +161,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:9 (contradicts; fixes.md: concurrency-async.md L9 already corrects "spins then escalates" with C11-F08; add F07-F02 and Z798-F01 to that entry); new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: Z798-F01's Unity contention curve is inferred from Preshing's curve and the uncontended times, not measured; a contended `lock` probe at several hold times on both backends would settle the slope.
 - Phase 2 (2026-12-13, Z798-F02, Z798-F03, E5, i7-5930K): slope measured. Splitting locks does not help on IL2CPP: all monitors share one process-wide free list, so 16 striped locks top out at 3.4-4.4 M/s like one lock (Mono 20 M/s; mechanism E4, causation E0). At saturation `lock` gives 3-6x less throughput than `SpinLock`. Add Z798-F02 and Z798-F03 to Evidence in the rules phase.
+- Verify result (2026-12-17, class A): answered by the Phase 2 line above: Z798-F02 and Z798-F03 measured the contended `lock` slope at several hold times on Mono and IL2CPP, so the curve is no longer inferred (Z798-F02, Z798-F03, E5).
 
 ### CONC-08: Do not use SpinLock, SpinWait loops, SemaphoreSlim or ReaderWriterLockSlim as fast locks; tune any spin by time, not by count
 - Class: default (performance)
@@ -178,6 +185,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:10 (extends: "SpinLock only for extremely short sections, measured" lacks the Unity defaults); knowledge/span-simd-concurrency/concurrency-async.md:11 (extends: add the `Sleep(1)` stall); new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: none of the Unity spin lengths were timed; a `SpinWait` and `SpinLock` probe on both backends would give numbers for the test machine.
 - Phase 2 (2026-12-13, Z798-F02, E5, i7-5930K): "use `lock` instead" holds for short holds only; `SpinLock` wins on throughput at long holds, paid for with CPU burned while waiting. `SpinWait` spin lengths are still untimed.
+- Verify result (2026-12-17, class A (SpinLock part) and C kept (SpinWait part)): SpinLock at several hold times was timed on both backends (Z798-F02, E5); probe to build: managed player (Mono + IL2CPP Windows x64 Release) `SpinWait.SpinOnce` loop timed per call and per count until the `Sleep(1)` fallback, plus time of one spin unit; changes: CONC-08 Rule and Mechanism numbers ("a few nanoseconds" on IL2CPP, "roughly 640 to 9,000 cycles" on Mono x64, "about 15 ms" fallback) and the Backends line.
 
 ### CONC-09: Read thread statics once per operation, initialize them per thread, and keep static constructors free of cross-thread waits
 - Class: hard (correctness: initializers and constructor waits); default (performance: access cost)
@@ -201,6 +209,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: thread statics, `ThreadLocal<T>` and static-constructor waits are not in knowledge; new file knowledge/span-simd-concurrency/synchronization.md.
 - Verify: the IL2CPP cctor hang is from source reading (E1, E4 code shape, E0 for the hang); a two-type cross-thread cctor probe in an IL2CPP player would confirm it.
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule already forbids cross-thread waits in static constructors on all backends; whether an IL2CPP cycle hangs or breaks changes only the E0 level of one Mechanism clause; D14-F03, E1/E4).
 
 ### CONC-10: Use Unity's concurrent collections only for real cross-thread traffic, and only through their cheap operations
 - Class: default (performance); hard (correctness) for factories with side effects
@@ -229,6 +238,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: fixes.md gap "ConcurrentDictionary and timer costs" (fixes.md L2034-2036, lists Z031-F04, Z031-F05, Z031-F06, Z084-F04) covers part; missing: everything else here; new file knowledge/span-simd-concurrency/concurrent-collections.md.
 - Verify: `ConcurrentQueue` and `ConcurrentBag` costs are from source, not timed; D16's "about 500 FLOPS per element" threshold was not rerun on 6.6.
+- Verify result (2026-12-17, class C, deferred): no rule change (every operation ban in the rule comes from source behaviour: segment preservation, all-stripe locks, factory re-runs; a timing changes no ban, and the rule already says D16's thresholds do not transfer; B14-F07, Z031-F02, E1/E4).
 
 ### CONC-11: Hand results from workers to the main thread through a ConcurrentQueue drained once per frame; System.Threading.Channels does not exist in 6.6
 - Class: default (performance); hard (correctness: never block the main thread on the handoff)
@@ -251,6 +261,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:11 (contradicts; fixes.md: collection-internals.md L77 already marks "use `Channel<T>`" wrong with A11-F01; add M02-F21, Z055-F07, C12-F04); new file knowledge/span-simd-concurrency/concurrent-collections.md (mailbox section).
 - Verify: the ring timings are from the Haswell-E test machine only; the ARM64 cost of the per-item release store was not measured (no hardware).
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 per-item release store cost; newer x86 not timed); the rule states the limit and keeps publishing once per batch (J15-F08 ring timings, i7-5930K, E5).
 
 ### CONC-12: Use main-thread-only APIs only on the main thread, and never block the main thread on a Task
 - Class: hard (correctness)
@@ -290,6 +301,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: F07-F07 (CONC-14) attributed the extra 144 B per nested await to two `ExecutionContext` copies; Z084-F02 corrects it by trace to one `ExecutionContext` plus one `LogicalCallContext`. Settled.
 - Knowledge target: knowledge/zero-gc/frame-data-structures.md:6 (agrees; fixes.md: frame-data-structures.md L6 already gives Task 480 B against 0 B for UniTask and `Awaitable`); knowledge/csharp-rules/csharp-language-rules.md:15 (extends; fixes.md: csharp-language-rules.md L15 "`Task` allocates per call" is marked unverified, now backed by Z084-F01); knowledge/jobs-burst-dots/main-thread-scheduling.md:18 (extends: `Task.Run` from the main thread copies the context); new file knowledge/span-simd-concurrency/async-costs.md.
 - Verify: IL2CPP byte counts are derived, not measured; a player run of Z084's cases on IL2CPP would confirm them.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release) Z084's async cases (`async Task` suspending, nested, delegate Task, context capture) with `GC.GetTotalMemory` or `GC.GetAllocatedBytesForCurrentThread` deltas on IL2CPP next to Mono; changes: CONC-13 Backends line (IL2CPP "derived" to measured) and the 296, 480, 144 and 670 B figures if IL2CPP sizes differ.
 
 ### CONC-14: On the main thread, choose where each continuation runs: default await waits for the next context drain, TaskCompletionSource runs inline, ConfigureAwait(false) leaves the main thread
 - Class: hard (correctness: re-entrancy and thread); default (performance)
@@ -327,6 +339,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:22-23 (missing condition: in Unity the saving is the synchronous path only and suspending calls allocate like `Task`; not in fixes.md); knowledge/span-simd-concurrency/concurrency-async.md:24-25 (missing condition: "in Unity just use UniTask/Awaitable" holds, but a hand-written `IValueTaskSource` over Unity's `ManualResetValueTaskSourceCore<T>` posts a `Tuple` per main-thread completion; not in fixes.md); new file knowledge/span-simd-concurrency/async-costs.md.
 - Verify: M02-F07 and M02-F08 are Mono-only timings on the test machine; IL2CPP was not timed.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release) M02-F07 and M02-F08 cases (`async ValueTask<T>` sync completion, non-async fast path, `Task.FromResult`) timed with medians and bytes on IL2CPP; changes: CONC-15 Backends line, the 76 to 27 ns and 0 B against 80 B figures if IL2CPP differs.
 
 ### CONC-16: Await each Awaitable exactly once and know what its pooling does not cover
 - Class: hard (correctness: single await); default (performance)
@@ -349,6 +362,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: J06-F08 (CONC-18) groups `BackgroundThreadAsync` with pooled awaitables vs Z084-F03: settled by measurement, it is not pooled (816 B per switch).
 - Knowledge target: knowledge/gc-allocation/coroutines-async.md:9-10 (contradicts for `BackgroundThreadAsync`; fixes.md: coroutines-async.md L9 and L10 already carry Z484-F01, Z484-F02, Z084-F03); knowledge/gc-allocation/coroutines-async.md:L— and coroutine-cost-lifetime.md:L— (missing: single-await rule; fixes.md gap entries are unverified, now backed by A01-F26 and A09-F18); knowledge/zero-gc/library-selection.md:6 (fixes.md: library-selection.md L6 already has it); knowledge/jobs-burst-dots/main-thread-scheduling.md:18 (missing condition: `BackgroundThreadAsync` costs 816 B per switch from the main thread; not in fixes.md's main-thread-scheduling.md entries).
 - Verify: IL2CPP byte counts for `Awaitable` were not measured in a player.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release) per-call bytes of `async Awaitable` (suspending, sync, dropped result, `BackgroundThreadAsync`, `MainThreadAsync`) on IL2CPP; changes: CONC-16 Backends line and the 104 B, 816 B and 0 B figures if IL2CPP differs.
 
 ### CONC-17: Pick per-frame waits by measured cost, and use one manager loop for thousands of waiters
 - Class: default (performance)
@@ -370,6 +384,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A09-F18 (CONC-16; "Awaitable usually cheaper than iterator coroutines") vs J06-F23: settled for per-frame waits by the E5 player measurement, `NextFrameAsync` costs 2-5 times a coroutine yield.
 - Knowledge target: knowledge/gc-allocation/coroutines-async.md:14 (contradicts; fixes.md: coroutines-async.md L14 already corrects it with J06-F23, J06-F24); knowledge/unity-api/event-function-cost.md:13 (extends: idle cost of injected PlayerLoop systems); knowledge/zero-gc/library-selection.md:5 (fixes.md: library-selection.md L5 already adds J06-F25).
 - Verify: one test machine; times vary by tens of percent between runs, so keep ratios, not absolute values, in knowledge.
+- Verify result (2026-12-17, class C, deferred): no rule change (the line itself says keep ratios and the rule cites ratios; a rerun moves absolute values by tens of percent only).
 
 ### CONC-18: With UniTask, await every task once, keep cancellation exception-free, and know which combinators and bridges allocate
 - Class: default (performance); hard (correctness: thread after inline completion)
@@ -396,6 +411,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (J06-F08's grouping of `BackgroundThreadAsync` is settled in CONC-16).
 - Knowledge target: knowledge/zero-gc/library-selection.md:5 (fixes.md: library-selection.md L5 already carries J06-F01, J06-F22); knowledge/gc-allocation/coroutines-async.md:12-13 (fixes.md: coroutines-async.md L12 missing-condition entry already carries J06-F01, J06-F05, J06-F22); missing: `WhenAny` losers, async LINQ, `await JobHandle`; new file knowledge/span-simd-concurrency/async-costs.md.
 - Verify: player times are single runs per backend on the test machine; keep ratios.
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule keeps ratios; more runs would narrow spread, not change a rule).
 
 ### CONC-19: Never use System.Threading.Timer, Task.Delay or CancelAfter for game timing; create token sources per owner and register once
 - Class: default (performance); hard (correctness: `Task.Delay` and threading timers do not follow `Time.timeScale` and do not work on Web)
@@ -423,6 +439,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/unity-api/antipatterns-b18-b20.md:5 (extends: `Task.Delay(1)` busy-spins and longer delays round up to the OS timer period; not in fixes.md, whose L5 entry covers only the async void exception); knowledge/unity-api/code-hygiene.md:25 (missing condition: a token passed to many pending frame or time waits makes mass cancellation O(n²) and adds 48 B per `Awaitable` frame await; not in fixes.md); fixes.md gap "ConcurrentDictionary and timer costs" (fixes.md L2034-2036) already lists Z084-F04; knowledge/gc-allocation/coroutines-async.md:9 (fixes.md: coroutines-async.md L9 already carries Z484-F03, J06-F24); new file knowledge/span-simd-concurrency/async-costs.md.
 - Verify: the 16 ms rounding depends on the Windows timer resolution at run time (another process can lower it); other platforms were not measured.
+- Verify result (2026-12-17, class D): hardware-limited (non-Windows timer behaviour, and timer resolution another process can change at run time); the rule states the Windows condition and the limit (Z084-F04 measured on Mono x64 with the Windows default timer period, E4).
 
 ### CONC-20: Never block thread-pool threads; give long-blocking work a dedicated Thread and small recurring work to jobs
 - Class: default (performance); hard (correctness: blocked pool work can stall every Task and timer for seconds)
@@ -435,6 +452,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/main-thread-scheduling.md:18 (extends; fixes.md: main-thread-scheduling.md L18 "thread-pool work competes with the job worker threads" is unverified, now backed by D14-F04; its Web entry gains A01-F27); knowledge/span-simd-concurrency/concurrency-async.md:30 (agrees: prefer the Job System over own threads for CPU-bound work; extends: dedicated threads for blocking work, as job-system.md:36 already says for I/O).
 - Verify: K07-F15's ratio is 2018 IL2CPP on an i7-6820HQ; not rerun on 6.6.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release) 1000 empty `Task.Run` units against 1000 empty jobs, medians; changes: CONC-20 Evidence ratio (2.8-4x, IL2CPP 2018 macOS) and its Backends line ("historical dispatch timing"); no newer finding times Task dispatch against jobs.
 
 ### CONC-21: Do not use Parallel.For, PLINQ or ParallelHelper for per-frame game work; use parallel jobs
 - Class: default (performance); hard (correctness: iterations that wait on each other, main-thread-only calls inside the body)
@@ -446,6 +464,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:14-19 (contradicts for Unity game code; fixes.md: concurrency-async.md L14 already carries D14-F05; add J09-F09 and Z083-F03, and note that L18-19's `Partitioner` granularity advice applies only to managed tools); knowledge/memory-layout/false-sharing.md:8 (the example uses `Parallel.For`; the false-sharing point stands, but a job example would match this rule).
 - Verify: `Parallel.For` itself was not timed on 6.6 (only `ParallelHelper`).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule bans `Parallel.For` for per-frame work on structural grounds, the calling thread participates, per-call allocation and pool competition from D14-F05; `ParallelHelper` timings J09-F09 already show the cost; a `Parallel.For` timing would not lift the ban).
 
 ### CONC-22: Schedule jobs early and flush the batch, complete late, never rely on preemption, and size batches above the wake-up cost
 - Class: default (performance)
@@ -472,6 +491,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:25 (fixes.md: job-system.md L25 batch-count entry is unverified; A01-F32, K10-F05, G14-F07 and Z680-F06 now back it); knowledge/jobs-burst-dots/job-system.md:27 and :34 (agrees: complete late; extends: without `ScheduleBatchedJobs` a job scheduled early may not start until `Complete`; fixes.md: job-system.md L34 entry is unverified); knowledge/jobs-burst-dots/job-rules-and-scaling.md:6 (fixes.md: job-rules-and-scaling.md L6 "never preempted" entry is unverified; A01-F32 states no preemption by the scheduler); fixes.md: job-system.md L— gap already lists `ScheduleBatchedJobs`.
 - Verify: K10-F05 is a single 2022.3 sample; the iOS spin and priority facts come from binaries and Apple documents, not from a device run (no Apple hardware).
+- Verify result (2026-12-17, class C kept (Burst job part) and D (iOS part)): probe to build: Burst job, Windows x64 Release player, 10k-float copy as direct Burst call, `IJob.Run` and `ScheduleParallel` plus `Complete` (medians, 6.6); changes: CONC-22 Rule figures ("0.8-1 µs against 4.9 µs") and the K10-F05 Evidence row (2022.3 Development player); iOS spin and priority facts: hardware-limited (no Apple hardware), the rule states the limit (K10-F05, Z163-F02, Z680-F06, E3/E1/E4).
 
 ### CONC-23: Declare read-only access precisely and look for superfluous dependencies and sync points; the safety system only catches missing ones
 - Class: default (performance)
@@ -496,6 +516,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:6-7 (agrees: accumulate per thread and merge); knowledge/memory-layout/false-sharing.md:14-15 (agrees); fixes.md: job-system.md L— gap already lists `ParallelWriter`; missing: capacity reservation and the player overflow risk, prefix-sum output; target job-system.md.
 - Verify: the player overflow behaviour follows from the missing define (Z001-F03, homed in burst-jobs), not from a run that overflowed.
+- Verify result (2026-12-17, class A (define part) and C deferred (overflow run)): no 6.6 player build defines `ENABLE_UNITY_COLLECTIONS_CHECKS` in any probed flag combination, read from the player rsp files (Z001-F03, E4); an overflowing run would only show a crash or silent write and changes no rule text (Z001-F03, E4).
 
 ### CONC-25: Do not size parallel work to a fixed core count; read the worker count when scheduling, and expect less from SMT and memory-bound jobs
 - Class: default (performance)
@@ -508,6 +529,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:30 (fixes.md: concurrency-async.md L30 "big.LITTLE, SMT, memory-bound, worker count" entry is unverified; G14-F04, Z163-F05, G11-F16, I16-F08 and I01-F17 now back it); knowledge/jobs-burst-dots/job-rules-and-scaling.md:6 (fixes.md: job-rules-and-scaling.md L6 already corrects the worker count with Z094-F08); knowledge/jobs-burst-dots/job-rules-and-scaling.md:23 (agrees; extends with I01-F17); knowledge/platforms/android-runtime.md:5-7 (extends: run-time worker count adaptation).
 - Verify: Android adaptation is documented (E1), not observed; no Android, Apple or AMD hardware for a run (Mark's test machine is the Intel Haswell-E).
+- Verify result (2026-12-17, class D): hardware-limited (Android, Apple and AMD hardware; Mark's machine is the Intel Haswell-E); the rule states the limit and the documented adaptation stays E1 (CONC-25 text, E1).
 
 ## Conflicts
 
