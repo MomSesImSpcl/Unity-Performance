@@ -1929,7 +1929,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z808 | Unity Discussions 1654372: So your code is slow (General C# and DOTS-specific performance tips) | https://discussions.unity.com/t/1654372 | skipped | Duplicate of B13: the same Brian Will article (Unity Learn 'General C# and DOTS-specific performance tips') republished by TechnicalContentTeam on Uni |
 
-| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | done | Z809-F01..F05, F14 (Z809.md); F14 timed sparse-set variants: version-in-sparse, paging, tombstones |
+| Z809 | EnTT wiki: Crash Course, entity-component system | https://github.com/skypjack/entt/wiki/Crash-Course:-entity-component-system | done | Z809-F01..F05, F14, F19 (Z809.md); F14 timed sparse-set variants: version-in-sparse, paging, tombstones; F19 timed (T3): Burst paged sparse array (Malloc pages) costs 1.04-1.8x per lookup, saves 4-7.5x sparse memory only with clustered ids |
 
 | Z810 | BitSquid: Managing decoupling part 4, the ID lookup table | http://bitsquid.blogspot.com/2011/09/managing-decoupling-part-4-id-lookup.html | done | Z809-F06, F13: BitSquid ID table, FIFO reuse bound, packed array capacity-1 |
 
