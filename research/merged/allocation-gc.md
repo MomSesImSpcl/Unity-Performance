@@ -24,6 +24,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C11-F01's "each collection marks the whole heap" is limited by D20-F02 (homed in ALLOC-05); see there.
 - Knowledge target: knowledge/memory-layout/cost-model.md:10 and :11 (contradicts; fixes.md: memory-layout/cost-model.md L10, L11); knowledge/memory-layout/cost-model.md:17, :18, :19 (contradicts for Unity; fixes.md: memory-layout/cost-model.md L17, L18, L19); knowledge/gc-allocation/gc-modes-heap-behavior.md:10 (agrees: non-compacting).
 - Verify: nothing for 6.6; re-check when Unity ships a CoreCLR player (K12-F06 (homed in unity-compat)).
+- Verify result (2026-12-17, class A: nothing is open for 6.6; the re-check waits for a supported CoreCLR player (Unity 7; 6.7 LTS has only an experimental one, no measurements) (K12-F06, E1).
 
 ### ALLOC-02: Do not use CoreCLR GC control or introspection APIs in Unity; they throw, do nothing or report a single generation
 - Class: hard (correctness)
@@ -35,6 +36,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:11 (extends: names the Unity controls but not that the CoreCLR ones are stubs); missing: no file lists which `System.GC` and `GCSettings` members are stubs in Unity.
 - Verify: nothing beyond the measurement APIs settled in A12-F04 (homed in measurement).
+- Verify result (2026-12-17, class A: nothing further is open; the measurement APIs are settled in A12-F04 (IL of the 6.6 unityjit and unityaot mscorlib and libil2cpp icalls, E4).
 - Also relevant: MEAS-09 (measurement.md) for reading heap sizes and collection counts.
 
 ### ALLOC-03: Hold gameplay frames at 0 B of managed allocation; allocation volume sets how often the GC runs, live reference data sets what each run costs
@@ -47,6 +49,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: D20-F01's growth step (16 to 2048 blocks) is corrected by L01-F02 (homed in ALLOC-06) from the shipped `LARGE_CONFIG`.
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:5 (contradicts; fixes.md: gc-allocation/gc-modes-heap-behavior.md L5); knowledge/gc-allocation/gc-modes-heap-behavior.md:6 (agrees on the 0 B target; extends: it removes the trigger, not the cost per cycle); knowledge/gc-allocation/gc-modes-heap-behavior.md:7 (agrees).
 - Verify: collections per MB allocated in a player with pointer-free versus pointer-heavy live data (the threshold weights are read from source, not measured).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release) with two live-data shapes of equal size (a pointer-free `byte[]`/struct array against a reference-linked object graph), allocate a fixed volume of garbage in each and count collections per MB with `GC.CollectionCount(0)` (Incremental GC off, then on); changes: ALLOC-03's trigger formula weights (2 x pointer-containing + 1/4 x pointer-free, halved with Incremental GC on) if the counts do not follow it.
 
 ### ALLOC-04: Do not expect any Unity backend to remove a `new`, a box or a closure; every managed allocation is a locked runtime call
 - Class: default
@@ -66,6 +69,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/cost-model.md:9 (contradicts; fixes.md: memory-layout/cost-model.md L9).
 - Verify: the cost of a plain small allocation on IL2CPP and Mono players with Incremental GC on and off; M05-F12 (homed in ALLOC-15) gives only a Mono x64 baseline of 80-94 ns per allocation including amortized collections.
+- Verify result (2026-12-17, class A (x64 part) and D (mobile part): M05-F12 already holds both backends and both modes on the i7-5930K, ns per plain small allocation including amortized collections: Mono non-incremental 80-94, incremental 117; IL2CPP Release non-incremental 49-54, incremental 61 (M05-F12, E5), so this Verify line's statement that only a Mono x64 baseline exists is out of date (candidate text wrong: ALLOC-04 Verify and the M05-F12 reference; ALLOC-15's Rule already cites the IL2CPP 49-54). Mobile cost is hardware-limited; the rule states the limit.
 
 ### ALLOC-05: Expect most automatic collections to be partial in incremental mode and every 20th to be full
 - Class: backend-specific (Incremental GC on, not Web)
@@ -77,6 +81,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved: D20-F02 (source reading) against C11-F01 (homed in ALLOC-01) and the Manual, which say every collection marks the whole live heap (fixes.md Conflicts: sticky-mark partial collections).
 - Knowledge target: knowledge/memory-layout/cost-model.md:19 (contradicts its whole-heap model; fixes.md: memory-layout/cost-model.md L19 and the sticky-mark entry under Conflicts); knowledge/gc-allocation/gc-modes-heap-behavior.md:8 (extends: what an incremental cycle collects).
 - Verify: a player run with `GC_print_stats`, or the `gc took N usecs` log of Z118-F10 (homed in measurement), counting full and partial cycles with Incremental GC on.
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release, Incremental GC on) that allocates steadily and counts collections that start from sticky-mark partial against full cycles (`GC_print_stats` or the `gc took N usecs` log); changes: ALLOC-05's "19 of every 20 automatic cycles are partial, every 20th is full" and its growth-triggered full cycle. Partial answer so far: Z118-F10 counted 24,449 incremental collections against 1,325 non-incremental for the same allocation on the hosted Mono player runtime, without a full/partial split (Z118-F10, E4).
 
 ### ALLOC-06: Preallocate pools and buffers while the heap is small; with Incremental GC a burst grows the heap instead of being collected first
 - Class: backend-specific (Incremental GC on)
@@ -88,6 +93,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: the Manual's "collect first, then double the expansion" (A01-F24 (homed in ALLOC-01)) and D20-F01's 16 to 2048 block step (D20-F01 (homed in ALLOC-03)) are corrected by the shipped source (L01-F02: 64 to 4096 blocks; collect-first only with Incremental GC off).
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:5 (contradicts; fixes.md: gc-allocation/gc-modes-heap-behavior.md L5); knowledge/gc-allocation/gc-modes-heap-behavior.md:7 (agrees); knowledge/zero-gc/pool-family.md:24 (agrees: warm up during loading).
 - Verify: managed heap size across a spawn burst in a player with Incremental GC on and off (growth steps are read from source, not measured).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release) that spawns a burst of live objects mid-run with Incremental GC on and off and logs `GC.GetTotalMemory(false)` and the process private bytes per step; changes: ALLOC-06's growth numbers (a third of the heap, 256 KB minimum, 16 MB maximum, forced collection after about 32 MB plus one trigger) and its "grows instead of collecting first" claim.
 
 ### ALLOC-07: Treat the managed heap's peak as its footprint; memory goes back to the OS only after six more collections, and never on Windows Mono or Web
 - Class: backend-specific (backend and platform)
@@ -99,6 +105,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: the Unity engineer's forum estimate of "about 6" in K12-F01 matches the shipped source.
 - Knowledge target: knowledge/gc-allocation/gc-strategy.md:3 (contradicts; fixes.md: gc-allocation/gc-strategy.md L3); knowledge/memory-layout/cost-model.md:19 (fixes.md: memory-layout/cost-model.md L19, "once the heap grows"); knowledge/measurement/memory-leak-snapshots.md:7 (fixes.md: measurement/memory-leak-snapshots.md L7); knowledge/unity-api/antipatterns-b23-b24.md:6 (fixes.md: unity-api/antipatterns-b23-b24.md L6).
 - Verify: resident memory (PSS) of an Android IL2CPP player after a load spike and seven collections (unmapping is read from source, not measured on a device).
+- Verify result (2026-12-17, class D: hardware-limited (Android IL2CPP PSS after a load spike and seven collections); the rule states the limit (ALLOC-07 Backends: decommit read from source, not measured on a device).
 
 ### ALLOC-08: Size large managed arrays to whole 4 KB blocks and keep allocation sizes stable; the large-object line is about 2 KB
 - Class: default
@@ -117,6 +124,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: C11-F03 (no pad, Windows Mono project) and D20-F09 (pad on IL2CPP) agree once L08-F01 (homed in ALLOC-01) read the shipped binaries: pad on IL2CPP and on Mono outside Windows. Settled: Z094-F01 corrects an article's 16 KB mobile block and 8 KB large-object threshold from the shipped headers. Unresolved: whether `class Point` is 32 B on Windows Mono without the pad (fixes.md Conflicts: `class Point` size).
 - Knowledge target: knowledge/memory-layout/cost-model.md:17 (contradicts for Unity; fixes.md: memory-layout/cost-model.md L17); knowledge/memory-layout/cost-model.md:12 (fixes.md: memory-layout/cost-model.md L12); knowledge/gc-allocation/gc-strategy.md:4 (agrees for large objects, wrong reasoning for small ones; see New errors).
 - Verify: a heap-delta probe for `class Point` on Windows Mono and IL2CPP (fixes.md); the memory a realistic size mix wastes (L01-F04 is not measured).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release): allocate 1 million `class Point { float x, y; }` and a mix of sizes around 2 KB, read `GC.GetTotalMemory` deltas and process memory, with arrays of `byte[2016]`, `byte[2017]` and `byte[4096]`; changes: ALLOC-08's 32-byte size and the one-byte pad claim (Windows Mono no pad, IL2CPP and non-Windows Mono padded), plus the block rounding examples.
 
 ### ALLOC-09: Keep large long-lived data pointer-free; reference-free arrays and objects are never scanned
 - Class: default
@@ -135,6 +143,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: the Manual's blanket "treats pointer-sized fields as pointers" (quoted in A09-F10) is contradicted by both runtimes' typed allocation (A09-F10, L08-F06, Z010-F01).
 - Knowledge target: knowledge/gc-allocation/managed-allocation-checklist.md:7 (contradicts; fixes.md: gc-allocation/managed-allocation-checklist.md L7); knowledge/memory-layout/cost-model.md:10 (fixes.md: memory-layout/cost-model.md L10); knowledge/memory-layout/struct-layout.md:19 (fixes.md: memory-layout/struct-layout.md L19).
 - Verify: IL2CPP field order for mixed classes (L08-F06 left it open); M02-F11's layouts timed on IL2CPP.
+- Verify result (2026-12-17, class C: probe to build: "managed player" (IL2CPP, and Mono for comparison; Windows x64 Release) with a class that mixes reference and value fields past byte offset 488, dump the generated C++ struct field order and time the M02-F11 layouts (class list, struct array, struct array plus index) on IL2CPP; changes: ALLOC-09's references-first advice and its Backends line (IL2CPP "verified in libil2cpp"; Mono references-first layout) and the 22.5-24.3 ms against 0.15 ms numbers if IL2CPP differs.
 - Also relevant: Z016-F01 and M01-F04 (homed in memory-layout) for Mono field layout and header sizes; Z010-F03 (homed in measurement) for heap counters moving in 4 KB blocks.
 
 ### ALLOC-10: With Incremental GC on, count every reference store into the heap as a barrier call; keep hot store loops on values and indices
@@ -155,6 +164,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: the Manual's "up to about 1 ms per frame" and "barriers on some C# calls" (L01-F08 (homed in ALLOC-12), Z094-F11) are replaced by the per-store cost (fixes.md: guides/project-settings-checklist.md L22).
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:9 (fixes.md: gc-allocation/gc-modes-heap-behavior.md L9); knowledge/gc-allocation/gc-strategy.md:5 (fixes.md: gc-allocation/gc-strategy.md L5); knowledge/guides/project-settings-checklist.md:22 (fixes.md: guides/project-settings-checklist.md L22).
 - Verify: the per-store cost on an ARM64 device (both measurements are x64 desktop).
+- Verify result (2026-12-17, class D: hardware-limited (ARM64 device write-barrier cost per store); the rule states the limit (ALLOC-10 numbers are x64 desktop, i7-5930K).
 
 ### ALLOC-11: Treat the incremental time slice as the target for typical steps, not a frame budget; the final remark and the finish phase are unbounded
 - Class: backend-specific (Incremental GC on, not Web)
@@ -166,6 +176,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved Manual inconsistency: the `incrementalTimeSliceNanoseconds` page says the platform timer may resolve to a whole millisecond, the `CollectIncremental` page says a few microseconds (L01-F07).
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:8 (extends: the slice is not a hard cap); knowledge/gc-allocation/gc-modes-heap-behavior.md:9 (agrees on the fallback; extends with the unbounded remark).
 - Verify: the remark length after writing into a large reference array during a cycle, measured in a player (L08-F07 is source reading).
+- Verify result (2026-12-17, class C, deferred: no rule change; ALLOC-11 states the remark qualitatively (unbounded, profile the longest stop) and cites no number, and the measured length would depend on the heap and workload.
 
 ### ALLOC-12: Turn Incremental GC off only when gameplay allocates nothing and its hot code stores many references; compare two player builds
 - Class: conditional (allocation-free gameplay)
@@ -177,6 +188,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/gc-strategy.md:5 (fixes.md: gc-allocation/gc-strategy.md L5); knowledge/guides/project-settings-checklist.md:22 (fixes.md: guides/project-settings-checklist.md L22); knowledge/gc-allocation/gc-modes-heap-behavior.md:9 (agrees: "in some projects it can be better off").
 - Verify: a game-scale comparison of both builds on a mobile device (only per-store microbenchmarks exist).
+- Verify result (2026-12-17, class D: hardware-limited (game-scale comparison of Incremental GC on and off on a mobile device); the rule states the limit.
 
 ### ALLOC-13: Every `GC.Collect` is one full blocking collection; drive collections yourself with `GCMode.Manual` and a real `CollectIncremental` budget
 - Class: default
@@ -188,6 +200,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: the `GCMode` API page's sample calls `CollectIncremental()` with no budget, so its incremental branch never runs, and labels `GC.Collect(0)` a quick collection (L01-F11, D20-F03).
 - Knowledge target: knowledge/gc-allocation/gc-strategy.md:6 (fixes.md: gc-allocation/gc-strategy.md L6); knowledge/gc-allocation/gc-modes-heap-behavior.md:11 (agrees; fixes.md: gc-allocation/gc-modes-heap-behavior.md L— gap on `CollectIncremental`); knowledge/zero-gc/mopping-up-spikes.md:4 (agrees; extends: each call is a full stop); knowledge/gc-allocation/gc-strategy.md:7 (agrees).
 - Verify: how the engine combines `GC_start_incremental_collection` with the timed loop behind `CollectIncremental` (engine code, L01-F11 left it open).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release, GCMode Manual) that allocates a large live graph and calls `CollectIncremental(budget)` every frame with budgets of 1, 3 and 10 ms, logging the return value, frames until false and the per-call time against the budget; changes: ALLOC-13's advice to drive Manual mode with `CollectIncremental` and a real budget (and the claim that the call runs bounded steps). The engine code is closed, so the source cannot settle it (L01-F11 left it open, E1).
 - Also relevant: D20-F06 (homed in ALLOC-02) maps CoreCLR latency knobs to these controls.
 
 ### ALLOC-14: On Web, budget managed memory by the largest single frame's total allocation; the GC runs only between frames and the heap never shrinks
@@ -200,6 +213,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/platforms/web-memory-loading.md:11 (agrees); knowledge/platforms/web-memory-loading.md:6 (fixes.md: platforms/web-memory-loading.md L6; L01-F10 supplies the 16384 MB limit); knowledge/platforms/web-memory-loading.md:13 (fixes.md: platforms/web-memory-loading.md L13).
 - Verify: peak Wasm heap of a chunked versus single-frame load in a Web build (not measured).
+- Verify result (2026-12-17, class D: hardware-limited (peak Wasm heap in a Web build, chunked against single-frame load); the rule states the limit (ALLOC-14 Backends: not measured).
 - Also relevant: COMPAT-16 (unity-compat.md) for threads on Web.
 
 ### ALLOC-15: Never give frequently allocated or numerous types a finalizer, and never write an empty one; use `Dispose` and one small handle object per native resource
@@ -219,6 +233,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file covers finalizer cost (fixes.md Gaps: sweep "`new T()`, finalizers and leak tests"); proposed new file knowledge/gc-allocation/object-lifetime.md.
 - Verify: the per-collection cost on a mobile device; whether dead finalizable objects wait for the next full sticky-mark cycle (inferred in D20-F07, not observed).
+- Verify result (2026-12-17, class C and D: C part: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release, Incremental GC on): create finalizable garbage and log after which collection (partial against the 20th full cycle) its finalizer runs; changes: ALLOC-15's "until a later collection" wording (D20-F07 inferred it, not observed). D part: per-collection cost on a mobile device is hardware-limited; the rule states the limit.
 
 ### ALLOC-16: Keep `WeakReference` counts in the hundreds and dispose every `System.Threading.Timer` explicitly
 - Class: default
@@ -230,6 +245,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file covers weak references or timers (fixes.md Gaps: `GCHandle` and `ConditionalWeakTable` cost; `ConcurrentDictionary` and timer costs); proposed new file knowledge/gc-allocation/object-lifetime.md.
 - Verify: `WeakReference` costs on IL2CPP mobile.
+- Verify result (2026-12-17, class D: hardware-limited (`WeakReference` cost on IL2CPP mobile); the rule states the limit (ALLOC-16 numbers are x64 Windows, M05-F12, E5).
 - Also relevant: C11-F09 and Z007-F05 (homed in interop-unsafe) for `GCHandle` costs; Z010-F06 (homed in algorithms-collections) for `ConditionalWeakTable`; Z084-F04 (homed in concurrency) for the timer scheduler.
 
 ### ALLOC-17: In leak tests allocate and drop the object in a separate non-inlined method and confirm with a path to root; on Boehm a dead or nulled local can keep its object alive
@@ -242,6 +258,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file covers leak-test design under a conservative collector (fixes.md Gaps: sweep "`new T()`, finalizers and leak tests"); knowledge/measurement/memory-leak-snapshots.md:5 (fixes.md: measurement/memory-leak-snapshots.md L5 on Path to Root).
 - Verify: why IL2CPP did not finalize an object whose own method had called `GC.Collect`, even after that method returned (0 of 5; not traced to a stack slot or register).
+- Verify result (2026-12-17, class C, deferred: no rule change; ALLOC-17 already tells readers to treat "still alive" as unproven until a Memory Profiler path to root confirms it, whatever the stack slot or register that holds the object.
 
 ### ALLOC-18: Null references to destroyed engine objects and to level data; a destroyed object's C# wrapper keeps everything it references
 - Class: default
@@ -284,6 +301,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved: the Manual disagrees with itself on where Temp overflows go (A01-F25: TempJob on the main thread, a Temp Overflow allocator on workers; A01-F35: the thread-safe linear allocator). Unresolved: the TempJob ceiling (A01-F36: a quoted 16-64 MB against 64 blocks of 2 MB that may grow eightfold).
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:32 (agrees); knowledge/zero-gc/frame-data-structures.md:5 (agrees); missing: allocator types, Temp sizes and overflow (fixes.md Gaps: native allocator in players).
 - Verify: Temp overflow and TempJob costs in a 6.6 player; where Temp overflows go.
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release, 6.6): allocate Temp on the main thread past 4 MB and on a worker past 256 KB and TempJob in bulk, time each per allocation and report which allocator the overflow lands in (read `Allocator` handle and a profiler marker); changes: ALLOC-20's "about 3 times an in-block allocation and slower than TempJob" (a 2019 number), the Temp overflow destination and the TempJob figures; resolves the A01-F25 against A01-F35 Conflict.
 
 ### ALLOC-21: Never keep a Temp pointer or container past its frame; Temp memory is recycled, not cleared
 - Class: hard (correctness)
@@ -295,6 +313,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved: the Collections 6.6.0 docs say an explicit Temp deallocation does nothing, while the engine Manual describes a LIFO stack that can reset early only when frees come in reverse order (K07-F01, A01-F35 (homed in ALLOC-20)); whether a strictly reverse-order `Dispose` returns Temp space in 6.6 is unverified.
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:32 (extends: Temp lifetime is the frame or job, and stale pointers are silent).
 - Verify: a 6.6 player that disposes Temp allocations in reverse order and checks whether the space is reused within the frame.
+- Verify result (2026-12-17, class C, deferred: no rule change; ALLOC-21 never keeps a Temp pointer past its frame and says nothing about reverse-order reuse, so either answer leaves the rule text as it is (only the Conflicts line, K07-F01 against A01-F35).
 
 ### ALLOC-22: At C# 9 cache method-group delegates in a field yourself; every method-group conversion allocates, non-capturing lambdas are cached
 - Class: default
@@ -314,6 +333,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved: whether `List<T>.Sort(Comparison<T>)` wraps the delegate in a new comparer per call; A09-F07 (the 6.6 Manual) calls a non-capturing lambda passed to it garbage-free (fixes.md Conflicts: `List<T>.Sort(Comparison<T>)` allocation).
 - Knowledge target: knowledge/gc-allocation/closures-delegates.md:6 (contradicts; fixes.md: gc-allocation/closures-delegates.md L6); knowledge/gc-allocation/closures-delegates.md:9 (agrees: non-capturing lambda cached once); fixes.md: gc-allocation/closures-delegates.md L— gap (method groups allocate per conversion); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:5 (fixes.md: csharp-rules/write-zero-alloc-strings-closures-buffers.md L5).
 - Verify: the `List<T>.Sort(Comparison<T>)` IL in the 6.6 unityjit and unityaot mscorlib (fixes.md).
+- Verify result (2026-12-17, class C: probe to build: "Editor-only": load the 6.6 unityjit and unityaot mscorlib in a small Editor script and dump the IL bytes of `List<T>.Sort(Comparison<T>)` (no disassembler for Windows ships in the editor folder: `monodis` there is a macOS binary, so reading alone cannot settle it); changes: ALLOC-22's Conflicts line and, if Sort wraps the delegate in a new comparer per call, an added Sort(Comparison) example to the rule, plus knowledge/gc-allocation/closures-delegates.md:6 (fixes.md).
 - Also relevant: E03-F02 (homed in algorithms-collections) on sorting through a delegate; D12-F10 and A15-F06 (homed in compiler) on delegate creation and invoke costs; B19-F24 (homed in burst-jobs) on `FunctionPointer<T>.Invoke`.
 
 ### ALLOC-23: Keep capturing lambdas off hot paths; pass state through static lambdas, or use local functions that are only called directly
@@ -334,6 +354,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/closures-delegates.md:4 and :5 (agrees); knowledge/gc-allocation/closures-delegates.md:11 (agrees); fixes.md: gc-allocation/closures-delegates.md L— gap (display class at scope entry); knowledge/zero-gc/allocation-free-events.md:19-22 (agrees); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:5 (fixes.md: csharp-rules/write-zero-alloc-strings-closures-buffers.md L5); rules/unity-csharp-core.md:14 (fixes.md: rules/unity-csharp-core.md L14).
 - Verify: a local function and a lambda capturing the same variable (A16-F09 did not probe it; M05-F03 probed different variables).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release): compile with Unity's Roslyn a method where one local is captured by both a lambda and a local function, read the IL (one heap closure, allocated at scope start), and count `GC.GetTotalMemory` deltas per call; changes: ALLOC-23's sentence that one heap closure holds both and is allocated unconditionally.
 
 ### ALLOC-24: Subscribe once, not per frame: each event subscription allocates, invoking does not
 - Class: default
@@ -413,6 +434,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/boxing.md:18 (agrees; fixes.md: gc-allocation/boxing.md L— gap on default struct equality cost and generic-to-interface casts); knowledge/gc-allocation/boxing.md:22 (fixes.md: gc-allocation/boxing.md L22).
 - Verify: Mono boxing of non-overridden `GetHashCode` on a struct receiver (A16-F04 did not re-verify it); IL2CPP elision of `box` + interface call (F03-F03 notes IL2CPP also boxes, not timed).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release): call a non-overridden `GetHashCode` on a struct receiver (direct, constrained generic and interface), and `box` + interface call, reading `GC.GetTotalMemory` deltas and ns per call; changes: ALLOC-28's Mono-box claim for non-overridden `GetHashCode` and its IL2CPP statement (fake box, no allocation, A16-F04 and A08-F11; F03-F03 says IL2CPP boxes).
 - Also relevant: K04-F03 (homed in csharp-general) for unconstrained `Equals(T)`; Z680-F01 and D01-F09 (homed in csharp-general) for default struct equality costs; A08-F11 and K08-F13 (homed in compiler) for which casts are cheap; M01-F06 (homed in csharp-general).
 
 ### ALLOC-29: Find boxing in the IL or the Profiler; value types passed as `object` box even where no warning appears
@@ -453,6 +475,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: A14-F06 left open whether the backends fold the `typeof` idiom; A18-F06 shows both do in specialized code.
 - Knowledge target: knowledge/gc-allocation/boxing.md:22 (fixes.md: gc-allocation/boxing.md L22); fixes.md: gc-allocation/boxing.md L— gap (generic-to-interface casts); missing: no knowledge file gives the `typeof(T)` specialization idiom.
 - Verify: the `typeof` idiom under IL2CPP full generic sharing (A18-F06 did not probe it).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (IL2CPP with and without full generic sharing, `Code Generation` at OptimizeSize, Windows x64 Release): the `typeof(T) == typeof(int)` idiom in a hot generic method, generated C++ of the shared body plus ns per call and allocation deltas; changes: ALLOC-30's "allocation-free on both backends" for the typeof idiom (A18-F06 probed only specialized generics).
 - Also relevant: F05-F01 and F05-F11 (homed in compiler) for `typeof(T)` folding; E05-F12 and F01-F02 (homed in algorithms-collections) for nullable-enum and enum comparers; K04-F03 (homed in csharp-general); N05-F09 (homed in ALLOC-31) for RCS1165.
 
 ### ALLOC-31: Write enum flag tests as bit operations; `Enum.HasFlag` boxes on Mono unless the flag is a constant
@@ -476,6 +499,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file covers `new T()` (fixes.md Gaps: sweep "`new T()`, finalizers and leak tests").
 - Verify: whether the newer CoreLib-based class library changes the IL2CPP body (A16-F14 left it open).
+- Verify result (2026-12-17, class E: Mark must provide a Unity install that ships a CoreLib-based class library (6.7 LTS or later; K12-F06 puts it in the Unity 7 IL2CPP player, none in 6.6) and say whether ALLOC-32 should be re-checked there; nothing can change on 6000.6.11f1 (K12-F06, E1).
 - Also relevant: M05-F05 (homed in csharp-general) for measured `new T()` costs on both backends.
 
 ### ALLOC-33: Enumerate concrete collections in hot code; interface-typed `foreach`, iterator methods, repeated enumeration and `foreach` over a Transform allocate
@@ -496,6 +520,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: settled: write-zero-alloc-pools-boxing-logging.md lists Transform under boxing; B19-F12 shows a class allocation, not boxing (pilot loops.md Coverage note).
 - Knowledge target: knowledge/gc-allocation/linq-iterators.md:5 (agrees); knowledge/gc-allocation/linq-iterators.md:3 (agrees; fixes.md: gc-allocation/linq-iterators.md L3); knowledge/csharp-rules/write-zero-alloc-pools-boxing-logging.md:6 (fixes.md: csharp-rules/write-zero-alloc-pools-boxing-logging.md L6); rules/unity-csharp-core.md:14 (fixes.md: rules/unity-csharp-core.md L14); fixes.md: gc-allocation/enumerator-boxing-coverage.md L— gap (Transform `childCount`/`GetChild`).
 - Verify: the boxed enumerator size and per-element cost on IL2CPP.
+- Verify result (2026-12-17, class C: probe to build: "managed player" (IL2CPP Windows x64 Release, Mono for comparison): `foreach` over `List<T>` typed as `IEnumerable<T>` and `IList<T>`, 1 million iterations, `GC.GetTotalMemory` delta per loop and ns per element; changes: ALLOC-33's "48 B on Unity's Mono" (adds the IL2CPP size) and its Backends line.
 - Also relevant: LOOPS-05 (loops.md) for loop shapes; K08-F03 (homed in loops) and A16-F07 (homed in loops); C12-F13 and E03-F19 (homed in csharp-general) for LINQ.
 
 ### ALLOC-34: Hoist Unity APIs that return arrays or strings out of loops and use the overloads that fill a caller-owned list or array
@@ -534,6 +559,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/unity-api-allocations.md:5 (fixes.md: gc-allocation/unity-api-allocations.md L5); knowledge/physics/physics-colliders-2d.md:10 (fixes.md: physics/physics-colliders-2d.md L10); knowledge/physics/physics.md:11 (fixes.md: physics/physics.md L11); knowledge/workflows/zero-gc-plan.md:18 (fixes.md Conflicts: Physics2D NonAlloc); knowledge/unity-api/antipatterns-b1-b9.md:13 (fixes.md: unity-api/antipatterns-b1-b9.md L13).
 - Verify: whether the hit-less `Physics.Raycast` native path is cheaper (B19-F17: not visible).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release, a scene with colliders): time `Physics.Raycast` with and without an `out RaycastHit` for hits and misses, median of repeated runs; changes: ALLOC-35's advice to use the hit-less overload when only yes or no matters (kept as a cost claim only if it is cheaper; B19-F17 could not see it, E0).
 
 ### ALLOC-36: Strip hot-path logging at compile time with your own `[Conditional]` wrapper; `Debug.Log` allocates even for a literal and runs in release players
 - Class: default
@@ -630,6 +656,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: unresolved: D08-F10 (Mono trims every collection) against J09-F16 (an IL2CPP embedding host kept reusing pooled arrays); needs an IL2CPP player test. Settled: Z031-F02's reading of dotnet/runtime #121851 is corrected by Z118-F01 (the PR narrowed uninitialized rents; it did not introduce them).
 - Knowledge target: knowledge/gc-allocation/pooling.md:18 (fixes.md: gc-allocation/pooling.md L18); knowledge/zero-gc/three-tier-buffers.md:8 (fixes.md: zero-gc/three-tier-buffers.md L8); knowledge/memory-layout/advanced-allocation.md:3 (fixes.md: memory-layout/advanced-allocation.md L3, "medium uses ArrayPool"); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:6 (fixes.md: csharp-rules/write-zero-alloc-strings-closures-buffers.md L6, pools); knowledge/zero-gc/pool-family.md:14 (fixes.md: zero-gc/pool-family.md L14); knowledge/zero-gc/ci-allocation-assertions.md:34 (missing condition; see New errors).
 - Verify: an IL2CPP player that rents and returns per frame across collections (fixes J09-F16 against D08-F10).
+- Verify result (2026-12-17, class C: probe to build: "managed player" (IL2CPP Windows x64 Release, Mono for comparison): rent and return one `ArrayPool<T>.Shared` buffer per frame across forced collections, count array identity changes and allocation deltas; changes: ALLOC-42's "re-allocates after every GC on Mono" and the IL2CPP statement (J09-F16 saw IL2CPP reuse 18/19 and 10/10 in an embedding host, not a Unity player; D08-F10 is IL only).
 - Also relevant: A13-F07 (homed in concurrency) for the shared stack index; C02-F13 (homed in compiler); M01-F03 (homed in unity-compat) for the `BufferAllocated` event.
 
 ### ALLOC-43: Return a pooled buffer exactly once, and only when nothing (span, pointer, job, callback or pending I/O) still uses it
@@ -661,6 +688,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection.md:5 (fixes.md: zero-gc/library-selection.md L5); knowledge/zero-gc/library-combinations.md:3 (fixes.md: zero-gc/library-combinations.md L3); knowledge/zero-gc/library-adoption.md:8 (fixes.md: zero-gc/library-adoption.md L8).
 - Verify: UniTask pool retention after a level-load burst in a player; DOTween behaviour in its current version (K03-F31 is 2022-era).
+- Verify result (2026-12-17, class C and E: C part: probe to build: "managed player" (Mono + IL2CPP Windows x64 Release): an async method called by many concurrent tasks, then idle, reading UniTask pool size and `GC.GetTotalMemory` against `TaskPool.SetMaxPoolSize`; changes: ALLOC-44's claim that peak concurrency stays resident unless capped. E part: neither UniTask nor DOTween is installed in the Unity projects here, so Mark must approve adding UniTask (and DOTween, an Asset Store package, current version) to a probe project; K03-F31 is 2022-era, E0.
 - Also relevant: J06-F01, J06-F02 and J06-F22 (homed in concurrency) for UniTask allocations; Z484-F01 (homed in concurrency) for `Awaitable`.
 
 ## Conflicts
