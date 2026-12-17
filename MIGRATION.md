@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.7: four `knowledge/zero-gc/` topics corrected for Unity 6.6 (library conditions for UniTask,
+  Awaitable, ZString, ZLinq, MemoryPack, R3 and `ArrayPool`; number cache, ZString buffer and
+  `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
+  static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
+  zero-gc index) holds the library conditions the selection table has no room for.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
