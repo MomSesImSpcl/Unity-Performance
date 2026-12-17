@@ -664,6 +664,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L19 "IEnumerable ie = someList;              // List<T> converted to a non-generic interface" — **wrong**
   - Fix: Unverified: assigning a `List<T>` (a class) to `IEnumerable` is a reference conversion and does not box; the allocation is the boxed enumerator when `foreach` runs over the interface.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: a `List<T>` to `IEnumerable` is a reference conversion (no box); the allocation is the boxed struct enumerator when `foreach` or LINQ runs over the interface, as the Fix says (A16-F07, E03-F19, E4, E1).
 - L22 "// Generic APIs / concrete types; use a cache or StringBuilder for strings;" — **missing condition**
   - Fix: Generic APIs avoid boxing only when constrained: an unconstrained `T.Equals(T)` binds to `Object.Equals(object)` and boxes the argument for every value type, `int` included, on Mono and IL2CPP; `where T : IEquatable<T>` makes it a direct call with no box. Under IL2CPP OptimizeSize the shared body also pays runtime generic lookups.
   - Findings: K04-F03 (E4, E3)
@@ -680,6 +681,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L9 "static readonly Comparison<Item> s_ByCost = (a, b) => a.cost - b.cost;" — **missing condition**
   - Fix: Unverified: `a.cost - b.cost` is a correct comparer only while the difference cannot overflow (small non-negative values); use `a.cost.CompareTo(b.cost)` in the example.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: int `a - b` is unchecked by default and wraps on overflow, so `CompareTo` is the safe form in the example; checked arithmetic exists only with `-checked+` or `checked(...)` (A03-F04, E4).
 - L— — **gap**
   - Fix: Add the C# 9 delegate rules: a method group converted to a delegate allocates a new delegate on every conversion (static method-group caching is C# 11, unavailable), so cache it in a `static readonly` field; a capturing lambda allocates its display class at entry to the scope that declares the captured variable (a captured parameter: at method entry, even on paths that never create the delegate), so move capturing code into a separate method. Unverified (audit): a lambda that captures only `this` allocates a delegate but no display class; static local functions (C# 8) do not allocate when not converted to a delegate.
   - Findings: A09-F07 (E1, E4), Z126-F02 (E4); last sentence audit claim, unverified
@@ -689,21 +691,26 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "plus a compiler-generated heap object for locals that survive a `yield`" — **wrong**
   - Fix: Unverified: the iterator object is allocated on every call of the iterator method, whatever its locals; locals that survive a `yield` only become its fields.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: an iterator method allocates one object per call, whatever its locals; every local becomes a field of it (A16-F11, E1, E4).
 - L9 "a coroutine stops when its GameObject becomes inactive (`activeSelf` false)" — **missing condition**
   - Fix: Unverified: deactivating a parent (`activeInHierarchy` false) also stops it through the OnDisable path; widen the condition after a check.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: Editor-only: coroutine on a child GameObject, `SetActive(false)` on its parent, check whether it stops and whether it resumes on reactivation; changes coroutine-cost-lifetime.md L9 condition (the Manual only says `activeSelf` false and that `enabled = false` does not stop it: Documentation/en/Manual/Coroutines.html, E1).
 - L11 "**Mono backend**: Unity APIs are generally not thread-safe (main thread only)" — **wrong**
   - Fix: Unverified: the main-thread-only rule and the `Awaitable`-over-`Task` advice apply to IL2CPP as well; drop the "Mono backend" label.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: the main-thread-only rule is not tied to Mono; A09-F17 lists "Mono and IL2CPP"; drop the "Mono backend" label (A09-F17, E1, E4).
 - L— — **gap**
   - Fix: Unverified: add that `Awaitable` instances are pooled, so never await one twice or keep it after completion.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `Awaitable` instances are pooled and returned to the pool once awaited, so awaiting twice or keeping one is undefined (A09-F18, A01-F26, Documentation/en/Manual/async-awaitable-examples.html, E1, E4).
 
 ## knowledge/gc-allocation/coroutines-async.md
 
 - L8 "// Frontier options (pick one, don't mix):" — **missing condition**
   - Fix: Unverified: "pick one, don't mix" is an unconditional opinion; state the trade-off or present it as a project-convention default.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds, wording: the Manual says you can safely `yield return` an `Awaitable` from an iterator coroutine (only `Awaitable<T>` is not allowed), so "don't mix" is not a technical rule; the Fix should present it as a project convention or give the real limits (Documentation/en/Manual/async-awaitable-introduction.html, E1).
 - L9 "Awaitable — officially pooled async/await replacing coroutines, with" — **missing condition**
   - Fix: Pooling removes the per-await object, not every cost (Mono x64, IL2CPP same IL): a cancellable token adds 48 B per await; `NextFrameAsync`/`EndOfFrameAsync` cost about 1.2-1.6 µs of managed work per await; each cancel of a pending `NextFrameAsync` scans the frame queue and allocates 656 B, so mass cancellation is quadratic (100,000 pending `WaitForSecondsAsync` cancelled at once took 99-248 s on both backends); `CancellationTokenSource` registration slows with live registrations (0.5 µs with a few, 82 µs at 30,000). Unverified (audit): coroutines are not deprecated, so "replacing coroutines" overstates it.
   - Findings: Z484-F01 (E4, E1), Z484-F02 (E4, E1), Z484-F03 (E4, E1), J06-F24 (E5, E1); last sentence audit claim, unverified
@@ -713,6 +720,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L12 "Unity 2021+, universal: UniTask (Cysharp) — allocation-free async/await driven by the" — **wrong**
   - Fix: Unverified: the "Unity 2021+" floor is unsourced and the audit says UniTask's README states an older minimum; use the README's figure.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: the UniTask 2.5.11 `package.json` declares `"unity": "2018.4"`, so the "2021+" floor is wrong; the README's own wording was not read (no web) (J06-F10, E1).
 - L12 "Unity 2021+, universal: UniTask (Cysharp) — allocation-free async/await driven by the" — **missing condition**
   - Fix: 0 B holds for awaited calls in steady state: a dropped (never awaited) `async UniTask` allocates 240 B per call on Mono, 376 B on IL2CPP (deferred runner return); pools have no size limit by default (`TaskPool.SetMaxPoolSize`), so a burst stays resident (10,000 objects held); a cancellation awaited in `try/catch` costs 288 B and 3-4 µs on the Mono host, 288/368 B and 6.4/15.4 µs in Mono/IL2CPP players (`SuppressCancellationThrow`: 304 B, 1.3 µs); the 33 injected PlayerLoop systems cost about 20-26 µs (Mono) and 10 µs (IL2CPP) per idle frame, 2-3 µs with the Minimum set.
   - Findings: J06-F01 (E4), J06-F03 (E4, E1), J06-F05 (E4, E1), J06-F22 (E5), J06-F25 (E5); audit claim agrees
@@ -722,21 +730,25 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: add the single-await rule for pooled `Awaitable` (never await one twice or keep it after completion).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: same as the Awaitable entry above; add the single-await rule (A09-F18, A01-F26, E1, E4).
 
 ## knowledge/gc-allocation/enumerator-boxing-coverage.md
 
 - L— — **gap**
   - Fix: Unverified: add the Transform fix: iterate children with `childCount` and `GetChild(i)` instead of `foreach`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `foreach` over a `Transform` allocates an enumerator object and makes two native calls per child; `for` over a cached `childCount` with `GetChild(i)` allocates nothing (B19-F12, A15-F13, E4).
 
 ## knowledge/gc-allocation/extension-methods-hot-paths.md
 
 - L5 "Use a generic constraint: `static void Foo<T>(this T s) where T : struct, IShape`" — **missing backend split**
   - Fix: Unverified: on IL2CPP each value-type instantiation is fully specialized C++, so every struct type adds code size; state that cost.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: IL2CPP gives each value-type instantiation its own specialized code, so every struct type adds code size (A06-F07, A07-F15, E1).
 - L6 "**Large structs by `in`** (`this in PathNode node`) to avoid copies" — **missing condition**
   - Fix: Unverified: give the size threshold (other topics use more than 16 B) and the trade-off that `in` on small structs adds an indirection and saves no copy.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: managed player (Mono and IL2CPP, x64 Release): readonly struct of 8, 16, 24, 32, 64 bytes passed by value against `in`, hot loop, no non-readonly member calls; changes extension-methods-hot-paths.md L6 (the size threshold; the defensive-copy mechanism is A16-F02, E4, but no finding measures the by-value against `in` crossover).
 
 ## knowledge/gc-allocation/gc-modes-heap-behavior.md
 
@@ -764,6 +776,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L6 "Call `GC.Collect()` deliberately where a pause is imperceptible" — **missing condition**
   - Fix: Unverified: `GC.Collect()` is a full blocking collection even in incremental mode; name `GarbageCollector.CollectIncremental` as the sliced alternative.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: every `GC.Collect` overload is one full blocking collection on Mono and IL2CPP; `GarbageCollector.CollectIncremental(ulong)` exists as the time-sliced call (D20-F03, A11-F06, E4, E1).
 
 ## knowledge/gc-allocation/linq-iterators.md
 
@@ -773,6 +786,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: add the struct enumerators of `Queue`/`Stack`/`HashSet`/`LinkedList`, `foreach` over `NativeArray` and `Span`, and the delegate costs of `List<T>.ForEach`/`RemoveAll`/`Find`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: `HashSet<T>`, `LinkedList<T>`, `Queue<T>`, `Stack<T>` and `NativeArray<T>` enumerators are public nested structs in Unity 6.6, so `foreach` over the concrete type does not box; `Span<T>` foreach is an index loop (Managed/UnityEngine/UnityEngine.CoreModule.dll, MonoBleedingEdge/lib/mono/unityjit-win32/mscorlib.dll and System.dll metadata, A16-F07, E4); delegate cost of `ForEach`/`RemoveAll`/`Find`: one delegate call per element, allocation only for capturing lambdas and method groups (A09-F07, C02-F03, E4).
 
 ## knowledge/gc-allocation/managed-allocation-checklist.md
 
@@ -788,6 +802,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: name `Array.Empty<T>()` as the preallocated empty array in the returned-arrays bullet.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `Array.Empty<T>()` is in the 6.6 netstandard 2.1 surface and is what the compiler passes for a zero-argument `params` call (A11-F01, A09-F08, E4).
 
 ## knowledge/gc-allocation/pooling.md
 
@@ -818,6 +833,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L7 "label.SetText("Gold: {0}", gold);  // TMP's built-in formatting produces no string" — **missing condition**
   - Fix: Unverified: the numeric overload takes `float`, so an `int` above 2^24 (16,777,216) loses precision; state the range.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: every `TMP_Text.SetText` overload with arguments takes `float` parameters, so an `int` above 16,777,216 loses precision (com.unity.ugui/Runtime/TMP/TMP_Text.cs L2675-2787 under Resources/PackageManager/BuiltInPackages, E4).
 - L8 "adopt the ZString library (Cysharp — an allocation-free StringBuilder)" — **missing condition**
   - Fix: ZString's default `CreateStringBuilder()` rents 64 KB from `ArrayPool<char>.Shared` and gets a new array after each GC (the shared pool trims every collection; 40 of 40 in the probe), so it allocates per GC per thread; `CreateStringBuilder(true)` uses one thread-static buffer instead. Builders are mutable structs: a copy disposed twice returns one array twice. "Allocation-free" holds for integers only: ZString formats floats through Unity's current-culture `ToString` (lossy `G7`/`G15`, 555-759 ns on Mono x64), its UTF-8 builder allocates two strings per float and throws `NotSupportedException` for `'G'` with a precision, custom structs box unless registered with `RegisterTryFormat`, enum format strings are ignored and `[Flags]` combinations allocate.
   - Findings: J02-F02 (E1, E5), J02-F03 (E1, E5), J02-F05 (E1, E4, E5), J02-F04 (E1, E5), J02-F19 (E1, E5) (STR-05)
@@ -834,15 +850,19 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "`Physics.RaycastAll` / `OverlapSphere` | Returns a new array each call" — **outdated for 6.6**
   - Fix: Unverified: Physics2D `*NonAlloc` methods are deprecated in recent Unity (use the overloads that take a results array or List); separate 2D from 3D and name batched `RaycastCommand`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: Physics2D `*NonAlloc` methods exist but are `[Obsolete]` and hidden in 6.6; the replacements take `ContactFilter2D` plus an array, a list or a `NativeArray` (B19-F19, N02-F06, E4); the 3D `Physics.RaycastNonAlloc` family is current (Documentation/en/ScriptReference/Physics.RaycastNonAlloc.html, E1).
 - L11 "`material.SetColor("_Color", c)` | Same as above + material instantiation" — **wrong**
   - Fix: Unverified: the material instance comes from reading `renderer.material`, not from `SetColor` on a shared material.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: the instance comes from reading `renderer.material`/`materials`; `Material.SetColor` on a shared material does not instantiate (B19-F21, Documentation/en/ScriptReference/Renderer-material.html, E4, E1).
 - L11 "`Shader.PropertyToID` + MaterialPropertyBlock" — **outdated for 6.6**
   - Fix: Unverified: in URP/HDRP a `MaterialPropertyBlock` breaks SRP Batcher and GPU Resident Drawer compatibility; limit MPB advice to the Built-in RP or explicit instancing, as rules/unity-csharp-core.md does.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: a `MaterialPropertyBlock` makes a renderer incompatible with the SRP Batcher (Manual SRPBatcher-Incompatible.html, SRPBatcher-Materials.html, E1); the GPU Resident Drawer excludes renderers with a custom MPB (profiler counter `Excl: Custom MaterialPropertyBlock` in com.unity.render-pipelines.core/Runtime/GPUDriven/Debug/GRDProfilerCounters.cs, E4, exclusion semantics inferred from the counter name).
 - L— — **gap**
   - Fix: Unverified: add Unity 6 APIs: `CompareTag(TagHandle)`, `FindObjectsByType` (`FindObjectsOfType` obsolete), `TryGetComponent` (Editor null `GetComponent` allocates).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds, with a correction: `CompareTag(TagHandle)` exists and "can be faster" (B19-F05, E4, E1); `TryGetComponent` only avoids the Editor allocation when the component is missing (Component.TryGetComponent.html, E1); `FindObjectsOfType` is obsolete, and in 6.6 the `FindObjectsByType` overloads that take a `FindObjectsSortMode` are obsolete too, so name `FindObjectsByType<T>()` and `FindObjectsByType(Type, FindObjectsInactive)` (Documentation/en/ScriptReference/Object.FindObjectsByType.html, Object.FindObjectsOfType.html, E1).
 
 ## knowledge/guides/project-settings-checklist.md
 
