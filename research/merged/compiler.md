@@ -343,6 +343,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:8 (agrees that a call blocks cross-function optimization; fixes.md: compiler-runtime/inlining.md L8); missing: no knowledge line on `Constant.IsConstantExpression`.
 - Verify: none.
+- Build pass (2026-12-12, Z821-F04, E2 native x86, Unity mapping E0; folded 2026-12-17): inlining.md:8's "isn't the `call` itself" is incomplete: an empty predicted call and return costs 3.3 cycles on Haswell and 4.25 on Sandy Bridge, and Sandy Bridge to Haswell hold at most 14-15 calls in flight (fixes.md: inlining.md L8, second entry).
 
 ### COMP-29: On IL2CPP, `AggressiveInlining` is a force on clang targets and a hint on MSVC; at Android Release's `-Os` it is the only thing that keeps medium helpers inline
 - Class: backend-specific, architecture-specific
