@@ -330,6 +330,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:33 (missing condition: byte-mask loops vectorize without the movemask idiom; not among the findings of fixes.md: simd.md L33; see New errors); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: speed of the vectorized byte-to-bit loop against the intrinsic form on the test machine (not timed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": the byte-to-bit C# loop against `Sse2.cmpeq_epi8` plus `movemask_epi8` (and the AVX2 form) over 4 KB to 4 MB byte arrays on the i7-5930K; changes: SIMD-18 Rule "byte masks need intrinsics" if the loop is within noise (C07-F21, I08-F06, E0).
 
 ### SIMD-19: On ARM64 test blocks with a horizontal max, build positions only after a hit with `shrn #4`, and never use `math.bitmask` in Arm inner loops
 - Class: backend-specific (Burst ARM64)
@@ -350,6 +351,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Conflicts 3 (store intrinsic, settled), Conflicts 4 (which Arm mask shape, settled by use case, timing open), Conflicts 7 (`math.bitmask` counts, settled).
 - Knowledge target: new file knowledge/span-simd-concurrency/simd-patterns.md (no knowledge file covers Neon masks).
 - Verify: `umaxp` against `umaxv` and the three mask shapes on Arm cores (no Arm hardware; instruction counts only); G14-F08's reported gains (Burst 1.8.28, unread screenshots).
+- Verify result (2026-12-17, class D): hardware-limited (Arm cores for `umaxp` against `umaxv` and the three mask shapes; G14-F08's gains are Burst 1.8.28 Arm timings from screenshots that cannot be read or reproduced offline); the rule states the limit and Conflicts 4 keeps it open (G14-F08, Z680-F02, I08-F05, E4 counts and E3 reported gains).
 
 ### SIMD-20: Turn a mask into positions with trailing-zero count plus clear-lowest-bit, in groups of unconditional stores on x86; on Mono use a De Bruijn table instead of `math.tzcnt`
 - Class: default; backend-specific (Mono cost of `math.tzcnt`)
@@ -362,6 +364,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Conflicts 5 (NUMERICS-29's wording on Mono `math.tzcnt` against I06-F10; settled).
 - Knowledge target: knowledge/algorithms/antipatterns-a7-a12.md:8 (extends: how to iterate a bitset's members); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: grouped against simple loop in Burst on Haswell-E (not timed); IL2CPP cost of `math.tzcnt` (not probed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": grouped four or eight unconditional stores against the simple `tzcnt` loop at 1, 4 and 16 set bits per 64-bit word on the i7-5930K; and "managed player": IL2CPP `math.tzcnt(ulong)` against a De Bruijn table (Mono is timed in I06-F10); changes: SIMD-20 Rule sentences on groups of stores at medium densities and "On Mono x86-64 ... De Bruijn" (extend to IL2CPP or not) (I06-F10, I08-F07, E0).
 
 ### SIMD-21: Left-pack with `math.compress` on SSE4 and AVX2 targets, always with 3 elements of output slack; write a branch-free Neon path for ARM64
 - Class: hard (memory safety: the vector form writes 16 bytes whatever the count); benchmark-dependent (gain against a branchy loop)
@@ -381,6 +384,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/span-simd-concurrency/simd-patterns.md (no knowledge file mentions `math.compress`).
 - Verify: the hand Neon path against `math.compress` on Arm (no hardware); the AVX2 8-lane form against two `math.compress` calls on the test machine (not timed).
+- Verify result (2026-12-17, class D (hand Neon path) and C (AVX2 8-lane form)): D: the hand Neon path against `math.compress` needs Arm hardware, and the rule states the limit (instruction counts only); C probe to build: "Burst job": the 256-entry-table AVX2 8-lane compress against two `math.compress` calls on the i7-5930K; changes: SIMD-21 Rule's AVX2 sentence (I11-F03, I01-F05, B15-F11, E4 counts and E0 timing).
 
 ### SIMD-22: Write in-register 16-byte table lookups and nibble classification with `pshufb`/`tbl` intrinsics; mind the out-of-range rules and the per-half AVX2 lookup
 - Class: default (backend-specific: Burst)
@@ -393,6 +397,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:29 (missing: byte shuffles are the main reason to use Burst intrinsics; already in fixes.md: simd.md L29 for the Burst intrinsics part); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: whether the AVX2 extract-and-insert loop is slower than scalar on the test machine (not timed).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already says to write `shuffle_epi8`/`vqtbl1q_u8`, so a speed against the extract-and-insert loop only ranks a path the Rule rejects (I08-F04, I11-F08, E4).
 
 ### SIMD-23: Scan text in Burst with saturating narrows, byte compares and nibble lookups; guard helpers, provide an SSE2 fallback, and check the first elements scalar first
 - Class: default (backend-specific: Burst); general managed for the scalar-first, padding and byte-compare rules
@@ -420,6 +425,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (missing: Burst SIMD text kernels); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: a 256-bit AVX2 UTF-8 path (expected to halve the count again, not probed); timings of all kernels on the test machine (none timed); the managed SWAR ASCII skip (not measured).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": Keiser-Lemire UTF-8 validation at 128 and 256 bits and the other SIMD-23 kernels against scalar on the i7-5930K (AVX2 and SSE2 variants); and "managed player": the 8-byte SWAR ASCII skip against a scalar loop; changes: SIMD-23 Rule UTF-8 bullet (add or reject a 256-bit path, the managed SWAR skip recommendation) (Z131-F06, E09-F13, I08-F08, E0).
 
 ### SIMD-24: Write narrow-lane arithmetic in the shapes Burst recognizes, flush narrow accumulators, and avoid 8-bit and 64-bit lane multiplies
 - Class: default (backend-specific: Burst); benchmark-dependent for hand-written byte-sum blocks
@@ -436,6 +442,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:29 (extends: many saturating and widening operations need no intrinsics in Burst when written in the canonical shapes); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: hand `sad_epu8` blocks against the auto-vectorized byte sum on the test machine (not timed); Burst code for 64-bit lane multiplies on each target (no probe).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": hand `Sse2.sad_epu8` blocks against the auto-vectorized byte sum over L1 and L2 sized data on the i7-5930K; changes: SIMD-24 Rule byte-sums bullet ("a candidate, not timed"); the 64-bit lane multiply code per target is class C, deferred: no rule change, the Rule already says to check the Inspector (I01-F03, E07-F09, E0).
 
 ### SIMD-25: On the SSE2 and SSE4 x64 targets prefer signed lanes, int-to-float conversions, uniform shifts and constant divisors; write each ladder branch with the other ISA's costs in mind
 - Class: backend-specific (Burst X64_SSE2 and X64_SSE4 against ARM64)
@@ -449,6 +456,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:33 (missing condition: which vector operations are emulated on the default x64 targets); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: what share of players runs the SSE2 variant (Burst picks it only on CPUs without SSE4.2 and POPCNT, B01-F11, homed in burst-jobs; player hardware data not available).
 - Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): the Verify parenthesis is wrong for default settings: a default 6000.6.11f1 x64 player ships X64_SSE2 and AVX2 only, so every x64 CPU without AVX2, SSE4.2-only ones included, runs the SSE2 variant and pays the SSE2 costs in the Rule; the SSE4 costs apply only to projects that select X64_SSE4. Finding-level: I11-F06's default-target remark is wrong; its instruction counts stand. The share of players without AVX2 stays open (no hardware data).
+- Verify result (2026-12-17, class A (parenthesis) and E (player share)): the parenthesis is wrong for default settings, a default 6000.6.11f1 x64 player ships X64_SSE2 and AVX2 only, so every CPU without AVX2 runs the SSE2 variant (Z793-F05, E4, see the Build pass above); E: Mark provides or picks the player hardware data (a public hardware survey or the project's own telemetry, none offline) for the share of CPUs without AVX2 (B01-F11, E0).
 
 ### SIMD-26: Do not rely on gathers: restructure indexed access, rewrite scatters as gathers, keep data-dependent stores scalar, and compute block bit widths once per block
 - Class: default (backend-specific: Burst; hardware-dependent for explicit gathers)
@@ -470,6 +478,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (Z162-F07 notes that published Skylake-family gather costs may predate the microcode; that caveat belongs to CPU-05).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:3 (agrees: gather overhead eats the gain; already in fixes.md: simd.md L3); new file knowledge/span-simd-concurrency/simd-patterns.md.
 - Verify: an explicit AVX2 gather against scalar indexed loads on the test machine (Haswell-E is not affected by GDS per Intel's table, so the microcode effect needs a Skylake-to-Rocket-Lake machine); recheck gather formation after Burst upgrades.
+- Verify result (2026-12-17, class C (explicit gather), D (microcode effect) and E (recheck after a Burst upgrade)): C probe to build: "Burst job": `mm256_i32gather_*` against scalar indexed loads, L1-resident and larger tables, on the i7-5930K; changes: SIMD-26 Rule "AVX2 gathers roughly tie scalar indexed loads outside L1"; D: the Gather Data Sampling microcode effect needs a Skylake-to-Rocket-Lake machine, and the rule states the limit (Haswell-E is unaffected); E: Mark installs a newer Unity or Burst when one exists to recheck gather formation (Z069-F01, E1 and E0).
 
 ### SIMD-27: Use unaligned loads in Burst, stream only large write-once outputs in whole lines, align the 128-bit stream forms, publish with an `Interlocked` call, and never use `stream_load` on ordinary memory
 - Class: hard (memory safety: 128-bit stream stores and `stream_load` fault on misaligned addresses); benchmark-dependent (streaming gain)
@@ -481,6 +490,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/span-simd-concurrency/burst-intrinsics.md (no knowledge file mentions non-temporal stores).
 - Verify: whether the job system's completion handshake orders streamed stores before `Complete()` returns (assumed, not probed); the streaming gain on the test machine (not timed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": a `Sse2.stream_si128` store loop against plain stores for outputs larger than the L3 share (15 MB) on the i7-5930K; changes: SIMD-27 Rule "only for large outputs written once" threshold; the job-completion ordering is class C, deferred: no rule change, the Rule already publishes with a locked instruction inside the job (G07-F05, C07-F14, E0).
 
 ### SIMD-28: Compute scans in registers: a log-step `int4` prefix sum with a carried total, and prefix XOR by a shift-XOR cascade
 - Class: default (backend-specific: Burst for the prefix sum); every backend for the cascade
@@ -493,6 +503,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/span-simd-concurrency/simd-patterns.md (no knowledge line covers scans).
 - Verify: the `int4` scan against the scalar loop in Burst on the test machine (not timed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": the log-step `int4` scan with carry against the scalar loop at L1 and L2 sizes on the i7-5930K; changes: SIMD-28 Rule "write the in-register log-step form" (I01-F23, E0).
 
 ### SIMD-29: Transpose 4x4 blocks with intrinsics when hot, and when AoS must stay, use plain-field structs so Burst de-interleaves with structured loads
 - Class: default (backend-specific: Burst)
@@ -505,6 +516,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/aos-to-soa.md:20 (extends: plain-field AoS is the fallback when the layout cannot change; `float3` fields do not vectorize across elements).
 - Verify: the cause of the `float3` difference (not confirmed); transpose timing on the test machine (not timed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": `math.transpose` against the eight-shuffle intrinsic 4x4 transpose on the i7-5930K; changes: SIMD-29 Rule "save about a third of `math.transpose`'s shuffles"; the cause of the `float3` difference is class C, deferred: no rule change, it appears only in Mechanism as a "likely reason" (I11-F09, E0).
 
 ### SIMD-30: For large dense matrix products in Burst, write a register-blocked micro-kernel over packed, cache-blocked panels; small products need none of it
 - Class: default; benchmark-dependent (block sizes per device)
@@ -517,6 +529,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/span-simd-concurrency/simd-patterns.md (no knowledge file covers dense products).
 - Verify: a Burst blocked product on the test machine (not timed); `IJobParallelFor` over blocks (not probed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": a register-blocked 4x8 kernel over packed panels against the naive loop, and an `IJobParallelFor` over outer blocks, at n 512 to 2048 on the i7-5930K; changes: SIMD-30 Rule (the kernel advice, "at most half the AVX2 peak", the parallelization over outer blocks) (I01-F25, I17-F13, E0).
 
 ### SIMD-31: On Web expect no SIMD from Burst; only IL2CPP code gets SIMD128, and only with WebAssembly 2023 on and not with Disk Size with LTO
 - Class: backend-specific (Web: IL2CPP wasm32/wasm64, Burst WASM32)
@@ -536,6 +549,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/platforms/web.md:18 (wrong; already in fixes.md: web.md L18); knowledge/platforms/web.md:19 (missing condition; already in fixes.md: web.md L19); knowledge/platforms/web.md (gap; already in fixes.md: web.md L—).
 - Verify: Z792-F02's probe: a Web Release build of a loop set with WebAssembly 2023 on and off and Runtime Speed with LTO against Disk Size with LTO, `wasm-dis` counts of v128 operations in IL2CPP and Burst functions, timings in Chrome and Firefox on x64 and an ARM64 phone; whether Emscripten's LTO re-optimizes Burst's Web output.
 - Build pass (2026-12-12, Z792-F03, E4; folded 2026-12-17): the Verify's build half done: four 6000.6.11f1 Release Web builds (WebAssembly 2023 on or off, Runtime Speed with LTO or Disk Size with LTO), SIMD128 ops counted per method with the bundled `wasm-dis`. The Rule holds: IL2CPP code gets SIMD128 only with WebAssembly 2023 on plus Runtime Speed with LTO, where an `int` sum, `int` min/max, a `Span<float>` saxpy and `float4` math vectorize, while the same saxpy over `float[]` (array length reloaded after each store under `-fno-strict-aliasing`) and an early-exit byte search stay scalar; Disk Size with LTO (`-Oz`) keeps only `float4` struct math (SLP) for about 3.2 MB (24%) less uncompressed wasm. Burst's Web output is a finished relocatable WASM32 object without simd128, so Emscripten's LTO cannot re-optimize it; a Burst job loop stayed scalar while the IL2CPP copy of the same loop vectorized, and with WebAssembly 2023 off Burst is not linked at all (the job runs as IL2CPP code). Browser timings stay open (fixes.md: platforms/web.md L19 and L—).
+- Verify result (2026-12-17, class A (build half and Emscripten LTO) and D (browser timings)): Emscripten's LTO cannot re-optimize Burst's Web output, a finished WASM32 object without simd128, and the `wasm-dis` counts of SIMD128 operations were taken per method on four builds (Z792-F03, E4, see the Build pass above); D: timings in Chrome and Firefox on x64 and on an ARM64 phone are Web timing on hardware not available here, and the rule states the limit (Z792-F02, Z792-F03, E4).
 
 ### SIMD-32: Test every SIMD path and size class: Burst off, per-target compiles and players, Arm hardware, guard pages, overlap, and a review checklist
 - Class: default (measurement and correctness)
@@ -562,6 +576,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/unity-performance-testing.md:1 (missing: SIMD path coverage with Burst off, per-target players and size classes); knowledge/jobs-burst-dots/burst.md:10 (extends: per-target compile checks).
 - Verify: the guard-page helper (E0, not built); which target the Editor compiles for on the test machine.
+- Verify result (2026-12-17, class C (Editor target and guard-page helper)): probe to build: "Editor-only": the same Editor log of `IsXXXSupported` as for SIMD-06; changes: SIMD-32 Rule "no option forces a lower target in the Editor"; and "Burst job": the guard-page helper (OS allocation with a no-access page after the buffer, fault test in a player); changes: SIMD-32 Rule Overruns bullet (C07-F06, C07-F07, E0).
 
 ## Conflicts
 
