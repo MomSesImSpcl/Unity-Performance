@@ -25,6 +25,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Z762-F01's "about 2x faster" against Z094-F04's 20-80x; settled (Conflicts: both hold for their per-object work).
 - Knowledge target: knowledge/unity-api/update-architecture.md:3 (fixes.md: unity-api/update-architecture.md L3 already corrects "several milliseconds" with Z094-F04); knowledge/unity-api/update-architecture.md:6 (extends: a packed struct array instead of `List<Unit>`, so the loop can move into a job); knowledge/unity-api/event-function-cost.md:6-8 (agrees on hundreds to thousands and on subscribing only while work is needed; extends: O(1) registration, the `foreach` exception, scene-load and domain-reload lifetime); knowledge/memory-layout/data-oriented-pipeline.md:21 (agrees).
 - Verify: the per-behaviour cost on an Android ARM64 device (not measured; no hardware here).
+- Verify result (2026-12-17, class D): hardware-limited (Android ARM64 per-behaviour cost; no device here); the rule states the limit (its numbers are Windows x64 on the i7-5930K) (Z094-F04, E5).
 - Also relevant: K04-F19 (homed in csharp-general) for the manager pattern's call costs; J06-F25 (homed in concurrency, CONC-17) for the per-frame cost of each inserted PlayerLoop system; A01-F21 (homed in unity-compat, COMPAT-19) for resetting statics.
 
 ### DOD-02: Run each expensive step over all instances in its own pass instead of all steps per object; fuse passes only where a profile shows it
@@ -37,6 +38,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/data-oriented-pipeline.md:14-15 (agrees on merging steps and bulk processing; fixes.md: memory-layout/data-oriented-pipeline.md L14 adds who merges and when not to); knowledge/unity-api/update-architecture.md:3 (agrees).
 - Verify: a split-against-fused timing on the i7-5930K for a large and a small record (none in the findings).
+- Verify result (2026-12-17, class C): probe to build: "managed player" a split-pass against fused-pass update over a small (cache-resident) and a large (DRAM-sized) record in Mono and IL2CPP Windows x64 Release players, plus the Burst variant in the same harness; changes: DOD-02 Rule's "fusion wins when the per-element record is large and the array exceeds cache" and the benchmark-dependent class, which cite no number (Z793-F09 times subset-field passes, not split against fused, E5).
 
 ### DOD-03: Use Unity's span and native-array batch APIs when many GameObjects or points change at once
 - Class: default
@@ -48,6 +50,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/batch-job-apis.md (missing: the GameObject and Transform batch overloads); knowledge/unity-api/update-architecture.md (missing).
 - Verify: a timing of `SetGameObjectsActive` and `TransformPoints` against per-object loops at 1,000 objects on the i7-5930K.
+- Verify result (2026-12-17, class C): probe to build: "managed player" `SetGameObjectsActive` and `TransformPoints` batch calls against per-object `SetActive` and `TransformPoint` loops at 1,000 objects in Mono and IL2CPP Windows x64 Release players; changes: DOD-03 Rule (its "use the batch overloads" advice and the lack of a size threshold) (B19-F09, B19-F13: source only, E4; no finding times them).
 - Also relevant: B19-F02 and B19-F10 (homed in interop-unsafe) for the cost of per-object `Transform` and component calls.
 
 ### DOD-04: Tick many objects from one owner loop over a typed array, not one framework tickable per object or a loop over `IReadOnlyList<T>`
@@ -71,6 +74,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (the 50x is a C++ figure; LAYOUT-09 measured 1.0 against 1.4 to 27.5 ns per element on Mono x64 on the i7-5930K, depending on where the allocator placed the objects).
 - Knowledge target: knowledge/memory-layout/data-oriented-pipeline.md:7 (agrees: flat arrays, sequential loops); knowledge/memory-layout/aos-to-soa.md:4-6 (fixes.md: memory-layout/aos-to-soa.md L4); knowledge/algorithms/cache-friendly-layout.md:3 (fixes.md: algorithms/cache-friendly-layout.md L3 is unverified; I02-F01's condition, a working set beyond L1/L2 rather than an item count, backs it).
 - Verify: a Unity 6.6 timing of the book's shape (entity classes with component references and virtual updates against per-type struct arrays) on Mono and IL2CPP on the i7-5930K.
+- Verify result (2026-12-17, class C): probe to build: "managed player" entity classes holding component references with a virtual `Update` against per-type struct arrays, at a cache-resident and a DRAM-sized count, in Mono and IL2CPP Windows x64 Release players; changes: DOD-05 Evidence (the C++ "about 50x" figure) and its Conflicts line. Only the class-reference-array half is timed (LAYOUT-09 / M01-F05: 1.0 against 1.4 to 27.5 ns per element on Mono x64, E5); virtual dispatch is not (I02-F01, E1).
 - Also relevant: C11-F01 and C11-F03 (homed in allocation-gc) for the non-moving heap and object headers; A09-F10 (homed in allocation-gc, ALLOC-09); B13-F08 (homed in memory-layout, LAYOUT-11).
 
 ### DOD-06: Split cold fields out of the hot record; in managed Unity code use a parallel array at the same index, not a reference from the hot struct
@@ -85,6 +89,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: a Unity 6.6 timing of a hot/cold split (LAYOUT-11 lists the same gap).
 - Phase 2 (2026-12-13, Z793-F07, E5, i7-5930K): answered. Hot/cold splitting gained only beyond L2 (1.5-2.2x).
 - Timing pass T4 (2026-12-17, Z793-F11, E5, i7-5930K): the split holds under parallel load. With the full update split over 6 Burst jobs (one per physical core) on DRAM-sized data, where SoA, the lean struct and blocks converged within 6% because shared memory bandwidth binds at about 3 cores, the 64-byte record with cold fields still took 2.6x the 24-byte hot struct's time; in L3, where every layout scaled 4.8-5.8x, 1.7x.
+- Verify result (2026-12-17, class A): answered: Z793-F07 timed the hot/cold split (1.5-2.2x once data leaves L2 on IL2CPP and Burst, 1.0-1.25x inside L2) and Z793-F11 (timing pass T4) shows it holds under parallel Burst jobs (2.6x on DRAM-sized data, 1.7x in L3); the managed Mono player split is not separately reported (Z793-F07, Z793-F11, E5, i7-5930K).
 - Also relevant: LAYOUT-11 for cold-field splitting as a layout rule, with C11-F12 (homed in memory-layout, LAYOUT-11).
 
 ### DOD-07: Keep live elements packed at the front of the array and swap on activate and deactivate, instead of testing an active flag per element
@@ -97,6 +102,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/cache-friendly-layout.md:7 (agrees: separate alive and dead lists); knowledge/zero-gc/frame-data-structures.md:4 (agrees: generation ids for outside references).
 - Verify: a flag-test against packed-loop timing at several dead fractions on the i7-5930K (none).
+- Verify result (2026-12-17, class C): probe to build: "managed player" a loop with a per-element alive flag against a packed `[0, count)` loop at 10%, 50% and 90% dead, cache-resident and DRAM-sized, in Mono and IL2CPP Windows x64 Release players (and the Burst variant in the same harness); changes: DOD-07 "Do not apply when nearly all elements are live", which gives no threshold (no finding times it; I02-F02, E1).
 - Also relevant: I02-F07 (homed in allocation-gc) for pools.
 
 ### DOD-08: Represent rare states as membership in a table of only the affected entities, and replace control-flow enums in hot loops with one table per value
@@ -121,6 +127,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/cache-friendly-layout.md:7 (agrees: concrete-type dispatch in million-iteration loops); knowledge/memory-layout/data-oriented-pipeline.md:27 (fixes.md: memory-layout/data-oriented-pipeline.md L27: virtual calls stay virtual on Mono and IL2CPP); knowledge/design/solid.md (hot-path exemption; agrees).
 - Verify: a timing of a `Base[]` with virtual updates against per-type struct arrays on Mono and IL2CPP on the i7-5930K (none).
+- Verify result (2026-12-17, class C): probe to build: "managed player" the same probe as DOD-05 (a `Base[]` with virtual `Update` against per-type struct arrays, Mono and IL2CPP Windows x64 Release); changes: DOD-09 Rule's claim that concrete-type loops beat virtual dispatch (virtual calls stay virtual: K04-F17, F05-F03, E4; no finding times the array shape).
 - Also relevant: K04-F17 (homed in compiler) for sealed overrides staying virtual on IL2CPP.
 
 ### DOD-10: Refer to elements of packed arrays by index-plus-generation handles; take `ref`s and pointers from a pool only inside one block
@@ -133,6 +140,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/frame-data-structures.md:4 (agrees: `(index, generation)` instead of references; extends: retirement on wrap, `ref` lifetime, reuse order); knowledge/memory-layout/data-oriented-pipeline.md:8 (agrees: a link costs upkeep and a random lookup); new file knowledge/memory-layout/handles-and-sparse-sets.md.
 - Verify: whether a one-`int` wrapper struct costs anything over a bare `int` on Mono and IL2CPP (Z795-F06's proposed probe: Mono and IL2CPP disassembly of a `Get(Handle)` call).
+- Verify result (2026-12-17, class A and C): A part (IL2CPP): Z810-F13 compared the generated C++ of `GetByHandle(Handle)` and `GetByInt(int)`: identical except the first statement, so the wrapper costs nothing at the C++ level (E4; MSVC machine code not disassembled). C part (Mono half, not covered): probe to build: "managed player" `GetByHandle(Handle)` against `GetByInt(int)` timed in a Mono Windows x64 Release player (or the JIT disassembly); changes: DOD-10 Rule's per-kind wrapper-struct advice, which holds only for IL2CPP so far.
 
 ### DOD-11: Use a sparse set for small dense ids with frequent add and remove; use a hash map for wide id ranges
 - Class: conditional (id range, add and remove rate, number of components joined)
@@ -145,6 +153,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/zero-gc/frame-data-structures.md:4 (extends); knowledge/algorithms/data-structure-selection.md (missing: sparse sets); new file knowledge/memory-layout/handles-and-sparse-sets.md.
 - Verify: Z794-F05's proposed probe: sparse-set lookup and iteration against `Dictionary<int,T>` and `NativeHashMap<int,T>` at 1k, 64k and 1M ids, dense and sparse ranges, in Mono, IL2CPP and Burst players on the i7-5930K.
 - Phase 2 (2026-12-13, Z794-F06, Z795-F07, E5, i7-5930K): done. The Rule's "for ids spread over a large range ... use a hash map" is wrong as a speed rule: a sparse set still beat `Dictionary<int,T>` on every operation at ids spread over 16x the live count; the limit is memory (4 B per possible id), so the hash map is for ranges hundreds of times larger, 64-bit or hashed keys. A generation-handle slot pool gave the fastest lookups (10-13x `Dictionary` at 1M) but iterates at 1.7-2.9x a packed array with 11% free slots.
+- Verify result (2026-12-17, class A): answered: Z794-F06 timed the sparse set against `Dictionary<int,T>` and `NativeHashMap<int,T>` at 1k, 64k and 1M, with ids also spread over 16x the live count, on Mono, IL2CPP and Burst (sparse set 2.1 to 11x faster lookups, 8 to 17x faster iteration), and Z795-F07 and Z809-F19 (timing pass T3) add the slot pool and the paged variant; the Phase 2 line above already corrects the Rule (Z794-F06, Z795-F07, Z809-F19, E5, i7-5930K; candidate text wrong: the "wide id ranges use a hash map" speed claim, as the Phase 2 line says, and paging is missing, per the T3 line).
 - Also relevant: ALGO-08 (dense keys indexed directly; bitsets for membership only).
 - Timing pass T3 (2026-12-17, Z809-F19, E5, i7-5930K; gap, Z809-F03 and Z809-F19 homed nowhere): paging is not in the Rule. In Burst, 4,096-slot pages from `UnsafeUtility.Malloc` (allocated on first touch) cost 1.5-1.8x flat lookups at 1k, 1.2-1.4x at 64k and 1.04-1.3x at 1M, churn 0.92-1.16x; with clustered ids they cut sparse-array memory 4-7.5x (8.9 MB against 67 MB at 1M) and make misses outside the clusters 1.7-3.6x faster from 64k; uniform ids save nothing. Add: page the sparse array only for clustered id ranges.
 
@@ -205,6 +214,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-algorithms.md:5 (fixes.md: csharp-rules/write-algorithms.md L5, the dirty-flag entry, already cites I02-F23); knowledge/design/patterns-architecture.md:11 (fixes.md: design/patterns-architecture.md L11 already cites I02-F23).
 - Verify: recompute-all against dirty flag against dirty list at several changed fractions on the i7-5930K (the cycle figures are PS3-era).
+- Verify result (2026-12-17, class C): probe to build: "managed player" recompute-all against a dirty list against a per-element dirty flag at 1%, 10%, 50% and 100% changed, with cheap and expensive per-element work, in Mono and IL2CPP Windows x64 Release players plus a Burst variant; changes: DOD-16 Rule (its change-rate choice carries no number; the cited cycle figures are PS3-era) (I02-F23, E1; no finding times it).
 - Also relevant: LAYOUT-12 (cached answers in lines loaded anyway).
 
 ### DOD-17: Apply level of detail to simulation: lower update rates, collapse groups into one row and keep unperceived entities out of existence
@@ -240,6 +250,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-dots.md:5-12 (agrees: adoption test, retrofit cost; extends with the reasons beyond layout); knowledge/jobs-burst-dots/ecs-dots.md:18 (agrees: GameObject sync cost grows with count); knowledge/jobs-burst-dots/ecs-systems.md:28 (agrees: not everything fits entities); knowledge/design/patterns-architecture.md:4 (fixes.md: design/patterns-architecture.md L4 is unverified; Z094-F09 supplies the conditions, work per entity and costs beyond layout, in place of a fixed count).
 - Verify: the cost of syncing transforms from entities to hundreds and thousands of GameObjects in a 6.6 release player on the i7-5930K (none).
+- Verify result (2026-12-17, class C): probe to build: "managed player" Entities 6.6 position copy to 100, 1,000 and 10,000 GameObject `Transform`s per frame (main-thread loop and `TransformAccessArray` job) in a Mono and IL2CPP Windows x64 Release player; changes: DOD-19 adoption conditions (a measured sync cost per object would replace the qualitative "sync cost grows with count") (Z094-F09, E1; B19-F02 per-access native calls, E4; not timed).
 - Also relevant: B19-F02 (homed in interop-unsafe) for per-access native calls; K04-F17 (homed in compiler) for sealed overrides on IL2CPP.
 
 ### DOD-20: Size archetypes against the chunk: 128 entities per chunk at 127 bytes or less, and dynamic buffers that reserve their internal capacity in every entity
@@ -297,6 +308,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B16-F18's single-job enum against the table-per-state design of DOD-08; settled by conditions (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/ecs-systems.md:9 (agrees: avoid add and remove every frame; fixes.md: jobs-burst-dots/ecs-systems.md L— gap lists enableable components as unverified, which B16-F03 and B16-F05 back); new file knowledge/jobs-burst-dots/ecs-chunk-design.md.
 - Verify: the HelloCube StateChange modes timed in a 6.6 release player on the i7-5930K (B16-F22 publishes no numbers and times only in the Editor).
+- Verify result (2026-12-17, class C): probe to build: "managed player" Entities 6.6 HelloCube StateChange logic (value write, structural add/remove, enableable toggle) timed in a Mono and IL2CPP Windows x64 Release player at several entity counts and toggled fractions; changes: DOD-23 Rule, which ranks the three modes without numbers (B16-F22, E1: the sample times only in the Editor and publishes no figures).
 
 ### DOD-24: Batch structural changes: whole-query overloads, `ComponentTypeSet`, creation from the final archetype, and sync points grouped in one place
 - Class: default (Entities)
@@ -316,6 +328,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-systems.md:8-10 (agrees; extends with the batch APIs, in-place relabelling, sync points and the doc figures); knowledge/jobs-burst-dots/ecs-systems.md:29 (fixes.md: jobs-burst-dots/ecs-systems.md L29 is unverified: holds for batched creation and destruction; B13-F23 and B16-F15 back it).
 - Verify: the doc figures in a 6.6 release player on the i7-5930K (the docs name no hardware).
+- Verify result (2026-12-17, class C): probe to build: "managed player" Entities 6.6 add one component to 1,000,000 entities by each method the doc lists (enableable toggle, `EntityQuery` overload, `NativeArray<Entity>` overload, per-entity loop, `ComponentTypeSet`) in a Mono and IL2CPP Windows x64 Release player; changes: the doc figures DOD-24 Rule cites (0.03 ms, 3.5 ms and the rest) and their "docs name no hardware" caveat (B13-F23, E1: docs figures, not re-measured).
 - Also relevant: BURST-33 (recording and playing back EntityCommandBuffers).
 
 ### DOD-25: Treat change filters as per-chunk hints; keep read-write access to what a system really writes so reactive systems stay quiet
@@ -340,6 +353,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/data-oriented-pipeline.md:8 (agrees: following a link is a random lookup); fixes.md: jobs-burst-dots/ecs-systems.md L— gap (lists the random-access cost of `ComponentLookup` as unverified; B13-F25 backs it).
 - Verify: a timing of lookups per frame against scatter on the i7-5930K (the article's thresholds are estimates).
+- Verify result (2026-12-17, class C): probe to build: "managed player" Entities 6.6 `ComponentLookup<T>` random reads at 1k, 10k and 100k lookups per frame over clustered and scattered targets against a sequential chunk iteration, Mono and IL2CPP Windows x64 Release players; changes: DOD-26 Rule's thresholds for when lookups cost too much (B13-F25, E0/E1: the article's thresholds are estimates).
 
 ### DOD-27: Count each Entities system's fixed per-update cost; stop idle systems with `RequireForUpdate` or `Enabled`, not by removing components
 - Class: default (Entities)
@@ -351,6 +365,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-systems.md:14 (agrees: ISystem with `[BurstCompile]`; extends: per-system cost and how to idle systems).
 - Verify: the per-system cost in a 6.6 release player on the i7-5930K (the docs give no figure).
+- Verify result (2026-12-17, class C, deferred): no rule change: DOD-27 Rule already says tiny systems add up and gives no number, and its advice (cheap check, `RequireForUpdate`, ISystem with Burst) holds whatever the per-system figure is (B16-F16, E1).
 - Also relevant: B13-F17 (homed in concurrency, CONC-23) for dependency granularity.
 
 ### DOD-28: Do not write managed components in Entities 6.6; reference Unity objects through `UnityObjectRef<T>` and read its `Value` outside inner loops
@@ -363,6 +378,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-dots.md:20 ("may be phased out": outdated for 6.6, see New errors); knowledge/jobs-burst-dots/ecs-systems.md:28 (agrees on `UnityObjectRef` fields; missing: the per-access lookup and that Burst cannot compile it).
 - Verify: the cost of one `UnityObjectRef<T>.Value` read in a release player (not measured).
+- Verify result (2026-12-17, class C): probe to build: "managed player" one `UnityObjectRef<T>.Value` read in a loop of 1,000,000 against a cached reference, in Mono and IL2CPP Windows x64 Release players (Entities 6.6 `ISystem` main thread, as Burst cannot compile it); changes: DOD-28 Rule's "read `Value` outside inner loops" (B16-F20, E1: "significantly faster in 6.6" with no figure).
 
 ## Conflicts
 
