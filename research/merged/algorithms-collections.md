@@ -307,6 +307,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Verify: binary against 4-ary heap on IL2CPP Master and in Burst, quiet machine.
 - Phase 2 (2026-12-13, Z813-F15, E5, i7-5930K): "IL2CPP and Burst not measured" (Backends line) is now measured for IL2CPP: the struct heap beats BlueRaja's `FastPriorityQueue` and `StablePriorityQueue` 2-6x on Mono and IL2CPP with incremental GC on (the 6.6 default; write barriers). Binary against 4-ary is still open (Z809.md Follow-ups).
 - Timing pass T3 (2026-12-17, Z812-F17, Z812-F18, E5, i7-5930K; IL2CPP Master/LTCG): Verify answered with conditions, and the 4-ary conflict settled by them. 4-ary is 1.2-1.8x faster for random priorities at 64k on Mono, IL2CPP and Burst, and 1.3-1.5x faster in Burst with monotone priorities; it is 1.2-1.5x slower on Mono and IL2CPP with monotone (Dijkstra-like) priorities up to 64k and 1.4x slower in Burst at 1k random; at 1M the ratio stays 0.81-1.15 (Z812-F17). So the Rule's "binary" holds only for managed code with a monotone frontier. "Do not implement decrease-key" is wrong as a speed rule when D/n is about 1 or more: on random graphs (D/n 0.80 at out-degree 8, 4.57 at 400) decrease-key with a position array won 1.3-1.5x at 16k-64k nodes on all three backends and tied at 1M (Z812-F18); grids stay a tie (Z812-F16).
+- Verify result (2026-12-17, class A: answered by the Timing pass T3 line below and Z812-F17: 4-ary is 1.2-1.8x faster for random priorities at 64k on Mono, IL2CPP and Burst, 1.2-1.5x slower with monotone priorities up to 64k in managed code, ratio 0.81-1.15 at 1M; candidate text wrong: the Rule's "Keep the binary layout ... no reliable gain", "Do not implement decrease-key" (wrong for D/n about 1 or more, Z812-F18) and the Backends line "IL2CPP and Burst not measured" (Z812-F17, Z812-F18, Z813-F15, E5, i7-5930K).
 - Also relevant: E04-F24 (homed in ALGO-24: `PriorityQueue` absent); ALGO-05 (enum priorities box); E07-F32 (homed in ALGO-26: heapify once, skip it when all keys are equal).
 
 ### ALGO-22: Run grid BFS, Dijkstra and A* on flat arrays indexed by cell id, with a hand heap and lazy reset
@@ -321,6 +322,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Verify: Z796-F07's proposed probe: 256 x 256 grid A* with random walls, dictionary-and-placeholder shape against flat arrays plus a binary heap, and a binary heap against a bucket queue with `int` costs, in Mono, IL2CPP and Burst players.
 - Phase 2 (2026-12-13, Z796-F08, Z812-F16, E5, i7-5930K): answered. Flat arrays plus the struct heap take 2.1-2.9 ms per 256 x 256 search on IL2CPP and Burst, 4.2-4.8 ms on Mono; int-keyed dictionaries cost 1.5-2.2x that; add the bucket queue for small integer costs (1.6-2.5x faster than the heap). On grids duplicate insert and decrease-key tie within about 7%; Z812-F08's 1.4x figure holds for sparse random graphs, not grids. IL2CPP trap: default struct `GetHashCode` is a per-type constant XOR the fields, so an `(x, y)` key on a 256 grid has only 256 distinct hashes (Red Blob A* sample 400-600x slower per node).
 - Timing pass T3 (2026-12-17, Z812-F18, E5, i7-5930K): the Phase 2 line's "Z812-F08's 1.4x figure holds for sparse random graphs" does not hold in Unity: on random graphs of out-degree 8 and 400 decrease-key beat duplicate insert 1.3-1.5x on Mono, IL2CPP and Burst (tie at 1M nodes); duplicates stay the default for grids only.
+- Verify result (2026-12-17, class A: answered by the Phase 2 and Timing pass T3 lines below: the 256 x 256 shapes and the bucket queue are timed on Mono, IL2CPP and Burst (Z796-F08, Z812-F16, E5, i7-5930K); candidate text wrong: the Rule's duplicate-insert default is right for grids only, decrease-key with a position array won 1.3-1.5x on random graphs (Z812-F18, E5).
 - Also relevant: I02-F30 (homed in ALGO-08: bitsets); B14-F14 (homed in ALGO-37: `NativeQueue` is built for parallel enqueue).
 
 ### ALGO-23: Use Queue<T> for tens of items per frame and a power-of-two ring buffer for thousands
@@ -333,6 +335,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:11 (agrees that `Queue<T>` is a ring buffer; contradicts on `Channel<T>`; fixes.md: algorithms/collection-internals.md L11); knowledge/algorithms/data-structure-selection.md:9 (fixes.md: algorithms/data-structure-selection.md L9).
 - Verify: ARM64 timings; IL2CPP Master.
+- Verify result (2026-12-17, class D (ARM64 part) and C, deferred (IL2CPP Master): ARM64 timing is hardware-limited (ARM64 player); the rule states the limit. IL2CPP Master changes no rule text, the Rule cites no queue time and the ring against `Queue<T>` gap holds on IL2CPP Release (Z031-F03, E5).
 - Also relevant: NUMERICS-26 (ring-buffer wrap); CONC-11.
 
 ### ALGO-24: Write the C# 9 shapes of the .NET 6+ collection APIs that Unity 6.6 lacks
@@ -345,6 +348,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/span-family.md:24-25 (contradicts; fixes.md: span-simd-concurrency/span-family.md L24); knowledge/algorithms/collection-internals.md:7 (contradicts; fixes.md: algorithms/collection-internals.md L7).
 - Verify: nothing for 6.6; recheck when Unity ships a newer class library or C# version.
+- Verify result (2026-12-17, class A: no open part for 6.6; the class library is fixed (netstandard 2.1), recheck when Unity ships a newer class library or C# version needs a new Unity release, not a probe now (E04-F24, C02-F14, E06-F14, E4/E1).
 - Also relevant: COMPAT-07 (no modern APIs); COMPAT-10 (BCL extensions); COMPAT-27 (do not fake `List<T>` layout for span access); A11-F01 (homed in unity-compat).
 
 ### ALGO-25: Look up span or byte keys without allocating through value-type keys or a span-aware hand table
@@ -357,6 +361,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:6 (extends: allocation-free span-keyed lookup).
 - Verify: a Unity timing of a span-aware hand table against `Dictionary<string,T>` with a string allocated per lookup.
+- Verify result (2026-12-17, class C kept: probe to build: "managed player" a span-aware hand table (`string[]` keys, `int[]` buckets, `ref` return) against `Dictionary<string,T>` with a string allocated per lookup (`Substring` of a char buffer), Mono and IL2CPP, 8 and 200 keys, with GC allocation; changes: Rule's advice order (hand table against value-type keys or interning) and its "default" class (E07-F31, M02-F17, E2).
 - Also relevant: STR-12 (map string keys to ints); ALGO-11 (the hash must not be persisted).
 
 ### ALGO-26: Copy sets with the copy constructor, decide set relations by count first, and skip work the data already settles
@@ -369,6 +374,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/complexity-discipline.md:11 (agrees: early-outs); knowledge/algorithms/antipatterns-a7-a12.md:8 (agrees: word-at-a-time bit sets).
 - Verify: Unity timings of the copy constructor against `UnionWith` and of the length-bitmap pre-filter.
+- Verify result (2026-12-17, class C, deferred (copy constructor against `UnionWith`): no rule change, the clone against re-add is read in Unity's `HashSet` source (E09-F14, E4). C kept (length-bitmap pre-filter): probe to build: "managed player" `ulong` length bitmap before `HashSet<string>.Contains` on mostly-missing keys against the lookup alone, Mono and IL2CPP; changes: Rule sentence "For read-mostly string sets, test a `ulong` bitmap of present key lengths" (E07-F32, E2).
 - Also relevant: ALGO-03 (single lookups, E09-F14's rule 2); ALGO-01 (pre-sizing, its rule 3); ALGO-02 (never drain a list from the front).
 
 ### ALGO-27: Use FrozenDictionary and FrozenSet only for build-once tables, and only after measuring them on Unity
@@ -381,6 +387,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:10 (outdated: "needs .NET 8+"; fixes.md: algorithms/collection-internals.md L10).
 - Verify: a Mono and IL2CPP timing of `FrozenDictionary<string,T>` and `<int,T>` against `Dictionary` with an ordinal comparer.
+- Verify result (2026-12-17, class C kept: probe to build: "managed player" `FrozenDictionary<string,T>` and `<int,T>` against a pre-sized `Dictionary` with `StringComparer.Ordinal`, Mono and IL2CPP, 16 and 4,096 keys, hits and misses; changes: Rule "consider them only for tables built once" and the Backends "speed unmeasured" line (C12-F14, E4/E2).
 - Also relevant: A02-F11 (homed in unity-compat); E08-F14 (homed in ALGO-08).
 
 ### ALGO-28: Search for many characters or substrings with a set built once, never one search per needle
@@ -393,6 +400,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md (missing: multi-needle search); new file knowledge/algorithms/specialized-structures.md.
 - Verify: Unity timings of the first-character prefilter and of an Aho-Corasick table against repeated `IndexOf`.
+- Verify result (2026-12-17, class C kept: probe to build: "managed player" first-character prefilter and an Aho-Corasick flat-array automaton against one `IndexOf` per needle over 4 KB text with 4, 16 and 100 needles, Mono and IL2CPP; changes: Rule's needle-count thresholds ("2 to about 10", "many needles") and "never run one full search per needle" (E06-F11, E07-F25, E2/E4).
 - Also relevant: STR-13, STR-14 (substring and char-set search); E01-F11 (homed in strings-serialization).
 
 ### ALGO-29: Put an approximate membership filter in front of expensive lookups over a static key set
@@ -412,6 +420,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:11 (extends: approximate membership beside exact bitmaps); new file knowledge/algorithms/specialized-structures.md.
 - Verify: IL2CPP and Burst timings of the fuse filter; construction time with the segment pre-sort.
+- Verify result (2026-12-17, class C kept (IL2CPP and Burst) and C, deferred (segment pre-sort): probe to build: "managed player" the fuse 8 filter and word-aligned Bloom query against `HashSet<ulong>` on IL2CPP, plus "Burst job" the same queries inside a job; changes: Rule "Both answered in about 10-17 ns on x64 Mono, 2-10x faster than `HashSet<ulong>.Contains`" and the Backends line. Construction time with the segment pre-sort is C, deferred: no rule change, the Rule states no construction time (Z092-F06, Z083-F07, E5/E2).
 
 ### ALGO-30: Pick a weighted random item by linear scan up to about 128 items and with a Fenwick tree above
 - Class: benchmark-dependent
@@ -423,6 +432,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/specialized-structures.md.
 - Verify: Burst timings; ARM64.
+- Verify result (2026-12-17, class D (ARM64 part) and C kept (Burst): ARM64 is hardware-limited (ARM64 player); the rule states the limit. Probe to build: "Burst job" linear scan against Fenwick pick-and-update at 128, 512 and 16,384 `int` weights, mask-form tree; changes: Rule "scan up to about 128 items, Fenwick above" for Burst (the Backends line times Mono and IL2CPP only) (Z326-F04, I01-F22, E5/E4).
 
 ### ALGO-31: Start spatial partitioning with a flat uniform grid rebuilt by counting sort
 - Class: default
@@ -434,6 +444,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:13 (agrees; fixes.md: algorithms/data-structure-selection.md gap item 2).
 - Verify: a Unity timing of a counting-sorted grid against per-cell lists and against `NativeParallelMultiHashMap` in Burst.
+- Verify result (2026-12-17, class C kept: probe to build: "Burst job" a counting-sorted flat grid against per-cell lists and `NativeParallelMultiHashMap` for 10k and 100k moving points (rebuild plus neighbour query), plus the managed counting sort in a "managed player"; changes: Rule "start with a flat uniform grid rebuilt by counting sort" and "avoid per-cell linked lists" (I02-F25, E2; no Unity numbers).
 - Also relevant: I01-F10 (homed in memory-layout: pointer chasing per unit).
 
 ### ALGO-32: Precompute at build or load time, prefer tables to long case lists, and run staleness-tolerant work less often
@@ -446,6 +457,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/complexity-discipline.md:12 (agrees: amortize); knowledge/algorithms/antipatterns-a1-a6.md:11 (agrees: cache plus dirty flag); knowledge/algorithms/antipatterns-a7-a12.md:6 (agrees: polling tick).
 - Verify: nothing.
+- Verify result (2026-12-17, class A: no open part; nothing to verify (B13-F06, C02-F31, E0/E1).
 - Also relevant: COMP-35 (small lookup tables on IL2CPP); COMP-44 (switch).
 
 ### ALGO-33: Use Collections containers for data Burst touches; keep managed-only data in BCL collections
@@ -458,6 +470,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: the package documentation says Native and Unsafe do not differ significantly with checks off; its own benchmarks agree for Burst but show large gaps in managed code with checks on (not a conflict once the condition is stated).
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:37 (agrees on `Native*` by default; extends with the header indirection; fixes.md: jobs-burst-dots/job-system.md L37); knowledge/zero-gc/library-selection.md:12 (agrees); fixes.md: algorithms/container-costs.md gap item 1 (native containers and the Editor safety-check cost; now backed at E3 and E4); new file knowledge/algorithms/native-containers.md.
 - Verify: a 6.6 player timing (no checks) of `List<T>`, `NativeList` and `UnsafeList` in managed code and in Burst, on the test machine (the package numbers are 2022.3 Editor on another CPU).
+- Verify result (2026-12-17, class C kept: probe to build: "managed player" and "Burst job" `List<T>`, `NativeList<T>` and `UnsafeList<T>` indexed read, sum and `Add` of 100k ints in a Mono and IL2CPP Release player (no checks) and inside a Burst job; changes: Rule "For data that only managed (non-Burst) code touches, keep `List<T>`, `Dictionary`, `Queue<T>`" and the Backends line (the package numbers are E3, 2022.3 Editor, another CPU) (B14-F03, B14-F20, E4/E3).
 - Also relevant: MEAS-17 (do not cite the package performance pages as rule evidence; Z059-F02 homed in measurement); B14-F02 (homed in burst-jobs: checks only in the Editor).
 
 ### ALGO-34: Pre-size NativeList and UnsafeList; growth is always allocate, copy, free, and capacities round up
@@ -470,6 +483,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:16 (agrees: pre-allocate); new file knowledge/algorithms/native-containers.md.
 - Verify: the cost of a growth spike for large lists in a player (not timed).
+- Verify result (2026-12-17, class C, deferred: no rule change; the Rule already says pre-size, and growth is allocate, copy, free (read in B14-F05), so a spike timing changes no rule text or number it cites (B14-F05, B14-F06, E4).
 
 ### ALGO-35: Pre-size NativeHashMap, give its keys well-mixed low hash bits, and do not enumerate it per frame
 - Class: default
@@ -482,6 +496,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Knowledge target: new file knowledge/algorithms/native-containers.md; knowledge/zero-gc/library-selection.md:12 (agrees).
 - Verify: a Burst timing of lookups with raw `int3` keys against mixed keys (bucket counts are computed in Z555-F01; time not measured).
 - Phase 2 (2026-12-13, Z794-F06, E5, i7-5930K): enumeration visits bucket order, so out of cache each entry is a miss (Burst 2.2 ns per item at 1k, 22 ns at 1M); B14-F10's "enumeration 0.5x `Dictionary`" holds only at 1M.
+- Verify result (2026-12-17, class A (raw int keys) and C, deferred (`int3`): raw `int` keys in `NativeHashMap` were timed in Burst: sparse ids hit 4.0 ns against 1.6 ns dense at 1k and miss 4.4 against 0.6 ns (Z794-F06, E5, i7-5930K). `int3` timing is C, deferred: no rule change, the Rule says custom keys need mixed low bits and Z555-F01 computed the bucket counts (Z555-F01, B14-F10, E4).
 - Also relevant: Z555-F01 (homed in ALGO-10); E05-F08 (homed in ALGO-07: masking against Unity's `Dictionary` prime modulus).
 
 ### ALGO-36: Use NativeParallelHashMap only for parallel writers, sized before the job
@@ -494,6 +509,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/native-containers.md.
 - Verify: nothing beyond the package numbers (E3, 2022.3).
+- Verify result (2026-12-17, class A: nothing beyond the package numbers (E3, 2022.3) is open; a 6.6 player timing of the parallel map would not change the Rule's "only for parallel writers, sized before the job" (B14-F11, E4/E3).
 - Also relevant: CONC-10 (concurrent managed collections).
 
 ### ALGO-37: Know NativeQueue and NativeStream block costs: 16 KB per queue, Count walks blocks, streams give a deterministic order
@@ -506,6 +522,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/native-containers.md.
 - Verify: a Burst timing of a single-threaded BFS frontier in `NativeQueue` against `NativeRingQueue` or a `NativeList` ring (Z796-F07 left it unmeasured).
+- Verify result (2026-12-17, class C kept: probe to build: "Burst job" a single-threaded BFS frontier in `NativeQueue`, `NativeRingQueue` and a `NativeList` ring over a 256 x 256 grid; changes: Rule "For a bounded single-threaded queue use `NativeRingQueue`" and the `Count`/`IsEmpty` polling advice (B14-F14, Z796-F07, E4).
 - Also relevant: CONC-11 (managed producer-consumer queues).
 
 ### ALGO-38: Use ConditionalWeakTable only for rare lookups of state attached to objects you cannot change
@@ -518,6 +535,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: fixes.md Gaps entry "`GCHandle` and `ConditionalWeakTable` cost" (gap; this candidate supplies the `ConditionalWeakTable` part).
 - Verify: cost with incremental GC on IL2CPP; ARM64.
+- Verify result (2026-12-17, class C, deferred (incremental GC on IL2CPP): no rule change, the Rule cites no GC-mode number (Z010-F06, E5); the GC walk of ephemeron slots is the mechanism, not a rule threshold. D (ARM64 part): hardware-limited (ARM64 player); the rule states the limit (Z010-F06, L08-F11, E5/E4).
 - Also relevant: C11-F08 (homed in concurrency: uncontended lock cost on each backend); CONC-10.
 
 ### ALGO-39: Use ObservableCollections for UI and model binding at event rates, not as the per-frame store of simulation data
@@ -530,6 +548,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:8 (missing condition: the lock on every member and the allocating, lock-holding `foreach`; see New errors).
 - Verify: nothing.
+- Verify result (2026-12-17, class A: no open part; nothing to verify (Z483-F07, E4/E1).
 
 ### ALGO-40: Follow MasterMemory v4's setup, not v3's, for read-only master data tables
 - Class: default
@@ -541,6 +560,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: the IL2CPP `DefaultAot` roots question already sits in fixes.md (zero-gc/library-selection-more.md L10); not re-derived here.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:10 (outdated: describes v3; fixes.md: zero-gc/library-selection-more.md L10).
 - Verify: per fixes.md L10.
+- Verify result (2026-12-17, class C kept (not settled by reading): probe to build: "managed player" (IL2CPP, Windows x64 Release) a MasterMemory 4.0.0 table with MessagePack v4 and no extra `DefaultAot` roots, built, run and looked up; needs the NuGetForUnity packages, so Mark must agree to the downloads first; changes: Rule "IL2CPP needs no `MasterMemoryResolver` setup any more" and the Backends line; settles the J05 against Z483-F09 conflict named in fixes.md L10 (Z483-F09, J05-F08, E1).
 - Also relevant: Z483-F10 (homed in loops: timings of both search shapes on Mono and IL2CPP); J05-F08 (homed in unity-compat: MessagePack v4).
 
 ## Conflicts
