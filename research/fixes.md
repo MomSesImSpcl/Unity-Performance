@@ -533,7 +533,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "never `Find*`, `FindObjectOfType` or `SendMessage` on hot paths" — **outdated for 6.6**
   - Fix: Unverified: `FindObjectOfType` is obsolete since Unity 2023.1; name `FindFirstObjectByType`, `FindAnyObjectByType` and `FindObjectsByType`.
   - Findings: none (audit claim, unverified)
-  - Verify result (2026-12-18, class B): holds: `Object.FindObjectOfType` is marked obsolete in 6.6 with "Use Object.FindAnyObjectByType instead" (Documentation/en/ScriptReference/Object.FindObjectOfType.html; N02); the sort-mode overloads of `FindObjectsByType` are obsolete too (A09-F24:), so name the no-sort overloads.
+  - Verify result (2026-12-18, class B): holds: `Object.FindObjectOfType` is marked obsolete in 6.6 with "Use Object.FindAnyObjectByType instead" (Documentation/en/ScriptReference/Object.FindObjectOfType.html; N02); the sort-mode overloads of `FindObjectsByType` are obsolete too (A09-F24), so name the no-sort overloads.
 - L4 "Use the NonAlloc physics family with pre-allocated buffers" — **missing condition**
   - Fix: Scope NonAlloc to 3D physics, where it is current in 6.6. The `Physics2D` `*NonAlloc` methods exist but are `[Obsolete]` (warning) and hidden; use the `ContactFilter2D` overloads with a reused array or `List<T>`. `PhysicsScene2D` also has `NativeArray` overloads (native memory per call, dispose unless `Temp`). For many queries, batched `RaycastCommand`/`OverlapSphereCommand` jobs exist. The audit's premise that Physics2D has no NonAlloc methods is wrong.
   - Findings: B19-F19 (E4), B19-F17 (E4)
