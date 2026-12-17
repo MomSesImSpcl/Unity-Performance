@@ -38,7 +38,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Do not apply when: code without pointers or `Unsafe` reinterpretation.
 - Backends: Mono (Editor), IL2CPP players, Burst; all platforms.
 - Mechanism: under a non-moving conservative GC a lifetime bug becomes an intermittent use-after-free that depends on allocation timing; Collections checks exist only with `ENABLE_UNITY_COLLECTIONS_CHECKS` or `UNITY_DOTS_DEBUG`, which players lack; Burst drops calls to methods conditional on the checks symbol when safety checks are off.
-- Evidence: Mono and IL2CPP E4, E1 D04-F03 (Mono probe: an escaped `fixed` pointer still valid after collections; libil2cpp has no access-violation handler); Mono, IL2CPP, Burst E2 Z118-F11 (CoreCLR post; Unity side through A05-F03 (homed in compiler, COMP-03) for the Editor defines, B01-F07 (homed in burst-jobs) for Burst dropping conditional calls, B14-F02 (homed in burst-jobs) and B14-F21 (homed in burst-jobs) for the Collections pattern and player defines); general managed E0 D04-F24 (tool requirements; not tried).
+- Evidence: Mono and IL2CPP E4, E1 D04-F03 (Mono probe: an escaped `fixed` pointer still valid after collections; libil2cpp has no access-violation handler); Mono, IL2CPP, Burst E2 Z118-F11 (CoreCLR post; Unity side through A05-F03 (homed in compiler, COMP-03) for the Editor defines, B01-F07 (homed in burst-jobs, BURST-17) for Burst dropping conditional calls, B14-F02 (homed in burst-jobs, BURST-18) and B14-F21 (homed in burst-jobs, BURST-18) for the Collections pattern and player defines); general managed E0 D04-F24 (tool requirements; not tried).
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/unsafe-correctness.md (missing: testing unsafe code in Unity); knowledge/compiler-runtime/unsafe.md:22 (extends item 3, the safe reference implementation and its test).
 - Verify: SharpFuzz on a netstandard2.1 build of a library shared with Unity (D04-F24 not tried).
@@ -146,8 +146,8 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Rule: Strings are immutable and literals interned: writing through `fixed (char* p = s)` changes every use of that literal. Build text with `string.Create` (present in netstandard 2.1) or a `char` buffer. Strings carry a hidden terminating `'\0'` on both backends; arrays, spans and span slices of a string do not, so pass a length or copy into a terminated buffer for native code. Writing a `static readonly` field through `Unsafe.AsRef` or a pointer gives three results: Mono methods compiled after class initialization keep the folded old value, Burst evaluated the data at compile time and never sees the write, IL2CPP reads the storage and sees it. Data that changes after initialization is plain `static`, `SharedStatic<T>` for Burst, or a `NativeArray`; never treat RVA static data or literals as writable.
 - Do not apply when: never.
 - Backends: Mono, IL2CPP, Burst; all ISAs.
-- Mechanism: IL2CPP allocates one extra char and writes 0 (`String::NewSize`); Mono embeds `static readonly` primitives, enums, pointers and references as constants (A07-F14 (homed in compiler, COMP-33)); Burst folds static readonly data (B03-F06 (homed in burst-jobs)); IL2CPP reads static storage each time (A06-F12 (homed in compiler, COMP-32)).
-- Evidence: Mono, IL2CPP, Burst E1 D04-F09 (Mono source through A07-F14 (homed in compiler, COMP-33), Burst docs and probe through B03-F06 (homed in burst-jobs), IL2CPP static access through A06-F12 (homed in compiler, COMP-32); the combined divergence was not run); Mono and IL2CPP E4, E1 D04-F10 (Mono probe reads 0 after the last char; IL2CPP C++ for `fixed` on a string; libil2cpp `String.cpp`).
+- Mechanism: IL2CPP allocates one extra char and writes 0 (`String::NewSize`); Mono embeds `static readonly` primitives, enums, pointers and references as constants (A07-F14 (homed in compiler, COMP-33)); Burst folds static readonly data (B03-F06 (homed in burst-jobs, BURST-03)); IL2CPP reads static storage each time (A06-F12 (homed in compiler, COMP-32)).
+- Evidence: Mono, IL2CPP, Burst E1 D04-F09 (Mono source through A07-F14 (homed in compiler, COMP-33), Burst docs and probe through B03-F06 (homed in burst-jobs, BURST-03), IL2CPP static access through A06-F12 (homed in compiler, COMP-32); the combined divergence was not run); Mono and IL2CPP E4, E1 D04-F10 (Mono probe reads 0 after the last char; IL2CPP C++ for `fixed` on a string; libil2cpp `String.cpp`).
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: the three-backend divergence in one program (D04-F09 is assembled from sources).
@@ -223,7 +223,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Backends: Mono, IL2CPP (64-bit layouts checked); forward compatibility with CoreCLR.
 - Mechanism: layouts are runtime implementation details; AOT forbids run-time code generation; a compacting, auto-layout runtime invalidates both stored addresses and offsets.
 - Evidence: Mono and IL2CPP E1 D04-F22 (libil2cpp `il2cpp-object-internals.h`; API surface; A19-F13 (homed in compiler, COMP-43)); Mono and IL2CPP x64 E4, E1 J09-F04 (probe `Unsafe.AreSame` check on both backends; CommunityToolkit source); Unity engine practice E1 K12-F07 (Unity staff posts on the CoreCLR port; 6.6 side from cited findings, nothing probed).
-- Also relevant: D04-F11 (homed in memory-layout, LAYOUT-17) for header and array offsets; Z555-F04 and J09-F12 (homed in unity-compat, COMPAT-27); C10-F11 (homed in algorithms-collections, ALGO-11); A06-F16 (homed in unity-compat, COMPAT-13) for stripping; B03-F02 (homed in burst-jobs) for exceptions in Burst.
+- Also relevant: D04-F11 (homed in memory-layout, LAYOUT-17) for header and array offsets; Z555-F04 and J09-F12 (homed in unity-compat, COMPAT-27); C10-F11 (homed in algorithms-collections, ALGO-11); A06-F16 (homed in unity-compat, COMPAT-13) for stripping; B03-F02 (homed in burst-jobs, BURST-02) for exceptions in Burst.
 - Conflicts: none (K12-F07's remark that GC handle access takes a global lock rests on C11-F09, which Z007-F05 corrects; see New errors).
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md (missing: CoreCLR forward-compatibility rules for unsafe code); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: J09-F04's helpers on ARM64 and 32-bit targets (x64 only).
@@ -334,7 +334,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 | IL2CPP | E4 | A15-F03 | MethodInfo pointer, `il2cpp_codegen_get_direct_method_pointer`, hidden argument |
 | Mono x64 player runtime | E5, E1 | Z016-F02 | per-evaluation cost, trampoline cost, hoisted pointer equal to a direct call; pointer identity results |
 
-- Also relevant: B03-F27 (homed in loops) for Burst `FunctionPointer<T>`; B19-F24 (homed in burst-jobs) for `FunctionPointer<T>.Invoke`.
+- Also relevant: B03-F27 (homed in loops) for Burst `FunctionPointer<T>`; B19-F24 (homed in burst-jobs, BURST-10) for `FunctionPointer<T>.Invoke`.
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:4 and :6 (contradicts "a call is just a call" and "≈ a direct call"; fixes.md: compiler-runtime/function-pointers.md L6, first entry); knowledge/compiler-runtime/aot-prohibitions.md:4 (extends "cache a `delegate*`": take it once into a static field; fixes.md: compiler-runtime/aot-prohibitions.md L4).
 - Verify: an IL2CPP timing of a managed `delegate*` call against a direct call; ARM64 Mono timings.
@@ -395,7 +395,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 | Mono, IL2CPP, Burst | E4, E1 | C02-F29 | interop rules mapped to Unity's substitutes and Burst limits; 32-bit Web shows width mistakes |
 | IL2CPP | E4 | D01-F25 | `StringBuilder` arguments copy before and reallocate after every call |
 
-- Also relevant: C02-F15 (UNSAFE-21) for sizes; A11-F01 (homed in unity-compat, COMPAT-07) for API absence; B03-F15 (homed in burst-jobs) for Burst boundary types.
+- Also relevant: C02-F15 (UNSAFE-21) for sizes; A11-F01 (homed in unity-compat, COMPAT-07) for API absence; B03-F15 (homed in burst-jobs, BURST-11) for Burst boundary types.
 - Conflicts: A01-F29 quotes the Manual's "the scripting runtime routinely moves data around" against Unity's non-moving GC: settled by D04-F01 (UNSAFE-04): in Unity a pin or live reference matters for lifetime only.
 - Knowledge target: fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (closest file compiler-runtime/function-pointers.md); knowledge/compiler-runtime/unsafe.md (missing: marshaling); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: per-call cost of a non-blittable struct copy on Mono and IL2CPP; Mono `StringBuilder` marshaling (D01-F25 read IL2CPP only); whether `DefaultDllImportSearchPaths` changes Unity's plug-in loading.
@@ -429,7 +429,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 | IL2CPP (Windows x64, Android ARM64) | E4 | Z011-F07 | `CharSet.Auto` emitted exactly like Unicode on both targets |
 | Mono; IL2CPP | E4, E1 | Z011-F09 | Mono resolves `Auto` per platform; IL2CPP `Auto` for `char[]` and struct fields; `DefaultCharSetAttribute` |
 
-- Also relevant: K08-F22 (UNSAFE-26) for the 6.6 string wrapper; D17-F03 (UNSAFE-28) for `char16_t`; C06-F18 (UNSAFE-33) for UTF-8 `char*` in portable ABIs; B03-F11 (homed in burst-jobs) for Burst.
+- Also relevant: K08-F22 (UNSAFE-26) for the 6.6 string wrapper; D17-F03 (UNSAFE-28) for `char16_t`; C06-F18 (UNSAFE-33) for UTF-8 `char*` in portable ABIs; B03-F11 (homed in burst-jobs, BURST-06) for Burst.
 - Conflicts: Z011-F07 (Mono believed to follow .NET for `Auto`, not probed) and D17-F04 (IL2CPP's `Auto` not probed): settled by Z011-F09 (Mono source, IL2CPP generated code).
 - Knowledge target: fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (cites Z011-F07, Z011-F09; closest file compiler-runtime/function-pointers.md); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: a non-Windows Mono player with `CharSet.Auto` (source only); whether Windows Mono passes valid UTF-16 for a `char[]` without `CharSet` (Z011-F09 open).
@@ -526,7 +526,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Backends: Burst 2.0.0; all targets with native plug-ins.
 - Mechanism: Burst binds the symbol itself at load time instead of going through the managed marshaller, so only types with an identical native representation are allowed.
 - Evidence: Burst E1, E4 B03-F28 (Manual `csharp-burst-intrinsics-dllimport`; static-initializer probe).
-- Also relevant: B03-F15 (homed in burst-jobs) for the boundary type list; G02-F03 (homed in burst-jobs) for `v128` by value (BC1064 for direct calls; DllImport not probed); C06-F18 (UNSAFE-33) for the type list in the Burst manual; B03-F11 (homed in burst-jobs) for strings.
+- Also relevant: B03-F15 (homed in burst-jobs, BURST-11) for the boundary type list; G02-F03 (homed in burst-jobs, BURST-11) for `v128` by value (BC1064 for direct calls; DllImport not probed); C06-F18 (UNSAFE-33) for the type list in the Burst manual; B03-F11 (homed in burst-jobs, BURST-06) for strings.
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/native-interop.md (Burst section, or a link to the burst-jobs merge's target).
 - Verify: `v128` and `v64` parameters on a Burst DllImport (G02-F03 probed direct calls only).
@@ -548,7 +548,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 | general managed (book) | E0 | K03-F06 | each API call crosses into the C++ engine; cache results |
 | Mono, IL2CPP (book; 6.6 through the B19 rows) | E3, E4, E1 | K04-F21 | `GetComponent` per frame: cache; fake-null after destruction |
 
-- Also relevant: B19-F01 (homed in unity-compat, COMPAT-18) for how `this` is marshaled; A09-F15 (homed in burst-jobs) for `TransformHandle`; A09-F02 (homed in csharp-general) for the managed null test; ALLOC-34 for array-returning getters; NUMERICS-16 for `Math` icalls; Z094-F05 (UNSAFE-39) for `GetComponent<Transform>()` and `go.transform` timings in players.
+- Also relevant: B19-F01 (homed in unity-compat, COMPAT-18) for how `this` is marshaled; A09-F15 (homed in burst-jobs, BURST-31) for `TransformHandle`; A09-F02 (homed in csharp-general) for the managed null test; ALLOC-34 for array-returning getters; NUMERICS-16 for `Math` icalls; Z094-F05 (UNSAFE-39) for `GetComponent<Transform>()` and `go.transform` timings in players.
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-unity-api.md:3 (agrees; fixes.md: csharp-rules/write-unity-api.md L— gap, item 1 on `TryGetComponent`); knowledge/workflows/finding-validation.md:14 (fixes.md: workflows/finding-validation.md L14, `SetActive`); knowledge/unity-api/antipatterns-b1-b9.md:7 (agrees on caching).
 - Verify: a player timing of a value property such as `Time.deltaTime` on both backends (C10-F10 left the cost at E0); the Editor allocation of `GetComponent` for a missing component.
@@ -571,7 +571,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 | Rider inspection | E1 | N02-F11 | `Unity.InstantiateWithoutParent` scope and quick fix |
 | Rider inspection | E1 | N02-F12 | `Unity.InefficientPropertyAccess` scope and blind spots |
 
-- Also relevant: B19-F14 (homed in burst-jobs) and A09-F15 (homed in burst-jobs) for `TransformAccessArray` and `TransformHandle`; L01-F12 (homed in allocation-gc, ALLOC-39) for pooling; Z094-F14 (homed in allocation-gc, ALLOC-18) for wrapper objects; A01-F41 (homed in strings-serialization, STR-25) for what `Instantiate` itself costs.
+- Also relevant: B19-F14 (homed in burst-jobs, BURST-31) and A09-F15 (homed in burst-jobs, BURST-31) for `TransformAccessArray` and `TransformHandle`; L01-F12 (homed in allocation-gc, ALLOC-39) for pooling; Z094-F14 (homed in allocation-gc, ALLOC-18) for wrapper objects; A01-F41 (homed in strings-serialization, STR-25) for what `Instantiate` itself costs.
 - Conflicts: B19-F10 confirms knowledge's "one transform update instead of two" only at the managed level (native update count E0): settled by Z094-F13's player timings (two separate writes cost 13-105 ns more than one combined write).
 - Knowledge target: knowledge/unity-api/code-hygiene.md:11 (fixes.md: unity-api/code-hygiene.md L11); knowledge/unity-api/code-hygiene.md:10 (fixes.md: unity-api/code-hygiene.md L10); knowledge/unity-api/code-hygiene.md:6 (fixes.md: unity-api/code-hygiene.md L6); knowledge/gc-allocation/unity-api-allocations.md:13 (agrees: cache the `Transform`, use `GetPositionAndRotation` or `TransformAccessArray`).
 - Verify: mobile players; whether world-space writes cost more than local ones natively (B19-F10 E0).
