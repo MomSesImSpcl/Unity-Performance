@@ -31,6 +31,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: O01-F05 quotes the Manual (Development Build defines `UNITY_INCLUDE_INSTRUMENTATION`), while the response files read in J06-F17 and Z001-F01 show no `UNITY_INCLUDE_INSTRUMENTATION` in a Development player; settled by the response files (observed build output beats the Manual's "for the time being" note).
 - Knowledge target: knowledge/measurement/five-iron-rules.md:5-6 (extends: evidence for locating comes from a Development build, final timings from a non-development player); knowledge/measurement/capture-procedure.md:3 (fixes.md: capture-procedure.md L3); knowledge/measurement/measurement-traps.md:5 (fixes.md: measurement-traps.md L5); knowledge/measurement/unity-performance-testing.md:19 (fixes.md: unity-performance-testing.md L19, both entries).
 - Verify: whether a non-development player with the Instrumented variant accepts a Profiler connection (Z001-F01 left it open; O01-F09 found such a player records no marker data); the variation-folder split on Android, iOS and Linux; mobile timings.
+- Verify result (2026-12-17, class C and D): C part kept: managed player: build non-development Mono and IL2CPP players with the Instrumented variant, attach the Profiler, read markers; changes the Instrumented-variant row of MEAS-01 (Z177-F14 says staff call it the profiling variant, O01-F09 recorded no marker data). D part: hardware-limited (variation-folder split on Android, iOS and Linux; mobile timings); the rule states the limit.
 
 ### MEAS-02: Warm up every measured path per backend and report the first call apart; a `Mono.JIT` sample inside the timed region voids it
 - Class: hard (extends knowledge/measurement/measurement-traps.md:6)
@@ -51,6 +52,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:6 (fixes.md: measurement-traps.md L6); knowledge/measurement/unity-performance-testing.md:11 (fixes.md: unity-performance-testing.md L11, both entries); knowledge/measurement/unity-performance-testing.md:21 (fixes.md: unity-performance-testing.md L21).
 - Verify: IL2CPP first-use cost (runtime metadata initialization) was not timed; JIT cost on mobile CPUs.
+- Verify result (2026-12-17, class C and D): C part, deferred: no rule change (the rule already says to report the first call apart, so the IL2CPP first-use size changes no text). D part: hardware-limited (JIT cost on mobile CPUs); the rule states the limit.
 
 ### MEAS-03: Make each timed sample last at least a millisecond by an inner loop of N calls, and read time only with `Stopwatch.GetTimestamp`
 - Class: hard (missing in knowledge)
@@ -62,6 +64,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C09-F08 and knowledge/measurement/benchmarkdotnet.md present overhead subtraction as something BenchmarkDotNet always does; O05-F01 and O10-F04 show it depends on the version (0.15.8 subtracts by default, current master and dotnet/performance do not). Settled by the BenchmarkDotNet sources read in O10-F04; listed under Conflicts.
 - Knowledge target: knowledge/measurement/measurement-traps.md (missing: sample length and timer resolution; fixes.md: measurement-traps.md L— gap, timers item from Z091-F07); knowledge/measurement/benchmarkdotnet.md (fixes.md: benchmarkdotnet.md L— gap on the version-dependent overhead default).
 - Verify: `GetTimestamp` cost on IL2CPP, ARM devices and VMs; whether a Unity player raises the Windows timer period.
+- Verify result (2026-12-17, class C and D): C part, deferred: no rule change (IL2CPP `GetTimestamp` reads a 100 ns monotonic tick, O02-F03 E4, and the Windows timer period only affects `DateTime`, Z091-F07, so the rule's `Stopwatch` advice holds either way). D part: hardware-limited (ARM devices, VMs); the rule states the limit (Backends line).
 
 ### MEAS-04: Know what each Performance Testing 6.6.0 measurement times, and set counts so the defaults do not hide it
 - Class: default (corrects knowledge/measurement/unity-performance-testing.md)
@@ -73,6 +76,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none among findings.
 - Knowledge target: knowledge/measurement/unity-performance-testing.md:11 (fixes.md: unity-performance-testing.md L11, missing condition); :13 (fixes.md: unity-performance-testing.md L13); :14 (fixes.md: unity-performance-testing.md L14, `.GC()` wrong); knowledge/zero-gc/ci-allocation-assertions.md:27 (fixes.md: ci-allocation-assertions.md L27).
 - Verify: none of the package behaviour above was executed (source reading only); a run of `Measure.Method` with and without `.SetUp()` on a sub-microsecond action would confirm the size of the effect.
+- Verify result (2026-12-17, class C): probe to build: Editor-only: run `Measure.Method` with and without `.SetUp()` on a sub-microsecond action and compare medians; changes: MEAS-04 text on the size of the set-up effect.
 
 ### MEAS-05: Identify a Performance Testing run by Editor version and changeset, and keep results valid against the defects in the shipped 6.6.0
 - Class: default (missing in knowledge)
@@ -84,6 +88,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/unity-performance-testing.md (fixes.md: unity-performance-testing.md L— gap, 6.6.0 identity); knowledge/measurement/perf-regression-guardrails.md:5 (extends: name the harness by Editor changeset).
 - Verify: which 6000.6 patch first shipped the larger 6.6.0 contents; O02-F02 items 2, 4, 5 and 6 in the shipped source.
+- Verify result (2026-12-17, class B, C and E): B part (O02-F02 items 4 and 5, shipped 816c370aad5b source): item 4 has no throw in `Runtime` (`GetSampleGroup` returns null and `ScopeMeasurement` adds a new group, so only the name lookup exists), item 5 confirmed (`PerformanceTest.GetSampleGroup` matches by name only, so a second measurement reuses the first group and its unit), E4. Items 2 and 6, class C, deferred: no rule change (the rules already say to read later markers with an own `ProfilerRecorder` and to use one unit per group). E part: which 6000.6 patch first shipped the larger 6.6.0 contents needs a newer 6.6 patch install than 6000.6.11f1, which Mark would have to provide.
 
 ### MEAS-06: Time in release players through a scripted build, and record the settings the run metadata leaves out
 - Class: hard (missing in knowledge)
@@ -95,6 +100,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/unity-performance-testing.md:19 (fixes.md: unity-performance-testing.md L19, missing condition: Test Runner players are Development); knowledge/zero-gc/ci-allocation-assertions.md:37 (fixes.md: ci-allocation-assertions.md L37); knowledge/measurement/measurement-traps.md (fixes.md: measurement-traps.md L— gap, Burst silently off, Z091-F04).
 - Verify: that the NUnit runner works unchanged in a non-development player (O02-F09, not run); the Burst preference in a player build (Z091-F04 checked the Editor only).
+- Verify result (2026-12-17, class C): probe to build: managed player: scripted non-development Mono and IL2CPP Windows x64 Release player that runs the NUnit runner and writes its result file; Burst job: the same with Burst preference off and on in a player build; changes: the MEAS-06 recipe (non-development player runs its own suite) and its Burst-preference line.
 
 ### MEAS-07: Check allocations by counting `GC.Alloc` calls or reading `GC Allocated In Frame`, in the Editor and a Development player, with a canary; never through `GC.GetAllocatedBytesForCurrentThread`
 - Class: hard (corrects knowledge/zero-gc/ci-allocation-assertions.md and runtime-water-level.md)
@@ -118,6 +124,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: O02-F08 left open whether a release player records `GC.Alloc` at all (E0); O01-F10 measured release recorders as `Valid == false` with zeros: settled by O01-F10.
 - Knowledge target: knowledge/zero-gc/ci-allocation-assertions.md:11 (fixes.md: ci-allocation-assertions.md L11); :27 (fixes.md: ci-allocation-assertions.md L27); :37 (fixes.md: ci-allocation-assertions.md L37); knowledge/zero-gc/runtime-water-level.md:3 (fixes.md: runtime-water-level.md L3); knowledge/memory-layout/advanced-allocation.md:12 (fixes.md: advanced-allocation.md L12, first entry); knowledge/measurement/capture-procedure.md:12-13 (agrees: call stacks and artificial sample time).
 - Verify: allocation-count behaviour on Android and iOS Development players; `GC Allocated In Frame` against a known allocation on IL2CPP ARM64.
+- Verify result (2026-12-17, class D): hardware-limited (Android and iOS Development players, IL2CPP ARM64); the rule states the limit.
 
 ### MEAS-08: In release players read only counters the player lists as available; script markers, `GC Allocated In Frame` and category totals are Development-only
 - Class: default (extends knowledge/measurement/profiling-cadence.md:14)
@@ -129,6 +136,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/profiling-cadence.md:14 (agrees for memory counters; missing: how to find the counters a release player offers); knowledge/measurement/frame-timing-manager.md:7 (agrees: `ProfilerRecorder` instead); knowledge/measurement/profiler-marker.md:19 (extends: which recorder counters work in release players).
 - Verify: whether `ProfilerUnsafeUtility.Timestamp` returns real values in release players and inside Burst jobs; the cost of reading counter recorders every frame in a release player (Z386-F07: unanswered).
+- Verify result (2026-12-17, class C): probe to build: managed player plus Burst job: Windows x64 Release player that reads `ProfilerUnsafeUtility.Timestamp` in main-thread code and inside a Burst job and compares with `Stopwatch`; changes: the MEAS-03 clause that allows `ProfilerUnsafeUtility.Timestamp` as a timer and MEAS-08 text on release players. The per-frame cost of counter recorders in a release player (Z386-F07: unanswered), class C, deferred: no rule change (the rule already names only counters the player lists as available).
 
 ### MEAS-09: Read heap-size readings and collection counts as block-level and cycle-level figures, not as allocation volume or GC work
 - Class: hard (missing in knowledge)
@@ -140,6 +148,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: D20-F04 (homed in allocation-gc) describes `GetTotalMemory` as heap minus free blocks with no block granularity stated; Z010-F03 measures the 4 KB step; no contradiction once the free-block rule is applied. Settled by Z010-F03's probe.
 - Knowledge target: knowledge/workflows/zero-gc-reporting.md:6 (fixes.md: zero-gc-reporting.md L6); fixes.md: Gaps L— (Z010-F03, Z118-F10); knowledge/measurement/memory-budgets.md:17 (agrees: `GC Allocated In Frame` per frame, not heap size).
 - Verify: whether `GC Used Memory` equals `GetMonoUsedSizeLong` exactly; the incremental-collection ratio on IL2CPP.
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule already calls both readings block-level, so exact equality of `GC Used Memory` and `GetMonoUsedSizeLong` does not change its text; the IL2CPP incremental ratio likewise).
 
 ### MEAS-10: Run allocation-heavy cases in their own process run and report allocation timings with the heap size
 - Class: benchmark-dependent
@@ -151,6 +160,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: M01-F10 states that BenchmarkDotNet cannot run on the Unity runtime; O10-F01 ran it on Unity's standalone Mono: settled by O10-F01's probe (listed under Conflicts).
 - Knowledge target: knowledge/measurement/measurement-traps.md (missing: heap state carried between cases); knowledge/measurement/unity-performance-testing.md (missing: process isolation for allocating cases).
 - Verify: the same heap-size dependence on IL2CPP; a game-like live set instead of a pointer-free ballast.
+- Verify result (2026-12-17, class C): probe to build: managed player: IL2CPP Windows x64 Release allocation loop at several heap sizes with a ballast and with a game-like live set, collection counts and ns per allocation; changes: MEAS-10 Backends line (Mono only so far) and its numbers.
 
 ### MEAS-11: Sink every result into a field or checksum and assert it after timing; make the body cheaper than the effect under test
 - Class: hard (extends knowledge/measurement/measurement-traps.md:7)
@@ -170,6 +180,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:7 (agrees; missing: `Measure.Method` gives no sink, so the test must store the result); knowledge/measurement/benchmarkdotnet.md:38 (fixes.md: benchmarkdotnet.md L38).
 - Verify: which IL2CPP and Burst builds delete an unsunk loop (inferred from LLVM and C++ compiler behaviour; K10-F04 infers the Burst removal).
+- Verify result (2026-12-17, class C): probe to build: managed player plus Burst job: Mono and IL2CPP Release players and a Burst job with an unsunk loop, read C++ or Burst asm and time it; changes: MEAS-11 Backends line and evidence level (IL2CPP and Burst removal now E0).
 
 ### MEAS-12: Feed benchmarks the same inputs every run from instance fields, built outside the timed region, and keep mutating operations at a constant state
 - Class: hard (extends knowledge/measurement/measurement-traps.md:8)
@@ -181,6 +192,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:8 (extends: "take the input from a field" must say a mutable instance field, not `static readonly`, with the IL2CPP static-read cost); knowledge/measurement/benchmarkdotnet.md:39 (agrees on parameterization).
 - Verify: that `System.Random(seed)` sequences match between Unity's class libraries and .NET (O05-F08: not checked).
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule bans an unseeded `System.Random` and builds inputs with `Unity.Mathematics.Random`; whether seeded `System.Random` sequences equal .NET's is not used).
 
 ### MEAS-13: Choose cases white-box: one per code path, per cache level, per generic code-generation path and per alignment, and pair every compiler-transformation case with its baseline
 - Class: benchmark-dependent
@@ -204,6 +216,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/benchmarkdotnet.md:39 (extends: parameterize sizes per cache level, type arguments and alignment); knowledge/measurement/measurement-traps.md:9 (agrees).
 - Verify: the alignment effect size on Unity's Mono and IL2CPP for a SIMD loop; IL2CPP OptimizeSize timing differences for generic cases.
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule asks for a case per alignment and a baseline whatever the effect size; the OptimizeSize timing differences change no text).
 
 ### MEAS-14: Compare builds by alternating them in rounds on a prepared machine, with the round as the unit and the range of per-round medians reported
 - Class: hard (extends knowledge/measurement/measurement-traps.md:10)
@@ -215,6 +228,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:10 (fixes.md: measurement-traps.md L10); knowledge/measurement/frame-budgets.md:17-18 (agrees for mobile thermal state); knowledge/measurement/perf-regression-guardrails.md:6 (fixes.md: perf-regression-guardrails.md L6).
 - Verify: round-to-round shifts on a machine with fixed clocks, on IL2CPP players and on mobile devices; which API gives a thermal reading per run (O02-F12: not checked).
+- Verify result (2026-12-17, class C and D): C part, deferred: no rule change (the rule already makes the round the unit and reports the range of per-round medians, so shifts on IL2CPP players change no text; a fixed-clock machine is also not available here). D part: hardware-limited (mobile devices, thermal reading per run on Android and iOS); the rule states the limit.
 
 ### MEAS-15: Gate regressions on immutable benchmark identities with a baseline per machine and changeset, a rank-based comparison over rounds and an absolute noise floor
 - Class: default (corrects knowledge/measurement/perf-regression-guardrails.md)
@@ -226,6 +240,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C09-F12 recommends a fixed relative threshold plus rank test; Z091-F05 shows a 2x round-level shift that a fixed 15% threshold and a single-round rank test both flag as a regression; settled in the rule by comparing over rounds (MEAS-14).
 - Knowledge target: knowledge/measurement/perf-regression-guardrails.md:5 (fixes.md: perf-regression-guardrails.md L5); :6 (fixes.md: perf-regression-guardrails.md L6); fixes.md: perf-regression-guardrails.md L— gap (numeric equivalence, C06-F16 homed in numerics).
 - Verify: loading Pragmastat or Perfolizer inside the Editor (not tested); the minimum samples per side for the chosen misrate with Pragmastat's formula.
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule runs the analysis outside Unity, so loading Pragmastat or Perfolizer inside the Editor is not a rule step; the rule states no minimum sample count from Pragmastat's misrate formula).
 
 ### MEAS-16: Treat BenchmarkDotNet results as CoreCLR or standalone-Mono evidence only; it never measures the Editor, a player, IL2CPP or Burst
 - Class: hard (corrects knowledge/measurement/benchmarkdotnet.md)
@@ -237,6 +252,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: M01-F10 says BenchmarkDotNet cannot run the Unity runtime; O10-F01 ran it on Unity's standalone Mono: settled by O10-F01 (Mono only, outside the engine). O05-F01 says BenchmarkDotNet turned overhead subtraction off; O10-F04 limits that to master and the 0.16 previews: settled by the sources read in O10-F04.
 - Knowledge target: knowledge/measurement/benchmarkdotnet.md:3 (fixes.md: benchmarkdotnet.md L3); :5 (fixes.md: benchmarkdotnet.md L5); :11 (fixes.md: benchmarkdotnet.md L11); :12 (fixes.md: benchmarkdotnet.md L12); :37 (fixes.md: benchmarkdotnet.md L37); :40 (fixes.md: benchmarkdotnet.md L40); fixes.md: benchmarkdotnet.md L— stale and gap entries; knowledge/measurement/unity-performance-testing.md:3 (fixes.md: unity-performance-testing.md L3); knowledge/compiler-runtime/inlining.md:22 (fixes.md: inlining.md L22); knowledge/compiler-runtime/optimization-ladder.md:14 (fixes.md: optimization-ladder.md L14); knowledge/memory-layout/advanced-allocation.md:11 (fixes.md: advanced-allocation.md L11); knowledge/zero-gc/library-adoption.md:8 (fixes.md: library-adoption.md L8).
 - Verify: `InProcessNoEmitToolchain` inside an IL2CPP player (O10-F05: not tried).
+- Verify result (2026-12-17, class C): probe to build: managed player: IL2CPP Windows x64 Release player running a BenchmarkDotNet `InProcessNoEmitToolchain` job (needs the BenchmarkDotNet package, so Mark must approve the dependency first); changes: MEAS-16 rule text "never measures an IL2CPP player" and its Backends line.
 
 ### MEAS-17: Do not cite the Collections package's performance pages as rule evidence; re-run them under one dispatch in the build that ships
 - Class: benchmark-dependent
@@ -248,6 +264,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B14-F09 and B14-F19 (homed in allocation-gc) state that Rewindable with Burst (about 4 µs) beats Temp (about 10 µs); Z059-F01 shows the two columns use different dispatch, and Z091-F02 under one dispatch could not order Temp and Rewindable (launch 2 ranked Temp first; round shifts up to 2x). Unresolved: needs a player run under one dispatch with rounds (MEAS-14).
 - Knowledge target: knowledge/measurement/measurement-traps.md (missing: package benchmark pages that compare unlike dispatch or differently compiled methods); the allocator rule pages that cite the Collections tables belong to the allocation-gc merge.
 - Verify: the allocator and container comparisons in a 6.6 release player under one dispatch.
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule tells readers not to cite the pages and to re-run under one dispatch; the numbers of such a run are not part of it).
 
 ### MEAS-18: Read the Unity Profiler as an instrumentation tool: Self time means "add markers", Timeline spans threads, and capture settings decide what is lost
 - Class: default (extends knowledge/measurement/capture-procedure.md and profiler-practice.md)
@@ -259,6 +276,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: O01-F08 notes the Manual's command-line page and the Scripting API disagree on the player buffer default (16 MB versus 128 MB); O01-F10 read 128 MB in the players it built: settled for those players by O01-F10 (Windows x64).
 - Knowledge target: knowledge/measurement/capture-procedure.md:17 (fixes.md: capture-procedure.md L17); knowledge/measurement/capture-procedure.md:16 (contradicts: see New errors); knowledge/measurement/capture-procedure.md:5 (agrees; missing: Inverted Hierarchy and Self-time reading); knowledge/measurement/profiling-cadence.md:12 (agrees); knowledge/measurement/deep-profiling.md:13 (fixes.md: deep-profiling.md L13, already fixed).
 - Verify: the startup delay of Autoconnect Profiler in 6.6 (the guide's "up to 10 seconds", not re-measured); the player buffer default on non-Windows players.
+- Verify result (2026-12-17, class C and D): C part, deferred: no rule change (the rule text states no Autoconnect delay; Z386-F04 lists the "up to 10 seconds" as not checked). D part: hardware-limited (player buffer default on non-Windows players; O01-F10 settled it for Windows x64 only); the rule states the limit.
 
 ### MEAS-19: Expect marker cost by build kind: free only in Release-variant release players, tens of nanoseconds in Development players, up to about 200 ns while recording
 - Class: hard (corrects knowledge/measurement/profiler-marker.md:3 and :21)
