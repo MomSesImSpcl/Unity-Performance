@@ -9,7 +9,7 @@ Open when: debugging gameplay or physics, making logs useful, attaching an IDE d
 - Pass a context object: `Debug.LogWarning("No spawn point", this)`. Clicking the Console entry highlights the object.
 - Rich text in messages: `<b>`, `<i>`, `<color=orange>`, `<size=14>`.
 - `Debug.isDebugBuild` is true in the Editor and development builds; `#if DEVELOPMENT_BUILD || UNITY_EDITOR` strips the code instead.
-- Strip log calls and set stack traces for release: [Code hygiene](../unity-api/code-hygiene.md), [B16](../unity-api/antipatterns-b10-b17.md).
+- Strip log calls and set stack traces for release: [Code hygiene](../unity-api/code-hygiene-logging-async.md), [B16](../unity-api/antipatterns-b10-b17.md).
 - Console ⋮ menu: Log Entry line count, Collapse, Clear on Play, Error Pause (pauses on the first error).
 
 ## Physics
