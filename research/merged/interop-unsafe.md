@@ -338,6 +338,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:4 and :6 (contradicts "a call is just a call" and "≈ a direct call"; fixes.md: compiler-runtime/function-pointers.md L6, first entry); knowledge/compiler-runtime/aot-prohibitions.md:4 (extends "cache a `delegate*`": take it once into a static field; fixes.md: compiler-runtime/aot-prohibitions.md L4).
 - Verify: an IL2CPP timing of a managed `delegate*` call against a direct call; ARM64 Mono timings.
+- Verify result (2026-12-17, class C and D): C part kept, probe to build: "managed player" (Mono and IL2CPP Windows x64 Release) timing a managed `delegate*` call against a direct call and a hoisted pointer, as Z016-F02 did for Mono; changes: the Rule's IL2CPP sentence ("each call loads the code address ... indirectly", codegen only) and the Backends line. D part: ARM64 Mono timings are hardware-limited; the rule states the limit (trampoline patching on ARM64 by source) (A15-F03, Z016-F02, E4, E5).
 
 ### UNSAFE-25: Give every unmanaged function pointer an explicit classic calling convention; treat a self-declared `[UnmanagedCallersOnly]` as unverified on IL2CPP
 - Class: hard (conventions and direct calls); backend-specific (the `UnmanagedCallersOnly` route)
@@ -350,6 +351,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: A06-F15 says `&StaticMethod` as a `delegate* unmanaged` is not available in 6.6; A15-F05 (codegen and source) and Z016-F04 (run on the x64 Mono player runtime) show a self-declared attribute works: settled for Mono x64; unresolved for IL2CPP players, where only generated code exists (see Verify and New errors).
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:6 (missing condition; fixes.md: compiler-runtime/function-pointers.md L6, second entry "limited support for unmanaged calling conventions"); knowledge/compiler-runtime/runtime-compatibility.md:12 (fixes.md: compiler-runtime/runtime-compatibility.md L12); knowledge/compiler-runtime/il2cpp-generics-limits.md:11 (extends: the self-declared `UnmanagedCallersOnly` route and its status); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: an IL2CPP player run of a native library calling a self-declared `UnmanagedCallersOnly` method on Windows, Android ARM64, iOS and Web; Mono ARM64.
+- Verify result (2026-12-17, class C and D): C part kept, probe to build: "managed player" (IL2CPP Windows x64 Release) with a native DLL calling a self-declared `UnmanagedCallersOnly` method through `delegate* unmanaged[Cdecl]`, plus the direct managed call that must throw; changes: the Rule's hedge ("treat as unverified on IL2CPP"), the Conflicts note and the title. D part: Android ARM64, iOS, Web and Mono ARM64 runs are hardware-limited; the rule states the limit ("until a player test passes on each IL2CPP target") (A15-F05, A02-F06, Z016-F04, E4).
 
 ### UNSAFE-26: Batch work per native call; on Mono every native call pays a non-inlined wrapper, and `[SuppressGCTransition]` changes nothing
 - Class: default
@@ -372,6 +374,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: A15-F04 says the Mono wrapper "performs the GC transition" (two GC mode changes per call) against D17-F10 and Z016-F04: settled by Z016-F04 (`--version` reports preemptive suspend for every Unity Mono build, and the transition is compiled in only with hybrid or cooperative suspend); fixes.md line 9 records the correction.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:6 (missing condition; fixes.md: compiler-runtime/function-pointers.md L6, second entry); fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (closest file compiler-runtime/function-pointers.md; cites Z016-F04); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: IL2CPP timings of a named import, `__Internal` and a function pointer; Mono ARM64 and Android ARMv7 timings and suspend mode; a 6.6 timing of a cheap internal call against the same work in C# (F11-F08 is historical).
+- Verify result (2026-12-17, class C and D): C part kept, probe to build: "managed player" (Mono and IL2CPP Windows x64 Release) timing a named import, a `delegate* unmanaged[Cdecl]` and (IL2CPP, with a C++ source plug-in) `__Internal` on a trivial native function, plus a `Math.Sin`-style internal call against the same C# work on Mono; changes: the Rule's IL2CPP cost description (no timing, codegen only), the `__Internal` advantage and the "can cost as much as the work" claim (F11-F08 is historical). D part: Mono ARM64 and Android ARMv7 timings and suspend mode are hardware-limited; the rule states the limit (Z016-F04, D17-F09, D17-F10, F11-F08, E4, E2).
 
 ### UNSAFE-27: Declare hot P/Invokes with blittable signatures and write by hand what `LibraryImport` would generate
 - Class: default
@@ -396,6 +399,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: A01-F29 quotes the Manual's "the scripting runtime routinely moves data around" against Unity's non-moving GC: settled by D04-F01 (UNSAFE-04): in Unity a pin or live reference matters for lifetime only.
 - Knowledge target: fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (closest file compiler-runtime/function-pointers.md); knowledge/compiler-runtime/unsafe.md (missing: marshaling); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: per-call cost of a non-blittable struct copy on Mono and IL2CPP; Mono `StringBuilder` marshaling (D01-F25 read IL2CPP only); whether `DefaultDllImportSearchPaths` changes Unity's plug-in loading.
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule gives no per-call cost for a non-blittable struct copy, only that it copies; the Mono `StringBuilder` marshaling and the `DefaultDllImportSearchPaths` effect are likewise not claimed (C06-F19 lists the effect as unverified, the rule does not use it) (D17-F01, D01-F25, C06-F19, E4).
 
 ### UNSAFE-28: Match `bool` and `char` to the native type explicitly; the defaults are a 4-byte BOOL and, on IL2CPP, a truncated byte
 - Class: hard
@@ -408,6 +412,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none (D17-F03 adds IL2CPP's truncation to A01-F29's "`char` according to the call's `CharSet`").
 - Knowledge target: new file knowledge/compiler-runtime/native-interop.md; fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`".
 - Verify: a player run of a 1-byte native `bool` result through a default declaration on both backends (D17-F02 read generated code).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono and IL2CPP Windows x64 Release) calling a native DLL (C or C++ source built for the probe) that returns a 1-byte `bool` through a default declaration, with the upper register bytes set to garbage, and the `U1` declaration; changes: the Rule's "so false can read as true" (a possible outcome, now read from generated code, E4) and the Backends line. No later finding runs it (D17-F02, E4).
 
 ### UNSAFE-29: Never use `CharSet.Auto`; pass UTF-16 strings without a copy or UTF-8 bytes you encoded once, and return native-owned text as `IntPtr`
 - Class: hard (encoding and ownership); backend-specific (costs)
@@ -428,6 +433,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: Z011-F07 (Mono believed to follow .NET for `Auto`, not probed) and D17-F04 (IL2CPP's `Auto` not probed): settled by Z011-F09 (Mono source, IL2CPP generated code).
 - Knowledge target: fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (cites Z011-F07, Z011-F09; closest file compiler-runtime/function-pointers.md); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: a non-Windows Mono player with `CharSet.Auto` (source only); whether Windows Mono passes valid UTF-16 for a `char[]` without `CharSet` (Z011-F09 open).
+- Verify result (2026-12-17, class D and C deferred): D part: a non-Windows Mono player with `CharSet.Auto` is hardware-limited (non-Windows platforms); the rule states the limit ("Mono (source)", Z011-F09, E1). C, deferred: no rule change for whether Windows Mono passes valid UTF-16 for a `char[]` without `CharSet`: the rule does not claim it (Z011-F09, E4, E1).
 
 ### UNSAFE-30: Never mark a blittable array `[Out]` alone; mark non-blittable arrays `[Out]` when native code writes results
 - Class: hard
@@ -440,6 +446,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/native-interop.md; fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`".
 - Verify: a large non-blittable array on Mono (stack overflow inferred).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono Windows x64 Release) passing a non-blittable array (`bool[]` or a struct array with a `bool` field) of growing length (1 MB and larger) to a native function, recording the process stack overflow; changes: the Rule's "(inferred, not tested)" and the size at which it applies. No later finding runs it (D17-F06, E1).
 
 ### UNSAFE-31: Keep managed arrays, auto layout and hot `string` fields out of structs passed to native code
 - Class: hard (array fields, auto layout); default (string field costs)
@@ -459,6 +466,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: fixes.md: Gaps "P/Invoke marshaling and `CharSet.Auto`" (cites Z011-F06, Z011-F10, Z011-F11); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: a non-Windows IL2CPP player passing a struct with an array field (source only); Mono string field costs (source only).
+- Verify result (2026-12-17, class D and C deferred): D part: a non-Windows IL2CPP player passing a struct with an array field is hardware-limited (non-Windows targets); the rule states the limit ("the non-Windows failure from libil2cpp source", Z011-F10, E4, E1). C, deferred: no rule change for Mono string field costs: the rule gives no numbers, only which side allocates, read from Mono source (Z011-F11, E1).
 
 ### UNSAFE-32: Set `SetLastError` only where the native function reports errors that way; use `SafeHandle` where handles cross threads and pay its cost once per batch in hot loops
 - Class: default
@@ -471,6 +479,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/native-interop.md.
 - Verify: whether Burst `DllImport` honours `SetLastError` (D17-F07 did not check).
+- Verify result (2026-12-17, class C): probe to build: "Burst job" (Editor, Burst enabled) calling a `[DllImport(SetLastError = true)]` function of a small native DLL, then `Marshal.GetLastWin32Error`; read whether it compiles, errors (BC code) or stores the value; changes: the Rule's Backends line ("not Burst") and the sentence on Burst. The Burst package in the project has no offline docs that mention it (D17-F07, E4).
 
 ### UNSAFE-33: Declare each native function once, name libraries per platform in one place, and keep the native ABI to fixed-width types and C linkage
 - Class: hard
@@ -495,6 +504,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none (D17-F11's remark that a self-declared `UnmanagedCallersOnly` "works on IL2CPP and Mono" overstates A15-F05; UNSAFE-25 and New errors).
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:11 (agrees; extends with delegate lifetime, one-time pointer, threads); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: the cost of IL2CPP's per-callback thread attach; `il2cpp_thread_attach` called from a plug-in.
+- Verify result (2026-12-17, class C): probe to build: "managed player" (IL2CPP Windows x64 Release) with a native thread (from a native DLL) calling a managed `[MonoPInvokeCallback]` method 1,000,000 times, once through the per-callback attach and once after an `il2cpp_thread_attach` call from the plug-in; changes: the Rule's "untested from a plug-in" and the callback advice for worker threads (no cost figure exists, so the "IL2CPP attaches around every callback" advice stays at source level, E4) (D17-F12, A02-F18, E4).
 
 ### UNSAFE-35: Route native plug-in memory through `IUnityMemoryManager` in large blocks when it should appear in Unity's tools
 - Class: default
@@ -507,6 +517,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/memory-budgets.md:13 (missing condition: plug-in memory allocated through `IUnityMemoryManager` is visible to Unity's Memory Profiler; see New errors); new file knowledge/compiler-runtime/native-interop.md.
 - Verify: the cost per allocation (the Manual gives none).
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule already says to allocate large blocks rarely and sub-allocate, and needs a native plug-in against the Memory Profiler to time it; the Manual gives no cost (A01-F31, E1).
 
 ### UNSAFE-36: From Burst, call only native plug-in functions with Burst's boundary types, and never from a static initializer
 - Class: backend-specific
@@ -519,6 +530,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/native-interop.md (Burst section, or a link to the burst-jobs merge's target).
 - Verify: `v128` and `v64` parameters on a Burst DllImport (G02-F03 probed direct calls only).
+- Verify result (2026-12-17, class C): probe to build: "Burst job" calling a `[DllImport]` plug-in function with `v128` and `v64` parameters and results (and by `ref`); changes: the Rule's boundary type list, which omits `v64`/`v128`/`v256` that B03-F15 reads from the Burst manual (candidate text possibly incomplete: the list lacks those types) and G02-F03 found BC1064 for direct calls only (B03-F15, G02-F03, E4).
 
 ### UNSAFE-37: Treat every native-backed engine member as one internal call per access; read it once per loop and cache component references
 - Class: default
@@ -540,6 +552,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-unity-api.md:3 (agrees; fixes.md: csharp-rules/write-unity-api.md L— gap, item 1 on `TryGetComponent`); knowledge/workflows/finding-validation.md:14 (fixes.md: workflows/finding-validation.md L14, `SetActive`); knowledge/unity-api/antipatterns-b1-b9.md:7 (agrees on caching).
 - Verify: a player timing of a value property such as `Time.deltaTime` on both backends (C10-F10 left the cost at E0); the Editor allocation of `GetComponent` for a missing component.
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule cites no cost for value properties and already says nothing is cached; Z094 timed the neighbouring `Camera.main` and `transform` reads in players. The Editor allocation of `GetComponent` for a missing component is attributed to the Script Reference in the rule and does not affect player rules (C10-F10 E0, B19-F06, Z094-F05, E5).
 
 ### UNSAFE-38: Write transforms with the combined getters and setters, compute poses in locals, and instantiate with parent and pose
 - Class: default
@@ -562,6 +575,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: B19-F10 confirms knowledge's "one transform update instead of two" only at the managed level (native update count E0): settled by Z094-F13's player timings (two separate writes cost 13-105 ns more than one combined write).
 - Knowledge target: knowledge/unity-api/code-hygiene.md:11 (fixes.md: unity-api/code-hygiene.md L11); knowledge/unity-api/code-hygiene.md:10 (fixes.md: unity-api/code-hygiene.md L10); knowledge/unity-api/code-hygiene.md:6 (fixes.md: unity-api/code-hygiene.md L6); knowledge/gc-allocation/unity-api-allocations.md:13 (agrees: cache the `Transform`, use `GetPositionAndRotation` or `TransformAccessArray`).
 - Verify: mobile players; whether world-space writes cost more than local ones natively (B19-F10 E0).
+- Verify result (2026-12-17, class D and A): D part: mobile players are hardware-limited; the rule states the limit ("mobile not measured"). A part: world-space against local-space writes: Z094-F13 timed both on Windows x64 (local-space pairs gave the same numbers as world-space) in Mono and IL2CPP release players, so the question is answered for Windows; the native cost split stays E0 in B19-F10 (Z094-F13, E5; B19-F10, E4).
 
 ### UNSAFE-39: Cache `Camera.main` where it is read per object or per iteration; each read is a native lookup of about 20-50 ns
 - Class: default
@@ -574,6 +588,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: the audit's "cached internally since 2020.2" against B19-F16's native lookup per access (fixes.md: csharp-rules/write-unity-api.md L3 Conflict, and the open conflict list): settled by Z094-F05: every read is still a native call, and it is cheap, so caching stays right for per-object reads and does not matter for one read per frame.
 - Knowledge target: knowledge/csharp-rules/write-unity-api.md:3 (fixes.md: csharp-rules/write-unity-api.md L3, first entry; its Conflict is now settled); knowledge/unity-api/antipatterns-b1-b9.md:7 (fixes.md: unity-api/antipatterns-b1-b9.md L7, first entry, which already cites Z094-F05).
 - Verify: mobile players.
+- Verify result (2026-12-17, class D): hardware-limited (mobile players); the rule states the limit ("mobile not measured") (Z094-F05, E5).
 
 ### UNSAFE-40: Read `RaycastHit.collider` once per hit and key game data by `colliderEntityId`
 - Class: default
@@ -586,6 +601,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/unity-api-allocations.md (missing: `RaycastHit` property lookups and `colliderEntityId`).
 - Verify: a player timing of `hit.collider` against a `colliderEntityId` dictionary lookup.
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule gives no cost figure for `hit.collider` or the dictionary lookup, only the lookup count read from source; the advice (read once, key by `colliderEntityId`) holds whatever the timing (B19-F18, E4).
 
 ### UNSAFE-41: Use NativeMemoryArray only for managed-side native buffers, without its bundled DLLs, and take a span once in hot loops
 - Class: default
@@ -598,6 +614,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:14 (contradicts "needs System.Memory, System.Buffers, Unsafe DLLs"; fixes.md: zero-gc/library-selection-more.md L14).
 - Verify: the `NativeArray<T>` rows on IL2CPP (not run).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (IL2CPP Windows x64 Release) repeating Z483's `NativeArray<T>` indexer, `int[]` and span sum loops over 1,048,576 ints; changes: the Rule's Backends line ("`NativeArray` rows on Mono only") and the claim of checks compiled out, if IL2CPP differs (Z483-F08, E4).
 
 ## Conflicts
 
