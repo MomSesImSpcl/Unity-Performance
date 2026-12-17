@@ -1,5 +1,10 @@
 # Skill structure migration
 
+## Twenty-third follow-up: Burst compiler bug warnings
+
+- 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
+  comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
