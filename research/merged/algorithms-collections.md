@@ -286,6 +286,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:12 (agrees on a fixed-capacity array heap); fixes.md: algorithms/data-structure-selection.md gap item 1 (PriorityQueue missing; A11-F01).
 - Verify: binary against 4-ary heap on IL2CPP Master and in Burst, quiet machine.
 - Phase 2 (2026-12-13, Z813-F15, E5, i7-5930K): "IL2CPP and Burst not measured" (Backends line) is now measured for IL2CPP: the struct heap beats BlueRaja's `FastPriorityQueue` and `StablePriorityQueue` 2-6x on Mono and IL2CPP with incremental GC on (the 6.6 default; write barriers). Binary against 4-ary is still open (Z809.md Follow-ups).
+- Timing pass T3 (2026-12-17, Z812-F17, Z812-F18, E5, i7-5930K; IL2CPP Master/LTCG): Verify answered with conditions, and the 4-ary conflict settled by them. 4-ary is 1.2-1.8x faster for random priorities at 64k on Mono, IL2CPP and Burst, and 1.3-1.5x faster in Burst with monotone priorities; it is 1.2-1.5x slower on Mono and IL2CPP with monotone (Dijkstra-like) priorities up to 64k and 1.4x slower in Burst at 1k random; at 1M the ratio stays 0.81-1.15 (Z812-F17). So the Rule's "binary" holds only for managed code with a monotone frontier. "Do not implement decrease-key" is wrong as a speed rule when D/n is about 1 or more: on random graphs (D/n 0.80 at out-degree 8, 4.57 at 400) decrease-key with a position array won 1.3-1.5x at 16k-64k nodes on all three backends and tied at 1M (Z812-F18); grids stay a tie (Z812-F16).
 - Also relevant: E04-F24 (homed in ALGO-24: `PriorityQueue` absent); ALGO-05 (enum priorities box); E07-F32 (homed in ALGO-26: heapify once, skip it when all keys are equal).
 
 ### ALGO-22: Run grid BFS, Dijkstra and A* on flat arrays indexed by cell id, with a hand heap and lazy reset
@@ -299,6 +300,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:12 (agrees); knowledge/algorithms/data-structure-selection.md:8 (agrees: direct indexing); new file knowledge/algorithms/specialized-structures.md.
 - Verify: Z796-F07's proposed probe: 256 x 256 grid A* with random walls, dictionary-and-placeholder shape against flat arrays plus a binary heap, and a binary heap against a bucket queue with `int` costs, in Mono, IL2CPP and Burst players.
 - Phase 2 (2026-12-13, Z796-F08, Z812-F16, E5, i7-5930K): answered. Flat arrays plus the struct heap take 2.1-2.9 ms per 256 x 256 search on IL2CPP and Burst, 4.2-4.8 ms on Mono; int-keyed dictionaries cost 1.5-2.2x that; add the bucket queue for small integer costs (1.6-2.5x faster than the heap). On grids duplicate insert and decrease-key tie within about 7%; Z812-F08's 1.4x figure holds for sparse random graphs, not grids. IL2CPP trap: default struct `GetHashCode` is a per-type constant XOR the fields, so an `(x, y)` key on a 256 grid has only 256 distinct hashes (Red Blob A* sample 400-600x slower per node).
+- Timing pass T3 (2026-12-17, Z812-F18, E5, i7-5930K): the Phase 2 line's "Z812-F08's 1.4x figure holds for sparse random graphs" does not hold in Unity: on random graphs of out-degree 8 and 400 decrease-key beat duplicate insert 1.3-1.5x on Mono, IL2CPP and Burst (tie at 1M nodes); duplicates stay the default for grids only.
 - Also relevant: I02-F30 (homed in ALGO-08: bitsets); B14-F14 (homed in ALGO-37: `NativeQueue` is built for parallel enqueue).
 
 ### ALGO-23: Use Queue<T> for tens of items per frame and a power-of-two ring buffer for thousands
@@ -529,6 +531,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Settled by stating the condition: the Collections documentation (no significant Native/Unsafe difference with checks off) against its own benchmarks (large gaps in managed code with checks on), B14-F03 (ALGO-33). Both hold; they measure different conditions.
 - Partly settled: the small-lookup crossover (ALGO-09). Knowledge says hash tables above about 16 and linear scans at 8 or fewer; M06-F08 measured about 12 for `int` keys and 2 to 4 for string keys on Mono x64; E05-F12 (CoreCLR) puts linear above binary search up to about 32 enum values. Settled for Mono x64 only; settle IL2CPP and ARM64 by rerunning M06-F08's probe on IL2CPP Master and an ARM64 player, with a miss-heavy variant.
 - Unresolved: binary against 4-ary heap (ALGO-21). .NET chose arity 4; M03-F05 found no consistent winner on Mono under noise. Settle with quiet-machine runs on Mono, IL2CPP Master and Burst at 64k and 1M nodes.
+  - Settled by stating the condition (2026-12-17, Z812-F17): the winner depends on priority order and backend (ALGO-21 Timing pass T3 line).
 
 ## Dropped
 
