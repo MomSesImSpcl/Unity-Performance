@@ -15,6 +15,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none. Open decision from research/HANDOFF.md: whether to report the libil2cpp bug to Unity (Mark decides).
 - Knowledge target: proposed new file knowledge/compiler-runtime/numeric-correctness.md; missing (no numerics file exists on origin/main).
 - Verify: an IL2CPP player on x64 and ARM64 prints the three `Mathf.Round` values and `Math.Round(4503599627370497.0)`; compare with a Mono player.
+- Verify result (2026-12-17, class A (x64 part) and D (ARM64 part)): the x64 run exists: IL2CPP returns the wrong values and Mono the correct ones (Z326-F07, E5); an ARM64 IL2CPP run is hardware-limited, the ARM64 claim stays the clang asm reading (E4) and the rule states the limit.
 
 ### NUMERICS-02: Clamp and handle NaN before casting a float or double to an integer
 - Class: hard
@@ -26,6 +27,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: A16-F19 says IL2CPP emulates x86 results on ARM; Z163-F04 shows only MSVC ARM64 does (see Conflicts).
 - Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
 - Verify: a player test casts NaN, 3e9f, -1f and -3e9f to int and uint on x64 and ARM64, on Mono and IL2CPP, and in a Burst job.
+- Verify result (2026-12-17, class C, deferred (x64 run, Burst job) and D (ARM64 run)): no rule change, because the rule is to clamp and decide NaN before every cast whatever each backend returns; the per-backend results rest on source and asm (A16-F19 E1, Z163-F04 E4), and ARM64 saturation is hardware-limited.
 
 ### NUMERICS-03: Convert through a signed 32-bit type when converting unsigned or 64-bit integers to and from float in hot x86 code
 - Class: architecture-specific
@@ -37,6 +39,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Burst Inspector asm of a uint-to-float loop on AVX2 and ARMv8; Mono JIT dump of `(ulong)f`.
+- Verify result (2026-12-17, class A): Burst asm of the unsigned conversions on x86 (5-6 vector operations) and ARM64 (one instruction) is G02-F04 (E4); Mono's `(ulong)f` icall path is E07-F07 (E1, source read, not a JIT dump).
 
 ### NUMERICS-04: Guard integer division against zero and MinValue / -1 before dividing in Burst and IL2CPP code
 - Class: hard
@@ -48,6 +51,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none for this rule (the Mono check style is listed under Conflicts).
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:12 agrees (DivideByZeroChecks defaults off); knowledge/compiler-runtime/il2cpp-check-stripping.md:8 shows the option and :15 the discipline, both missing the undefined-behaviour consequence and the Burst behaviour.
 - Verify: Burst Inspector of a division followed by a zero check with ForceOn (check removed); IL2CPP generated C++ of `a / b` (no check).
+- Verify result (2026-12-17, class A): Burst division has no check even with safety checks forced on, and the optimizer may delete a later check (H03-F16, B03-F05, E4); IL2CPP emits plain C++ `/` (A08-F04, E4).
 
 ### NUMERICS-05: Keep -checked+ off; wrap only overflow-sensitive arithmetic in local checked blocks
 - Class: default
@@ -59,6 +63,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
 - Verify: IL of a loop with and without `-checked+`; Burst Inspector of a `checked` block.
+- Verify result (2026-12-17, class A): `add.ovf`/`mul.ovf` and `conv.ovf.*` appear in the IL of `-checked+` and `checked` code (A03-F04, A16-F20, E4); Burst maps `add.ovf`/`conv.ovf` to ordinary arithmetic and never checks overflow (B03-F05, E4), so the Backends line "its handling of `.ovf` not verified" is stale: candidate text wrong: Burst's `.ovf` handling is answered by B03-F05.
 
 ### NUMERICS-06: Know the integer semantics before replacing operations: signed division by powers of two, shift masking, promotion, Abs(MinValue)
 - Class: hard
@@ -70,6 +75,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
 - Verify: Burst Inspector of `x % 8` for int vs uint; unit test of `Math.Abs(int.MinValue)` on Mono and `math.abs` in Burst.
+- Verify result (2026-12-17, class A): Burst asm of signed `% 2^k` needing a sign fix-up and of `Math.Abs(int)` without an `int.MinValue` check is I01-F37 (E4); the C# semantics (masked shifts, promotion, managed `Math.Abs(int.MinValue)` throwing) are A16-F18 (E4/E1).
 
 ### NUMERICS-07: Write IEquatable<T> for structs with float fields used as keys; test NaN with the right idiom per float mode
 - Class: hard
@@ -81,6 +87,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none (`f != f` versus Fast mode is a condition, see NUMERICS-11).
 - Knowledge target: knowledge/algorithms/collection-internals.md is missing the float-key rule; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: an IL2CPP player adds the same NaN key twice to `Dictionary<S, int>` (runtime confirmation exists in Z680-F01, an algorithms-collections finding).
+- Verify result (2026-12-17, class A): the run exists: default struct equality with a NaN field, Mono against IL2CPP, on x64 players (Z680-F01, E5); source reading D12-F02 (E1).
 
 ### NUMERICS-08: Choose min, max and clamp by their NaN and signed-zero contract, then by target
 - Class: backend-specific
@@ -92,6 +99,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: contradicts knowledge/compiler-runtime/branch-optimization.md:7 (see Conflicts).
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:7 contradicts it ("Use the BCL versions of Math.Min/Max/Clamp (already optimal and vectorizable)"); proposed new knowledge/compiler-runtime/numeric-correctness.md for the NaN and zero table.
 - Verify: Burst Inspector of each min form on AVX2 and ARMv8; a run that prints min(-0, +0) and min(NaN, 1) per form and backend.
+- Verify result (2026-12-17, class A): Burst asm of each min/max/clamp form on x64 and ARM64 is Z162-F01 and B15-F09 (E4); the printed min(-0, +0) results on Mono x64 and Burst x64, with ARM64 from asm, are Z680-F05 (E5, E4).
 
 ### NUMERICS-09: Respect float precision limits: integers above 2^24, long-running clocks, Mathf.Epsilon
 - Class: hard
@@ -103,6 +111,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/unity-api/time-delta-handling.md is missing the precision note (it covers caps and smoothing only); proposed new knowledge/compiler-runtime/numeric-correctness.md for Epsilon and tolerances.
 - Verify: unit test: `16777217f == 16777216f`; a float time accumulator diverging from `Time.timeAsDouble` after hours.
+- Verify result (2026-12-17, class A): pure binary32 arithmetic, so `16777217f == 16777216f` and the spacing growth follow from IEEE 754 (I01-F33, E1); no probe changes the rule.
 
 ### NUMERICS-10: For lockstep, replays and cross-platform hashes, use fixed point or Burst FloatMode.Deterministic, never plain float on Mono or IL2CPP
 - Class: hard
@@ -114,6 +123,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: A16-F19 vs A07-F04 on Mono float32 mode (see Conflicts).
 - Knowledge target: knowledge/networking/latency-prediction.md:18-22 (Determinism section, [HARD RULE] at :20) is missing the float backend specifics; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: run the same simulation step on Mono, IL2CPP x64 and IL2CPP ARM64 and compare state hashes; Burst Deterministic on AVX2 vs ARMv8.
+- Verify result (2026-12-17, class C, deferred (x64 Mono, IL2CPP and Burst hash compare) and D (ARM64 and cross-ISA compare)): no rule change, because the rule already forbids plain float for cross-machine state; the Mono double evaluation and IL2CPP C-library differences are A07-F04 and I01-F36 (E4), and an ARM64 or cross-ISA hash comparison is hardware-limited.
 
 ### NUMERICS-11: Use Burst FloatMode.Fast only where results may change, and never on code that tests for NaN or infinity or compensates rounding
 - Class: conditional
@@ -125,6 +135,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/jobs-burst-dots/burst.md is missing any FloatMode guidance; proposed new knowledge/jobs-burst-dots/burst-float-modes.md.
 - Verify: Burst Inspector of `isfinite` and a Kahan loop in Default and Fast; a test comparing Fast results with a double reference.
+- Verify result (2026-12-17, class A): `isfinite`/`isinf`/`x != x` folded to constants under Fast and Kahan compensation deleted are B15-F07, I01-F32 and I17-F09 (Burst asm, E4); the tolerance test against a double reference is a usage step, not a probe.
 
 ### NUMERICS-12: Put FloatMode, FloatPrecision and the target on every Burst entry point, not on helpers
 - Class: hard
@@ -136,6 +147,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: Burst Inspector of a Fast entry point calling a Default-marked `NoInlining` helper (the helper body shows fast-math folding).
+- Verify result (2026-12-17, class A): a helper called from a Fast entry point is compiled Fast even when `NoInlining` and Default-marked (I17-F11, Z059-F03, E4).
 
 ### NUMERICS-13: Use FloatMode.Deterministic only where reproducibility pays for its cost, and know its limits
 - Class: conditional
@@ -147,6 +159,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing; knowledge/networking/latency-prediction.md:18-22 missing the link.
 - Verify: Burst Inspector of a vectorizable loop in Default and Deterministic; ARMv7 asm shows no FPSCR setup.
+- Verify result (2026-12-17, class A): Deterministic disables loop vectorization and wraps entry points with flush-to-zero (B01-F09, E4); on ARMv7 it compiles with no FTZ setup and no diagnostic (Z059-F05, E4); BC1305 and ignored `Low` are Z059-F04 (E4).
 
 ### NUMERICS-14: Know what FloatPrecision changes before relying on it
 - Class: conditional
@@ -158,6 +171,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: B15-F08 and I17-F07 describe Low as wider; Z069-F06 resolves it (see Conflicts).
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: Burst Inspector of each function under Standard, Low and High; error test of Low `fmod` near 2^31.
+- Verify result (2026-12-17, class A): `Low` changes only sin, cos, exp10, pow and fmod; Standard 3.5 ulp, High 1 ulp (B01-F10, I17-F07, Z069-F06, E4); the `fmod` failure at |x/y| >= 2^31 comes from the Low kernel's asm (Z069-F06, E4), not from a run, and the rule says to verify against a double reference.
 
 ### NUMERICS-15: In Burst use Unity.Mathematics math functions and types; outside Burst they bring no speedup
 - Class: backend-specific
@@ -169,6 +183,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:8 agrees ("prefer Unity.Mathematics over Mathf/Vector3") but is missing the reason (double kernels) and the outside-Burst caveat; proposed new knowledge/compiler-runtime/math-library-costs.md for the per-backend table.
 - Verify: Burst Inspector of a `Mathf.Sin` loop and a `math.sin` loop on AVX2 and ARMv8; IL call targets of `math.sin` in the module DLL.
+- Verify result (2026-12-17, class A): Burst asm of `Mathf` against `math` loops and the IL call targets of `math.*` outside Burst are B15-F03, B15-F04, B15-F02, D06-F04 and I17-F15 (E4); conversion is an inlined field copy (B15-F19, E1).
 
 ### NUMERICS-16: On Mono, keep Math/MathF icalls, Mathf.Approximately and native UnityEngine math out of hot loops
 - Class: backend-specific
@@ -180,6 +195,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/compiler-runtime/inlining.md:13 and :20 are missing the icall list; proposed new knowledge/compiler-runtime/math-library-costs.md.
 - Verify: Mono player timing of `Mathf.Abs` vs `Math.Abs((double)x)` in a loop; `MONO_VERBOSE_METHOD` dump shows the wrapper call.
+- Verify result (2026-12-17, class A): `Mathf.Abs` and `Approximately` costs are timed on Mono x64 (Z326-F06, E5); the ~300-byte managed-to-native wrapper per `Math`/`MathF` icall is F03-F04 (E4) and F02-F10 (6.6 timing).
 
 ### NUMERICS-17: On IL2CPP, Mathf maps to C float functions and Math.Min/Max/Abs carry a class-init test; prefer const over static readonly
 - Class: backend-specific
@@ -191,6 +207,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/compiler-runtime/il2cpp-check-stripping.md is missing the class-init cost of `Math`; proposed new knowledge/compiler-runtime/math-library-costs.md.
 - Verify: IL2CPP generated C++ and ARM64 asm of `Math.Min` vs `Mathf.Min` and `const` vs `static readonly`.
+- Verify result (2026-12-17, class A): the IL2CPP mapping list, `Math` class-init test on `Min/Max/Abs` and `static readonly` against `const` are A02-F13, A01-F12 and K08-F08 (generated C++, ARM64 asm, E4).
 
 ### NUMERICS-18: Do not mix float and double in hot float code
 - Class: backend-specific
@@ -202,6 +219,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: K10-F02 is part of the Mono float32 conflict (see Conflicts).
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Burst Inspector of a loop with `x * 0.5` vs `x * 0.5f`; Mono player timing of a float and a double loop.
+- Verify result (2026-12-17, class A): Burst asm of float against double expressions is G02-F06 (E4); Mono x64 float-versus-double cost on 6.6 is F02-F10 and the mode is A07-F04 (E4), K10-F02 is a 2022.3 measurement (E3); IL2CPP stays not measured, as the rule states.
 
 ### NUMERICS-19: On Mono, write hot Vector3 math per component
 - Class: benchmark-dependent
@@ -213,6 +231,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Mono player benchmark of operator vs per-component form; IL2CPP player benchmark to fill the gap.
+- Verify result (2026-12-17, class A (Mono part) and C (IL2CPP part), kept): Mono operator against per-component is Z762-F02 (E5); probe to build: managed player: IL2CPP Windows x64 Release run of the Z762-F02 Vector3 operator and per-component loops; changes: the "Do not apply when" IL2CPP clause and the Backends "IL2CPP not re-measured" note.
 
 ### NUMERICS-20: Multiply scalars together before multiplying the vector
 - Class: default
@@ -224,6 +243,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: IL of both forms; Unity analyzer fires on `v * a * b`.
+- Verify result (2026-12-17, class A): `v * a * b` gives three or four multiplies per scalar, the analyzer UNT0024 reports it, and the IL shows both forms (N04-F06, N02-F14, E4).
 
 ### NUMERICS-21: A performance change must not change numeric results without tests and a stated tolerance
 - Class: hard
@@ -235,6 +255,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/measurement/perf-regression-guardrails.md is missing a numeric-equivalence step; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: review checklist item; a test comparing results before and after.
+- Verify result (2026-12-17, class A): a process rule with no runtime claim; no probe applies, the rule text is the evidence (C06-F16, E1).
 
 ### NUMERICS-22: Write small integer powers as products, not Pow
 - Class: default
@@ -246,6 +267,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Burst Inspector of `math.pow(x, 3f)`; Mono timing of `Mathf.Pow(x, 2f)` vs `x * x`.
+- Verify result (2026-12-17, class A): Burst `math.pow(x, 2f)` is one multiply and `pow(x, 3f)` a SLEEF call on all three targets (I01-F39, E4); `Mathf.Pow(x, 2f)` about 50 ns on Mono x64 is timed (Z326-F06, E5), `Math.Pow` icall E04-F08 (E1/E4).
 
 ### NUMERICS-23: On Mono, rewrite remainder by a constant and 64-bit division by a constant by hand
 - Class: backend-specific
@@ -257,6 +279,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: A07-F20 vs I06-F06 on Mono's explicit divide checks (see Conflicts); does not change this rule.
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Mono JIT dump of `x % 10` and `x / 10L`; timing on a Mono player.
+- Verify result (2026-12-17, class A): the Mono JIT leaves `x % c` and 64-bit divide-by-constant as hardware divides (I06-F05, E4; A07-F20 and E07-F21, source, E1); Burst reduces all (I01-F28, E4); Mono timing against the rewrite is in I06-F01 (indicative).
 
 ### NUMERICS-24: Avoid division in hot loops: hoist divisors, use exact reciprocals, prefer 32-bit integer division
 - Class: conditional
@@ -268,6 +291,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Mono JIT dump of `x / 4f`; Burst Inspector of a loop with a hoisted reciprocal.
+- Verify result (2026-12-17, class A): `divsd` stays for a power-of-two constant on Mono, MSVC turns it into a multiply (Z118-F09, E4); Burst keeps a variable divisor as one divide per element unless a multiplier is precomputed (I01-F28, I01-F26, E4).
 
 ### NUMERICS-25: For a run-time divisor reused many times, use a precomputed multiply (fastmod, libdivide, Montgomery)
 - Class: benchmark-dependent
@@ -279,6 +303,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Burst Inspector of a fastmod loop (vectorized) vs `%` loop; Mono player benchmark with correctness test against `%`.
+- Verify result (2026-12-17, class A): vectorized multiply forms against scalar `%` in Burst asm (I06-F02, I01-F40, E4) and the Mono x64 timing with correctness checked against `%` and `/` for 17 divisors (I06-F01, I06-F03, I06-F08, I06-F12, E4, timing indicative).
 
 ### NUMERICS-26: Wrap ring-buffer indices with a conditional subtract instead of %
 - Class: default
@@ -290,6 +315,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Burst Inspector of both ring forms; benchmark on Mono.
+- Verify result (2026-12-17, class A (Burst part) and C (Mono benchmark), deferred): Burst asm of both ring forms is I01-F38 (E4); a Mono benchmark would not change the rule, because a compare replaces a hardware divide whose latency is in G04-F09 and G11-F10.
 
 ### NUMERICS-27: On 32-bit targets, avoid 64-bit multiplies and run-time division in hot code
 - Class: architecture-specific
@@ -301,6 +327,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none for this rule (I06-F06 also carries the Mono x64 divide-check conflict, see Conflicts).
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Burst Inspector on ARMV7A_NEON32 of a float add loop and an integer division; Mono x86 JIT dump of a long multiply.
+- Verify result (2026-12-17, class A): Burst ARMV7A_NEON32 asm of the float add loop and integer division is Z162-F02 and G02-F05 (E4, cross-compiled asm); 64-bit multiply and run-time division helper calls on 32-bit Mono are measured on a Windows x86 Mono player (I06-F06, E4).
 
 ### NUMERICS-28: Get the 64x64-to-128-bit high product from Common.umul128 in Burst; use the split form outside Burst
 - Class: backend-specific
@@ -312,6 +339,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/integer-division.md; missing.
 - Verify: Burst Inspector of `umul128`; correctness test of the split form against `BigInteger`.
+- Verify result (2026-12-17, class A): `Common.umul128` compiles to one instruction and LLVM does not fuse the four-partial-product form (I06-F04, E4); the split form was checked against `BigInteger` (I06 evidence line, E4); `Math.BigMul(ulong, ulong, out ulong)` absence E09-F09 (E1).
 
 ### NUMERICS-29: Use the math bit functions (lzcnt, tzcnt, countbits, reversebits, rol, ispow2) instead of hand bit hacks or intrinsics
 - Class: default
@@ -323,6 +351,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: I15-F03 vs I15-F01 and Z092 on `lzcnt` (see Conflicts).
 - Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
 - Verify: Burst Inspector of each function on AVX2 and ARMv8; Mono timing of `math.lzcnt` vs a De Bruijn table on x64 and x86.
+- Verify result (2026-12-17, class A): Burst asm of each function on x86 and ARM64 (B06-F14, I15-F01, I15-F03, I15-F04, I15-F05, I15-F12, I01-F04, E4); Mono timing of `math.lzcnt`/`tzcnt` against a De Bruijn table on x64 and 32-bit x86 is F02-F09 and I06-F10 (E5, indicative).
 
 ### NUMERICS-30: For bulk popcount outside Burst, use a Harley-Seal carry-save tree
 - Class: benchmark-dependent
@@ -334,6 +363,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
 - Verify: benchmark over 1 MB of words per backend, results asserted equal.
+- Verify result (2026-12-17, class A): the benchmark exists: Mono, IL2CPP x64 MSVC and Burst, results checked equal (Z326-F05, E5).
 
 ### NUMERICS-31: Use pdep only in Burst AVX2 code behind IsBmi2Supported, for Morton codes and selecting the n-th set bit
 - Class: architecture-specific
@@ -345,6 +375,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
 - Verify: Burst Inspector of the guarded path on AVX2; benchmark on an Intel and a Zen 3 or newer CPU.
+- Verify result (2026-12-17, class A (Burst asm), D (Zen 3 or newer benchmark) and C (Intel benchmark), deferred): the guarded `pdep` path is I15-F06 and Z118-F08 (E4); a Zen 3 or newer CPU is hardware-limited and the Zen 1/2 microcode note stays E0; an Intel benchmark would not change the rule, which already limits `pdep` to Burst AVX2 behind `IsBmi2Supported`.
 
 ### NUMERICS-32: Snap tiny values to zero in decaying loops; treat FTZ/DAZ as x86-only
 - Class: conditional
@@ -356,6 +387,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: benchmark a decaying loop with and without the snap on an Intel core.
+- Verify result (2026-12-17, class C, kept): probe to build: managed player: Windows x64 Mono and IL2CPP Release loop of a decaying float filter with and without a tiny-value snap, ns per element against the subnormal share, on the i7-5930K; changes: the "100-200 cycles per operation on Intel big cores" figure (hardware E1, G04-F04, G11-F13) with a measured Haswell-E number.
 
 ### NUMERICS-33: Use approximate reciprocal and rsqrt only through explicit intrinsics or FloatMode.Fast, with Newton steps where precision matters
 - Class: architecture-specific
@@ -367,6 +399,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: Burst Inspector of `math.rsqrt` in Default and Fast on AVX2 and ARMv8; error test of the Newton form against `1 / sqrt(x)`.
+- Verify result (2026-12-17, class A (asm) and C (Newton error test), deferred): `math.rsqrt` and `rcp` in Default against Fast on AVX2 and ARMv8, and the explicit estimate plus Newton forms, are I01-F29 and I01-F35 (Burst asm, E4); the Newton error test would not change the rule, which already says results differ per platform and gives the step counts.
 
 ### NUMERICS-34: Write your own polynomial approximation only for a bounded input range with a tested error budget
 - Class: experimental
@@ -378,6 +411,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: error sweep against a double reference over the domain plus special values; Burst Inspector and benchmark against `math.sin` on AVX2, SSE4 and ARMv8.
+- Verify result (2026-12-17, class C, kept (and D for ARMv8)): probe to build: Burst job: an error sweep of a bounded-range polynomial sine against a double reference and its timing against `math.sin` on AVX2 and SSE4 targets; changes: the condition "the call is on SSE4 or ARM targets or must stay inlined" and the "single constant accurate only to about |x| < 30" figure; an ARMv8 timing is hardware-limited (asm only, I17-F10, E4).
 
 ### NUMERICS-35: Never share a System.Random or Unity.Mathematics.Random instance across threads or jobs
 - Class: hard
@@ -389,6 +423,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:9 agrees ("one instance per thread") but is missing `CreateFromIndex` and the System.Random collapse; proposed new knowledge/algorithms/random-numbers.md.
 - Verify: a multithreaded test on a shared `System.Random` counting zero results; a parallel job writing first draws per index.
+- Verify result (2026-12-17, class A (Mono) and C (IL2CPP and job copy), deferred): the shared `System.Random` collapse to 0 is run on Mono x64 (M03-F03, E5) and the `Unity.Mathematics.Random` value-type copy is module source (B15-F16, E1); an IL2CPP or job run would not change the rule, which follows from the shared state either way.
 
 ### NUMERICS-36: Seed Unity.Mathematics.Random correctly and pick the generator by quality and backend
 - Class: default
@@ -400,6 +435,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:9 is missing the seeding pitfalls; proposed new knowledge/algorithms/random-numbers.md.
 - Verify: print the first draws for seeds 1-10; PractRand or BigCrush run is out of scope (cite Lemire's results).
+- Verify result (2026-12-17, class A): the first `NextFloat` of seeds 1-5 recomputed from the xorshift32 source is 0.00006, 0.00013, 0.00019, 0.00025, 0.00031 (Z069-F08, E1, not run); zero seed and `CreateFromIndex` are B15-F15 and B15-F16 (E1/E4); PractRand and BigCrush are out of scope, I06-F11 cites Lemire (E2).
 
 ### NUMERICS-37: Build random floats and bounded integers without bias or out-of-range results
 - Class: hard
@@ -411,6 +447,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/algorithms/random-numbers.md; missing.
 - Verify: exhaustive 16-bit test of the bounded method; check that `0xFFFFFFFFu * (1f / 4294967296f)` is 1.0.
+- Verify result (2026-12-17, class A): scaling a full 32-bit uint by 2^-32 in float rounds to 1.0 (Z092-F04, E5), bounded-integer bias and the fastrange form are Z092-F05 and I06-F07 (E5/E4).
 
 ### NUMERICS-38: Round-trip floats through text with G9 (float) and G17 (double) and the invariant culture; never format floats per frame
 - Class: hard
@@ -422,6 +459,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: F02-F06 vs Z083-F01 on whether double `"R"` fails with Unity's own parser (see Conflicts); `"G17"` is safe under both.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:4 (Utf8Formatter) is missing the round-trip formats; proposed new section there.
 - Verify: rerun both round-trip probes over the same float inputs with failing bit patterns logged; IL2CPP player run.
+- Verify result (2026-12-17, class C, kept): probe to build: managed player: Windows x64 Mono and IL2CPP Release round trip of the same float and double inputs with `G9`, `R` and `G17` under the invariant culture, logging failing bit patterns; changes: the double `"R"` advice and the "disputed" wording of this rule and its Conflicts entry (F02-F06 against Z083-F01).
 
 ### NUMERICS-39: Do not rely on double.Parse, float.Parse or Utf8Parser for correctly rounded results
 - Class: conditional
@@ -433,6 +471,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: E08-F09 recommends Utf8Parser (see Conflicts).
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 contradicts it (recommends Utf8Parser end to end and names ISpanParsable<T>, which Unity lacks).
 - Verify: parse the 20,000 midpoint set on a Mono and an IL2CPP player and count results different from an exact reference.
+- Verify result (2026-12-17, class A (Mono) and C (IL2CPP), deferred): 9,765 of 20,000 midpoints wrong on Mono x64 (Z131-F01, E5; source E05-F11, E1); an IL2CPP run would not change the rule, which says it uses the same class library.
 
 ### NUMERICS-40: Unity.Mathematics matrices are column-major: use math.mul, never * for matrix products
 - Class: hard
@@ -444,6 +483,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/numeric-correctness.md; missing.
 - Verify: unit test that `math.mul(m, v)` matches `Matrix4x4.MultiplyPoint3x4` for a TRS matrix.
+- Verify result (2026-12-17, class A): `math.mul(m, v)` against the System.Numerics order, with a Mono runtime probe, is D06-F05 (E4); the layouts agree and `*` is component-wise (B15-F13, E4).
 
 ### NUMERICS-41: Use half for storage only; convert to float for math
 - Class: default
@@ -455,6 +495,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Burst Inspector of a half4-to-float4 conversion; compile a `vaddh_f16` probe on ARMV8A_AARCH64_HALFFP.
+- Verify result (2026-12-17, class A): Burst asm of the half-to-float conversion on x64 AVX2 is B15-F20 (E4); Neon FP16 intrinsics failing to compile on ARMV8A_AARCH64_HALFFP is G14-F10 (E4, compiled from an x64 host, not run).
 
 ### NUMERICS-42: Write generic numeric code with a struct operations type parameter, not generic math
 - Class: hard
@@ -466,6 +507,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing (knowledge/compiler-runtime/il2cpp-generics-limits.md covers generics but not this pattern).
 - Verify: compile a static abstract member in a Unity 6.6 project (error), and the struct-ops form (compiles, specialized in IL2CPP output).
+- Verify result (2026-12-17, class A): static abstract members fail with CS8919 and the struct-operations form is the substitute (A14-F21, E4); struct type arguments get their own IL2CPP specialization (Z804-F02, Z771-F09, E4).
 
 ### NUMERICS-43: Compare squared lengths instead of lengths
 - Class: default
@@ -477,6 +519,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/csharp-rules/write-algorithms.md:7 and knowledge/unity-api/antipatterns-b10-b17.md:6 (row 11) agree.
 - Verify: no new check needed; existing rule.
+- Verify result (2026-12-17, class A): existing rule, no new check (K10-F03, E3; agreeing knowledge noted in the candidate).
 
 ### NUMERICS-44: Use branchless abs, min and sign masks only on Mono with unpredictable data
 - Class: benchmark-dependent
@@ -488,6 +531,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:5 is partly wrong ("the JIT usually already emits cmov": not Unity's Mono).
 - Verify: Mono player benchmark of ternary vs mask with random and sorted data.
+- Verify result (2026-12-17, class A): Mono timing of ternary against mask with random and all-positive data (6.3 against 2.1 ns for the ternary, mask 1.47) is M02-F04 (E5); native compilers emit branchless code in asm (I15-F07, E4).
 
 ### NUMERICS-45: Keep decimal out of hot code and Burst; treat char in Burst as a 16-bit integer only
 - Class: default
@@ -499,6 +543,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/jobs-burst-dots/burst.md is missing the type list; proposed new knowledge/compiler-runtime/math-library-costs.md.
 - Verify: compile a decimal and a char probe in Burst and read the errors.
+- Verify result (2026-12-17, class A): the `decimal` and `char` Burst compile probes and their errors are B03-F18 (E4).
 
 ### NUMERICS-46: Never hash, compare or serialize raw float bits that can hold NaN; canonicalize first
 - Class: hard
@@ -510,6 +555,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Conflicts: none
 - Knowledge target: knowledge/networking/latency-prediction.md:18-22 is missing it; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: print `math.asuint(0f / zero)` on x64 and ARM64 players (IL2CPP and Burst), and `p1 + p2` vs `p2 + p1` for two NaN payloads.
+- Verify result (2026-12-17, class C, kept (x64) and D (ARM64)): probe to build: managed player and Burst job: IL2CPP Windows x64 Release player and a Burst job print `math.asuint(0f / zero)` and `p1 + p2` against `p2 + p1` for two NaN payloads; changes: the Backends "IL2CPP x64 and Burst x64 ... (not run)" and the `FFC00000` on x64 claim for IL2CPP and Burst; Mono x64 is run (Z386-F01, E5, which also notes the IL2CPP NaN literal is `7FC00000`); the ARM64 value is hardware-limited and stays the Arm rules (E1).
 
 ## Conflicts
 
