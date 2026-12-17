@@ -285,6 +285,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C06-F05 leaves the per-access cost of `Memory<T>.Span` unverified; D08-F07 (E4) shows the type tests in Unity's IL; settled.
 - Knowledge target: knowledge/span-simd-concurrency/span-family.md:28 (agrees on storing `Memory<T>`; missing: storing the array and index pair is cheaper, `.Span` once outside loops, no `Memory<T>` in Burst); knowledge/span-simd-concurrency/span-family.md (fixes.md: knowledge/span-simd-concurrency/span-family.md L— gap lists the other ref struct limits as unverified; A17-F03 backs them; missing: the C# 9 `scoped` workarounds).
 - Verify: whether Mono inlines the 190-byte `.Span` getter; timing of `.Span` per access.
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule says to read `.Span` once outside loops whether or not the 190-byte getter inlines; COMP-27 says Mono inlines only tiny exception-free leaves and D08 notes the Mono JIT assembly of `Memory<T>.Span` was not probed, so a per-access timing would add a number, not change the text (D08-F07, A17-F03, E4).
 - Also relevant: C12-F07 (homed in loops) for the bounded `stackalloc` pattern; D04-F21 (homed in allocation-gc) for pooled-array returns while a consumer holds the buffer; COMP-41 (compiler.md) for `stackalloc` zeroing.
 
 ### CSG-20: Shape buffer APIs around `ReadOnlySpan<T>`, slice suffixes with `Slice(start)`, and validate caller ranges with one 64-bit compare
@@ -308,6 +309,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:13 (agrees: `readonly struct` default; missing: records); fixes.md: knowledge/design/cohesion.md L15 (record is a class at C# 9; same direction); knowledge/gc-allocation/boxing.md (missing: records' comparer calls).
 - Verify: Mono and IL2CPP timing of record equality against a hand-written struct (IL only).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule rests on IL of the record plumbing and recommends the `readonly struct` either way; it quotes no timing, so a Mono or IL2CPP equality timing would not alter a sentence (A03-F09, A15-F11, E4).
 - Also relevant: COMPAT-02 (unity-compat.md) for `IsExternalInit` and serialization; CSG-26 for `new T()`.
 
 ### CSG-22: Use the C# 9 lowerings knowingly: what costs nothing, what still allocates, and when a `foreach` extension applies
@@ -320,6 +322,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md (missing: the C# 9 lowering list; the file collects "C# 9+ tools"); knowledge/gc-allocation/enumerator-boxing-coverage.md (missing: extension `GetEnumerator` cannot fix `Transform`); knowledge/compiler-runtime/inlining.md (missing: `AggressiveInlining` on local functions).
 - Verify: Mono and IL2CPP runtime behaviour of default interface methods (only compiled).
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): an interface with a default method called through a class that does not override it and through one that does, plus an unimplemented abstract interface method reached by an interface call (catch `EntryPointNotFoundException`), results per backend; changes: the Rule's default-interface-method sentence and the Backends remark 'only compiled' (A02-F07, E4 compile and IL2CPP source comment only).
 - Also relevant: ALLOC-22, ALLOC-26, ALLOC-27 (allocation-gc.md); COMPAT-01 (unity-compat.md).
 
 ### CSG-23: Write the C# 9 equivalents of newer compile-time conveniences; none of them is available in Unity 6.6
@@ -332,6 +335,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md (missing: a Unity 6.6 C# 9 baseline row; fixes.md: knowledge/compiler-runtime/runtime-compatibility.md L— gap).
 - Verify: whether Mono's and IL2CPP's attribute readers handle generic attribute types (only matters after an override).
+- Verify result (2026-12-17, class C, deferred): no rule change: whether Mono's and IL2CPP's attribute readers handle generic attribute types matters only after a C# 11 language override, which the Rule states is unavailable at C# 9 (COMPAT-04) (A14-F25, E4).
 
 ### CSG-24: Constrain generic equality with `where T : IEquatable<T>`; an unconstrained `Equals(T)` boxes for every value type, `int` included
 - Class: hard (hot generic code)
@@ -343,6 +347,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (K04-F03 corrects the book's narrower wording: the box depends on the constraint, not on what `T` implements).
 - Knowledge target: fixes.md Gaps: Sweep "unconstrained generic `Equals(T)`" (K04-F03; closest file knowledge/gc-allocation/boxing.md); knowledge/gc-allocation/boxing.md:22 (missing).
 - Verify: Mono timing per boxed comparison (IL2CPP C++ read only).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule states the box as an IL and C++ fact (IL2CPP C++ read, Mono executes the same `box`) and quotes no number; a Mono nanosecond figure would add none of its sentences (K04-F03, E4).
 - Also relevant: COMP-26 (compiler.md), ALLOC-28 (allocation-gc.md), ALGO-04 (algorithms-collections.md).
 
 ### CSG-25: Pass hot callbacks as struct functors through constrained generics, keep delegates for cold callbacks, and document where hot APIs break the design guidelines
@@ -355,6 +360,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/devirtualization.md:10-15 (agrees: strategy struct; missing: Mono timing and code-size cost); knowledge/csharp-rules/write-data-types.md:4 (fixes.md: knowledge/csharp-rules/write-data-types.md L4 "Hot calls on struct implementations use a generic constraint", backend split unverified there, now backed by M01-F06 for Mono); knowledge/csharp-rules/csharp-language-rules.md:10 (agrees).
 - Verify: IL2CPP timing of the three call shapes; constrained calls on structs that do not override `Equals`/`GetHashCode`/`ToString` still box on Mono (A07-F15, homed in compiler).
+- Verify result (2026-12-17, class A and C): A part: Z804-F05 timed delegate and struct-functor pipelines on a 6.6 IL2CPP Release player (E5) but not these three call shapes. C part: probe to build: managed player (Mono + IL2CPP Windows x64 Release): IL2CPP timing of the three call shapes (struct to interface parameter, struct functor through a constrained generic, class through an interface) next to Mono's numbers of M01-F06, plus a constrained `ToString` or `GetHashCode` on a struct without overrides on both backends (A07-F15 gives the Mono claim from source only); changes: the Backends line 'Mono x64 timed' and the Rule's IL2CPP statements (M01-F06, A07-F15, Z804-F05, E5/E1).
 - Also relevant: ALLOC-28 (allocation-gc.md), COMP-23 (compiler.md), A14-F21 (homed in numerics) for struct "operations" types instead of generic math.
 
 ### CSG-26: Resolve reflection once and call through delegates; replace `new T()` on hot paths with a cached factory or `default(T)`
@@ -367,6 +373,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: fixes.md Gaps: Sweep "`new T()`, finalizers and leak tests" (M05-F05); knowledge/compiler-runtime/il2cpp-generics-limits.md:5 (missing: `new T()` cost); knowledge/gc-allocation/managed-allocation-checklist.md:11 (extends: cache delegates and `GetParameters` results; `MethodInfo.Invoke` boxes).
 - Verify: IL2CPP `GetParameters` and `Invoke` shapes.
+- Verify result (2026-12-17, class B and C, deferred): B part: libil2cpp `vm/Reflection.cpp` `GetParamObjects` (6000.6.11f1, reached from `MonoMethodInfo::get_parameter_info`): zero-parameter methods get a new empty `ParameterInfo[]` per call, others a cached array keyed by method and reflected class; Z802-F07 measured the 48 B per zero-parameter reflective invoke on a 6.6 IL2CPP player (E4 read here, E5). Whether `unityaot`'s managed `GetParameters()` copies the cached array again and how `Invoke` boxes were not read here. C part, deferred: no rule change: the Rule already says to cache `GetParameters()` results and that `Invoke` boxes, which holds under any IL2CPP shape (Z802-F07, E4/E5).
 - Also relevant: ALLOC-32 and ALLOC-38 (allocation-gc.md), COMP-10 (compiler.md), A16-F14 (homed in allocation-gc) for the `new T()` lowering.
 
 ### CSG-27: Seal leaf classes for correct exact-type equality, a simple `Dispose`, and cheaper type tests and array stores, not for devirtualization
@@ -379,6 +386,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C02-F33 says sealing enables Mono devirtualization (from A07-F08); settled by COMP-22: F03-F01 and F05-F03 (E4, homed in compiler) show Roslyn emits `callvirt` and Mono keeps it virtual for sealed overrides (see Conflicts).
 - Knowledge target: knowledge/csharp-rules/write-data-types.md:4 (fixes.md: knowledge/csharp-rules/write-data-types.md L4 "Mark classes `sealed`", missing condition); knowledge/compiler-runtime/devirtualization.md:7 (contradicts: "both the JIT and IL2CPP can turn a virtual call into a direct one"; fixes.md: knowledge/compiler-runtime/devirtualization.md L7); knowledge/compiler-runtime/runtime-compatibility.md:9 (fixes.md: knowledge/compiler-runtime/runtime-compatibility.md L9).
 - Verify: Mono timing of the array-store helper with sealed and unsealed element types.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono Release x64): reference stores into a `T[]` whose element class is sealed, unsealed, a literal null store and a one-field wrapper struct, medians of ns per store; changes: the Rule's 'cheaper array stores' sentence and the Backends line (C02-F33, A07-F10, E1).
 
 ### CSG-28: Keep static constructors and static initializers to constant data; build caches and pools in an explicit init at load time
 - Class: default; backend-specific (timing and checks)
@@ -390,6 +398,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/static-reset-no-domain-reload.md:9 (agrees: static constructors do not re-run); knowledge/csharp-rules/csharp-language-rules.md (missing: class-constructor timing per backend; fixes.md Gaps "Mono JIT facts used by inlining and static rules" is related).
 - Verify: which of `OnCodeInitializing`, `OnCodeUnloading`, `AutoStaticsCleanup` run in 6.6 players (name check only).
+- Verify result (2026-12-17, class A and C, deferred): A part: `AutoStaticsCleanup` registration compiles into Mono and IL2CPP players, not only the Editor (Z126-F08, E4); `OnCodeInitializing` and `OnCodeUnloading` are confirmed by name only (K12-F04, E1). C part, deferred: no rule change: the Rule names none of the three attributes and tells only that static constructors do not re-run with domain reload off (COMPAT-19), so whether the two callbacks run in players changes no sentence.
 - Also relevant: COMP-32, COMP-33, COMP-34 (compiler.md); CONC-09 (concurrency.md) for static constructors and threads; COMPAT-19 (unity-compat.md).
 
 ### CSG-29: Expect module initializers to run eagerly on IL2CPP and lazily on Mono; libraries that register through them need an explicit fallback
@@ -402,6 +411,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/static-reset-no-domain-reload.md (missing: module initializers run once per domain and on different triggers per backend); COMPAT-03 (unity-compat.md) carries the rule; this candidate adds the measured triggers.
 - Verify: module-initializer order in a real player against `RuntimeInitializeOnLoadMethod` callbacks.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): a two-assembly project whose module initializer and `[RuntimeInitializeOnLoadMethod]` methods (`BeforeSplashScreen`, `AfterAssembliesLoaded`, `BeforeSceneLoad`) each log a counter, read the order per backend; changes: the Backends line ('player startup order against Unity's own callbacks not checked') and the Rule's startup-time and ordering sentences (J05-F11, Z016-F05, E5/E4).
 - Also relevant: A02-F05 and A15-F10 (homed in unity-compat).
 
 ### CSG-30: Keep per-frame high-rate notifications on direct calls or C# events; use MessagePipe for decoupling, and pass large struct messages by `in` through a custom delegate
@@ -414,6 +424,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:7 (contradicts "Faster than a C# event"; fixes.md: knowledge/zero-gc/library-selection-more.md L7); knowledge/zero-gc/allocation-free-events.md:9 (fixes.md: knowledge/zero-gc/allocation-free-events.md L9, unverified there; CSG-16 gives the size condition).
 - Verify: ARM64 timings; MessagePipe with VContainer or Zenject (one-time resolve per publisher, not timed).
+- Verify result (2026-12-17, class D and C, deferred): D part: ARM64 timings are hardware-limited; the Backends line states the x64 Haswell-E core. C part, deferred: no rule change: a one-time MessagePipe resolve through VContainer or Zenject is not part of any Rule sentence; DI resolve costs are in CSG-31 (Z483-F02, E4).
 - Also relevant: ALLOC-22, ALLOC-24 (allocation-gc.md); Z483-F01 (homed in unity-compat) for the publish mechanism.
 
 ### CSG-31: Resolve dependencies once at construction; never resolve per frame or create a lifetime scope per spawned object
@@ -426,6 +437,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/design/design-anti-patterns.md:5 (agrees: DI at a composition root; missing: resolve cost and scope cost); knowledge/zero-gc/library-selection-more.md (missing: VContainer costs).
 - Verify: Zenject comparison (README's "5-10x faster than Zenject" not checked).
+- Verify result (2026-12-17, class A): Zenject comparison answered: Z802-F09 (6.6 IL2CPP and Mono Release players, i7-5930K): baked Zenject 0.76-1.0 us per singleton and 1.8-11 us per transient graph; Z802-F10: VContainer generated injectors 13x faster than baked Zenject on IL2CPP; Z802-F08: VContainer's '5-10x faster than Zenject' is a 2020 IL2CPP macOS chart against unbaked Zenject and since-deprecated IL weaving, not 6.6 evidence (E3). Candidate numbers to reconcile: Z802-F10 and Z802-F11 time a VContainer singleton at 147 ns (IL2CPP) and 81-88 ns (Mono) against the Rule's 73-129 and 46-47 ns (Z782-F02); different harness and stripping level, not shown wrong (Z802-F08, Z802-F09, Z802-F10, E5/E3).
 - Also relevant: COMP-36 (compiler.md) for `typeof` on IL2CPP hot paths; CSG-26 for reflection.
 
 ### CSG-32: Delete empty per-frame event functions; keep empty messages whose presence changes engine behaviour
@@ -438,6 +450,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/unity-api/code-hygiene.md:5 (missing condition: the `...` invites deleting any empty callback, without the `OnAnimatorMove` exception; not in fixes.md, see New errors); knowledge/unity-api/antipatterns-b10-b17.md:7 (agrees).
 - Verify: other messages whose presence changes behaviour (only `OnAnimatorMove` is documented here).
+- Verify result (2026-12-17, class B): another message whose presence changes behaviour: `OnAudioFilterRead` ('If OnAudioFilterRead is implemented, Unity will insert a custom filter into the audio DSP chain'; not supported on Web); `OnAnimatorIK` is called only when the Avatar is Humanoid and the layer has IK Pass on; read in the 6000.6.11f1 offline ScriptReference pages `MonoBehaviour.OnAudioFilterRead.html` and `MonoBehaviour.OnAnimatorIK.html`; other messages were not scanned page by page, and the Rule's list (only `OnAnimatorMove`) is short, not wrong (N02-F13, E1).
 
 ### CSG-33: Give every struct that is compared or hashed its own `IEquatable<T>`, `Equals(object)`, mixing `GetHashCode` and `==`; Unity's default struct equality allocates, collides and differs per backend
 - Class: hard (structs used as keys or compared in hot code)
@@ -458,6 +471,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (D12-F01's CoreCLR model is the source's claim, corrected by its own Unity reading; Z680-F01 confirms at run time the NaN difference that D12-F02 (homed in numerics) read from the source).
 - Knowledge target: knowledge/gc-allocation/boxing.md:18 (agrees: non-overridden `Equals`/`GetHashCode` box; missing: cost, collisions, NaN; fixes.md: knowledge/gc-allocation/boxing.md L— gap (Z680-F01, D01-F09, D12-F01)); knowledge/algorithms/collection-internals.md:6 (fixes.md: knowledge/algorithms/collection-internals.md L6 "Prefer int/enum keys" and L— gap (hash quality, NaN keys)).
 - Verify: ARM64 costs.
+- Verify result (2026-12-17, class D): ARM64 costs of default struct equality and hashing are hardware-limited; the Backends line states Mono x64 and IL2CPP x64 as timed (Z680-F01, E5).
 - Also relevant: ALGO-04 (algorithms-collections.md), COMP-26 (compiler.md), ALLOC-28 (allocation-gc.md), CSG-24.
 
 ### CSG-34: Keep properties field-cheap; make conversions, expensive, side-effecting or array-returning operations methods, and hoist engine array properties out of loops
@@ -481,6 +495,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: E07-F33 says Mono devirtualizes sealed or final targets (from A07-F08); settled by COMP-22: it does not (see Conflicts). The fix "drop unused `virtual`" stands, since a non-virtual method is a direct call on both backends (COMP-23).
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md (missing: no file collects these source-level fixes); knowledge/compiler-runtime/runtime-compatibility.md (fixes.md: knowledge/compiler-runtime/runtime-compatibility.md L— gap lists missing BCL APIs).
 - Verify: Unity timings for any of these (none timed).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already states the weights are not timed on Unity and rests each fix on IL or source evidence; a timing would add numbers, not change a fix (E02-F19, E07-F33, E2/E1).
 - Also relevant: D01-F12 (homed in strings-serialization) for culture-sensitive `IndexOf`; E01-F08 (homed in concurrency) for `Register` allocation; A13-F03 (homed in unity-compat) for `Stopwatch.GetTimestamp`; COMPAT-07 (unity-compat.md).
 
 ## Conflicts
