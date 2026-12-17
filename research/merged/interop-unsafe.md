@@ -30,6 +30,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:22 (agrees on the discipline; fixes.md: compiler-runtime/unsafe.md L22, backend split of "the safe API is already the same speed"); knowledge/compiler-runtime/unsafe.md:17 (fixes.md: compiler-runtime/unsafe.md L17, `GetArrayDataReference` missing); knowledge/memory-layout/struct-layout.md:20 (agrees: `BitConverter` or `Unsafe.As` for bit reinterpretation, on unmanaged types only, UNSAFE-07).
 - Verify: a Mono timing of `BitConverter.SingleToInt32Bits` against `Unsafe.As` (C02-F17 read IL2CPP output only).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono Windows x64 Release) timing `BitConverter.SingleToInt32Bits`, `Int32BitsToSingle` and `Unsafe.As<float, int>` in a 1,024-element loop, medians over repeated runs, plus the machine code of each; changes: the Rule's "same code as a pointer cast" claim, which holds only for IL2CPP (C02-F17), and the Mono preference between the forms. No later finding times it on Mono (C02-F17, E4).
 
 ### UNSAFE-03: Treat an Editor pass as no evidence for unsafe code; test in IL2CPP Development players with forced collections, and gate pointer checks on the collections-checks symbol
 - Class: default
@@ -41,6 +42,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/unsafe-correctness.md (missing: testing unsafe code in Unity); knowledge/compiler-runtime/unsafe.md:22 (extends item 3, the safe reference implementation and its test).
 - Verify: SharpFuzz on a netstandard2.1 build of a library shared with Unity (D04-F24 not tried).
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule already says SharpFuzz and `ilverify` run only on a plain .NET build and that Unity code uses randomized EditMode tests; a run would only show the tool works on a netstandard2.1 library, which the rule does not claim (D04-F24, Z126 skipped, E0).
 
 ### UNSAFE-04: Pin for lifetime, not relocation: `fixed` for the call, a pinning handle while a pointer leaves the frame, released after the last use
 - Class: hard
@@ -61,6 +63,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/cost-model.md:18 (fixes.md: memory-layout/cost-model.md L18); knowledge/compiler-runtime/unsafe.md (missing: no lifetime rule); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: Mono's own bdwgc interior-pointer build flag (D04-F02 rests on the probe); how Unity's Mono build scans native stacks (C06-F20).
+- Verify result (2026-12-17, class A): the interior-pointer flag is settled from build flags and a run: stack and register words keep an object alive through an interior address on every platform; heap words accept interior offsets only with `ALL_INTERIOR_POINTERS` (IL2CPP everywhere, Mono outside Windows), and on Windows Mono (player and Editor) 0 of 64 interior-pointer holders in pointer-free objects survived; the Mono-outside-Windows part was read from build flags, not run. Native stacks are scanned as stack words, interior pointers included (Z010-F04, L08-F01, E4 for Windows, E1 for the build flags).
 
 ### UNSAFE-05: Pin with a `GCHandle` only objects that contain no references
 - Class: hard
@@ -72,6 +75,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: the IL2CPP throw in a player.
+- Verify result (2026-12-17, class C, deferred): no rule change: libil2cpp `IsObjectPinnable` and `GCHandle.cpp` give the throw at E1 and the rule already says it was not run; a player run could only confirm it (D04-F04, E1).
 
 ### UNSAFE-06: Never let a pointer, `ref` or span to stack memory outlive its frame; `MemoryMarshal.CreateSpan` gets no lifetime check in Unity
 - Class: hard
@@ -84,6 +88,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:6 (fixes.md: csharp-rules/write-zero-alloc-strings-closures-buffers.md L6, "current frame" means the current method); knowledge/span-simd-concurrency/span-family.md (missing: CreateSpan lifetime); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: whether `-warn:8` in a `csc.rsp` makes CS9123 appear in a Unity project (D04-F17 did not test it).
+- Verify result (2026-12-17, class C): probe to build: "Editor-only" Unity project with `-warn:8` (and `-warn:9999`) in a `csc.rsp` and an async method taking `&local` and returning `&local`; read the compiler output for CS9123; changes: the Rule's sentence that CS9123 belongs to warning wave 8 and Unity warns about none of this (the warning-level part). A03-F02 and A03-F03 only show where `csc.rsp` lines land in the response file (D04-F17 did not test it; E4).
 
 ### UNSAFE-07: Never move references with raw memory operations, and never reinterpret between reference and value fields
 - Class: hard
@@ -96,6 +101,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/gc-modes-heap-behavior.md:9 (extends: barriers cost time, and raw copies that skip them lose references); knowledge/memory-layout/struct-layout.md:20 (agrees for unmanaged types; fixes.md: memory-layout/struct-layout.md L20); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: a reproduction of a lost reference under Incremental GC.
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule is an unconditional prohibition ("never"), and a missed write barrier needs a racing incremental slice that a probe cannot force on demand; the mechanism is read from libil2cpp and Mono source (D04-F05, E1).
 
 ### UNSAFE-08: Keep every managed `ref` inside its object; do arithmetic that may leave it on pinned or unmanaged pointers
 - Class: hard
@@ -120,6 +126,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: K08-F15 (no stack protector at NDK `-O2`) against H01-F05 and Z011-F04: settled for Android by COMP-15 (Unity's own compile flags add `-fstack-protector`).
 - Knowledge target: knowledge/compiler-runtime/il2cpp-check-stripping.md (missing: pointer and `ref` dereferences are never checked, with or without `Il2CppSetOption`); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: what an IL2CPP player does on a null array in `fixed` (K08-F15 not run); Burst behaviour on a null pointer (D04-F08 by source).
+- Verify result (2026-12-17, class C): Burst part kept, probe to build: "Burst job" dereferencing a null pointer and an unmapped address (in the Editor with safety checks on and off, and in a Burst-compiled Release player build if one is affordable), recording crash against exception; changes: the Rule's "(Burst by source the same)" and "Burst crash" wording and the title. IL2CPP part: class C, deferred: no rule change: the rule already says to validate arrays before `fixed` whatever a Windows x64 player shows (K08-F15 compiled the ARM64 C++, not run, E4; D04-F08, E4).
 
 ### UNSAFE-10: Pin arrays and spans once, outside the loop, with the `fixed` form that matches whether the buffer can be empty
 - Class: default
@@ -132,6 +139,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: A16-F22 (the plain form tolerates empty arrays) against K08-F15 (clang removed the test on IL2CPP): settled by reading K08-F15's probe, whose code dereferences the pointer unconditionally after `fixed`; code that tests the pointer keeps the branch (a probe would confirm, see Verify).
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:11 (agrees: `fixed` pointer scan; missing: empty-array behaviour, pin once outside loops).
 - Verify: Mono and IL2CPP timings of the pin forms (E02-F03 is CoreCLR); an IL2CPP clang probe that tests the pointer before use.
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono and IL2CPP Windows x64 Release) timing the five `fixed` forms (array, `&arr[0]`, span, `MemoryMarshal.GetReference`, string) once per call and in a loop, plus an IL2CPP probe that tests the pointer before use and inspects the C++ for the kept null test; changes: the Rule's "one compare and branch per pin" cost claim, the Backends line ("measured only on CoreCLR") and the Conflicts note on K08-F15 (E02-F03 is CoreCLR, E2; A16-F22, K08-F15, E4).
 
 ### UNSAFE-11: Never write through a pointer into a string, a literal or `static readonly` data
 - Class: hard
@@ -143,6 +151,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: the three-backend divergence in one program (D04-F09 is assembled from sources).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono and IL2CPP Windows x64 Release) plus a "Burst job": one program that writes a `static readonly int` through `Unsafe.AsRef` before and after the reading method was compiled and logs what each backend reads; changes: the Rule's three-result sentence (now assembled from sources, E1, to E4) and its Backends line. No later finding runs the combination (D04-F09, A07-F14, B03-F06, A06-F12, E1).
 
 ### UNSAFE-12: Reinterpret bytes as structs only for unmanaged types with validated `bool`, enum and length fields; never make a `bool` by reinterpretation
 - Class: hard
@@ -155,6 +164,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:3 (fixes.md: zero-gc/serialization-packets.md L3, which cites D04-F13); knowledge/compiler-runtime/unsafe.md:7 (fixes.md: compiler-runtime/unsafe.md L7 lists the preconditions as unverified; D04-F13 and LAYOUT-02 supply them).
 - Verify: Burst with denormalized bools; IL2CPP C++ compiled and run with a byte of 2.
+- Verify result (2026-12-17, class C): probe to build: "Burst job" and "managed player" (IL2CPP Windows x64 Release, plus the IL2CPP C++ compiled with a byte of 2 in a `bool` field, parameter and array element); changes: the Rule's last sentences on IL2CPP ("undefined behaviour", C++ not compiled) and the Backends note "Burst not checked for denormalized bools". No later finding runs it (D04-F14, E4).
 
 ### UNSAFE-13: Validate every variable `stackalloc` length before allocating, and clear large `stackalloc` buffers yourself on Windows Mono
 - Class: hard
@@ -167,6 +177,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none (Z007-F01 corrects the "`localsinit` means fully zeroed" assumption of A03-F08, A15-F07, A08-F16 and A14-F09, as LAYOUT-21 and COMP-41 already note).
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:9 (fixes.md: compiler-runtime/function-pointers.md L9); knowledge/csharp-rules/csharp-language-rules.md:9 (fixes.md: csharp-rules/csharp-language-rules.md L9, first entry); knowledge/zero-gc/three-tier-buffers.md:7 (missing: length validation; fixes.md: zero-gc/three-tier-buffers.md L7, through LAYOUT-21).
 - Verify: macOS, Linux and Windows x86 Mono zeroing (correct by source only); the IL2CPP huge-length path compiled and run; whether a later 6000.6 patch fixes the Mono bug (HANDOFF Open decisions: report to Unity and upstream).
+- Verify result (2026-12-17, class D, C deferred and E): D part: hardware-limited (macOS, Linux, Windows x86 Mono zeroing); the rule states the limit: correct by source only. C, deferred: no rule change for the IL2CPP huge-length path: the rule already says to validate the length and the generated overflow check is read from the C++ (D04-F15, E4). E part: whether a later 6000.6 patch fixes the Mono bug needs a newer 6.6 patch install and Mark deciding to report it to Unity and upstream (already in HANDOFF Open decisions) (Z007-F01, E1 for the source, E4 for Windows x64).
 
 ### UNSAFE-14: Treat rented, recycled and opt-out memory as garbage until written; never send or save beyond the bytes written
 - Class: hard
@@ -179,6 +190,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: D04-F20 says Mono ignores `[SkipLocalsInit]` (citing A11-F08); A03-F08 and Z007-F02 show Mono x64 drops the `stackalloc` clear: settled by COMP-41 (see New errors).
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:13 (agrees: "never read before being fully overwritten"; fixes.md: compiler-runtime/function-pointers.md L10, through COMP-41); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:6 (fixes.md: csharp-rules/write-zero-alloc-strings-closures-buffers.md L6, the `ArrayPool` entry, which cites D04-F20); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: none beyond COMP-41's.
+- Verify result (2026-12-17, class A): no open part of its own; the open parts are COMP-41's Verify lines, triaged in the compiler merge (UNSAFE-14 rests on COMP-41, A03-F08, Z007-F02, E4).
 
 ### UNSAFE-15: Index `fixed` buffers only with validated indices; expose them through a checked span or use `FixedList`
 - Class: hard
@@ -215,6 +227,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none (K12-F07's remark that GC handle access takes a global lock rests on C11-F09, which Z007-F05 corrects; see New errors).
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md (missing: CoreCLR forward-compatibility rules for unsafe code); new file knowledge/compiler-runtime/unsafe-correctness.md.
 - Verify: J09-F04's helpers on ARM64 and 32-bit targets (x64 only).
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 and 32-bit targets); the rule states the limit ("64-bit layouts checked", x64 only): J09-F04's probe ran on x64 Mono and IL2CPP only (J09-F04, E4).
 
 ### UNSAFE-18: Read binary data with typed loads after one bounds check per record; misaligned typed loads are undefined in IL2CPP's C++
 - Class: backend-specific (Mono read cost); hard (misaligned typed loads on IL2CPP 32-bit ARM)
@@ -227,6 +240,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:3 (contradicts its `BinaryPrimitives` recommendation for Mono hot paths; fixes.md: zero-gc/serialization-packets.md L3, which cites F02-F11).
 - Verify: IL2CPP timings of the read forms; misaligned 8-byte and `double` reads in an ARMv7 IL2CPP player (hardware-limited); 32-bit x86 Mono.
+- Verify result (2026-12-17, class C and D): C part kept, probe to build: "managed player" (IL2CPP Windows x64 Release) timing the same read forms as F02-F11 (`ReadInt32LittleEndian`, `MemoryMarshal.Read`, `BitConverter.ToInt32`, `ReadUnaligned`, `Unsafe.As`, `fixed` pointer) in a 1,024-read loop; changes: the Rule's "probably cheap on IL2CPP, not timed" and the Backends line. D part: misaligned 8-byte and `double` reads in an ARMv7 IL2CPP player are hardware-limited; the rule states the fault risk as untested. 32-bit x86 Mono: class C, deferred: no rule change, the rule cites no x86 figures (A19-F07, F02-F11, E1, E4, E5).
 
 ### UNSAFE-19: Never block-copy overlapping ranges with `cpblk`-based APIs; on Mono copy small fixed blocks as struct assignments and clear with `Span<T>.Clear`
 - Class: hard (overlapping copies); backend-specific (Mono costs)
@@ -247,6 +261,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/memory-layout/copy-clear-fill.md (proposed by LAYOUT-23; fixes.md: Gaps "Block copy and clear costs", closest file memory-layout/advanced-allocation.md).
 - Verify: IL2CPP timings of the small-block forms; ARM64 Mono; what the platform C++ compilers make of constant-size `memcpy` (A19-F05 did not inspect it).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (IL2CPP Windows x64 Release) timing 16- and 64-byte struct assignment, `Unsafe.CopyBlock`, `Buffer.MemoryCopy`, `Span<byte>.CopyTo` and clears, plus the machine code of the constant-size `memcpy` under MSVC or clang as Unity builds it; changes: the Rule's IL2CPP sentence ("the C++ compiler can expand them", now codegen only) and the Backends line (IL2CPP timed for the struct-array copy only). ARM64 Mono part is class D: hardware-limited (ARM64); the rule states the limit (A19-F05, Z016-F06, J05-F14, E1, E4, E5).
 
 ### UNSAFE-20: Write pointer-sized arithmetic with `nint`/`nuint`, not `IntPtr`; prefer `int` indices on 32-bit targets
 - Class: default
@@ -259,6 +274,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md (missing: `nint` against `IntPtr` arithmetic).
 - Verify: timings on a 32-bit target (ARMv7 or wasm32; hardware-limited); whether MSVC and clang inline the converted `IntPtr` operators.
+- Verify result (2026-12-17, class D and C deferred): D part: hardware-limited (ARMv7 and wasm32 timings); the rule states the limit ("the 32-bit cost is not measured"). C, deferred: no rule change for MSVC and clang inlining of the converted `IntPtr` operators: the rule already says "inlined only if the C++ compiler sees across translation units" (A14-F24, A15-F08, A15-F09, E4).
 
 ### UNSAFE-21: Size unmanaged buffers with `sizeof(T)` or `UnsafeUtility.SizeOf<T>()`, never `Marshal.SizeOf`
 - Class: hard
@@ -301,6 +317,7 @@ Reading notes: each homed finding ID has exactly one home, either in one candida
 - Conflicts: C11-F09 (every `GCHandle.Target` read takes a global mutex) against Z007-F05 (strong handles take no lock on either backend): settled by Z007-F05's machine code and source reading (fixes.md Gaps "`GCHandle` and `ConditionalWeakTable` cost" records it).
 - Knowledge target: fixes.md: Gaps "`GCHandle` and `ConditionalWeakTable` cost" (closest file knowledge/gc-allocation/managed-allocation-checklist.md, which has no line on it).
 - Verify: an IL2CPP timing of strong and weak `Target`; whether a later 6000.6 patch takes PR #2257.
+- Verify result (2026-12-17, class C and E): C part kept, probe to build: "managed player" (IL2CPP Windows x64 Release) timing strong and weak `GCHandle.Target` get and set, with Incremental GC on and off, like the Mono rows of Z007-F05; changes: the Rule's Backends line ("IL2CPP (source)") and the numbers for IL2CPP. E part: whether a later 6000.6 patch takes unity-main PR #2257 needs a newer 6.6 patch install from Mark (Z007-F05, A07-F22, E4, E3).
 
 ### UNSAFE-24: Take each function pointer once, after its target has run, into a static table; never compare function pointers or hand a managed one to native code
 - Class: hard (identity and native use); backend-specific (Mono cost)
