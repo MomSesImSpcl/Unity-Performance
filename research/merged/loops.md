@@ -197,6 +197,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: I01-F24 (block form; float argmin stays scalar in Burst) versus Z326-F03 (the value-plus-index vector form vectorizes floats and is faster): settle by adopting Z326-F03's form for floats and keeping I01-F24's block form as the int alternative.
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:7 (BCL `Math.Min/Max` "already optimal and vectorizable"; missing the Burst `math.min` condition; HANDOFF lists a contradiction from Z162); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: ARM timing; the NaN fix-up cost on x86.
+- Verify result (2026-12-17, class D (ARM timing: hardware-limited, the rule states the limit) and class C, deferred: no rule change (the x86 NaN fix-up is part of the `math.min` form the rule already prescribes and Z326-F03 timed; a separate cost would not change the shape) (Z326-F03, I16-F02, E5/E4).
 
 ### LOOPS-17: In Burst, write early-exit searches with explicit multi-vector compares
 - Class: backend-specific (Burst)
@@ -208,6 +209,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: H02-F05 (only constant-size local buffers vectorize) versus Z069-F02 (also `static readonly` arrays and `math.min`-capped buffers): Z069-F02 refines it from LLVM source and probes; settle by adopting Z069-F02's condition.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:31-33 (missing the early-exit limit); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: ARM timing.
+- Verify result (2026-12-17, class D: hardware-limited (ARM timing); the rule states the limit (H02-F05, Z069-F02, E4).
 
 ### LOOPS-18: On Mono and IL2CPP, search with a plain array loop or SWAR, not the class library's vector paths
 - Class: backend-specific (Mono, IL2CPP)
@@ -219,6 +221,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:25 contradicts for Unity ("Check the BCL first ... don't hand-write what the BCL already vectorized": Unity's BCL search is scalar); HANDOFF also notes that libraries using `Vector<T>` without an acceleration check run 3-10x slower than a scalar loop in Unity.
 - Verify: IL2CPP timing of plain loop, span `IndexOf` and SWAR.
+- Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP Windows x64 Release timing of a plain array search loop, `AsSpan().IndexOf` and a `ulong` SWAR search; changes: LOOPS-18 Backends line ("IL2CPP not timed") and the claim that the plain loop is fastest there (M06-F05, E02-F10, E5/E1).
 
 ### LOOPS-19: Keep run-time division and modulo out of loop bodies
 - Class: conditional (a division or remainder per element by a loop-invariant run-time value)
@@ -230,6 +233,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (strength reduction; missing everywhere).
 - Verify: Mono and IL2CPP timing of `% n` against the conditional subtract.
+- Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of `(i + 1) % n` against the conditional subtract and of a modular sum; changes: LOOPS-19 Backends line ("not probed") and whether the compare-and-subtract advice holds on managed backends (I06-F01, I01-F38, E4/E1).
 
 ### LOOPS-20: Make loop branches predictable first; use branchless forms only for unpredictable conditions and check the generated code
 - Class: benchmark-dependent
@@ -241,6 +245,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings.
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:4-6 (agrees: branchless only for random branches, read the assembly; :5 "the JIT usually already emits cmov" is wrong for Unity's Mono beyond single-instruction integer selects); :9-11 agrees (make branches predictable).
 - Verify: ARM timing of the branch-free binary search; the Mono early-exit layout gain (E0 for its size).
+- Verify result (2026-12-17, class D (ARM timing of the branch-free binary search: hardware-limited, the rule states the limit) and class C: probe to build: "managed player" Mono Windows x64 Release timing of an early exit inside a tight loop against the same exit moved after the loop with `break`; changes: LOOPS-20 Mechanism and the "move it after the loop" advice (E0 size, K03-F01) (Z483-F10, E06-F04, E4/E0).
 
 ### LOOPS-21: Hoist invariant branches and computations by hand on Mono and IL2CPP; Burst does it itself
 - Class: backend-specific
@@ -252,6 +257,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/optimization-ladder.md:10 (L3 Compiler lists no loop transforms; missing); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono timing of a hand-unswitched loop; IL2CPP MSVC unswitching.
+- Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP Windows x64 Release, read the MSVC C++ and asm of a loop with an invariant `bool` mode test for unswitching; changes: LOOPS-21 Backends line ("MSVC not covered"); and class C, deferred: no rule change (Mono timing of a hand-unswitched loop: the rule already limits hand unswitching to measured hot loops) (H03-F05, H03-F17, E4).
 
 ### LOOPS-22: Peel a special first or last iteration by hand in Burst
 - Class: backend-specific (Burst)
@@ -263,6 +269,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (missing).
 - Verify: probe and time the hand-peeled form (Z069-F05 did not probe it separately).
+- Verify result (2026-12-17, class C: probe to build: "Burst job" X64_SSE4 and AVX2 timing and asm of a hand-peeled first-or-last iteration against the in-loop special case; changes: LOOPS-22 Rule (whether peeling pays at all) and its Evidence level (H03-F07, Z069-F05, E4).
 
 ### LOOPS-23: Fuse, split and interchange loops by hand; Burst does none of it
 - Class: conditional
@@ -274,6 +281,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/data-oriented-pipeline.md:14 (agrees: merge steps that read the same data); proposed knowledge/compiler-runtime/loop-optimization.md (fission and interchange missing).
 - Verify: recheck the pass list after a Burst upgrade (LLVM version changes between releases); timing of a fused against a two-pass job.
+- Verify result (2026-12-17, class E: Mark decides whether to recheck the pass list on a newer Burst than the 2.0.0 shipped with 6000.6.11f1 (none installed); and class C: probe to build: "Burst job" timing of a fused loop against two passes over the same data; changes: LOOPS-23 Do-not-apply conditions and the fuse advice (H03-F01, H03-F14, E4).
 
 ### LOOPS-24: Do not hand-unroll by default
 - Class: benchmark-dependent
@@ -286,6 +294,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/optimization-ladder.md:5-12 (no loop-level layer; missing); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono timing of a hand-unrolled scalar loop; Burst timing of a 2x to 4x hand unroll of a rolled loop.
 - Build pass (2026-12-12, Z821-F04, E2 native x86, inference E0; folded 2026-12-17): finding-level: G04-F01 item (d) overstates return mispredictions in recursion. On Intel only returns that unwind more than 16 levels below the deepest point reached mispredict (a balanced depth-20 tree walk loses at most about 60 of two million returns); a degenerate chain unwound in one go pays about D - 16 mispredictions of about 22 cycles each on Haswell. Converting recursion to an explicit stack still removes call overhead and stack-depth risk (LAYOUT-22), not prediction cost.
+- Verify result (2026-12-17, class C: probe to build: "managed player" Mono Windows x64 Release timing of a 1x and 4x hand-unrolled scalar loop; changes: LOOPS-24 Do-not-apply line ("hand unrolling may help but was not measured") and class C: probe to build: "Burst job" timing of a 2x to 4x hand unroll of a rolled loop; changes: the "gains nothing" claim and the Evidence level. The Build pass line (Z821-F04) corrects G04-F01 item (d), which the candidate does not cite for return mispredictions: candidate text not wrong (H03-F06, G04-F01, Z821-F04, E4/E2).
 
 ### LOOPS-25: Give hot Burst loops whole ranges; no opaque call per element
 - Class: backend-specific (Burst)
@@ -297,6 +306,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:11 contradicts ("a `[BurstCompile]` static method plus a function pointer is a good way to speed up a single math-heavy function in place": true only for batch-sized calls).
 - Verify: 6.6 timing of a per-element function pointer against inline code.
+- Verify result (2026-12-17, class C: probe to build: "Burst job" (Burst 2.0.0, 6.6) timing of a per-element function pointer call against inline code, predictable and unpredictable choice; changes: the LOOPS-25 Rule's "2.7x to 5x" evidence and the do-not-apply cost claim (K07-F04 was Burst 1.2.3, E3; Z793-F08 times only the managed-to-Burst call) (K07-F04, B03-F27, E3).
 
 ### LOOPS-26: Guard loops that must vectorize with Loop.ExpectVectorized, knowing its limits
 - Class: backend-specific (Burst; API labelled experimental in the 6.6 Manual)
@@ -308,6 +318,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (the Manual says it gives no error inside `if`; B06-F13 saw BC1321 there in 6000.6.11f1).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:10 (Inspector only; missing the compile-time check).
 - Verify: behaviour after the API leaves experimental status; whether a scripting-define guard (for example `#if !UNITY_WEBGL`) keeps the check on other targets and out of Web builds (not probed).
+- Verify result (2026-12-17, class B (a `#if !UNITY_WEBGL` guard: `UNITY_WEBGL` is a documented Web player scripting symbol in the 6000.6.11f1 Manual `scripting-symbol-reference.html:216`, so the call stays compiled on every other target and is removed from Web builds; C# preprocessor semantics, not probed in a Web build) and class E (behaviour after the API leaves experimental status needs a later Unity release, none installed; Mark decides when to recheck) (B06-F16, B06-F13, Z792-F02, E1/E4).
 
 ### LOOPS-27: Never stackalloc inside a loop body
 - Class: hard (memory safety: a stack overflow cannot be caught)
@@ -319,6 +330,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/three-tier-buffers.md:7 contradicts ("Don't repeatedly stackalloc large amounts inside a loop" should be "never inside a loop").
 - Verify: Burst behaviour.
+- Verify result (2026-12-17, class C, deferred: no rule change (the rule is a hard "never" that stays whichever way Burst behaves; Z069-F04 already notes variable-size `stackalloc` blocks Burst inlining) (C12-F07, Z069-F04, E1/E4).
 
 ### LOOPS-28: Never poll a shared flag with a plain read in a loop
 - Class: hard (correctness)
@@ -330,6 +342,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:9-10 (spinning guidance; missing the plain-read polling trap).
 - Verify: Mono and IL2CPP behaviour of the same loop on 6.6.
+- Verify result (2026-12-17, class A: IL2CPP clang deletes a polling loop on a plain field, MSVC turns it into an endless loop, Mono runs it by accident; Burst deletes it too (Z055-F02, H03-F10, E4).
 
 ### LOOPS-29: Treat small loop timing shifts after unrelated edits as code placement; do not pad or invert loops by hand
 - Class: benchmark-dependent
@@ -341,6 +354,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md (no code-placement row; missing, also named in HANDOFF).
 - Verify: none beyond adding the row.
+- Verify result (2026-12-17, class A: nothing to verify beyond the row; adding the row is a rules-phase edit (E04-F07, Z341-F05, E4/E1).
 
 ## Conflicts
 
