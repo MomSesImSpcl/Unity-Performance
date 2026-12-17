@@ -1919,7 +1919,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z803 | Reflex (Unity DI container) | https://github.com/gustavopsantos/Reflex | done | Z802.md (with Z802) |
 
-| Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | done | Z804-F01..F05 (Z804.md): F01 CoreCLR lookup cost does not apply (Mono specializes, IL2CPP shared body calls direct; nested-class generic statics use RGCTX); F02 IL2CPP generic depth; F04 struct pipeline vs System.Linq vs loop, IL2CPP step to fully shared at 8 operators (39 ns, slower than System.Linq); F05 --maximum-recursive-generic-depth=20 removes the step (3.1x), i7-5930K |
+| Z804 | dotnet/runtime discussion 77192 | https://github.com/dotnet/runtime/discussions/77192 | done | Z804-F01..F06 (Z804.md): F01 CoreCLR lookup cost does not apply (Mono specializes, IL2CPP shared body calls direct; nested-class generic statics use RGCTX); F02 IL2CPP generic depth; F04 struct pipeline vs System.Linq vs loop, IL2CPP step to fully shared at 8 operators (39 ns, slower than System.Linq); F05 --maximum-recursive-generic-depth=20 removes the step (3.1x), i7-5930K; F06 W^k/P^k past the limit about 10/15 ns per shared level (k=16: 102/160 ns, 16x/9x depth 20, 2.5x/4.2x Mono), i7-5930K |
 
 | Z805 | Unity forum: IL2CPP max nested generic types | https://forum.unity.com/threads/il2cpp-max-nested-generic-types.540534/ | done | Z804-F02, F03: IL2CPP specializes only depth <=6 (method counts a level), silent fully shared fallback beyond; --maximum-recursive-generic-depth via SetAdditionalIl2CppArgs works; GVM iterations |
 
