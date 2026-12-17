@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md (missing tail handling; fixes.md: simd.md L— gap already lists LOOPS-12's tail order; this entry adds the padding shapes and the neutral-filler tail copy); knowledge/compiler-runtime/unsafe.md (missing: reading past an allocation needs slack the code allocated itself).
 - Verify: Burst timing of a padded short-record parser against the scalar-tail form on SSE4 and ARMV8A.
+- Verify result (2026-12-17, class C (x64 part) and D (ARM64 part)): class C: probe to build: Burst job a padded short-record parser against the scalar-tail form on X64_SSE4, with the buffer-contract tail copy included; changes: Extends LOOPS-12 Rule and Backends line ("all architectures", "not probed": the padded form could lose for short records). Class D: hardware-limited (ARMV8A_AARCH64 timing, no ARM64 device); the rule states the limit.
 
 ### Extends LOOPS-18: The SWAR zero-byte test is sound and cheap on every Unity backend; locate the byte with tzcnt
 - Class: default (adds codegen evidence to LOOPS-18's SWAR step)
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none. I15-F09 says `Span<T>.IndexOf` on Mono and IL2CPP "may already" work word at a time (citing E02-F05); fixes.md simd.md L25 records Unity's `IndexOf(char)` as a 4-way unrolled loop and string and span equality as 8 bytes per step, so LOOPS-18's plain-loop advice stands; see Verify.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:25 (contradicts for Unity; fixes.md: simd.md L25 missing backend split already covers it, this entry adds the SWAR locate step); proposed knowledge/compiler-runtime/loop-optimization.md (LOOPS-18).
 - Verify: IL2CPP timing of a plain byte loop, `span.IndexOf(byte)` and the SWAR word loop (LOOPS-18 Verify), and read Unity's `SpanHelpers.IndexOf(ref byte, byte, int)` to settle whether the non-vector path is unrolled bytes or words.
+- Verify result (2026-12-17, class A for the read part, C for the timing part): Unity's non-vector `SpanHelpers.IndexOf(byte)` and `IndexOfAny(byte)` test one byte per compare, unrolled 8 then 4 then 1, not words, because the `Vector<T>` branches are dead (E02-F05, E1 mono/corefx 5b4edb9b `SpanHelpers.Byte.cs`; A12-F10, E4 IL; E01-F10 for the char version, unrolled by 4). Class C: probe to build: managed player (Mono + IL2CPP Windows x64 Release) timing of a plain byte loop, `span.IndexOf(byte)` and the SWAR word loop at 16 B, 256 B and 64 KB; changes: Extends LOOPS-18 Rule (plain loop against SWAR advice) and Backends line.
 
 ### LOOPS-30: Cache-block large compute-bound kernels after register blocking: tile to the smallest target L2 and order tiles for reuse
 - Class: architecture-specific; benchmark-dependent
@@ -40,6 +42,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (loop tiling; LOOPS-15 already names it missing everywhere); knowledge/algorithms/cache-friendly-layout.md:8 (extends: hands prefetching off; fixes.md: cache-friendly-layout.md L— gap says no topic covers prefetching and the Burst intrinsic is unverified: I16-F05 shows `Common.Prefetch` exists and compiles in Burst 2.0).
 - Verify: a tiled Burst job against the untiled one on x64 and ARM64; whether Z-order beats plain row-major tile order once slices fit L2; prefetch distance on more than one core.
+- Verify result (2026-12-17, class C (x64 parts) and D (ARM64 part)): class C: probe to build: Burst job a tiled against an untiled kernel on X64_SSE4 and AVX2 with slice sizes below and above the 256 KB L2, and Z-order against row-major tile order once slices fit L2; changes: LOOPS-30 Rule (the Z-order example and the pdep step, the slice-size advice) and the Backends line (timings are native C++ I16-F05, E2). The prefetch distance on more than one core is class C, deferred: no rule change (the rule already says keep prefetch only if measured). Class D: hardware-limited (ARMV8A_AARCH64 tiled timing, `prfm` effect); the rule states the limit.
 
 ### Extends NUMERICS-29: Per-target lowering of countbits, tzcnt, lzcnt and ceilpow2
 - Class: backend-specific (Burst target), default otherwise
@@ -51,6 +54,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none; B15-F12 is a further E4 reading for the settled `lzcnt` conflict in numerics.md (I15-F03 versus I15-F01 and Z092: `bsr` plus `xor`).
 - Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md (NUMERICS-29); add the per-target table and the `ceilpow2` cost.
 - Verify: `tzcnt` on X64_SSE4 (B15-F12 names only SSE2 and AVX2); Mono and IL2CPP timing of the managed `lzcnt` against a De Bruijn table (NUMERICS-29 Verify).
+- Verify result (2026-12-17, class A for the SSE4 part, C for the managed timing part): `math.tzcnt` on X64_SSE4 is `rep bsf` with a preset (32 for `uint`, 64 for `ulong`) for a zero input, which runs as `bsf` on CPUs without BMI1; the `tzcnt` instruction appears only on AVX2 (I08-F07, I01-F26, I06-F10, B06-F14, E4); add X64_SSE4 to this candidate's `tzcnt` line (no candidate text error, an omission B15-F12 already marked). Class C: probe to build: managed player (Mono + IL2CPP Windows x64 Release) timing of the managed `math.lzcnt` against a De Bruijn table and of `math.countbits` against SWAR; changes: this Extends Rule's managed-fallback sentence and NUMERICS-29 (use `math.lzcnt`) Backends line.
 
 ## Conflicts
 
