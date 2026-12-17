@@ -25,6 +25,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: I11-F13 names the element-fill-then-vector-load shape as a risk in Burst (unverified there); G04-F02's probe (E4) shows Burst removes it for a visible local buffer and keeps it only across non-inlined struct returns and data written by other code. Settled in favour of G04-F02 for local buffers.
 - Knowledge target: new file knowledge/cpu-architecture/store-forwarding.md (no knowledge file mentions store forwarding; grep `store.forward` finds nothing); knowledge/span-simd-concurrency/simd.md (missing: build vectors in registers, not from a just-written array).
 - Verify: Burst timing of the sret helper inlined versus not on Haswell-E (possible on the test machine); the same shapes in IL2CPP clang and MSVC output; Arm cores other than Apple (no source covers their forwarding rules).
+- Verify result (2026-12-17, class C (IL2CPP shapes), class C deferred (Burst timing) and class D (non-Apple Arm)): probe to build: "managed player" IL2CPP Windows x64 Release of a method returning a struct larger than 16 bytes, not inlined, plus the element-fill-then-`float4`-read shape, and read the MSVC machine code of `GameAssembly.dll` (no timing); changes: the Backends line's "not probed" for IL2CPP and the "decides the same way" wording. Deferred, no rule change: Burst timing of the sret helper inlined versus not on Haswell-E (the rule gives no number for it and already says to let helpers inline). Other Arm cores: hardware-limited (no source covers their forwarding rules); the rule states the limit (G04-F02, E4; CPU-01 Verify text).
 
 ### CPU-02: Leave `vzeroupper` to Burst; check native AVX plug-ins for SSE/AVX transition penalties
 - Class: conditional (Burst AVX2 target; native plug-ins built with AVX)
@@ -43,6 +44,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Zen 2 and Zen 3 transition cost about 100 cycles (AMD guides, G11-F14) against about 130 (Agner, G04-F06); same advice, no code consequence; quote both as a range.
 - Knowledge target: new file knowledge/cpu-architecture/x86-vector-isa-costs.md; knowledge/span-simd-concurrency/simd.md:27-29 (Route B; fixes.md: simd.md L29 missing condition lists the Burst intrinsics; add that `vzeroupper` is automatic).
 - Verify: which `/arch` switch IL2CPP Windows player builds use; Mono x64 JIT float encodings (legacy SSE expected, not verified).
+- Verify result (2026-12-17, class C): probe to build: "managed player" IL2CPP Windows x64 Release: read the `cl.exe` command line of the generated build (which `/arch:` switch is passed; the Editor's `Bee.Toolchain.VisualStudio.dll` only lists the options `/arch:AVX2`, `/arch:AVX`, `/arch:SSE2`, `/arch:SSE`, not which is chosen) and, in a Mono player, a disassembly of JIT-compiled float code (legacy SSE versus VEX); changes: the Backends line's "was not checked" and the "leaves no dirty upper state to Mono, IL2CPP" wording if either emits VEX 256-bit code (Bee.Toolchain.VisualStudio.dll string scan, E4; no finding settles the default).
 
 ### CPU-03: Measure Burst AVX2 against SSE4 with the real job length, spacing and target CPUs before relying on AVX2
 - Class: benchmark-dependent; architecture-specific
@@ -63,6 +65,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (fixes.md: burst.md L3 "targeting the CPU ... (ARM NEON)" is an unverified entry that asks to name targets and conditions; this adds per-core AVX2 conditions); new file knowledge/cpu-architecture/x86-vector-isa-costs.md.
 - Verify: Mark's i7-5930K is Haswell-E: no Skylake-family warm-up, no Zen 1 halves, no server license, so none of (a) to (c) can be timed on the test machine (hardware-limited); the default target set (Conflicts).
 - Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): Conflicts settled: a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (only without a saved `BurstAotSettings_*.json`), so default builds run AVX2 code on every CPU that passes the AVX2 check and (a) to (c) apply to them; the fallback a default build offers is SSE2, not SSE4 (SSE4 only when a project selects it). Per-core timings stay hardware-limited.
+- Verify result (2026-12-17, class A (default target set) and class D (timing)): the default target set is answered by the Build pass line above (Z793-F05, E4): AVX2 plus SSE2, so (a) to (c) apply to default builds; the per-core timings need Skylake-family, Zen 1 and Skylake-SP hardware and stay hardware-limited, the rule states the limit (Z793-F05, E4; verify-plan class D).
 
 ### CPU-04: Ship scalar pdep/pext in Burst only where the target population excludes Zen 1, Zen+ and Zen 2; Burst cannot tell them apart at run time
 - Class: architecture-specific
@@ -75,6 +78,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: I15-F06's E0 note that pre-Zen 3 `pdep` is slow is settled by G11-F01 and G04-F10 (E1, E2): about 18-19 cycles per `pdep` on Zen+ and Zen 2.
 - Knowledge target: proposed knowledge/compiler-runtime/bit-operations.md (NUMERICS-31; add the deployment condition); new file knowledge/cpu-architecture/x86-vector-isa-costs.md (per-core table).
 - Verify: `pdep` against the magic numbers in a Burst loop on Zen 2 (no AMD hardware available).
+- Verify result (2026-12-17, class D): hardware-limited (Zen 1 to Zen 2 `pdep` timing, no AMD hardware); the rule states the limit (G11-F01, G04-F10, E1, E2).
 
 ### CPU-05: Prefer a layout change over hand-written AVX2 gathers; keep trigonometric arguments range-reduced in AVX2 Burst code
 - Class: architecture-specific
@@ -93,6 +97,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (G04-F10 and G11-F03 give the same order per core from different instruction forms).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:3 (agrees: SoA prerequisite, gather overhead; fixes.md: simd.md L3 missing condition entry is unverified, G11-F03 and G07-F10 back the gather part); new file knowledge/cpu-architecture/x86-vector-isa-costs.md.
 - Verify: the argument threshold of the AVX2 SLEEF sine's gather path and whether `SinLoop`'s gathers sit behind the same test (G11-F03 left both open); gather timing on Haswell-E (possible on the test machine).
+- Verify result (2026-12-17, class A (SinLoop test and threshold) and class C deferred (Haswell-E gather timing)): SinLoop's gathers sit behind the same kind of range test: per 8 elements a 6-instruction test (`vandps`, `vcmpltps`, `vextractf128`, `vandps`, `vptest`, branch) guards an out-of-line slow path holding `vgatherdps` (I17-F10, E4); in SLEEF the gather belongs to the Payne-Hanek reduction used only beyond `TRIGRANGEMAXf` = 39000 (|x| >= 39000; Cody-Waite below, 125 for the 3-part split) (I17-F02, E1); the constant in Burst's own asm was not read. Haswell-E gather timing: deferred, no rule change (the rule cites vendor and uops.info cycles per core and only says "large arguments"; a measurement confirms the 11 cycles at best).
 
 ### CPU-06: In hand-written AVX2 code, avoid masked stores and lane-crossing permutes where Zen 1 to Zen 4 matter, and interleave 32-bit vector multiply chains
 - Class: architecture-specific
@@ -105,6 +110,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/cpu-architecture/x86-vector-isa-costs.md; knowledge/span-simd-concurrency/simd.md:27-29 (Route B; missing per-core instruction costs).
 - Verify: which auto-vectorized loop shapes Burst lowers to `vpermps`/`vpermd` (G11-F04: not probed); timings on Zen (no AMD hardware).
+- Verify result (2026-12-17, class C (Burst shapes) and class D (Zen timing)): probe to build: "Burst job" (compile only, read the Burst Inspector AVX2 asm) auto-vectorized loop shapes that may need a lane-crossing permute (reverse copy, even/odd split, strided gather copy, left-pack with `math.compress`, int/float widening); changes: Backends line of CPU-06 (point 2 names only hand-written `vpermps`/`vpermd`) and whether the rule must warn about auto-vectorized loops; Zen 2 and Zen 3 timings are hardware-limited, the rule states the limit (G11-F04, not probed; E1, E2).
 
 ### CPU-07: Expect the same job to take different time on different workers; size for and benchmark on the slowest core class you ship to
 - Class: conditional (hybrid x86, SMT, Android big.LITTLE and Apple P/E devices)
@@ -125,6 +131,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none among the findings. Z163-F01 corrects a source chain, not a finding: crossbeam cites the Mono post for 128-byte padding on aarch64, but the post shows only instruction-cache lines, so 128-byte data padding on Android Cortex cores has no support from it (D14-F18 rests on Apple and Intel sources instead; see memory-layout.md).
 - Knowledge target: new file knowledge/cpu-architecture/core-variation.md; knowledge/jobs-burst-dots/job-rules-and-scaling.md:6 (fixes.md: job-rules-and-scaling.md L6 wrong worker count; extends with core classes); knowledge/measurement/measurement-traps.md (missing: cycle counts across machines, one run per core class).
 - Verify: hardware-limited (no hybrid Intel, Zen 2, Atom or Apple device; HANDOFF Decisions).
+- Verify result (2026-12-17, class D): hardware-limited (no hybrid Intel, Zen 2, Atom or Apple device); the rule states the limit (G04-F11, Z790-F01, E1).
 
 ### CPU-08: On Apple cores, treat the x86 division and reciprocal-estimate rules as core-specific
 - Class: architecture-specific (Apple M1/A14 cores; inferred from measured latencies, not measured in Unity)
@@ -137,6 +144,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: NUMERICS-33 allows estimate-plus-Newton where precision permits; Z790-F02 infers that it does not pay on Firestorm. Not a contradiction but a missing core condition; settle by timing `math.rcp` under `FloatMode.Fast` against a divide in a Burst job on an M-series Mac (no Apple hardware available).
 - Knowledge target: new file knowledge/cpu-architecture/core-variation.md (Apple section); the numerics files proposed by NUMERICS-24 and NUMERICS-33 (add the Apple exception).
 - Verify: hardware-limited; whether clang (IL2CPP) and Burst emit `madd` for `acc + a * b`, which runs at 1 cycle per step through the addend on both Apple cores.
+- Verify result (2026-12-17, class D (Apple timing) and class C deferred (`madd` emission)): hardware-limited (Apple Firestorm and Icestorm 1-cycle `madd` step cannot be timed); the rule states the limit. Whether Burst and clang emit `madd` for `acc + a * b`: deferred, no rule change (CPU-08's rule makes no `madd` claim; Burst fuses the float form into `fmla` only under `FloatMode.Fast`, B15-F06, E4) (Z790-F02, E1).
 
 ### CPU-09: On Apple cores, keep latency-critical chains in one register file and out of memory; do not judge float loops from the Mono Apple-silicon Editor
 - Class: architecture-specific (Apple M1/A14 cores; inferred, not measured in Unity)
@@ -149,6 +157,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: the E0 claim of zero-cycle stack reloads (patent reading) against Ertl's register-based test, which does not exercise stack slots; affects only stack-slot recurrences; settle with a stack-slot store-reload recurrence on M1 (no Apple hardware available).
 - Knowledge target: new file knowledge/cpu-architecture/core-variation.md (Apple section); knowledge/measurement/measurement-traps.md (missing: the Mono Editor on Apple silicon overstates float loops).
 - Verify: hardware-limited.
+- Verify result (2026-12-17, class D): hardware-limited (Apple M1 store-reload and register-file crossing costs); the rule states the limit (Z790-F03, E1, E0).
 
 ### CPU-10: Keep the common path of hot loops fall-through, keep indirect call targets uniform per loop, and inline small hot calls
 - Class: conditional (hot loops; branch facts from AMD Zen 1 to Zen 5 and Intel)
@@ -162,6 +171,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:9 (agrees: bucket by condition); branch-optimization.md L— (fixes.md: branch-optimization.md L— gap says misprediction cost per CPU is missing, audit claim unverified: G11-F08 gives the Zen figures); knowledge/algorithms/cache-friendly-layout.md:7 (agrees: concrete-type dispatch in long loops).
 - Verify: Mono and IL2CPP block layout of an `if` whose frequent case is the taken branch; mispredict penalties on Arm and Apple cores (no source).
 - Build pass (2026-12-12, Z821-F04, Z821-F06, E2, Unity mapping E0; folded 2026-12-17): per-call floor for "inline small hot calls": an empty predicted call and return costs 3.3 cycles on Haswell and 4.25 on Sandy Bridge, and Sandy Bridge to Haswell hold at most 14-15 calls in flight (Z821-F04). branch-optimization.md L— gap: Apple Firestorm and first-generation Qualcomm Oryon use TAGE predictors of about 44K and 40K entries with 100 taken branches of history against about 6K on Skylake, so rates measured on Apple or Snapdragon X machines understate an Intel desktop's; code placement alone moves branchy code 2-7% (Z821-F06; fixes.md: branch-optimization.md L—). Mispredict penalties on Arm and Apple cores stay unsourced.
+- Verify result (2026-12-17, class C (Mono and IL2CPP block layout) and class D (Arm and Apple mispredict penalties)): probe to build: "managed player" Mono and IL2CPP Windows x64 Release of a loop whose frequent case is the taken branch of an `if`, read the JIT disassembly (Mono) and the MSVC machine code of `GameAssembly.dll` (IL2CPP) for fall-through versus taken layout; changes: the rule's "Mono and IL2CPP layout not checked" and the Backends line. Arm and Apple penalties: the Build pass line above (Z821-F06) adds predictor sizes but no penalty figure; hardware-limited, the rule states the limit (Z821-F06, E2).
 
 ### CPU-11: Count memory operations per cycle in write-heavy and copy-like loops: write bytes as words, align vector outputs for Zen 2 and Zen 3
 - Class: architecture-specific; conditional (L1-resident loops bound by loads and stores)
@@ -174,6 +184,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Z790-F10 reports that Downs' page gives Zen 1 and Zen 2 three accesses per cycle in one table and two in another; G11-F15 (AMD guides) gives two loads and one store per cycle but no total. Unresolved; settle from a load-plus-store throughput test on Zen 1/Zen 2 or a third source.
 - Knowledge target: new file knowledge/cpu-architecture/memory-throughput.md; knowledge/memory-layout/cost-model.md:13 (fixes.md: cost-model.md L13 missing condition is an unverified audit claim that latencies depend on architecture; G11-F18 and Z790-F03 back it).
 - Verify: a Burst AVX2 store loop into a managed array against a 64-byte aligned `NativeArray` on Zen 2 or Zen 3 (no AMD hardware); the Haswell-E side (one store per cycle, line-crossing splits only) can be timed on the test machine.
+- Verify result (2026-12-17, class D (Zen 2 and Zen 3 side) and class C deferred (Haswell-E side)): hardware-limited (no AMD hardware); the rule states the limit. Haswell-E side: deferred, no rule change (the claim that Intel splits only on line crossings is an E1 hardware fact and the rule gives no Haswell-E number) (G11-F15, Z790-F10, E1).
 
 ### CPU-12: Size per-job working sets and tiles by the smallest L2 among target CPUs, and state CPU and data size with every layout benchmark
 - Class: architecture-specific
@@ -186,6 +197,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/cost-model.md:13 (missing condition, as CPU-11); knowledge/jobs-burst-dots/job-rules-and-scaling.md:21-23 (agrees: memory-bound jobs scale worse; extends with per-core L2 sizes and CCX boundaries); new file knowledge/cpu-architecture/memory-throughput.md.
 - Verify: no Zen hardware; on Haswell-E (256 KB L2, 15 MB shared L3) a working-set sweep of one job is possible.
+- Verify result (2026-12-17, class D (Zen CCX and L2 sizes) and class C deferred (Haswell-E sweep)): hardware-limited (no Zen hardware); the rule states the limit. Haswell-E working-set sweep: deferred, no rule change (it would show the known 256 KB L2 and 15 MB L3 steps, which the rule already takes from vendor tables) (G11-F18, E1).
 
 ### CPU-13: Use `Common.Prefetch` only in Burst, only for misses whose address is known early, and keep it only if measured
 - Class: conditional; benchmark-dependent
@@ -198,6 +210,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (B06-F09's `Write`/`None` to `prefetchnta` and G07-F12's `Write` with High/Low to `prefetcht0`/`t2` describe different locality arguments).
 - Knowledge target: knowledge/algorithms/cache-friendly-layout.md:8 (hands prefetching off; fixes.md: cache-friendly-layout.md L— gap says no topic covers prefetching and the Burst intrinsic is unverified: G07-F12 settles the intrinsic, E4); knowledge/memory-layout/cost-model.md:13 (agrees: sequential access is prefetcher-friendly); new file knowledge/cpu-architecture/memory-throughput.md.
 - Verify: a prefetch-distance sweep in a Burst index-lookup job on Haswell-E (possible on the test machine).
+- Verify result (2026-12-17, class C): probe to build: "Burst job" index-lookup job over an array larger than the 15 MB L3 on Haswell-E, `Common.Prefetch` at distances 0, 1, 2, 4, 8, 16, 32 elements ahead with T0 and NTA against no prefetch, warm-up, repeated runs, medians and spread; changes: the rule's "more than one iteration for small bodies" (a distance number) and the "keep it only if measured" condition (G07-F12, E4 for the intrinsic only; no timing finding).
 
 ### CPU-14: On Skylake through Comet Lake Intel CPUs, treat a few-percent shift of a tight loop after an unrelated edit as code placement (JCC erratum); confirm on an unaffected CPU
 - Class: benchmark-dependent; architecture-specific (Intel 6th to 10th generation Core, Skylake-SP and Cascade Lake with the erratum microcode)
@@ -210,6 +223,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md (fixes.md: measurement-traps.md L— gap already lists a code-placement row with Z162-F06; add the affected CPU list and "confirm on an unaffected CPU").
 - Verify: none on the test machine (unaffected); Mono's boundary rate was not counted.
+- Verify result (2026-12-17, class C deferred): no rule change (Mono's "no mitigation" rests on the Unity mono source, E1, and the rule cites boundary rates only for Burst and IL2CPP; a Mono rate would add a percentage, not change the advice) (Z680-F04, Z162-F06, E1, E4).
 
 ### CPU-15: For Jaguar consoles (PlayStation 4, Xbox One), avoid 256-bit code, 16-byte splits, division, subnormals, 64-bit multiplies, prefetch and masked loads in hot code
 - Class: platform-specific (Jaguar; Unity 6.6 support for these consoles not checked)
@@ -222,6 +236,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/platforms/console.md (missing: no CPU section for Jaguar consoles; its "GPU and CPU rendering" section has no core facts); new file knowledge/cpu-architecture/core-variation.md (Jaguar section).
 - Verify: whether Unity 6.6 still supports PlayStation 4 and Xbox One, and which Burst target their toolchains use (G04-F12: not checked).
+- Verify result (2026-12-17, class B (Burst target) and class E (console support)): the 6000.6.11f1 offline Manual page `Manual/burst/building-projects.html` lists Xbox One and PlayStation 4 as Burst targets x64 SSE4 (GDK; PS4 SDK 8.00 minimum), also PS5 and Xbox Series x64 AVX2, so the console Burst target is SSE4, not AVX2 (E1); whether Unity 6.6 still supports PS4 and Xbox One as platforms: class E: Mark must confirm with the console platform documentation or licence portal (not public in the Manual) (Manual page, E1).
 
 ## Conflicts
 
