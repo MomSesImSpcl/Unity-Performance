@@ -258,6 +258,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings (B08-F06: the implicit job-struct `[NoAlias]` dates from Burst 1.8.21 and the `GetUnsafePtr()` rule from 1.8.22; 6.6 behaves that way).
 - Knowledge target: knowledge/jobs-burst-dots/job-rules-and-scaling.md:18 (agrees; extends its one sentence on aliasing knowledge); knowledge/jobs-burst-dots/burst.md (missing; fixes.md: burst.md L— gap item 2); new file knowledge/jobs-burst-dots/burst-aliasing.md.
 - Verify: whether the job safety system catches two writable fields that are partially overlapping views of one buffer (B08-F06 shows it catches the same container twice; overlap not tested).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: two writable `NativeArray` fields made with `GetSubArray` over overlapping ranges of one buffer in an `IJobParallelFor`, run with checks on, recording whether `Schedule` throws; changes: BURST-20 Rule (the Editor safety system's coverage of partial overlap; "a promise that nothing checks") (B08-F06, E4, E1: same container twice only).
 
 ### BURST-21: On non-job structs put `[NoAlias]` on the struct as well as on its fields, or copy fields into locals; never on a struct that can point at itself
 - Class: backend-specific (Burst)
@@ -269,6 +270,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings; B08-F07 contradicts the Manual's listing (42 only with struct-level `[NoAlias]` or locals) and B08-F08 the Burst 1.3 blog's transitive meaning.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing); new file knowledge/jobs-burst-dots/burst-aliasing.md.
 - Verify: ARM64 codegen (probed on AVX2 only).
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 codegen of the `[NoAlias]` struct cases; no ARM64 device, and the finding probed AVX2 only); the rule states "probed on AVX2" in Backends (B08-F07, E4).
 
 ### BURST-22: Keep hot loops in `Execute` or in helpers Burst inlines; a non-inlined helper loses the job's aliasing facts
 - Class: backend-specific (Burst)
@@ -280,6 +282,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/jobs-burst-dots/burst-aliasing.md.
 - Verify: the cost of the runtime checks for a short, often-called helper (also open in LOOPS-10).
+- Verify result (2026-12-17, class A): Z793-F08 timed it for a static Burst method with six SoA pointer parameters called from managed code: `[NoAlias]` removes the runtime overlap checks and saves 37 ns per call at 16 elements (1.9x from the Mono player, 2.9x from the IL2CPP player), about 10 ns at 64 and nothing at 4,096; Z793-F06 counts 15 runtime overlap checks for SoA arrays outside job fields. The call there is a managed-to-Burst direct call, not a helper called from inside a job, so LOOPS-10 keeps that variant (Z793-F08, Z793-F06, E5 on the i7-5930K, E4).
 
 ### BURST-23: Never pass a by-value container or pointer-holding struct plus a raw pointer into the same memory to one non-inlined Burst helper
 - Class: hard (correctness: Burst 2.0.0 assumes no overlap and the vectorized result is wrong)
@@ -291,6 +294,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/jobs-burst-dots/burst-aliasing.md; HANDOFF Open decisions already lists it (report to Unity is Mark's decision; the rule warns either way).
 - Verify: ARM64 run (no hardware), the Editor JIT path, safety checks on, and other shapes (two structs plus a pointer).
+- Verify result (2026-12-17, class C and D): C part: probe to build: Burst job: run the shift-loop probe through the Editor JIT and with Burst safety checks On, plus two other shapes (two by-value structs plus a pointer; a by-value struct plus a `[NoAlias]` pointer), x64 AVX2; changes: BURST-23 Backends line ("ARM64, the Editor JIT path and safety checks on not tested") and Rule (which shapes get the `noalias` assumption). D part: the ARM64 run is hardware-limited; the rule states "ARM64 not tested" (B08-F11, E4).
 
 ### BURST-24: Use `[return: NoAlias]` only for functions that return fresh memory reached through nothing else
 - Class: hard (correctness: the optimizer deletes stores and serves stale reads)
@@ -335,6 +339,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: the target list in a player built from a fresh 6000.6.11f1 project with default settings (`lib_burst_generated.txt`); a timing of rounding-heavy code on the SSE2 against the SSE4 and AVX2 paths on the i7-5930K (Haswell-E supports all three); Arm targets stay E4 (no hardware).
 - Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): Conflicts settled and the Verify's target list read: a Windows x64 player built by 6000.6.11f1 from a fresh project with default Burst AOT settings (no saved `BurstAotSettings_*.json`) ships X64_SSE2 and AVX2 code and no X64_SSE4 (`lib_burst_generated.txt`: two bcl runs; one `lib_burst_generated.dll` that picks a variant at load time). Z059-F06 holds; the Manual's SSE2 plus SSE4 is wrong for 6.6. With defaults, CPUs that pass the AVX2 check (AVX2, FMA, F16C, BMI1/2) run the AVX2 variant and every other x64 CPU, SSE4.2-only ones included, runs X64_SSE2 (no `roundps`, `popcnt`, `pshufb`, `pminud`); a saved settings file keeps its selection, so a project saved by an older editor can still carry SSE2 plus SSE4 (which version changed the default was not checked); macOS and Linux x64 share the settings code but were not built. The Do-not-apply clause on a disputed default no longer holds. Finding-level, default-target statements now wrong: B15-F05 (title and claim), B01-F11, B06-F03, C07-F02, C07-F03, C11-F13, D06-F06, G02-F04, I01-F25, I08-F08, I11-F02, I11-F06, Z326-F08 (title). The SSE2 against SSE4 and AVX2 timing stays open (fixes.md: jobs-burst-dots/burst.md L3 fourth entry, Gaps "Burst float mode and default targets", Conflicts "Default x64 Burst targets").
 - Timing pass T4 (2026-12-17, Z793-F10, E5, i7-5930K): the SSE2 against AVX2 timing is done for layout loops, not for rounding-heavy code. A Mono player with `CpuTargetsX64` set to SSE2 alone (saved `BurstAotSettings_StandaloneWindows.json`; `lib_burst_generated.txt` records one `--target=X64_SSE2` run) ran Burst SoA loops 1.6-2.0x slower than the default player's AVX2 variant in L2, 1.1-1.4x in L3 and 1.0-1.2x in DRAM; records, a 24-byte struct and `float4` blocks 0.89-1.06x, `fixed float[8]` blocks 1.7x in the one L1-sized case. SSE2 code ran on the AVX2 CPU, so this is not a CPU without AVX2. Rounding-heavy code (`math.floor`, `countbits`) on SSE2 against SSE4 and AVX2 is still untimed; X64_SSE4 and AVX targets not timed.
+- Verify result (2026-12-17, class A and C, deferred and D): A: the target list is read: a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (Z793-F05, E4; Build pass line above); the SSE2 against AVX2 timing is done for layout loops: SoA 1.6 to 2.0x slower in L2, 1.1 to 1.4x in L3, 1.0 to 1.2x in DRAM, records, the 24-byte struct and `float4` blocks 0.89 to 1.06x (Z793-F10, E5 on the i7-5930K; Timing pass T4 line above). C deferred: no rule change: the rule cites instruction sequences for `floor`/`countbits`, not timings, and SSE4 is not in a default player, so a rounding-heavy SSE2 against SSE4 timing changes nothing in it. D: Arm targets are hardware-limited, E4 stated in the rule. Candidate text wrong: the Do-not-apply clause "the default x64 target set itself is disputed (Conflicts)" and the first Conflicts bullet's "Unresolved" (its Settled sub-bullet resolves it) (Z793-F05, E4).
 - Also relevant: G14-F02 and G14-F09 (homed in simd) for Neon extension intrinsics failing on ARMV8A and the macOS Apple-silicon slice being fixed to HALFFP; I11-F06 (homed in simd) for operations that are single instructions on ARM64 but emulated on SSE2 and SSE4; B06-F16 (homed in LOOPS-26) for the Web.
 
 ### BURST-27: Keep the platform baseline target in a multi-target Burst AOT set unless the minimum spec guarantees the lowest selected target
@@ -347,6 +352,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B01-F12 left the Manual's "SSE2 and SSE4 at runtime only" open; Z059-F07 settles it (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (missing); new file knowledge/jobs-burst-dots/burst-build-settings.md.
 - Verify: what the engine does on a CPU below the lowest target (expected an illegal-instruction crash; not read); the Arm64 Android dispatcher.
+- Verify result (2026-12-17, class A and D): A: `burst.initialize` takes the best compiled target and treats the lowest as an unchecked default, and a single-target library contains no `cpuid` (Z059-F07, E4 disassembly). D: what the engine does on a CPU below the lowest target (an illegal-instruction crash is expected) needs a CPU without the target's features, hardware-limited (the i7-5930K supports SSE2, SSE4 and AVX2); the Arm64 Android dispatcher stays unread, hardware-limited; the rule says "executes unsupported instructions" without claiming the crash (Z059-F07, E4).
 
 ### BURST-28: Use Burst's `Common` intrinsics for spin waits, prefetch, 128-bit multiplies and fetch-and-or, knowing their per-target lowering
 - Class: architecture-specific (Burst)
@@ -365,6 +371,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/concurrency-async.md:5 (Interlocked; missing Burst's `Common` intrinsics).
 - Verify: Pause and Prefetch timings (none in the findings); Arm targets stay E4 (no hardware).
+- Verify result (2026-12-17, class C, deferred and D): C deferred: no rule change: the rule says to measure `Prefetch` and cites no timing, and `Pause`/`Prefetch` costs depend on workload and CPU (G07-F12, homed in cpu-architecture, CPU-13). D: Arm64 timings are hardware-limited, E4 asm only (B06-F09, E4).
 - Also relevant: B03-F23 (homed in concurrency, CONC-04) and Z163-F07 (homed in concurrency, CONC-03) for atomics and fences on Arm; G07-F12 (homed in cpu-architecture, CPU-13) for prefetch levels per microarchitecture.
 
 ### BURST-29: In Burst hot loops pre-size lists and write by index; put small bounded scratch on the stack and larger scratch in one Temp buffer per job
@@ -377,6 +384,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:37 ("`Allocator.Temp` (very cheap ...)": missing condition, see New errors); ALGO-34 (pre-size lists) agrees.
 - Verify: whether `AddNoResize` inlines (not compiled); a timing of per-element `Add` against indexer writes on the i7-5930K; the worker thread stack size.
+- Verify result (2026-12-17, class A, C and D): A (worker stack size): on Windows x64 every `Job.Worker` thread has a 1 MB stack reservation in Mono and IL2CPP release players and the Editor, Burst code inferred to run on the same threads (Z799-F03, E4 readout, inferred for Burst); job worker stacks are unknown elsewhere (Z799-F01, E1). C part: probe to build: Burst job: compile an `AddNoResize` fill loop with bcl and read the disassembly for inlining, and time per-element `Add` against `ResizeUninitialized` plus indexer writes in a Windows x64 Release player; changes: BURST-29 Rule ("or `AddNoResize`") and the `Add` call-cost claim. D part: worker stack sizes on Android, Apple, Linux and Web are hardware-limited (Z790 follow-ups) (B14-F23, E4).
 
 ### BURST-30: Write a comparison mask as `cond ? -1 : 0` in Burst; `-(cond ? 1 : 0)` inside a larger expression crashes Burst 2.0.0
 - Class: backend-specific (Burst 2.0.0 compiler bug)
@@ -388,6 +396,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:6 (manual bit-trick masks; missing: this form fails to compile in Burst 2.0.0); HANDOFF Open decisions already lists it (report to Unity is Mark's decision).
 - Verify: whether the Editor reports the error, falls back to managed code or fails the player build.
+- Verify result (2026-12-17, class C): probe to build: Editor-only: a `[BurstCompile]` job using `-(a < b ? 1 : 0) & x`, entering Play Mode (Console error or managed fallback) and building a Windows x64 Release player (build failure or fallback); changes: BURST-30 Backends ("the Editor's and player build's reaction is untested") and the Rule's severity wording (I15-F08, E4, E0).
 
 ### BURST-31: Treat every `TransformAccess` and `TransformHandle` property as a native call; use the combined calls and build transform arrays once
 - Class: default
@@ -399,6 +408,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:35 (missing condition; fixes.md: job-system.md L35); knowledge/jobs-burst-dots/batch-job-apis.md (missing: `TransformHandle`).
 - Verify: the cost of `TransformHandle` access from a Burst main-thread method against the copy approach (A09-F15, not measured); whether Burst inlines anything across `TransformAccess` calls (B19-F14, E0).
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule cites no number for `TransformHandle`, and its advice (combined calls, build the array once, `TransformHandle` for main-thread Burst methods) does not depend on a measured cost or on whether Burst inlines across the native calls (A09-F15, B19-F14, E1, E4).
 
 ### BURST-32: Expect at most one worker per matching chunk from IJobChunk and IJobEntity, and request `[EntityIndexInQuery]` only for dense per-entity output
 - Class: default (Entities)
@@ -410,6 +420,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-systems.md:15 (agrees on IJobEntity and IJobChunk with `ScheduleParallel`; extends: parallelism capped by chunk count, `[EntityIndexInQuery]` cost).
 - Verify: a timing of a few-chunk heavy query against a gathered `IJobParallelFor` on the i7-5930K.
+- Verify result (2026-12-17, class C): probe to build: Burst job: a query matching 3 full chunks with a heavy per-entity `IJobChunk` or `IJobEntity` against a gathered `IJobParallelFor` over the same data, in a Windows x64 Release player of an Entities 6.6.0 project on the i7-5930K; changes: BURST-32 Rule ("a separate `IJobParallelFor` over a gathered array can spread better, at the cost of the gather") (B16-F10, E4, E1: source only).
 
 ### BURST-33: Record EntityCommandBuffers with batch overloads, chunk-index sort keys and one buffer per job; playback is single-threaded on the main thread
 - Class: default (Entities)
@@ -421,6 +432,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/ecs-systems.md:9 (extends; fixes.md: ecs-systems.md L— gap lists ECB playback as unverified, B16-F13 now backs it); knowledge/jobs-burst-dots/ecs-systems.md:29 (fixes.md: ecs-systems.md L29: holds for batched creation and destruction).
 - Verify: playback cost per command on the i7-5930K (the docs' figures, cited by B13-F23 (homed in dod), give no hardware).
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule cites no per-command playback cost (it says batch overloads and that playback moves work), so a figure only adds a number (B16-F13, B13-F23, E4, E1).
 
 ### BURST-34: Create Entities type handles and lookups once and update them per frame; take blob references once per job or chunk
 - Class: default (Entities)
@@ -443,6 +455,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/job-system.md:32 (agrees: data only in Collections containers; extends with the managed-field, static and `GCHandle` rules); knowledge/jobs-burst-dots/job-rules-and-scaling.md:6 (fixes.md: job-rules-and-scaling.md L6 corrects the worker count with Z094-F08); knowledge/memory-layout/advanced-allocation.md (the same CS1612 trap for `List<T>`).
 - Verify: the worker count on other platforms and on hybrid CPUs (Windows x64 only; CONC-25 covers Android's run-time adaptation).
+- Verify result (2026-12-17, class D): hardware-limited (other platforms and hybrid CPUs: Android big.LITTLE, Apple efficiency cores, newer Intel hybrid x86); the rule's Backends line states the Windows x64 probe and CONC-25 covers Android's run-time adaptation (Z094-F08, E5).
 
 ### BURST-36: Mark read-only job data `[ReadOnly]`; write any index from a parallel job with `[NativeDisableParallelForRestriction]`, knowing it only switches off Editor checks
 - Class: default (performance: fewer conflicts and dependencies); hard (correctness: the escape attributes never make a race safe)
@@ -465,6 +478,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (the figures use different baselines).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (fixes.md: burst.md L3 first and second entries).
 - Verify: an E5 timing of one vectorizable and one branchy workload under Burst, IL2CPP and Mono in release players on the i7-5930K; ARM64 timings cannot run here (no hardware).
+- Verify result (2026-12-17, class A and D): A (x64): Z793-F07 timed a vectorizable SoA particle update under Burst, IL2CPP and Mono in release players (Burst 0.45, 0.85 and 1.86 ns per particle in L2, L3 and DRAM) and Z796-F08 a branchy random-access grid A* (Burst 5 to 19% faster than IL2CPP, both 2.1 to 2.9 ms against 4.2 to 4.8 ms on Mono) (Z793-F07, Z796-F08, E5 on the i7-5930K). D: ARM64 timings are hardware-limited. Candidate text wrong: the Backends line "historical reports only, no 6.6 timing" no longer holds (Z793-F07, Z796-F08, E5).
 
 ### BURST-38: Use Rider's Burst inspections as an early signal only; the Unity Console's Burst errors are authoritative
 - Class: default (tooling)
@@ -476,6 +490,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: IDE checks).
 - Verify: the plugin bans every `typeof` on the strength of a help page; 6.6 Burst folds generic type tests (BURST-09) and was probed for other `typeof` uses only by B03-F01's error.
+- Verify result (2026-12-17, class E): needs Mark to run Rider InspectCode (installed) on a `[BurstCompile]` job containing `typeof(T) == typeof(X)` and a plain `typeof(int)` and read whether `BurstTypeofExpression` fires; N02-F17 read the plugin source and tests (it flags any `typeof`), so the "bans every `typeof`" claim stays source-read (N02-F17, E1, E4).
 
 ## Conflicts
 
