@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (Z118-F03 limits the gain on MSVC read loops; H01-F03 shows locals alone do not make clang store loops vectorize, see LOOPS-04).
 - Knowledge target: knowledge/csharp-rules/write-algorithms.md:5 (agrees, but names only `GetComponent` and config lookups; missing fields, statics, field-held arrays, `ref`/pointer targets and accumulators); rules/unity-csharp-core.md:12 (same gap); knowledge/compiler-runtime/bounds-check-elimination.md (missing: Unity's Mono hoists no field, static or `Length`).
 - Verify: ARM64 Mono codegen; Mono timing of the field-reload cost with real loop bodies (Z118-F02 timings are E0); K10-F08's static-read gap on a 6.6 IL2CPP build.
+- Verify result (2026-12-17, class D (ARM64 Mono), class A (6.6 IL2CPP MSVC read loops hoist the field, null test and `Length`; Z118-F03 is code reading, the 2022.3 static-read timing K10-F08 stays untimed on 6.6) and class C, deferred: no rule change (Mono timing with real loop bodies would only size a gain the rule already states as a store-forwarding cost, and the do-not-apply line already covers MSVC): ARM64 Mono codegen is hardware-limited, the rule states the limit (Z118-F02, Z118-F03, K10-F08, E4/E3).
 
 ### LOOPS-02: On Mono no loop shape removes bounds checks; validate once, then use a pointer loop only where measured
 - Class: backend-specific (Mono); benchmark-dependent for the pointer step
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: D08-F06 (and A08-F03, homed in LOOPS-03) say IL2CPP span indexing runs the C# body with a generic-context lookup; Z040-F03 shows an il2cpp intrinsic (one unsigned compare) timed equal to arrays and says A08's probe ran without UnityLinker. Settle by reading the span loop C++ from a linked 6.6 player build on clang and MSVC.
 - Knowledge target: knowledge/compiler-runtime/bounds-check-elimination.md:6-7 contradicts (the `i < arr.Length` loop is eliminable only on CoreCLR); :14-16 contradicts (slicing a Span first removes no check on Mono or IL2CPP); :19 missing (Mono removes none; IL2CPP detail per LOOPS-03 and LOOPS-04); knowledge/compiler-runtime/unsafe.md:22 contradicts for Mono ("safe API already the same speed"); unsafe.md:9-15 agrees; unsafe.md:17 lists `GetArrayDataReference`, which Unity 6.6 lacks (C07-F10).
 - Verify: ARM64 Mono; pointer versus array timing with real loop bodies; whether `Il2CppSetOption(Option.ArrayBoundsChecks, false)` reaches the span intrinsic's check.
+- Verify result (2026-12-17, class D (ARM64 Mono: hardware-limited, the rule states the limit), class B (the il2cpp span `get_Item` intrinsic in libil2cpp `intrinsics/System.Private.CoreLib/System/Span_1.h:19-23` calls `IL2CPP_ARRAY_BOUNDS_CHECK` unconditionally, and `codegen/il2cpp-codegen.h:1072-1075` defines it as a plain unsigned compare with no option test; whether il2cpp.exe emits the intrinsic or an unchecked form when `ArrayBoundsChecks` is false is not in the shipped source), class C: probe to build: "managed player" IL2CPP Windows x64 Release build of a method with `Span<int>` indexing with and without `[Il2CppSetOption(Option.ArrayBoundsChecks, false)]`, read the generated C++ (no run needed); changes: LOOPS-03 reach text ("span untested") and the LOOPS-02 span-versus-array conflict, and class C, deferred: no rule change (pointer versus array timing with real loop bodies: the rule already says use a pointer loop only where measured) (E1 for the header reading, Span_1.h and il2cpp-codegen.h; Z040-F03, D08-F06, A08-F03, E4).
 
 ### LOOPS-03: Strip IL2CPP checks only on validated hot array loops, knowing what the attribute reaches
 - Class: backend-specific (IL2CPP)
@@ -39,6 +41,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A08-F03 versus Z040-F03 on span indexing (listed under LOOPS-02).
 - Knowledge target: knowledge/compiler-runtime/il2cpp-check-stripping.md:8 (example sets `DivideByZeroChecks` false: redundant, default off); :15 agrees (narrow hotspots, prefer Burst); missing: reach (arrays only, not `List<T>`/`Dictionary`, span untested) and when it changes codegen (clang read loops no, store and two-array loops yes; MSVC read loops yes).
 - Verify: the option's effect on the span intrinsic; single-array read loops under Android Master ThinLTO; iOS Xcode clang.
+- Verify result (2026-12-17, class C: probe to build: "managed player" the same span-intrinsic probe as the LOOPS-02 Verify result (generated C++ of `Span<T>` indexing under `ArrayBoundsChecks` false, IL2CPP Windows x64 Release); changes: LOOPS-03 reach text ("span untested") and its Knowledge-target gap; class A (single-array read loops under Android Master ThinLTO: the real Master link was read, and an edited-C++ recompile with checks off restored vectorization; the attribute itself was not compiled through il2cpp) and class D (iOS Xcode clang: hardware and toolchain limited, the rule states the limit) (Z341-F02, Z341-F01, H01-F06, E4).
 
 ### LOOPS-04: Do not count on IL2CPP auto-vectorization; on Android iterate a Span in hot loops and move SIMD work to Burst
 - Class: backend-specific (IL2CPP; depends on C++ toolchain and build configuration)
@@ -50,6 +53,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K08-F01 (NDK clang hoists the checks and vectorizes the simple array loop) versus Z341-F02 (not in Android Master ThinLTO or Release); settled by configuration (K08-F01 compiled at `-O2` without LTO), so keep K08-F01 only with that condition.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:31-33 (Route C; missing: MSVC IL2CPP never vectorizes, Android clang only Span loops in Master); knowledge/compiler-runtime/il2cpp-compile-time.md:3 (ship Master; missing LTO mode and Release `-Os` effect on loops); knowledge/compiler-runtime/bounds-check-elimination.md:19 (missing: MSVC folds the read-loop check into the loop compare and removes none; clang removes it in read loops only).
 - Verify: iOS Xcode clang and Linux full LTO; timed Span versus array sum in an Android Master build; whether Unity exposes a full-LTO Player setting and its build-time cost (Z341-F02 recompiled with `-flto=full`).
+- Verify result (2026-12-17, class D (iOS Xcode clang and Linux full LTO vectorization, and a timed Span versus array sum in an Android Master build: ARM64 and Linux hardware-limited, the rule states the limit) and class A (Unity exposes IL2CPP LTO Mode on Android Master, default ThinLTO, and Full restores array-loop vectorization; Unity measured +30 to 35% build time and +18.7% `libil2cpp.so` for -2.3% main-thread CPU time with ThinLTO; the full-LTO build-time figure itself is not measured) (Z341-F01, Z341-F02, K12-F05, H01-F06, E4/E1).
 
 ### LOOPS-05: Iterate arrays (or your own array plus count) in hot loops, never interface-typed collections
 - Class: default
@@ -61,6 +65,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K04-F05 (book: cache `List<T>.Count` in a local) versus K07-F12 (6.6 Mono inlines the 7-byte `get_Count`, so caching saves at most a field load); IL2CPP not settled: K08-F02 probed an uncached `for`, the 6.6 cost of `get_Count` per iteration needs a reading of its C++.
 - Knowledge target: knowledge/algorithms/collection-internals.md:9 (agrees on boxing once upcast; missing the per-element call cost of `List<T>` in hot loops on Mono and IL2CPP); knowledge/algorithms/container-costs.md:5 (agrees); rules/unity-csharp-core.md:14 (agrees).
 - Verify: whether Android Master ThinLTO inlines `List<T>.get_Item` (K08-F02 left open); a 6.6 IL2CPP timing of `List<T>` versus array; string iteration over `AsSpan()` on IL2CPP (A18-F07 not probed).
+- Verify result (2026-12-17, class D (Android Master ThinLTO inlining of `List<T>.get_Item`: Android hardware and toolchain, the rule states the limit; Z341-F04 only shows ThinLTO imports callees under 100 IR instructions), class C: probe to build: "managed player" IL2CPP Windows x64 Release timing of a `List<T>` indexer loop, `foreach` and an array loop plus the generated C++ of `get_Item`; changes: LOOPS-05 Backends line ("MSVC not read") and the per-element-call claim for IL2CPP, and class C, deferred: no rule change (string iteration over `AsSpan()`: the rule's string case is a parenthetical on A18-F07) (K08-F02, A18-F07, Z341-F04, E4).
 
 ### LOOPS-06: Iterate and update large struct elements by reference, not by copy
 - Class: default (complements the [DEFAULT] `in` for structs above 16 B)
@@ -72,6 +77,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/hotpath-structure.md:3 (agrees on `in` above 16 B; missing loop iteration copies); knowledge/compiler-runtime/function-pointers.md:15-16 (agrees: `ref` locals avoid the copy).
 - Verify: IL2CPP timing of the same loops.
+- Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP and Mono Windows x64 Release timing of `foreach (var e in arr)`, `ref var` loop and `List<T>` indexer over 32-byte structs; changes: LOOPS-06 Backends line ("IL2CPP not timed") and the Mechanism sentence that the C++ compiler may drop unread-field copies (M02-F01, M01-F08, E5).
 
 ### LOOPS-07: Flatten multidimensional arrays in hot loops
 - Class: default
@@ -83,6 +89,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: D01-F18 says flatten instead of going jagged; K08-F04 and N02-F15 accept jagged or flat. No 6.6 timing of jagged against flat; settle by timing both on Mono and IL2CPP.
 - Knowledge target: knowledge/memory-layout/hotpath-structure.md:5 (agrees that `T[,]` is slower; treats jagged and flat as equal, which the conflict leaves open).
 - Verify: jagged versus flat timing on both backends; rank 3+ on IL2CPP.
+- Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of `int[,]`, jagged and flat sums, plus a rank-3 array on IL2CPP; changes: LOOPS-07 Conflicts line (D01-F18 versus K08-F04 and N02-F15), the Rule's flat-over-jagged choice and hotpath-structure.md:5 (J09-F03, K08-F04, N02-F15, D01-F18, E5/E4).
 
 ### LOOPS-08: On Mono keep hot loops out of try regions and keep loop state in plain int locals
 - Class: backend-specific (Mono)
@@ -94,6 +101,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:14 contradicts for Mono ("`try`/`catch` on a hot path is acceptable"); knowledge/memory-layout/hotpath-structure.md:7 contradicts for Mono ("try/catch itself is free"); HANDOFF also records that `foreach` over `List<T>` (an implicit `try`/`finally`) stops inlining on Mono.
 - Verify: timing of the `try` placement on Mono with a real loop body; ARM64 Mono.
+- Verify result (2026-12-17, class C, deferred: no rule change (the placement advice rests on the machine-code reading that a `try` makes the variables volatile; a timing would only size the gain) and class D (ARM64 Mono: hardware-limited, the rule states the limit) (A07-F12, Z118-F02, E1/E4).
 
 ### LOOPS-09: Write Burst vector-candidate loops as unit-step int loops over a count computed before the loop
 - Class: backend-specific (Burst)
@@ -105,6 +113,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:31-33 (Route C says Burst "vectorizes automatically"; missing the loop-shape conditions); knowledge/jobs-burst-dots/burst.md:3 (states vectorization unconditionally; overstated); proposed new file knowledge/compiler-runtime/loop-optimization.md (missing).
 - Verify: a timing that the unit-step rewrite of an AoS walk is faster in a real job; Mono and IL2CPP behaviour for the same shapes.
+- Verify result (2026-12-17, class C, deferred: no rule change (the unit-step shape rests on LLVM trip-count asm E4; Z793-F06 and Z793-F07 time AoS against SoA but not the rewrite, and a timing would only size a gain; the do-not-apply line already says Mono and IL2CPP were not checked for the stepped shape) (H02-F07, H03-F08, Z793-F06, Z793-F07, E4).
 
 ### LOOPS-10: Mark written pointers [NoAlias] in raw-pointer Burst loops and copy struct-held pointers into locals
 - Class: backend-specific (Burst)
@@ -116,6 +125,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings (Z069-F03 extends B08-F03 with the trip-count effect); B08-F03 contradicts the Unity Manual's "fully scalar, about 32x slower" example for LLVM 21.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing aliasing and `[NoAlias]`); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: timing of a short, often-called loop with and without `[NoAlias]` (the check cost was not measured).
+- Verify result (2026-12-17, class A: timed on a Haswell-E Burst static method with six pointer parameters, `[NoAlias]` saves 37 ns per call at 16 elements, about 10 ns at 64 and nothing at 4,096; the checks cost shows as a higher trip-count threshold (Z793-F08, Z793-F06, B08-F03, E5).
 
 ### LOOPS-11: In Burst, write conditional updates as unconditional loads plus select-stores over memory the job owns
 - Class: backend-specific (Burst; outcome differs by ISA and CPU)
@@ -127,6 +137,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:33 (agrees: branch-free inner loop or `math.select`; missing the owned-memory and full-range conditions and the AVX2 masked-store cost).
 - Verify: timing of the select-store against the masked-store loop on a Zen 2 to Zen 4 CPU.
+- Verify result (2026-12-17, class D: hardware-limited (Zen 2 to Zen 4 CPU; the probe machine is an i7-5930K Haswell-E); the rule states the limit (H02-F04, G11-F02, E1/E4).
 
 ### LOOPS-12: Handle vector loop tails by padding, an overlapping last vector, or a masked identity
 - Class: conditional (short or odd-sized inputs in vectorized code)
@@ -138,6 +149,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md (missing tail handling; the Route A example at :10-23 shows only a scalar tail).
 - Verify: timing of overlap versus scalar tail for arrays of a few dozen elements on SSE4 and ARM.
+- Verify result (2026-12-17, class C: probe to build: "Burst job" SSE4 (X64_SSE4 target) timing of overlapping last vector, scalar tail and padding for 24 to 96-element inputs; changes: LOOPS-12 preference order (overlap before scalar tail) and its Do-not-apply short-input line; ARM part is class D (hardware-limited, the rule states the limit) (I11-F01, H02-F02, Z793-F06, E4).
 
 ### LOOPS-13: For Burst loops over 3-component data, use SoA, float4 packs or plain float fields, not float3 fields
 - Class: backend-specific (Burst)
@@ -149,6 +161,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (H02-F09 refines D06-F04, which is not a loops input).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:8 contradicts in part ("Vector3 ... vectorize worse": AoS `Vector3` loops vectorize, `float3` loops do not); knowledge/memory-layout/aos-to-soa.md:15-16 agrees for Burst only (HANDOFF lists it as overstated for Mono and IL2CPP).
 - Verify: timing of AoS `Vector3`, AoS `float3` and SoA loops in a job.
+- Verify result (2026-12-17, class A (AoS `float3` versus SoA in a Burst job: SoA 0.45 ns per particle against AoS `float3` 1.4 to 4.5 times that, AoS `float3` never vectorizes across particles) and class C: probe to build: "Burst job" timing of AoS with plain `float` fields and with `Vector3` against `float3` AoS and SoA; changes: LOOPS-13 Rule claim that plain-float and `Vector3` AoS loops vectorize as interleaved groups, and burst.md:8 (Z793-F06, Z793-F07, H02-F09, E5/E4).
 
 ### LOOPS-14: Break reduction dependency chains with several independent accumulators
 - Class: conditional (latency-bound reductions over more than a few vectors of data)
@@ -160,6 +173,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: I01-F08 (Burst splits integer reductions itself) versus Z326-F08 (a popcount sum stays one chain on X64_SSE4): I01-F08 holds only for loops Burst vectorizes; settle by restating I01-F08 with that condition.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:10-23 (Route A example uses one accumulator; also HANDOFF: `Vector<T>` is not accelerated in Unity managed code); simd.md:31-33 (missing the float-reduction condition for Burst); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono and IL2CPP timing of 1 versus 4 scalar float accumulators; `Loop.ExpectVectorized` on ARM passes for ordered float sums (see LOOPS-26).
+- Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of a scalar float sum with 1, 2, 4 and 8 accumulators; changes: LOOPS-14 Backends line ("not probed") and the claim that several scalar accumulators are the only lever there; the ARM `Loop.ExpectVectorized` part is class D (hardware-limited, the rule states the limit) (G04-F08, D06-F09, E1/E4).
 
 ### LOOPS-15: Register-block compute-bound Burst kernels to the register file
 - Class: architecture-specific
@@ -171,6 +185,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (loop tiling; missing everywhere).
 - Verify: timing of a tiled kernel against the plain loop in Burst.
+- Verify result (2026-12-17, class C: probe to build: "Burst job" X64_SSE4 and AVX2 timing of a 4x3 `float4` register-blocked matrix kernel against the plain loop, `FloatMode.Fast`; changes: LOOPS-15 accumulator counts (12 on x64) and the claim it helps at all in Burst (I17-F14, I16-F04, E4/E2).
 
 ### LOOPS-16: Write min/max and argmin reductions in the shapes Burst vectorizes
 - Class: backend-specific (Burst; Mono and IL2CPP stay scalar)
