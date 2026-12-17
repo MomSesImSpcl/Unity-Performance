@@ -270,6 +270,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/optimization-ladder.md:5-12 (no loop-level layer; missing); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono timing of a hand-unrolled scalar loop; Burst timing of a 2x to 4x hand unroll of a rolled loop.
+- Build pass (2026-12-12, Z821-F04, E2 native x86, inference E0; folded 2026-12-17): finding-level: G04-F01 item (d) overstates return mispredictions in recursion. On Intel only returns that unwind more than 16 levels below the deepest point reached mispredict (a balanced depth-20 tree walk loses at most about 60 of two million returns); a degenerate chain unwound in one go pays about D - 16 mispredictions of about 22 cycles each on Haswell. Converting recursion to an explicit stack still removes call overhead and stack-depth risk (LAYOUT-22), not prediction cost.
 
 ### LOOPS-25: Give hot Burst loops whole ranges; no opaque call per element
 - Class: backend-specific (Burst)
