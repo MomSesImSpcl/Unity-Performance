@@ -1075,6 +1075,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L14 "Quick corroboration: halve the render resolution (`Screen.SetResolution`, or URP Render Scale = 0.5)." — **missing condition**
   - Fix: Unverified: the test detects only fragment- or bandwidth-bound GPUs; a vertex- or geometry-bound GPU reads as CPU-bound, and with VSync on mobile the frame rate moves in refresh-rate steps.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual lists fill rate (resolution-dependent), memory bandwidth and vertex processing as separate GPU limits, and a lower resolution only cuts the first, so a vertex-bound GPU shows almost no change and reads as CPU-bound; VSync steps are already in frame-budgets.md (Documentation/en/Manual/OptimizingGraphicsPerformance.html, E1).
 - L18 "shows CPU vs. GPU against the target frame time on all platforms" — **missing condition**
   - Fix: The Highlights module exists in 6000.6 but is off by default: activate it in the Profiler's module list. Its CPU Active Time is the longer of main and render thread after subtracting wait markers, so it can exceed the CPU time shown in Timeline. Unverified (audit): Highlights uses FrameTiming, and GPU frame time is unsupported on Linux OpenGL and WebGL and missing on some XR setups (frame-timing-manager.md L9); drop "on all platforms".
   - Findings: B13-F01 (E0, E1); platform part: audit claim, unverified (MEAS-33)
@@ -1090,6 +1091,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L12 "adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity" — **outdated for 6.6**
   - Fix: Unverified: Unity 6 Android projects default to GameActivity (UnityPlayerGameActivity), so the activity name may be wrong; verify for 6.6.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: GameActivity is the default application entry point for new 6.6 projects and the manifest can hold one activity per selected entry point, so `UnityPlayerActivity` may not exist; the name is `com.unity3d.player.UnityPlayerGameActivity` or `com.unity3d.player.UnityPlayerActivity` depending on the Application Entry Point setting (Documentation/en/Manual/android-application-entries-game-activity.html, android-application-entries-set.html, E1).
 - L13 "default 128 MB in players, 512 MB in the Editor" — **stale: already fixed**
   - Fix: No change: the file already gives 128 MB, which O01 read in 6000.6.11f1 Windows Development players; the Manual's command-line page (16 MB players, 256 MB Editor) is the wrong source.
   - Findings: O01-F08 (E1), O01-F10 (E5, E1)
@@ -1099,6 +1101,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L13 "Periodic spikes ... nine times out of ten it's GC.Collect" — **missing condition**
   - Fix: Unverified: the ratio is unsourced and ignores incremental GC (on by default); other periodic causes are FixedUpdate catch-up, asset loads, shader compilation and UnloadUnusedAssets.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual says incremental GC is on by default and spreads collection over several frames, and nothing offline gives a nine-in-ten ratio (Documentation/en/Manual/performance-incremental-garbage-collection.html, E1).
 
 ## knowledge/measurement/five-iron-rules.md
 
@@ -1108,30 +1111,37 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L6 "The editor adds its own overhead, and Mono and IL2CPP behave differently." — **missing backend split**
   - Fix: Unverified: name Burst as the third code generator; Burst code differs from both Mono and IL2CPP.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: Burst is a third code generator (LLVM-based, its own float mode, JIT in the Editor and AOT in players), not covered by "Mono and IL2CPP behave differently" (A10-F04, B01-F14, A06-F20, E1, E4).
 - L6 "Editor numbers don't count." — **missing condition**
   - Fix: Unverified: Editor and Play mode numbers serve iteration and reproduction (as profiler-practice.md L21 says) but never conclusions; state that split instead of the absolute.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual presents Play mode profiling as the quick way to test changes and notes Editor-only work (EditorLoop markers) and window overhead, so Editor numbers serve iteration and reproduction, with conclusions confirmed on a player (Documentation/en/Manual/profiling-play-mode.html, E1).
 
 ## knowledge/measurement/frame-budgets.md
 
 - L6 "hard to hold, drains battery twice as fast as 30 FPS" — **missing condition**
   - Fix: Unverified: the 2x is unsourced and unconditional; battery drain depends on device, content and thermal state.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual says only that a lower rendering frame rate saves power, prolongs battery life and avoids heat throttling; no source offline gives the 2x figure (Documentation/en/Manual/OptimizingGraphicsPerformance.html, E1).
 - L16 "Safari caps web at 60 FPS **[web]**" — **missing condition**
   - Fix: Unverified: may not hold on high-refresh (ProMotion) displays; verify against current Safari or state the condition.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class D, hardware-limited: whether Safari caps web at 60 FPS on high-refresh (ProMotion) displays needs a browser on such a display; the Manual states no cap (webgl-browsercompatibility.html, web-build-settings.html), so the rule states the condition.
 - L— — **gap**
   - Fix: Unverified: no rows for 120/144 Hz PC targets or 40 FPS modes.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: 1000/144 = 6.94 ms and 1000/40 = 25 ms are not in the table (the 120 FPS row, 8.33 ms, is); arithmetic only, no source needed.
 
 ## knowledge/measurement/measurement-traps.md
 
 - L5 "Every conclusion is void (no optimization, all bounds checks on)" — **wrong**
   - Fix: Unverified: bounds checks are not a Debug-only cost; they stay in Release unless the compiler proves them removable. What Debug removes is optimization.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: bounds checks stay in Release: the player build program sets array bounds checks on whatever the configuration, and Mono does no bounds-check elimination; Debug (`/optimize-`) removes optimization, not the checks (A08-F01, A01-F14, A07-F09, A03-F05, E1, E4).
 - L5 "Release / IL2CPP Master" — **missing condition**
   - Fix: Unverified: explain the IL2CPP Master versus Release trade-off (build time, link-time optimization) and measure the configuration that ships.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual says Master enables all optimizations (link-time code generation on MSVC, LTO Full or Thin on Linux/QNX), takes significantly longer to compile than Release, and is recommended for shipping builds if the build time is acceptable (Documentation/en/Manual/PlayerSettings-linux.html, E1).
 - L6 "The first iteration includes JIT and a cold cache" — **missing backend split**
   - Fix: Warm-up is not only JIT: Mono compiles at first call, IL2CPP has no JIT but initializes metadata on first use, Burst compiles in the background in Editor runs, and every backend has cold caches and lazy static initialization; every backend needs at least one untimed pass.
   - Findings: O05-F01 (E1), B13-F15 (E0, E1, E4)
@@ -1165,6 +1175,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L12 "measured frame rate, PSS peak, and thermals on the target low-end device" — **missing condition**
   - Fix: Unverified: PSS is an Android metric; name the equivalent per platform (iOS phys_footprint, a PC measure) or tag it as Android.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds, in part: PSS is an Android measure (the Scripting API exposes it only as `Android.IApplicationExitInfo.pss`), and the offline Manual names no iOS equivalent, so the `phys_footprint` name needs an Apple source; the cross-platform counter is Profiler `System Used Memory` (Documentation/en/ScriptReference/Android.IApplicationExitInfo-pss.html, Manual/profiler-counters-reference.html, E1).
 
 ## knowledge/measurement/perf-regression-guardrails.md
 
@@ -1201,6 +1212,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L27 "**Depth filter 4** isolates your MonoBehaviour scripts from engine levels" — **missing condition**
   - Fix: Unverified: script marker depth depends on the player loop and differs between Editor and player captures; find the depth per capture instead of assuming 4.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C: probe to build: managed player: capture the same scene in Play mode and in a Mono and an IL2CPP development player, read the depth of the `MonoBehaviour.Update` marker under the player loop in each; changes profiler-practice.md L27 (the number 4 and the Editor/player condition); the Manual and the Profile Analyzer package (not shipped offline) give no depth figure (E0).
 - L— — **gap**
   - Fix: Missing: Profile Analyzer 1.4.2, bundled with 6000.6.11f1, counts the first selected frame twice in its Thread Summary, which skews thread medians and quartiles (fixed in 1.5.0). Marker statistics cover only frames where the marker occurs, take the lower-middle element as median and include no significance test. Upgrade to 1.5.0 when offered before reading thread medians, and compare marker frame counts as well as medians. (HANDOFF also names capture-procedure.md, which does not cover Profile Analyzer.)
   - Findings: Z177-F11 (E4, E1), Z177-F15 (as in the findings cited)
@@ -1210,6 +1222,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L13 "Convert `.raw` to CSV with ProfileReader" — **missing condition**
   - Fix: Unverified: ProfileReader is a third-party UTJ tool and its compatibility with Unity 6.6 `.raw` captures is unverified; say so.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C: probe to build: Editor-only: run `UTJ.ProfilerReader.CUIInterface.ProfilerToCsv` in batch mode on a 6.6 `.raw` written by `-profiler-log-file` (the third-party tool is not shipped offline and needs a download); changes profiling-cadence.md L13 (whether the unverified-compatibility caveat stays); the Manual says only that `.raw` can be imported into the Profiler (Documentation/en/Manual/profiler-command-line-arguments.html, ProfilerWindow.html, E1).
 
 ## knowledge/measurement/profiling-tools.md
 
