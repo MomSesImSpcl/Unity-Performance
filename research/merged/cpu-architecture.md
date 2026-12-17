@@ -62,6 +62,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: whether the default x64 Burst target set includes AVX2 (B15-F05, Manual: SSE2 plus SSE4; Z059-F06, 6.6 IL: SSE2 plus AVX2) decides whether default builds meet (a) to (c) at all; already listed in numerics.md Conflicts; settle by reading the target list of a player build's Burst output.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (fixes.md: burst.md L3 "targeting the CPU ... (ARM NEON)" is an unverified entry that asks to name targets and conditions; this adds per-core AVX2 conditions); new file knowledge/cpu-architecture/x86-vector-isa-costs.md.
 - Verify: Mark's i7-5930K is Haswell-E: no Skylake-family warm-up, no Zen 1 halves, no server license, so none of (a) to (c) can be timed on the test machine (hardware-limited); the default target set (Conflicts).
+- Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): Conflicts settled: a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (only without a saved `BurstAotSettings_*.json`), so default builds run AVX2 code on every CPU that passes the AVX2 check and (a) to (c) apply to them; the fallback a default build offers is SSE2, not SSE4 (SSE4 only when a project selects it). Per-core timings stay hardware-limited.
 
 ### CPU-04: Ship scalar pdep/pext in Burst only where the target population excludes Zen 1, Zen+ and Zen 2; Burst cannot tell them apart at run time
 - Class: architecture-specific
@@ -227,6 +228,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - I11-F13 versus G04-F02: whether the element-fill-then-vector-load stall survives Burst; settled by G04-F02's probe (E4): removed for a visible local buffer, kept across non-inlined struct returns and for data written by other code (CPU-01).
 - G11-F14 versus G04-F06: SSE/AVX transition cost on Zen 2 and Zen 3, about 100 cycles (AMD guides) against about 130 (Agner); same advice, quote as a range (CPU-02).
 - B15-F05 versus Z059-F06 (both homed in burst-jobs): whether the default x64 Burst target set includes AVX2, which decides whether CPU-03 to CPU-06 apply to default builds; open, already in numerics.md Conflicts; settle with a player build's Burst target list.
+  - Settled (2026-12-17, Z793-F05): the default x64 target set includes AVX2 (a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4; E4), so CPU-03 to CPU-06 apply to default builds on AVX2 CPUs; only without a saved `BurstAotSettings_*.json` (CPU-03 Build pass line).
 - I15-F06 (E0) versus G11-F01 and G04-F10: `pdep` on Zen 1, Zen+ and Zen 2 is microcode at about 18-19 cycles; settled by the E1/E2 tables (CPU-04).
 - NUMERICS-33 versus Z790-F02: estimate-plus-Newton reciprocals do not pay on Apple Firestorm (inferred); open, settle by timing on an M-series Mac, which is not available (CPU-08).
 - Z790-F03's E0 zero-cycle stack reload claim versus Ertl's register-based measurement; open, settle with a stack-slot recurrence on M1 (CPU-09).
