@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.5: five `knowledge/measurement/` topics corrected for Unity 6.6 (Development and
+  Deep Profiling Support player costs, `-deepprofiling` and the Android activity, Profiler
+  frame count and `Others`, Project Auditor as a built-in module with its rules package,
+  critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
+  `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
+  Mono JIT frames).
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
