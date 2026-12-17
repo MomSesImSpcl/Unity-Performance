@@ -260,6 +260,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/aot-prohibitions.md:5 (agrees: "generics plus value types expand code size"; extends with bytes per site); fixes.md: compiler-runtime/il2cpp-generics-limits.md L— (agrees: item 2 lists Z771-F09's cross product); knowledge/gc-allocation/linq-iterators.md (missing: IL2CPP size per LINQ flavour).
 - Verify: ARM64 clang sizes; System.Linq sites with distinct result types (Z771-F09 used `int` only).
+- Verify result (2026-12-17, class D and C): class D (ARM64 clang sizes) and C kept (distinct result types): probe to build: managed player (IL2CPP Windows x64 Release): `Select` over distinct struct result types at N = 8 and 40 sites for System.Linq and ZLinq, `GameAssembly.dll` bytes per site; changes: the System.Linq 12,912-12,928 B per-site number and the 'distinct value-type' wording (Z771-F09, Z555-F05, E5).
 
 ### COMP-21: In Mono, shared generic code over reference types pays a runtime lookup per type-dependent operation; hoist it or use struct type arguments
 - Class: backend-specific
@@ -271,6 +272,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/devirtualization.md:13 (missing condition: "zero virtual calls, inlinable" holds only for struct `T` on Mono too; reference `T` pays lookups); knowledge/compiler-runtime/runtime-compatibility.md:14 (extends); missing: no knowledge file covers Mono generic sharing.
 - Verify: ARM64 Mono trampoline cost; the per-fetch cost in a timed loop (C10-F08 E0).
+- Verify result (2026-12-17, class D and C): class D (ARM64 Mono trampoline cost) and C, deferred (per-fetch timing): no rule change (the hoisting advice holds at any per-fetch cost; F03-F06 timed the cast cache at about 70 ns) (C10-F08, F03-F06, E0/E5).
 
 ### COMP-22: `sealed` does not make override calls direct in Unity; it makes type tests and array stores cheaper
 - Class: hard
@@ -299,6 +301,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A07-F08 and the guidance built on it (C06-F12, C12-F17, D01-F15, N01-F20, E04-F26, E02-F17) say sealed calls devirtualize on Mono; F03-F01 and F05-F03 (E4) show they do not; settled (see Conflicts).
 - Knowledge target: knowledge/compiler-runtime/devirtualization.md:7 (contradicts; fixes.md: compiler-runtime/devirtualization.md L7); knowledge/compiler-runtime/il2cpp-compile-time.md:5 (contradicts; fixes.md: compiler-runtime/il2cpp-compile-time.md L5); knowledge/compiler-runtime/runtime-compatibility.md:9 (contradicts; fixes.md: compiler-runtime/runtime-compatibility.md L9); knowledge/csharp-rules/write-data-types.md:4 (fixes.md: csharp-rules/write-data-types.md L4).
 - Verify: whether MSVC `/LTCG` or clang full LTO devirtualizes any vtable-slot call from whole-program knowledge (Z011-F01 says the C++ compiler cannot, from the generated code shape; not compiled and checked).
+- Verify result (2026-12-17, class C): probe to build: managed player (IL2CPP Windows x64 Master, `/GL` plus `/LTCG`): one-implementation interface, abstract class and sealed-override call sites in a hot loop; read the machine code for a direct call; changes: the Rule sentence 'Neither backend devirtualizes by whole-program analysis' and the clang-only basis of Z011-F01 (Z011-F01, A08-F08, E4).
 
 ### COMP-23: For a direct, inlinable call on a hot path, use a non-virtual method, an implicit interface implementation called through the class, or a struct type argument; take arrays, not interfaces
 - Class: default
@@ -310,6 +313,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/devirtualization.md:10 (agrees on the strategy struct; extends with the implicit-interface shape and the IL2CPP interface scan); fixes.md: compiler-runtime/devirtualization.md L3 and L— (backend split, no Mono column).
 - Verify: cost of an IL2CPP interface call against a virtual call by interface count (not timed); IMT collision cost on Mono (E0).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule states mechanism and shapes with no figure; interface count and IMT collision timings only size a penalty the advice already avoids) (C11-F04, K08-F12, E1/E4).
 
 ### COMP-24: Write guarded devirtualization and other profile-guided fast paths by hand, only where one type or value dominates
 - Class: benchmark-dependent
@@ -321,6 +325,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/devirtualization.md:17 (agrees on manual type-test devirtualization; missing condition: pays only for non-virtual targets in Unity, F03-F01).
 - Verify: time a guarded call against a plain interface call on Mono and IL2CPP with a dominant type (C10-F04's Unity gain is E0).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule is conditional on one dominant type and labelled benchmark-dependent; a timing only sizes the gain) (C10-F04, E0).
 
 ### COMP-25: Keep generic virtual and generic interface methods off hot paths, above all on IL2CPP
 - Class: backend-specific
@@ -332,6 +337,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:5 (missing: names generic virtual calls only as a fallback case, not the per-call lookup; fixes.md: compiler-runtime/il2cpp-generics-limits.md L— covers only their code size).
 - Verify: per-call cost of an IL2CPP generic virtual call, single- and multi-threaded (not timed).
+- Verify result (2026-12-17, class C, deferred): no rule change (keeping generic virtual methods off hot paths stands at any per-call cost; the mechanism is read from libil2cpp) (C11-F06, J05-F06, E1/E4).
 
 ### COMP-26: Do not read `EqualityComparer<T>.Default` or `Comparer<T>.Default` per element in hot generic code; constrain to `IEquatable<T>`/`IComparable<T>`
 - Class: backend-specific
@@ -343,6 +349,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge line covers `EqualityComparer<T>.Default` cost; knowledge/gc-allocation/boxing.md:22 (fixes.md: gc-allocation/boxing.md L22 has the `IEquatable<T>` constraint for boxing; this adds the dispatch and fence cost); knowledge/zero-gc/library-selection-more.md:17 (agrees with fixes.md: zero-gc/library-selection-more.md L17, which already cites Z483-F04).
 - Verify: ARM64 cost of the per-element fence.
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 per-element fence cost); the rule says the fence costs more on ARM64 (A08-F14, E4).
 
 ### COMP-27: On Unity's Mono only tiny, exception-free leaf methods inline; mark small hot helpers `AggressiveInlining` and keep throws, `stackalloc` and exception regions out of them
 - Class: backend-specific
@@ -354,6 +361,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:20 (contradicts "Mono weak" without conditions; fixes.md: compiler-runtime/inlining.md L20); knowledge/compiler-runtime/inlining.md:13 (fixes.md: compiler-runtime/inlining.md L13); knowledge/compiler-runtime/inlining.md:21 (fixes.md: compiler-runtime/inlining.md L21, throw helper); fixes.md: csharp-rules/csharp-language-rules.md L9 and L14 (stackalloc and try on Mono).
 - Verify: ARM64 Mono inlining decisions (source only).
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 Mono inlining decisions need an ARM64 host); the rule states source for ARM64 (A07-F05, A07-F06, E1).
 
 ### COMP-28: A constant argument folds only if the callee inlines; on Mono call the specific method instead of passing a constant mode
 - Class: backend-specific
@@ -377,6 +385,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:20 (contradicts "IL2CPP translated to a C++ inline hint, usually more aggressive"; fixes.md: compiler-runtime/inlining.md L20); knowledge/compiler-runtime/inlining.md:13 (fixes.md: compiler-runtime/inlining.md L13).
 - Verify: MSVC inlining of the same probe (not compiled); timing of Android Release against Master for a helper-heavy loop.
+- Verify result (2026-12-17, class C and D): class C kept (MSVC part) and D (Android timing): probe to build: managed player (IL2CPP Windows x64 Release): a 20-statement helper in a hot loop with and without `AggressiveInlining`; read the machine code for inlining; changes: Backends 'MSVC (markers read, not probed)' and the Rule's 'hint only on MSVC' (K04-F18, A08-F12, E4/E1). D: Android Release against Master timing needs a device.
 
 ### COMP-30: Keep IL2CPP throw helpers and tiny hot callees in the same class as their hot caller; across assemblies only LTO helps
 - Class: backend-specific
@@ -388,6 +397,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:13 (missing condition: hot/cold separation on IL2CPP works only within one file or under full LTO; fixes.md: compiler-runtime/branch-optimization.md L13); knowledge/compiler-runtime/inlining.md:21 (fixes.md: compiler-runtime/inlining.md L21).
 - Verify: MSVC `/LTCG` behaviour for the cross-assembly throw helper; timing of the 33- against 25-instruction loop on a device.
+- Verify result (2026-12-17, class C and D): class C kept (MSVC `/LTCG` part) and D (device timing): probe to build: managed player (IL2CPP Windows x64 Master): same-class and cross-assembly `NoInlining` throw helper in a hot loop; read the machine code; changes: Do-not-apply 'Windows Master (`/LTCG`) not probed' and Backends 'MSVC not probed' (H01-F13, Z341-F04, E4). D: the 33- against 25-instruction loop timing needs an ARM64 device.
 
 ### COMP-31: In Burst, leave inlining to the compiler; force it only for a hot helper near the limit, and keep variable `stackalloc`, recursion and throw-path calls out of hot helpers
 - Class: backend-specific
@@ -399,6 +409,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:20 (missing: Burst; fixes.md: compiler-runtime/inlining.md L— lists the Burst `alwaysinline`/`inlinehint` mapping); knowledge/jobs-burst-dots/burst.md (missing: inline blockers).
 - Verify: ARM64 thresholds (multiplier 1 per H03-F04, not re-probed).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule already states multiplier 1 on x86 and AArch64 from LLVM 21.1.3 InlineCost source; an ARM64 re-probe would repeat it) (H03-F04, Z069-F04, E1/E4).
 
 ### COMP-32: On IL2CPP, keep static fields, string literals and type handles out of tiny hot methods and off hot structs; use `[Il2CppEagerStaticClassConstruction]` for side-effect-free static tables
 - Class: backend-specific
@@ -410,6 +421,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: fixes.md: compiler-runtime/il2cpp-check-stripping.md L— (agrees: the gap entry lists class-init checks from K08-F08, A02-F13, A01-F12; this candidate adds the 6.6 placement rules and the eager attribute); knowledge/compiler-runtime/il2cpp-check-stripping.md:15 (extends); new file knowledge/compiler-runtime/static-initialization.md.
 - Verify: whether the C++ compiler hoists the static-field load chain out of loops by itself (A08-F07); timing of a class-init-checked hot call against an eager one.
+- Verify result (2026-12-17, class C): class C kept (hoist part) and C, deferred (timing part): probe to build: managed player (IL2CPP Windows x64 Release): a loop reading static fields of a class with a static constructor, plain and with `[Il2CppEagerStaticClassConstruction]`; read the machine code for a hoisted load chain; changes: the Rule sentence 'copy hot statics into locals before loops' and the Mechanism line (A08-F07, A08-F05, E4). Timing of checked against eager: deferred, no rule change (the eager advice holds either way).
 
 ### COMP-33: Use `const` for true constants; on Mono `static readonly` folds only when its class is initialized before the reading method compiles, on IL2CPP never, in Burst always
 - Class: backend-specific
@@ -421,6 +433,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A07-F14 ("a not-yet-initialized class's field is loaded normally") against Z007-F04 (`beforefieldinit` fields fold on first compile): settled by Z007-F04 (see Conflicts).
 - Knowledge target: missing: no knowledge line covers `static readonly` folding per backend; knowledge/csharp-rules/static-reset-no-domain-reload.md (related, not contradicted); new file knowledge/compiler-runtime/static-initialization.md.
 - Verify: ARM64 Mono (source only); which Unity code paths initialize a class before its hot methods compile in a real player (startup order).
+- Verify result (2026-12-17, class D and C): class D (ARM64 Mono, source only) and C, deferred (startup order): no rule change (the rule states the 'initialized before the reading method compiles' condition; which Unity paths initialize a class first is project-specific) (A07-F14, Z007-F04, E1/E4).
 
 ### COMP-34: Default-value initializers and CA1805 cost nothing in Release; a non-default static initializer creates a class constructor
 - Class: default
@@ -443,6 +456,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: I15-F10's worse `ReadOnlySpan<byte>` result touches LOOPS-02's open question about IL2CPP span intrinsics (Z040-F03); not settled here.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:17 (related; fixes.md: compiler-runtime/unsafe.md L17); missing: no knowledge line on IL2CPP lookup-table cost.
 - Verify: the `ReadOnlySpan<byte>` table under a full player build with the Editor's generic sharing setting (I15-F10 did not check it).
+- Verify result (2026-12-17, class C): probe to build: managed player (IL2CPP Windows x64 Release, the Editor's default generic sharing setting): `static ReadOnlySpan<byte>` table lookup against a `static readonly byte[]` and an arithmetic form; read the machine code; changes: the Rule sentence 'a `static ReadOnlySpan<byte>` property over a constant array was worse still' and the open LOOPS-02/Z040-F03 conflict (I15-F10, Z040-F03, E4).
 
 ### COMP-36: Write type tests on `T` as `typeof(T) == typeof(X)` in value-type instantiations; do not use `typeof` as a value on IL2CPP hot paths
 - Class: backend-specific
@@ -454,6 +468,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K08-F11 advises caching `typeof` in a static field when used per frame; C02-F12 shows comparisons fold and only value uses on IL2CPP can benefit. Not a contradiction once the use is named; the rule above states both.
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md:14 (extends); knowledge/algorithms/collection-internals.md (missing: the free `IsReferenceOrContainsReferences` guard; F03-F07 homed in algorithms-collections); missing: no knowledge line on `typeof(T)` folding.
 - Verify: ARM64 Mono folding (Apple-silicon Editor and macOS Mono players).
+- Verify result (2026-12-17, class D): hardware-limited (Apple-silicon Editor and macOS Mono players); the rule states x64 Mono probed and that Android has no ARM64 Mono (F05-F10, E4/E3).
 
 ### COMP-37: Prefer `is SealedType` and type patterns; interface casts, variant interfaces, `Nullable<T>` boxes and reflection type tests cost calls or allocations
 - Class: backend-specific
@@ -465,6 +480,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none among these findings (the array-store covariance question is in COMP-41 and Conflicts).
 - Knowledge target: knowledge/gc-allocation/boxing.md (missing: fake box, `HasFlag`, `Nullable<T>` test box; fixes.md: gc-allocation/boxing.md L— lists default struct equality only); knowledge/compiler-runtime/devirtualization.md:17 (agrees: manual type tests; extends with which tests are cheap).
 - Verify: timing of interface casts against sealed tests on IL2CPP; the Mono variant cast cache miss cost (E03-F11 is source only; F03-F06 timed about 70 ns for the shared `is T` cache, COMP-21).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule names costly forms by mechanism; interface cast timings and the Mono cache miss cost only size them, F03-F06 timed about 70 ns for the shared `is T` cache) (E03-F11, A08-F11, F03-F06, E1/E4/E5).
 
 ### COMP-38: On Unity's Mono keep hot structs small and read their fields through `ref`; IL2CPP leaves struct locals to the C++ optimizer
 - Class: backend-specific
@@ -486,6 +502,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/hotpath-structure.md:3 (fixes.md: memory-layout/hotpath-structure.md L3, second entry, names the loop copies); knowledge/compiler-runtime/function-pointers.md:16 (agrees: `ref` locals avoid copies); knowledge/compiler-runtime/function-pointers.md:18 (agrees on `readonly` plus `in`; fixes.md: compiler-runtime/function-pointers.md L18).
 - Verify: Mono struct parameter and return handling (F05-F05 probed locals only); a constructor in another assembly on IL2CPP (K08-F09 probed one file).
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): a struct passed as parameter and returned from a non-inlined method on Mono (JIT dump), and a struct constructor defined in another assembly on IL2CPP; read the code; changes: the Rule's Mono struct-locals-in-memory sentence (extend to parameters and returns) and the IL2CPP 'same register moves (same file)' claim (F05-F05, K08-F09, E4).
 
 ### COMP-39: Pass structs by value only up to the size the target ABI keeps in registers, for calls that are not inlined
 - Class: architecture-specific
@@ -505,6 +522,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (Z162-F04 confirms G02-F01 from primary sources).
 - Knowledge target: knowledge/csharp-rules/write-data-types.md:3 (missing backend split; fixes.md: csharp-rules/write-data-types.md L3); knowledge/csharp-rules/csharp-language-rules.md:10 (fixes.md: csharp-rules/csharp-language-rules.md L10); knowledge/memory-layout/hotpath-structure.md:3 (fixes.md: memory-layout/hotpath-structure.md L3).
 - Verify: timing of by-value against `in` for 12- and 16-byte structs on Windows x64 and ARM64 (none timed); Mono ARMv7 calls (platform rule, not disassembled).
+- Verify result (2026-12-17, class C and D): class C kept (Windows x64) and D (ARM64 and ARMv7): probe to build: managed player (Mono + IL2CPP Windows x64 Release): a non-inlined call over 8-, 12- and 16-byte structs, by value against `in`, medians; changes: the Rule's 'in pays from 12 bytes' and Backends 'Not timed' (C11-F11, G02-F01, Z162-F04, E1/E4). D: ARM64 timing and Mono ARMv7 disassembly need those targets.
 
 ### COMP-40: In Burst, keep struct and vector locals on constant field and lane accesses, and mark structs `readonly` so non-inlined members take no defensive copy
 - Class: backend-specific
