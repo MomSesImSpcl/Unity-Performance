@@ -1897,7 +1897,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z792 | Emscripten: Using SIMD with WebAssembly | https://emscripten.org/docs/porting/simd.html | done | F01 (what wasm SIMD128 offers and what Emscripten emulates), F02 (which Unity 6.6 Web code gets SIMD128, under which Player settings) |
 
-| Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | done | Z793-F01..F08 (Z792.md); F07 timed layouts on i7-5930K (Burst SoA fastest; IL2CPP fixed[8] blocks fastest managed; Mono lean struct fastest; float3 ops 3-5x slower in Mono); F08 [NoAlias] saves 37 ns per 16-element call |
+| Z793 | ISPC Performance Guide | https://ispc.github.io/perfguide.html | done | Z793-F01..F09 (Z792.md); F07 timed layouts on i7-5930K (Burst SoA fastest; IL2CPP fixed[8] blocks fastest managed; Mono lean struct fastest; float3 ops 3-5x slower in Mono); F08 [NoAlias] saves 37 ns per 16-element call; F09 subset-field passes (Burst SoA 3-12x lean struct; IL2CPP SoA wins only for 1-2 field passes; Mono never) |
 
 | Z794 | ECS back and forth, part 2 (skypjack) | https://skypjack.github.io/2019-03-07-ecs-baf-part-2/ | done | Z794-F01..F06 (Z792.md); F06 timed on i7-5930K: sparse set beats Dictionary 2-17x on Mono/IL2CPP at 1k-1M incl. 16x id range |
 
