@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/strings.md:4 (agrees; fixes.md: knowledge/gc-allocation/strings.md L— gap asks for the lowering); knowledge/span-simd-concurrency/string-parsing.md:4 (contradicts for Unity; fixes.md: knowledge/span-simd-concurrency/string-parsing.md L4 "handler optimization in .NET 6+"); knowledge/unity-api/antipatterns-b1-b9.md:11 (fixes.md: knowledge/unity-api/antipatterns-b1-b9.md L11; its unverified IL check is now done by A05-F13 and A16-F16, E4).
 - Verify: allocation sizes and per-call cost are inferred from IL, not measured; an allocation and timing probe of `$"{a}/{b}"` against `a + "/" + b` on Mono and IL2CPP would give the numbers.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule rests on the compile-time lowering and box counts (A05-F13, A18-F04, E4), a timing or allocation probe would only add numbers).
 
 ### STR-02: Build each text once: fixed parts in one expression, no `+=` in loops, no chained `Replace`
 - Class: default
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: `string.Create` speed (E02-F12 and B13-F12 against M02-F12), settled by backend; see Conflicts.
 - Knowledge target: knowledge/gc-allocation/strings.md:4 (agrees); knowledge/zero-gc/string-system.md:5 (agrees); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (agrees); knowledge/span-simd-concurrency/span-family.md:21 (missing condition: no speed gain on Mono; fixes.md: knowledge/span-simd-concurrency/span-family.md L21 covers only lambda capture; see New errors).
 - Verify: IL2CPP timing of the five-part comparison (M02-F12 is Mono only, one run).
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule is allocation-driven (one result allocation) and states timings Mono x64 only; an IL2CPP timing would not flip it).
 
 ### STR-03: Reuse one `StringBuilder`, but append numbers through `TryFormat` into a span: numeric `Append` allocates a string in Unity
 - Class: hard
@@ -44,6 +46,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/strings.md:6 (contradicts; fixes.md: knowledge/gc-allocation/strings.md L6); knowledge/algorithms/collection-internals.md:5 (contradicts for `StringBuilder`; fixes.md: knowledge/algorithms/collection-internals.md L5, listed there as unverified, now confirmed by F02-F04 and K04-F09); knowledge/span-simd-concurrency/span-family.md:18 (agrees for integers).
 - Verify: IL2CPP timing of `Append(int)` against `TryFormat` plus `Append(span)`.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule rests on the allocating `ToString` call, which IL2CPP C++ keeps (E01-F14, E4), not on the Mono timing).
 
 ### STR-04: When the consumer takes characters, format into a stack buffer and pass the span; skip the string
 - Class: default
@@ -55,6 +58,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/ui/textmeshpro.md:4 (agrees on `char[]` plus `SetCharArray`; missing: `SetText(ReadOnlySpan<char>)` in TMP 2.6.0 and the Editor-only string); knowledge/zero-gc/library-selection.md:7 (agrees: full zero needs a TMP overload at the end); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:6 (agrees; fixes.md: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 for Mono zeroing and inlining); knowledge/zero-gc/three-tier-buffers.md:7 (agrees on not allocating in loops; fixes.md: knowledge/zero-gc/three-tier-buffers.md L7).
 - Verify: IL2CPP timing of the hand builder (F02-F05 is Mono only); TMP `SetText(ReadOnlySpan<char>)` against `SetCharArray` not timed.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule's point is the removed final string, and IL2CPP compiles the same plain C# 9 code; `SetText(span)` against `SetCharArray` both copy and the rule allows either).
 
 ### STR-05: With ZString, use `CreateStringBuilder(true)` in a `using`, never copy the builder, and do not format floats or enums through it on hot paths
 - Class: conditional (ZString is an optional dependency)
@@ -66,6 +70,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection.md:7 (missing condition; fixes.md: knowledge/zero-gc/library-selection.md L7 for the pool and struct copies; "TryFormat writing directly" is a new error, see New errors); knowledge/gc-allocation/strings.md:8 (fixes.md: knowledge/gc-allocation/strings.md L8); knowledge/zero-gc/string-system.md:7 (fixes.md: knowledge/zero-gc/string-system.md L7).
 - Verify: IL2CPP timings of the ZString paths.
+- Verify result (2026-12-17, class C, deferred: no rule change; ZString is an optional dependency and the rule rests on pooling and struct-copy behaviour read from source (J02-F02, J02-F03, E1).
 
 ### STR-06: Format integers without culture lookups; cache small fixed ranges, and on hot paths use a two-digit table formatter
 - Class: default, benchmark-dependent (the hand formatter and digit counting)
@@ -82,6 +87,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: digit counting in Burst, E07-F20 against Z092-F02 (settled, see Conflicts). E02-F13 calls `Utf8Formatter` allocation-free; wrong for floats (J06-F35 (homed in STR-22), Z484-F08 (homed in STR-27)); fixes.md already lists it under knowledge/span-simd-concurrency/string-parsing.md L4.
 - Knowledge target: knowledge/zero-gc/string-system.md:6 (agrees on a number cache; fixes.md: knowledge/zero-gc/string-system.md L6); knowledge/span-simd-concurrency/span-family.md:18 (agrees for integers); knowledge/span-simd-concurrency/string-parsing.md:4 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L4); missing: invariant culture for number formatting, the pair-table formatter and the `FixedString.Append(int)` cost on Mono.
 - Verify: IL2CPP timings of the pair-table formatter and of `int.ToString` with and without a provider.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the pair-table formatter against `TryFormat`, plus `int.ToString()` against `ToString(InvariantCulture)`, 0-299 and larger values, GC delta per call; changes: the 3-5x and 8-15x figures, the Backends line ("timings Mono x64") and the benchmark-dependent class.
 
 ### STR-07: Parse numbers from UTF-8 bytes with `Utf8Parser` and from text with invariant culture; SWAR only for fixed-width digit runs
 - Class: default
@@ -93,6 +99,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: E08-F09 recommends `Utf8Parser` for floats as well; settled in merged/numerics.md (NUMERICS-39 and its Conflicts): speed only, not correctly rounded.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (agrees for integers; fixes.md: knowledge/span-simd-concurrency/string-parsing.md L3 for floats and `ISpanParsable`); missing: invariant-culture parsing and fixed-width SWAR parsing.
 - Verify: IL2CPP timing of the SWAR parse; `int.TryParse(span)` against `Utf8Parser.TryParse` on both backends.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the eight-digit SWAR parse, a digit loop, `int.TryParse(span, InvariantCulture)` and `Utf8Parser.TryParse`; changes: the SWAR 2.8 ns against 9.7 ns figure, the Backends line ("SWAR timed on Mono x64 only") and whether `Utf8Parser` is advised over `TryParse(span)`.
 
 ### STR-08: Convert enums to and from text with generated switches; never `Enum.ToString`, `Enum.TryParse` or `Enum.IsDefined` per frame
 - Class: default
@@ -104,6 +111,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (extends: no enum text rule anywhere; knowledge/unity-api/serialization.md:16 covers serialized enums only).
 - Verify: IL2CPP timings; NetEscapades import in a 6.6 Editor.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `Enum.ToString`, `IsDefined`, `TryParse` against a hand `switch` with GC deltas, and "Editor-only" imports NetEscapades.EnumGenerators attributes and generator DLLs in a 6.6 Editor project (Z126-F10 compiled it under the player compiler only, E4); changes: the 15-700x figures, the Backends line ("IL2CPP untimed") and the generator sentence.
 
 ### STR-09: Pass `StringComparison.Ordinal` (or `StringComparer.Ordinal`) to every string API that defaults to culture
 - Class: hard
@@ -115,6 +123,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:5 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L5 lists the culture-defaulting APIs as an unverified audit claim; F02-F03, C12-F10 and D01-F12 confirm it, E4/E5, and give the cost); knowledge/gc-allocation/strings.md:9 (fixes.md: knowledge/gc-allocation/strings.md L9); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (agrees on semantics; fixes.md: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L3); missing: sorts and sorted collections without a comparer, and the `IndexOf(char, StringComparison)` allocation.
 - Verify: IL2CPP timing; whether `MSCompatUnicodeTable.IsReady` is true in IL2CPP players (F02-F03 read it true on Mono only).
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `string.Compare`, `StartsWith`, `EndsWith(string)` against Ordinal on a 6.6 IL2CPP Release player and logs `MSCompatUnicodeTable.IsReady` (reflection or a call that reaches the table) in Mono and IL2CPP; changes: the Backends line ("IL2CPP untimed"), the mechanism sentence and the timings (F02-F03 leaves it unverified, E5 Mono only).
 
 ### STR-10: On Mono, test hot string equality with `a.Length == b.Length && string.CompareOrdinal(a, b) == 0`, and give hot string dictionaries a comparer built on it
 - Class: backend-specific (Mono)
@@ -126,6 +135,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: cost (E01-F10 against M06-F07 and F02-F02) and mechanism (F02-F02 against M06-F07); see Conflicts.
 - Knowledge target: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (fixes.md: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L3); knowledge/gc-allocation/strings.md:9 (fixes.md: knowledge/gc-allocation/strings.md L9); knowledge/span-simd-concurrency/string-parsing.md:5 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L5). F02-F02 adds the x86 timings and the dictionary comparer figures to those entries.
 - Verify: IL2CPP and ARM64 timings of `==`, `Equals(Ordinal)` and `CompareOrdinal` (fixes.md Conflicts, ordinal string equality cost); Mono JIT disassembly of `SpanHelpers.SequenceEqual` for the mechanism.
+- Verify result (2026-12-17, class C, kept (IL2CPP part) and D (ARM64 part) and C, deferred (JIT disassembly): probe to build: "managed player" times `==`, `Equals(Ordinal)`, `CompareOrdinal` at 9, 23, 65, 100 chars on Mono and IL2CPP; changes: the rule's "On Mono" scope, the Do-not-apply clause "IL2CPP only: no gain expected, not measured" and the Backends line. D: hardware-limited (ARM64 timings); the rule states the limit (Mono ARM64 has the same JIT lowering, F02-F02, untimed). Mono JIT disassembly of `SpanHelpers.SequenceEqual` is deferred: no rule change (the Conflicts entry says both mechanisms can hold and the rule does not change).
 
 ### STR-11: For case-insensitive keys, normalize once or use an ASCII-folding comparer; never `ToLower`/`ToUpper` per lookup
 - Class: default
@@ -137,6 +147,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: `OrdinalIgnoreCase` equality, E02-F09 against E01-F12 and F02-F01; settled, see Conflicts.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:5 (agrees that `OrdinalIgnoreCase` beats lowercasing per comparison; missing: its hash cost as a dictionary comparer and the normalize-once alternative).
 - Verify: IL2CPP timings of the hash and of the hand comparer.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `OrdinalIgnoreCase` `GetHashCode` and dictionary `TryGetValue`, ordinal hash and the hand FNV-1a comparer on Mono and IL2CPP; changes: the 558-739 ns against 49-56 ns figures, the Backends line ("IL2CPP untimed") and the advice to use a hand comparer.
 
 ### STR-12: Map hot string keys to integers at load; where strings stay, a `switch` beats a small `Dictionary`, and deduplicate with your own table
 - Class: default, benchmark-dependent
