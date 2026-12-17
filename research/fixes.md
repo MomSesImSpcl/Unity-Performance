@@ -1848,15 +1848,19 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "multicast allocates a new delegate array on every `+=` / `-=`" — **wrong**
   - Fix: Unverified: the first subscription stores the delegate without `Combine`, and removing down to zero or one target builds no new list; other `+=`/`-=` allocate.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: managed player: read `GC.GetAllocatedBytesForCurrentThread` around the first `+=`, a second `+=`, a `-=` down to one target and a `-=` down to zero; changes allocation-free-events.md L3 (which `+=`/`-=` forms allocate).
 - L9 "// struct events pass by `in` for zero copying." — **missing condition**
   - Fix: Unverified: `in` gains nothing for small structs; state the size condition.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: Burst job: time a job passing a struct of 8, 16, 32 and 64 bytes by value and by `in`, read the Burst IL for the copy; changes allocation-free-events.md L9 (the size condition for `in`); the only finding (K12) is the 2020 Burst blog, no 6.6 check.
 - L14 "public static class Channel<T> where T : struct {" — **missing condition**
   - Fix: Unverified: the static listener list survives Play sessions when domain reload is off; it needs a reset (link csharp-rules/static-reset-no-domain-reload.md).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: with Enter Play Mode domain reload disabled, statics keep their values across Play sessions, so a static listener list needs a reset (Documentation/en/Manual/configurable-enter-play-mode.html, domain-reloading.html).
 - L— — **gap**
   - Fix: Unverified: Pattern C needs a generic struct queue to store a deferred `(TState, TArg)` call without boxing; add UnityEvent costs and a thread-safety note.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: managed player: allocation and per-invoke cost of `UnityEvent<T>.Invoke` against a cached delegate and a generic struct queue; changes allocation-free-events.md gap (UnityEvent cost note, thread-safety note).
 
 ## knowledge/zero-gc/analyzer-severity.md
 
@@ -1869,6 +1873,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L8 "This is the single most important tool for making allocation *visible*." — **missing condition**
   - Fix: Unverified: unconditional ranking; state it as the authoring-time check among the three guardrails.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: no source ranks the analyzer above the other two guardrails; whether the sentence states it as the authoring-time check is a wording choice.
 - L9 "**Tiering strategy (EditorConfig per directory)**" — **wrong**
   - Fix: Unity 6.6 passes no `.editorconfig` to its compiles, so per-directory EditorConfig tiers and the L11-17 example reach only IDEs. Use one `<asmdef>.globalconfig` with `is_global = true` beside each asmdef (the most specific file replaces `Default.globalconfig`, nothing merges): tiers are per assembly. `error` blocks the build only if the analyzer is attached to that assembly's compile (an analyzer in a plain `Assets` subfolder attaches to every assembly). Info-severity rules never reach the Console (no `/errorlog`): raise them to warning.
   - Findings: Z126-F06 (E4), Z126-F04 (E4), D01-F03 (E4, E1; its open `.editorconfig` question settled by Z126-F06); audit claim agrees
@@ -1884,6 +1889,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L30 "// Or the plain version: record GC.CollectionCount(0), run 600 frames, assert it didn't increase" — **missing condition**
   - Fix: Unverified: allocations need not trigger a collection within 600 frames (heap headroom), so this can pass while the path allocates; use it only as a soak check beside a real allocation assertion.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: 14 million 48-byte allocations caused 1,794 collections on a small heap but 17 after a 256 MB pointer-free ballast, so a collection count can stay flat while a path allocates; use the count only as a soak check (M01 Probe M).
 - L34 "**Count after warm-up** — the one-time allocation from lazy initialization on the first frame is allowed" — **missing condition**
   - Fix: Unity's `ArrayPool<T>.Shared` empties its thread-local slots after every collection, so code that rents and returns per frame re-allocates after each GC; a warmed-up test with no collection inside the measured window passes while gameplay allocates. Force a collection after warm-up and inside the window, or keep such buffers resident (or pass an `ArrayPool<T>.Create()` pool).
   - Findings: D08-F10 (E4), J09-F06 (E5, E1), J09-F15 (E5) (ALLOC-42)
@@ -1899,12 +1905,15 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L11 "PerfDog PSS peak passes; steps in the Mono Reserved curve appear only on loading frames" — **missing condition**
   - Fix: Unverified: PerfDog PSS is a third-party, Android-centric metric; name equivalents for iOS and desktop.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual's player memory counters (profiler-memory-counters-players) give `ProfilerRecorder`-readable equivalents on every platform (System Used Memory, Total Reserved Memory, GC Reserved Memory), so the rule can name them besides PSS (D20, K03).
 - L11 "PerfDog PSS peak passes; steps in the Mono Reserved curve appear only on loading frames" — **outdated for 6.6**
   - Fix: Unverified: "Mono Reserved" is old Profiler naming; Unity 6 uses the GC Reserved Memory and GC Used Memory counters.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: Unity 6.6 exposes the GC Reserved Memory and GC Used Memory counters, read through `ProfilerRecorder` in release players (D20, K03).
 - L15 "L2 and L3 differ by an order of magnitude in cost" — **missing condition**
   - Fix: Unverified: unsourced estimate; state it as an estimate with its basis (third-party libraries and SDKs must also be allocation-free).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: the order-of-magnitude figure has no source in the findings; whether to keep it as a stated estimate is his call.
 
 ## knowledge/zero-gc/frame-data-structures.md
 
@@ -1914,12 +1923,14 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: add that `Task<T>` allocates even on synchronous completion except for cached results, and the `Awaitable` pooling rule (await once).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds in part: `Awaitable` instances are pooled, so awaiting one instance twice is undefined, which supports the "await once" rule (A01-F26); the `Task<T>` synchronous-completion allocation half has no finding and stays a .NET reference fact.
 
 ## knowledge/zero-gc/library-adoption.md
 
 - L6 "A source-generator approach (compile-time generation) is the marker of AOT friendliness." — **missing condition**
   - Fix: Unverified: state it as a heuristic; a source generator alone does not prove IL2CPP compatibility.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the Manual's IL2CPP page lists the AOT limits (no `Reflection.Emit`, generics need compile-time instantiation); a generator avoids reflection but does not prove compatibility, so the rule states a heuristic.
 - L8 "run a **minimal benchmark** to verify the claimed zero allocation actually holds" — **wrong**
   - Fix: BenchmarkDotNet cannot verify this: its MemoryDiagnoser reports 0 B for allocating code on Unity's Mono, it runs only on Unity's standalone Mono runtime outside the Editor and players, and it cannot measure IL2CPP or Burst. Verify zero allocation with Test Framework/Performance Testing allocation checks in the Editor and in a Development IL2CPP player (ci-allocation-assertions.md).
   - Findings: O10-F10 (E1, E4), O10-F02 (E4, E1), O10-F05 (E1, E0)
@@ -1932,6 +1943,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "these four cover 90% of allocation sources" — **missing condition**
   - Fix: Unverified: the 90% figure is unsourced; drop it or state its basis.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: no finding sources the 90% figure; drop it or state its basis.
 - L10 "(its source generator requires it; 2022.3 or newer is advisable)" — **wrong**
   - Fix: MemoryPack's README states Unity 2022.3.12f1 as a hard minimum, and MessagePack for C# v4 states the same; "2022.3 or newer is advisable" admits 2022.3 releases below .12f1.
   - Findings: J05-F07 (E1), J05-F08 (E1); audit claim agrees
@@ -1975,6 +1987,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L1 "(mostly the Cysharp family — all MIT, source-generator-based, Unity-supported)" — **wrong**
   - Fix: Unverified: UniTask and R3 are not source-generator-based, LitMotion is not Cysharp, and Unity.Collections uses the Unity Companion License, not MIT; narrow the header.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: the licence and generator claims about UniTask, R3, LitMotion and Unity.Collections concern third-party repositories not shipped offline; the package LICENSE.md files in the findings give the Unity Companion License for Unity packages only.
 - L5 "struct-based awaiter + IValueTaskSource pooling; 0 B end to end" — **missing condition**
   - Fix: 0 B holds for awaited calls in steady state: a dropped `async UniTask` costs 240 B (Mono) or 376 B (IL2CPP), pools are unbounded by default so bursts stay resident, a thrown cancellation costs 288-368 B and 6-15 µs in players, and the 33 injected PlayerLoop systems cost 10-26 µs per idle frame (details in gc-allocation/coroutines-async.md).
   - Findings: J06-F01 (E4), J06-F03 (E4, E1), J06-F22 (E5), J06-F25 (E5); audit claim agrees
@@ -2002,15 +2015,18 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "over an N-minute soak the `GC.CollectionCount(0)` delta is 0" — **missing condition**
   - Fix: Unverified: under `GCMode.Disabled` the count never increases, so it passes trivially; in the GC-off window only the flat-memory criterion is meaningful.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: under `GCMode.Disabled` no collection runs, so the `GC.CollectionCount(0)` delta is 0 trivially and only the flat-memory criterion is meaningful in the GC-off window (A06, A14).
 
 ## knowledge/zero-gc/pool-family.md
 
 - L7 "Only one pool API is permitted project-wide" — **missing condition**
   - Fix: Unverified: unconditional; limit it to hot paths and present it as a default that yields to project conventions.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: whether one pool API project-wide is a default that yields to project conventions is a design choice.
 - L10 "public static class Pools" — **missing condition**
   - Fix: Unverified: a static facade keeps its pools across Play sessions when domain reload is off; it needs a reset (link csharp-rules/static-reset-no-domain-reload.md).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: with domain reload disabled a static facade keeps its pools across Play sessions and needs a reset (Documentation/en/Manual/configurable-enter-play-mode.html, domain-reloading.html).
 - L14 "// Byte pools: ArrayPool<byte>.Shared (network / IO)" — **missing condition**
   - Fix: Add Unity's `ArrayPool<T>.Shared` limits: trims after every GC (steady rent/return re-allocates after collections), no pooling above 1,048,576 elements, locks for a second array of a size held per thread; use a resident buffer or a hand pool for per-frame main-thread use.
   - Findings: D08-F10 (E4), Z031-F02 (E5, E4, E1)
@@ -2023,9 +2039,11 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L25 "keyed by the prefab's `GetInstanceID()`" — **outdated for 6.6**
   - Fix: Unverified: check the key against Unity 6.x EntityId changes; keying by the prefab reference is simpler.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: `Object.GetInstanceID` is obsolete in 6.6 with the note "Use GetEntityId instead" (Documentation/en/ScriptReference/Object.GetInstanceID.html), so the key should be the prefab reference or the entity id.
 - L26 "so pooling them is never really necessary **[DOTS]**" — **missing condition**
   - Fix: Unverified: structural changes and sync points cost; state when enableable components or entity reuse are the better choice.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: the Entities package documentation is not shipped offline; when enableable components or entity reuse beat structural changes is a design choice.
 
 ## knowledge/zero-gc/pr-checklist.md
 
@@ -2035,6 +2053,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L11 "(checking once is enough — record it)?" — **missing condition**
   - Fix: Unverified: re-check after each SDK version change.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: the re-check cadence is process, not a checkable fact; he decides whether to name SDK version changes.
 - L— — **gap**
   - Fix: Add method-group-to-delegate conversion (item 2 or 8): under C# 9 each conversion allocates a new delegate; cache it in a `static readonly` field.
   - Findings: A09-F07 (E1, E4); audit claim agrees
@@ -2056,18 +2075,22 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "`byte[]` exists only inside pools" — **missing condition**
   - Fix: Unverified: unconditional; state when a resident buffer or a one-off array is acceptable.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: when a resident buffer or one-off array is acceptable is a design choice.
 
 ## knowledge/zero-gc/string-system.md
 
 - L1 "(the single largest source of GC)" — **missing condition**
   - Fix: Unverified: unsourced universal ranking; say strings are often a large source and to measure.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class E): needs Mark: no finding ranks strings as the largest GC source; whether to soften to "often a large source, measure" is a wording choice.
 - L6 "e.g. `string[] numberCache = ["0".."9999"]`" — **wrong**
   - Fix: Unverified: pseudo-syntax that does not compile in C# 9; show a startup loop that fills the array and state the resident memory of 10,000 strings.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `["0".."9999"]` is not valid C# in any version, and 6.6 compiles C# 9 (A14-A17), so the fix shows a startup loop plus the resident memory of 10,000 strings.
 - L6 "values outside that range go through TMP's built-in formatting `SetText("{0}", n)`" — **missing condition**
   - Fix: Unverified: TMP's numeric `SetText` takes `float`, so integers above 2^24 (16,777,216) lose precision.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: the TMP numeric `SetText` overloads take `float` (`SetText(string sourceText, float arg0)` in com.unity.ugui Runtime/TMP/TMP_Text.cs), and a float holds 24 mantissa bits, so integers above 16,777,216 lose precision.
 - L7 "a template plus ZString writing into a pooled buffer" — **missing condition**
   - Fix: ZString's default builder rents from `ArrayPool<char>.Shared`, which trims after every GC in Unity, so it re-allocates 64 KB per GC per thread; use `CreateStringBuilder(true)` (thread-static buffer) or one long-lived builder per producer.
   - Findings: J02-F02 (E1, E5), D08-F10 (E4)
@@ -2077,6 +2100,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L8 "`if (log) Log($"{x}")` is not enough, because the interpolation runs before the check" — **wrong**
   - Fix: Unverified: in `if (log) Log($"{x}")` the interpolation runs only when `log` is true; the trap is interpolating at the call site of a `Log` that checks the level inside.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: in `if (log) Log($"{x}")` C# evaluates the interpolation only when `log` is true; the cost is interpolating at the call site of a `Log` that checks its level inside (A05).
 
 ## knowledge/zero-gc/three-tier-buffers.md
 
