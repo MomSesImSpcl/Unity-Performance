@@ -521,7 +521,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: no loop-level rules: `for` versus `foreach` over `Span<T>`; bounds-check elimination. Now backed elsewhere: copying fields and `Length` into locals (L5 entry), and `List<T>` against array loops (collection-internals.md L9).
   - Findings: none (audit claim, unverified); for the parts backed elsewhere see those entries
-  - Verify result (2026-12-18, class A): holds: Mono has no array bounds-check elimination, even for canonical `for (i < a.Length)` loops, and `Span<T>` indexing does its own check (A07-F09, E1); on Unity's default Android Master build a plain array loop and a `Span<T>` loop both stay scalar (Z341-F02, E4), so the rule should say what each backend removes.
+  - Verify result (2026-12-18, class A): holds: Mono has no array bounds-check elimination, even for canonical `for (i < a.Length)` loops, and `Span<T>` indexing does its own check (A07-F09, E1); on Unity's default Android Master build (ThinLTO) plain `for` and `foreach` array loops stay scalar while a `Span<T>` loop over the same array is vectorized, and IL2CPP LTO Mode Full vectorizes the array loops too (Z341-F02, E4; corrected 2026-12-18, the first wording said both stay scalar), so the rule should say what each backend removes.
 
 ## knowledge/csharp-rules/write-data-types.md
 
