@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (B03-F01's `typeof` error BC1025 and F05-F09's folding of `typeof(T) == typeof(X)` are different forms; see BURST-09).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:7 (contradicts: "ordinary arrays" and "`throw`" are listed as not allowed, but `static readonly` arrays and simple throws compile; fixes.md: burst.md L7); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: whether the job system's schedule-time check rejects an unused managed field that Burst ignores (not probed by B03-F01; Z094-F08 shows a reference-type field throws at `Schedule` for a non-Burst job).
+- Verify result (2026-12-17, class C): probe to build: Burst job: schedule one `[BurstCompile]` job whose struct holds an unused `int[]` field and one with an unused `string` field, in the Editor and in Mono and IL2CPP Windows x64 Release players, and record whether `Schedule` throws; changes: BURST-01 Mechanism ("unused is fine" is not a rule) and the BURST-35 reference-field claim. Z094-F08 probed only a non-Burst job with an `object` field (B03-F01, E4; Z094-F08, E5).
 - Also relevant: B03-F17 (homed in LOOPS-05) for `foreach` over native containers and constrained generics inlining fully.
 
 ### BURST-02: Guard every Burst `throw` with `[Conditional("ENABLE_UNITY_COLLECTIONS_CHECKS")]` and never rely on exceptions for control flow or cleanup
@@ -29,6 +30,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (B03-F04: the standalone compiler printed no BC1370, so the warning comes from the Editor and build integration).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:7 (contradicts "`throw` (restricted)"; fixes.md: burst.md L7 already carries the guard rule); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: Editor behaviour after a Burst exception inside a `try` whose `finally` releases an Interlocked flag (per B03-F02's mechanism the flag stays held; not run).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: a `[BurstCompile]` job that takes an Interlocked flag in a `try`, throws a literal-message exception and releases the flag in `finally`; run it in the Editor and read the flag after the Console error; changes: BURST-02 Rule ("`finally` does not run on the exception path") and its Backends line (Editor behaviour) if the Editor ran the `finally` (B03-F02, E4 disassembly only).
 
 ### BURST-03: Give jobs constant tables as `static readonly` data in a small type whose every initializer Burst can evaluate
 - Class: default (backend-specific: Burst)
@@ -40,6 +42,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:7 (contradicts "ordinary arrays" not allowed; fixes.md: burst.md L7); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: a timing of a folded table against a NativeArray job field in a real job (codegen only so far).
+- Verify result (2026-12-17, class C, deferred): no rule change: the rule gives a structural reason (constants folded, no NativeArray handle) and cites no speed number, so either timing leaves the advice (B03-F06, E4).
 
 ### BURST-04: Never read a `static readonly string` from Burst code; use `const string` or a literal
 - Class: hard (correctness: compiles without error or warning into a bogus constant pointer)
@@ -51,6 +54,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none. Rider's Burst inspections do not flag it (BURST-38).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:7 (missing; fixes.md: burst.md L7 already lists it); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: run it (expected an access violation or a garbage log: 0x1008 lies in Windows' never-mapped lowest 64 KB); if confirmed, add it to HANDOFF Open decisions (report to Unity is Mark's decision).
+- Verify result (2026-12-17, class C): probe to build: Burst job: a job that reads a `static readonly string` into `Debug.Log` and a FixedString, run in the Editor and in a Windows x64 Release player beside a `const string` control; changes: BURST-04 Mechanism and Evidence (E4 to E5; access violation or garbage log) and, if confirmed, a HANDOFF Open decisions entry (report to Unity is Mark's decision) (B03-F09, E4).
 
 ### BURST-05: Share mutable statics with Burst only through `SharedStatic<T>`, created once, with an unmanaged `T`
 - Class: default (performance); hard (correctness: unmanaged `T` only, initialized from managed code before Burst reads it)
@@ -62,6 +66,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: `SharedStatic`); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: whether `SharedStatic` contents survive between Play sessions with domain reload off (not in the findings; relevant to knowledge/csharp-rules/static-reset-no-domain-reload.md).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: a `SharedStatic<int>` set in one Play Mode session and read without re-initialization in the next with domain reload off, plus a job that writes it; changes: BURST-05 Rule (add "initialize at every Play start" as a condition) and the link to knowledge/csharp-rules/static-reset-no-domain-reload.md. No finding covers it (B03-F10, B19-F26, E4).
 
 ### BURST-06: In Burst use strings only as literals or literal-format interpolation for `Debug.Log`, FixedString and exception messages
 - Class: default (backend-specific: Burst)
@@ -106,6 +111,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (K07-F17's crash of the most abstract variants on Burst 1.2.3 was not retested).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: generic jobs); knowledge/compiler-runtime/branch-optimization.md (missing: generic type tests); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: a player build of a generic job scheduled through a generic method, without and with the attribute (bcl counts are E4, no player run); K07-F17's iterator-type-parameter variants on Burst 2.0.0.
+- Verify result (2026-12-17, class C): probe to build: Burst job: a Windows x64 Release player (Mono and IL2CPP) of a generic job scheduled through a generic method, without and with `RegisterGenericJobType`, checking the "(Burst)" label and `lib_burst_generated.txt`; plus K07-F17's iterator-type-parameter variants compiled by bcl 2.0.0; changes: BURST-09 Rule ("the player runs them as managed code") and the Conflicts note that K07-F17's crash was not retested (B03-F16, E4; K07-F17, E3).
 
 ### BURST-10: Call Burst from managed code only through static, non-generic `[BurstCompile]` methods in a `[BurstCompile]` type, one batch per call
 - Class: default (backend-specific: Burst called from Mono and IL2CPP)
@@ -117,6 +123,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:11 (missing condition; fixes.md: burst.md L11 covers direct calls, delegate caching and batching; the once-per-method `CompileFunctionPointer` rule is not there, see New errors); knowledge/compiler-runtime/function-pointers.md (covers `delegate*` only).
 - Verify: whether Mono caches the delegate per function pointer (B19-F24, E0).
+- Verify result (2026-12-17, class C): probe to build: managed player: a Mono Windows x64 Release player that reads `FunctionPointer<T>.Invoke` twice for one pointer, compares the delegate references and takes a `GC.GetTotalMemory` delta over 100,000 reads; changes: BURST-10 Rule ("each read creates one") and Backends ("unverified for Mono") (B19-F24, E0 for Mono).
 
 ### BURST-11: At Burst's external boundary pass every struct, vector and span by `in`, `out`, `ref` or pointer
 - Class: default (backend-specific: Burst)
@@ -128,6 +135,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B03-F15 (Manual lists `v64`/`v128`/`v256` as boundary types) versus G02-F03; settled for direct-call methods, open for DllImport and function pointers (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:11 (missing: signature rules); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: `v128` by value in DllImport and `FunctionPointer<T>` signatures.
+- Verify result (2026-12-17, class C): probe to build: Burst job: a bcl 2.0.0 compile (then a player run if it compiles) of a `[DllImport]` method and a `FunctionPointer<T>` delegate that each take and return `v128` by value, with `in`/`out` controls; changes: BURST-11 Rule (by-value ban) and the Conflicts bullet that is unresolved for DllImport and function pointers (B03-F15, G02-F03, E4).
 
 ### BURST-12: Pass large structs to out-of-line Burst helpers by `in`, and on Arm also `float4`; pass large NativeArray elements by reference
 - Class: backend-specific (Burst; Arm and x64 differ)
@@ -147,6 +155,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:10 and knowledge/memory-layout/hotpath-structure.md:3 (missing backend split: in Burst on Arm the by-value threshold is lower; fixes.md: csharp-language-rules.md L10 and hotpath-structure.md L3 already carry Z162-F03); new file knowledge/jobs-burst-dots/burst-hpc-subset.md.
 - Verify: a timing of a non-inlined `float4x4` by value against `in` inside a loop on the i7-5930K (instruction counts only so far); ARM64 and ARMv7 timings cannot run here (no hardware) and stay E4.
+- Verify result (2026-12-17, class C): probe to build: Burst job: a non-inlined helper taking `float4x4` by value against `in`, called in a loop in a Windows x64 Release player, medians over repeated runs; changes: BURST-12 Rule ("copied before every call"; a measured number would be added, or the claim dropped for x64) (G02-F02, Z059-F10, E4).
 
 ### BURST-13: Confirm that code ran as Burst before timing it or trusting a speed-up; several paths fall back to managed code silently
 - Class: default (measurement)
@@ -158,6 +167,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:10 (agrees on the Inspector; `CompileSynchronously` matters only in the Editor; fixes.md: burst.md L10); knowledge/measurement/unity-performance-testing.md:21 (fixes.md: unity-performance-testing.md L21 marks the player part unverified; B01-F01 settles it: synchronous compilation has no effect in players); knowledge/measurement/profiler-practice.md:10 (agrees: "jobs not Burst-compiled" as a worker pitfall); new file knowledge/jobs-burst-dots/burst-build-settings.md.
 - Verify: the green Timeline colour and the non-persistent Console errors in 6.6 (B13-F15 found only the label string); what a player built without a valid toolchain logs.
+- Verify result (2026-12-17, class C): probe to build: Burst job: (a) a Windows x64 player built with the platform C++ toolchain unavailable to Burst, reading the build log and whether entry points run managed; (b) Editor-only: clear the Console after a Burst compile error and look at the Timeline colour of a Burst job; changes: BURST-13 Rule (the "check the Burst step in the build log" fallback and "Console errors vanish when the Console is cleared"); the colour alone is not in the rule text and would be deferred (B13-F15, E0; B01-F13, E1).
 
 ### BURST-14: Leave `OptimizeFor` at Default unless the Inspector shows a difference, and never set Optimize For = Size project-wide when hot loops need SIMD
 - Class: backend-specific (Burst); benchmark-dependent
@@ -169,6 +179,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B13-F16 (Manual: FastCompilation skips optimizations and compiles much faster) versus B01-F03 (identical code on small probes); open for large functions (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing; fixes.md: burst.md L— gap item 4 lists `OptimizeFor` as unverified; B01-F03 and B01-F04 now back it); new file knowledge/jobs-burst-dots/burst-build-settings.md.
 - Verify: diff a large real job at each level on x64 and Arm; compile time per level (B01-F03's timings had cold-cache noise).
+- Verify result (2026-12-17, class C and D): C part (x64): probe to build: Burst job: compile a large real job (hundreds of lines) with bcl at Default, Balanced, Performance, FastCompilation and Size on X64_SSE2 and AVX2, diff instruction counts and vector loops, and repeat compile timings warm; changes: BURST-14 Rule ("byte-identical code for every probe", FastCompilation's loss "not seen"), its Do-not-apply clause on large functions and the Conflicts bullet on `FastCompilation`. D part (Arm): hardware-limited (ARM64 codegen could be read but not run here); the rule states "Arm targets not probed" (B01-F03, B13-F16, E4).
 
 ### BURST-15: Never ship `[BurstCompile(Debug = true)]`; a Development Build keeps Burst's optimized code
 - Class: hard (shipping: an unoptimized job in every player, with no warning and no trade-off)
@@ -180,6 +191,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/five-iron-rules.md:5 (agrees for Burst code: a Development Build keeps Burst's optimized instructions); knowledge/jobs-burst-dots/burst.md:10 (missing); new file knowledge/jobs-burst-dots/burst-build-settings.md.
 - Verify: whether Native Debug Mode Compilation also overrides methods with an explicit `OptimizeFor` in the Editor JIT (B01-F05, not tested).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: a method with an explicit `OptimizeFor.Performance`, Native Debug Mode Compilation toggled in the Editor, diff the Burst Inspector output; changes: BURST-15 Rule ("For native debugging use Native Debug Mode Compilation in the Editor") if the explicit level stays optimized (B01-F05, E4, not tested).
 
 ### BURST-16: Burst-compile code that does real work per call, not trivial glue, and measure compile time with Show Timings
 - Class: default (iteration and build time)
@@ -191,6 +203,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: B13-F16 versus B01-F03 on what FastCompilation changes (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: compile cost).
 - Verify: Show Timings per `OptimizeFor` level for a large job.
+- Verify result (2026-12-17, class C): probe to build: Editor-only: the large-job probe of the BURST-14 line above with Jobs > Burst > Show Timings read for each `OptimizeFor` level; changes: BURST-16 Rule ("try `OptimizeFor.FastCompilation` and check both its compile time and its code") if it shows no compile-time gain (B13-F16, B01-F03, E0, E4).
 
 ### BURST-17: Judge Burst codegen and time Burst jobs with Burst safety checks off; with checks on, NativeArray loops do not vectorize
 - Class: backend-specific (Burst); measurement
@@ -209,6 +222,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:33 and knowledge/jobs-burst-dots/burst.md:10 (the Inspector check misses this condition; not in fixes.md, see New errors); knowledge/jobs-burst-dots/burst.md (fixes.md: burst.md L— gap item 4 lists `DisableSafetyChecks` as unverified; B01-F07 now backs it); new file knowledge/jobs-burst-dots/burst-build-settings.md.
 - Verify: the checked-loop shape in a real Editor (B01-F07 read it offline only); loops with stores or calls (B14-F22 compiled reductions only); a timing of checks On against Off for `NativeArray` and `UnsafeList` loops on the i7-5930K; ARMv8-A stays E4 (no hardware).
+- Verify result (2026-12-17, class C and D): C part: probe to build: Editor-only: open the Burst Inspector with checks On for `NativeArray`, `NativeList` and `UnsafeList` sum loops and for one loop with stores and one with a call; and Burst job: time `NativeArray` and `UnsafeList` loops with checks On against Off (Editor) and in a Windows x64 Release player built with `UNITY_BURST_ENABLE_SAFETY_CHECKS_IN_PLAYER_BUILD`, i7-5930K; changes: BURST-17 Rule (the per-container description; a measured factor for "misstate players by an amount that depends on container type"). D part: ARMv8-A hardware-limited, stays E4 (B14-F22, B01-F07, E4).
 
 ### BURST-18: Treat Collections and NativeContainer checks as Editor-only: test container code in the Editor, time it in a player
 - Class: default (correctness testing; measurement)
@@ -220,6 +234,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A01-F34 left open whether players define the symbol and B13-F20 says builds whose code variant includes checks keep them; B14-F21 and Z001-F03 settle both: no player does (Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/job-rules-and-scaling.md:12 (wrong; fixes.md: job-rules-and-scaling.md L12); knowledge/jobs-burst-dots/job-system.md:32 and :37 (fixes.md: job-system.md L32, L37); knowledge/measurement/capture-procedure.md:3 (fixes.md: capture-procedure.md L3 already uses Z001-F03).
 - Verify: a Development player that leaks and double-schedules a NativeArray, checking for any report (fixes.md settled list); whether `UNITY_DOTS_DEBUG` alone keeps the cheap checks in a player (B14-F21, not tested).
+- Verify result (2026-12-17, class A and C, deferred): A: no 6.6 player defines `ENABLE_UNITY_COLLECTIONS_CHECKS` or `UNITY_DOTS_DEBUG` and the player CoreModule has no call to the check methods (Z001-F03, E4); Collections gates its checks only on those two symbols and `Unsafe*` containers keep their bounds and capacity checks wherever either is defined, so `UNITY_DOTS_DEBUG` added by hand keeps those (B14-F02, E4; not run). C deferred: no rule change: a leak and double-schedule run in a Development player would only confirm the "silently" wording that Z001-F03's IL and define readings already give.
 
 ### BURST-19: Re-take `NativeList.AsArray()` views after every structural change; use `AsDeferredJobArray()` for a list an earlier job fills
 - Class: hard (correctness: in players a stale view is a dangling pointer)
