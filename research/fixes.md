@@ -396,9 +396,11 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L9 "an enum used as a dictionary key on legacy Mono" — **outdated for 6.6**
   - Fix: Unverified: the legacy Mono runtime does not ship with Unity 6.6, and the repo's gc-allocation/boxing.md says Unity 6.6's Mono and IL2CPP do not box enum dictionary keys; drop the item or restate it for 6.6.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: enum dictionary keys and enum comparers do not box in Unity 6.6 on either backend (D12-F05), and legacy Mono is not in 6.6, so the item is outdated and the fix is right.
 - L9 "`params`" — **wrong**
   - Fix: Unverified: a `params` call allocates its argument array for any element type; boxing happens only when value types are passed as `object` (for example into `params object[]`). List `params` as an array allocation, not as boxing.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: a `params` call builds an argument array, and boxing adds only when value types go to `params object[]` (J06-F21 measured 68 bytes for the array plus a boxed `int`; A09-F09 lists the boxing sources).
 - L10 "structs larger than 16 B are passed with `in`" — **missing backend split**
   - Fix: Same fix as write-data-types.md L3; this line repeats that rule.
   - Findings: Z162-F03 (E4), Z162-F04 (E1, E4), D08-F03 (E4)
@@ -411,27 +413,32 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L15 "everything else is `async UniTask/Task`" — **missing condition**
   - Fix: Unverified: `Task` allocates per call; name Unity 6's `Awaitable` alongside UniTask as the default, as write-zero-alloc-pools-boxing-logging.md L7 does.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `Awaitable` instances are pooled and do not allocate a box per call, unlike `Task` (A01-F26, A09-F18).
 
 ## knowledge/csharp-rules/documentation.md
 
 - L6 "Overrides and interface implementations get no comment (they inherit the base docs)" — **missing condition**
   - Fix: Unverified: when XML documentation output is enabled, undocumented public overrides can raise CS1591; state that condition (xml-doc-tags.md explains the `<inheritdoc/>` trade-off).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: Editor-only: compile an assembly with XML documentation output on and one undocumented public override, read whether CS1591 is reported; changes documentation.md L6 (the condition on the no-comment rule).
 - L— — **gap**
   - Fix: Unverified: the `<returns>` exemption (L7) lists `void`, `Task` and `UniTask` but not the non-generic `Awaitable` (Unity 6) or `ValueTask`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: `Awaitable` is a documented Unity 6.6 type (Documentation/en/ScriptReference/Awaitable.html) and non-generic `Awaitable` and `ValueTask` carry no result, so the `<returns>` exemption list is incomplete.
 
 ## knowledge/csharp-rules/five-goals.md
 
 - L7 "what can be event-driven isn't polled" — **missing condition**
   - Fix: Unverified: events are not always cheaper: `event +=` reallocates the invocation list and event-driven progression needs the signal-trust audit (universal rule 10); polling can be cheaper for values that change every frame.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds in part: events are not free (the `+=` allocation question is the probe for allocation-free-events.md L3), and polling can be cheaper for per-frame values; signal-trust audit is the repo's own rule 10, so the condition is a wording addition, keep worded as a recommended default (Mark 2026-12-18).
 
 ## knowledge/csharp-rules/precedence-and-applicability.md
 
 - L9 "The cold-path exemption covers only editor tooling, one-off scripts, and initialization code." — **missing condition**
   - Fix: Unverified: initialization is cold only outside play; spawn peaks are hot, and loading work such as pool warm-up causes load hitches that this rule does not address.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): keep, worded as a recommended default (Mark 2026-12-18): that initialization during play and loading hitches fall outside the cold-path exemption is a design default, not a checkable fact.
 
 ## knowledge/csharp-rules/static-reset-no-domain-reload.md
 
@@ -456,21 +463,25 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: rule 7 rejects bare cross-thread sharing but names no allowed primitive (`lock`, `Interlocked`, immutable data).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): keep, worded as a recommended default (Mark 2026-12-18): naming `lock`, `Interlocked` or immutable data as the allowed primitives is a design default (the primitives exist in the Mono and IL2CPP class libraries, A01-F07).
 
 ## knowledge/csharp-rules/universal-hard-rules-8-11.md
 
 - L— — **gap**
   - Fix: Unverified: rule 9 bans `?.` on `UnityEngine.Object` but not `??`, which write-lifecycle.md and the core rule also ban.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `??` bypasses Unity's overloaded null operator the same way `?.` does (A09-F01), so rule 9 should list it.
 
 ## knowledge/csharp-rules/write-algorithms.md
 
 - L3 "An O(N) call per frame is O(60N) per second." — **missing condition**
   - Fix: Unverified: the figure assumes 60 fps; 30, 90 or 120 Hz targets differ, and big-O drops constant factors. State it as N times the frame rate per second.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): keep, worded as a recommended default (Mark 2026-12-18): the 60 fps figure is an assumption; stating it as N times the frame rate is arithmetic, not a measurement.
 - L4 "No hidden O(N) inside loops: `List.Contains`/`Remove(item)`/`IndexOf`" — **missing condition**
   - Fix: Unverified: for small N a linear scan over a contiguous array can beat hashing, and hash sets cost memory; give an N condition. Swap-remove changes element order; say so.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds in part: an int linear scan beats `Dictionary<int,int>` up to about 12 entries on Unity's Mono (M06-F08), so an N condition is supported, but that figure is a Mono measurement and not a general threshold; swap-remove changes element order by construction.
 - L5 "Hoist invariants out of loops (`GetComponent`, config lookups)" — **missing condition**
   - Fix: Hoisting must also cover instance fields, statics, field-held arrays and their counts, and values read through `ref`, `in` or pointers: copy them into locals before a hot loop, keep sums, counters, output cursors and found flags in locals and write them back once after it, and take SoA member spans once per loop instead of a property per element (10-30 times slower on Mono and IL2CPP). Unity's x64 Mono JIT hoists nothing and reloads fields, statics, field-held arrays and `Length` every iteration; IL2CPP's C++ is built with `-fno-strict-aliasing`, so MSVC store loops reload a field array and `Length` each iteration (its read loops already hoist them); Burst does not hoist a conditional load through a `ref` or pointer parameter, nor keep a conditionally written pointer target in a register. Only when nothing (another thread, a called method, an aliasing store) changes those values during the loop.
   - Findings: Z118-F02 (E4, E2, E0 for timings), A07-F03 (E1, E4), Z118-F03 (E4), K10-F08 (E3), Z483-F06 (E4), B08-F05 (E4), H03-F11 (E4, E2, E1), G04-F03 (E1)
@@ -480,6 +491,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L7 "compare `sqrMagnitude`, never `sqrt`/`magnitude`, on hot paths." — **missing condition**
   - Fix: Unverified: applies to comparisons only; true distance is still needed for normalization and falloff, and sqrt latency is hardware-dependent. In Burst code the equivalents are `math.distancesq` and `math.lengthsq`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: squared length was about 2x faster than length on Mono, IL2CPP and Burst for a whole-body loop and the comparison form is the actionable one (K10-F03); `math.lengthsq` and `math.distancesq` are the Burst forms (merged/numerics.md Rule at L514); sqrt latency on other hardware is not measured.
 - L— — **gap**
   - Fix: Unverified: no loop-level rules: `for` versus `foreach` over `Span<T>`; bounds-check elimination. Now backed elsewhere: copying fields and `Length` into locals (L5 entry), and `List<T>` against array loops (collection-internals.md L9).
   - Findings: none (audit claim, unverified); for the parts backed elsewhere see those entries
@@ -510,6 +522,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "Cold paths (editor tools, one-off scripts, initialization) put readability first." — **missing condition**
   - Fix: Same fix as precedence-and-applicability.md L9 (unverified: initialization during play and loading hitches).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): keep, worded as a recommended default (Mark 2026-12-18): same as precedence-and-applicability.md L9.
 
 ## knowledge/csharp-rules/write-unity-api.md
 
@@ -520,12 +533,14 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "never `Find*`, `FindObjectOfType` or `SendMessage` on hot paths" — **outdated for 6.6**
   - Fix: Unverified: `FindObjectOfType` is obsolete since Unity 2023.1; name `FindFirstObjectByType`, `FindAnyObjectByType` and `FindObjectsByType`.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds: `Object.FindObjectOfType` is marked obsolete in 6.6 with "Use Object.FindAnyObjectByType instead" (Documentation/en/ScriptReference/Object.FindObjectOfType.html; N02); the sort-mode overloads of `FindObjectsByType` are obsolete too (A09-F24:), so name the no-sort overloads.
 - L4 "Use the NonAlloc physics family with pre-allocated buffers" — **missing condition**
   - Fix: Scope NonAlloc to 3D physics, where it is current in 6.6. The `Physics2D` `*NonAlloc` methods exist but are `[Obsolete]` (warning) and hidden; use the `ContactFilter2D` overloads with a reused array or `List<T>`. `PhysicsScene2D` also has `NativeArray` overloads (native memory per call, dispose unless `Temp`). For many queries, batched `RaycastCommand`/`OverlapSphereCommand` jobs exist. The audit's premise that Physics2D has no NonAlloc methods is wrong.
   - Findings: B19-F19 (E4), B19-F17 (E4)
 - L4 "`CompareTag`, and `Input.GetTouch(i)`" — **missing condition**
   - Fix: Unverified: `Input.GetTouch` is the legacy Input Manager API and works only with Active Input Handling set to Input Manager or Both; the Input System equivalent is EnhancedTouch.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds in part: `Input.GetTouch` is documented as part of the legacy Input Manager, with the Input System package as the recommended replacement (Documentation/en/ScriptReference/Input.GetTouch.html); the Active Input Handling setting condition and the EnhancedTouch name are not checked offline.
 - L5 "set per-renderer values with `MaterialPropertyBlock` instead of `renderer.material`" — **missing condition**
   - Fix: Unverified (audit): in URP/HDRP (the Unity 6.6 template default) a `MaterialPropertyBlock` breaks SRP Batcher and GPU Resident Drawer compatibility; scope it to the Built-in RP or explicit instancing and name Material Variants for SRP, as the core rule (L15) and rendering-engine/draw-call-method-choice.md already do. Also on L5, "Hash ... once into `static readonly int`" lacks a condition: on IL2CPP a read of a `static readonly int` in a class with a static initializer can carry a class-initialization check, so hot loops copy the id into a local first.
   - Findings: `MaterialPropertyBlock` part: none (audit claim, unverified); `static readonly int` part: K04-F24 (E3, E4 via A08-F05) (STR-23)
@@ -538,6 +553,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L6 "enum dictionary keys on legacy Mono" — **outdated for 6.6**
   - Fix: Same fix as csharp-language-rules.md L9 (unverified: legacy Mono is not in 6.6; enum keys reportedly do not box on 6.6 Mono and IL2CPP).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: enum dictionary keys do not box in Unity 6.6 on either backend (D12-F05); legacy Mono is not in 6.6.
 - L6 "`foreach` over an interface-typed collection, `Transform` or any non-generic `IEnumerable`" — **wrong**
   - Fix: `foreach` over a `Transform` is not boxing: it allocates one `Transform.Enumerator` object (a class) per loop and makes two native calls per child. A `for` loop over a cached `childCount` with `GetChild(i)` allocates nothing and makes one native call per child, provided children are not added or removed during the loop. Unverified (audit): a non-generic `IEnumerable` likewise allocates an enumerator object, plus boxing of value-type elements.
   - Findings: B19-F12 (E4); non-generic `IEnumerable` part: audit claim, unverified
@@ -547,6 +563,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L7 "cache `WaitForSeconds` and other yield objects" — **missing condition**
   - Fix: Unverified: `WaitForSecondsRealtime` keeps internal timing state, so one cached instance must not be shared by coroutines that wait at the same time (verify per version).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `WaitForSecondsRealtime` keeps per-wait state (`m_WaitUntilTime`), so one cached instance must not be shared by concurrent coroutines; `WaitForSeconds` itself is shareable in 6.6 (N04-F05).
 - L8 "hot-path logs go through a `[Conditional]` method that is stripped in Release" — **missing condition**
   - Fix: Name the symbol and the build type: in 6000.6.11f1 every Development player defines `DEBUG`, `TRACE`, `DEVELOPMENT_BUILD`, `UNITY_ASSERTIONS` and `ENABLE_PROFILER`, and the Debug variant also defines `DEBUG`, so a `[Conditional("DEBUG")]` log is stripped only from non-development players on the other variants. Unverified (audit): `[Conditional]` is resolved where the call compiles, so the symbol must be undefined in every calling assembly (asmdef defines included).
   - Findings: Z001-F01 (E4, E1), J06-F17 (E4); call-site part: audit claim, unverified
@@ -563,6 +580,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L5 "so does converting a method group to a delegate" — **missing condition**
   - Fix: Unverified: true for C# 9 (Unity 6.6); C# 11 and later cache static method-group conversions, while instance method groups always allocate. State the language version.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: under Unity 6.6's C# 9 compiler a method group converts to a new delegate on every evaluation, while non-capturing lambdas are cached; C# 11 method-group caching is unavailable (A09-F07, A08-F13).
 - L6 "`stackalloc` + `Span<T>` for ≤512 B in the current frame" — **missing condition**
   - Fix: "Current frame" means the current method: `stackalloc` memory is freed when the method returns, so the span must not outlive it. Unity's Mono never inlines a method that contains `stackalloc`; Mono on ARM64 always zeroes the block. The 512 B cap stays below the 4080 B size from which Mono on Windows x64 leaves the buffer partly unzeroed. Unverified (audit): no stack-size or platform condition is given for 512 B.
   - Findings: A19-F10 (E1, E4), Z007-F01 (E4, E1); stack-size part: audit claim, unverified
@@ -578,6 +596,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L3 "The compiler checks every `cref` and `<param>` name and warns when one does not resolve" — **missing condition**
   - Fix: Unverified: only when XML documentation output is enabled (`GenerateDocumentationFile`, or `-doc` in csc.rsp); Unity does not enable it by default (to verify); IDEs such as Rider flag these independently.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: Editor-only: compile with and without XML documentation output and a misspelled `cref` and `<param>` name, read the warnings; changes xml-doc-tags.md L3 (the condition on the compiler check).
 
 ## knowledge/design/cohesion.md
 
