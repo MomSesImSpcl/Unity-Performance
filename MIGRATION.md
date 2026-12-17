@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.9: six `knowledge/jobs-burst-dots/` topics corrected for Unity 6.6 (job worker
+  count and safety checks, batch query commands and obsolete `NavMeshQuery`, background
+  thread costs, Entities 6.6 labels and chunk capacity); new topic
+  `knowledge/jobs-burst-dots/ecs-chunk-design.md`; no file renamed.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
