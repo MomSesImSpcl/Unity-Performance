@@ -84,6 +84,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/algorithms/cache-friendly-layout.md:6 (agrees: two structs linked by index; extends: why a parallel array beats a reference in managed Unity code); knowledge/memory-layout/aos-to-soa.md:22 (agrees).
 - Verify: a Unity 6.6 timing of a hot/cold split (LAYOUT-11 lists the same gap).
 - Phase 2 (2026-12-13, Z793-F07, E5, i7-5930K): answered. Hot/cold splitting gained only beyond L2 (1.5-2.2x).
+- Timing pass T4 (2026-12-17, Z793-F11, E5, i7-5930K): the split holds under parallel load. With the full update split over 6 Burst jobs (one per physical core) on DRAM-sized data, where SoA, the lean struct and blocks converged within 6% because shared memory bandwidth binds at about 3 cores, the 64-byte record with cold fields still took 2.6x the 24-byte hot struct's time; in L3, where every layout scaled 4.8-5.8x, 1.7x.
 - Also relevant: LAYOUT-11 for cold-field splitting as a layout rule, with C11-F12 (homed in memory-layout, LAYOUT-11).
 
 ### DOD-07: Keep live elements packed at the front of the array and swap on activate and deactivate, instead of testing an active flag per element
