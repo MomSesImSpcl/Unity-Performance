@@ -1126,7 +1126,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L16 "Safari caps web at 60 FPS **[web]**" — **missing condition**
   - Fix: Unverified: may not hold on high-refresh (ProMotion) displays; verify against current Safari or state the condition.
   - Findings: none (audit claim, unverified)
-  - Verify result (2026-12-18, class D, hardware-limited: whether Safari caps web at 60 FPS on high-refresh (ProMotion) displays needs a browser on such a display; the Manual states no cap (webgl-browsercompatibility.html, web-build-settings.html), so the rule states the condition.
+  - Verify result (2026-12-18, class D): hardware-limited: whether Safari caps web at 60 FPS on high-refresh (ProMotion) displays needs a browser on such a display; the Manual states no cap (webgl-browsercompatibility.html, web-build-settings.html), so the rule states the condition.
 - L— — **gap**
   - Fix: Unverified: no rows for 120/144 Hz PC targets or 40 FPS modes.
   - Findings: none (audit claim, unverified)
@@ -1212,7 +1212,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L27 "**Depth filter 4** isolates your MonoBehaviour scripts from engine levels" — **missing condition**
   - Fix: Unverified: script marker depth depends on the player loop and differs between Editor and player captures; find the depth per capture instead of assuming 4.
   - Findings: none (audit claim, unverified)
-  - Verify result (2026-12-18, class C: probe to build: managed player: capture the same scene in Play mode and in a Mono and an IL2CPP development player, read the depth of the `MonoBehaviour.Update` marker under the player loop in each; changes profiler-practice.md L27 (the number 4 and the Editor/player condition); the Manual and the Profile Analyzer package (not shipped offline) give no depth figure (E0).
+  - Verify result (2026-12-18, class C): probe to build: managed player: capture the same scene in Play mode and in a Mono and an IL2CPP development player, read the depth of the `MonoBehaviour.Update` marker under the player loop in each; changes profiler-practice.md L27 (the number 4 and the Editor/player condition); the Manual and the Profile Analyzer package (not shipped offline) give no depth figure (E0).
 - L— — **gap**
   - Fix: Missing: Profile Analyzer 1.4.2, bundled with 6000.6.11f1, counts the first selected frame twice in its Thread Summary, which skews thread medians and quartiles (fixed in 1.5.0). Marker statistics cover only frames where the marker occurs, take the lower-middle element as median and include no significance test. Upgrade to 1.5.0 when offered before reading thread medians, and compare marker frame counts as well as medians. (HANDOFF also names capture-procedure.md, which does not cover Profile Analyzer.)
   - Findings: Z177-F11 (E4, E1), Z177-F15 (as in the findings cited)
@@ -1222,7 +1222,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L13 "Convert `.raw` to CSV with ProfileReader" — **missing condition**
   - Fix: Unverified: ProfileReader is a third-party UTJ tool and its compatibility with Unity 6.6 `.raw` captures is unverified; say so.
   - Findings: none (audit claim, unverified)
-  - Verify result (2026-12-18, class C: probe to build: Editor-only: run `UTJ.ProfilerReader.CUIInterface.ProfilerToCsv` in batch mode on a 6.6 `.raw` written by `-profiler-log-file` (the third-party tool is not shipped offline and needs a download); changes profiling-cadence.md L13 (whether the unverified-compatibility caveat stays); the Manual says only that `.raw` can be imported into the Profiler (Documentation/en/Manual/profiler-command-line-arguments.html, ProfilerWindow.html, E1).
+  - Verify result (2026-12-18, class C): probe to build: Editor-only: run `UTJ.ProfilerReader.CUIInterface.ProfilerToCsv` in batch mode on a 6.6 `.raw` written by `-profiler-log-file` (the third-party tool is not shipped offline and needs a download); changes profiling-cadence.md L13 (whether the unverified-compatibility caveat stays); the Manual says only that `.raw` can be imported into the Profiler (Documentation/en/Manual/profiler-command-line-arguments.html, ProfilerWindow.html, E1).
 
 ## knowledge/measurement/profiling-tools.md
 
@@ -1690,33 +1690,40 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L7 "Cache the reference in Awake/Start; lookup APIs are only permitted during initialization" — **missing condition**
   - Fix: Unverified: the rule is absolute; limit it to hot paths (per-frame or per-event lookups).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: a `Camera.main` read costs about 20-50 ns against 70-190 ns for `GetComponent<Transform>()`, and caching saves 10-40 ns per read, so it matters only for reads per object or per loop iteration; limit the rule to hot paths (Z094-F05, B19-F16, E5, E4).
 - L8 "for loops over a List/array; LINQ only off hot paths" — **missing condition**
   - Fix: Unverified: `foreach` over a concrete `List<T>` or array does not allocate; the allocation comes from interface-typed or non-generic collections. The fix should not push `for` loops for concrete lists and arrays.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `foreach` over a concrete `List<T>` or array binds the struct enumerator and does not allocate; the allocation is the boxed enumerator of an interface-typed collection (the row's own first half). On IL2CPP `foreach` over a `List<T>` costs an out-of-line `MoveNext` per element, so a `for` loop is a speed choice there, not an allocation fix (A16-F07, K04-F05, K07-F10, E4).
 - L10 "Cache the delegate; use static lambdas; avoid subscribing/unsubscribing on hot paths" — **missing condition**
   - Fix: `static` lambdas only forbid capture: Unity 6.6's C# 9 compiler already caches a non-capturing lambda, so `static` saves nothing by itself. What allocates: a closure (display class at scope entry) and a method group converted to a delegate, on every conversion (C# 11 method-group caching is unavailable). Cache method-group delegates in a field.
   - Findings: A09-F07 (E1, E4), K04-F02 (E3, E4 via A09-F07, A14-F20, A15-F06)
 - L11 "non-generic containers, concatenating an int into a string" — **wrong**
   - Fix: Unverified: with a modern Roslyn, `"a" + i` compiles to `i.ToString()` plus `string.Concat` (a string allocation, no box), while C# 9 `$"{i}"` lowers to `string.Format(object)` and boxes. Check the IL from 6.6's compiler before keeping int concatenation as a boxing example.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `"a" + i` calls `i.ToString()` and `string.Concat` (one string allocation, no box); `$"{i}"` lowers to `string.Format` with one box per value hole, so the boxing example is the interpolation or an `object` parameter, not `+` (A16-F16, A18-F04, K04-F10, E4).
 - L13 "NonAlloc overloads / a pre-allocated buffer / batched RaycastCommand" — **missing condition**
   - Fix: The NonAlloc fix holds for 3D physics, where `*NonAlloc` is current in 6.6. For Physics2D the `*NonAlloc` methods are obsolete (warning) and hidden, except one `RaycastNonAlloc` overload; use the overloads that take `ContactFilter2D` plus an array or `List<T>`, or the `PhysicsScene2D` queries that return a `NativeArray`.
   - Findings: B19-F19 (E4), B19-F17 (E4); the audit's "no NonAlloc in Unity 6" is corrected by B19-F19
 - L— — **gap**
   - Fix: Unverified: B3's "allocation-free APIs" are unnamed; name them, for example TextMeshPro `SetText` and `int.TryFormat(Span<char>)` (.NET Standard 2.1).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: TMP `SetText` (6.6 adds a `ReadOnlySpan<char>` overload, per the What's New page) and `int.TryFormat(Span<char>, ...)` are present in 6.6's netstandard 2.1 surface and avoid the string (A11-F01, A05-F13, Documentation/en/Manual/WhatsNewUnity66.html, E1, E4).
 
 ## knowledge/unity-api/antipatterns-b10-b17.md
 
 - L6 "`Vector3.Distance` used only for comparison | A wasted square root" — **missing condition**
   - Fix: Unverified: the square root cost matters only in large inner loops; state that condition.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: `sqrMagnitude` over `magnitude` was about 2x faster in a loop whose body is only the length (Mono 65 against 36 us for 10,000 vectors, about 3 ns per vector), and the saving shrinks inside a larger body, so it matters only in large inner loops (K10-F03, E3, 2022.3 numbers).
 - L11 "Put `[Conditional("MACRO")]` on the log method (the whole call, argument evaluation included, is stripped" — **missing condition**
   - Fix: Unverified: `[Conditional]` works only on methods that return void; the symbol is evaluated in the calling assembly (its asmdef or assembly defines), not in the log method's assembly; and calls made through a delegate are not stripped.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class B): holds, in part: Roslyn rejects `[Conditional]` on a non-void method (ERR_ConditionalMustReturnVoid), the symbol is tested at the call site's compilation (A09-F19), but the delegate half is imprecise: creating a delegate to a conditional method is a compile error (ERR_DelegateOnConditional, "Cannot create delegate ... has a Conditional attribute"), not an unstripped call (Roslyn 4.10 resources in DotNetSdk/sdk/8.0.318/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll, A09-F19, E1, E4).
 - L12 "cache a delegate at startup or use a source generator" — **missing backend split**
   - Fix: Unverified: under IL2CPP (AOT, no JIT) build the cached delegate with `Delegate.CreateDelegate`, not `Expression.Compile` (interpreter fallback) or Reflection.Emit. Reflected members need `link.xml` or `[Preserve]` to survive stripping. Source generators need Unity 2021.2 or later.
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class A): holds: IL2CPP interprets expression trees (no `LambdaCompiler`) and `Reflection.Emit` throws, so a cached delegate should come from `Delegate.CreateDelegate`; reflected members need `[Preserve]` or `link.xml` against stripping; the "2021.2" source generator floor is moot for 6.6, whose Manual states the analyzer and generator requirements (A06-F05, A06-F04, A05-F19, A01-F23, E1, E4).
 
 ## knowledge/unity-api/antipatterns-b18-b20.md
 
@@ -1763,6 +1770,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
 - L— — **gap**
   - Fix: Unverified: no note on the serialization and load cost of `[SerializeReference]` (managed references).
   - Findings: none (audit claim, unverified)
+  - Verify result (2026-12-18, class C): probe to build: managed player: time and GC-delta `Instantiate` and a `JsonUtility` round trip of a class with a polymorphic `[SerializeReference]` field against the same data as inline fields, on Mono and IL2CPP; changes serialization.md (the gap note on its cost); the offline Manual has no cost statement for it, and merged/strings-serialization.md already queues the Editor-only JsonUtility round trip (E1).
 
 ## knowledge/unity-api/time-delta-handling.md
 
