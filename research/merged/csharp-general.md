@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/linq-iterators.md:3 (agrees; fixes.md: knowledge/gc-allocation/linq-iterators.md L3 asks to state the ban as policy because not every call allocates; N01-F06 and N05-F04 (CSG-03) now back that unverified part); rules/unity-csharp-core.md:14 (agrees); knowledge/csharp-rules/csharp-language-rules.md:9 (agrees); knowledge/unity-api/antipatterns-b1-b9.md:8 (agrees); all four missing: Unity's LINQ has no vectorized reductions, so no "reductions are fine" exception exists.
 - Verify: IL2CPP (unityaot) `Min`/`Sum` over `int[]` (E05-F17 read only unityjit); LINQ-to-loop ratios on ARM64 players.
+- Verify result (2026-12-17, class B and D): B part: `ikdasm` of the 6000.6.11f1 `unityaot-win32` System.Core: `Enumerable.Sum(IEnumerable<int>)` is a `foreach` through `IEnumerable<int>.GetEnumerator`, `get_Current` and `MoveNext` with `add.ovf`, `Min(IEnumerable<int>)` has the same shape with a compare branch, and the assembly holds no `Vector` reference, so the IL2CPP profile is scalar like the Mono one the Rule describes (read, not run; E05-F17 read only unityjit, C12-F13 P2 type search, E4). D part: LINQ-to-loop ratios on ARM64 players are hardware-limited; the Backends line states the limit (E4).
 
 ### CSG-02: Expect Unity's LINQ to differ by backend; never re-enumerate a lazy query, and write the newer .NET shortcuts by hand
 - Class: backend-specific (Mono versus IL2CPP); default
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: E07-F30 (Unity already has the O(N) `OrderBy(...).First()` path) against E08-F13 (Unity has no such shortcut): settled by backend; E07-F30 read the unityjit corefx source, E08-F13 the unityaot IL, and A06-F06 and K04-F12 give the same split. N01-F06's library identification: see Conflicts.
 - Knowledge target: knowledge/gc-allocation/linq-iterators.md (missing: the backend split, re-enumeration and the hand-written shortcuts); knowledge/algorithms/collection-internals.md:12 (agrees with "avoid OrderBy"; missing: on IL2CPP `OrderBy().First()` sorts the whole input; use a scan or a heap); knowledge/algorithms/complexity-discipline.md (missing: the same LINQ call has different complexity per backend).
 - Verify: unityaot `Min`/`Max`/`Sum` IL; timings of the IL2CPP `ElementAt` and `OrderBy().First()` paths (IL read only).
+- Verify result (2026-12-17, class B and C, deferred): B part: `unityaot` `Sum` and `Min` over `IEnumerable<int>` are scalar interface `foreach` loops (`add.ovf`; compare branch), read with `ikdasm` of `unityaot-win32` System.Core; `Max` not opened (A06-F06, M05-F11, E4). C part, deferred: no rule change: the Rule's `ElementAt` and `OrderBy().First()` claims are about complexity (re-enumeration, full sort), settled by IL (A06-F06, M05-F11, E4), and a timing would add a number the Rule does not quote.
 - Also relevant: E03-F19 (CSG-03) for `OrderBy`'s index-map sort with four indirections per comparison and `SkipLast`'s queue.
 
 ### CSG-03: Test emptiness with `Count`/`Length`; on Unity's LINQ `Any()` allocates for collections and `Count()` does not
@@ -40,6 +42,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none on behaviour (N01-F06's library label: see Conflicts).
 - Knowledge target: knowledge/gc-allocation/linq-iterators.md:3 (extends; fixes.md: knowledge/gc-allocation/linq-iterators.md L3); knowledge/zero-gc/analyzer-severity.md:7-9 (missing: RCS1080 or CA1860 at warning for Unity code).
 - Verify: bytes per `Any()` call on Mono and IL2CPP (not measured).
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): `GC.GetTotalMemory` delta over a loop of `Any()` and `Count()` on a `List<int>`, `HashSet<int>` and `int[]` held in `IEnumerable<int>` variables, bytes per call per backend; changes: the Rule's sentences that `Any()` boxes a struct enumerator or allocates an array enumerator per call and that `Count()` does not allocate, and the Backends line (no finding measures bytes per call: E03-F19, N01-F06, E4 IL only).
 
 ### CSG-04: Judge LINQ rewrite suggestions by Unity's LINQ: keep those that remove work, reject the two that introduce `Any()`
 - Class: default
@@ -51,6 +54,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/analyzer-severity.md (missing: which LINQ rewrites hold on Unity); COMP-55 (compiler.md) already states the general "check what an IDE fix does on Unity's backends" rule; cite it.
 - Verify: the array-enumerator allocation of `Any(p)` on arrays (inferred from the interface call in N01-F07, not read from the runtime).
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): the CSG-03 probe plus `Any(p)`, `First(p)`, `Count(p)` and `Where(p).Any()` over `int[]` and `List<int>`, bytes per call; changes: the Rule's sentence that both forms of the `Where(p).Any()` rewrite allocate one object (the neutral class) and the 'reject the two that introduce `Any()`' wording (N01-F07 infers the array-enumerator allocation from the interface call, E4 IL only).
 
 ### CSG-05: Use ZLinq only where LINQ-style code must stay: static lambdas, array or list sources, a scoped drop-in, and no per-frame sorting
 - Class: benchmark-dependent; backend-specific
@@ -73,6 +77,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: ARM64 timings; the drop-in generator under Unity's compiler (needs C# 14 to build); `ZLinq.Unity` traversal timings in a player with a scene.
 - Phase 2 (2026-12-13, Z804-F04, E5, i7-5930K): the Rule's "1.2-2x faster than System.Linq on Mono" comes from a 2-operator chain; with 3 or more operators the gain was 1.02-1.1x. On IL2CPP past 5 operators over a non-generic source the chain goes fully shared and can run slower than System.Linq (COMP-18).
 - Timing pass T5 (2026-12-17, Z804-F06, E5, i7-5930K): the Phase 2 line agrees, with numbers from probe struct chains (one-line levels, not ZLinq): on a 6.6 IL2CPP Release player each level past the depth limit (method depth above 6, the terminal generic method included) added about 10 ns (one-argument wrapper) to 15 ns (two-argument wrapper with a struct functor) per element, so 10 levels past it ran 102-160 ns per element, 2.5-4.2x Mono's time, still 0 B. The Mechanism's "per element remain one `TryGetNext` call per operator level" is not borne out for specialized IL2CPP levels: below the limit a level cost 0.33 ns (one-argument wrapper) and 0.96 ns (with a struct functor), which suggests MSVC inlined some levels (likely, not isolated).
+- Verify result (2026-12-17, class C and D): C part (drop-in generator): probe to build: Editor-only: build ZLinq's drop-in generator with a C# 14-capable compiler against Microsoft.CodeAnalysis 4.3.0, import it with the `RoslynAnalyzer` label and an `[assembly: ZLinqDropIn]` in a 6000.6.11f1 project, read whether Unity's Roslyn 4.10 runs it and which overloads win; changes: the Rule's drop-in sentence and the Backends line. C part (`ZLinq.Unity` traversal timings), deferred: no rule change: the Rule already says to avoid per-frame traversal of scene roots and the cost shape is read from source (J02-F18, E1). D part: ARM64 timings are hardware-limited; the Backends line states ARM64 not run (J02-F20, J02-F18, E1).
 - Also relevant: J02-F07 (homed in unity-compat) for which ZLinq build Unity loads; J02-F11 and J02-F13 (homed in compiler) for the IL2CPP specialization and comparer reads.
 
 ### CSG-06: Choose other allocation-free LINQ libraries by their measured Unity shape; CoreCLR library tables do not carry over
@@ -97,6 +102,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/zero-gc/library-selection.md (missing: LinqGen, LinqFaster, LinqAF and NoAlloq with these limits, or a line saying none replaces a loop); fixes.md Gaps "Managed stripping and very large generic libraries" (Z771-F06); knowledge/gc-allocation/linq-iterators.md (missing).
 - Verify: IL2CPP code size per call site (Z771-F09 and Z555-F05, homed in compiler); ARM64 timings.
 - Phase 2 (2026-12-13, Z804-F04, E5, i7-5930K): "1.7-7x a loop" does not hold for nested struct-functor pipelines: 3.6-10.6x a loop on IL2CPP, 8.1-9.1x on Mono. The cost comes from non-inlined per-level calls and delegates, not runtime lookups (Z804-F01).
+- Verify result (2026-12-17, class A and D): A part: IL2CPP code size per call site is answered by Z771-F09 (Release x64, bytes of `GameAssembly.dll` per `Where/Select/Sum` site over a distinct struct: System.Linq 12,912, LinqAF 3,856, LinqFaster 1,984, hand loop 864; Cistern.ValueLinq grows with the square of the sites) and Z555-F05 (ZLinq and StructLinq 5-7 KB per site, full generic sharing about 1.6-1.8 KB) (Z771-F09, Z555-F05, E5). D part: ARM64 timings and ARM64 code size are hardware-limited; the Backends line states the limit (E5).
 - Also relevant: Z555-F04 (homed in unity-compat) and J09-F13 (homed in compiler) for StructLinq and Hyperlinq in Unity; Z771-F03 (homed in simd) for software `Vector<T>`.
 
 ### CSG-07: No exceptions for expected outcomes on any Unity backend; use `TryXxx` or a status return, and do not cache exception instances for speed
@@ -116,6 +122,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:14 (agrees on `throw`; missing: cost per backend and depth, cached instances; fixes.md: knowledge/csharp-rules/csharp-language-rules.md L14 covers the `try` half; fixes.md Gaps "Exception cost per backend" (Z118-F05)); knowledge/memory-layout/hotpath-structure.md:7 (agrees; fixes.md: knowledge/memory-layout/hotpath-structure.md L7); rules/unity-csharp-core.md:21 (agrees with TryXxx).
 - Verify: the cost of reading `StackTrace` or logging the exception in Unity (CoreCLR shows several times the throw); ARM64 IL2CPP throw cost; timings came from a loaded machine (ratios and orders of magnitude only).
+- Verify result (2026-12-17, class A, C (deferred) and D): A part: the cost of building a `StackTrace` in a player is measured for ZLogger's Unity sink: `new StackTrace(5, true)` per message 60-330 us and about 3.8 KB on Mono and IL2CPP x64; reading `Exception.StackTrace` after a catch and `Debug.LogException` are not measured (J06-F29, E5). C part, deferred: no rule change: the Rule quotes no StackTrace or logging cost, and the loaded-machine timings of Z118-F05 and M03-F06 are used only as ratios and orders of magnitude. D part: ARM64 IL2CPP throw cost is hardware-limited; the Backends line says other IL2CPP platforms are not measured (Z118-F05, E5).
 - Also relevant: J06-F22 (homed in concurrency) for about 15 µs per caught cancellation on IL2CPP in UniTask; COMP-42 (compiler.md) for what an exception region costs on Mono without a throw.
 
 ### CSG-08: Keep the throw contract specific and its code cold: throw helpers, own `ThrowIfNull`, asserts chosen by their define, and runtime checks at public boundaries
@@ -128,6 +135,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/inlining.md:16-21 (agrees on the throw helper; missing: own `ThrowIfNull`, IL2CPP same-class placement); knowledge/authoring/debugging-testing.md:8 (fixes.md: knowledge/authoring/debugging-testing.md L8 already corrects the `UNITY_ASSERTIONS` list; missing: `System.Diagnostics.Debug.Assert` follows `DEBUG` and is absent from non-Debug players); knowledge/csharp-rules/csharp-language-rules.md:14 (extends).
 - Verify: how a failed `System.Diagnostics.Debug.Assert` behaves inside the Unity runtime (not checked).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: a script calling `System.Diagnostics.Debug.Assert(false, "x")` in the Editor (Mono, `DEBUG` defined), read the Console and the Editor log for a dialog, exception or log line; a Debug-variant player run is optional; changes: a sentence on the failure behaviour in the Rule's assert clause (C02-F02 says it was not checked, E4).
 
 ### CSG-09: Exception filters work on IL2CPP in 6.6, but keep them free of side effects
 - Class: backend-specific
@@ -151,6 +159,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/universal-hard-rules-8-11.md (missing: overflow guards before native allocation and output initialization on error paths); knowledge/compiler-runtime/bounds-check-elimination.md (missing: same).
 - Verify: Burst's handling of `checked` arithmetic.
+- Verify result (2026-12-17, class A): Burst never checks overflow: B03-F05 (probes with safety Off, On and ForceOn) shows `add.ovf` and `conv.ovf` compile to ordinary arithmetic with no throw and no divide-by-zero test, so a `checked` block guards nothing inside Burst code; candidate text incomplete: the Rule's 'a `checked` block is enough only if it throws before mutation' does not hold in Burst, where only the compare-first guard works (B03-F05, A03-F04, E4).
 
 ### CSG-11: Clear secrets with `CryptographicOperations.ZeroMemory` and compare them with `FixedTimeEquals`; both exist in Unity 6.6
 - Class: hard (security)
@@ -162,6 +171,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md (missing: no knowledge file has a secret-handling line).
 - Verify: whether Mono or IL2CPP removes a dead zeroing loop.
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already tells to use `CryptographicOperations.ZeroMemory` because a plain zeroing loop may be removed; the API is the advice whether or not Mono or the C++ compiler removes a dead loop, so either result leaves the text unchanged (C02-F22, E4).
 
 ### CSG-12: Raise the correctness analyzers that run in Unity 6.6 to warning
 - Class: default
@@ -173,6 +183,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: N04-F13 says sealing "pays on Unity for Mono dispatch" (from D01-F15): settled by COMP-22, sealing does not devirtualize calls on either backend; it pays for type tests and array stores (CSG-27).
 - Knowledge target: knowledge/zero-gc/analyzer-severity.md:7-10 (missing: correctness rules; the file lists allocation rules only); MEAS-29 (measurement.md) and COMPAT-22 (unity-compat.md) already state how to set severity in Unity; cite them.
 - Verify: CA2009, CA2245, CA2248 in Unity's csc; MA0023 against Unity's regex engine.
+- Verify result (2026-12-17, class C (kept) and C (deferred)): C part (CA2009, CA2245, CA2248): probe to build: Editor-only: compile code that triggers each rule with NetAnalyzers 9.0.12 and 10.0.405 in a 6000.6.11f1 project, read the Console; changes: the list of rules the Rule raises to warning. MA0023 part, class C, deferred: no rule change: the Rule does not name MA0023 and none of its sentences depends on Unity's regex engine (D01-F27, N04-F13, E4).
 
 ### CSG-13: Pick the `UnityEngine.Object` null-check form by intent: `==` or implicit bool for liveness; every C# 9 pattern and `?.`/`??` tests only the reference
 - Class: hard (correctness)
@@ -184,6 +195,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-lifecycle.md:5 (agrees on `?.`/`??`; missing: patterns; fixes.md: knowledge/csharp-rules/write-lifecycle.md L— gap, unverified there and now backed by A09-F01 E4); knowledge/csharp-rules/universal-hard-rules-8-11.md:4 (fixes.md: knowledge/csharp-rules/universal-hard-rules-8-11.md L— gap for `??`; missing: patterns); rules/unity-csharp-core.md:17 (fixes.md: rules/unity-csharp-core.md L— gap for `is null`); all three missing: Rider inspections and Editor versus player two-object equality.
 - Verify: whether Rider honours a project-declared `NotDestroyedAttribute`.
+- Verify result (2026-12-17, class E): needs a Rider (or ReSharper) InspectCode run on a generated Unity project that declares its own `JetBrains.Annotations.NotDestroyedAttribute`, to see whether `Unity.NoNullPropagation`, `Unity.NoNullCoalescing` and `Unity.NoNullPatternMatching` honour it; Mark to run it or confirm Rider is installed and InspectCode may be used; the Rule says untested (N02-F07, E1/E4).
 
 ### CSG-14: Unity's `== null` costs a few nanoseconds in players; hoist it or keep liveness in own data, never swap it for `is null` on destroyable objects
 - Class: benchmark-dependent
@@ -202,6 +214,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: N02-F05's help page says the operator "calls into native code"; A09-F02 and Z094-F03 show this holds only in the Editor; settled for players.
 - Knowledge target: knowledge/csharp-rules/write-lifecycle.md (missing: cost and the stale-cache warning); knowledge/unity-api/code-hygiene.md (missing: no knowledge file states the cost of Unity's `==`).
 - Verify: ARM64 player cost; whether Mono or the C++ compiler inlines the managed chain.
+- Verify result (2026-12-17, class C (deferred) and D): C part, deferred: no rule change: the Rule's 4-8 ns is a player measurement (Z094-F03, E5) whichever of Mono's JIT or the C++ compiler inlines the managed chain; inlining would explain the number, not change it. D part: ARM64 player cost is hardware-limited; the Backends line states x64 Windows timed (Z094-F03, A09-F02, E5/E4).
 
 ### CSG-15: Mark structs `readonly struct`, or their non-mutating members `readonly`, so `in` parameters and readonly storage take no defensive copy
 - Class: default; backend-specific (cost)
@@ -222,6 +235,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:13 (agrees; missing: `readonly` members as the fix for structs that must stay mutable, and `NativeArray<T>` fields); knowledge/compiler-runtime/function-pointers.md:17-18 (fixes.md: knowledge/compiler-runtime/function-pointers.md L18 states the per-backend condition); knowledge/gc-allocation/extension-methods-hot-paths.md:6 (agrees on `readonly struct`; fixes.md: knowledge/gc-allocation/extension-methods-hot-paths.md L6); knowledge/memory-layout/hotpath-structure.md:3 (agrees).
 - Verify: clang-built IL2CPP targets (Android, iOS) for removal of the copy; whether Rider withholds `FieldCanBeMadeReadOnly` for mutable-struct fields.
+- Verify result (2026-12-17, class D and E): D part: clang-built IL2CPP targets (Android, iOS) are hardware-limited; M05-F01 shows MSVC removing the copy for an inlined trivial getter and non-inlined or cross-file members keeping it, clang was not run (M05-F01, E5). E part: whether Rider withholds `FieldCanBeMadeReadOnly` for mutable-struct fields needs a Rider or ReSharper InspectCode run on a probe with such a field; Mark to run it or confirm the means (N01-F11, E1/E4).
 - Also relevant: COMP-40 (compiler.md) for Burst; LAYOUT-07 (memory-layout.md) for ErrorProne's threshold; A08-F16 (homed in compiler) for the copy in IL2CPP C++.
 
 ### CSG-16: Use `in` only for larger read-only structs on calls that are not inlined; never for primitives or small structs
@@ -234,6 +248,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: the 16-byte boundary in knowledge (hotpath-structure.md:3, write-data-types.md:3) against K03-F14 and COMP-39: settled by COMP-39, the boundary is ABI-dependent (see Conflicts).
 - Knowledge target: knowledge/csharp-rules/write-data-types.md:3 (fixes.md: knowledge/csharp-rules/write-data-types.md L3); knowledge/csharp-rules/csharp-language-rules.md:10 (fixes.md: knowledge/csharp-rules/csharp-language-rules.md L10); rules/unity-csharp-core.md:21 (fixes.md: rules/unity-csharp-core.md L21); knowledge/memory-layout/hotpath-structure.md:3 (fixes.md: knowledge/memory-layout/hotpath-structure.md L3); all four contradict the fixed 16 B threshold.
 - Verify: `in` against by-value on IL2CPP ARM64 for 16- and 64-byte Unity math types.
+- Verify result (2026-12-17, class D): `in` against by-value for 16- and 64-byte Unity math types on IL2CPP ARM64 is hardware-limited; the Rule already states 'IL2CPP and other ABIs per COMP-39' and the Backends line names only Mono x64 as timed (M01-F07, K03-F14, E5/E0).
 
 ### CSG-17: Convert a class to a struct only when the struct is small or travels by reference, and judge the change by frame time
 - Class: conditional
@@ -257,6 +272,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:15-16 (agrees; missing: `ref readonly` accessors still copy for mutable element types on Mono, and the C# 9 field-return workaround); knowledge/memory-layout/hotpath-structure.md:3 (fixes.md: knowledge/memory-layout/hotpath-structure.md L3, second entry, names `ref` loops).
 - Verify: ARM64 timings.
+- Verify result (2026-12-17, class D): ARM64 timings of the `ref readonly` copy are hardware-limited; the Backends line names Mono x64 and IL2CPP x64 (MSVC) as the timed targets (M05-F02, E5).
 - Also relevant: M02-F01 and M01-F08 (homed in loops) for `ref` loops over arrays; COMP-38 (compiler.md).
 
 ### CSG-19: Keep spans and ref structs on the stack: store the owner, recreate the span where it is used, and use `Memory<T>` only when a buffer must outlive the call
