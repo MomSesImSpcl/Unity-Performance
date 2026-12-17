@@ -1937,7 +1937,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z812 | Chen et al.: Priority Queues and Dijkstra's Algorithm (UTCS TR-07-54, 2007) | https://www3.cs.stonybrook.edu/~rezaul/papers/TR-07-54.html | done | Z812-F08, F16, F17, F18 (Z809.md); F16 timed: on grids duplicate insert and decrease-key tie within ~7%; F17 timed (T3): binary against 4-ary heap, no arity wins everywhere (backend and priority pattern decide, up to 1.8x either way); F18 timed (T3): on random digraphs decrease-key 1.3-1.5x faster than duplicates up to 65,536 nodes, tie at 1M |
 
-| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | done | Z813-F09..F12, F15 (Z809.md); F15 timed: struct heap 2-6x faster than BlueRaja with incremental GC on |
+| Z813 | BlueRaja High-Speed Priority Queue for C# | https://github.com/BlueRaja/High-Speed-Priority-Queue-for-C-Sharp | done | Z813-F09..F12, F15, F20 (Z809.md); F15 timed: struct heap 2-6x faster than BlueRaja with incremental GC on; F20 Editor-timed (T3): with Unity's DEBUG define FastPriorityQueue costs 16x per pair at 1k, 780x at 64k, ~13,500x at 1M (O(capacity) scan per Dequeue) |
 
 | Z814 | Anton Ertl: Memory Dependency Microbenchmark | https://www.complang.tuwien.ac.at/anton/memdep/ | done | used in Z790-F03 |
 
