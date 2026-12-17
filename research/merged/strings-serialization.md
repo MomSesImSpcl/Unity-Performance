@@ -151,6 +151,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/string-system.md:9 (agrees); knowledge/memory-layout/advanced-allocation.md:6 (agrees); knowledge/span-simd-concurrency/string-parsing.md:6 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L6, unverified there, now confirmed by M05-F06's libil2cpp reading, E4); knowledge/algorithms/space-discipline.md:6 (fixes.md: knowledge/algorithms/space-discipline.md L6, same); knowledge/algorithms/collection-internals.md:6 (fixes.md: knowledge/algorithms/collection-internals.md L6; missing: the NUL-prefix collision).
 - Verify: a second IL2CPP run of the `Intern` probe; NUL-key timing in a player.
+- Verify result (2026-12-17, class C, deferred: no rule change; the Intern advice rests on libil2cpp reading and one IL2CPP run (M05-F06, E4/E5), and the NUL-prefix collision is an Editor Mono hash fact (F03-F09, E4) whose player timing would only add a number.
 
 ### STR-13: Search substrings with span `IndexOf(value)` and no `StringComparison`; on long haystacks use a SWAR first-and-last-character filter
 - Class: default, benchmark-dependent (the SWAR filter)
@@ -162,6 +163,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: hand loops against class-library helpers on IL2CPP stays open in fixes.md Conflicts (`workflows/perf-review-method.md` L63); it covers this candidate's IL2CPP side.
 - Knowledge target: knowledge/workflows/perf-review-method.md:63 (fixes.md: knowledge/workflows/perf-review-method.md L63 "hand-rolled loops"); knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: the span overload allocation and the SWAR filter).
 - Verify: the Z131-F05 probe in an IL2CPP Release player.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns the Z131-F05 SWAR first-and-last-character filter against `IndexOf(value)` and the hand loop in an IL2CPP Release player; changes: the benchmark-dependent class, the Backends line ("IL2CPP same IL, untimed") and the fixes.md Conflicts entry (perf-review-method.md L63).
 
 ### STR-14: Search for character sets with a lookup table or `string.IndexOfAny(cachedArray)`; never the span `IndexOfAny(values)` overloads in a slicing loop
 - Class: hard (the span overloads in loops), benchmark-dependent (table against bitmap)
@@ -177,6 +179,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: two-`ulong` bitmap (E01-F11, E05-F04) against `bool[128]` (Z131-F09); settled for Mono x64 with a hot cache, see Conflicts.
 - Knowledge target: knowledge/workflows/perf-review-method.md:63 (fixes.md: knowledge/workflows/perf-review-method.md L63 already cites Z131-F09); knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: set search).
 - Verify: IL2CPP timings; table against bitmap with a cold cache.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns Z131-F09 (`bool[128]` table against two-`ulong` bitmap against `IndexOfAny(char[])`) on IL2CPP and with the table evicted between scans; changes: the table-against-bitmap advice and the open Conflicts entry (Character-set tables), plus the Backends line.
 
 ### STR-15: Write constant tokens and ASCII tests in C# 9 forms: static byte-span properties, explicit `SequenceEqual`, one-line range tests
 - Class: hard (`span == "literal"` compares references), default (the rest)
@@ -188,6 +191,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: C# 9 forms for constant tokens and the `span == "literal"` trap).
 - Verify: the 64-bit constant compare is not timed on Unity.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the 64-bit constant compare (`Unsafe.As<char, ulong>` read, case-fold form) against `SequenceEqual` and a char loop on Mono and IL2CPP; changes: the "one 64-bit compare" advice, its Mono-only typed-read condition and the Backends line.
 
 ### STR-16: Tokenize with `IndexOf` plus `Slice` or a `ref struct` tokenizer instead of `Split`; use `Replace(char, char)` and array overloads of `Join`
 - Class: default
@@ -204,6 +208,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (agrees: span parsing end to end; missing: `Split`, `Replace` and `Join` costs and the tokenizer).
 - Verify: rerun F02-F12 on an idle machine; IL2CPP timings.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns `Split`, `Join`, `Replace`, `Concat`, `IndexOf`, `Substring` and span `IndexOfAny` on an idle machine in Mono and IL2CPP players; changes: the F02-F12 numbers (1,395 ns, 2,239 against 909 ns) and the Backends line. The tokenizer against `Split` on IL2CPP is already timed (J09-F08, E5).
 
 ### STR-17: Encode and decode text into reused buffers, use `Encoding.UTF8` even for ASCII, and validate with a strict `UTF8Encoding`
 - Class: default
@@ -218,6 +223,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (agrees: avoid the Encoding round trip); knowledge/workflows/perf-review-method.md:63 (fixes.md: knowledge/workflows/perf-review-method.md L63 cites Z131-F02); missing: encoding into caller buffers, UTF-8 for ASCII, strict validation.
 - Verify: IL2CPP timings; the cost of the `DecoderFallbackException` path on invalid input.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule is allocation-driven (reused buffer against allocating overloads, same scalar 2.1 encoders on both backends, E02-F11, E1) and the exception path only motivates the existing hand-validator advice (Z131-F02, E5).
 
 ### STR-18: Encode Base64 with `System.Buffers.Text.Base64` into byte buffers and hex with a branchless formula; never `BitConverter.ToString().Replace`
 - Class: default
@@ -229,6 +235,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:4 (extends; missing: Base64 and hex routes; no knowledge line covers them).
 - Verify: IL2CPP timings.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule rests on the same scalar managed codec on both backends (Z131-F03, E4) and states timings Mono x64; the ordering of span against allocating forms is allocation-driven.
 
 ### STR-19: Keep `Regex` off hot paths; `RegexOptions.Compiled` buys nothing in 6.6 players by default
 - Class: hard (IL2CPP), backend-specific (Mono, disputed)
@@ -240,6 +247,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: `RegexOptions.Compiled` on Mono (C12-F11 and E05-F16 against E03-F16), open; see Conflicts.
 - Knowledge target: knowledge/unity-api/code-hygiene.md:21 (contradicts; fixes.md: knowledge/unity-api/code-hygiene.md L21, with the same open conflict).
 - Verify: a Mono player and Editor probe that constructs a `Compiled` regex with and without `MONO_REGEX_COMPILED_ENABLE` and checks construction time or emitted dynamic methods.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" Mono Release player, plus "Editor-only", constructing a `Compiled` regex with and without `MONO_REGEX_COMPILED_ENABLE` and counting emitted dynamic methods and construction time; changes: the "disputed" clause, the "Compiled buys nothing by default" title and the open Conflicts entry (E03-F16 against C12-F11 and E05-F16).
 
 ### STR-20: Route `Debug.Log` through a `[Conditional]` wrapper and turn stack traces off per log type in release
 - Class: hard (the wrapper), backend-specific (stack trace cost)
@@ -251,6 +259,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/unity-api/code-hygiene.md:17 (fixes.md: knowledge/unity-api/code-hygiene.md L17); knowledge/unity-api/antipatterns-b10-b17.md:11 (agrees; fixes.md: knowledge/unity-api/antipatterns-b10-b17.md L11); knowledge/csharp-rules/write-zero-alloc-pools-boxing-logging.md:8 (fixes.md: knowledge/csharp-rules/write-zero-alloc-pools-boxing-logging.md L8); knowledge/zero-gc/string-system.md:8 (fixes.md: knowledge/zero-gc/string-system.md L8); knowledge/guides/project-settings-checklist.md:23 (agrees; missing: the ScriptOnly default and its IL2CPP cost); missing everywhere: `[HideInCallstack]` and `LogOption.NoStacktrace`.
 - Verify: ARM and mobile players (Z094-F07 is Windows x64 only).
+- Verify result (2026-12-17, class D: hardware-limited (ARM and mobile players); the rule states the limit (Windows x64 only, Z094-F07; the wrapper is compile-time and backend-independent).
 
 ### STR-21: With Microsoft.Extensions.Logging, pass only constant templates and use `LoggerMessage.Define` or `[LoggerMessage]`
 - Class: conditional (projects that log through MEL)
@@ -262,6 +271,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: D01-F24's reading of CA1869 (new `JsonSerializerOptions` rebuild metadata) does not hold for STJ 8 in Unity (M02-F20 (homed in STR-27)); see Conflicts.
 - Knowledge target: missing (no MEL line in knowledge; closest knowledge/zero-gc/library-selection-more.md:9, the ZLogger row).
 - Verify: IL2CPP timings.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule rests on the params array and boxes built before the level check (M02-F16, E4/E5), which IL2CPP compiles identically.
 
 ### STR-22: Do not adopt ZLogger as a zero-allocation logger in Unity 6.6
 - Class: hard (while the C# 9 pin of COMPAT-04 holds)
@@ -277,6 +287,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none among these; J06-F35 corrects E02-F13 (homed in STR-06) on `Utf8Formatter` floats, already in fixes.md.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:9 (wrong; fixes.md: knowledge/zero-gc/library-selection-more.md L9; facts not yet in that entry are listed under New errors); knowledge/zero-gc/library-selection-more.md:19 (agrees).
 - Verify: IL2CPP allocation per formatter hole (inferred from the shared class library).
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule is a hard C# 9 pin (J06-F14, COMPAT-04) and the IL2CPP formatter cost is already inferred from the shared library (J06-F29, E5); a hole count would not change "do not adopt".
 
 ### STR-23: Never read engine string properties or pass string names in hot code: cache names, compare tags by `TagHandle`, use hashed ids
 - Class: default
@@ -288,6 +299,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/gc-allocation/unity-api-allocations.md:8 (agrees; fixes.md: knowledge/gc-allocation/unity-api-allocations.md L— gap for `TagHandle`); knowledge/csharp-rules/write-unity-api.md:4 (agrees; fixes.md: knowledge/csharp-rules/write-unity-api.md L— gap item 2 cites B19-F04; missing: `TagHandle`); knowledge/csharp-rules/write-unity-api.md:5 (agrees; missing: the IL2CPP local copy); knowledge/gc-allocation/unity-api-allocations.md:10 (agrees); knowledge/unity-api/antipatterns-b1-b9.md:15 (agrees); knowledge/unity-api/antipatterns-b10-b17.md:5 (agrees).
 - Verify: `CompareTag(TagHandle)` against `CompareTag(string)` on both backends.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule rests on 6.6 source (B19-F05, E4) showing the handle skips pinning and the name lookup; a timing would not change the advice.
 
 ### STR-24: In Burst, build text in a `FixedString` by interpolation and check every append's `FormatError`
 - Class: default
@@ -310,6 +322,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/unity-api/serialization.md:4 (agrees on `[SerializeReference]`; fixes.md: knowledge/unity-api/serialization.md L— gap for its cost, still unmeasured); missing in knowledge/unity-api/serialization.md: inline null and the 10-level cut, `Instantiate` as a round trip, 6.6 `Dictionary` serialization and its key rules.
 - Verify: `Instantiate` time against serialized data size, and the per-instance rebuild of a serialized `Dictionary` (no figures anywhere).
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule states the round trip and its cost following data size (A01-F41, E1) without figures; a probe would add numbers only.
 
 ### STR-26: Use `JsonUtility.FromJsonOverwrite` into reused objects for value data, and keep null class fields out of JSON-serialized types
 - Class: default
@@ -321,6 +334,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/design/scriptableobjects-runtime.md:28 (agrees); missing in knowledge/unity-api/serialization.md: `JsonUtility` allocation behavior and null fields.
 - Verify: time and allocation of `ToJson` and `FromJsonOverwrite` on both backends; whether `JsonUtility` honors `[SerializeReference]`.
+- Verify result (2026-12-17, class C, kept (timing and allocation) and C, kept (`[SerializeReference]`): probe to build: "managed player" times and GC-deltas `ToJson`, `FromJson`, `FromJsonOverwrite` on Mono and IL2CPP, and with a polymorphic `[SerializeReference]` field round-trips it in the Editor ("Editor-only"); the Manual page json-serialization.html says only that the same serializer rules apply and gives no `[SerializeReference]` statement, so reading does not settle it (E1); changes: the zero-allocation claim for `FromJsonOverwrite`, the null-field advice and the Do-not-apply clause on polymorphism.
 
 ### STR-27: For System.Text.Json in 6.6, use generated contexts in Default or Serialization mode with a reused `Utf8JsonWriter`; keep floats out of hot JSON
 - Class: default
@@ -332,6 +346,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: options caching (C12-F16 and D01-F24 (homed in STR-21) against M02-F20), settled for STJ 8 in Unity; see Conflicts.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:4 (agrees: no JSON on hot paths); knowledge/span-simd-concurrency/string-parsing.md:4 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L4 cites Z484-F08 for float formatting); missing: the generated-context route for Unity.
 - Verify: IL2CPP timings and stripping behavior of the reflection path.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" runs System.Text.Json reflection against generated context against reused `Utf8JsonWriter` in an IL2CPP Release player at Medium and High stripping, checking for missing-metadata failures; changes: the Backends line ("IL2CPP not run") and, if reflection fails there, the rule text and class.
 
 ### STR-28: Write binary values with typed stores at aligned offsets, `WriteUnaligned` where alignment is unknown, and no `BinaryPrimitives` in Mono hot loops
 - Class: backend-specific (Mono, IL2CPP), benchmark-dependent
@@ -346,6 +361,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:3 (missing condition; fixes.md: knowledge/zero-gc/serialization-packets.md L3 cites J05-F12); knowledge/compiler-runtime/aot-prohibitions.md:4 (agrees: no reflection on hot paths).
 - Verify: player timings (these are hosts and standalone builds); ARM64.
+- Verify result (2026-12-17, class C, kept (player timings) and D (ARM64 part): probe to build: "managed player" reruns J05-F12 (typed store, `WriteUnaligned`, `BinaryPrimitives`, 12-byte struct) in Mono and IL2CPP Release players; changes: the cited per-int figures, the Backends line ("standalone hosts, not players") and the condition on `BinaryPrimitives`. D: hardware-limited (ARM64); the rule states the limit.
 
 ### STR-29: Choose the wire encoding by data shape: varint with zigzag for small integers, fixed width for floats and data read in place
 - Class: default
@@ -361,6 +377,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/space-discipline.md:8 (fixes.md: knowledge/algorithms/space-discipline.md L8 from Z484-F10; J05-F13 now measures the CPU trade-off that entry lists as unverified: 1-2 ns per value); knowledge/zero-gc/library-selection.md:9 (fixes.md: knowledge/zero-gc/library-selection.md L9); knowledge/zero-gc/serialization-packets.md:4 (agrees on MemoryPack for binary data).
 - Verify: library-level timings in Unity (only hand equivalents were timed).
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule chooses by payload size and cites hand-equivalent timings (J05-F13, E5), so library timings would not change the choice.
 
 ### STR-30: Structure hand serializers like the fast libraries: one capacity check per run of fixed-size fields, struct buffers, nested writers resolved once
 - Class: default
@@ -372,6 +389,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:4 (extends; missing: writer structure); knowledge/zero-gc/library-selection.md:9 (fixes.md: knowledge/zero-gc/library-selection.md L9 covers the generic virtual call per nested call).
 - Verify: library timings in Unity.
+- Verify result (2026-12-17, class C, deferred: no rule change; the rule gives code shapes read from library source (J05-F03, J05-F09, E1) and says costs are inferred from STR-28.
 
 ### STR-31: With FlatSharp, pick the deserialization mode by access pattern, parse untrusted input Greedy, and reuse the destination buffer
 - Class: conditional (FlatSharp is an optional dependency)
@@ -383,6 +401,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:3 (extends: zero copy holds only for byte blocks and in-place scalars; fixes.md: knowledge/zero-gc/serialization-packets.md L3); no knowledge line names FlatSharp.
 - Verify: FlatSharp itself was not timed in Unity; the `NativeArrayUnsafeUtilityEx` shim was not compiled.
+- Verify result (2026-12-17, class C, kept: probe to build: "Editor-only" compile of FlatSharp 7.9.0 with the `UnityNativeArray` alias and a hand shim over `NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray`, then a Lazy, Progressive and Greedy read timing in a managed player; changes: the shim sentence and the per-read 40/13 ns figures.
 
 ### STR-32: Pack integer blocks for Burst with per-bit-width unrolled routines
 - Class: default
@@ -394,6 +413,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing (no knowledge line on integer compression); proposed new file knowledge/zero-gc/serialization-formats.md (with STR-29 to STR-31).
 - Verify: Burst timings of per-width routines (only assembly was read).
+- Verify result (2026-12-17, class C, kept: probe to build: "Burst job" times a generic run-time-width unpack against per-width unrolled routines on 128-integer blocks (X64_SSE4/AVX2); changes: the "write one unrolled routine per width" rule and the 17-24 instruction claim. ARM64 part: D, the rule states the asm-only limit.
 
 ### STR-33: Read and write streams in blocks; override `ReadByte`, `WriteByte` and the span overloads in custom streams; do not rely on `CompressionLevel`
 - Class: default
@@ -410,6 +430,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:15 (fixes.md: knowledge/zero-gc/library-selection-more.md L15); missing: no knowledge line covers streams or compression (E08-F16 names knowledge/gc-allocation/pooling.md as its overlap).
 - Verify: block I/O timings in 6.6 players (K07-F19 is from 2016); the copy cost of span overloads on `FileStream`.
+- Verify result (2026-12-17, class C, kept: probe to build: "managed player" times 4 KB block against single-byte `ReadByte`/`WriteByte` on `FileStream` and `MemoryStream`, and `Read(Span<byte>)` against `Read(byte[])`, in Mono and IL2CPP Release players; changes: the 38x and 205x 2016 figures and the Backends line.
 
 ### STR-34: For large text inputs in Burst, index the structure in one branch-free SIMD pass, then visit only the indexed bytes
 - Class: default, benchmark-dependent
@@ -421,6 +442,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing (no knowledge line on SIMD text parsing); closest knowledge/span-simd-concurrency/string-parsing.md:3 (extends).
 - Verify: an end-to-end Burst timing of the two-stage parse against a scalar parser (only kernels and masks were checked).
+- Verify result (2026-12-17, class C, kept: probe to build: "Burst job" times the two-stage structural parse against a scalar parser on 1 KB and 1 MB text; changes: the benchmark-dependent class and the "pays in Burst for inputs" threshold.
 
 ### STR-35: Use Ulid for fast ID parsing and formatting, not for faster equality on Mono
 - Class: backend-specific, conditional (Ulid is an optional dependency)
