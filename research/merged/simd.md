@@ -26,6 +26,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A06-F19 reads Mono's intrinsic table as covering `Vector2/3/4`; D06-F01 shows only `Vector4` is marked (Conflicts 1, settled).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:10 (contradicts; already in fixes.md: simd.md L10); knowledge/span-simd-concurrency/simd.md:25 (contradicts for Unity; already in fixes.md: simd.md L25); knowledge/zero-gc/library-selection-more.md:13 (contradicts for Unity; already in fixes.md).
 - Verify: which class library a player AOT build resolves for `System.Numerics` under Burst (C07-F04 probed the Editor's Mono library); the managed timings on ARM64 (not run).
+- Verify result (2026-12-17, class C (library part) and D (ARM64 part)): C probe to build: "Burst job": a Windows x64 Release player with a Burst job using `System.Numerics` `Vector4`, `Vector3` and `Matrix4x4` math, read the player's Burst output to see which `System.Numerics` the AOT compile resolves; changes: SIMD-01 Rule's last sentence ("compile to packed code") and Backends line; D: managed ARM64 timings need Arm hardware, and the Rule's 3-10x numbers are x64 numbers (Z771-F03, C07-F04, E5 and E4).
 
 ### SIMD-02: On Mono only `System.Numerics.Vector4` lane-wise math is SIMD, and only on x86-64; do not port Unity math to `System.Numerics` for speed
 - Class: backend-specific (Mono x86-64)
@@ -46,6 +47,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Conflicts 1 (A07-F19 and A06-F19 against D06-F01; settled).
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md:11 (extends: Mono x86-64 has `Vector4` lane-wise SIMD and nothing else; already a gap entry in fixes.md: runtime-compatibility.md L—); knowledge/span-simd-concurrency/INDEX.md:6 (missing condition; already in fixes.md).
 - Verify: speed of Mono `Vector4` lane-wise loops against a plain four-float struct on the test machine (not timed); whether IL2CPP's C++ compiler packs the scalar `Vector4` code (generated C++ not compiled).
+- Verify result (2026-12-17, class C): probe to build: "managed player" (Mono + IL2CPP Windows x64 Release): a `System.Numerics.Vector4` lane-wise loop against the same loop over a four-float struct, timed on both backends, plus the IL2CPP-generated C++ read for packed operations; changes: SIMD-02 Do not apply when "(gain unmeasured)" and the Rule sentence "IL2CPP maps none of these types to SIMD" (D06-F01, A07-F19, E4; no timing found in the findings).
 
 ### SIMD-03: Plan explicit SIMD for x86 up to AVX2 and Arm up to Neon v8.2; .NET's `Vector64` to `Vector512`, AVX-512 and newer ISAs have no Unity 6.6 route
 - Class: backend-specific (every Unity backend)
@@ -67,6 +69,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:3 (missing condition: in Unity at most 8 float lanes per instruction, on the AVX2 target only; already in fixes.md: simd.md L3 as unverified, these findings back it); knowledge/span-simd-concurrency/simd.md:21 (agrees for CoreCLR; fixes.md: simd.md L21 lists the .NET 8 date of `Vector512` as unverified, C07-F01 backs it); knowledge/compiler-runtime/optimization-ladder.md:11 (missing condition: 4-16x assumes 16 lanes; already in fixes.md: optimization-ladder.md L5).
 - Verify: re-check when Unity moves to the CoreCLR class library.
+- Verify result (2026-12-17, class E): needs a Unity version on the CoreCLR class library, which does not exist or is installed here; Mark names the Unity release at which to re-check (SIMD-03 Do not apply when, E0).
 
 ### SIMD-04: Port `TensorPrimitives`, `Vector<T>` span kernels and LINQ aggregates to Burst as plain SoA loops with the same structure
 - Class: default (backend-specific: Burst)
@@ -86,6 +89,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none. E08-F10's int division through `double` and C07-F03's finding that `int4 / int4` compiles to four scalar divides do not disagree; which is faster is open (Verify).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:25 (contradicts for Unity; already in fixes.md: simd.md L25, which cites E07-F24).
 - Verify: `int4` to `double4` division against four scalar divides in Burst on the test machine (E0); whether Burst emits F16C for `math.f16tof32`/`f32tof16` on the AVX2 target (not checked).
+- Verify result (2026-12-17, class A (F16C part) and C, deferred (division part)): Burst's AVX2 target compiles the half conversion to one `vcvtps2ph`/`vcvtph2ps` (B15-F20, E4, half4 conversion asm; SSE2 and SSE4 targets not checked); the `int4` to `double4` division is not in the Rule text (only the E08-F10 Evidence row and Conflicts), so a timing changes no rule (B15-F20, E08-F10, E4 and E0).
 
 ### SIMD-05: Guard every intrinsic with its own `IsXXXSupported` test, write the ladder newest to oldest with a 128-bit tier, end in plain C#, and dispatch at the Burst entry point
 - Class: hard (build: BC1200 fails the build for every selected target that lacks the feature)
@@ -108,6 +112,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:29 (contradicts: "dispatch on `Vector128.IsHardwareAccelerated`" and "not available" describe .NET; already in fixes.md: simd.md L29); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: whether `v128`/`v256` values passed across a `FunctionPointer` boundary are affected by target differences (not probed).
 - Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): the Rule's reason "the default x64 targets have no AVX2" is wrong: a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (only without a saved `BurstAotSettings_*.json`). The 128-bit tier stays required, because every x64 CPU without AVX2, SSE4.2-only ones included, runs the SSE2 variant, where SSE4.x branches fold away and the SSE2 or plain C# branch runs. Finding-level: the default-target remarks in B06-F03 and C07-F03 are wrong; their BC1200 results stand.
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already keeps the SIMD loop inside one job or method and forbids per-element function-pointer dispatch, and the Manual's function-pointer page has no `v128`/`v256` ABI text; candidate text wrong: the Rule's reason "the default x64 targets have no AVX2" (Z793-F05, E4) (Manual burst/csharp-function-pointers.html of 6000.6.11f1, E1; Z793-F05, E4).
 
 ### SIMD-06: Treat `IsXXXSupported` as a property of the selected Burst target, and make the lowest shipped target correct and acceptable
 - Class: backend-specific (Burst AOT)
@@ -127,6 +132,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: the default x64 target list of a 6.6 player build (read the built player's Burst target list); which target the Editor JIT compiles for on the test machine (not probed).
 - Build pass (2026-12-12, Z793-F05, E4; folded 2026-12-17): Conflicts settled and Verify item 1 answered: a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (only without a saved `BurstAotSettings_*.json`), so with defaults the lowest shipped x64 target is SSE2 and only AVX2 CPUs take `IsAvx2Supported` branches. Finding-level: C11-F13's default-target remark is wrong. Which target the Editor JIT compiles for stays open (fixes.md: jobs-burst-dots/burst.md L3 fourth entry).
 - Timing pass T4 (2026-12-17, Z793-F10, E5, i7-5930K): first timing of the lowest shipped x64 target. An SSE2-only Mono player (SSE2 code on the AVX2 CPU, forced through Burst AOT Settings) ran Burst SoA loops 1.6-2.0x slower than the AVX2 variant in L2, 1.1-1.4x in L3 and 1.0-1.2x in DRAM; the records, a 24-byte struct and `float4` blocks ran at the same speed in both (0.89-1.06x), and `fixed float[8]` blocks were slower only in the one L1-sized case (1.7x); with 1 to 6 parallel jobs SSE2 ran at 0.93-1.10x AVX2 in DRAM. So under the default targets the SSE2 tier costs up to 2x only for cache-resident vectorized loops, and profiling on an AVX2 machine overstates those loops by up to 2x for players on CPUs without AVX2. This times SSE2 instructions on Haswell's caches and memory, not a CPU without AVX2; X64_SSE4 and AVX not timed.
+- Verify result (2026-12-17, class A (target list) and C (Editor target)): a default 6000.6.11f1 Windows x64 player ships X64_SSE2 and AVX2, no X64_SSE4 (Z793-F05, E4); class C: probe to build: "Editor-only": a Burst job in the Editor that logs `Avx2.IsAvx2Supported`, `Sse4_2.IsSse42Supported`, `Fma.IsFmaSupported` and `F16C.IsF16CSupported` on the test machine; changes: SIMD-06 Rule (add an Editor sentence) and SIMD-32 Rule "no option forces a lower target in the Editor" (Z793-F05, E4; Editor part E0).
 
 ### SIMD-07: Choose Arm64 Burst targets knowing which Neon extensions each platform slice gets
 - Class: backend-specific (Burst ARM64)
@@ -146,6 +152,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: G14-F02 left the macOS Apple-silicon level open; G14-F09 settles it (Conflicts 2, settled).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (missing condition: which Arm extensions each platform slice gets; already in fixes.md: burst.md L3 "ARM NEON" with no findings, these back it); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: the `sdot` loop against the ARMV8A loop on Arm hardware (none available; instruction counts only); whether FP16 vector intrinsics also fail in Editor and player builds; the Editor's JIT target on an Apple-silicon Mac; the x64 slice of a universal macOS build under Rosetta 2.
+- Verify result (2026-12-17, class A (compiler side of the FP16 part) and D (hardware parts)): the FP16 vector failure is the compiler's lookup of the `f16` type in the Editor's own assembly set, so the compile side holds for Editor and player builds (G14-F10, E4; no actual Android or Apple build run); D: the `sdot` loop against ARMV8A timing, the Editor's JIT target on an Apple-silicon Mac and the x64 slice of a universal macOS build under Rosetta 2 need Apple or Arm hardware, and the rule states the limit (instruction counts only) (G14-F05, G14-F09, G14-F10, E4).
 
 ### SIMD-08: Do not enable the experimental ARMV9A target in projects that use Neon crypto intrinsics; expect no width gain from SVE on phones
 - Class: hard (build: internal compiler error); benchmark-dependent (SVE gain)
@@ -157,6 +164,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:3 (missing: ARMV9A is experimental and fails on crypto intrinsics); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: SVE against Neon speed on Armv9 phones (no hardware); whether the crypto failure also occurs in Editor and player builds and in later Burst versions (seen in standalone bcl). This compiler failure is not among HANDOFF's open decisions and may deserve an upstream bug report (Mark's decision).
+- Verify result (2026-12-17, class D (SVE speed), A (crypto failure in Editor and player builds) and E (upstream report)): D: SVE against Neon speed needs Armv9 phones; the rule states the limit; A: the ARMV9A crypto failure was seen in bcl with the Editor's own assembly set, the set an Editor or player build gives the compiler (G14-F03, G14-F10, E4); E: Mark decides whether to file an upstream Burst bug for the ARMV9A crypto failure, and a later Burst version cannot be tried (Burst is built in to 6.6) (G14-F03, E4).
 
 ### SIMD-09: Without Burst every `IsXXXSupported` is false: keep intrinsics off managed hot paths and make the fallback portable C#
 - Class: hard (correctness: Neon intrinsics and double-precision FMA throw in managed code)
@@ -169,6 +177,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:29 (contradicts: Burst intrinsics compile everywhere and accelerate only under Burst; already in fixes.md: simd.md L29); knowledge/compiler-runtime/runtime-compatibility.md:10 (already in fixes.md: runtime-compatibility.md L10).
 - Verify: speed of the x86 reference code under Mono and IL2CPP (not measured; it is meant for debugging only).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already says never to run the reference code on a hot path, and its speed would only rate a debugging path (SIMD-09 Mechanism, E0).
 
 ### SIMD-10: Give intrinsic immediates as literals or `const`, use register-count forms for run-time counts, and keep non-inlined calls out of vector loops
 - Class: hard (build: BC1304 for every target that keeps the branch)
@@ -180,6 +189,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (C10-F12 left open whether Burst rejects non-constant immediates; Z092-F01 probed it: BC1304).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:11 (missing condition: a function pointer call per element inside a vector loop spills vectors and cannot inline; fixes.md: burst.md L11 does not cover this); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: the spill around a non-inlined call in a Burst `float4` loop (C10-F12 is E0 for Burst; read it in the Inspector).
+- Verify result (2026-12-17, class C, deferred): no rule change: the Rule already says to keep non-inlined calls out of vector loops; the spill is only read from the Inspector to confirm it (C10-F12, E0).
 
 ### SIMD-11: Use intrinsics only where Unity.Mathematics or the loop vectorizer cannot express the operation, and know the surface and its gaps
 - Class: default (backend-specific: Burst)
@@ -199,6 +209,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: G14-F08 (homed in SIMD-19) says Burst has no Neon store intrinsic; G14-F01 lists `vst1_u8` (Conflicts 3, settled: outdated).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:27 (contradicts for Unity: Route B covers only .NET intrinsics; already in fixes.md: simd.md L29); knowledge/jobs-burst-dots/burst.md (gap: intrinsics; fixes.md: burst.md L— item 4 lists them as unverified, these findings back it); new file knowledge/span-simd-concurrency/burst-intrinsics.md.
 - Verify: none beyond SIMD-07 (FP16 vector intrinsics).
+- Verify result (2026-12-17, class A): closed by SIMD-07's result line: FP16 vector intrinsics fail to compile on every slice where `IsNeonHalfFPSupported` is true (G14-F10, E4).
 
 ### SIMD-12: Read hot intrinsic code per shipped target in the Inspector, and never call `mm256_zeroupper` by hand
 - Class: default (backend-specific: Burst)
@@ -218,6 +229,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:10 (extends: read the Inspector per shipped target, not once; fixes.md: burst.md L10 adds `Loop.ExpectVectorized`, not this).
 - Verify: whether the explicit `vzeroupper` saves also appear on System V platforms (Linux, macOS; expected not, not probed).
+- Verify result (2026-12-17, class D): hardware-limited (Linux and macOS x64, System V ABI; no such machine here); the rule states the Windows x64 effect only (SIMD-12 Rule, E0).
 
 ### SIMD-13: Port .NET `Vector128` code to Unity.Mathematics and Burst forms: broadcasts, pointer or reinterpret loads, constant swizzles, mask compares
 - Class: default (backend-specific: Burst)
@@ -250,6 +262,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:5 (missing: porting traps); knowledge/memory-layout/struct-layout.md:20 (extends: the Burst reinterpretation forms).
 - Verify: out-of-range float-to-int vector conversion per target (C07-F24, not probed).
+- Verify result (2026-12-17, class C, deferred (x64 run) and D (ARM64 run)): no rule change: the Rule states no out-of-range behaviour; the ISA results are known (x86 `cvttps2dq` gives 0x80000000, Arm `fcvtzs` saturates and gives 0 for NaN, D06-F12) and scalar casts are NUMERICS-02's rule; a Burst run per target would add only a note, and the Arm half needs Arm hardware (C07-F24, D06-F12, NUMERICS-02, E1).
 
 ### SIMD-15: Pick the vector width and element type by target and data: 128-bit `float4` everywhere, 256-bit only from AVX2 loops or `v256`, float over double, `float4` against `float3` by bandwidth
 - Class: default; benchmark-dependent (wider paths and `float3` against `float4`)
@@ -264,6 +277,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: `float3` against `float4` streamed loops on 6.6 Burst on the test machine (K07-F07 is E3, 2019, CPU not named); split-load cost of misaligned `float4*` loads on Haswell-E (not measured).
 - Build pass (2026-12-12, Z793-F05, Z793-F06, E4; folded 2026-12-17): default 6000.6.11f1 x64 players include the AVX2 target (X64_SSE2 plus AVX2, no X64_SSE4; Z793-F05), so the Evidence's "default x64 loops are 128-bit" (C07-F02) is wrong on AVX2 CPUs and holds only for the SSE2 variant. Burst asm (Z793-F06, no timing): `fixed float[8]` blocks per field are a second source of 256-bit work (unrolled and SLP-vectorized to one ymm op per field on AVX2), while `float4` blocks stay 128-bit on AVX2 and AoS `float3` never vectorizes across elements on any target (fixes.md: memory-layout/aos-to-soa.md L—).
 - Timing pass T4 (2026-12-17, Z793-F10, E5, i7-5930K): agrees: the 256-bit gain shows only where the loop is not memory-bound. Burst SoA loops ran 1.6-2.0x faster on the AVX2 variant than on X64_SSE2 in L2, 1.1-1.4x in L3 and 1.0-1.2x in DRAM, and 0.93-1.10x with 1 to 6 parallel jobs in DRAM; `float4` blocks, 128-bit on both, ran at the same speed (0.89-1.06x), and `fixed float[8]` blocks gained only in the one L1-sized case (1.7x). On SSE2 both block layouts beat SoA for the full update in L2 (0.69 and 0.70 against 0.74 ns).
+- Verify result (2026-12-17, class A (`float3` against `float4` by layout) and C, deferred (packed `float3[]` against padded `float4[]` stream, split loads)): on 6.6 Burst on the i7-5930K a 24-byte `float3` AoS struct costs 1.62, 1.78 and 2.65 ns per particle against 0.69, 1.09 and 2.23 ns for `float4` blocks in L2, L3 and DRAM, and SoA beats both (0.45, 0.85, 1.85), so Conflicts 8's settlement (4-wide for compute, SoA for streams) holds on 6.6; the Rule already sends streamed arrays to SoA and says a misaligned load costs at most a split load, so the remaining probes change no rule (Z793-F07, E5).
 
 ### SIMD-16: Keep lane logic branch-free: select per lane, test whole masks with `any`/`all`, keep masks in registers, branch only when lanes usually agree
 - Class: default (backend-specific: Burst)
@@ -282,6 +296,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: `math.bitmask` instruction counts on AArch64 differ between findings (Conflicts 7, settled: counting differences).
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:33 (agrees with the `math.select` tip; already in fixes.md: simd.md L33 select-store condition); knowledge/compiler-runtime/branch-optimization.md:5 (extends: the Burst vector form of branch-free selection).
 - Verify: the break-even lane-agreement rate for an `if (math.any(mask))` guard on the test machine (not measured).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": an expensive masked block under `if (math.any(mask))` against compute-both-and-select, over lane-agreement rates from 0 to 100 percent, 128-bit and AVX2 variants on the i7-5930K; changes: SIMD-16 Rule condition "only when lanes usually agree" (a break-even rate) (Z793-F04, E0).
 
 ### SIMD-17: Do horizontal work once after the loop as a log2 shuffle tree; write the tree yourself for `float4` min and max, split 256-bit data first, and avoid `dpps` and `hadd`
 - Class: default (backend-specific: Burst); conditional on the NaN contract for min and max trees
@@ -303,6 +318,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:17 (missing: reduce once after the loop as a tree; Burst forms and the `math.cmin` chain); knowledge/span-simd-concurrency/simd.md:13 (agrees with the accumulator fix already in fixes.md: simd.md L13).
 - Verify: whether Burst turns `math.dot(float4, float4)` into `dpps` (not checked); the `cmin` tree against the chain on the test machine (not timed); `Sse2.sad_epu8` and `Sse4_1.minpos_epu16` code (not probed).
+- Verify result (2026-12-17, class C): probe to build: "Burst job": Burst asm of `math.dot(float4, float4)` on SSE2, SSE4 and AVX2 (`dpps` or not), the `cmin` tree against the chain timed on the i7-5930K, and `Sse2.sad_epu8` and `Sse4_1.minpos_epu16` kernels; changes: SIMD-17 Rule ("do not use `Sse4_1.dp_ps`", "write small float reductions with `math.csum`/`math.dot`", the `cmin` tree advice) (I11-F05, E09-F07, E0).
 
 ### SIMD-18: On x86 find match positions with a compare, a movemask and a bit scan; byte masks need intrinsics, because a C# byte-to-bit loop never becomes `pmovmskb`
 - Class: default (backend-specific: Burst x86-64)
