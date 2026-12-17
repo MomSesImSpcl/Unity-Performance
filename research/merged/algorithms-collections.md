@@ -17,6 +17,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:16 (agrees); rules/unity-csharp-core.md:14 (agrees; fixes.md: rules/unity-csharp-core.md L14); knowledge/algorithms/collection-internals.md:5 (contradicts in part; fixes.md: algorithms/collection-internals.md L5).
 - Verify: ARM64 timings of the fills; whether the block-filling capacities pay off outside large lists allocated often (pooling matters more, D08-F10).
+- Verify result (2026-12-17, class D (ARM64 part) and C, deferred (block-filling capacities): ARM64 fill timings need an ARM64 player; the rule states the x64 numbers. Whether the block-filling capacities pay off outside large lists is C, deferred: no rule change, the Rule text only says pre-size and reuse, and pooling stays the advice for large lists (F01-F05, D08-F10, E5).
 - Also relevant: ALLOC-41 (keep one collection and `Clear` it), ALLOC-08 (4 KB blocks), N05-F05 (homed in ALGO-03: `AddRange` from an `ICollection<T>` copies once).
 
 ### ALGO-02: Remove and insert without shifting: swap-remove, one compaction pass, or a queue
@@ -29,6 +30,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/write-algorithms.md:4 (agrees; fixes.md: csharp-rules/write-algorithms.md L4); knowledge/algorithms/complexity-discipline.md:8 (agrees); knowledge/algorithms/data-structure-selection.md:14 (agrees).
 - Verify: nothing new; the timings sit in F01-F05.
+- Verify result (2026-12-17, class A: no open part; the timings sit in F01-F05 (F01-F05, E5).
 - Also relevant: F01-F05 (homed in ALGO-01: `RemoveAt(0)` on 16 ints 40-60 ns on Mono and 19-23 ns on IL2CPP Release, 93-178 and 70-74 ns at 1,024 elements; `RemoveAt(last)` 8.4-13.7 ns on Mono); Z031-F03 (homed in ALGO-23); E09-F14 (homed in ALGO-26).
 
 ### ALGO-03: Do one hash lookup per operation, on the concrete Dictionary or HashSet type
@@ -41,6 +43,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:7 (agrees on `TryGetValue`; contradicts on `GetValueRefOrNullRef`, fixes.md: algorithms/collection-internals.md L7); fixes.md: algorithms/collection-internals.md gap item 3 (the double-lookup rule; now backed by D01-F13 and C12-F12); knowledge/memory-layout/hotpath-structure.md:7 (agrees).
 - Verify: an IL2CPP timing of one lookup against two (the claim "about half" is CoreCLR arithmetic).
+- Verify result (2026-12-17, class C, deferred: no rule change; the Rule states no ratio, and the IL2CPP per-entry comparer call (D12-F03) only makes the second lookup no cheaper than on CoreCLR, so one lookup stays the rule (D12-F03, C12-F12, E1/E4).
 
 ### ALGO-04: Give struct keys IEquatable<T> plus both overrides, and keep the default comparer
 - Class: default
@@ -52,6 +55,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:6 (agrees; fixes.md: algorithms/collection-internals.md L6); knowledge/gc-allocation/boxing.md:17 and :23-25 (outdated for enum keys; fixes.md: gc-allocation/boxing.md L17); knowledge/gc-allocation/boxing.md:22 (fixes.md: gc-allocation/boxing.md L22); knowledge/algorithms/antipatterns-a1-a6.md:9 (agrees; fixes.md: algorithms/antipatterns-a1-a6.md L9); knowledge/algorithms/space-discipline.md:7 (fixes.md: algorithms/space-discipline.md L7).
 - Verify: a 6.6 timing of a nullable-enum `IndexOf` or key lookup on Mono and IL2CPP (E05-F12's 421 ns against 5.5 ns is CoreCLR); IL2CPP cost of a custom comparer against the default for struct keys (D12-F03 not timed).
+- Verify result (2026-12-17, class C, deferred (nullable-enum timing): no rule change, the boxing per `Equals` is read in IL and the Rule already says use a sentinel or comparer (E05-F12, D12-F03, E1/E4). C kept (custom comparer against the default for struct keys): probe to build: "managed player" `Dictionary<struct,int>` lookups with the default `IEquatable<T>` comparer against a custom `IEqualityComparer<T>`, Mono and IL2CPP, int-pair and 3-int keys; changes: Rule "construct the dictionary without a comparer" and "write a custom comparer only for keys you cannot change" and the Mechanism sentence on IL2CPP per-entry calls (D12-F03, E4).
 - Also relevant: D01-F09 and Z680-F01 (homed in csharp-general: default struct equality); D12-F04 (homed in compiler); D12-F02 (homed in numerics: NaN keys); COMP-26 (do not read `EqualityComparer<T>.Default` per element); NUMERICS-07 (`IEquatable` for float-field keys).
 
 ### ALGO-05: Never sort, binary-search or key a sorted collection by an enum with the default comparer
@@ -64,6 +68,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:12 (missing: the enum default comparer boxes per comparison); knowledge/gc-allocation/boxing.md:17 (missing: enum keys no longer box for hashing, but enum sorting and ordered keys still do).
 - Verify: an IL2CPP timing (the comparer selection is the same IL; cost not measured).
+- Verify result (2026-12-17, class C, deferred: no rule change; the comparer selection is the same IL on both backends and the boxing per compare is certain from the IL, so "never" holds whatever the IL2CPP timing (F01-F02, E5 on Mono, E4 for the IL2CPP part).
 - Also relevant: E04-F02 (homed in compiler); COMP-26; M03-F05 (homed in ALGO-21: enum priorities box through `Comparer<T>.Default`).
 
 ### ALGO-06: Do not mutate a Dictionary or HashSet during foreach, and do not Clear a large-capacity Dictionary per frame
@@ -76,6 +81,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md (missing: the enumeration rule and the O(capacity) `Clear`); knowledge/algorithms/data-structure-selection.md:14 (agrees on swap-remove and tombstones).
 - Verify: ARM64 timings; IL2CPP Master timing of `Clear` at large capacity.
+- Verify result (2026-12-17, class D (ARM64 part) and C, deferred (IL2CPP Master `Clear` at large capacity): ARM64 needs an ARM64 player, the rule states the limit; the Rule states no `Clear` timing and the O(capacity) cost is read in IL, so a Master number changes no rule text (F01-F04, F03-F07, E5/E4).
 - Also relevant: CONC-10 (`ConcurrentDictionary.Clear` reallocates 31 buckets); E08-F14 (homed in ALGO-08).
 
 ### ALGO-07: For lookup-heavy hot paths, measure Unity's Dictionary against a power-of-two hand table or NativeHashMap in Burst
@@ -88,6 +94,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:6 (extends: the per-lookup divide, the second entry access and the IL2CPP comparer call); new file knowledge/algorithms/hashing.md.
 - Verify: a 6.6 Mono and IL2CPP timing of `Dictionary<int,int>` against a power-of-two hand table on random keys with misses (K10-F10 measured dense sequential keys on 2022.3 only).
+- Verify result (2026-12-17, class A (Mono and IL2CPP, power-of-two masked int table against `Dictionary`) and C kept (a managed hand table): A part: `NativeHashMap<int,V>` from managed code (power-of-two mask, int keys) beat `Dictionary<int,V>` on random hits, misses and churn up to 4x at 1k and about equal at 1M on Mono, with dense and 16x sparser ids (Z794-F06, E5, i7-5930K). C kept: probe to build: "managed player" a managed power-of-two hand table with a mixing hash and `ref` return against `Dictionary<int,int>`, random keys with misses, 1k, 64k and 1M, Mono and IL2CPP; changes: Rule "try a hand table" and its Backends line (K10-F10 is E3, 2022.3, dense keys) (Z794-F06, K10-F10, E5/E3).
 - Also relevant: NUMERICS-25 (fastmod); I06-F01 and I06-F07 (homed in numerics); B14-F10 (homed in ALGO-35); LOOPS-05 (`List<T>` per-element call cost).
 
 ### ALGO-08: Index dense small-integer and enum keys directly, and keep membership in a bitset
@@ -100,6 +107,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:8 (agrees; fixes.md: algorithms/data-structure-selection.md L8); knowledge/algorithms/data-structure-selection.md:11 (fixes.md: algorithms/data-structure-selection.md L11); knowledge/algorithms/antipatterns-a7-a12.md:8 (fixes.md: algorithms/antipatterns-a7-a12.md L8); knowledge/algorithms/space-discipline.md:5 (fixes.md: algorithms/space-discipline.md L5).
 - Verify: a Unity timing of array indexing against `Dictionary<int,T>` for dense keys and of the 8-bool multiply against `BitArray(bool[])` (none measured on Unity).
+- Verify result (2026-12-17, class A (array indexing against `Dictionary<int,T>`) and C kept (8-bool multiply): A part: array-indexed slot pool 1.5-10.5 ns against `Dictionary<int,T>` 26-137 ns per lookup on Mono and IL2CPP, dense and sparse ids, at 1k, 64k and 1M (Z794-F06, Z795-F07, E5, i7-5930K). C kept: probe to build: "managed player" `(v * 0x0102040810204080) >> 56` packing of 8 bools against `new BitArray(bool[])`, Mono and IL2CPP; changes: Rule "do not build `BitArray` from `bool[]` in hot code: pack 8 bools with one multiply" (Z794-F06, E03-F18, E5/E1).
 - Also relevant: NUMERICS-29, NUMERICS-30, NUMERICS-31 (bit functions); CONC-10.
 
 ### ALGO-09: Choose between a linear scan and a hash table for small lookups by key type, measured on the target
@@ -112,6 +120,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: knowledge's "HashSet above n about 16, linear at 8 or fewer" against M06-F08's 12 for ints and 2-4 for strings (see Conflicts; New errors).
 - Knowledge target: knowledge/algorithms/collection-internals.md:8 (contradicts: the crossover depends on key type; see New errors); knowledge/algorithms/data-structure-selection.md:6-7 (contradicts for string keys and for "sorted array + binary search" at small n; see New errors); knowledge/algorithms/antipatterns-a1-a6.md:10 (fixes.md: algorithms/antipatterns-a1-a6.md L10).
 - Verify: the same probe on IL2CPP Master and on ARM64; the miss-heavy case.
+- Verify result (2026-12-17, class C kept (IL2CPP and miss-heavy) and D (ARM64): probe to build: "managed player" M06-F08's int and string linear scan against `Dictionary` crossover on IL2CPP Master with a 0%, 50% and 100% miss mix, plus the Mono miss-heavy case; changes: Rule "For small lookup sets on Mono x64 ... about 12" and 2-4 string numbers, the "Do not apply when: the target is IL2CPP (not measured)" condition, the Backends line and Conflicts crossover entry. The ARM64 timing is class D: hardware-limited (ARM64 player); the rule states the limit (M06-F08, E5).
 - Also relevant: E05-F12 (homed in ALGO-04: linear beats binary below about 32 on CoreCLR); STR-10 (Mono string equality); STR-12 (map string keys to ints; `switch` beats a small `Dictionary`); M06-F05 (homed in loops: a plain array loop is the fastest search on Mono).
 
 ### ALGO-10: Hash grid, tile and position keys with a mixing finalizer, never with the default vector or tuple hash
@@ -132,6 +141,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: F01-F06's one-multiply hand hash against Z555-F01 (settled: valid only for non-negative coordinates); B15-F17's "wrap with `fmix32`" against Z069-F07 (settled: not enough for float keys; quantize first). See Conflicts.
 - Knowledge target: fixes.md: algorithms/collection-internals.md gap item 1 (key-hash quality; Z555-F01); knowledge/algorithms/space-discipline.md:7 (agrees on `IEquatable`; fixes.md: algorithms/space-discipline.md L7 already names the grid-safe hash); new file knowledge/algorithms/hashing.md.
 - Verify: IL2CPP timing of the grid-key lookups (hash values identical; per-call cost differs); a Burst timing of `NativeHashMap` with raw `float3` keys against the quantized and mixed key.
+- Verify result (2026-12-17, class C, deferred (IL2CPP grid-key lookups; Burst raw `float3` against quantized key): no rule change; hash values are identical on all backends (Z555-F01, E4) and the Rule's "never key by raw `float3`/`int3`" rests on the bucket collapse to 1 bucket, which no timing can undo; the Rule cites no IL2CPP or Burst time for this (Z555-F01, Z555-F02, F01-F06, E4/E5).
 - Also relevant: NUMERICS-46 (canonicalize float bits before hashing; -0 and +0 compare equal but hash differently); B14-F10 (homed in ALGO-35); N01-F13 (homed in allocation-gc: `HashCode.Combine` against tuple hashing as a quality choice).
 
 ### ALGO-11: Never persist, send or share across managed code and Burst a HashCode, GetHashCode or math.hash value
@@ -153,6 +163,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:6 (missing: string hash determinism and the absent flooding defence; fixes.md: algorithms/collection-internals.md L6 lists this as unverified, now backed by C10-F11); new file knowledge/algorithms/hashing.md; knowledge/networking/latency-prediction.md:18-21 (missing: hashes compared across machines must be stable formats).
 - Verify: whether `String.GetHashCode` stays identical across Unity versions and between Mono and IL2CPP players (same IL read in both profiles; not run cross-version); whether `Hash128.Compute` output is stable across Unity versions (J15-F05 gives SpookyHash V2, no stability statement).
+- Verify result (2026-12-17, class E: Mark must run or allow a run of `String.GetHashCode` and `Hash128.Compute` on fixed inputs in the installed Unity 6000.4.1f1, 6000.3.22f1 and 6000.1.3f1 editors (and a Mono against IL2CPP player in each) and compare with 6.6; not settled by reading, the 6.6 Manual states no `Hash128.Compute` stability, and J15-F05 gives SpookyHash V2 only (C10-F11, J15-F05, E4).
 - Also relevant: F03-F09 (homed in strings-serialization: the legacy string hash stops at `'\0'`); J15-F05 (homed in ALGO-12); NUMERICS-46.
 
 ### ALGO-12: Pick a content-hash implementation per backend: XXH64 by pointer in managed code, xxHash3 only inside Burst
@@ -174,6 +185,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/hashing.md (no existing knowledge line covers content hashing).
 - Verify: Burst timing of `xxHash3` short and long keys inside a job; `Hash128.Compute` cost in a player; ARM64 and 32-bit timings.
+- Verify result (2026-12-17, class C kept (two probes) and D: probe to build: "Burst job" `xxHash3.Hash64` on 4-, 16-, 64-, 256-byte and 4 KB keys inside a job against K4os-style XXH64 by pointer in Burst; changes: Rule "call it inside Burst jobs", its Backends line (Burst read, not timed). Probe to build: "managed player" `Hash128.Compute` of one 4 KB buffer against many small `Append` calls, Mono and IL2CPP; changes: Rule "call `Hash128.Compute`/`Append` once over a contiguous buffer" (currently an internal-call count, not timed). The ARM64 and 32-bit timings are class D: hardware-limited (ARM64, 32-bit ARM); the rule states the limit (J15-F04, J15-F05, B14-F17, E5/E4).
 - Also relevant: Z555-F03 (homed in ALGO-11: native bandwidth tables are not Unity evidence); J15-F03 (homed in unity-compat: K4os on Unity).
 
 ### ALGO-13: Sort managed arrays with a cached Comparison<T>; for large or frequent sorts use an introsort over a struct comparer
@@ -186,6 +198,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: the open fixes.md conflict on whether `List<T>.Sort(Comparison<T>)` allocates per call is settled: it does not when the delegate is cached; the allocating overloads are the parameterless and `IComparer` ones (see Conflicts).
 - Knowledge target: knowledge/algorithms/collection-internals.md:12 (contradicts in part; fixes.md: algorithms/collection-internals.md L12, whose audit clause is backwards, see New errors); knowledge/gc-allocation/closures-delegates.md:6 (fixes.md: gc-allocation/closures-delegates.md L6 and its Conflict entry); knowledge/gc-allocation/closures-delegates.md:9 (fixes.md: gc-allocation/closures-delegates.md L9, overflow).
 - Verify: `List<T>.Sort(Comparison<T>)` itself was not probed separately (same helper as the `Array.Sort` overload, read in IL); an ARM64 IL2CPP timing; a player build instead of a standalone `GameAssembly.dll`.
+- Verify result (2026-12-17, class A (`List<T>.Sort(Comparison<T>)`), D (ARM64) and C kept (player build): A: settled in Conflicts, the `Comparison<T>` overloads pass the caller's delegate (0 B cached), read in IL (E03-F02, F01-F07, E4/E5). D: ARM64 IL2CPP timing is hardware-limited (ARM64 player); the rule states the limit. C kept: probe to build: "managed player" `Array.Sort`, `List<T>.Sort(Comparison<T>)` and the struct-comparer introsort at 4,096 `int` in an IL2CPP Master player and a Release player (not a standalone `GameAssembly.dll`); changes: Rule's "1.5-3x faster ... on Mono and IL2CPP Master" numbers and the Backends line "standalone GameAssembly.dll, not a player" (F01-F07, E5).
 - Also relevant: ALLOC-22 (method-group delegates); A09-F07 (homed in allocation-gc); H01-F08 (homed in compiler: Master enables `/GL` plus `/LTCG`); ALGO-05 (enum elements).
 
 ### ALGO-14: Sort unmanaged data with Collections' Sort and a readonly struct comparer; sort large arrays inside one Burst job, not with SortJob
@@ -198,6 +211,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/collection-internals.md:12 (contradicts: `Span<T>.Sort` does not compile in 6.6; fixes.md: algorithms/collection-internals.md L12); new file knowledge/algorithms/sorting-searching.md.
 - Verify: time `SortJob` against one Burst job running `Sort` at 10k, 100k and 1M elements.
+- Verify result (2026-12-17, class C kept: probe to build: "Burst job" `SortJob` against one job calling `NativeSortExtension.Sort` on `NativeArray<int>` at 10k, 100k and 1M elements (random keys); changes: Rule "Use `SortJob` for a few thousand elements; for hundreds of thousands, run the synchronous sort inside one Burst job" and the Mechanism's "about a billion comparisons at 1M" (B14-F18, E4).
 
 ### ALGO-15: Sort large records through a packed 64-bit key plus an index; use LSD radix sort for many fixed-width keys
 - Class: benchmark-dependent
@@ -209,6 +223,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/complexity-discipline.md:10 (agrees on radix; fixes.md: algorithms/complexity-discipline.md L10 adds the conditions); new file knowledge/algorithms/sorting-searching.md.
 - Verify: IL2CPP timings; the radix crossover against `Array.Sort` below 1M keys; skipping passes whose histogram has one bucket.
+- Verify result (2026-12-17, class C kept: probe to build: "managed player" LSD radix (8-bit digits, one histogram pass, pass skipping when one bucket holds all keys) against `Array.Sort(ulong[], int[])` at 1k, 10k, 100k and 1M keys on IL2CPP Master and Mono; changes: Rule "for many keys, an LSD radix sort ... is faster again", the "below thousands of keys ... not measured on Unity" condition and the Backends line (M02-F02, M02-F03, E5).
 - Also relevant: NUMERICS-46 (canonical float bits); I02-F21 (homed in ALGO-16); F01-F07 (homed in ALGO-13: stacks with key packing).
 
 ### ALGO-16: Before sorting, ask whether order is needed, then pick the sort by key kind and size
@@ -221,6 +236,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/complexity-discipline.md:10 (agrees; fixes.md: algorithms/complexity-discipline.md L10); knowledge/algorithms/antipatterns-a1-a6.md:14 (agrees; fixes.md: algorithms/antipatterns-a1-a6.md L14).
 - Verify: nothing; the timed shapes are ALGO-13 and ALGO-15.
+- Verify result (2026-12-17, class A: no open part; the timed shapes sit in ALGO-13 and ALGO-15 (F01-F07, M02-F02, E5).
 
 ### ALGO-17: Write a vectorized quicksort only as a Burst job for single primitive or packed keys from about 1,000 keys
 - Class: backend-specific (Burst); architecture-specific (AVX2/SSE4 against ARM64/SSE2)
@@ -232,6 +248,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: new file knowledge/algorithms/sorting-searching.md; knowledge/span-simd-concurrency/simd.md (missing: Burst compress-based partitioning).
 - Verify: a Burst port timed against `NativeSortExtension.Sort` on AVX2, SSE4 and ARM64.
+- Verify result (2026-12-17, class C kept (x64) and D (ARM64): probe to build: "Burst job" a vector-partition quicksort for `int` and packed `ulong` keys with a 2 KB byte-packed table against `NativeSortExtension.Sort` at 1k, 10k and 1M keys, forced AVX2 and forced SSE4; changes: Rule "can be about 3x faster ... from about 1,000 keys", the cutoff 32-48 and the Backends line (all speed-ups are CoreCLR and native C numbers). The ARM64 port and timing is class D: hardware-limited (ARM64); the rule states the limit (Z092-F07, Z118-F07, E2/E4).
 
 ### ALGO-18: Never call Array.BinarySearch or List<T>.BinarySearch on a hot path; use the span overload or a hand loop
 - Class: default
@@ -243,6 +260,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:7 (contradicts: "sorted array + binary search" for small hot N, see New errors); knowledge/algorithms/data-structure-selection.md:10 (agrees on sorted arrays; missing: which binary search).
 - Verify: ARM64 timings.
+- Verify result (2026-12-17, class D: hardware-limited (ARM64 timings); the rule states the limit (F01-F01, E5 on x64).
 - Also relevant: Z483-F10 (homed in loops: branch-free search 2x branchy up to 32K keys on IL2CPP, 1.2x on Mono, Mono loses from 131K); I01-F18 (homed in loops: Burst x86 turns most branchless lower-bound forms back into branches); M06-F05 and E02-F10 (homed in loops: linear search shapes); ALGO-05 (enum keys); ALGO-19 (layouts for bulk queries).
 
 ### ALGO-19: For static sorted data queried in bulk, change the layout: Eytzinger while it fits in cache, S+ tree or prefetching Eytzinger beyond
@@ -262,6 +280,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/cache-friendly-layout.md:8 (extends; fixes.md: algorithms/cache-friendly-layout.md gap on prefetch); new file knowledge/algorithms/sorting-searching.md.
 - Verify: ARM64 timings on all three backends; a latency-bound (dependent) query chain in Burst.
+- Verify result (2026-12-17, class D (ARM64 on all three backends) and C kept (dependent chain in Burst): D: hardware-limited (ARM64 player and Burst ARM64); the rule states the limit. C kept: probe to build: "Burst job" a dependent query chain (next key = previous result) on the S+ tree, Eytzinger with prefetch and branchy binary search at 64k and 1M keys; changes: Rule's "Do not apply when ... latency-bound query chains gain less" (may turn into "lose") and the S+ tree "at every size" claim (Z326-F02, I01-F19, E5/E4).
 - Also relevant: B14-F04 (homed in allocation-gc: Collections allocations are 64-byte aligned); I01-F18 (homed in loops).
 
 ### ALGO-20: Do not foreach SortedSet or SortedDictionary per frame; choose the ordered structure by change rate
@@ -274,6 +293,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Conflicts: none.
 - Knowledge target: knowledge/algorithms/data-structure-selection.md:10 (agrees on sorted arrays over `SortedDictionary`; extends with the enumeration allocation and the B-tree option).
 - Verify: IL2CPP timing of the sorted collections; a Unity B-tree port.
+- Verify result (2026-12-17, class C, deferred (IL2CPP timing of the sorted collections): no rule change, the allocations are IL-level and the same on both backends, and the Rule cites no IL2CPP time. C kept (Unity B-tree port): probe to build: "managed player" a hand B-tree with 32-key array nodes against `SortedSet`, `SortedDictionary` and `SortedList` for 100k mixed inserts and lookups, Mono and IL2CPP; changes: Rule "frequent inserts into a large ordered set as a B-tree with 16-32-key array nodes" and the Backends line "B-tree numbers are native (E2)" (F01-F03, I01-F21, I02-F22, E5/E2).
 
 ### ALGO-21: Write a fixed-capacity binary heap with direct priority compares; Unity 6.6 has no PriorityQueue
 - Class: default
