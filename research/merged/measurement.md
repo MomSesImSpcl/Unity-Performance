@@ -288,6 +288,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K03-F22 and Z177-F12's guide say markers cost nothing outside development builds; O01-F09 measured 12 to 32 ns per pair in an Instrumented non-development player and about 4 ns for `Auto()` on Mono in a Release one: settled by O01-F09's probe. O02-F06 repeats the knowledge file's "about 10 ns in Development builds"; O01-F09 measured 13 to 45 ns idle: settled by O01-F09.
 - Knowledge target: knowledge/measurement/profiler-marker.md:3 (fixes.md: profiler-marker.md L3); :21 (fixes.md: profiler-marker.md L21); fixes.md: profiler-marker.md L— gap (Burst markers, Z177-F12).
 - Verify: marker cost on ARM64 mobile players; the per-call cost of parametric markers in Development players (Z177-F12: not measured).
+- Verify result (2026-12-17, class C and D): C part kept: managed player: Development Mono and IL2CPP Windows x64 players timing parametric `ProfilerMarker` Begin/End with metadata against plain markers; changes: MEAS-19 numbers by build kind (adds a parametric-marker row). D part: hardware-limited (marker cost on ARM64 mobile players); the rule states the limit.
 
 ### MEAS-20: Never time in a Deep Profiling Support build; deep profiling locates, it does not time
 - Class: hard (corrects knowledge/measurement/deep-profiling.md:11-12)
@@ -299,6 +300,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (Z386-F04 in MEAS-18 traces the "costs nothing until the toggle is on" statement to Unity's 2022 guide).
 - Knowledge target: knowledge/measurement/deep-profiling.md:11 (fixes.md: deep-profiling.md L11); :12 (fixes.md: deep-profiling.md L12, both entries); knowledge/measurement/capture-procedure.md:8 (agrees).
 - Verify: Deep Profiling Support cost on Android and iOS players.
+- Verify result (2026-12-17, class D): hardware-limited (Android and iOS players); the rule states the limit.
 
 ### MEAS-21: Take memory snapshots from Development players at the same game state, budget with one tool and check totals with the platform's tool
 - Class: default (extends knowledge/measurement/memory-leak-snapshots.md and memory-budgets.md)
@@ -310,6 +312,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: O01-F07 names Memory Profiler 1.2.1 for 6000.6; Z177-F10 found 1.2.0 bundled and no 1.2.1 in the online changelog: settled by Z177-F10 (Editor manifest).
 - Knowledge target: knowledge/measurement/memory-leak-snapshots.md:5 (fixes.md: memory-leak-snapshots.md L5); :7 (fixes.md: memory-leak-snapshots.md L7); knowledge/measurement/memory-budgets.md:10 and :13 (agree); knowledge/unity-api/antipatterns-b23-b24.md:6 (fixes.md: antipatterns-b23-b24.md L6).
 - Verify: IL2CPP metadata size in Untracked memory on a 6.6 player (the book's 100 MB is historical).
+- Verify result (2026-12-17, class A and D): A part: K03-F19 confirms for 6000.6.11f1 that Untracked Memory includes IL2CPP type metadata, code and DLLs, and the 100 MB figure is historical because IL2CPP metadata got smaller from 6.3 (A06-F25), E1. D part: the size on a real 6.6 player is device and platform dependent (mobile, consoles); the rule states the limit.
 
 ### MEAS-22: Do not use the .NET diagnostics stack or CoreCLR layout tools in Unity; map each to Unity's own tool
 - Class: hard (corrects knowledge/memory-layout/advanced-allocation.md:12)
@@ -321,6 +324,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/memory-layout/advanced-allocation.md:12 (fixes.md: advanced-allocation.md L12, "GC behavior: dotnet-counters" entry).
 - Verify: none open beyond the CoreLib-based class library.
+- Verify result (2026-12-17, class A): the CoreLib-based class library was read: D20-F11 checked the shipped IL of both class-library profiles and found the same `EventSource`/`EventCounter` stubs and allocating `WriteEvent` overloads (E4); candidate text wrong: the Do-not-apply-when line says "not checked", but D20-F11 checked it and it does not lift the rule.
 
 ### MEAS-23: Compare captures in Profile Analyzer over many frames by median and maximum, aware of the bundled 1.4.2's thread-summary bug
 - Class: default (extends knowledge/measurement/profiler-practice.md:25-29)
@@ -332,6 +336,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: O01-F08 names Profile Analyzer 1.5.0 for 6.6; Z177-F11 found 1.4.2 bundled with 6000.6.11f1 and 1.5.0 published later: settled by Z177-F11 (manifest).
 - Knowledge target: knowledge/measurement/profiler-practice.md:27 (fixes.md: profiler-practice.md L27); fixes.md: profiler-practice.md L— gap (Profile Analyzer 1.4.2); knowledge/measurement/profiling-tools.md:8 (agrees).
 - Verify: whether the 6.6 Package Manager offers 1.5.0.
+- Verify result (2026-12-17, class E): Mark (or an Editor session with registry access) must open Package Manager in 6000.6.11f1 and read the latest Profile Analyzer version offered; nothing offline in the install answers it.
 
 ### MEAS-24: Before a native profiler session, make every backend's frames nameable: IL2CPP PDB from BackUpThisFolder, Burst debug information plus manifest, Mono JIT frames only through Windows ETW or a VTune-flagged Development player
 - Class: backend-specific (IL2CPP, Burst, Mono)
@@ -359,6 +364,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: C06-F22 suggests Mono's `--jitmap` for Linux and Android players; O13-F03 shows no Unity player can enable it: settled by O13-F03 (source reading and shipped-binary references; not executed). O13-F03 and O13-F05 say Mono frames stay unnamed in VTune; Z177-F03 found VTune JIT naming in Windows Development players started with the flag: settled for that case by Z177-F03 (strings in the shipped binaries; not executed). D20-F12 left open whether the ETW module loads by default; Z177-F01 confirmed it for Windows Mono players: settled.
 - Knowledge target: new file knowledge/measurement/native-profilers.md (symbols and JIT-frame naming per backend, tool choice of MEAS-25, counter method of MEAS-26); knowledge/measurement/profiling-tools.md:18 (agrees: go native when Unity's tools are not enough); fixes.md: profiling-tools.md L— gap (symbols, Mono JIT frames); fixes.md: pc.md L— gap.
 - Verify: `--emit-source-mapping` leaves machine code unchanged (not verified by a build); the idle cost of the Windows Mono ETW module (forced debug info; not measured); Linux and Android IL2CPP symbol locations in a 6.6 build.
+- Verify result (2026-12-17, class C and D): C part kept: managed player: IL2CPP Windows x64 Release builds with and without `--emit-source-mapping`, compare the generated C++ stripped of `//<source_info` comments and the machine code; changes: MEAS-24 text that the flag leaves machine code unchanged. The idle cost of the Windows Mono ETW module, class C, deferred: no rule change (the rule already names ETW as the route). D part: hardware-limited (Linux and Android IL2CPP symbol locations); the rule states the limit.
 
 ### MEAS-25: Pick the native profiler by OS and CPU vendor; hardware counters need the vendor's own tool or a vendor-neutral kernel tool
 - Class: architecture-specific
@@ -390,6 +396,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: knowledge says VTune is Intel only; O13-F05 and O13-F11 show only hardware event sampling needs an Intel CPU: settled (already in fixes.md). Z162-F09's wording "VTune's top-down view works on Intel only" agrees with O13-F05 once read as the counter analyses.
 - Knowledge target: knowledge/measurement/profiling-tools.md:26 (fixes.md: profiling-tools.md L26); fixes.md: profiling-tools.md L— gap (perf, simpleperf, Tracy, WPR, PerfView, ultra, counter method); knowledge/platforms/pc.md:11 (fixes.md: pc.md L11); fixes.md: pc.md L— gap; fixes.md: mobile.md L— gap; new file knowledge/measurement/native-profilers.md (shared with MEAS-24 and MEAS-26).
 - Verify: whether uProf's time-based sampling runs on Intel CPUs; Tracy integration cost in a Unity player; ultra on Linux IL2CPP players.
+- Verify result (2026-12-17, class E and D): E part: uProf on Intel CPUs and Tracy in a Unity player each need an installed tool (O13 could not read amd.com, so the uProf EULA and Intel support are unverified); Mark must say whether an install and a run on the i7-5930K is wanted, and approve any Tracy dependency; the rule keeps "hardware counters need the vendor's own tool" until then. D part: hardware-limited (ultra on Linux IL2CPP players); the rule states the limit.
 
 ### MEAS-26: Treat hardware counters as samples with skid: count within the counter budget for A/B runs, sample thousands of times for attribution, and compare ratios
 - Class: default
@@ -401,6 +408,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: M01-F11 and M01-F13 name the Mono perf map as the Linux route for JIT frames; O13-F03 shows no Unity player can enable it: settled by O13-F03 (MEAS-24).
 - Knowledge target: knowledge/measurement/profiler-practice.md:15 (contradicts: see New errors); fixes.md: profiling-tools.md L— gap (counter method); knowledge/memory-layout/advanced-allocation.md:11 (fixes.md: advanced-allocation.md L11); new file knowledge/measurement/native-profilers.md.
 - Verify: counting and sampling overhead on a current kernel and on ARM64 Android (Z386-F03 is 2014 Ivy Bridge data); free counters per core on the target CPUs.
+- Verify result (2026-12-17, class D): hardware-limited (current Linux kernel, ARM64 Android, free counters per core on the target CPUs); the rule states the limit.
 
 ### MEAS-27: Inspect generated code with each backend's own tool; online C# tools show only Roslyn lowering, and only measurement says "faster"
 - Class: backend-specific (Mono, IL2CPP, Burst)
@@ -431,6 +439,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/benchmarkdotnet.md:12 and :40 (fixes.md: benchmarkdotnet.md L12, L40: DisassemblyDiagnoser does not show Unity code); knowledge/compiler-runtime/inlining.md:22 (fixes.md: inlining.md L22); new file knowledge/measurement/codegen-inspection.md (tool per question and backend, with MEAS-28).
 - Verify: a Mono player runtime dump (only the Editor runtime was dumped); `opt 21` on `--dump=IR` (not tried); whether `--emit-source-mapping` and Unity's compilers work inside a local Compiler Explorer (not tried).
+- Verify result (2026-12-17, class C and E): C part kept: managed player: Mono Windows x64 Release player dumped with `--dump=IR`-style runtime options, compared with the Editor runtime dump; changes: the Mono row of MEAS-27 (now Editor runtime only). `opt 21` on `--dump=IR`, class C, deferred: no rule change (a tool tweak, not a rule step). Local Compiler Explorer with Unity compilers, class E: needs an install Mark must approve; no rule change meanwhile.
 
 ### MEAS-28: Use static throughput analyzers only to compare variants of one cache-resident hot loop, then confirm on hardware at a known clock
 - Class: conditional
@@ -455,6 +464,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: new file knowledge/measurement/codegen-inspection.md (with MEAS-27); knowledge/ has no llvm-mca, port-pressure or speed-limit coverage (grep in Z790-F09).
 - Verify: OSACA or uiCA on a real Burst or IL2CPP loop (not tried); whether Burst or IL2CPP toolchains emit simple stores that avoid Skylake's complex-address store limit (Z790-F09: not checked).
+- Verify result (2026-12-17, class C and E): C part kept: Burst job: compile a store-heavy Burst loop and read the asm for simple against complex-address stores; managed player: the same loop in an IL2CPP Release build; changes: the MEAS-28 condition on the complex-address store limit (Z790-F09). E part: OSACA or uiCA need an install Mark must approve before they run on a real Burst or IL2CPP loop.
 
 ### MEAS-29: Raise every analyzer rule you rely on to Warning in a per-assembly `.globalconfig`; at default severity almost no performance rule reaches Unity's Console
 - Class: hard (corrects knowledge/zero-gc/analyzer-severity.md:9)
@@ -477,6 +487,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings (Rider and Project Auditor disagree on the same code because their root sets differ; both are described as they are).
 - Knowledge target: knowledge/zero-gc/analyzer-severity.md:8 (fixes.md: analyzer-severity.md L8); knowledge/gc-allocation/boxing.md:15 (fixes.md: boxing.md L15); knowledge/gc-allocation/managed-allocation-checklist.md:8 (fixes.md: managed-allocation-checklist.md L8); fixes.md: closures-delegates.md L— and strings.md L— gaps (Z126-F02).
 - Verify: whether Rider honours a project-declared `JetBrains.Annotations` attribute next to CoreModule's set (N01-F01: not tested).
+- Verify result (2026-12-17, class E): Mark must run Rider InspectCode (named as the means) on a project that declares `JetBrains.Annotations.RequireStaticDelegateAttribute` next to CoreModule's set and report whether Rider honours it (N01-F01).
 
 ### MEAS-31: Read Project Auditor 6.6 code issues by critical context, not severity, with its rules package updated from the registry and its known false positives and gaps in mind
 - Class: default (corrects knowledge/measurement/project-auditor.md)
@@ -488,6 +499,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none between findings (the Manual's claims that critical-context issues become Major and that coroutines and ECS updates are hot are contradicted by Z762-F04's probe).
 - Knowledge target: knowledge/measurement/project-auditor.md:3 (fixes.md: project-auditor.md L3); :5 (fixes.md: project-auditor.md L5, both entries); :9 (fixes.md: project-auditor.md L9); fixes.md: project-auditor.md L— gap (PAC0058, PAC2001); knowledge/measurement/profiling-tools.md:15 (fixes.md: profiling-tools.md L15).
 - Verify: `DateTime.Now`, `Instantiate` and `AddComponent` rules (Z762-F06: not checked); whether `OnGUI` keeps IMGUI running when present (rule database claim, not checked).
+- Verify result (2026-12-17, class A and C): A part: `DateTime.Now` measured at 566 to 616 ns without allocating (Z091-F07, E5); `Instantiate` and `AddComponent` have relative numbers from probe Z094b (Z094-F13, E5); PAC0058 (`OnGUI`) never fires (Z762-F06, E5). C part, deferred: no rule change (whether `OnGUI` keeps IMGUI running is a rule-database claim the rule only quotes as "never fires").
 
 ### MEAS-32: Gate Project Auditor in CI with your own `-executeMethod` script and a saved baseline; its "fail build" preferences only log, and its Roslyn rules are off by default
 - Class: default (corrects knowledge/measurement/project-auditor.md:7-8)
@@ -499,6 +511,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/project-auditor.md:7 (fixes.md: project-auditor.md L7); :8 (fixes.md: project-auditor.md L8).
 - Verify: the compile-time cost of the attached Roslyn analyzer (Z762-F03: not measured).
+- Verify result (2026-12-17, class C): deferred: no rule change (the rule says the Roslyn rules are off by default and states no compile-time cost).
 
 ### MEAS-33: Triage frame problems in order: spike or steady load; for spikes check GC and call-heavy fixed steps first; for steady load split CPU-bound from GPU-bound with the Highlights module turned on
 - Class: default (extends knowledge/measurement/diagnosis-tree.md and cpu-vs-gpu-bound.md)
@@ -510,6 +523,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/cpu-vs-gpu-bound.md:18 (missing condition: see New errors; fixes.md: cpu-vs-gpu-bound.md L18 covers a different point); knowledge/measurement/diagnosis-tree.md:12-13 (agrees for GC spikes; missing: `FixedUpdate` scripts scale with physics steps).
 - Verify: the Highlights module's behaviour on platforms without GPU frame timing (fixes.md: cpu-vs-gpu-bound.md L18, unverified).
+- Verify result (2026-12-17, class D): hardware-limited (platforms without GPU frame timing, such as some Android and console targets); the rule states the limit.
 
 ### MEAS-34: Set per-feature budgets early, and accept a change only with measured before-and-after numbers across the scenarios it affects, written into the change
 - Class: default (agrees with knowledge/measurement/five-iron-rules.md and frame-budgets.md)
@@ -532,6 +546,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/unity-performance-testing.md:5-17 (contradicts: the example sets `MeasurementCount` without `WarmupCount` and reads `.GC()` as bytes; fixes.md: unity-performance-testing.md L11, L13, L14); knowledge/measurement/perf-regression-guardrails.md:5 (fixes.md: perf-regression-guardrails.md L5).
 - Verify: the whole recipe end to end in a release player on Windows, Android and iOS (not executed in any finding).
+- Verify result (2026-12-17, class C and D): C part kept: managed player: run the whole MEAS-35 recipe end to end in a Windows x64 Release player (Mono and IL2CPP) from a scripted build; changes: the MEAS-35 recipe steps if any fails. D part: hardware-limited (Android and iOS); the rule states the limit.
 
 ## Conflicts
 
