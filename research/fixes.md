@@ -2007,6 +2007,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
   - Fix: Unverified: UniTask and R3 are not source-generator-based, LitMotion is not Cysharp, and Unity.Collections uses the Unity Companion License, not MIT; narrow the header.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class E): needs Mark: the licence and generator claims about UniTask, R3, LitMotion and Unity.Collections concern third-party repositories not shipped offline; the package LICENSE.md files in the findings give the Unity Companion License for Unity packages only.
+  - Verify result (2026-12-18, class B, web reading allowed by Mark 2026-12-18): partly wrong: UniTask and R3 are Cysharp and MIT, but LitMotion is by annulusgames (MIT, copyright Yusuke Nakada), not Cysharp; none of the three READMEs mentions source generators (UniTask uses a struct `UniTask<T>` with a custom AsyncMethodBuilder; the R3 README was read only in part); Unity floors: UniTask 2018.4 and R3 2021.3 (package.json `unity`), LitMotion 2021.3 (README; no `unity` field) (github.com/Cysharp/UniTask, github.com/Cysharp/R3, github.com/annulusgames/LitMotion; package.json UniTask 2.5.11, R3 1.3.1, LitMotion 2.0.2; read 2026-12-18, E1).
 - L5 "struct-based awaiter + IValueTaskSource pooling; 0 B end to end" — **missing condition**
   - Fix: 0 B holds for awaited calls in steady state: a dropped `async UniTask` costs 240 B (Mono) or 376 B (IL2CPP), pools are unbounded by default so bursts stay resident, a thrown cancellation costs 288-368 B and 6-15 µs in players, and the 33 injected PlayerLoop systems cost 10-26 µs per idle frame (details in gc-allocation/coroutines-async.md).
   - Findings: J06-F01 (E4), J06-F03 (E4, E1), J06-F22 (E5), J06-F25 (E5); audit claim agrees
@@ -2063,6 +2064,7 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
   - Fix: Unverified: structural changes and sync points cost; state when enableable components or entity reuse are the better choice.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class E): needs Mark: the Entities package documentation is not shipped offline; when enableable components or entity reuse beat structural changes is a design choice.
+  - Verify result (2026-12-18, class B, web reading allowed by Mark 2026-12-18): holds: the Entities docs say structural changes (creating or destroying entities, adding or removing components) "can be resource-intensive" and can create sync points when made from jobs, and recommend enableable components for state that changes often; they do not name entity reuse as an alternative, and nothing supports "cheap" in the original line (docs.unity3d.com/Packages/com.unity.entities@1.4 manual concepts-structural-changes and components-enableable, com.unity.entities 1.4.8; version shipped for 6.6 not checked, E1).
 
 ## knowledge/zero-gc/pr-checklist.md
 
