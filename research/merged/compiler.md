@@ -17,6 +17,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: the Manual's variant pages (A01-F18, A05-F01, A06-F22) say Development Build no longer adds `DEBUG`; builds (Z001-F01, J06-F17) show it does; settled by Z001-F01 (see Conflicts).
 - Knowledge target: new file knowledge/compiler-runtime/build-configuration.md (no knowledge file names the managed code variant); knowledge/measurement/measurement-traps.md:5 (extends: Debug versus Release only; the variant and the Development define set are a second axis; fixes.md: measurement/measurement-traps.md L5); fixes.md: authoring/debugging-testing.md L8; fixes.md: csharp-rules/write-zero-alloc-pools-boxing-logging.md L8; fixes.md: zero-gc/string-system.md L8.
 - Verify: the Development define set in each later 6.6 patch and in 6.8; define sets observed in player builds for non-Windows targets (Z001-F01 read them from the native call, built only Win64 players).
+- Verify result (2026-12-17, class E and D): class E (later 6.6 patches and 6.8: Mark must install them) and D (non-Windows player builds): the define sets for 14 flag sets x 4 targets came from the native call, so only built players for Android, iOS, macOS and Linux and other Unity versions remain; the rule names 6000.6.11f1 only (Z001-F01, Z011-F03, E4/E3).
 
 ### COMP-02: Gate diagnostics on the variant symbols; replace `UNITY_64` with `IntPtr.Size`
 - Class: default
@@ -28,6 +29,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/authoring/debugging-testing.md:11 (contradicts: gates on `DEVELOPMENT_BUILD`; fixes.md: authoring/debugging-testing.md L11 already gives this replacement).
 - Verify: whether the `IntPtr.Size` test folds to a constant and removes the dead branch on Mono JIT and in IL2CPP C++ (A02-F16, A06-F22 and A05-F07 all leave it unverified); until then hoist it out of hot loops.
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): a hot loop with an `IntPtr.Size == 8` branch against a constant branch; read the Mono JIT dump and the IL2CPP C++ and machine code, no timing needed; changes: the Rule's replacement advice and its 'hoist it out of hot loops' hold-back (drop it if the branch folds) and the E0 folding evidence (A02-F16, A05-F07, E0).
 
 ### COMP-03: Editor timings are not player timings; set Code Optimization to Release before profiling in the Editor
 - Class: hard
@@ -39,6 +41,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A03-F05 (Mono inlining unaffected by the attribute, inferred) against A07-F16 and A05-F04 (Debug mode runs Mono with fewer optimizations): open (see Conflicts).
 - Knowledge target: knowledge/measurement/measurement-traps.md:5 (extends: names Debug builds but not the Editor's always-on symbols or the Code Optimization switch; fixes.md: measurement/measurement-traps.md L5).
 - Verify: Mono JIT output (`MONO_VERBOSE_METHOD` dump or disassembly) for one method in Editor Debug and Release mode; which `/optimize` a Development player with Script Debugging gets (A18-F05 left it open).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: `MONO_VERBOSE_METHOD` dump of one method in Editor Debug and Release mode, and the `/optimize` flag in the response file of a Development player with Script Debugging (read, no player run); changes: the Rule's 'slows the Mono JIT' wording and the open A03-F05 against A07-F16/A05-F04 conflict (A03-F05, A07-F16, A18-F05, E4/E1).
 
 ### COMP-04: Strip diagnostics with `[Conditional]` helpers or `#if`; know which Unity APIs are already conditional
 - Class: default
@@ -50,6 +53,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/unity-api/code-hygiene.md:16 (agrees; Z094-F16 adds that the cost in release players is small and the "significant" wording applies to Editor and Development runs); knowledge/measurement/profiler-marker.md:3 (fixes.md: measurement/profiler-marker.md L3); fixes.md: csharp-rules/write-zero-alloc-pools-boxing-logging.md L8.
 - Verify: `DrawLine` cost in the Editor and in Development players, where lines are drawn; ARM64 players.
+- Verify result (2026-12-17, class C, deferred and D): class C, deferred: no rule change (the rule claims costs for release players only, Z094-F16 E5; Editor and Development timings are not claimed) and class D (ARM64 players: hardware-limited; the rule states Windows x64 numbers) (Z094-F16, E5).
 
 ### COMP-05: Select code paths per package or Unity version with Version Defines and Define Constraints, and set symbols before the compile
 - Class: default
@@ -61,6 +65,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file covers Version Defines or symbol scopes; new file knowledge/compiler-runtime/build-configuration.md.
 - Verify: none needed beyond the Manual for the rule; no cost is claimed.
+- Verify result (2026-12-17, class A): nothing open; the rule claims no cost and rests on the Manual (A05-F08, A05-F09, E1).
 
 ### COMP-06: Scope compiler flags to one assembly with a csc.rsp next to its asmdef; project flags override Unity's
 - Class: conditional
@@ -72,6 +77,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge file describes compiler-option routes; knowledge/zero-gc/library-selection-more.md:9 (related: tells ZLogger users to set `-langVersion:10` in csc.rsp, which A03-F02 shows works but is outside Unity's support); new file knowledge/compiler-runtime/build-configuration.md.
 - Verify: per-asmdef csc.rsp by a real compile (A03-F03 read it from IL only).
+- Verify result (2026-12-17, class C): probe to build: Editor-only: two asmdef assemblies, one with its own csc.rsp holding a distinguishing flag (for example a `-define`), one without; compile and read each response file and IL, plus the Assets/csc.rsp fallback; changes: the Rule sentence 'replaces Assets/csc.rsp for that assembly' and its Evidence (E4 by execution instead of IL reading) (A03-F03, E4).
 
 ### COMP-07: Inspect IL in Library/ScriptAssemblies, after post-processing
 - Class: default
@@ -94,6 +100,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-compile-time.md:8 (agrees on compile time; missing: the IL2CPP cross-file inlining consequence).
 - Verify: per-assembly compile overhead in a 6.6 project (not measured by any finding).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule claims no per-assembly compile cost; it rests on the Manual and the IL2CPP cross-file effect, COMP-30) (A01-F20, A05-F16, E1).
 
 ### COMP-09: Write analyzers and generators against netstandard2.0 and Roslyn 4.3, incremental, and scope them by asmdef
 - Class: default
@@ -105,6 +112,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: the Manual's create-source-generator page says only System.Text.Json 6.0.0-preview is supported in generators, while Unity 6.6 itself passes the 8.0 package and generator (A01-F23, A03-F11, A05-F20 agree on this): the Manual page is outdated, not a finding conflict.
 - Knowledge target: fixes.md: compiler-runtime/aot-prohibitions.md L— (agrees: the gap entry asks for exactly this setup; this candidate supplies the evidence it lacks); knowledge/compiler-runtime/aot-prohibitions.md:3 (extends).
 - Verify: compile-time cost of one incremental against one non-incremental generator in a 6.6 project (`EnableDomainReloadTimings`, A05-F20).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule claims no compile-time figure; the contract and scoping advice stand at any cost) (A05-F20, A03-F11, E1/E4).
 
 ### COMP-10: Replace run-time reflection with generated code, and check what the generated code still looks up at run time
 - Class: default
@@ -116,6 +124,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/aot-prohibitions.md:4 (agrees on generators; fixes.md: compiler-runtime/aot-prohibitions.md L4 marks the `delegate*` part unverified); knowledge/zero-gc/library-selection.md:9 (agrees for MemoryPack).
 - Verify: per-resolve cost of VContainer with and without the generator (not timed).
+- Verify result (2026-12-17, class A): VContainer 1.19.0 on a 6.6 IL2CPP Release player: generated injectors resolve a singleton in 147 ns, a transient in 113 ns, a chain of 6 in 857 ns, reflection injectors 3.8-4.6x more per transient; on Mono 81-88 ns per singleton or `T0`, 633 ns per chain of 6, reflection injectors 8.7x more per `T0` (Z802-F10, Z802-F11, E5, i7-5930K); candidate text 'not timed' is outdated.
 
 ### COMP-11: Choose IL2CPP for shipped speed, but expect its own per-access costs; never rely on `Expression.Compile` under IL2CPP
 - Class: backend-specific
@@ -127,6 +136,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-compile-time.md:3 (missing condition: "faster than Mono" holds for warm-up and native optimization, not per access; fixes.md: compiler-runtime/il2cpp-compile-time.md L3); knowledge/compiler-runtime/aot-prohibitions.md:3 (agrees; fixes.md: compiler-runtime/aot-prohibitions.md L3 marks the interpreter fallback unverified, A06-F05 is its E4 evidence); knowledge/compiler-runtime/runtime-compatibility.md:13 (contradicts "forbidden under AOT"; fixes.md: compiler-runtime/runtime-compatibility.md L13, unverified there, A06-F05 backs it); knowledge/compiler-runtime/il2cpp-generics-limits.md:5 (agrees with A01-F16).
 - Verify: cost of an interpreted `Expression.Compile` delegate call against a direct delegate on IL2CPP.
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule already keeps `Expression.Compile` off IL2CPP hot paths from the type lists; a timing only sizes the penalty) (A06-F05, E4).
 
 ### COMP-12: Remove IL2CPP null checks narrowly: `Il2CppSetOption` on the smallest scope, or static methods instead of instance calls
 - Class: backend-specific
@@ -138,6 +148,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-check-stripping.md:4 (agrees); knowledge/compiler-runtime/il2cpp-generics-limits.md:12 (agrees on defaults); fixes.md: compiler-runtime/il2cpp-check-stripping.md L7 (reach, LOOPS-03).
 - Verify: none beyond LOOPS-03.
+- Verify result (2026-12-17, class A): nothing open beyond LOOPS-03, which holds the open reach question of `Il2CppSetOption` (merged/loops.md, LOOPS-03; A01-F14, E1/E4).
 
 ### COMP-13: Ship IL2CPP Master where the platform honours it, and know the C++ optimization level each target really gets
 - Class: backend-specific, architecture-specific
@@ -160,6 +171,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/il2cpp-compile-time.md:3 (extends: "set Master" lacks the per-target levels and the iOS exception; fixes.md: compiler-runtime/il2cpp-compile-time.md L3); knowledge/platforms/web.md:19 (fixes.md: platforms/web.md L19 already notes `-Oz`); new file knowledge/compiler-runtime/build-configuration.md.
 - Verify: an Editor-built player log per platform confirming the levels (H01-F01 and H01-F06 read IL and il2cpp's own command lines, not Editor player builds, except where COMP-14 observed Android); speed of Android Release against Master on a device.
 - Build pass (2026-12-12, Z792-F03, E4; folded 2026-12-17): Web levels confirmed from the build DAGs of Editor-built 6000.6.11f1 Release Web players: IL2CPP C++ compiles at `-O3 -flto=full` with Runtime Speed with LTO and `-flto=full -Oz` with Disk Size with LTO (always `-fno-strict-aliasing`; `-msimd128 -msse4.2` only with WebAssembly 2023); the emcc link runs `-O3` with the `modules_wasm23` (or `modules`) engine libraries, or `-Os` with their `_optsize` builds. Disk Size with LTO gave up all IL2CPP loop vectorization (only `float4` SLP stayed) for about 3.2 MB (24%) less uncompressed wasm (fixes.md: platforms/web.md L19). Other platforms and the Android timing stay open.
+- Verify result (2026-12-17, class A, D and C): class A (Web part), D (other platforms) and C, deferred (Windows log): Web levels confirmed from Editor-built 6000.6.11f1 Web players (Z792-F03, E4, Build pass line); Android, iOS, macOS and Linux player logs and Android Release against Master timing need those targets or a device (hardware-limited; the rule states the il2cpp command-line reading); an Editor-built Windows log is deferred: no rule change (H01-F08 holds the Windows x64 ReleasePlus command line) (Z792-F03, H01-F01, H01-F08, E4/E1).
 
 ### COMP-14: Know the LTO mode per target; on Android Master ThinLTO is the default and Full is a Player setting
 - Class: backend-specific
@@ -171,6 +183,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K12-F05 and Z341-F01 (ThinLTO for Android Master) against Z011-F04 and H01-F01 (standalone `-flto=full`): settled by Z341-F01 (see Conflicts).
 - Knowledge target: fixes.md: compiler-runtime/il2cpp-compile-time.md L— (agrees: the gap entry lists the LTO mode per target from Z341-F01); knowledge/compiler-runtime/il2cpp-compile-time.md:3 (missing: LTO mode).
 - Verify: an Android Master build with LTO Mode Full against Thin on a device (speed, size, build time); Linux and macOS observed in build logs.
+- Verify result (2026-12-17, class D): hardware-limited (Android device timing; Linux and macOS builds need those hosts or targets); the rule states the Z341-F01 observation and Unity's 6.5 figures as E3/E4 (Z341-F01, K12-F05, E4/E3).
 
 ### COMP-15: Write IL2CPP-bound C# for the flags Unity fixes: no strict aliasing, wrapping overflow, exceptions on, stack protector on Android
 - Class: backend-specific, architecture-specific
@@ -182,6 +195,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: K08-F15 against H01-F05 and Z011-F04 on the Android stack protector: settled for Android by the captured command lines (see Conflicts).
 - Knowledge target: knowledge/compiler-runtime/il2cpp-compile-time.md:3 (missing: the fixed flags); knowledge/compiler-runtime/bounds-check-elimination.md:19 (fixes.md: compiler-runtime/bounds-check-elimination.md L19 covers the field reload part).
 - Verify: Apple targets (Xcode's own clang defaults); cost of the canary per call on a device.
+- Verify result (2026-12-17, class D): hardware-limited (Apple Xcode clang defaults need a Mac; the canary cost needs a device); the rule states iOS defaults as not traced (H01-F05, Z011-F04, E4/E1).
 
 ### COMP-16: Do not hand-schedule C# for a CPU: IL2CPP targets a generic CPU model and the platform's baseline ISA
 - Class: architecture-specific
@@ -193,6 +207,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/runtime-compatibility.md:10 (extends: SIMD row; fixes.md: compiler-runtime/runtime-compatibility.md L10); missing: no knowledge line states the IL2CPP baseline ISA; new file knowledge/compiler-runtime/build-configuration.md.
 - Verify: Linux IL2CPP toolchain CPU default (clang configuration file); cost of outline atomics plus `dmb` on a device (Z055 concurrency findings, homed in concurrency).
+- Verify result (2026-12-17, class D): hardware-limited (the Linux toolchain configuration file needs a Linux IL2CPP toolchain; outline atomics plus `dmb` cost needs an ARM64 device); the rule marks Linux as a proxy build (H01-F12, E4/E1/E0).
 
 ### COMP-17: Get compiler feedback from IL2CPP builds through Additional IL2CPP Arguments; mind the LTO mode
 - Class: experimental
@@ -206,6 +221,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: remarks from a Windows Release (no `/GL`) Unity build; whether `--maximum-recursive-generic-depth` passed as an additional argument raises the generic depth limit (COMP-18).
 - Phase 2 (2026-12-13, Z804-F02, Z804-F05, E5): settled, the additional argument raises the limit (COMP-18 Phase 2 line). Remarks from a Release build are still open.
 - Build pass (2026-12-12, Z804-F02, Z804-F03, E4, E1; folded 2026-12-17): additional IL2CPP arguments go to il2cpp.exe, which parses them and forwards only `--compiler-flags`/`--linker-flags` to the C++ compiler (an unknown token failed the build at the il2cpp conversion step), so the 6.6 Manual's "passed directly to the C++ compiler" and A06.md:96 are wrong; the Editor's own il2cpp command line passes no depth or generic-virtual option. `--maximum-recursive-generic-depth=N` specializes depths below N (default 7: at most depth 6, COMP-18 Build pass line); `--generic-virtual-method-iterations=n` specializes n levels of a self-wrapping generic virtual call (default 1), capped by the depth limit; beyond either, code runs fully shared without warning. Finding-level: A06-F09's "missing-method error" does not occur in 6.6 OptimizeSpeed builds (`ExecutionEngineException` only when no fully shared body exists) (fixes.md: compiler-runtime/il2cpp-generics-limits.md L5).
+- Verify result (2026-12-17, class A and C): class A (depth-limit part) and C kept (Windows Release remarks part). A: the additional argument raises the limit (Z804-F02, Z804-F05, E4/E5). C: probe to build: managed player (IL2CPP Windows x64 Release, no `/GL`): a vectorizable loop with `--compiler-flags="/Qvec-report:2"` through `SetAdditionalIl2CppArgs`; check whether remarks reach the build log; changes: the Rule sentence 'Windows Master gives no vectorizer report' (extend to Release) and Backends 'Windows MSVC outside Unity' (Z341-F03, E4).
 
 ### COMP-18: Keep IL2CPP hot generic code specialized: value-type arguments, statically visible instantiations, at most 6 nesting levels, no enum arguments where it shows
 - Class: backend-specific
@@ -220,6 +236,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Phase 2 (2026-12-13, Z804-F04, Z804-F05, E5, i7-5930K): "at most 6 nesting levels" omits that the terminal generic method counts one more level, so 6 operators already run the terminal loop fully shared (about 20% slower). The quoted 8-stage 92-173 ns against Mono 25-49 ns is shape-dependent (T4 shape: 39 against 33 ns). The fallback costs 3.1x (IL2CPP default against a raised limit). Raising the limit with `--maximum-recursive-generic-depth` via additional IL2CPP arguments works (Z804-F02, F05); see also the Z804 build-pass entry in HANDOFF.
 - Build pass (2026-12-12, Z804-F01, Z804-F02, Z804-F03, E4, E1; E2 and E3 for the CoreCLR thread and the 2018 forum; folded 2026-12-17): Verify settled. Counting rule (libil2cpp `RecursiveGenericDepthFor`, probed on three shapes): depth is 1 plus the deepest generic argument (a non-generic argument counts 0, `G<int>` one level), and a generic method counts its own instantiation; IL2CPP specializes depth 6 or less, the same for one- and two-argument types and a generic leaf. Beyond it, builds at depths 8 to 64 passed with 0 warnings and no log line and ran correctly on `_fshared` bodies: a silent speed cliff, not an error (the 2018 `NotSupportedException` check is skipped under lazy RGCTX inflation). `--maximum-recursive-generic-depth=N` through `PlayerSettings.SetAdditionalIl2CppArgs` reaches il2cpp.exe and specializes depths below N (`=70`: all 64 levels, +49 KB `GameAssembly.dll` for about 420 one-line bodies). OptimizeSize specialized no level. Self-wrapping generic virtual calls get only `--generic-virtual-method-iterations` levels (default 1; Z804-F03). Struct-over-class instantiations share one `_gshared` body but call the struct method directly without an RGCTX read; generic statics read through a nested class of a generic type cost an RGCTX read and a class-init check even in specialized bodies (Z804-F01). Finding-level: Z040-F05 is off by one (IL2CPP specializes below the limit, not up to it; raising is now tested); A06-F09's missing-method error does not occur in 6.6 OptimizeSpeed (fully shared fallback) (fixes.md: compiler-runtime/devirtualization.md L13, compiler-runtime/il2cpp-generics-limits.md L5 and L—).
 - Timing pass T5 (2026-12-17, Z804-F06, Z804-F07, E5, i7-5930K): the Rule's "8-stage struct pipeline ran 92-173 ns per element against Mono's 25-49 ns" and "more than 6 levels deep" are shape-dependent. The fallback cost grows linearly with the number of fully shared levels, not as a one-time step: on a 6.6 IL2CPP Release player each shared level added about 9.8 ns (one-argument wrapper `W`) and 15.2 ns (two-argument `P` with a struct functor) per element, against 0.33 and 0.96 ns with the limit raised to 20 and 2.9 and 2.6 ns on Mono. With a generic terminal method the default build ran 1.73x (W) and 1.21x (P) the raised-limit build at type depth 6 (only the terminal shared), 4.1x and 2.4x at 7, and 16.1x and 8.7x at 16, where it took 2.5x and 4.2x Mono's time; 0 B in every case (Z804-F06). The Phase 2 line's 3.1x is one point on this line. Raising the limit from 7 to 70 for a depth-64 program added no measurable clean-build time (il2cpp conversion 3.6 s either way, C++ compile about 4% more CPU time inside the run-to-run spread, whole build 95 s either way) for 458 specialized probe bodies instead of 39, +0.64% generated C++ and +74 KB `GameAssembly.dll` (Z804-F07); build time is no reason to keep the default for probe-sized bodies, the option's experimental, project-wide status and the size of large per-level bodies remain.
+- Verify result (2026-12-17, class A): settled by the Phase 2, Build pass and Timing pass T5 lines above: counting rule probed on three shapes, additional argument raises the limit, fallback cost per shared level timed for two shapes (Z804-F01, Z804-F02, Z804-F05, Z804-F06, E4/E5, i7-5930K); candidate text wrong: the Rule's 'at most 6 nesting levels' and 8-stage 92-173 ns need the Phase 2 and T5 corrections (Z804-F04, Z804-F06).
 
 ### COMP-19: Do not ship hot generic code under IL2CPP Code Generation "Optimize for code size"
 - Class: backend-specific, benchmark-dependent
@@ -231,6 +248,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md:7 (agrees; extends with the measured factors); fixes.md: csharp-rules/write-data-types.md L4 (unverified there; J02-F14 measures it).
 - Verify: the factors on ARM64 clang builds.
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 clang builds and timings); the rule states x64 Windows MSVC (J02-F14, E5).
 
 ### COMP-20: Count IL2CPP code size per distinct value-type instantiation; avoid libraries whose generic virtual methods multiply it
 - Class: backend-specific, benchmark-dependent
