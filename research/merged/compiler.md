@@ -534,6 +534,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: Z059-F09 against the 2020 blog claim it quotes (E2, older Burst): settled for Burst 2.0.0 by Z059-F09's asm.
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:18 (agrees on `readonly struct` plus `in`; fixes.md: compiler-runtime/function-pointers.md L18 already cites Z059-F09); knowledge/jobs-burst-dots/burst.md (missing: SROA rule).
 - Verify: Burst 2.0.0 `switch` form differences (K07-F06 is Burst 1.1.1).
+- Verify result (2026-12-17, class C): probe to build: Burst job (Burst 2.0.0, Editor compile, read the asm on X64_SSE4 and AVX2): an integer `switch` over a dense and a sparse case set against the equivalent `if` chain; changes: the Rule parenthesis 'Burst 1.1.1 also lowered equivalent switch forms differently' (K07-F06, Z059-F09, E3/E4).
 
 ### COMP-41: Skipping zero-initialization pays only for `stackalloc`, needs a self-declared `[SkipLocalsInit]`, and the Manual calls it unsupported; keep large struct locals and buffers out of small hot methods
 - Class: backend-specific, conditional
@@ -558,6 +559,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A11-F08, E03-F04, E02-F18 and E06-F07 say Mono cannot skip zeroing at all; A03-F08 (source) and Z007-F02 (machine code and timing) show the `stackalloc` clear is removed; settled for `stackalloc` on Mono x64 by Z007-F02, ordinary locals stay zeroed as A11-F08 says. E06-F07 also says IL2CPP keeps array covariance checks for sealed element types; A08-F15 (homed in allocation-gc, E4) shows `string[]` stores skip the check; settled (see Conflicts).
 - Knowledge target: knowledge/compiler-runtime/function-pointers.md:10 (contradicts "Unity managed code has no such attribute"; fixes.md: compiler-runtime/function-pointers.md L10); knowledge/compiler-runtime/function-pointers.md:9 (fixes.md: compiler-runtime/function-pointers.md L9, Mono 4 KB bug); fixes.md: compiler-runtime/runtime-compatibility.md L— (gap row for `SkipLocalsInit`); fixes.md: csharp-rules/csharp-language-rules.md L9 (ARM64 Mono zeroes).
 - Verify: ARM64 Mono machine code (source only); IL2CPP timing gain (code shape only).
+- Verify result (2026-12-17, class D and C): class D (ARM64 Mono machine code) and C, deferred (IL2CPP timing gain): no rule change (the rule states the IL2CPP effect from C++ code shape and gives no IL2CPP figure) (A15-F07, Z007-F02, E4).
 
 ### COMP-42: Keep exception regions out of tiny hot methods and per-element loops on Mono; `throw` stays off per-frame paths everywhere
 - Class: backend-specific
@@ -569,6 +571,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/csharp-rules/csharp-language-rules.md:14 (missing backend split; fixes.md: csharp-rules/csharp-language-rules.md L14 cites C10-F06); knowledge/memory-layout/hotpath-structure.md:7 (fixes.md: memory-layout/hotpath-structure.md L7).
 - Verify: timed cost of a `using` per element on Mono (E0 for the size).
+- Verify result (2026-12-17, class C, deferred): no rule change (keeping `using` and `lock` out of per-element loops holds at any size; the size is already labelled E0) (C10-F06, E0).
 
 ### COMP-43: Do not rely on IL tail calls or `no.` prefixes; write deep recursion as loops and remove bounds checks with `Il2CppSetOption` or pointers
 - Class: hard
@@ -580,6 +583,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge line covers tail calls or IL prefixes; knowledge/compiler-runtime/il2cpp-check-stripping.md:4 (agrees: the supported route).
 - Verify: Unity's Mono embedding flags (A19-F04 notes they are not visible).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule writes recursion as loops either way; the flags only decide narrow Mono tail-call cases) (A19-F04, A19-F13, E1/E4).
 
 ### COMP-44: Switch on dense integers or enums in per-frame dispatch; string switches and `||` chains have shapes to know
 - Class: default
@@ -591,6 +595,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (K08-F18's equality chain applies to few cases; A16-F17 and A14-F14 to 7 or more).
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:5 (related; fixes.md: compiler-runtime/branch-optimization.md L5); missing: no knowledge line on switch lowering; new file knowledge/compiler-runtime/roslyn-lowering.md.
 - Verify: whether Mono and IL2CPP merge the two compares of an `and` relational pattern (A15-F15 did not check).
+- Verify result (2026-12-17, class C): probe to build: managed player (Mono + IL2CPP Windows x64 Release): `x is >= 'a' and <= 'z'` against `(uint)(x - 'a') <= 25` in a hot loop; read the Mono JIT dump and the IL2CPP machine code; changes: the Rule sentence that `and` of relational patterns does not fold and the hand-written uint form advice (A15-F15, E4).
 
 ### COMP-45: Array and `stackalloc` initializers: per-call tables of wide elements cost zeroing plus one store per element
 - Class: default
@@ -613,6 +618,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:17 (extends: which `Unsafe` members are intrinsics on Mono; fixes.md: compiler-runtime/unsafe.md L17); knowledge/compiler-runtime/runtime-compatibility.md:9 (Mono column; fixes.md: compiler-runtime/runtime-compatibility.md L9).
 - Verify: disassembly of the shipped `mono-2.0-bdwgc.dll` for the intrinsic list (A11-F07 read source at a nearby commit).
+- Verify result (2026-12-17, class C): probe to build: Editor-only (Mono JIT in the Editor): one method per listed `Unsafe`, span and `Math` member with a `MONO_VERBOSE_METHOD` IR dump to show intrinsic or call; changes: the intrinsic and non-intrinsic lists in the Rule (A11-F07, E1).
 
 ### COMP-47: On ARM64 Mono (Apple-silicon Editor, Windows on Arm, Mono players) write branch-free code as arithmetic and walk pointers in proven-hot loops
 - Class: architecture-specific, backend-specific
@@ -624,6 +630,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:5 (missing backend split: Mono ARM64 never emits a conditional select; fixes.md: compiler-runtime/branch-optimization.md L5); knowledge/compiler-runtime/unsafe.md:9 (agrees: pointer scan; extends with the ARM64 Mono reason).
 - Verify: disassembly on an Apple-silicon Editor (all ARM64 Mono facts here are from source); timing of the pointer walk against indexing on ARM64 Mono.
+- Verify result (2026-12-17, class D): hardware-limited (Apple-silicon Editor or Windows on Arm disassembly and ARM64 Mono timing); the rule states source reading (E07-F05, Z163-F06, E2/E1).
 
 ### COMP-48: Merge small constant stores and fixed-length compares by hand only on Mono and IL2CPP hot paths, and keep the idiomatic version as the test reference
 - Class: benchmark-dependent
@@ -635,6 +642,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/compiler-runtime/unsafe.md:22 (related: "the safe API is already the same speed" lacks the backend split; fixes.md: compiler-runtime/unsafe.md L22); missing: no knowledge line on store merging.
 - Verify: timing of the merged against the idiomatic form on Mono and IL2CPP (no finding timed it; D04-F19 is E0 for Unity).
+- Verify result (2026-12-17, class C, deferred): no rule change (the rule already says merge by hand only where a measurement on the target backend shows the gain, benchmark-dependent) (D04-F19, E0).
 
 ### COMP-49: Warm up Mono code paths during loading; expect no tiering and no recompilation
 - Class: backend-specific
@@ -646,6 +654,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:6 (agrees; fixes.md: measurement/measurement-traps.md L6 adds the per-backend warm-up); missing: no knowledge figure for Mono JIT cost per method.
 - Verify: JIT cost on ARM64 Mono and on mobile-class CPUs.
+- Verify result (2026-12-17, class D): hardware-limited (JIT cost on ARM64 Mono and mobile-class CPUs); the rule states x64 desktop numbers (Z007-F06, E4).
 
 ### COMP-50: Cache delegates; on Mono the delegate shape does not matter for invoke cost, on IL2CPP prefer a cached lambda over a cached static method group
 - Class: backend-specific
@@ -657,6 +666,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: A15-F06's preference for a cached lambda is not measurable on Mono x64 (Z016-F03); its IL2CPP part stands. Not a contradiction: the rule is per backend.
 - Knowledge target: knowledge/gc-allocation/closures-delegates.md:9 (agrees: cache in a static field; fixes.md: gc-allocation/closures-delegates.md L— gives the C# 9 allocation rules); knowledge/compiler-runtime/function-pointers.md:4 (related: `delegate*` for hot callback tables; fixes.md: compiler-runtime/function-pointers.md L6 corrects "≈ a direct call").
 - Verify: IL2CPP timing of open static against closed delegates; ARM64 Mono.
+- Verify result (2026-12-17, class C and D): class C kept (IL2CPP part) and D (ARM64 Mono): probe to build: managed player (IL2CPP Windows x64 Release): hot delegate invoke of an open static method group against a cached lambda against a closed instance delegate, medians; changes: the Rule sentence 'prefer a cached lambda (not measured)' (A15-F06, Z016-F03, E4/E5). D: ARM64 Mono timing needs that host.
 
 ### COMP-51: Suspect code placement when a tight loop moves a few percent after an unrelated edit; no Unity setting aligns loops
 - Class: benchmark-dependent
@@ -668,6 +678,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md (missing: no code-placement row; fixes.md: measurement/measurement-traps.md L— lists Z118-F06).
 - Verify: none needed for the rule; the effect size per CPU is not measured.
+- Verify result (2026-12-17, class A): nothing open for the rule; the effect size per CPU is not claimed (Z118-F06, E4/E1).
 
 ### COMP-52: Windows players link the C runtime copy routines statically; fix overlapping-copy hot spots in the algorithm, not by updating toolsets or redistributables
 - Class: conditional
@@ -679,6 +690,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none (Z386-F06 extends Z341-F08 and names the fixed toolset that Z341-F08 could not read).
 - Knowledge target: missing: no knowledge file covers CRT linkage; knowledge/algorithms/collection-internals.md (related: `RemoveAt(0)` cost).
 - Verify: timing on an Ice Lake or later Intel CPU and on Zen 3/4 (none available); where Burst DLL copies go (not traced).
+- Verify result (2026-12-17, class D and C): class D (Ice Lake or later Intel and Zen 3/4 timing: no such CPU) and C, deferred (Burst DLL copies): no rule change (the rule makes no claim about Burst-generated code; it covers Unity's own binaries and the IL2CPP and Mono players) (Z341-F08, Z386-F06, E4/E2).
 
 ### COMP-53: In Burst, state value ranges with `[AssumeRange]` only where they hold by construction
 - Class: backend-specific
@@ -690,6 +702,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: `AssumeRange`); fixes.md: compiler-runtime/branch-optimization.md L— (Burst hints gap).
 - Verify: ARM64 codegen effects (AVX2 only).
+- Verify result (2026-12-17, class D): hardware-limited (ARM64 codegen of `[AssumeRange]`); the rule states AVX2 probed (B08-F15, B08-F16, E4).
 
 ### COMP-54: Read Burst's vectorizer and optimizer decisions from the Inspector and IR dumps; Burst passes no LLVM options through
 - Class: backend-specific
@@ -701,6 +714,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: H02-F01 says Burst has no remark switch; H01-F09 (homed in COMP-17) points to `--dump=IRPassAnalysis` remarks (H03-F08): settled, both hold (see Conflicts).
 - Knowledge target: knowledge/jobs-burst-dots/burst.md (missing: how to read vectorizer decisions; fixes.md: jobs-burst-dots/burst.md entries cover Burst settings); knowledge/compiler-runtime/inlining.md:22 (missing: no Burst route).
 - Verify: remark content of `--dump=IRPassAnalysis` for a vectorized and a non-vectorized loop in Burst 2.0.0.
+- Verify result (2026-12-17, class A): H03-F08 read IRPassAnalysis remarks on X64_SSE4, AVX2 and ARMV8A_AARCH64: an uncountable stepped loop reports 'Cannot vectorize uncountable loop' and a made-countable variant prints no remark; the rule's claim holds, and it quotes no positive remark for a vectorized loop (H03-F08, E4).
 
 ### COMP-55: Check what an IDE or analyzer fix does on Unity's backends before applying it
 - Class: conditional
@@ -712,6 +726,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Conflicts: none.
 - Knowledge target: missing: no knowledge line on IDE inspection side effects in Unity; knowledge/authoring/debugging-testing.md (related).
 - Verify: barrier cost per store with incremental GC is measured elsewhere (J06-F34, homed in allocation-gc).
+- Verify result (2026-12-17, class A): barrier cost is about 14 ns per reference store, measured in release players with incremental GC on and off (J06-F34, A07-F11, E5/E4).
 
 ## Conflicts
 
