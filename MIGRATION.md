@@ -1,5 +1,11 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
+  coroutine and `Awaitable`/UniTask costs, heap shrinking and write barriers, `StringBuilder`
+  numbers and ZString, Physics2D and material APIs); no file added or renamed.
+
 ## Twenty-third follow-up: Burst compiler bug warnings
 
 - 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
