@@ -31,7 +31,7 @@ public IEnumerator MainLoop_ZeroAlloc()
 ```
 
 Discipline:
-- **Count after warm-up** — the one-time allocation from lazy initialization on the first frame is allowed; don't let it turn the assertion into red noise.
+- **Count after warm-up** — the one-time allocation from lazy initialization on the first frame is allowed; don't let it turn the assertion into red noise. On Mono, `ArrayPool<T>.Shared` re-allocates per-frame rentals after every collection, so a warmed-up window with no GC passes while gameplay allocates: force a collection after warm-up and inside the window, or keep such buffers resident.
 - **Prove the measured path ran.** A zero-allocation result only counts if the code under test actually executed inside the measured window. Otherwise a test that skips the hot path (an empty registry, a branch never taken, an early return) passes trivially. Drive the scenario so every committed branch fires (hits, kills, despawns, rare events), and assert counters or state changes for each one alongside the allocation assertion, e.g. `Assert.Greater(hitsProcessed, 0)` and `Assert.Greater(deathsProcessed, 0)`. Also add a canary: a deliberate allocation inside the same window that must make the test fail, proving the measurement itself works.
 - Every system committed to L2/L3 gets **at least one allocation assertion**, and new systems ship their assertion at merge time — this is where clause 3 of the [zero-GC reporting](../workflows/zero-gc-reporting.md) output specification lands.
 - Assertion tests must run against an **IL2CPP CI target** at least daily (Mono and IL2CPP occasionally differ in allocation behavior, for instance on certain generic and enumerator paths).

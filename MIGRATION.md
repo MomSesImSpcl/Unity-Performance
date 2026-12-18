@@ -69,6 +69,12 @@
   on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
 - 2.15.18: README topic count updated to 306 (median 2.4 KB) after the verified-fix
   PRs added new topics.
+- 2.15.19: nineteen `csharp-rules/`, `gc-allocation/`, `memory-layout/`, `workflows/` and `zero-gc/`
+  topics corrected from Unity 6.6 player probes (`ArrayPool<T>.Shared` re-allocates after every GC on
+  Mono only, UniTask pools keep a burst's peak until capped, GC trigger and heap growth steps, partial
+  and full collections, `CollectIncremental` only with Incremental GC on, `class Point` size, array
+  scanning, class field order per backend, struct `GetHashCode` allocation, `GC.CollectionCount` per
+  GC mode); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
