@@ -594,6 +594,7 @@ Reading notes: each homed ID has exactly one home: one candidate's Evidence line
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:10 (outdated: describes v3; fixes.md: zero-gc/library-selection-more.md L10).
 - Verify: per fixes.md L10.
 - Verify result (2026-12-17, class C kept (not settled by reading): probe to build: "managed player" (IL2CPP, Windows x64 Release) a MasterMemory 4.0.0 table with MessagePack v4 and no extra `DefaultAot` roots, built, run and looked up; needs the NuGetForUnity packages, so Mark must agree to the downloads first; changes: Rule "IL2CPP needs no `MasterMemoryResolver` setup any more" and the Backends line; settles the J05 against Z483-F09 conflict named in fixes.md L10 (Z483-F09, J05-F08, E1).
+- Verify result (2026-12-18, class C probed): holds: MasterMemory 4.0.0 on MessagePack 4.0.0 built, loaded and looked up (`FindById`, `TryFindById`, `FindByCategory`) in Mono and IL2CPP Master Windows x64 players with no `MasterMemoryResolver` and no extra `DefaultAot` roots (Minimal stripping), key in a base class included; Backends: timed (IL2CPP `FindById` 44.8 ns, Mono 88.9 ns on 10,000 rows); "needs NuGetForUnity" should read "install through NuGetForUnity or by hand" (four DLLs and three analyzers worked) (V04-F04, E5).
 - Also relevant: Z483-F10 (homed in loops: timings of both search shapes on Mono and IL2CPP); J05-F08 (homed in unity-compat: MessagePack v4).
 
 ## Conflicts
