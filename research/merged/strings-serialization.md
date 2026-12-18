@@ -88,6 +88,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/zero-gc/string-system.md:6 (agrees on a number cache; fixes.md: knowledge/zero-gc/string-system.md L6); knowledge/span-simd-concurrency/span-family.md:18 (agrees for integers); knowledge/span-simd-concurrency/string-parsing.md:4 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L4); missing: invariant culture for number formatting, the pair-table formatter and the `FixedString.Append(int)` cost on Mono.
 - Verify: IL2CPP timings of the pair-table formatter and of `int.ToString` with and without a provider.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the pair-table formatter against `TryFormat`, plus `int.ToString()` against `ToString(InvariantCulture)`, 0-299 and larger values, GC delta per call; changes: the 3-5x and 8-15x figures, the Backends line ("timings Mono x64") and the benchmark-dependent class.
+- Verify result (2026-12-18, class C probed): the 3-5x holds on Mono in a player (pair table 11.9 against 46.2 ns for `TryFormat`) but is 2.3x on IL2CPP (9.9 against 22.3 ns); fixed eight digits are 7.8x (Mono) and 4.9x (IL2CPP), not 8-15x; passing `InvariantCulture` changed neither time nor allocation (a correctness choice, not a speed one); `ToString` allocates 32 B (Mono) and 42 B (IL2CPP) for 0-299 as well; Backends: timings in Mono and IL2CPP players; the class stays benchmark-dependent (V02-F01, E5).
 
 ### STR-07: Parse numbers from UTF-8 bytes with `Utf8Parser` and from text with invariant culture; SWAR only for fixed-width digit runs
 - Class: default
@@ -100,6 +101,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (agrees for integers; fixes.md: knowledge/span-simd-concurrency/string-parsing.md L3 for floats and `ISpanParsable`); missing: invariant-culture parsing and fixed-width SWAR parsing.
 - Verify: IL2CPP timing of the SWAR parse; `int.TryParse(span)` against `Utf8Parser.TryParse` on both backends.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the eight-digit SWAR parse, a digit loop, `int.TryParse(span, InvariantCulture)` and `Utf8Parser.TryParse`; changes: the SWAR 2.8 ns against 9.7 ns figure, the Backends line ("SWAR timed on Mono x64 only") and whether `Utf8Parser` is advised over `TryParse(span)`.
+- Verify result (2026-12-18, class C probed): SWAR took 6.5 against 12.4 ns for a checked byte loop on Mono (1.9x, not 2.8 against 9.7 ns) and 2.5 against 4.1 ns on IL2CPP; `Utf8Parser.TryParse` beat `int.TryParse(span, InvariantCulture)` 1.9x (Mono) and 1.3x (IL2CPP), so advise it for UTF-8 input; Backends: SWAR timed in Mono and IL2CPP players (V02-F02, E5).
 
 ### STR-08: Convert enums to and from text with generated switches; never `Enum.ToString`, `Enum.TryParse` or `Enum.IsDefined` per frame
 - Class: default
@@ -112,6 +114,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (extends: no enum text rule anywhere; knowledge/unity-api/serialization.md:16 covers serialized enums only).
 - Verify: IL2CPP timings; NetEscapades import in a 6.6 Editor.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `Enum.ToString`, `IsDefined`, `TryParse` against a hand `switch` with GC deltas, and "Editor-only" imports NetEscapades.EnumGenerators attributes and generator DLLs in a 6.6 Editor project (Z126-F10 compiled it under the player compiler only, E4); changes: the 15-700x figures, the Backends line ("IL2CPP untimed") and the generator sentence.
+- Verify result (2026-12-18, class C probed): player part holds on both backends: Mono `Enum.ToString` 639 ns and 63 B, `IsDefined` 752 ns and 64 B, `TryParse` 841 ns and 111 B; IL2CPP 457 ns and 32 B, 789 ns and 64 B, 535 ns and 112 B; against 1.4-32 ns for a `switch` or range test (27-580x); the rule's Mono figures were 1.2-5x high (machine load); Backends: IL2CPP timed. The NetEscapades Editor import was not probed (needs a download not approved for V02) (V02-F03, E5).
 
 ### STR-09: Pass `StringComparison.Ordinal` (or `StringComparer.Ordinal`) to every string API that defaults to culture
 - Class: hard
@@ -124,6 +127,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:5 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L5 lists the culture-defaulting APIs as an unverified audit claim; F02-F03, C12-F10 and D01-F12 confirm it, E4/E5, and give the cost); knowledge/gc-allocation/strings.md:9 (fixes.md: knowledge/gc-allocation/strings.md L9); knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (agrees on semantics; fixes.md: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L3); missing: sorts and sorted collections without a comparer, and the `IndexOf(char, StringComparison)` allocation.
 - Verify: IL2CPP timing; whether `MSCompatUnicodeTable.IsReady` is true in IL2CPP players (F02-F03 read it true on Mono only).
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `string.Compare`, `StartsWith`, `EndsWith(string)` against Ordinal on a 6.6 IL2CPP Release player and logs `MSCompatUnicodeTable.IsReady` (reflection or a call that reaches the table) in Mono and IL2CPP; changes: the Backends line ("IL2CPP untimed"), the mechanism sentence and the timings (F02-F03 leaves it unverified, E5 Mono only).
+- Verify result (2026-12-18, class C probed): `MSCompatUnicodeTable.IsReady` is true and the en-US collator is `SimpleCollator` in IL2CPP players too; IL2CPP `string.Compare` 626 against 7.9 ns ordinal, `StartsWith` 284 against 3.9, `EndsWith` 1,764 against 6.5, `Array.Sort` of 1,000 words 4.75 against 0.11 ms; Mono player 735 against 16, 347 against 35, 2,585 against 34, 5.5 against 0.23 ms (the rule's Mono figures came from a loaded machine and are 1.5-3.5x high); Backends: IL2CPP timed, same managed collator (V02-F04, E5).
 
 ### STR-10: On Mono, test hot string equality with `a.Length == b.Length && string.CompareOrdinal(a, b) == 0`, and give hot string dictionaries a comparer built on it
 - Class: backend-specific (Mono)
@@ -136,6 +140,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md:3 (fixes.md: knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L3); knowledge/gc-allocation/strings.md:9 (fixes.md: knowledge/gc-allocation/strings.md L9); knowledge/span-simd-concurrency/string-parsing.md:5 (fixes.md: knowledge/span-simd-concurrency/string-parsing.md L5). F02-F02 adds the x86 timings and the dictionary comparer figures to those entries.
 - Verify: IL2CPP and ARM64 timings of `==`, `Equals(Ordinal)` and `CompareOrdinal` (fixes.md Conflicts, ordinal string equality cost); Mono JIT disassembly of `SpanHelpers.SequenceEqual` for the mechanism.
 - Verify result (2026-12-17, class C, kept (IL2CPP part) and D (ARM64 part) and C, deferred (JIT disassembly): probe to build: "managed player" times `==`, `Equals(Ordinal)`, `CompareOrdinal` at 9, 23, 65, 100 chars on Mono and IL2CPP; changes: the rule's "On Mono" scope, the Do-not-apply clause "IL2CPP only: no gain expected, not measured" and the Backends line. D: hardware-limited (ARM64 timings); the rule states the limit (Mono ARM64 has the same JIT lowering, F02-F02, untimed). Mono JIT disassembly of `SpanHelpers.SequenceEqual` is deferred: no rule change (the Conflicts entry says both mechanisms can hold and the rule does not change).
+- Verify result (2026-12-18, class C probed): IL2CPP part: `==` took 2.5/4.2/10.4/14.9 ns at 9/23/65/100 chars and length plus `CompareOrdinal` 6.8/7.9/9.6/11.6 ns, and the `CompareOrdinal` dictionary comparer 45 against 36.7 ns for the default; the rule stays Mono-only, and the Do-not-apply clause should say the advice costs time on IL2CPP (up to 2.7x for short strings, the comparer 23% slower) instead of "no gain expected, not measured"; the Mono player figures reproduced (49/93/253/370 against 12/16/22/29 ns; dictionary 136 against 61 ns) (V02-F05, E5).
 
 ### STR-11: For case-insensitive keys, normalize once or use an ASCII-folding comparer; never `ToLower`/`ToUpper` per lookup
 - Class: default
@@ -148,6 +153,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:5 (agrees that `OrdinalIgnoreCase` beats lowercasing per comparison; missing: its hash cost as a dictionary comparer and the normalize-once alternative).
 - Verify: IL2CPP timings of the hash and of the hand comparer.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times `OrdinalIgnoreCase` `GetHashCode` and dictionary `TryGetValue`, ordinal hash and the hand FNV-1a comparer on Mono and IL2CPP; changes: the 558-739 ns against 49-56 ns figures, the Backends line ("IL2CPP untimed") and the advice to use a hand comparer.
+- Verify result (2026-12-18, class C probed): holds on both backends: `OrdinalIgnoreCase` hash 374 ns (Mono) and 181 ns (IL2CPP) against 39/34 ns for the hand FNV-1a and 20/11 ns ordinal; ignore-case `TryGetValue` 465/254 ns with `OrdinalIgnoreCase` against 114/92 ns with the hand ASCII-folding comparer (the rule's Mono figures came from a loaded machine); Backends: IL2CPP timed (V02-F06, E5).
 
 ### STR-12: Map hot string keys to integers at load; where strings stay, a `switch` beats a small `Dictionary`, and deduplicate with your own table
 - Class: default, benchmark-dependent
@@ -175,6 +181,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/workflows/perf-review-method.md:63 (fixes.md: knowledge/workflows/perf-review-method.md L63 "hand-rolled loops"); knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: the span overload allocation and the SWAR filter).
 - Verify: the Z131-F05 probe in an IL2CPP Release player.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns the Z131-F05 SWAR first-and-last-character filter against `IndexOf(value)` and the hand loop in an IL2CPP Release player; changes: the benchmark-dependent class, the Backends line ("IL2CPP same IL, untimed") and the fixes.md Conflicts entry (perf-review-method.md L63).
+- Verify result (2026-12-18, class C probed): the SWAR filter kept its advantage on IL2CPP: 64 KB haystack 11.4 against 26.1 µs for span `IndexOf` over bytes (Mono 26.8 against 62.2 µs), 2.3x on both, and 3.2x (Mono) and 5.2x (IL2CPP) against a char span search; "2-8x" should read about 2-3x against a byte search on mixed text (the gain depends on how often the needle's first character occurs); the span `IndexOf(value, StringComparison)` allocation holds on both (211-227 B per call); Backends: IL2CPP timed; the class stays benchmark-dependent (V02-F07, E5).
 
 ### STR-14: Search for character sets with a lookup table or `string.IndexOfAny(cachedArray)`; never the span `IndexOfAny(values)` overloads in a slicing loop
 - Class: hard (the span overloads in loops), benchmark-dependent (table against bitmap)
@@ -191,6 +198,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/workflows/perf-review-method.md:63 (fixes.md: knowledge/workflows/perf-review-method.md L63 already cites Z131-F09); knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: set search).
 - Verify: IL2CPP timings; table against bitmap with a cold cache.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns Z131-F09 (`bool[128]` table against two-`ulong` bitmap against `IndexOfAny(char[])`) on IL2CPP and with the table evicted between scans; changes: the table-against-bitmap advice and the open Conflicts entry (Character-set tables), plus the Backends line.
+- Verify result (2026-12-18, class C probed): warm, the pointer-walked `bool[128]` table stayed fastest on both backends (64K chars: Mono 166 against 218 µs for the two-`ulong` bitmap, IL2CPP 38 against 101 µs); with 16 MB flushed before each 256-char scan the bitmap won (Mono 1,350 against 1,442 ns, IL2CPP 783 against 1,200 ns), which settles the Character-set tables conflict as table for hot loops, bitmap for occasional scans on cold memory; `string.IndexOfAny` was 7x (Mono) and 9x (IL2CPP) slower than the table; Backends: IL2CPP timed (V02-F08, E5).
 
 ### STR-15: Write constant tokens and ASCII tests in C# 9 forms: static byte-span properties, explicit `SequenceEqual`, one-line range tests
 - Class: hard (`span == "literal"` compares references), default (the rest)
@@ -203,6 +211,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (extends; missing: C# 9 forms for constant tokens and the `span == "literal"` trap).
 - Verify: the 64-bit constant compare is not timed on Unity.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times the 64-bit constant compare (`Unsafe.As<char, ulong>` read, case-fold form) against `SequenceEqual` and a char loop on Mono and IL2CPP; changes: the "one 64-bit compare" advice, its Mono-only typed-read condition and the Backends line.
+- Verify result (2026-12-18, class C probed): the typed-read condition holds (Mono: `Unsafe.As` read 1.48 ns against 7.4 ns for `ReadUnaligned` and 24.5 ns for `MemoryMarshal.Read`; IL2CPP 0.89-1.1 ns for all three), but one 64-bit compare beat four explicit char compares by only 1.07x on Mono (1.59 ns) and 1.46x on IL2CPP (1.29 ns); both beat `SequenceEqual` (28.4/2.0 ns) and span `Equals(Ordinal)` (37/9.8 ns); recommend explicit char compares or the typed read over the span helpers, and drop the 64-bit compare as a speed claim on Mono; Backends: timed on both (V02-F09, E5).
 
 ### STR-16: Tokenize with `IndexOf` plus `Slice` or a `ref struct` tokenizer instead of `Split`; use `Replace(char, char)` and array overloads of `Join`
 - Class: default
@@ -220,6 +229,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:3 (agrees: span parsing end to end; missing: `Split`, `Replace` and `Join` costs and the tokenizer).
 - Verify: rerun F02-F12 on an idle machine; IL2CPP timings.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" reruns `Split`, `Join`, `Replace`, `Concat`, `IndexOf`, `Substring` and span `IndexOfAny` on an idle machine in Mono and IL2CPP players; changes: the F02-F12 numbers (1,395 ns, 2,239 against 909 ns) and the Backends line. The tokenizer against `Split` on IL2CPP is already timed (J09-F08, E5).
+- Verify result (2026-12-18, class C probed): replace F02-F12's figures with quiet-machine player figures: `Split(',')` of 10 tokens Mono 1,817 ns and 433 B against 275 ns for an `IndexOf`/`Slice` loop, IL2CPP 1,163 ns and 608 B against 39 ns; `Replace(string)` 1,649 against 293 ns for `Replace(char)` (IL2CPP 418 against 167); `Join` over `IEnumerable` 661 against 303 ns over an array (403 against 156); `Concat` of 2/4/5 parts 172/231/562 ns (85/128/294); `IndexOf(char)` 0.40 (0.20) ns per char; `Substring` 154 (82) ns; `Trim` 198 (119) ns; span `IndexOfAny` of three chars 1,629 against 771 ns for `string.IndexOfAny(char[3])` (1,308 against 577); Backends: Mono and IL2CPP players timed (V02-F10, E5).
 
 ### STR-17: Encode and decode text into reused buffers, use `Encoding.UTF8` even for ASCII, and validate with a strict `UTF8Encoding`
 - Class: default
@@ -259,6 +269,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/unity-api/code-hygiene.md:21 (contradicts; fixes.md: knowledge/unity-api/code-hygiene.md L21, with the same open conflict).
 - Verify: a Mono player and Editor probe that constructs a `Compiled` regex with and without `MONO_REGEX_COMPILED_ENABLE` and checks construction time or emitted dynamic methods.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" Mono Release player, plus "Editor-only", constructing a `Compiled` regex with and without `MONO_REGEX_COMPILED_ENABLE` and counting emitted dynamic methods and construction time; changes: the "disputed" clause, the "Compiled buys nothing by default" title and the open Conflicts entry (E03-F16 against C12-F11 and E05-F16).
+- Verify result (2026-12-18, class C probed): settled for E03-F16: in Mono players and the Editor `RegexOptions.Compiled` creates no compiled runner (`UseOptionC()` false, `factory` null, match time 2,663 against 2,696 ns interpreted) unless `MONO_REGEX_COMPILED_ENABLE` is set (then `CompiledRegexRunnerFactory`, 210 µs and 38 KB per construction, matching 1.5x faster); IL2CPP ignores it even with the variable; drop "disputed" and close the Conflicts entry; the title holds (V02-F11, E5).
 
 ### STR-20: Route `Debug.Log` through a `[Conditional]` wrapper and turn stack traces off per log type in release
 - Class: hard (the wrapper), backend-specific (stack trace cost)
@@ -346,6 +357,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/design/scriptableobjects-runtime.md:28 (agrees); missing in knowledge/unity-api/serialization.md: `JsonUtility` allocation behavior and null fields.
 - Verify: time and allocation of `ToJson` and `FromJsonOverwrite` on both backends; whether `JsonUtility` honors `[SerializeReference]`.
 - Verify result (2026-12-17, class C, kept (timing and allocation) and C, kept (`[SerializeReference]`): probe to build: "managed player" times and GC-deltas `ToJson`, `FromJson`, `FromJsonOverwrite` on Mono and IL2CPP, and with a polymorphic `[SerializeReference]` field round-trips it in the Editor ("Editor-only"); the Manual page json-serialization.html says only that the same serializer rules apply and gives no `[SerializeReference]` statement, so reading does not settle it (E1); changes: the zero-allocation claim for `FromJsonOverwrite`, the null-field advice and the Do-not-apply clause on polymorphism.
+- Verify result (2026-12-18, class C probed): `FromJsonOverwrite` allocated 0 B for value fields and for existing nested objects (it keeps the instance), but re-created `[SerializeReference]` objects on every overwrite (16 items: 573 B Mono, 765 B IL2CPP); `JsonUtility` honors `[SerializeReference]` in players and the Editor (type triple in a `references` block; subclasses and null restored) at 3-4x the time of inline fields, so the Do-not-apply clause should not exclude polymorphism; the null-field advice holds, and `FromJson` creates class fields even when the JSON omits them; six value fields: `ToJson` about 2.0/1.8 µs, `FromJsonOverwrite` 1.6/1.7 µs (Mono/IL2CPP) (V02-F12, E5).
 
 ### STR-27: For System.Text.Json in 6.6, use generated contexts in Default or Serialization mode with a reused `Utf8JsonWriter`; keep floats out of hot JSON
 - Class: default
@@ -373,6 +385,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/zero-gc/serialization-packets.md:3 (missing condition; fixes.md: knowledge/zero-gc/serialization-packets.md L3 cites J05-F12); knowledge/compiler-runtime/aot-prohibitions.md:4 (agrees: no reflection on hot paths).
 - Verify: player timings (these are hosts and standalone builds); ARM64.
 - Verify result (2026-12-17, class C, kept (player timings) and D (ARM64 part): probe to build: "managed player" reruns J05-F12 (typed store, `WriteUnaligned`, `BinaryPrimitives`, 12-byte struct) in Mono and IL2CPP Release players; changes: the cited per-int figures, the Backends line ("standalone hosts, not players") and the condition on `BinaryPrimitives`. D: hardware-limited (ARM64); the rule states the limit.
+- Verify result (2026-12-18, class C probed): Mono player figures match the host (typed store 1.0, `WriteUnaligned` 1.9, `BinaryPrimitives` 13-16 ns per value, 12-byte struct `WriteUnaligned` 10.0 against 2.3 ns typed), so the Mono condition holds; IL2CPP player: stores 0.5-1.1 ns, `BinaryPrimitives` 0.76 ns on a hoisted span but 7.9 ns with `AsSpan(offset)` per value (not the cited 2.51 ns); replace the IL2CPP column and the Backends line ("standalone hosts, not players") (V02-F14, E5).
 
 ### STR-29: Choose the wire encoding by data shape: varint with zigzag for small integers, fixed width for floats and data read in place
 - Class: default
@@ -442,6 +455,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/zero-gc/library-selection-more.md:15 (fixes.md: knowledge/zero-gc/library-selection-more.md L15); missing: no knowledge line covers streams or compression (E08-F16 names knowledge/gc-allocation/pooling.md as its overlap).
 - Verify: block I/O timings in 6.6 players (K07-F19 is from 2016); the copy cost of span overloads on `FileStream`.
 - Verify result (2026-12-17, class C, kept: probe to build: "managed player" times 4 KB block against single-byte `ReadByte`/`WriteByte` on `FileStream` and `MemoryStream`, and `Read(Span<byte>)` against `Read(byte[])`, in Mono and IL2CPP Release players; changes: the 38x and 205x 2016 figures and the Backends line.
+- Verify result (2026-12-18, class C probed): block I/O beats single bytes by 8-9x on `FileStream` (Mono read 0.69 against 6.07 ns per byte, write 0.90 against 7.03; IL2CPP 0.59 against 5.09 and 0.80 against 6.47) and by 84-144x on `MemoryStream`, so replace the 2016 38x/205x figures; `Read(Span<byte>)` on `FileStream` cost 7-11% more time and 0 B per call in steady state (8 KB re-rented after a collection); base `ReadByte`/`WriteByte` allocate 48 B per call on both backends; Backends: timed in Mono and IL2CPP players (V02-F15, E5).
 
 ### STR-34: For large text inputs in Burst, index the structure in one branch-free SIMD pass, then visit only the indexed bytes
 - Class: default, benchmark-dependent
