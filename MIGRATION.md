@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.13: six `knowledge/workflows/` topics and two `knowledge/physics/` topics corrected for Unity 6.6
+  (method-group delegates under C# 9, GC conditions for a loading-screen collect, TMP `text` setter,
+  release-player verification, runtime premises and `Span<T>` without unsafe, Physics2D NonAlloc,
+  `ContactEvent` against callbacks); no file added or renamed.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
