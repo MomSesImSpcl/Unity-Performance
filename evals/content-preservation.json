@@ -378,15 +378,15 @@
   ],
   "skills/csharp-zero-gc/references/core-rules.md": [
    "feb25c89900bc5eb",
-   "aaab450c681a34ee",
+   "9381ed06a148ccf3",
    "a5baae6db692fb63",
    "1fd784cf53aeb18c",
    "2a4af0e1b2532074",
    "9d5324986749863c",
-   "50eaaa25741dd897",
+   "ab7391ab4c9aafbd",
    "912ba8e4a1de92ef",
    "9352ecf5eb3c2067",
-   "8a1b84fb81f82479",
+   "59d737866a27650d",
    "12f26b422ff4ce7e",
    "9fb11bd52b9111f7",
    "fe0d58ca1b379a0e",
@@ -457,9 +457,9 @@
    "be16aa63fc353871",
    "e29ec05f45a8ff14",
    "4f44232f5eaa856e",
-   "2b998c37ae3f148d",
+   "04f204dc9cf1cd79",
    "e973423a4ba4a51b",
-   "5efa661ebb687c3a"
+   "87523b79f7a05070"
   ],
   "skills/csharp-zero-gc/references/independent-review.md": [
    "414120a68a9379df",
@@ -498,18 +498,18 @@
    "41397ff181ad6c59",
    "28e24f207870979d",
    "12eb2d2fac56ea4b",
-   "9800d5b5c84806c5",
+   "550568b1c89b7ee9",
    "f185f1333ee10e98",
    "f7d1fdcdc94bec6c",
    "a651e09b4edb5cb5",
    "4a4e335ce0c74e3b",
-   "f3f389721c46f2d5"
+   "2716e2ea2584e3bb"
   ],
   "skills/csharp-zero-gc/references/zero-alloc-patterns.md": [
    "c2600464304f52a8",
    "a8343e588b6ec9f7",
    "28f1fc17cc8612aa",
-   "78b5298b4a375e8d",
+   "995ba5ffcd00ac4c",
    "0d3623254a13451a",
    "205fab453062ab0e",
    "021fb596db81e6d0",
@@ -520,8 +520,8 @@
    "d10b36aa74a59bcf",
    "f1b901847390b0ed",
    "9c3b3cb849766a4c",
-   "c9d68ef3beee8a4c",
-   "c2b805b8baa488f6",
+   "5925d5c71c4672f1",
+   "041e21a3b033332c",
    "04fa080faa0c88d1",
    "39a0e164bb6d9b15",
    "01ff06a032976849",
@@ -567,11 +567,11 @@
    "7247e1c3e391e15c",
    "f25a28919f08382e",
    "6be76c609705e5a6",
-   "260eea83b0bd6b13",
+   "94c6563a10a0fb4c",
    "212a6d61e5af3cf1",
    "9e2610214f0a047d",
    "823af2ba8607ef83",
-   "5456fbda7a6fcc10"
+   "c44f441c37612cfc"
   ],
   "skills/unity-performance/references/baseline-antipatterns.md": [
    "faaa7383767d10bf",
