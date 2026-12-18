@@ -2,6 +2,8 @@
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
+- 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
+  fail to compile for the experimental ARMV9A target in Burst 2.0.0 (Unity 6.6).
 - 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
   comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
 
