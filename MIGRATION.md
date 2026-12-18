@@ -63,6 +63,10 @@
   and diagnostics, Mono-capable targets, write-barrier cost, Mathematics docs, `Vector<T>` in Unity).
   New topics `compiler-runtime/il2cpp-generic-virtual-depth.md` and `authoring/unity-test-framework.md`
   (the Test Framework section moved out of `authoring/debugging-testing.md`).
+- 2.15.17: ten `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`Camera.main` cost, obsolete
+  `FindObjectOfType` and Physics2D NonAlloc, closures at scope entry and C# 9 method groups,
+  `stackalloc` on Mono, `ArrayPool<T>.Shared` trimming and locks, returning pooled buffers, `is null`
+  on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
