@@ -38,6 +38,10 @@
   `knowledge/platforms/web-simd-threads.md` (SIMD128 per setting, managed threads on Web), and,
   split for size, `knowledge/platforms/mobile-profiling.md` (from `mobile.md`) and
   `knowledge/platforms/android-graphics.md` (from `android-runtime.md`).
+- 2.15.11: seven `knowledge/design/` topics corrected for Unity 6.6 (interface calls, boxing
+  and `sealed` dispatch, `UnityEvent` costs and custom delegates, records, default interface
+  members, `IEnumerable<T>` parameters on hot paths, pool trade-offs, `HashSet` order); no file
+  added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

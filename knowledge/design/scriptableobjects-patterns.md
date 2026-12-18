@@ -18,7 +18,7 @@ public abstract class RuntimeSet<T> : ScriptableObject
 }
 ```
 
-- Membership is a `HashSet` (O(1)), not `List.Contains` before `Add` (hidden O(N), [A2](../algorithms/antipatterns-a1-a6.md)). Need order or index access: a `List` where each member stores its index and removal swaps the last element into the gap.
+- Membership is a `HashSet` (O(1)), not `List.Contains` before `Add` (hidden O(N), [A2](../algorithms/antipatterns-a1-a6.md)); its iteration order is unspecified. Need order or index access: a `List` where each member stores its index and removal swaps the last element into the gap.
 - `GetEnumerator` returns the struct enumerator, so `foreach` doesn't allocate. Don't expose the set as an interface (boxed enumerator) or the mutable collection. Members must not join or leave during iteration.
 - An asset can't serialize scene objects: a serialized list shows "Type mismatch" in the Inspector. Keep the collection non-serialized, as above.
 - The owner calls `Clear()` at session start; with domain reload off the set keeps last session's (destroyed) entries.
