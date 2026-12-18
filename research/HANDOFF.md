@@ -365,6 +365,7 @@ Consolidated list: `research/fixes.md` (2026-12-12; 525 entries over 141 files: 
 - 2026-12-18 (Mark): PR #45 (V01 knowledge fixes, 2.15.19) waits for three V02 probes (ArrayPool<char> trimming on IL2CPP, ALLOC-06 garbage burst, ALLOC-28 GetHashCode int-only vs long struct); then apply: ZString lines hedged or corrected by the ArrayPool<char> result, boxing.md L18 wording matching V01-F10 and Z680-F01 (or the new result), gc-modes-heap-behavior L5 claim stays out unless the garbage-burst probe shows it; then merge.
 - 2026-12-18 (Mark): downloads approved for the V02 leftovers: NetEscapades.EnumGenerators (STR-08 Editor part), FlatSharp 7.9.0 (STR-31), protobuf-net (COMPAT-26); they run in the probe batch after V03.
 - 2026-12-18 (Mark, ~13:00 local): ALGO-40 may install NuGetForUnity plus every NuGet dependency MasterMemory 4.0.0 and MessagePack v4 pull (scratch project only, untrusted, new empty folder). Mark installed the Windows IL2CPP module for 6000.3.22f1 himself, so ALGO-11 runs IL2CPP there too.
+- 2026-12-18 (Mark, V02 fold questions): STR-27 is hard for IL2CPP builds (reflection-based System.Text.Json silently writes `{}` from Medium stripping, V02-F13; `link.xml`/`[Preserve]` untested), default on Mono; the rule says caching `JsonSerializerOptions` saves time as well as the allocation (V02-F13 replaces the M02-F20 "no slower" settlement for players). Applied in a3a5375 (merged STR-27, fixes.md serialization-packets JSON gap entry, waits with that file for UNSAFE-12/18).
 
 ## Open decisions
 
