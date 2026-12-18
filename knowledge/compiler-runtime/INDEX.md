@@ -14,3 +14,4 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [AOT prohibitions](aot-prohibitions.md): Reflection.Emit, expression trees, runtime generics, reflection cost, generic code size
 - [IL2CPP and compile time settings](il2cpp-compile-time.md): Master configuration, managed stripping, sealed, value-type generics
 - [IL2CPP generics and limits](il2cpp-generics-limits.md): generic sharing, fallback, restrictions, check defaults
+- [IL2CPP generic virtual methods and depth limit](il2cpp-generic-virtual-depth.md): per-call lookup, shared code past 6 nesting levels, interface code-size growth

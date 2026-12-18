@@ -2,10 +2,78 @@
 
 ## Twenty-fourth follow-up: verified knowledge fixes
 
-- 2.15.14: ten `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`Camera.main` cost, obsolete
+- 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
+  coroutine and `Awaitable`/UniTask costs, heap shrinking and write barriers, `StringBuilder`
+  numbers and ZString, Physics2D and material APIs); no file added or renamed.
+- 2.15.5: five `knowledge/measurement/` topics corrected for Unity 6.6 (Development and
+  Deep Profiling Support player costs, `-deepprofiling` and the Android activity, Profiler
+  frame count and `Others`, Project Auditor as a built-in module with its rules package,
+  critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
+  `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
+  Mono JIT frames).
+- 2.15.6: seven `knowledge/unity-api/` topics corrected for Unity 6.6 (`Camera.main` and lookup
+  caching, delegate and interpolation allocation, Physics2D queries, `[Conditional]` limits,
+  `Task.Delay` timers, Update, transform and `Instantiate` costs, stack trace defaults, token
+  cancellation cost, float precision). New topic `knowledge/unity-api/code-hygiene-logging-async.md`
+  takes the logging, Regex and async sections of `code-hygiene.md`.
+- 2.15.7: four `knowledge/zero-gc/` topics corrected for Unity 6.6 (library conditions for UniTask,
+  Awaitable, ZString, ZLinq, MemoryPack, R3 and `ArrayPool`; number cache, ZString buffer and
+  `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
+  static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
+  zero-gc index) holds the library conditions the selection table has no room for.
+- 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
+  selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
+- 2.15.8: four `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`params` and enum keys,
+  `stackalloc` on Mono, Mono exception regions, Physics2D and `Awaitable`, statics cleanup errors
+  and `.globalconfig`, `Transform` loops, `WaitForSecondsRealtime`, `[Conditional]` symbols, loop
+  hoisting per backend); no file added or renamed.
+- 2.15.9: six `knowledge/jobs-burst-dots/` topics corrected for Unity 6.6 (job worker
+  count and safety checks, batch query commands and obsolete `NavMeshQuery`, background
+  thread costs, Entities 6.6 labels and chunk capacity); new topic
+  `knowledge/jobs-burst-dots/ecs-chunk-design.md`; no file renamed.
+- 2.15.10: seven `knowledge/platforms/` topics corrected for Unity 6.6 (Web exceptions, WebAssembly
+  2023 default and Code Optimization trade-off, Web heap limits and native containers, Android job
+  worker count, Adaptive Performance providers, mobile figures without a source softened, VTune,
+  symbols and Mono JIT frames on PC, iOS script call optimization and generic sharing); new topics
+  `knowledge/platforms/web-simd-threads.md` (SIMD128 per setting, managed threads on Web), and,
+  split for size, `knowledge/platforms/mobile-profiling.md` (from `mobile.md`) and
+  `knowledge/platforms/android-graphics.md` (from `android-runtime.md`).
+- 2.15.11: seven `knowledge/design/` topics corrected for Unity 6.6 (interface calls, boxing
+  and `sealed` dispatch, `UnityEvent` costs and custom delegates, records, default interface
+  members, `IEnumerable<T>` parameters on hot paths, pool trade-offs, `HashSet` order); no file
+  added or renamed.
+- 2.15.12: six `knowledge/zero-gc/` topics corrected for Unity 6.6 (C# 9 feature list, Unity 6
+  memory counters and the `GC Allocated In Frame` byte counter, `ArrayPool<T>.Shared` limits,
+  MemoryPack's 2022.3.12f1 minimum, `ObjectPool` `maxSize` and reference-slot clearing, prefab
+  keys without `GetInstanceID()`, ECS structural changes, `Task` against UniTask and `Awaitable`
+  suspension, the `GCMode.Disabled` soak check); unsourced figures removed and the single pool API
+  worded as a recommended default; no file added or renamed.
+- 2.15.13: six `knowledge/workflows/` topics and two `knowledge/physics/` topics corrected for Unity 6.6
+  (method-group delegates under C# 9, GC conditions for a loading-screen collect, TMP `text` setter,
+  release-player verification, runtime premises and `Span<T>` without unsafe, Physics2D NonAlloc,
+  `ContactEvent` against callbacks); no file added or renamed.
+- 2.15.15: eight `knowledge/measurement/` topics corrected for Unity 6.6 (Development player
+  timings, Burst as a third code generator, frame-rate rows and battery wording, the resolution
+  test and Highlights module, plug-in memory and `GC Allocated In Frame`, heap shrinking per
+  backend, periodic spikes, peak memory per platform, sampling overhead, Profile Analyzer 1.4.2);
+  no file added or renamed.
+- 2.15.16: `compiler-runtime`, `algorithms`, `authoring`, `guides`, `packages` and `span-simd-concurrency`
+  topics corrected for Unity 6.6 (Emit and expression trees under IL2CPP, source-generator setup,
+  generic virtual calls and the generic depth limit, complexity conditions, build symbols for asserts
+  and diagnostics, Mono-capable targets, write-barrier cost, Mathematics docs, `Vector<T>` in Unity).
+  New topics `compiler-runtime/il2cpp-generic-virtual-depth.md` and `authoring/unity-test-framework.md`
+  (the Test Framework section moved out of `authoring/debugging-testing.md`).
+- 2.15.17: ten `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`Camera.main` cost, obsolete
   `FindObjectOfType` and Physics2D NonAlloc, closures at scope entry and C# 9 method groups,
   `stackalloc` on Mono, `ArrayPool<T>.Shared` trimming and locks, returning pooled buffers, `is null`
   on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
+
+## Twenty-third follow-up: Burst compiler bug warnings
+
+- 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
+  fail to compile for the experimental ARMV9A target in Burst 2.0.0 (Unity 6.6).
+- 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
+  comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
 
 ## Twenty-second follow-up: package-first development
 

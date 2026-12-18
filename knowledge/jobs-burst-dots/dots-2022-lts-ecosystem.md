@@ -1,6 +1,6 @@
 ## DOTS ecosystem notes (2022 LTS edition)
 
-Status text below is from the e-book written in spring 2024 for Unity 2022 LTS. Check each package in Unity 6 before relying on it. Adoption test: [ECS / DOTS](ecs-dots.md).
+Historical: the status text below is from the e-book written in spring 2024 for Unity 2022 LTS and was not re-checked for Unity 6.6, where Entities, Entities Graphics and Unity Physics ship with the Editor as version 6.6.0. Check each package before relying on it. Adoption test: [ECS / DOTS](ecs-dots.md).
 
 ### Mixing with GameObject systems
 - Entities are compatible with GameObject data, so systems without native ECS support at that time (animation, navigation, input, terrain) stay usable.

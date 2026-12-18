@@ -10,7 +10,8 @@ Open when an Android or iOS build exceeds a store or download limit. Also open [
 
 ### iOS
 - Create the final build with **Product > Archive** in Xcode (release configuration, debug symbols stripped). Keep a margin under the 200 MB over-the-air limit (users can override it since iOS 13).
-- Player settings: **Strip Engine Code** on, script call optimization **Fast but no exceptions**, API Compatibility Level **.NET Standard**; remove unneeded dependencies; avoid generic containers with value types.
+- Player settings: **Strip Engine Code** on, script call optimization **Fast but no exceptions** (per the Manual it disables exception handling for speed, at the expense of limited compatibility), API Compatibility Level **.NET Standard**; remove unneeded dependencies.
+- Generic containers with value types add generated code per type. Only when the build is size-bound: avoid them, or set IL2CPP Code Generation to **Optimize for code size and build time** (one shared body for all value types), which makes generic code slower (a hand loop over `List<int>` ran 3-5x slower on Windows x64); keep hot loops non-generic over arrays or spans.
 - Stripping can remove classes the app needs: run the stripped build on the simulator and read the Xcode console.
 - Manual figures: an empty project is about 20 MB in the App Store without size work and under 12 MB with code stripping (zipped, with DRM).
 - **App thinning**: on-demand resources (ODR) and **app slicing** (AssetBundle variants, lowercase names, chosen by device, memory, graphics (Metal) or display color space; needs Use On Demand Resources and a Variant map). Build slice bundles uncompressed.

@@ -3,13 +3,13 @@
 Source: Unity's DOTS e-book, 2022 LTS edition; check names against your Unity 6 package versions. Basics: [C# Job System](job-system.md), [Burst](burst.md).
 
 ### Job lifecycle
-- The job system keeps one worker thread per extra core (8 cores: 1 main + 7 workers). An idle worker takes the next job from the queue; a started job runs to completion and is never preempted.
+- By default the job system keeps one worker thread per logical processor minus one (12 logical processors, 6 cores with SMT: 11 workers in Mono and IL2CPP release players on Windows x64; other platforms and big.LITTLE not checked). `JobsUtility.JobWorkerCount` can be set at run time, and on Android Unity changes it when the OS reports a change in available cores. An idle worker takes the next job from the queue; the job scheduler never preempts a started job, but the OS still schedules the worker threads, moves them between cores and can take performance cores away.
 - **Only the main thread** schedules jobs (not jobs from jobs) and calls `Complete()`. After `Complete()` returns, the job's data is safe on the main thread and for newly scheduled jobs.
 - Safety checks throw when you schedule a job whose data conflicts with another job. Fix it with a dependency ([job system](job-system.md)): B starts only after A finished. Completing a job also completes every job it depends on, directly and indirectly.
 - Many engine features use the job system too, so the Profiler shows more worker jobs than your own.
 
 ### Collection kinds (Collections package)
-- `Native*` types run safety checks: they throw if not disposed or if used unsafely across jobs. `Unsafe*` types run no checks ([Native over Unsafe](job-system.md)).
+- `Native*` safety checks (dispose tracking, errors for data used unsafely across jobs) exist only where `ENABLE_UNITY_COLLECTIONS_CHECKS` is defined, which is the Editor; in players, Development builds included, `Native*` and `Unsafe*` run the same unchecked code. `Unsafe*` types have no safety handle but keep the bounds and capacity checks wherever `ENABLE_UNITY_COLLECTIONS_CHECKS` or `UNITY_DOTS_DEBUG` is defined; in Burst these checks also follow Burst's safety-check setting ([Native over Unsafe](job-system.md)).
 - The remaining types are small pointer-free structs: nothing allocated, no `Dispose`, no thread-safety issue.
 - Unmanaged collections add no GC pressure, but every one you create must be disposed.
 - `Allocator.Persistent`: costlier than `Temp`, lives until disposed, can be large and passed into jobs. `Temp` and the others: [job system](job-system.md), [ECS systems](ecs-systems.md).
