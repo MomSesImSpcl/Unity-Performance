@@ -10,13 +10,13 @@ The cost of calling a small function isn't the `call` itself — it's that the c
 ```csharp
 using System.Runtime.CompilerServices;
 
-[MethodImpl(MethodImplOptions.AggressiveInlining)]   // a hint, not a command; the JIT still refuses when the body is too large or too branchy (dotnet/runtime#41692)
+[MethodImpl(MethodImplOptions.AggressiveInlining)]   // CoreCLR: a hint, not a command; the JIT still refuses when the body is too large or too branchy (dotnet/runtime#41692); IL2CPP and Mono differ (below)
 public static float Sq(float x) => x * x;
 
 [MethodImpl(MethodImplOptions.NoInlining)]           // the reverse: forbid inlining large cold functions so they don't bloat hot ones
 static void ThrowHelper() => throw new InvalidOperationException();
 ```
 
-- Applicability: .NET ✅ / IL2CPP ✅ (translated to a C++ inline hint, usually more aggressive) / Mono ⚠️ weak.
-- **Hoisting the throw path out is the standard move**: write `if (bad) ThrowHelper();` inside the hot function. The JIT almost never inlines a method containing a `throw` (the expanded code is large and inflates the caller), so moving it into a separate cold function lets the hot function inline again (this is the ThrowHelper pattern used throughout the BCL).
+- Applicability: .NET ✅ / IL2CPP: a force on clang targets, a hint on MSVC; plain methods are left to the C++ compiler / Mono ⚠️ weak: plain callees inline only up to 20 IL bytes, the attribute does not lift that for every method, and many math calls never inline. Details per backend: [inlining on IL2CPP and Mono](inlining-mono-il2cpp.md).
+- **Hoisting the throw path out is the standard move**: write `if (bad) ThrowHelper();` inside the hot function. CoreCLR's JIT almost never inlines a method containing a `throw` (the expanded code is large and inflates the caller), so moving it into a separate cold function lets the hot function inline again (this is the ThrowHelper pattern used throughout the BCL). On Mono and IL2CPP the helper pays only under conditions: [throw helpers per backend](inlining-mono-il2cpp.md).
 - Verification: use BenchmarkDotNet's DisassemblyDiagnoser to see whether the `call` disappeared.

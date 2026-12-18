@@ -29,3 +29,5 @@ ref var slot = ref grid[Index(x, y)];  slot.hp -= dmg;   // no 24 B+ copy in and
 // readonly struct + in parameters: eliminates defensive copies
 // (note that `in` on a non-readonly struct is actually slower)
 ```
+
+P/Invoke marshaling and native call costs per backend: [P/Invoke and native calls](function-pointers-interop.md).

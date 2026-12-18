@@ -105,6 +105,19 @@
   "Returning buffers" bullet moved from `write-zero-alloc-strings-closures-buffers.md` to
   `write-zero-alloc-pools-boxing-logging.md` to make room for the enum-text link. README topic count
   updated to 313 (median 2.5 KB).
+- 2.15.23: seventeen `authoring/`, `compiler-runtime/`, `csharp-rules/`, `gc-allocation/`, `memory-layout/`
+  and `zero-gc/` topics corrected from Unity 6.6 compiler and runtime probes (struct passing by value
+  against `in` per ABI and backend, `sealed` not devirtualizing on IL2CPP or Mono, `AggressiveInlining`
+  and throw helpers per backend, conditional moves and hot/cold helpers under MSVC Release and Master,
+  class-init tests and static fields in loops, small lookup tables, System.Linq code size per site,
+  delegate invoke cost per shape, `UNITY_64` replaced by `sizeof(IntPtr)`, UniTask runners on IL2CPP,
+  block copies, `GCHandle` and weak lookups). New topics `compiler-runtime/inlining-mono-il2cpp.md`
+  (inlining limits, Mono math calls, `static readonly` folding and throw helpers per backend, split to
+  keep `inlining.md` under the size limit) and `compiler-runtime/function-pointers-interop.md` (P/Invoke
+  marshaling and native call cost per backend, split to keep `function-pointers.md` under the size
+  limit). The UniTask cancellation and PlayerLoop figures left `zero-gc/library-selection-costs.md` to
+  make room; they stay in `gc-allocation/coroutines-async.md`. README topic count updated to 315
+  (median 2.5 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
