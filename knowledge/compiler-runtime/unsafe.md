@@ -2,9 +2,13 @@
 
 Entry conditions: L2–L4 are done and you're still short of the last stretch, and the function has complete test coverage.
 
+Pointers, `fixed`, pointer `stackalloc` and function pointers need an unsafe context, enabled per assembly: Allow 'unsafe' Code in Player Settings (predefined assemblies such as Assembly-CSharp) or `allowUnsafeCode` in the asmdef. `Span<T>` with `stackalloc` does not need it.
+
 ```csharp
 // Legitimate use 1: reinterpreting bulk data (network packet → struct array), zero copy:
 ReadOnlySpan<Quote> quotes = MemoryMarshal.Cast<byte, Quote>(packetBytes);
+// Cast throws if either type is or contains a reference, and silently drops a tail shorter than one Quote: check that
+// packetBytes.Length is a whole number of Quotes first.
 // Never read a bool field of Quote: validate the raw byte first (raw != 0, or reject anything but 0 and 1). A byte of 2
 // takes if (b) but is unequal to true on Mono and in IL2CPP fields and array elements, an IL2CPP bool parameter turned
 // b ? 1 : 0 into 2 (MSVC; other C++ compilers may differ), and Burst read a NativeArray<bool> element of 2 as false.
@@ -19,9 +23,11 @@ unsafe {
     }
 }
 
-// Toolbox: Unsafe.As / Unsafe.Add / MemoryMarshal.GetReference / GetArrayDataReference
+// Toolbox: Unsafe.As / Unsafe.Add / MemoryMarshal.GetReference (MemoryMarshal.GetArrayDataReference is missing in
+// Unity 6.6: use MemoryMarshal.GetReference(array.AsSpan()) or fixed)
+// Unity-native: UnsafeUtility.As / AsRef / AddressOf / ReadArrayElement / MemCpy; NativeArray: GetUnsafePtr (NativeArrayUnsafeUtility)
 // Fixed buffers (a fixed-length array embedded in a struct): public unsafe fixed byte Name[32];
-// — for interop and network packet layout
+// — for interop and network packet layout; without unsafe code: FixedString and FixedList (Collections package)
 ```
 
 **Discipline**: unsafe code must — (1) be wrapped in the smallest possible function that exposes a safe signature outward (taking a Span, not a pointer); (2) document its safety preconditions in a comment; (3) keep a safe reference implementation alongside it (with a unit test cross-checking that both produce the same result); (4) only be reached for after you've confirmed the safe Span/MemoryMarshal APIs can't do it (in 90% of cases the safe API is already the same speed; in Windows x64 players the safe bit converters such as `BitConverter.SingleToInt32Bits` cost the same as `Unsafe.As` or a pointer cast on Mono and IL2CPP, but a `BinaryPrimitives` read cost 18x `Unsafe.As` on Mono and 1.2x on IL2CPP: [serialization and packets](../zero-gc/serialization-packets.md)).

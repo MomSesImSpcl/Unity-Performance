@@ -2,8 +2,10 @@
 
 ```csharp
 // delegate*: no object header, no closure; an indirect call whose target is never inlined — for hot callback tables
-unsafe delegate*<int, int, int> op = &Add;      // only static methods can be taken
-int r = op(1, 2);                                // Mono and IL2CPP (Unity 2021.2+): ≈ a direct call with the pointer taken once
+unsafe {                                         // an unsafe block or method; needs Allow 'unsafe' Code or the asmdef's allowUnsafeCode
+    delegate*<int, int, int> op = &Add;          // only static methods can be taken
+    int r = op(1, 2);                            // Mono and IL2CPP (Unity 2021.2+): ≈ a direct call with the pointer taken once
+}
 static int Add(int a, int b) => a + b;
 // Default on both backends: take &M once, after the target has run, into a static readonly field or startup table (costs nothing).
 // Mono: each &M evaluation is a runtime helper call (43 ns per loop iteration in a Windows x64 player); a pointer taken before

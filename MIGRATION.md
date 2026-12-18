@@ -94,7 +94,10 @@
   corrected from Unity 6.6 interop and serialization probes (bool and enum validation before
   `MemoryMarshal.Cast`, `BinaryPrimitives` and bit-converter cost per backend, the `decimal` bits note,
   function-pointer cost and identity per backend, `[UnmanagedCallersOnly]` on Windows x64, pinning cost,
-  writing `static readonly` data, IL2CPP callbacks from native threads, MasterMemory 4.0.0 on IL2CPP).
+  writing `static readonly` data, IL2CPP callbacks from native threads, MasterMemory 4.0.0 on IL2CPP, the
+  unsafe context per assembly and the function-pointer snippet's `unsafe` block, `GetArrayDataReference`
+  missing in 6.6, the `MemoryMarshal.Cast` reference check and dropped tail, Unity-native unsafe helpers
+  and `FixedString`/`FixedList`).
   New topics `zero-gc/serialization-packets-libraries.md` (FlatSharp modes and `UnityNativeArray` vectors,
   protobuf-net on IL2CPP), `zero-gc/library-selection-more-costs.md` (MasterMemory install and limits, split
   to keep the table under the size limit), `csharp-rules/enum-text.md` (enum text cost and generated
