@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.10: seven `knowledge/platforms/` topics corrected for Unity 6.6 (Web exceptions, WebAssembly
+  2023 default and Code Optimization trade-off, Web heap limits and native containers, Android job
+  worker count, Adaptive Performance providers, mobile figures without a source softened, VTune,
+  symbols and Mono JIT frames on PC, iOS script call optimization and generic sharing); new topics
+  `knowledge/platforms/web-simd-threads.md` (SIMD128 per setting, managed threads on Web), and,
+  split for size, `knowledge/platforms/mobile-profiling.md` (from `mobile.md`) and
+  `knowledge/platforms/android-graphics.md` (from `android-runtime.md`).
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
