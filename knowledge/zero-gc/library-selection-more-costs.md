@@ -1,0 +1,5 @@
+## More Cysharp replacements: costs and limits
+
+The table: [more Cysharp replacements](library-selection-more.md). Measured in Unity 6.6 Windows x64 players unless stated; measure in the project.
+
+- **MasterMemory 4.0.0** runs on MessagePack v4, whose default formatter factory is `DefaultAot`. Install it through NuGetForUnity or by hand: `MasterMemory.dll`, `MessagePack.dll`, `SerializerFoundation.dll` and `System.IO.Pipelines.dll` as plugins, and `MasterMemory.SourceGenerator.dll`, `MessagePack.SourceGenerator.dll` and `SerializerFoundation.Analyzers.dll` labelled `RoslynAnalyzer`; `init` properties need an `IsExternalInit` polyfill at C# 9. A 10,000-row table with its key in a base class built, loaded and looked up on Mono and IL2CPP Master with no `MasterMemoryResolver`, no resolver registration, no extra roots and no `link.xml`, at Minimal stripping (Medium and High not tried). `FindById` cost 88.9 ns on Mono and 44.8 ns on IL2CPP, 0 B per query. The README's "1900x faster than SQLite" (earlier 4700x) is a .NET measurement.

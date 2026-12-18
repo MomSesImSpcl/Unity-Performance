@@ -10,5 +10,6 @@ Complexity, data-structure choice, space budgets, collection internals, anti-pat
 - [Container cost per language](container-costs.md): cheap vs expensive containers on hot paths (C#, Go, C++, Java, Lua)
 - [Collection internals and selection](collection-internals.md): growth, Dictionary keys, TryGetValue, HashSet, struct enumerators, frozen sets, ring buffers, sorting
 - [Collection lookup and sort costs](collection-lookup-costs.md): struct keys, scan-or-hash crossovers, hand and span-keyed hash tables, frozen tables, sort allocation and speed in Unity 6.6
+- [Content hashing per backend](content-hashing.md): `Hash128` call shape, XXH64 in managed code, `xxHash3` in Burst jobs
 - [Anti-patterns A1–A6](antipatterns-a1-a6.md): nested lookups, Contains scans, recomputation, repeated calls, full refresh, sorting
 - [Anti-patterns A7–A12](antipatterns-a7-a12.md): repeated rebuilds, polling, predicate direction, bitsets, memoization, call-chain totals
