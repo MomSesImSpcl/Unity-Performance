@@ -9,7 +9,8 @@ Content and editor how-to, opened by area (request words or edited asset type). 
 - [Asset pipeline](asset-pipeline-prefabs.md): Presets, import scripts, prefabs
 - [Build Profiles](build-profiles.md): scenes, defines, servers
 - [Camera stacking](cameras-stacking-capture.md): FPS hands, render textures
-- [Debugging, tests](debugging-testing.md): logs, IDE debugger, Test Framework
+- [Debugging](debugging-testing.md): Debug API, logs, build symbols, IDE debugger
+- [Unity Test Framework](unity-test-framework.md): Edit Mode and Play Mode tests, CI runs
 - [Editor productivity](editor-productivity.md): shortcuts, search, Play mode
 - [Editor windows, gizmos](editor-tooling-windows-gizmos.md): EditorWindow, Handles
 - [Inspectors](editor-tooling.md): attributes, Inspectors, drawers

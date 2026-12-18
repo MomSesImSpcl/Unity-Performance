@@ -2,7 +2,7 @@
 
 Compile settings: [IL2CPP and compile time](il2cpp-compile-time.md). Check stripping: [IL2CPP check stripping](il2cpp-check-stripping.md).
 
-- **Fallback generic code is slower** (it cannot know the type's size or whether it is a reference or value type). It is used when an instance is not found at compile time: `Activator.CreateInstance(typeof(G<>).MakeGenericType(t))`, `GetMethod(...).Invoke` on generics, some generic virtual calls, deeply nested generic value types.
+- **Fallback generic code is slower** (it cannot know the type's size or whether it is a reference or value type). It is used when an instance is not found at compile time: `Activator.CreateInstance(typeof(G<>).MakeGenericType(t))`, `GetMethod(...).Invoke` on generics, generic virtual calls past the specialized levels, generic types nested more than 6 levels deep: [generic virtual methods and depth limit](il2cpp-generic-virtual-depth.md).
 - **Mitigations**: `where T : class` when the argument is always a reference type (the fallback then uses reference-type sharing, no slowdown). `where T : struct` enables some optimizations, but value types differ in size so code stays slower. Force generation of needed instances with a never-called method that creates `GenericType<MyStruct>` or calls the generic method.
 - **IL2CPP Code Generation** = Optimize for code size and build time: generates only the fully shareable version. Smaller build and faster compile, slower runtime.
 - **Exception filters** run in a different order than on Mono (C++ exceptions simulate them). Keep filters free of side effects; move state changes into the `catch` block.
