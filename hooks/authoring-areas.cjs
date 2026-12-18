@@ -143,7 +143,7 @@ const AREAS = [
   { name: 'XR multiview and shaders', files: ['platforms/xr-multiview-tiles.md', 'platforms/xr-shaders.md'],
     words: /\b(multiview|single pass instanced|render regions?|memoryless|stereo (?:shaders?|rendering)|unity_stereoeyeindex)\b/i,
     ext: [] },
-  { name: 'Android', files: ['platforms/android-runtime.md', 'platforms/mobile-build-size.md'],
+  { name: 'Android', files: ['platforms/android-runtime.md', 'platforms/android-graphics.md', 'platforms/mobile-build-size.md'],
     words: /\b(android|google play|aab|apk|play asset delivery)\b/i,
     ext: [] },
   { name: 'iOS build size', files: ['platforms/mobile-build-size.md'],

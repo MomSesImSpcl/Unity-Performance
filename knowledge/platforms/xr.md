@@ -7,6 +7,7 @@ Open only when the project targets a headset or another XR device. Standalone he
 - High, stable frame rates prevent motion sickness: **72 fps = 13.88 ms**, **90 fps = 11.11 ms** (the most common VR target), **120 fps = 8.33 ms**.
 - Every frame renders twice (once per eye), and small timing errors are far more visible than on a flat screen.
 - Devices enforce vsync (usually 90 Hz or more), and **any single frame over budget is a visible hitch**. Judge by the worst frames, not the average.
+- CPU side: the 6.6 XR Manual's optimization pages cover only rendering and GPU, so there are no XR-specific CPU rules; apply the general [frame budget](../measurement/frame-budgets.md) and [job](../jobs-burst-dots/INDEX.md) rules.
 
 ### Rendering
 
@@ -16,7 +17,7 @@ Open only when the project targets a headset or another XR device. Standalone he
 
 ### Tools
 
-- For Meta Quest, use Meta's developer tools alongside the Unity Profiler; on Quest and other Arm-based headsets the Arm tools in [mobile](mobile.md) apply.
+- For Meta Quest, use Meta's developer tools alongside the Unity Profiler; on Quest and other Arm-based headsets the Arm tools in [mobile profiling](mobile-profiling.md) apply.
 
 ### Apple Vision Pro (visionOS)
 
