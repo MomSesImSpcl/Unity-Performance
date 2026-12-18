@@ -6,7 +6,7 @@ Runtime guardrails must be confirmed before you start, and not merely down to "I
 | Technique | .NET 8+ | Unity IL2CPP | Unity Mono | Hot-update interpreter |
 |------|:---:|:---:|:---:|:---:|
 | Span / stackalloc / ArrayPool | ✅ | ✅ | ✅ | Constrained by `allowUnsafeCode` |
-| AggressiveInlining / sealed devirtualization | ✅ | ✅ | ⚠️ weak | ❌ no inlining |
+| AggressiveInlining / sealed devirtualization | ✅ | inlining ✅ (a force on clang, a hint on MSVC: [inlining](inlining.md)); sealed ❌: override calls stay virtual, also under MSVC `/LTCG` ([devirtualization](devirtualization.md)) | inlining ⚠️ (lifts the 20-IL-byte limit, but not for methods with exception handlers, virtual calls, `stackalloc` or a non-corlib `throw new`); sealed ❌ | ❌ no inlining |
 | SIMD: hardware intrinsics | ✅ | ❌ | ❌ | ❌ |
 | The Unity answer for SIMD: Burst + Unity.Mathematics | — | ✅ | ✅ | — |
 | Function pointers `delegate*` | ✅ | ✅ (2021.2+) | ✅ | ⚠️ measure it |
