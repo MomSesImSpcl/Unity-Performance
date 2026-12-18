@@ -11,7 +11,7 @@ One section per knowledge file that needs a fix, sorted by path, then the open c
 - Entries marked "(Extra: ...)" were not in HANDOFF or the audit; they were noticed while reading a cited finding.
 - Hash-locked lines: most knowledge lines are recorded in `evals/content-preservation.json`; a reworded line needs its hash replaced in the same PR (see `audit.md` contentPreservation).
 
-Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing condition 291, missing backend split 40, gap 90, stale: line gone 1, stale: already fixed 2 (561 in all).
+Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing condition 292, missing backend split 40, gap 90, stale: line gone 1, stale: already fixed 2 (562 in all).
 
 ## knowledge/algorithms/antipatterns-a1-a6.md
 
@@ -624,6 +624,11 @@ Files with fixes: 143. Entries by kind: wrong 108, outdated for 6.6 29, missing 
   - Fix: Unverified: only when XML documentation output is enabled (`GenerateDocumentationFile`, or `-doc` in csc.rsp); Unity does not enable it by default (to verify); IDEs such as Rider flag these independently.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class C): probe to build: Editor-only: compile with and without XML documentation output and a misspelled `cref` and `<param>` name, read the warnings; changes xml-doc-tags.md L3 (the condition on the compiler check).
+
+- L9 "`<returns>` | Every return value except `void`, `Task`, `UniTask`" — **missing condition**
+  - Fix: the same gap as documentation.md L7: also exempt the non-generic `ValueTask` and `Awaitable` (Unity 6), so both files list the same types.
+  - Findings: none (twin of the documentation.md L7 audit claim, found 2026-12-18 while building PR #41)
+  - Verify result (2026-12-18, class B): holds for the same reason as documentation.md L7: `Awaitable` is a documented Unity 6.6 type and the non-generic `Awaitable` and `ValueTask` carry no result (E1).
 
 ## knowledge/design/cohesion.md
 
