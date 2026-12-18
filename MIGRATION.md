@@ -144,6 +144,13 @@
   `Transform` span methods, `SetGameObjectsActive` not a speed-up). New topic `memory-layout/oop-costs.md` (code
   cache friendliness and the costs of OOP-heavy code, split to keep `data-oriented-pipeline.md` under the size
   limit). README topic count updated to 321 (median 2.6 KB).
+- 2.15.27: seven `compiler-runtime/`, `csharp-rules/`, `design/` and `gc-allocation/` topics corrected from Unity 6.6
+  C# language probes (which LINQ calls allocate and how much, default interface members running on both backends
+  with struct boxing per backend and a per-backend binary mismatch failure, struct functor and interface call costs
+  on IL2CPP, sealed classes and array store checks with and without Incremental GC, write barrier cost confirmed
+  in Master players, module initializer order in players). New topic `csharp-rules/static-init-players.md` (players
+  start with fresh statics, `[AutoStaticsCleanup]` in players, module initializers per backend; split to keep
+  `static-reset-no-domain-reload.md` under the size limit). README topic count updated to 322 (median 2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

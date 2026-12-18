@@ -1,6 +1,6 @@
 ## Static state with Domain Reload off
 
-Basics (RuntimeInitializeOnLoadMethod, toggles): [Lifecycle and correctness](write-lifecycle.md).
+Basics (RuntimeInitializeOnLoadMethod, toggles): [Lifecycle and correctness](write-lifecycle.md). Players and module initializers: [Static initialization in players](static-init-players.md).
 
 - **What persists** (domain reload on entering Play mode is off by default from Unity 6.5): non-serialized fields (MonoBehaviours, ScriptableObjects, plain C# types), static variables, and static event subscribers all keep their values between Play sessions. `[ExecuteAlways]`/`[ExecuteInEditMode]` scripts get no extra `OnDisable`/`OnEnable`.
 - **Manual reset** (these attributes, `[AutoStaticsCleanup]`/`[NoAutoStaticsCleanup]` and the UAL analyzers exist from Unity 6000.5): `[OnEnteringPlayMode]` / `[OnExitingPlayMode]` on static methods (manual example: a `static partial class`). Resetting on exit is often most efficient; reset on entry instead if code also runs in Edit mode and can change statics there.
@@ -9,6 +9,5 @@ Basics (RuntimeInitializeOnLoadMethod, toggles): [Lifecycle and correctness](wri
 - **Initializer traps**: a non-readonly field's inline initializer re-runs each Play transition (fresh instance). A `readonly` collection is not replaced; `Clear()` is called on it. Static constructors do not re-run: move setup into an `[OnEnteringPlayMode]` method. Explicit static constructor plus `[AutoStaticsCleanup]` members triggers UAL0014.
 - **Dispose**: if the field type has an accessible parameterless `Dispose`, it is called on the old value before a non-readonly field is reset; structs are disposed even when default, so make `Dispose` safe on a default instance.
 - **Edit-mode scripts**: domain reload off skips `OnDisable`, scene reload off skips `OnDestroy`, so neither suits resetting state there.
-- **Players**: domain reload settings affect only Editor Play mode; players start with fresh statics. The `[AutoStaticsCleanup]` generator's reset registration has no `UNITY_EDITOR` guard and compiles into players: once per cleaned type at type initialization it creates a delegate and a cleanup object, takes a lock, inserts into a list and adds a static constructor (on IL2CPP that brings class-initialization checks on static access from other types). Cost not measured.
 
 Sources: https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/code-reload-serialization/code-reload/code-reloading-editor/domain-reloading, https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/mono
