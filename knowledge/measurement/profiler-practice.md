@@ -12,7 +12,7 @@ Learn what a normal capture looks like per target platform; marker names differ 
 
 ### Overhead: sampling vs. instrumentation
 
-Sampling profilers (Windows Performance Analyzer + ETW, Instruments, Android Studio) have low, constant overhead but coarse data. Instrumentation (Unity markers, deep profiling) is precise but its overhead grows with the number of markers, so call-heavy code looks costlier than it is.
+Sampling profilers (Windows Performance Analyzer + ETW, Instruments, Android Studio) have low overhead but coarse data. Sampling overhead is not constant: it grows with shorter sampling periods and more events (several percent; averages up to about 12-14% with 16 events in a 2014 Ivy Bridge, Linux 3.11 study), while counting mode is near free until the events exceed the free hardware counters and multiplex. Compare sampled timings only between runs with the same events and periods, and use counting mode for A/B comparisons of two builds. Instrumentation (Unity markers, deep profiling) is precise but its overhead grows with the number of markers, so call-heavy code looks costlier than it is.
 
 ### Where to run the Profiler
 
@@ -27,3 +27,4 @@ Sampling profilers (Windows Performance Analyzer + ETW, Instruments, Android Stu
 - **Depth filter 4** isolates your MonoBehaviour scripts from engine levels; filter the same way for animation or physics.
 - Data: Pull Data takes the capture open in the Profiler (open a saved `.data` there first); Load Data reads only the Analyzer's own `.pdata`. Keep the original `.data` files.
 - Before/after: same repeatable (ideally scripted) playthrough; clear the Profiler between the two recordings.
+- **Version and statistics**: 6000.6.11f1 bundles Profile Analyzer 1.4.2, whose Thread Summary counts the first selected frame twice and skews thread medians and quartiles (fixed in 1.5.0): upgrade when the Package Manager offers 1.5.0 before reading thread medians. Marker statistics cover only frames where the marker occurs, take the lower-middle element as median and include no significance test: compare marker frame counts as well as medians.

@@ -52,6 +52,11 @@
   (method-group delegates under C# 9, GC conditions for a loading-screen collect, TMP `text` setter,
   release-player verification, runtime premises and `Span<T>` without unsafe, Physics2D NonAlloc,
   `ContactEvent` against callbacks); no file added or renamed.
+- 2.15.15: eight `knowledge/measurement/` topics corrected for Unity 6.6 (Development player
+  timings, Burst as a third code generator, frame-rate rows and battery wording, the resolution
+  test and Highlights module, plug-in memory and `GC Allocated In Frame`, heap shrinking per
+  backend, periodic spikes, peak memory per platform, sampling overhead, Profile Analyzer 1.4.2);
+  no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
