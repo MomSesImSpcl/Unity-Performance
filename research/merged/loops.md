@@ -69,6 +69,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/algorithms/collection-internals.md:9 (agrees on boxing once upcast; missing the per-element call cost of `List<T>` in hot loops on Mono and IL2CPP); knowledge/algorithms/container-costs.md:5 (agrees); rules/unity-csharp-core.md:14 (agrees).
 - Verify: whether Android Master ThinLTO inlines `List<T>.get_Item` (K08-F02 left open); a 6.6 IL2CPP timing of `List<T>` versus array; string iteration over `AsSpan()` on IL2CPP (A18-F07 not probed).
 - Verify result (2026-12-17, class D (Android Master ThinLTO inlining of `List<T>.get_Item`: Android hardware and toolchain, the rule states the limit; Z341-F04 only shows ThinLTO imports callees under 100 IR instructions), class C: probe to build: "managed player" IL2CPP Windows x64 Release timing of a `List<T>` indexer loop, `foreach` and an array loop plus the generated C++ of `get_Item`; changes: LOOPS-05 Backends line ("MSVC not read") and the per-element-call claim for IL2CPP, and class C, deferred: no rule change (string iteration over `AsSpan()`: the rule's string case is a parenthetical on A18-F07) (K08-F02, A18-F07, Z341-F04, E4).
+- Verify result (2026-12-18, class C probed): Backends gains "MSVC read and timed" and the per-element-call claim needs a build condition: in IL2CPP Windows Master (`/LTCG`) `List<T>.get_Item` and `Enumerator.MoveNext` are inlined (a `List<int>` `for` loop 1.35-1.5x an array loop, `foreach` 2.6x), in IL2CPP Release (no `/GL`) they stay a call per element (4.5x and 6x), on Mono 3.5x and 4.6x; `IList<T>`/`IEnumerable<T>` loops cost 12-21x on all three; caching `Count` gains 4-11% on all three, which settles K04-F05 versus K07-F12 as a small gain (Windows x64, i7-5930K; V07-F02, E4/E5).
 
 ### LOOPS-06: Iterate and update large struct elements by reference, not by copy
 - Class: default (complements the [DEFAULT] `in` for structs above 16 B)
@@ -81,6 +82,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/memory-layout/hotpath-structure.md:3 (agrees on `in` above 16 B; missing loop iteration copies); knowledge/compiler-runtime/function-pointers.md:15-16 (agrees: `ref` locals avoid the copy).
 - Verify: IL2CPP timing of the same loops.
 - Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP and Mono Windows x64 Release timing of `foreach (var e in arr)`, `ref var` loop and `List<T>` indexer over 32-byte structs; changes: LOOPS-06 Backends line ("IL2CPP not timed") and the Mechanism sentence that the C++ compiler may drop unread-field copies (M02-F01, M01-F08, E5).
+- Verify result (2026-12-18, class C probed): Backends gains IL2CPP timed (Master and Release); the Mechanism sentence holds for MSVC (a copying `foreach` loads only the fields read, so for array reads it costs the same as a `ref` loop, and less when all four fields of a 32-byte struct are read: 1.02 against 1.35 ns); the `ref` form pays on IL2CPP for updates (copy-modify-write-back 1.45x) and `List<T>` updates (2.4x Master, 13x Release), and on Mono everywhere (1.6-1.8x reads, 4.2x updates); the Rule holds as written (Windows x64, i7-5930K; V07-F03, E4/E5).
 
 ### LOOPS-07: Flatten multidimensional arrays in hot loops
 - Class: default
@@ -93,6 +95,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/memory-layout/hotpath-structure.md:5 (agrees that `T[,]` is slower; treats jagged and flat as equal, which the conflict leaves open).
 - Verify: jagged versus flat timing on both backends; rank 3+ on IL2CPP.
 - Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of `int[,]`, jagged and flat sums, plus a rank-3 array on IL2CPP; changes: LOOPS-07 Conflicts line (D01-F18 versus K08-F04 and N02-F15), the Rule's flat-over-jagged choice and hotpath-structure.md:5 (J09-F03, K08-F04, N02-F15, D01-F18, E5/E4).
+- Verify result (2026-12-18, class C probed): flat beats `T[,]` on both backends (rank 2: 2-2.3x on Mono, 1.1-1.3x on IL2CPP; rank 3: 6.2x Mono, 1.7x IL2CPP Master, 3x IL2CPP Release, where `GetAt(i, j, k)` stays a call per element); `GetLength` in a loop condition costs about 17 ns per evaluation on Mono (3 ns per element in IL2CPP Release), so the Rule should also say to read lengths before the loop; Conflicts settled: a jagged array with the row in a local costs 2-4% more than flat on IL2CPP and 10-11% less on Mono for rows of 16 to 64 elements, and 14-21% more with 8-element rows, so the Rule's flat-over-jagged choice holds for short rows only and hotpath-structure.md:5 (jagged equal to flat) for long rows only (Windows x64, i7-5930K; V07-F04, E4/E5).
 
 ### LOOPS-08: On Mono keep hot loops out of try regions and keep loop state in plain int locals
 - Class: backend-specific (Mono)
@@ -178,6 +181,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:10-23 (Route A example uses one accumulator; also HANDOFF: `Vector<T>` is not accelerated in Unity managed code); simd.md:31-33 (missing the float-reduction condition for Burst); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono and IL2CPP timing of 1 versus 4 scalar float accumulators; `Loop.ExpectVectorized` on ARM passes for ordered float sums (see LOOPS-26).
 - Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of a scalar float sum with 1, 2, 4 and 8 accumulators; changes: LOOPS-14 Backends line ("not probed") and the claim that several scalar accumulators are the only lever there; the ARM `Loop.ExpectVectorized` part is class D (hardware-limited, the rule states the limit) (G04-F08, D06-F09, E1/E4).
+- Verify result (2026-12-18, class C probed): Backends gains "Mono and IL2CPP scalar accumulators probed (Windows x64)"; the claim holds: neither backend vectorizes or reassociates a float sum, and 2, 4 and 8 scalar accumulators run 2.0x, 2.5x and 2.6x faster on IL2CPP (Master and Release) and 2.0x, 3.2x and 3.5x on Mono, whose JIT keeps the single accumulator in a stack slot and adds in double (about 15 cycles per element on i7-5930K) (V07-F05, E4/E5).
 
 ### LOOPS-15: Register-block compute-bound Burst kernels to the register file
 - Class: architecture-specific
@@ -226,6 +230,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/span-simd-concurrency/simd.md:25 contradicts for Unity ("Check the BCL first ... don't hand-write what the BCL already vectorized": Unity's BCL search is scalar); HANDOFF also notes that libraries using `Vector<T>` without an acceleration check run 3-10x slower than a scalar loop in Unity.
 - Verify: IL2CPP timing of plain loop, span `IndexOf` and SWAR.
 - Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP Windows x64 Release timing of a plain array search loop, `AsSpan().IndexOf` and a `ulong` SWAR search; changes: LOOPS-18 Backends line ("IL2CPP not timed") and the claim that the plain loop is fastest there (M06-F05, E02-F10, E5/E1).
+- Verify result (2026-12-18, class C probed): the Rule needs a backend and build condition: "a plain array loop is the fastest search" holds on Mono for `int` and in IL2CPP Release, but in IL2CPP Master `AsSpan().IndexOf` is 2.4x faster than the loop (the class library's unrolled helper inlined by `/LTCG`), while in Release it is 5x (`int`) and 3.5x (`byte`) slower (a call per element); "`AsSpan().IndexOf` beats `Array.IndexOf<T>`" fails in Release (2.20 against 1.41 ns); for bytes `Array.IndexOf<byte>` beats the plain loop on all three (1.9-2.2x) and `ulong` SWAR is fastest on all three (3.1x Mono, 4.8x IL2CPP) (Windows x64, i7-5930K; V07-F06, E4/E5).
 
 ### LOOPS-19: Keep run-time division and modulo out of loop bodies
 - Class: conditional (a division or remainder per element by a loop-invariant run-time value)
@@ -238,6 +243,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: proposed knowledge/compiler-runtime/loop-optimization.md (strength reduction; missing everywhere).
 - Verify: Mono and IL2CPP timing of `% n` against the conditional subtract.
 - Verify result (2026-12-17, class C: probe to build: "managed player" Mono and IL2CPP Windows x64 Release timing of `(i + 1) % n` against the conditional subtract and of a modular sum; changes: LOOPS-19 Backends line ("not probed") and whether the compare-and-subtract advice holds on managed backends (I06-F01, I01-F38, E4/E1).
+- Verify result (2026-12-18, class C probed): Backends gains "Mono and IL2CPP probed"; the advice holds on both: a run-time `% n` costs about 7 ns per element, the compare-and-reset wrap 0.85 ns (Mono) and 1.28 ns (IL2CPP, where MSVC turns it into a `cmov` chain), the conditional-subtract modular sum 3.4-6.4x and a `long` accumulator reduced once 10-16x faster than `%` per element; the Rule's "constant divisors are fine" needs "except 64-bit divisors on Mono" (`long / 1000` 8.47 ns on Mono, a hardware divide, against 1.05 ns on IL2CPP) (Windows x64, i7-5930K; V07-F07, E4/E5).
 
 ### LOOPS-20: Make loop branches predictable first; use branchless forms only for unpredictable conditions and check the generated code
 - Class: benchmark-dependent
@@ -250,6 +256,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/branch-optimization.md:4-6 (agrees: branchless only for random branches, read the assembly; :5 "the JIT usually already emits cmov" is wrong for Unity's Mono beyond single-instruction integer selects); :9-11 agrees (make branches predictable).
 - Verify: ARM timing of the branch-free binary search; the Mono early-exit layout gain (E0 for its size).
 - Verify result (2026-12-17, class D (ARM timing of the branch-free binary search: hardware-limited, the rule states the limit) and class C: probe to build: "managed player" Mono Windows x64 Release timing of an early exit inside a tight loop against the same exit moved after the loop with `break`; changes: LOOPS-20 Mechanism and the "move it after the loop" advice (E0 size, K03-F01) (Z483-F10, E06-F04, E4/E0).
+- Verify result (2026-12-18, class C probed): the Mechanism's block order holds (Mono keeps an in-loop `return` block inside the loop and jumps over it each iteration), but the advice does not: on Mono the in-loop `return` ran 9% faster than `break` or `goto` at 4,096 chars and `break` 19% slower at 48 (IL2CPP: all three equal), so drop "move it after the loop with `goto` or `break`" or mark it unmeasured on x64 (Mono x64 player, i7-5930K; V07-F08, E4/E5).
 
 ### LOOPS-21: Hoist invariant branches and computations by hand on Mono and IL2CPP; Burst does it itself
 - Class: backend-specific
@@ -262,6 +269,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/optimization-ladder.md:10 (L3 Compiler lists no loop transforms; missing); proposed knowledge/compiler-runtime/loop-optimization.md.
 - Verify: Mono timing of a hand-unswitched loop; IL2CPP MSVC unswitching.
 - Verify result (2026-12-17, class C: probe to build: "managed player" IL2CPP Windows x64 Release, read the MSVC C++ and asm of a loop with an invariant `bool` mode test for unswitching; changes: LOOPS-21 Backends line ("MSVC not covered"); and class C, deferred: no rule change (Mono timing of a hand-unswitched loop: the rule already limits hand unswitching to measured hot loops) (H03-F05, H03-F17, E4).
+- Verify result (2026-12-18, class C probed): Backends "MSVC not covered" becomes "MSVC 14.52 does not unswitch (Master and Release machine code keep the mode test in the loop)"; a hand-unswitched loop ran 1.25x faster in the cheap mode on IL2CPP and 1.22x on Mono, and in the costlier mode 1.14x on Mono and not at all on IL2CPP, so the hand-unswitching advice for measured hot loops holds on IL2CPP Windows too (i7-5930K; V07-F09, E4/E5).
 
 ### LOOPS-22: Peel a special first or last iteration by hand in Burst
 - Class: backend-specific (Burst)
@@ -299,6 +307,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Verify: Mono timing of a hand-unrolled scalar loop; Burst timing of a 2x to 4x hand unroll of a rolled loop.
 - Build pass (2026-12-12, Z821-F04, E2 native x86, inference E0; folded 2026-12-17): finding-level: G04-F01 item (d) overstates return mispredictions in recursion. On Intel only returns that unwind more than 16 levels below the deepest point reached mispredict (a balanced depth-20 tree walk loses at most about 60 of two million returns); a degenerate chain unwound in one go pays about D - 16 mispredictions of about 22 cycles each on Haswell. Converting recursion to an explicit stack still removes call overhead and stack-depth risk (LAYOUT-22), not prediction cost.
 - Verify result (2026-12-17, class C: probe to build: "managed player" Mono Windows x64 Release timing of a 1x and 4x hand-unrolled scalar loop; changes: LOOPS-24 Do-not-apply line ("hand unrolling may help but was not measured") and class C: probe to build: "Burst job" timing of a 2x to 4x hand unroll of a rolled loop; changes: the "gains nothing" claim and the Evidence level. The Build pass line (Z821-F04) corrects G04-F01 item (d), which the candidate does not cite for return mispredictions: candidate text not wrong (H03-F06, G04-F01, Z821-F04, E4/E2).
+- Verify result (2026-12-18, class C probed, Mono part): Do-not-apply "hand unrolling may help but was not measured" becomes: on Mono a 4x hand unroll gained 1.1x for a one-chain `int` sum (1.3x with four accumulators) and nothing for a store loop, so it is a small body-dependent gain to measure; not in the candidate: MSVC does not unroll IL2CPP loops either and a 4x hand unroll gained 1.25x on both loops there (Windows x64, i7-5930K; V07-F10, E4/E5). The Burst part stays open (another setup).
 
 ### LOOPS-25: Give hot Burst loops whole ranges; no opaque call per element
 - Class: backend-specific (Burst)
