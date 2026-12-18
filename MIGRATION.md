@@ -67,6 +67,8 @@
   `FindObjectOfType` and Physics2D NonAlloc, closures at scope entry and C# 9 method groups,
   `stackalloc` on Mono, `ArrayPool<T>.Shared` trimming and locks, returning pooled buffers, `is null`
   on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
+- 2.15.18: README topic count updated to 306 (median 2.4 KB) after the verified-fix
+  PRs added new topics.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
