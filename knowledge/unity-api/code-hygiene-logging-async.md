@@ -7,7 +7,7 @@
 
 ## Regex
 
-`Regex` allocates and parses its pattern. Not on hot paths: replace it with span-based parsing, or at minimum create one `static readonly Regex` (with `RegexOptions.Compiled` where the runtime supports it) instead of the static `Regex.IsMatch(input, pattern)` helpers.
+`Regex` allocates and parses its pattern. Not on hot paths: replace it with span-based parsing, or at minimum create one `static readonly Regex` instead of the static `Regex.IsMatch(input, pattern)` helpers, which re-parse patterns beyond a 15-entry cache. Unity 6.6 has no `[GeneratedRegex]`, `NonBacktracking` or span overloads, and by default `RegexOptions.Compiled` buys nothing on any backend: IL2CPP ignores it silently and interprets (no IL compiler in the AOT profile), even with `MONO_REGEX_COMPILED_ENABLE` set. Mono players and the Editor compile only when that environment variable is set; without it matching takes the interpreter's time (Mono player 2,663 against 2,696 ns). With it, construction cost 210 µs and 38 KB per instance (43.7 µs and 7.8 KB without) and matching was 1.5x faster (Windows x64 players, i7-5930K).
 
 ## Async work on MonoBehaviours
 

@@ -75,6 +75,12 @@
   trigger, heap growth steps and growth under a garbage burst, partial and full collections, `CollectIncremental` only with Incremental GC on, `class Point` size, array
   scanning, class field order per backend, struct `GetHashCode` allocation, `GC.CollectionCount` per
   GC mode); no file added or renamed.
+- 2.15.20: ten `csharp-rules/`, `design/`, `gc-allocation/`, `span-simd-concurrency/`, `unity-api/`,
+  `workflows/` and `zero-gc/` topics corrected from Unity 6.6 string probes (culture-defaulting calls run
+  Mono's collator on IL2CPP too, the `CompareOrdinal` equality form is Mono-only, hand search loops
+  against span helpers per backend, `RegexOptions.Compiled` buys nothing by default, `[SerializeReference]`
+  cost, ScriptableObject load allocation, invariant-culture integer parse and format, Utf8StreamReader
+  and its pooled buffer); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
