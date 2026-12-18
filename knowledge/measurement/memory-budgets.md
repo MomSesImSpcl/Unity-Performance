@@ -10,8 +10,8 @@
 - Editor snapshots are inflated (Editor and Profiler objects, textures forced read/write). Budget decisions come from player snapshots on device.
 - Memory profiling adds its own memory overhead; you may need a higher-RAM device, but judge against the low-end budget.
 - Snapshots differ by quality level, graphics tier, resolution scaling, texture settings, max LOD, AssetBundle variant and graphics API (shader variants): compare only like-for-like settings.
-- **Untracked** memory (native plugins, drivers) is invisible to Unity: use the platform profiler.
+- **Untracked** memory (drivers, native plugins that allocate outside Unity) is invisible to Unity: use the platform profiler. Plugin allocations made through `IUnityMemoryManager` (named allocators, one virtual call per allocation) do appear in the Memory Profiler's All Of Memory view; for plugins you control, allocate large blocks through it and sub-allocate inside them.
 - **Unity Objects** tab: sort by size, look for duplicate memory entries and the biggest categories; assets (textures, meshes, audio, render textures, shader variants, preallocated buffers) usually dominate.
 - **Managed Heap Utilization** splits the managed heap into live objects, empty heap space (freed or reserved at the last expansion) and VM memory.
 - A frequent leak: objects from an unloaded scene still referenced, so never collected. Find it with [two-snapshot comparison](memory-leak-snapshots.md).
-- Profiler Memory module: **GC Allocated In Frame** should be ~0 most frames; each spike is a frame to inspect.
+- Profiler Memory module: **GC Allocated In Frame** should be ~0 most frames; each spike is a frame to inspect. The counter exists only in the Editor and Development players, and in Play mode it counts all threads plus Editor-only samples and `EditorLoop` code, so it can exceed the CPU module's `GC.Alloc` number: read it in a Development player.

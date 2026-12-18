@@ -1,9 +1,9 @@
-## §4 The string system (the single largest source of GC)
+## §4 The string system (often a large source of GC; measure)
 
 Solve it in layers, with the goal that **no new string is produced at runtime**:
 
 1. **Invariant text**: pre-generate all of it (instantiated once at load time from config and localization tables).
-2. **Numeric text**: build a cache table at startup, e.g. `string[] numberCache = ["0".."9999"]` (damage, gold, countdowns look it up directly); values outside that range go through TMP's built-in formatting `SetText("{0}", n)` or `char[]` + `SetCharArray`.
-3. **Composed text** (name + level, and so on): a template plus ZString writing into a pooled buffer, with a dirty check on the UI side (an unchanged value doesn't rebuild).
-4. **Logging**: hot-path logs must be stripped at compile time in Release (`[Conditional("DEBUG")]`); otherwise string interpolation allocates in Release anyway — `if (log) Log($"{x}")` is not enough, because the interpolation runs before the check.
+2. **Numeric text**: build a cache table at startup, e.g. `var numberCache = new string[10000]; for (int i = 0; i < numberCache.Length; i++) numberCache[i] = i.ToString();` (damage, gold, countdowns look it up directly; the 10,000 strings stay resident for the session); values outside that range go through TMP's built-in formatting `SetText("{0}", n)` (its arguments are `float`, so integers above 16,777,216 lose precision) or `char[]` + `SetCharArray`.
+3. **Composed text** (name + level, and so on): a template plus ZString writing into a thread-static buffer (`CreateStringBuilder(true)`) or one long-lived builder per producer, with a dirty check on the UI side (an unchanged value doesn't rebuild). ZString's default builder rents 64 KB from `ArrayPool<char>.Shared`, which Unity trims after every GC (Mono; IL2CPP unconfirmed), so it re-allocates per GC per thread.
+4. **Logging**: hot-path logs must be stripped at compile time in Release (`[Conditional("DEBUG")]`); otherwise string interpolation allocates in Release anyway. Unity 6.6 Development players compile scripts with `DEBUG` (the Manual says otherwise), so `[Conditional("DEBUG")]` strips only in non-development players and profiling a Development build still shows the log allocations. `if (log) Log($"{x}")` interpolates only when `log` is true; the trap is an interpolated argument to a `Log` that checks its level inside, because the interpolation runs before that check.
 5. **String comparison and keys**: hot-path string keys are always converted to IDs (hashed or table-mapped to int at startup); runtime string matching on protocol field names is banned.

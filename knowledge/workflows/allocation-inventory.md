@@ -2,7 +2,7 @@
 
 This is a thinking checklist for when you meet an allocation, not an answer table. For each class of allocation source, first answer from your own knowledge: "what is the current best solution in the language, the runtime, and the ecosystem?" Use the reference files only when you want a safety-net cross-check.
 
-The five routine allocation sources (string concatenation, temporary collections and buffers, closures and method-group delegates, coroutines and Tasks, hot-path JSON) need only a passing mention. What genuinely requires a dedicated inventory is the following.
+The five routine allocation sources (string concatenation, temporary collections and buffers, closures and method-group delegates, coroutines and Tasks, hot-path JSON) need only a passing mention. Unity 6.6 compiles C# 9, where every method-group conversion to a delegate allocates a new delegate; C# 11's method-group caching does not apply. What genuinely requires a dedicated inventory is the following.
 
 **The display endpoints of strings.** Anything that can be pre-generated or cached must never be concatenated at runtime. Take a dedicated inventory of the "number to string" display endpoints — the `text =` or SetText assignment sites for values like currency, score, and countdowns. They hide in the display components at the boundary of your remediation scope, they run often, and they are the easiest to miss. For values with a small domain use a lookup table; for a large domain use a dictionary plus an LRU cache; pair either with a value dirty check so an unchanged value neither rebuilds the string nor triggers a UGUI/TMP rebuild. Every such site must go either on the remediation list or explicitly into the exemption list. An allocation site covered by neither is a gap that will fail the plan's own acceptance.
 
@@ -31,7 +31,7 @@ The five routine allocation sources (string concatenation, temporary collections
 
 **Two filters before an item makes the list: reachability and multiplier.** Reachability means whether the code actually executes in a production build — test switches, mock data construction, editor macros, and unwired paths must all be traced back to the switch's default value or its definition and verified. Unreachable items go to exemptions, not the list; otherwise the list gets diluted by dead code and the priorities distort. Multiplier means byte estimates must distinguish "once" from "inside a loop, times N." Per-element or per-byte string concatenation (hex dumps, per-record logging, per-item concatenation) is an order-of-magnitude amplifier; measuring it as a single occurrence sorts the biggest single point to the bottom.
 
-When a third-party SDK's allocations can't be removed, fall back on engineering measures — isolation, frequency reduction, a deliberate GC.Collect on the loading screen — not resignation.
+When a third-party SDK's allocations can't be removed, fall back on engineering measures — isolation, frequency reduction, a deliberate GC.Collect on the loading screen — not resignation. Conditions for that collect: Unity's Boehm GC does not compact, so it frees memory without defragmenting the heap; with incremental GC on, automatic collections run in slices over several frames; on Web the collector runs only at the end of each frame, when no managed code is executing.
 
 Beware over-pooling: pools must have caps. Trading GC pressure for a resident-memory explosion is a real risk, and acceptance must include the memory peak curve.
 

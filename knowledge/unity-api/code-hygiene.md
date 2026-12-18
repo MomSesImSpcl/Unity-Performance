@@ -1,36 +1,12 @@
-# Code hygiene: callbacks, transforms, logging, async
+# Code hygiene: callbacks, components, transforms
 
 ## Callbacks and components
 
-- **Delete empty Unity callbacks** (`Update`, `LateUpdate`, `FixedUpdate`, ...). An empty body still costs a native-to-managed call per object per frame. Test-only callbacks go inside `#if UNITY_EDITOR`. At scale, see [B12](antipatterns-b10-b17.md) and [Update architecture](update-architecture.md).
-- **No `AddComponent` at runtime**: Unity checks for duplicate and required components on every call. Instantiate a prefab that already has the components configured.
+- **Delete empty Unity callbacks** (`Update`, `LateUpdate`, `FixedUpdate`, ...). An empty body still costs a native-to-managed call per object per frame. Test-only callbacks go inside `#if UNITY_EDITOR`. At scale, see [B12](antipatterns-b10-b17.md) and [Update architecture](update-architecture.md). Deleting is safe for per-frame callbacks and empty `Start`/`Awake`, but some messages change engine behaviour by existing: an empty `OnAnimatorMove` suppresses root motion (`Animator.applyRootMotion` has no effect while a script implements it). Check a message's semantics before bulk-applying Rider's `Unity.RedundantEventFunction` quick fix.
+- **No `AddComponent` in per-frame spawning**: Unity checks for duplicate and required components on every call; `new GameObject` plus three `AddComponent` calls cost about 1.2x `Instantiate` of a template with the same components (2-4 µs more per object in Mono and IL2CPP release players, Windows x64; mobile not measured). Adding components at setup or occasionally is fine; spawn per frame from a pool or a prefab that already has the components configured.
 
 ## Transforms
 
-- **Set parent and pose when instantiating**: `Instantiate(prefab, parent)` or `Instantiate(prefab, position, rotation, parent)`, not `Instantiate` followed by `SetParent` and position writes (each write is another transform change).
-- **`transform.SetPositionAndRotation(pos, rot)`** instead of setting `position` and `rotation` separately: one transform update instead of two.
-- **Flat hierarchies**: don't nest GameObjects that don't need a parent. Unity updates transforms on worker threads per root hierarchy, so many small roots parallelize and deep shared hierarchies don't; deep hierarchies also cost extra transform computation and GC. Animated hierarchies: [Animator binding](../animation/animator-binding.md).
-
-## Logging and debug drawing
-
-- Strip `Debug.DrawLine` and `Debug.DrawRay` from builds like log calls ([B16](antipatterns-b10-b17.md): `[Conditional]` wrapper).
-- **Release builds: set Stack Trace to None** for the log types you keep (Player Settings > Other Settings > Stack Trace, or `Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None)`). Collecting stack traces for errors and warnings logged in the wild (crash reporting) is expensive.
-
-## Regex
-
-`Regex` allocates and parses its pattern. Not on hot paths: replace it with span-based parsing, or at minimum create one `static readonly Regex` (with `RegexOptions.Compiled` where the runtime supports it) instead of the static `Regex.IsMatch(input, pattern)` helpers.
-
-## Async work on MonoBehaviours
-
-Pass `destroyCancellationToken` (Unity 2022.2+; `Awaitable` needs 2023.1+ / Unity 6) to every await that belongs to a MonoBehaviour, so the work stops when the object is destroyed instead of touching a dead object (the risk in [B18](antipatterns-b18-b20.md)):
-
-```csharp
-private async Awaitable BlinkAsync()
-{
-    await Awaitable.WaitForSecondsAsync(0.5f, destroyCancellationToken);
-    // Not reached after destruction: the await throws OperationCanceledException.
-    _renderer.enabled = false;
-}
-```
-
-Let the `OperationCanceledException` end the method; don't catch-and-continue.
+- **Set parent and pose when instantiating**: `Instantiate(prefab, parent)` or `Instantiate(prefab, position, rotation, parent)`, not `Instantiate` followed by `SetParent` and position writes (each write is another transform change). It saves about 2-7 µs per object (roughly 10-30%) in Mono and IL2CPP release players on Windows x64, so it matters at hundreds of spawns per frame; one probe version showed the opposite, so treat the gain as likely, not certain. Pooling, which removes the instantiation, is the larger lever.
+- **`transform.SetPositionAndRotation(pos, rot)`** instead of setting `position` and `rotation` separately: one transform update instead of two. It saves tens of nanoseconds per write: the combined call costs one single write plus 3-17 ns, two separate writes one single write plus 13-45 ns on a leaf and 47-105 ns on a transform with 20 children (Mono and IL2CPP release players, Windows x64), so it matters at hundreds of writes per frame. `SetLocalPositionAndRotation` behaves the same.
+- **Flat hierarchies**: don't nest GameObjects that don't need a parent. Unity updates transforms on worker threads per root hierarchy, so many small roots parallelize and deep shared hierarchies don't; a write to a transform with 20 children costs about twice a leaf write. Hierarchy shape does not change GC cost: a collection pays per live managed wrapper (about 5-12 ns per GameObject-plus-Transform pair) and MonoBehaviour (12-20 ns each), measured in Mono and IL2CPP release players on Windows x64. Animated hierarchies: [Animator binding](../animation/animator-binding.md).

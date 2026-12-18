@@ -9,7 +9,7 @@ Open when: debugging gameplay or physics, making logs useful or attaching an IDE
 - Pass a context object: `Debug.LogWarning("No spawn point", this)`. Clicking the Console entry highlights the object.
 - Rich text in messages: `<b>`, `<i>`, `<color=orange>`, `<size=14>`.
 - `Debug.isDebugBuild` is true in the Editor and development builds (a call and a branch per use; the code stays in the build). To strip code, gate on the symbol for the intent: `UNITY_ASSERTIONS` (asserts), `UNITY_ENABLE_CHECKS` (validation), `UNITY_INCLUDE_INSTRUMENTATION` (markers, diagnostic logs). The Editor defines all three, so `UNITY_EDITOR ||` is redundant; a Development player on the Release variant defines only `UNITY_ASSERTIONS`. `DEVELOPMENT_BUILD` is deprecated in 6.6 (warning UAC0009, an error under warnings-as-errors) and no longer emitted in 6.8.
-- Strip log calls and set stack traces for release: [Code hygiene](../unity-api/code-hygiene.md), [B16](../unity-api/antipatterns-b10-b17.md).
+- Strip log calls and set stack traces for release: [Code hygiene](../unity-api/code-hygiene-logging-async.md), [B16](../unity-api/antipatterns-b10-b17.md).
 - Console ⋮ menu: Log Entry line count, Collapse, Clear on Play, Error Pause (pauses on the first error).
 
 ## Physics
