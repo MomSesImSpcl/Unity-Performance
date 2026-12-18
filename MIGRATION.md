@@ -48,6 +48,10 @@
   keys without `GetInstanceID()`, ECS structural changes, `Task` against UniTask and `Awaitable`
   suspension, the `GCMode.Disabled` soak check); unsourced figures removed and the single pool API
   worded as a recommended default; no file added or renamed.
+- 2.15.13: six `knowledge/workflows/` topics and two `knowledge/physics/` topics corrected for Unity 6.6
+  (method-group delegates under C# 9, GC conditions for a loading-screen collect, TMP `text` setter,
+  release-player verification, runtime premises and `Span<T>` without unsafe, Physics2D NonAlloc,
+  `ContactEvent` against callbacks); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

@@ -358,7 +358,7 @@
   "skills/csharp-zero-gc/references/allocation-inventory.md": [
    "21a8d7dbf61d6d9a",
    "d34944b38389888e",
-   "5bc6779961ea2bbd",
+   "ed4185a6e211dc50",
    "d5cb4938b3ad6142",
    "588f2d0fdb60edff",
    "996f78930b3d02d7",
@@ -372,7 +372,7 @@
    "cc140c29f3d575ee",
    "6a2b0b94eed27413",
    "12f196e21064891c",
-   "1d3a88eede0b55e5",
+   "d183e5a0744b80b5",
    "3fc19089a897b5d2",
    "b0b01d428fa88c1e"
   ],
@@ -390,7 +390,7 @@
    "12f26b422ff4ce7e",
    "9fb11bd52b9111f7",
    "fe0d58ca1b379a0e",
-   "ec8200a7504f2781",
+   "7de8c58a6c07565d",
    "65e803d4c1240b4b",
    "b3b5a7b601c48cd4",
    "5bd916e1ac03e82c",
@@ -800,7 +800,7 @@
   "skills/unity-performance/references/device-acceptance.md": [
    "f2eeb21d55a64ff2",
    "b8f0bf1a1e1456f4",
-   "1f10ff442fa388dd"
+   "0884d121a136691f"
   ],
   "skills/unity-performance/references/diagnosis.md": [
    "aeddbce7a7f2dcde",
@@ -886,7 +886,7 @@
    "dacf3df5a6e232a4",
    "84e2d8dc93a63d02",
    "4741175f84e30770",
-   "a51d26f2c1161e5b",
+   "073fba53742dc746",
    "ef750ec2337f5638",
    "bfeccf2f50c70c6f",
    "d4902255de21fd25",
@@ -1196,7 +1196,7 @@
    "4559355d3e6a2a8c",
    "6587ae592e58d331",
    "307798501c6134ad",
-   "b5104543ec7daba1",
+   "f12d2076da20fdf1",
    "31ad2a514c01e44e",
    "8d25dcb055d33985",
    "35c34fe804176614",
@@ -1228,7 +1228,7 @@
    "46d94f57c2351096",
    "ccb9a7374bc60a0c",
    "0e4b1a6c9bed6f36",
-   "1225b816abfbb141",
+   "a58a61f4be55f6ce",
    "a9c82334407fd178",
    "662d2985862a36b2",
    "4da7082354c0f573",
@@ -1240,7 +1240,7 @@
    "652c6e10d48a58d0",
    "c2b17e6f0d7e99c3",
    "dd5d052b7381edf4",
-   "6b1e5ad63438ccbd"
+   "e54c0c6d45ee3ab1"
   ],
   "skills/unity-performance/references/runtime-ladder.md": [
    "dbb146e44224f306",
