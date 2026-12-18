@@ -1,0 +1,7 @@
+## Native and Unsafe containers: checks and costs
+
+Detail behind the `Native*` default in the [C# Job System](job-system.md) topic (Unity 6.6, Collections 6.6.0).
+
+- **Checks**: only `Native*` containers have safety handles (disposal and thread-safety checks), but `Unsafe*` containers run the same bounds and capacity checks when `ENABLE_UNITY_COLLECTIONS_CHECKS` or `UNITY_DOTS_DEBUG` is defined. All of these checks exist only in the Editor (no player defines either symbol), and in Burst they also follow Burst's safety-check setting.
+- **Wrapper cost without checks**: creating a `NativeList` makes two allocations (header, then buffer), and every element access loads the header pointer first. In Burst jobs in Windows x64 Release players this showed no gap (`NativeList`, `UnsafeList` and `NativeArray` reads and `Add` were equal), but managed player code still paid for the wrapper in places: `NativeList` index reads 1.29 against 0.776 ns per element for `UnsafeList` on Mono (equal on IL2CPP Master), `NativeList.Add` 2.86 against 0.854 ns on IL2CPP Master (2.41 against 2.28 on Mono). Keep `Native*` as the default; take the `Unsafe*` twin where that cost shows in a Burst profile or in managed player code, accepting the lost safety checks.
+- **`Allocator.Temp` in Burst**: a Temp `NativeArray` is still an engine allocate call, a clear (unless `NativeArrayOptions.UninitializedMemory`) and a free call. Allocate once per job, not per element or chunk, and put small bounded buffers on the stack (`stackalloc` or a `FixedList`).

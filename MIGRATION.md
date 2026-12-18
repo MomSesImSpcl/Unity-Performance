@@ -81,6 +81,15 @@
   against span helpers per backend, `RegexOptions.Compiled` buys nothing by default, `[SerializeReference]`
   cost, ScriptableObject load allocation, invariant-culture integer parse and format, Utf8StreamReader
   and its pooled buffer); no file added or renamed.
+- 2.15.21: seven `algorithms/`, `jobs-burst-dots/`, `networking/` and `span-simd-concurrency/` topics
+  corrected from Unity 6.6 collection probes (struct-key comparers, scan-or-hash crossovers per key type
+  and backend, Frozen collections without a package, `Span<T>.Sort` missing and sort allocation, hand and
+  span-keyed hash tables, sparse sets, binary search, B-trees, membership filters, counting-sort grids,
+  the `NativeList` wrapper cost in managed player code, `Allocator.Temp` in Burst, multi-substring search,
+  stable hashes for networked state). New topics `algorithms/collection-lookup-costs.md`,
+  `algorithms/data-structure-costs.md` and `jobs-burst-dots/native-containers.md` (the `Native*` default's
+  detail moved out of `job-system.md` to stay under the size limit). README topic count updated to 309
+  (median 2.5 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

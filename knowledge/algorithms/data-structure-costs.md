@@ -1,0 +1,9 @@
+## Data structure choices measured in Unity 6.6
+
+Measured detail behind the [data structure selection table](data-structure-selection.md): Unity 6.6 on an i7-5930K, Windows x64; measure on the target backend.
+
+- **Small integer handles** (entity ids, pool slots): a sparse set (2.1-11x) or a generation-handle slot pool (10-13x at 1M) answered random lookups faster than `Dictionary<int,T>` on Mono and IL2CPP, also with ids spread over 16x the live count; the limit there is memory (4 B per possible id), not speed.
+- **Binary search for exact keys**: on Mono and IL2CPP `Array.BinarySearch` and `List<T>.BinarySearch` are 2-5x slower than a hand lower-bound loop (an interface call per probe inside a try region), and a `Dictionary` beat every binary search 2-5x for exact hits at every size measured. Where a sorted array stays (memory, range queries), use a hand loop or the span `BinarySearch` with a struct comparer.
+- **Ordered sets with frequent inserts**: a hand B-tree with 31-key `int` array nodes was 2.6-2.8x faster than `SortedSet<int>` and 4-5x faster than `SortedDictionary` for 50k inserts plus lookups, and 1.9-2.6x faster for lookups alone, in Mono and IL2CPP Master players.
+- **Approximate membership** in front of an expensive lookup over a static key set: a binary fuse 8 or a 12-bit word-aligned Bloom filter answered in 13-30 ns on Mono and 6-11 ns on IL2CPP Master (1.1-3.7x and 3.1-7.7x faster than `HashSet<ulong>`) at 10k and 1M keys; inside Burst jobs they beat `NativeHashSet` only at 1M keys (2.9-7.3x), and at 10k `NativeHashSet` was equal or faster.
+- **Moving points in a uniform grid**: with 10k and 100k roughly uniform moving points, a flat grid rebuilt each frame by counting sort beat per-cell linked lists 1.4-3.3x in managed code (Mono and IL2CPP Master players), and in Burst jobs linked lists 3.1-4.7x and `NativeParallelMultiHashMap` 3.8-6.3x.
