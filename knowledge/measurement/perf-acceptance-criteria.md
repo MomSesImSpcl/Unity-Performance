@@ -9,4 +9,4 @@ Four non-negotiable targets. Every piece of performance work is accepted against
 - **Frame budget**: 60 FPS means 16.6 ms per frame, 30 FPS means 33.3 ms. Every optimization must answer "where does this frame's time get saved."
 - **Zero GC on hot paths**: code that runs every frame (Update, LateUpdate, coroutine bodies, UI refreshes, network packet handling) must hit GC Alloc = 0 B/frame. This is a hard standard, not a best effort.
 - **Correct algorithmic order**: hot-path complexity must match the data scale. O(n²) paired with an n that can grow is a defect unless you produce evidence bounding n.
-- **Passes on device**: the final measure is measured frame rate, PSS peak, and thermals on the target low-end device — not editor numbers.
+- **Passes on device**: the final measure is measured frame rate, peak memory (PSS on Android; the Profiler's `System Used Memory` counter on every platform), and thermals on the target low-end device — not editor numbers.
