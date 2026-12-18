@@ -12,7 +12,7 @@ public IEnumerator Spawner_SpawnsOnStart()
 {
     var go = new GameObject("Spawner", typeof(Spawner));
     yield return null;
-    Assert.AreEqual(3, Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None).Length);
+    Assert.AreEqual(3, Object.FindObjectsByType<Enemy>().Length);
     Object.Destroy(go);
 }
 ```
