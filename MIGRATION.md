@@ -23,6 +23,10 @@
   zero-gc index) holds the library conditions the selection table has no room for.
 - 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
   selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
+- 2.15.8: four `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`params` and enum keys,
+  `stackalloc` on Mono, Mono exception regions, Physics2D and `Awaitable`, statics cleanup errors
+  and `.globalconfig`, `Transform` loops, `WaitForSecondsRealtime`, `[Conditional]` symbols, loop
+  hoisting per backend); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
