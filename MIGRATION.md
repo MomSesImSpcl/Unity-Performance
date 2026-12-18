@@ -16,6 +16,13 @@
   `Task.Delay` timers, Update, transform and `Instantiate` costs, stack trace defaults, token
   cancellation cost, float precision). New topic `knowledge/unity-api/code-hygiene-logging-async.md`
   takes the logging, Regex and async sections of `code-hygiene.md`.
+- 2.15.7: four `knowledge/zero-gc/` topics corrected for Unity 6.6 (library conditions for UniTask,
+  Awaitable, ZString, ZLinq, MemoryPack, R3 and `ArrayPool`; number cache, ZString buffer and
+  `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
+  static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
+  zero-gc index) holds the library conditions the selection table has no room for.
+- 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
+  selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
