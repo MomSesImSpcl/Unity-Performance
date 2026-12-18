@@ -727,11 +727,11 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 
 ## Conflicts
 
-- Sticky-mark partial collections (ALLOC-05): D20-F02 (bdwgc source: 19 of 20 incremental cycles are partial) against C11-F01 and the Manual (every collection marks the whole heap). Unresolved; settle with a player run counting full and partial cycles (fixes.md Conflicts).
+- Sticky-mark partial collections (ALLOC-05): D20-F02 (bdwgc source: 19 of 20 incremental cycles are partial) against C11-F01 and the Manual (every collection marks the whole heap). Settled by V01-F02 (E5, Windows x64 Mono and IL2CPP players): with Incremental GC on, objects that died after surviving a collection were reclaimed only at collection numbers exactly 20 apart (1-20 cycles after the drop) and young ones at the next cycle, so D20-F02 holds; with it off every cycle reclaimed both, so C11-F01 and the Manual hold for Incremental GC off only. The growth-triggered full cycle stays unprobed.
 - Heap growth step (ALLOC-06): the Manual's "collect first, then double" (A01-F24) and D20-F01's 16-2048 block step against L01-F02 and L08-F02. Settled by the shipped source: one third of the heap, 64-4096 blocks under `LARGE_CONFIG`, collect-first only with Incremental GC off.
 - One-byte interior-pointer pad (ALLOC-08): C11-F03 (no pad in the Windows Mono project) against D20-F09 (pad on IL2CPP). Settled by L08-F01's reading of the shipped binaries: pad on IL2CPP and on Mono outside Windows, none on Windows Mono.
 - Heap block size on mobile (ALLOC-08): an article's 16 KB block and 8 KB threshold against Z094-F01. Settled by the shipped headers: 4 KB on every target.
-- `class Point` size (ALLOC-08): 32 B with or without the pad on Windows Mono. Unresolved (fixes.md Conflicts).
+- `class Point` size (ALLOC-08): 32 B with or without the pad on Windows Mono. Settled by V01-F04 (E5): `class Point { float x, y; }` is 32 B on both Windows Mono and IL2CPP players (24 B rounded to the next 16-byte granule, no pad needed); Windows Mono adds no pad (`object` 16 B), IL2CPP does (`object` 32 B).
 - Pointer-sized fields treated as pointers (ALLOC-09): the Manual's statement against A09-F10, L08-F06 and Z010-F01. Settled by both runtimes' typed allocation.
 - Incremental time slice resolution (ALLOC-11): one API page says whole milliseconds, the other a few microseconds (L01-F07). Unresolved Manual inconsistency.
 - `GCMode` sample and `GC.Collect(0)` (ALLOC-13): the API page's sample and labels against L01-F11 and D20-F03. Settled: the sample's incremental branch never runs, and `GC.Collect(0)` is a full collection.
@@ -741,7 +741,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - `List<T>.Sort(Comparison<T>)` allocation (ALLOC-22): audit claim of a comparer wrapper per call against A09-F07. Unresolved (fixes.md Conflicts).
 - `typeof(T)` idiom folding (ALLOC-30): A14-F06 left it open; settled by A18-F06 for specialized code on both backends.
 - Transform `foreach` (ALLOC-33): listed under boxing in write-zero-alloc-pools-boxing-logging.md; settled by B19-F12 as a class enumerator allocation.
-- `ArrayPool<T>.Shared` trimming (ALLOC-42): D08-F10 (Mono re-allocates after every collection) against J09-F16 (IL2CPP probe host kept arrays). Unresolved; needs an IL2CPP player.
+- `ArrayPool<T>.Shared` trimming (ALLOC-42): D08-F10 (Mono re-allocates after every collection) against J09-F16 (IL2CPP probe host kept arrays). Settled per backend by V01-F14 (E5, Windows x64 players): both hold; one `Rent(1024)`/`Return` per frame was re-allocated after each forced collection on Mono, while IL2CPP took one new array in 10 forced and none in about 1,400 automatic collections (cause not isolated). V02-F18 (E5) limits J09-F16's side: on IL2CPP a 64 KB `ArrayPool<byte>` buffer was re-allocated after most forced and some automatic collections.
 - dotnet/runtime #121851 (ALLOC-42): Z031-F02 against Z118-F01. Settled by Z118-F01's reading of the PR and its review.
 
 ## Dropped
