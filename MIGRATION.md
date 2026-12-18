@@ -71,8 +71,8 @@
   PRs added new topics.
 - 2.15.19: nineteen `csharp-rules/`, `gc-allocation/`, `memory-layout/`, `workflows/` and `zero-gc/`
   topics corrected from Unity 6.6 player probes (`ArrayPool<T>.Shared` re-allocates after every GC on
-  Mono only, UniTask pools keep a burst's peak until capped, GC trigger and heap growth steps, partial
-  and full collections, `CollectIncremental` only with Incremental GC on, `class Point` size, array
+  Mono, on IL2CPP a 64 KB `byte[]` after some, UniTask pools keep a burst's peak until capped, GC
+  trigger, heap growth steps and growth under a garbage burst, partial and full collections, `CollectIncremental` only with Incremental GC on, `class Point` size, array
   scanning, class field order per backend, struct `GetHashCode` allocation, `GC.CollectionCount` per
   GC mode); no file added or renamed.
 

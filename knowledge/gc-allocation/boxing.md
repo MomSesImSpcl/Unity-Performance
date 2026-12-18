@@ -15,7 +15,7 @@ object o = 42;                          // explicit
 string s = "hp:" + 10;                  // int boxed, then ToString
 Debug.Log(someInt);                     // the parameter is object
 enumDict[MyEnum.A] = 1;                 // on old Mono runtimes the default comparer for enum keys boxes
-// a struct instance calling a non-overridden Equals/GetHashCode → allocates through the ValueType base path on Mono and IL2CPP (IL2CPP's GetHashCode on an all-int struct excepted)
+// a struct instance calling a non-overridden Equals/GetHashCode → allocates on the ValueType base path, except IL2CPP's GetHashCode on all-int fields (GetHashCode: Mono 32 B, IL2CPP 0 B; with a long field Mono 112 B, IL2CPP 80 B)
 IEnumerable ie = someList;              // List<T> converted to a non-generic interface
 
 // ✓ Fixes
