@@ -6,7 +6,7 @@ Companion to the [documentation rules](documentation.md), which stay binding. Ba
 |---|---|---|
 | `<summary>` | Every type and member | One or two sentences that stand alone; the hover shows it first. |
 | `<param>`, `<typeparam>` | Every parameter, every generic parameter | Name must match; the compiler warns otherwise. |
-| `<returns>` | Every return value except `void`, `Task`, `UniTask` | Say what `null` or `false` means. |
+| `<returns>` | Every return value except `void` and the non-generic `Task`, `ValueTask`, `UniTask`, `Awaitable` | Say what `null` or `false` means. |
 | `<paramref>`, `<typeparamref>` | Text names a parameter | Not plain text: tools format it, and rename refactors update it. |
 | `<exception cref>` | The member throws on purpose (a contract) | One per exception type, with the condition. Not for bugs. |
 | `<see cref>` | Text names a type, member or keyword type | Inline link; the compiler verifies it. |

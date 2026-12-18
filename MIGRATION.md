@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.14: ten `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`Camera.main` cost, obsolete
+  `FindObjectOfType` and Physics2D NonAlloc, closures at scope entry and C# 9 method groups,
+  `stackalloc` on Mono, `ArrayPool<T>.Shared` trimming and locks, returning pooled buffers, `is null`
+  on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
