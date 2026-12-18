@@ -120,7 +120,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Backends: Mono x86-64, ARM64, ARMv7 (float math in double; 32-bit x86 uses x87); IL2CPP all platforms (C library float kernels differ in the last bit); Burst all targets (Default mode may differ between AVX2 and SSE4 kernels; Fast contracts FMA).
 - Mechanism: the Unity Mono player runs with `-O=-float32`, so float operations are evaluated in double and rounded later; IL2CPP's C++ shape blocks FMA contraction but calls platform `sinf` and similar.
 - Evidence: Mono E4 (A07-F04); Burst E4 (I01-F36)
-- Conflicts: A16-F19 vs A07-F04 on Mono float32 mode (see Conflicts).
+- Conflicts: A16-F19 vs A07-F04 on Mono float32 mode, settled 2026-12-18 by V07-F05 (Mono x64 player JIT code of a float add in double; cause not isolated; see Conflicts).
 - Knowledge target: knowledge/networking/latency-prediction.md:18-22 (Determinism section, [HARD RULE] at :20) is missing the float backend specifics; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: run the same simulation step on Mono, IL2CPP x64 and IL2CPP ARM64 and compare state hashes; Burst Deterministic on AVX2 vs ARMv8.
 - Verify result (2026-12-17, class C, deferred (x64 Mono, IL2CPP and Burst hash compare) and D (ARM64 and cross-ISA compare)): no rule change, because the rule already forbids plain float for cross-machine state; the Mono double evaluation and IL2CPP C-library differences are A07-F04 and I01-F36 (E4), and an ARM64 or cross-ISA hash comparison is hardware-limited.
@@ -216,7 +216,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Backends: Burst X64_SSE4, AVX2, ARMV8A (asm); Mono x86-64 (measured); IL2CPP not measured.
 - Mechanism: C# promotes a float operand to double when the other operand is double; Mono's `-O=-float32` evaluates float operations in double.
 - Evidence: Burst E4 (G02-F06); Mono x64 E3 (K10-F02)
-- Conflicts: K10-F02 is part of the Mono float32 conflict (see Conflicts).
+- Conflicts: K10-F02 is part of the Mono float32 conflict, settled 2026-12-18 by V07-F05 (see Conflicts).
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Burst Inspector of a loop with `x * 0.5` vs `x * 0.5f`; Mono player timing of a float and a double loop.
 - Verify result (2026-12-17, class A): Burst asm of float against double expressions is G02-F06 (E4); Mono x64 float-versus-double cost on 6.6 is F02-F10 and the mode is A07-F04 (E4), K10-F02 is a 2022.3 measurement (E3); IL2CPP stays not measured, as the rule states.
@@ -560,6 +560,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 ## Conflicts
 
 - Mono float32 mode: A16-F19 says Unity's Mono keeps float arithmetic in single precision; A07-F04 reads `-O=-float32` in the 6000.6.11f1 Unity.dll and UnityPlayer.dll strings (E4), and K10-F02's Mono timings (float slower than double, E3) fit A07-F04. Settle with a run in a Mono player: an expression whose float result differs from its double-rounded result, or a JIT dump of a float add.
+  - Settled (2026-12-18, Mark, on V07-F05): a Windows x64 Mono player's JIT machine code for a one-accumulator `float` sum loop converts the accumulator to double (`cvtss2sd`), adds with `addsd` and converts back (`cvtsd2ss`) for every element (E4), so A16-F19 does not hold for that code and A07-F04 and K10-F02 stand. Why (likely Mono's `float32` option being off) is not isolated, and other float operations were not read (LOOPS-14).
 - Double "R" round trip (corrected 2026-12-12: both findings say float "R" round-trips every sample): F02-F06 (E5) reports that "R" fails for 6 doubles per million in ±1000 with both Unity's parser and an exact parser; Z083-F01 (E5) reports 0 failures in 196,622 with Unity's parser and about 76 per million with exact parsers. Settle by rerunning both probes over the same inputs with the failing bit patterns logged.
 - Mono explicit divide checks: A07-F20 says all Mono backends insert an explicit divide-by-zero compare; I06-F06 reads the source and says x64 Mono does not (the hardware fault is translated), except on tvOS and watchOS. Both agree that Mono throws DivideByZeroException; only the cost of the compare differs.
 - Default x64 Burst target: B15-F05 follows the Manual (SSE2 plus SSE4); Z059 reads `CpuTargetsX64` = 72 in the 6.6 IL (SSE2 plus AVX2). This decides whether FMA and `vroundps` are available by default and what `floor` costs. Settle by reading the target list in a player build's Burst manifest.
