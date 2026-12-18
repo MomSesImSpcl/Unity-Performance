@@ -13,7 +13,8 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [Branch optimization](branch-optimization.md): predictable branches, branchless code
 - [Function pointers and C# 9+ tools](function-pointers.md): delegate*, SkipLocalsInit, ref returns, readonly struct + in
 - [P/Invoke and native calls](function-pointers-interop.md): marshaling per backend, `bool` and `char` traps, native call cost
-- [unsafe: the last resort (L5)](unsafe.md): entry conditions, MemoryMarshal.Cast, fixed pointer scans, Unsafe toolbox
+- [unsafe: the last resort (L5)](unsafe.md): entry conditions, MemoryMarshal.Cast, fixed pointer scans, Unsafe toolbox, fixed buffers and C# 9 inline storage
+- [Writing read-only data through unsafe code](unsafe-read-only-data.md): `static readonly` and RVA writes per backend
 - [AOT prohibitions](aot-prohibitions.md): Reflection.Emit, expression trees, runtime generics, reflection cost, generic code size
 - [IL2CPP and compile time settings](il2cpp-compile-time.md): Master configuration, managed stripping, sealed, value-type generics
 - [IL2CPP generics and limits](il2cpp-generics-limits.md): generic sharing, fallback, restrictions, check defaults
