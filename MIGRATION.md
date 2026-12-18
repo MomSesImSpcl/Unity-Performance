@@ -7,6 +7,8 @@
   `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
   static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
   zero-gc index) holds the library conditions the selection table has no room for.
+- 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
+  selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
 
 ## Twenty-second follow-up: package-first development
 

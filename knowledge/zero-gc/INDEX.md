@@ -13,6 +13,7 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [Library adoption discipline](library-adoption.md): rules before adding a zero-alloc library
 - [Library selection table](library-selection.md): UniTask, ZString, ZLinq, MemoryPack, LitMotion and others
 - [Core-pick costs and limits](library-selection-costs.md): when the "0 B" of UniTask, Awaitable, ZString, ZLinq, MemoryPack, R3 and ArrayPool holds in Unity 6.6
+- [Library licenses and lowest Unity versions](library-selection-adoption.md): per selection-table library, read 2026-12-18
 - [More Cysharp replacements](library-selection-more.md): MessagePipe, ZLogger, MasterMemory, Ulid, compression, SoA
 - [Library combinations and versions](library-combinations.md): per project profile; maintenance status
 - [Guardrail: tiered Roslyn Analyzer severity](analyzer-severity.md): authoring-time checks per directory
