@@ -28,8 +28,13 @@ unsafe {
 // Unity-native: UnsafeUtility.As / AsRef / AddressOf / ReadArrayElement / MemCpy; NativeArray: GetUnsafePtr (NativeArrayUnsafeUtility)
 // Fixed buffers (a fixed-length array embedded in a struct): public unsafe fixed byte Name[32];
 // — for interop and network packet layout; without unsafe code: FixedString and FixedList (Collections package)
+// [InlineArray(N)] fails with CS9171 in Unity 6.6; for elements a fixed buffer cannot hold, N fields plus a span:
+struct V3x8 { public Vector3 e0, e1, e2, e3, e4, e5, e6, e7;
+    public static Span<Vector3> AsSpan(ref V3x8 b) => MemoryMarshal.CreateSpan(ref b.e0, 8); } // static at C# 9
+// Contiguous, range-checked per index (Mono, IL2CPP Master); assert UnsafeUtility.SizeOf<V3x8>() == 96 and never let
+// the span outlive the struct (its lifetime is not compiler-checked).
 ```
 
 **Discipline**: unsafe code must — (1) be wrapped in the smallest possible function that exposes a safe signature outward (taking a Span, not a pointer); (2) document its safety preconditions in a comment; (3) keep a safe reference implementation alongside it (with a unit test cross-checking that both produce the same result); (4) only be reached for after you've confirmed the safe Span/MemoryMarshal APIs can't do it (the safe API's speed depends on the API and backend. In Windows x64 players span indexing matched arrays on IL2CPP, not on Mono ([spans](bounds-check-elimination.md)); bit converters (`BitConverter.SingleToInt32Bits`) cost the same as `Unsafe.As` or a pointer cast on both; a `BinaryPrimitives` read cost 18x `Unsafe.As` on Mono, 1.2x on IL2CPP ([packets](../zero-gc/serialization-packets.md))).
 
-**Never write read-only data through unsafe code** (`static readonly` fields, string literals, RVA static data): the result differs per backend. After `Unsafe.AsRef(in V) = 7` on `static readonly int V = 42` (Windows x64 players), Mono returned 42 from a method compiled before the write and 7 from one first compiled after it, IL2CPP 7 from both, and a Burst job 42; an element of a `static readonly` array written at run time was seen by Mono and IL2CPP, not by Burst. Data that changes after initialization is plain `static`, `SharedStatic<T>` for Burst, or a `NativeArray`.
+Never write read-only data through unsafe code: [per backend](unsafe-read-only-data.md).

@@ -127,6 +127,16 @@
   per backend; linked from a new L3 Loops row of the optimization ladder) and `networking/float-determinism.md`
   (float facts per backend and NaN canonicalization, split to keep `latency-prediction.md` under the size
   limit). README topic count updated to 317 (median 2.5 KB).
+- 2.15.25: nine `compiler-runtime/`, `memory-layout/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  memory-layout probes (a reference overlapped by a value field loads on both backends, IL2CPP object, array
+  and string sizes, operator copies of large structs, pointer chasing against struct arrays, index against
+  reference links, C# 9 inline storage with `[InlineArray]` failing, array copy, clear and fill APIs per
+  backend, power-of-two distances and 4K aliasing, false sharing per case and for statics, `Volatile` and
+  `Interlocked` cost per backend). New topics `memory-layout/struct-passing-copies.md` (struct vs class,
+  by-value limits and struct copies, split to keep `hotpath-structure.md` under the size limit),
+  `memory-layout/layout-verification.md` (verification methods, split from `advanced-allocation.md`) and
+  `compiler-runtime/unsafe-read-only-data.md` (writes to read-only data per backend, split from `unsafe.md`).
+  README topic count updated to 320 (median 2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
