@@ -137,6 +137,13 @@
   `memory-layout/layout-verification.md` (verification methods, split from `advanced-allocation.md`) and
   `compiler-runtime/unsafe-read-only-data.md` (writes to read-only data per backend, split from `unsafe.md`).
   README topic count updated to 320 (median 2.6 KB).
+- 2.15.26: seven `algorithms/`, `compiler-runtime/`, `csharp-rules/`, `design/`, `memory-layout/` and `unity-api/`
+  topics and `rules/unity-csharp-core.md` corrected from Unity 6.6 data-oriented design probes (when merging passes
+  pays, virtual call cost per backend, alive and dead lists, layout cost in and out of cache, recompute-all against a
+  dirty flag or list by change rate with the dirty flag no longer a hard rule, the one-`int` handle wrapper on Mono,
+  `Transform` span methods, `SetGameObjectsActive` not a speed-up). New topic `memory-layout/oop-costs.md` (code
+  cache friendliness and the costs of OOP-heavy code, split to keep `data-oriented-pipeline.md` under the size
+  limit). README topic count updated to 321 (median 2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

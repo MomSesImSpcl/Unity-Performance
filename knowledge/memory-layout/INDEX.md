@@ -10,4 +10,5 @@ Cost model, struct layout, AoS→SoA, false sharing, allocation strategy. Open o
 - [Verification methods](layout-verification.md): verifying layout, cache and GC
 - [Structure and data layout on hot paths](hotpath-structure.md): stackalloc, jagged arrays, power-of-two distances and strides, SoA, no throw on hot paths
 - [Struct passing and copies](struct-passing-copies.md): struct vs class, by-value limits per ABI, `in`, copies in loops and operators
-- [Data-oriented pipeline](data-oriented-pipeline.md): data first, merge and cache steps, OOP costs, budgets
+- [Data-oriented pipeline](data-oriented-pipeline.md): data first, merge and cache steps, when merging pays, budgets
+- [Code cache and OOP costs](oop-costs.md): code cache friendliness, scattered objects, virtual call cost per backend
