@@ -11,22 +11,12 @@ Source: Unity's DOTS e-book (2022 LTS edition), appendix. Cache and layout mecha
 Define start state and end state, then the transformation steps between them. Each step can be written, profiled and rewritten alone. Look for these gains:
 - Transform data once into an intermediate form that later steps process more cheaply.
 - Data several steps produce redundantly: compute and cache it once in an earlier step.
-- Steps that read the same data: merge them wholly or partly, to cut repeated access.
+- Steps that re-read the same records: merge them wholly or partly, by hand, when the array exceeds the cache (Burst 2.0 runs no loop fusion, distribution, interchange or unroll-and-jam; Mono and IL2CPP do not fuse either, not probed). Three steps over a 128 MB array of structs ran 1.7x (16-byte record) and 2.2x (64-byte) faster fused on IL2CPP Master and 1.1x and 1.6x on Mono (Windows x64 players; Burst and IL2CPP Release not timed); in cache (64 KB) split and fused were within 10%, and steps over disjoint SoA arrays ran 1.14-1.19x faster split in DRAM. Keep a separate pass when an intermediate is reused by many outputs or the next step needs a global result first (reduction, prefix sum); split a loop-carried recurrence from independent work so the independent part can vectorize.
 - Elements handled one by one: process them in bulk; this tends to give better memory access, less branching and less call overhead.
 - Clear data ownership per step shows which steps can run concurrently ([jobs](../jobs-burst-dots/job-system.md)).
 - A few steps usually cost most of the time: profile every step, weigh cost against gain, and fix the biggest first.
 
-### Code cache friendliness
-- Code must be loaded from memory when not cached. Calling a function from few places, ideally in one loop per frame, means it is loaded at most about once per frame instead of at scattered call sites.
-- Unity's default structure works against this: each MonoBehaviour event function is invoked separately, not grouped by type (1000 `Monster` objects are updated one at a time).
-
-### Costs the e-book ties to OOP-heavy code
-Costs appear when these patterns sit on a hot path; they are not universal.
-- Data scattered over many small objects (poor cache use); a GameObject and its components are allocated separately.
-- Layers of delegation and long call chains of tiny methods.
-- Virtual calls: dispatch overhead, and normally no inlining (some JITs may inline at runtime).
-- Complex lifetimes push code toward many small allocations and GC.
-- Processing object by object because the code lives in the object.
+Code cache friendliness and the costs of OOP-heavy code: [code cache and OOP costs](oop-costs.md).
 
 ### Budget early
 - Late optimization is costly and risky: many optimizations get harder late, effort is unpredictable, and results may fall short.

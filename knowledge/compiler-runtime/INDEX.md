@@ -5,7 +5,7 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [Optimization ladder L0–L5](optimization-ladder.md): which layer to squeeze first and typical gains
 - [Runtime guardrails and compatibility matrix](runtime-compatibility.md): .NET vs IL2CPP vs Mono vs hot-update interpreters
 - [Inlining](inlining.md): AggressiveInlining and what blocks it
-- [Inlining on IL2CPP and Mono](inlining-mono-il2cpp.md): per-backend limits, math calls Mono never inlines, `static readonly` folding, throw helpers
+- [Inlining on IL2CPP and Mono](inlining-mono-il2cpp.md): per-backend limits, math calls Mono never inlines, `static readonly` folding, throw helpers, one-`int` wrapper structs
 - [Devirtualization](devirtualization.md): sealed, generic constraints, concrete types
 - [Loop transforms and division](loop-transforms.md): unswitching, unrolling, accumulators, `%` and `/` in loops on Mono and IL2CPP
 - [Bounds check elimination](bounds-check-elimination.md): loop shapes the compiler can prove, spans per backend
