@@ -88,7 +88,8 @@
   the `NativeList` wrapper cost in managed player code, `Allocator.Temp` in Burst, multi-substring search,
   stable hashes for networked state). New topics `algorithms/collection-lookup-costs.md`,
   `algorithms/data-structure-costs.md` and `jobs-burst-dots/native-containers.md` (the `Native*` default's
-  detail moved out of `job-system.md` to stay under the size limit).
+  detail moved out of `job-system.md` to stay under the size limit). README topic count updated to 309
+  (median 2.5 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
