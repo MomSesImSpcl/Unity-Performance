@@ -11,7 +11,7 @@ One section per knowledge file that needs a fix, sorted by path, then the open c
 - Entries marked "(Extra: ...)" were not in HANDOFF or the audit; they were noticed while reading a cited finding.
 - Hash-locked lines: most knowledge lines are recorded in `evals/content-preservation.json`; a reworded line needs its hash replaced in the same PR (see `audit.md` contentPreservation).
 
-Files with fixes: 145. Entries by kind: wrong 108, outdated for 6.6 29, missing condition 296, missing backend split 48, gap 90, stale: line gone 1, stale: already fixed 2 (574 in all).
+Files with fixes: 145. Entries by kind: wrong 108, outdated for 6.6 29, missing condition 296, missing backend split 48, gap 91, stale: line gone 1, stale: already fixed 2 (575 in all).
 
 ## knowledge/algorithms/antipatterns-a1-a6.md
 
@@ -2225,6 +2225,9 @@ Files with fixes: 145. Entries by kind: wrong 108, outdated for 6.6 29, missing 
   - Fix: Unverified: unconditional; state when a resident buffer or a one-off array is acceptable.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class E): needs Mark: when a resident buffer or one-off array is acceptable is a design choice.
+- L— — **gap**
+  - Fix: L4 bans JSON on hot paths (agrees, STR-27). Missing for JSON off hot paths in Unity 6.6 (System.Text.Json 8.0.18 as referenced by 6000.6.11f1): `[JsonSerializable]` generated contexts with the `JsonTypeInfo<T>` overloads and a reused `Utf8JsonWriter`, and cached `JsonSerializerOptions` (in Mono and IL2CPP Windows x64 players a new options object per call was slower and allocated more). On IL2CPP the reflection path silently writes `{}` from Medium stripping for a type no generated context covers, so IL2CPP builds need a generated context for every serialized type (hard rule, Mark 2026-12-18; `link.xml` or `[Preserve]` not tested).
+  - Findings: V02-F13 (E5), M02-F20 (E5)
 
 ## knowledge/zero-gc/string-system.md
 
