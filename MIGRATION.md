@@ -2,12 +2,22 @@
 
 ## Twenty-fourth follow-up: verified knowledge fixes
 
+- 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
+  coroutine and `Awaitable`/UniTask costs, heap shrinking and write barriers, `StringBuilder`
+  numbers and ZString, Physics2D and material APIs); no file added or renamed.
 - 2.15.5: five `knowledge/measurement/` topics corrected for Unity 6.6 (Development and
   Deep Profiling Support player costs, `-deepprofiling` and the Android activity, Profiler
   frame count and `Others`, Project Auditor as a built-in module with its rules package,
   critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
   `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
   Mono JIT frames).
+
+## Twenty-third follow-up: Burst compiler bug warnings
+
+- 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
+  fail to compile for the experimental ARMV9A target in Burst 2.0.0 (Unity 6.6).
+- 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
+  comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
 
 ## Twenty-second follow-up: package-first development
 
