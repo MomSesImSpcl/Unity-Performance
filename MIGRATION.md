@@ -2,6 +2,35 @@
 
 ## Twenty-fourth follow-up: verified knowledge fixes
 
+- 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
+  coroutine and `Awaitable`/UniTask costs, heap shrinking and write barriers, `StringBuilder`
+  numbers and ZString, Physics2D and material APIs); no file added or renamed.
+- 2.15.5: five `knowledge/measurement/` topics corrected for Unity 6.6 (Development and
+  Deep Profiling Support player costs, `-deepprofiling` and the Android activity, Profiler
+  frame count and `Others`, Project Auditor as a built-in module with its rules package,
+  critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
+  `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
+  Mono JIT frames).
+- 2.15.6: seven `knowledge/unity-api/` topics corrected for Unity 6.6 (`Camera.main` and lookup
+  caching, delegate and interpolation allocation, Physics2D queries, `[Conditional]` limits,
+  `Task.Delay` timers, Update, transform and `Instantiate` costs, stack trace defaults, token
+  cancellation cost, float precision). New topic `knowledge/unity-api/code-hygiene-logging-async.md`
+  takes the logging, Regex and async sections of `code-hygiene.md`.
+- 2.15.7: four `knowledge/zero-gc/` topics corrected for Unity 6.6 (library conditions for UniTask,
+  Awaitable, ZString, ZLinq, MemoryPack, R3 and `ArrayPool`; number cache, ZString buffer and
+  `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
+  static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
+  zero-gc index) holds the library conditions the selection table has no room for.
+- 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
+  selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
+- 2.15.8: four `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`params` and enum keys,
+  `stackalloc` on Mono, Mono exception regions, Physics2D and `Awaitable`, statics cleanup errors
+  and `.globalconfig`, `Transform` loops, `WaitForSecondsRealtime`, `[Conditional]` symbols, loop
+  hoisting per backend); no file added or renamed.
+- 2.15.9: six `knowledge/jobs-burst-dots/` topics corrected for Unity 6.6 (job worker
+  count and safety checks, batch query commands and obsolete `NavMeshQuery`, background
+  thread costs, Entities 6.6 labels and chunk capacity); new topic
+  `knowledge/jobs-burst-dots/ecs-chunk-design.md`; no file renamed.
 - 2.15.10: seven `knowledge/platforms/` topics corrected for Unity 6.6 (Web exceptions, WebAssembly
   2023 default and Code Optimization trade-off, Web heap limits and native containers, Android job
   worker count, Adaptive Performance providers, mobile figures without a source softened, VTune,
@@ -9,6 +38,13 @@
   `knowledge/platforms/web-simd-threads.md` (SIMD128 per setting, managed threads on Web), and,
   split for size, `knowledge/platforms/mobile-profiling.md` (from `mobile.md`) and
   `knowledge/platforms/android-graphics.md` (from `android-runtime.md`).
+
+## Twenty-third follow-up: Burst compiler bug warnings
+
+- 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
+  fail to compile for the experimental ARMV9A target in Burst 2.0.0 (Unity 6.6).
+- 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
+  comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
 
 ## Twenty-second follow-up: package-first development
 
