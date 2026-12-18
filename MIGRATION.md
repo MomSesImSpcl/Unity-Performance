@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.11: seven `knowledge/design/` topics corrected for Unity 6.6 (interface calls, boxing
+  and `sealed` dispatch, `UnityEvent` costs and custom delegates, records, default interface
+  members, `IEnumerable<T>` parameters on hot paths, pool trade-offs, `HashSet` order); no file
+  added or renamed.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is
