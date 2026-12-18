@@ -7,7 +7,8 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [Inlining](inlining.md): AggressiveInlining and what blocks it
 - [Inlining on IL2CPP and Mono](inlining-mono-il2cpp.md): per-backend limits, math calls Mono never inlines, `static readonly` folding, throw helpers
 - [Devirtualization](devirtualization.md): sealed, generic constraints, concrete types
-- [Bounds check elimination](bounds-check-elimination.md): loop shapes the compiler can prove
+- [Loop transforms and division](loop-transforms.md): unswitching, unrolling, accumulators, `%` and `/` in loops on Mono and IL2CPP
+- [Bounds check elimination](bounds-check-elimination.md): loop shapes the compiler can prove, spans per backend
 - [IL2CPP check stripping](il2cpp-check-stripping.md): Il2CppSetOption, class-init tests, static fields in loops, small lookup tables
 - [Branch optimization](branch-optimization.md): predictable branches, branchless code
 - [Function pointers and C# 9+ tools](function-pointers.md): delegate*, SkipLocalsInit, ref returns, readonly struct + in

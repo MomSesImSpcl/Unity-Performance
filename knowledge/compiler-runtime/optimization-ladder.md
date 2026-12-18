@@ -8,6 +8,7 @@ The ladder only answers "which layer to squeeze first." What you use at each lay
 | L1 Allocation | Zero GC: pooling, Span, stackalloc, struct | Eliminates GC spikes, 2–10× | See csharp-zero-gc for the engineering plan |
 | L2 Layout | Cache friendliness: SoA, struct field ordering, sequential access, false-sharing elimination | 2–20× | [memory and data layout](../memory-layout/INDEX.md) |
 | L3 Compiler | Inlining, devirtualization, bounds-check elimination, branch elimination, IL2CPP check stripping | 1.2–3× | [compiler and runtime](INDEX.md) |
+| L3 Loops | Hoist invariants, one loop per mode, several accumulators, no run-time `%` or `/` per element; hand unrolling only where measured | none to 16× (measured, Mono and IL2CPP) | [loop transforms and division](loop-transforms.md) |
 | L4 Vectorization | SIMD (Burst and Unity.Mathematics preferred), parallelism | 4–16× | [Span, SIMD and concurrency](../span-simd-concurrency/INDEX.md) |
 | L5 unsafe | Pointers, fixed buffers, bypassing safety checks | 1.1–2× | [unsafe: the last resort (L5)](unsafe.md) |
 

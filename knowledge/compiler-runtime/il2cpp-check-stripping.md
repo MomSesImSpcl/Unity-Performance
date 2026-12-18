@@ -12,6 +12,8 @@ public static class HotMath
 }
 ```
 
+**Reach**: only il2cpp's own null and array bounds checks go. Checks in `List<T>` and other library code stay, and so do span checks (`il2cpp_span_get_item` either way; use the array or a pointer). `ArrayBoundsChecks` off made an `int[]` sum 1.26x faster in IL2CPP Master (Windows x64); Mono ignores it.
+
 **Discipline**: apply it only to narrow hotspots (method or class level, never globally); every index and reference inside a stripped method must be guaranteed externally, because going out of bounds now corrupts memory instead of throwing. For numeric heavy lifting, prefer Burst (which brings its own aggressive optimization); Il2CppSetOption is for managed hot paths Burst can't reach.
 
 ### Class-init tests, static fields and small lookup tables
