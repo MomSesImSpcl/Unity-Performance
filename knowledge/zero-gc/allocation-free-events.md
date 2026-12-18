@@ -25,3 +25,5 @@ RunDeferred(static (self, dmg) => self.Apply(dmg), this, damage);
 //    dispatched by a switch on the consuming side; zero objects along the whole chain,
 //    and naturally recordable for replay (a lockstep necessity).
 ```
+
+Pattern B's static listener list keeps its subscribers across Play sessions when domain reload is off: reset it ([static reset without domain reload](../csharp-rules/static-reset-no-domain-reload.md)).
