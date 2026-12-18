@@ -42,6 +42,12 @@
   and `sealed` dispatch, `UnityEvent` costs and custom delegates, records, default interface
   members, `IEnumerable<T>` parameters on hot paths, pool trade-offs, `HashSet` order); no file
   added or renamed.
+- 2.15.12: six `knowledge/zero-gc/` topics corrected for Unity 6.6 (C# 9 feature list, Unity 6
+  memory counters and the `GC Allocated In Frame` byte counter, `ArrayPool<T>.Shared` limits,
+  MemoryPack's 2022.3.12f1 minimum, `ObjectPool` `maxSize` and reference-slot clearing, prefab
+  keys without `GetInstanceID()`, ECS structural changes, `Task` against UniTask and `Awaitable`
+  suspension, the `GCMode.Disabled` soak check); unsourced figures removed and the single pool API
+  worded as a recommended default; no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
