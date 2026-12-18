@@ -4,9 +4,10 @@ Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the to
 
 - [C# Job System](job-system.md): IJobParallelFor, NativeArray, JobHandle dependencies, when to Complete
 - [Engine-supplied batch job APIs](batch-job-apis.md): parallelism without writing a job
-- [The Burst compiler](burst.md): SIMD and GC-free native code
-- [ECS / DOTS (Entities 1.x)](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
+- [The Burst compiler](burst.md): GC-free native code that vectorizes suitable loops
+- [ECS / DOTS](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
 - [Main-thread scheduling techniques](main-thread-scheduling.md): time slicing and spreading work without jobs
 - [ECS systems and data](ecs-systems.md): structural changes and chunks, ISystem + IJobEntity, `in`/`ref`, baking and subscenes, allocators, BlobAsset/DynamicBuffer
+- [ECS chunk design and access costs](ecs-chunk-design.md): enableable and shared components, change filters, `ComponentLookup`, EntityCommandBuffer playback
 - [Job rules and scaling limits](job-rules-and-scaling.md): main-thread Complete, collection kinds, scaling limits
 - [DOTS ecosystem (2022 LTS)](dots-2022-lts-ecosystem.md): animation and UI gaps, authoring vs runtime, packages

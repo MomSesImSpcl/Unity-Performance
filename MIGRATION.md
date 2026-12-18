@@ -27,6 +27,10 @@
   `stackalloc` on Mono, Mono exception regions, Physics2D and `Awaitable`, statics cleanup errors
   and `.globalconfig`, `Transform` loops, `WaitForSecondsRealtime`, `[Conditional]` symbols, loop
   hoisting per backend); no file added or renamed.
+- 2.15.9: six `knowledge/jobs-burst-dots/` topics corrected for Unity 6.6 (job worker
+  count and safety checks, batch query commands and obsolete `NavMeshQuery`, background
+  thread costs, Entities 6.6 labels and chunk capacity); new topic
+  `knowledge/jobs-burst-dots/ecs-chunk-design.md`; no file renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
