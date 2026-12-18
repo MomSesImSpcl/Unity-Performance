@@ -1992,3 +1992,4 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z839 | Reflex benchmark scene and harness | https://github.com/gustavopsantos/Reflex/tree/main/Assets/Reflex.Benchmark | todo | source of README tables; re-run on 6.6 players with a sub-ms timer (found by Z802) |
 
 | Z840 | Preshing, LockCompetition.zip | http://preshing.com/files/LockCompetition.zip | todo | source of the 2011 benchmark behind Z798-F01; license not stated, not downloaded (found by Z798) |
+| V01 | Verify probe batch V01: managed player (Mono and IL2CPP Windows x64), allocation-gc ALLOC-03 to ALLOC-44 | <session scratchpad>/v01 | done | V01.md (15 findings): 15 of 15 entries probed; ALLOC-28 IL2CPP allocates, ALLOC-09 IL2CPP declaration order, ALLOC-20 2019 numbers not reproduced, ALLOC-06 incremental contrast not visible, ALLOC-03 formula 77-85% |
