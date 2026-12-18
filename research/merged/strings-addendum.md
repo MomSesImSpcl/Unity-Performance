@@ -39,7 +39,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 
 ## Conflicts
 
-- `System.IO.Hashing` for non-security hashes (STR-36, ALGO-12): E08-F20 recommends `XxHash3.HashToUInt64` (no allocation in its IL) and Collections `xxHash3` in Burst or unsafe code, with speed unmeasured; J15-F04 (homed in ALGO-12) measured `System.IO.Hashing` 8-22x slower than XXH64 on Mono and 1.7-8x on IL2CPP, and managed Collections `xxHash3` at 20-80 ns per call even for 4-byte keys. Settled by J15-F04 (E5): allocation-free is not the deciding property; pick by ALGO-12.
+- `System.IO.Hashing` for non-security hashes (STR-36, ALGO-12): E08-F20 recommends `XxHash3.HashToUInt64` (no allocation in its IL) and Collections `xxHash3` in Burst or unsafe code, with speed unmeasured; J15-F04 (homed in ALGO-12) measured `System.IO.Hashing` 8-22x slower than XXH64 on Mono and 1.7-8x on IL2CPP, and managed Collections `xxHash3` at 20-80 ns per call even for 4-byte keys. Settled by J15-F04 (E5): allocation-free is not the deciding property; pick by ALGO-12. Collections `xxHash3` inside Burst is now timed: in Windows x64 player jobs `xxHash3.Hash64` was 1.4-1.6x faster than an XXH64 pointer port for 64-byte and 4 KB keys and 6-10% slower for 4- and 16-byte keys (V03-F06, E5).
 
 ## Dropped
 
