@@ -118,6 +118,15 @@
   limit). The UniTask cancellation and PlayerLoop figures left `zero-gc/library-selection-costs.md` to
   make room; they stay in `gc-allocation/coroutines-async.md`. README topic count updated to 315
   (median 2.5 KB).
+- 2.15.24: eleven `algorithms/`, `compiler-runtime/`, `csharp-rules/`, `memory-layout/`, `networking/`,
+  `span-simd-concurrency/` and `workflows/` topics corrected from Unity 6.6 loop probes (`List<T>` loop cost
+  per IL2CPP build and interface-typed loops, span checks under `Il2CppSetOption` and span indexing per
+  backend, span `for` against `foreach`, struct copies in loops, `T[,]`, `GetLength` and jagged rows, scalar
+  float accumulators, span search per C++ Compiler Configuration, Mono adding floats in double precision).
+  New topics `compiler-runtime/loop-transforms.md` (unswitching, unrolling, accumulators, division and modulo
+  per backend; linked from a new L3 Loops row of the optimization ladder) and `networking/float-determinism.md`
+  (float facts per backend and NaN canonicalization, split to keep `latency-prediction.md` under the size
+  limit). README topic count updated to 317 (median 2.5 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
