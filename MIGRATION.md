@@ -11,6 +11,11 @@
   critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
   `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
   Mono JIT frames).
+- 2.15.6: seven `knowledge/unity-api/` topics corrected for Unity 6.6 (`Camera.main` and lookup
+  caching, delegate and interpolation allocation, Physics2D queries, `[Conditional]` limits,
+  `Task.Delay` timers, Update, transform and `Instantiate` costs, stack trace defaults, token
+  cancellation cost, float precision). New topic `knowledge/unity-api/code-hygiene-logging-async.md`
+  takes the logging, Regex and async sections of `code-hygiene.md`.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
