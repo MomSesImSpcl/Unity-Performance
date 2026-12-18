@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.16: `compiler-runtime`, `algorithms`, `authoring`, `guides`, `packages` and `span-simd-concurrency`
+  topics corrected for Unity 6.6 (Emit and expression trees under IL2CPP, source-generator setup,
+  generic virtual calls and the generic depth limit, complexity conditions, build symbols for asserts
+  and diagnostics, Mono-capable targets, write-barrier cost, Mathematics docs, `Vector<T>` in Unity).
+  New topics `compiler-runtime/il2cpp-generic-virtual-depth.md` and `authoring/unity-test-framework.md`
+  (the Test Framework section moved out of `authoring/debugging-testing.md`).
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is

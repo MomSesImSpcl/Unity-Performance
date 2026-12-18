@@ -26,6 +26,6 @@ They are signs, not proof of a problem.
 | Comment on every line | Rename and split until the name says it |
 
 ### Test-driven loop (optional workflow)
-1. Add one test for one new behavior. 2. Run it; it must fail, or the test is not valid. 3. Write the simplest code that passes. 4. Run the whole suite; change only the new code until all pass. 5. Refactor to the style guide, run the suite after each refactor. 6. Repeat with small commits; when stuck, roll back to the last commit. Tooling: [Unity Test Framework](../authoring/debugging-testing.md), [test assemblies](../guides/script-templates.md).
+1. Add one test for one new behavior. 2. Run it; it must fail, or the test is not valid. 3. Write the simplest code that passes. 4. Run the whole suite; change only the new code until all pass. 5. Refactor to the style guide, run the suite after each refactor. 6. Repeat with small commits; when stuck, roll back to the last commit. Tooling: [Unity Test Framework](../authoring/unity-test-framework.md), [test assemblies](../guides/script-templates.md).
 
 Sources: https://unity.com/resources/c-sharp-style-guide-unity-6 (p6-8, p38-47, p54-55, p62-63)
