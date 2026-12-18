@@ -6,7 +6,8 @@ Write-time hard rules, precedence, universal hard rules, XML documentation. Open
 - [Write-time scope and deliverables](write-scope.md): hot-path definition; state complexity, N and allocation profile
 - [Write-time algorithm rules](write-algorithms.md): complexity × frequency, no hidden O(N), hoisting, sqrMagnitude
 - [Zero allocation (1): strings, LINQ, closures, temporary memory](write-zero-alloc-strings-closures-buffers.md): per-frame strings, LINQ/yield ban, delegates, stackalloc/ArrayPool
-- [Zero allocation (2): pre-sizing, budgets, pools, boxing, coroutines, logging](write-zero-alloc-pools-boxing-logging.md): pool warm-up vs cap, boxing sources, cached yields, [Conditional] logs
+- [Zero allocation (2): pre-sizing, budgets, pools, boxing, coroutines, logging](write-zero-alloc-pools-boxing-logging.md): pool warm-up vs cap, returning buffers, boxing sources, cached yields, [Conditional] logs
+- [Enum to and from text](enum-text.md): `Enum.ToString`/`IsDefined`/`TryParse` costs, switches, generated methods
 - [Unity API discipline](write-unity-api.md): caching, NonAlloc, hashed IDs, MaterialPropertyBlock, ObjectPool, managers
 - [Data and types](write-data-types.md): in/readonly struct, generic constraints, sealed, TryXxx, properties
 - [Lifecycle and correctness](write-lifecycle.md): unsubscribe, return/stop on every path, static reset without domain reload, liveness, dependencies, naming, size defaults

@@ -90,6 +90,18 @@
   `algorithms/data-structure-costs.md` and `jobs-burst-dots/native-containers.md` (the `Native*` default's
   detail moved out of `job-system.md` to stay under the size limit). README topic count updated to 309
   (median 2.5 KB).
+- 2.15.22: six `compiler-runtime/`, `memory-layout/` and `zero-gc/` topics
+  corrected from Unity 6.6 interop and serialization probes (bool and enum validation before
+  `MemoryMarshal.Cast`, `BinaryPrimitives` and bit-converter cost per backend, the `decimal` bits note,
+  function-pointer cost and identity per backend, `[UnmanagedCallersOnly]` on Windows x64, pinning cost,
+  writing `static readonly` data, IL2CPP callbacks from native threads, MasterMemory 4.0.0 on IL2CPP).
+  New topics `zero-gc/serialization-packets-libraries.md` (FlatSharp modes and `UnityNativeArray` vectors,
+  protobuf-net on IL2CPP), `zero-gc/library-selection-more-costs.md` (MasterMemory install and limits, split
+  to keep the table under the size limit), `csharp-rules/enum-text.md` (enum text cost and generated
+  methods) and `algorithms/content-hashing.md` (`Hash128`, XXH64 and `xxHash3` per backend). The
+  "Returning buffers" bullet moved from `write-zero-alloc-strings-closures-buffers.md` to
+  `write-zero-alloc-pools-boxing-logging.md` to make room for the enum-text link. README topic count
+  updated to 313 (median 2.5 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
