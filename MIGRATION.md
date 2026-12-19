@@ -160,6 +160,13 @@
   `measurement/measurement-traps-more.md` (Burst off, `NoOptimization`, timers, code placement and allocation
   timing, split to keep `measurement-traps.md` under the size limit). README topic count updated to 323 (median
   2.6 KB).
+- 2.15.29: six `gc-allocation/`, `jobs-burst-dots/`, `measurement/`, `span-simd-concurrency/` and `zero-gc/` topics
+  corrected from Unity 6.6 concurrency probes (the `Sleep(1)` fallback of `ReaderWriterLockSlim` and `SpinWait` is one
+  timer period, the spin unit per backend and IL2CPP configuration, `ValueTask` and `Awaitable` player timings,
+  `BackgroundThreadAsync` and main-thread `Task.Run` heap bytes on Mono and IL2CPP Master with the context copy about
+  860 / 780 B, not 670, `Task.Run` against managed jobs, `Sleep(1)` timings with their timer period and machine load).
+  New topic `span-simd-concurrency/concurrency-async-costs.md` (Unity costs behind the concurrency and async comments,
+  split to keep `concurrency-async.md` under the size limit). README topic count updated to 324 (median 2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
