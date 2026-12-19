@@ -351,7 +351,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Mechanism: Burst maps the `math` bit functions to LLVM intrinsics; Mono and IL2CPP compile the managed bodies, and only clang recognizes some idioms.
 - Evidence: Burst E4 (B06-F14, I15-F01, I15-F03, I15-F04, I15-F05, I15-F12, I01-F04); Burst and IL2CPP C++ E4 (I15-F02); Mono x64 and x86 E5 (F02-F09); Mono IL E4 and source E1 (E04-F09, E03-F10, E01-F18); Windows x64 Mono, IL2CPP Master and IL2CPP Release players E5, generated C++ and machine code E4 (V14-F02: De Bruijn table against `math.tzcnt(ulong)`; V16-F04: `math.lzcnt` against a De Bruijn table, `math.countbits` against SWAR and a byte table)
 - Conflicts: I15-F03 vs I15-F01 and Z092 on `lzcnt` (see Conflicts).
-- Knowledge target: proposed new knowledge/compiler-runtime/bit-operations.md; missing.
+- Knowledge target: new knowledge/compiler-runtime/bit-operations.md (Mark 2026-12-19, V16 fold questions: split from knowledge/span-simd-concurrency/simd-patterns.md, taking its L7 bitset item); missing there. fixes.md: algorithms/antipatterns-a7-a12.md L— gap item 1 (managed `math.lzcnt` and `math.countbits` cost, V16-F04).
 - Verify: Burst Inspector of each function on AVX2 and ARMv8; Mono timing of `math.lzcnt` vs a De Bruijn table on x64 and x86.
 - Verify result (2026-12-17, class A): Burst asm of each function on x86 and ARM64 (B06-F14, I15-F01, I15-F03, I15-F04, I15-F05, I15-F12, I01-F04, E4); Mono timing of `math.lzcnt`/`tzcnt` against a De Bruijn table on x64 and 32-bit x86 is F02-F09 and I06-F10 (E5, indicative).
 
