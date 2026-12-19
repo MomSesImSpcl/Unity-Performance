@@ -212,6 +212,13 @@
   players are built with the Checked variant and how to reset it, what `.GC()` and the canary do in release test
   players and that samples are totals, and `zero-gc/allocation-free-events.md` drops an unsourced clause. No file
   added or renamed.
+- 2.15.37: three topics corrected from Unity 6.6 player timing and build-size probes:
+  `compiler-runtime/loop-transforms.md` gives the hand-unroll gain on unchecked IL2CPP loops (small for `int`, 2-3x
+  for `float` with separate accumulators), marks the IL2CPP unswitch figure as bounds-checked and splits the
+  accumulator factors by bounds checks, `compiler-runtime/branch-optimization.md` says arm order moved time by at most
+  about one cycle per predictable decision, so order arms for readability, and `platforms/mobile-build-size.md` says
+  the API Compatibility Level alone does not change size and Managed Stripping Level shrinks only the managed part. No
+  file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
