@@ -171,7 +171,8 @@
   numeric probes (`Vector3` operators inlined on IL2CPP Master and Release with per-component writes slower there
   and faster on Mono, NaN literals and the kept NaN payload per backend compiler on x64, subnormal floats in
   decaying loops with the snap form per backend, double `"R"` round-trip failure rates and `"G17"`, the float
-  digit path per platform). No file added or renamed.
+  digit path per platform). `compiler-runtime/loop-transforms.md` links to the subnormal rule in
+  `networking/float-determinism.md`. No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
