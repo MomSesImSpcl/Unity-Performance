@@ -179,6 +179,11 @@
   (bitset iteration with a De Bruijn table against `math.tzcnt(ulong)` outside Burst, strict `UTF8Encoding`
   validation and the SWAR ASCII skip, plus the class-library search paragraph split out of `simd.md` to keep it under
   the size limit). README topic count updated to 325 (median 2.6 KB).
+- 2.15.32: two topics extended from Unity 6.6 CPU-architecture probes (machine code read, not timed):
+  `memory-layout/struct-passing-copies.md` covers struct returns (IL2CPP Windows x64 returns non-inlined structs over
+  8 B through a hidden buffer written narrow and read back wide; `ref`/`out` avoids it; the Mono cases), and the
+  Route B section of `span-simd-concurrency/simd.md` says Mono and IL2CPP player code is legacy SSE, so SSE/AVX
+  transition stalls come from native AVX plug-ins, not managed code. No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
