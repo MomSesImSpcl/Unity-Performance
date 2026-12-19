@@ -3,7 +3,7 @@
 These rules fix coverage and styling; what each comment says is up to you. Which tag to use when: [XML doc tags](xml-doc-tags.md).
 
 - Every type and member gets a `/// <summary>`, whatever its visibility: fields, properties, events, methods, constructors, nested types. Serialized inspector fields use `[Tooltip("…")]` instead.
-- Overrides and interface implementations get no comment (they inherit the base docs), unless they add or change behavior; then document only what differs.
+- Overrides and interface implementations get no comment (they inherit the base docs), unless they add or change behavior; then document only what differs. This fits Unity's default compile, which has no `-doc`: with `-doc` in a `csc.rsp` each undocumented public override or implementation raises CS1591, so document it or suppress CS1591.
 - Every parameter gets `<param>`. Every return value except `void` and the non-generic `Task`, `ValueTask`, `UniTask` and `Awaitable` gets `<returns>`, including when it is `null`.
 - Every mention of a type, member or keyword type uses `<see cref="…"/>`: `<see cref="Player"/>`, `<see cref="Player.Id"/>`, `<see cref="StartMatch"/>`, `<see cref="int"/>`. C# keywords use `<see langword="…"/>`: `<see langword="true"/>`, `<see langword="null"/>`. Other code that cannot be linked (locals, numbers, strings, expressions) uses `<c>…</c>`: `<c>count</c>`, `<c>0</c>`.
 - A property that only exposes a field has the summary `<see cref="field"/>.`

@@ -1,6 +1,6 @@
 # XML doc tags: which one when
 
-Companion to the [documentation rules](documentation.md), which stay binding. Based on Microsoft's [recommended tags](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/xmldoc/recommended-tags). The compiler checks every `cref` and `<param>` name and warns when one does not resolve, so renames cannot leave docs silently wrong.
+Companion to the [documentation rules](documentation.md), which stay binding. Based on Microsoft's [recommended tags](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/xmldoc/recommended-tags). The compiler checks every `cref` and `<param>` name (CS1574, CS1572, CS1573) only with `-doc` in a `csc.rsp`, which Unity's compile does not pass by default; without it a misspelled or renamed one compiles silently.
 
 | Tag | Use when | Notes |
 |---|---|---|
@@ -9,7 +9,7 @@ Companion to the [documentation rules](documentation.md), which stay binding. Ba
 | `<returns>` | Every return value except `void` and the non-generic `Task`, `ValueTask`, `UniTask`, `Awaitable` | Say what `null` or `false` means. |
 | `<paramref>`, `<typeparamref>` | Text names a parameter | Not plain text: tools format it, and rename refactors update it. |
 | `<exception cref>` | The member throws on purpose (a contract) | One per exception type, with the condition. Not for bugs. |
-| `<see cref>` | Text names a type, member or keyword type | Inline link; the compiler verifies it. |
+| `<see cref>` | Text names a type, member or keyword type | Inline link; the compiler verifies it only with `-doc`. |
 | `<see href>` | An external URL | `cref` cannot link URLs. Prefer this over `<a>`. |
 | `<seealso cref>` | A related member the text does not mention | Goes to a "See also" list, not inline. |
 | `<see langword>` | Text names a C# keyword: `<see langword="null"/>`, `true`, `static`, `async` | Renders as a keyword and links to its language docs in Visual Studio. |
