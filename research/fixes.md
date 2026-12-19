@@ -402,7 +402,7 @@ Files with fixes: 149. Entries by kind: wrong 107, outdated for 6.6 29, missing 
 ## knowledge/compiler-runtime/loop-transforms.md
 
 - L5 "MSVC neither unswitches nor unrolls il2cpp loops (Master and Release)" — **missing condition**
-  - Held (Mark, 2026-12-19, HANDOFF Decision ~02:25): not part of the V11 knowledge PR; L5 stays unchanged until a probe of more loop shapes, IL2CPP Master and Release, has run, and its result decides this fix.
+  - Held (Mark, 2026-12-19, HANDOFF Decision ~02:15): not part of the V11 knowledge PR; L5 stays unchanged until a probe of more loop shapes, IL2CPP Master and Release, has run, and its result decides this fix.
   - Fix: Line and quote from origin/main at ab010d1. Holds for the array loops measured (V07-F10: rolled sum and map loops ran one element per iteration), but not for every loop: in a Windows x64 IL2CPP Master player MSVC compiled the sunk `s += i * i` kernel (no array access; a `[MethodImpl(NoInlining)]` method called with the constant argument 16,384) as a 2x unrolled `imul`/`add` loop (`dumpbin`). State the claim for the bounds-checked array loops it was measured on; Release not checked for this kernel.
   - Findings: V11-F05 (E4), V07-F10 (E4, E5) (MEAS-11, LOOPS-24)
 
