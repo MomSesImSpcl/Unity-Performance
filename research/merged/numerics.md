@@ -232,6 +232,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Knowledge target: proposed new knowledge/compiler-runtime/math-library-costs.md; missing.
 - Verify: Mono player benchmark of operator vs per-component form; IL2CPP player benchmark to fill the gap.
 - Verify result (2026-12-17, class A (Mono part) and C (IL2CPP part), kept): Mono operator against per-component is Z762-F02 (E5); probe to build: managed player: IL2CPP Windows x64 Release run of the Z762-F02 Vector3 operator and per-component loops; changes: the "Do not apply when" IL2CPP clause and the Backends "IL2CPP not re-measured" note.
+- Verify result (2026-12-19, class C probed): IL2CPP part measured: on IL2CPP Master and Release the operators are inlined (no `/LTCG` needed) and per-field writes are 8-22% slower than them, so the IL2CPP "Do not apply" holds and "IL2CPP not re-measured" becomes measured; a `new Vector3(...)` built from a local copy is 1.3-1.5x faster than the operators on IL2CPP; Mono per-field writes re-measured in a player at 1.6x (one multiply) and 2.6x (a chain), and expanding a chain can change the last bits on Mono (V13-F01, E5).
 
 ### NUMERICS-20: Multiply scalars together before multiplying the vector
 - Class: default
@@ -388,6 +389,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Knowledge target: proposed new knowledge/jobs-burst-dots/burst-float-modes.md; missing.
 - Verify: benchmark a decaying loop with and without the snap on an Intel core.
 - Verify result (2026-12-17, class C, kept): probe to build: managed player: Windows x64 Mono and IL2CPP Release loop of a decaying float filter with and without a tiny-value snap, ns per element against the subnormal share, on the i7-5930K; changes: the "100-200 cycles per operation on Intel big cores" figure (hardware E1, G04-F04, G11-F13) with a measured Haswell-E number.
+- Verify result (2026-12-19, class C probed): measured on Haswell-E (i7-5930K): about 140 cycles (40 ns) per subnormal multiply on IL2CPP Master and Release and about 130 (36 ns) on Mono, linear in the subnormal share; a decay by 0.9 sticks at a subnormal instead of reaching zero, so the snap is required, not optional; snap the result before it becomes subnormal, and on Mono test with two compares rather than `Math.Abs` (on Mono, testing a value that is already subnormal costs several assists); Unity players run with FTZ and DAZ off (V13-F02, E5).
 
 ### NUMERICS-33: Use approximate reciprocal and rsqrt only through explicit intrinsics or FloatMode.Fast, with Newton steps where precision matters
 - Class: architecture-specific
@@ -460,6 +462,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Knowledge target: knowledge/span-simd-concurrency/string-parsing.md:4 (Utf8Formatter) is missing the round-trip formats; proposed new section there.
 - Verify: rerun both round-trip probes over the same float inputs with failing bit patterns logged; IL2CPP player run.
 - Verify result (2026-12-17, class C, kept): probe to build: managed player: Windows x64 Mono and IL2CPP Release round trip of the same float and double inputs with `G9`, `R` and `G17` under the invariant culture, logging failing bit patterns; changes: the double `"R"` advice and the "disputed" wording of this rule and its Conflicts entry (F02-F06 against Z083-F01).
+- Verify result (2026-12-19, class C probed): settled, no longer disputed: over the same inputs, double `"R"` failed for 3-4 per million doubles in ±1000 with Unity's parser and about 90 per million with an exact parser (each finding was right about its own example), while `"G17"` and float `"R"`/`"G9"` never failed; Mono, IL2CPP Master and IL2CPP Release printed identical text, so IL2CPP is run, not only "same class library" (V13-F03, E5).
 
 ### NUMERICS-39: Do not rely on double.Parse, float.Parse or Utf8Parser for correctly rounded results
 - Class: conditional
@@ -556,6 +559,7 @@ Inputs: 249 findings read (every finding in research/findings/*.md whose Topics 
 - Knowledge target: knowledge/networking/latency-prediction.md:18-22 is missing it; proposed new knowledge/compiler-runtime/numeric-correctness.md.
 - Verify: print `math.asuint(0f / zero)` on x64 and ARM64 players (IL2CPP and Burst), and `p1 + p2` vs `p2 + p1` for two NaN payloads.
 - Verify result (2026-12-17, class C, kept (x64) and D (ARM64)): probe to build: managed player and Burst job: IL2CPP Windows x64 Release player and a Burst job print `math.asuint(0f / zero)` and `p1 + p2` against `p2 + p1` for two NaN payloads; changes: the Backends "IL2CPP x64 and Burst x64 ... (not run)" and the `FFC00000` on x64 claim for IL2CPP and Burst; Mono x64 is run (Z386-F01, E5, which also notes the IL2CPP NaN literal is `7FC00000`); the ARM64 value is hardware-limited and stays the Arm rules (E1).
+- Verify result (2026-12-19, class C probed (x64)): run in x64 players: computed NaNs are `FFC00000` on Mono, IL2CPP Master and Release and Burst, as the rule says; NaN literals (`float.NaN`, a folded `0f / 0f`) are `7FC00000` on IL2CPP only, and Burst folds a local zero divided by itself to `7FC00000`; the payload kept by the same inline `p1 + p2` differs by backend in one run (Mono `p1`, IL2CPP and Burst `p2`; Burst also gives `p1 * p2` and `p2 * p1` one shared result); a non-inlined add keeps the first operand on every backend; the Backends "(not run)" can go for IL2CPP x64 and Burst x64 (V13-F04, E5).
 
 ## Conflicts
 
