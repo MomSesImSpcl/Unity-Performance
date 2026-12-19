@@ -219,6 +219,13 @@
   about one cycle per predictable decision, so order arms for readability, and `platforms/mobile-build-size.md` says
   the API Compatibility Level alone does not change size and Managed Stripping Level shrinks only the managed part. No
   file added or renamed.
+- 2.15.38: four topics corrected from Unity 6.6 player probes of ZLinq and Profiling Core:
+  `packages/profiling-testing.md` warns that Profiling Core 1.0.3's parametric `ProfilerMarker` and `ProfilerCounter<T>`
+  constructors crash Instrumented-variant non-development players and how to guard them, `measurement/profiler-marker.md`
+  names those constructors and says the package's markers cost the same in Development players (wording tightened to
+  fit), `compiler-runtime/il2cpp-generic-virtual-depth.md` adds ZLinq's code size per site and the IL2CPP Master figures,
+  and `zero-gc/library-selection-costs.md` gives ZLinq's captured-lambda bytes and states that its speed against
+  System.Linq and a loop depends on element type and count (wording tightened to fit). No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
