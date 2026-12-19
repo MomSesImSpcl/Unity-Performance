@@ -14,7 +14,8 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Frame budgets and acceptance definition](frame-budgets.md): per target device
 - [BenchmarkDotNet](benchmarkdotnet.md): .NET-side benchmarking standard
 - [Unity Performance Testing package](unity-performance-testing.md): measuring in Unity with ProfilerMarker
-- [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs, Burst off, timers, code placement
+- [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs
+- [More measurement traps](measurement-traps-more.md): Burst off, `NoOptimization`, timers, code placement, allocation timing
 - [Performance regression guardrails](perf-regression-guardrails.md): repeatable benchmarks in CI, hotspot header comments
 - [Deep profiling](deep-profiling.md): when to use it, cheaper alternatives, build flag, command line, ring buffer size
 - [Profiler practice](profiler-practice.md): healthy capture signs, sampling vs instrumentation, Standalone Profiler, Profile Analyzer techniques

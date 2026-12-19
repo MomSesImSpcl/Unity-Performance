@@ -151,6 +151,15 @@
   in Master players, module initializer order in players). New topic `csharp-rules/static-init-players.md` (players
   start with fresh statics, `[AutoStaticsCleanup]` in players, module initializers per backend; split to keep
   `static-reset-no-domain-reload.md` under the size limit). README topic count updated to 322 (median 2.6 KB).
+- 2.15.28: four `measurement/` and `zero-gc/` topics corrected from Unity 6.6 measurement probes (IL2CPP Master
+  moving a pure computation in front of the start timestamp and hoisting a `NoInlining` call with a constant
+  argument, what an unused loop loses per backend, the Burst "Enable Compilation" preference not reaching a Mono
+  player build, allocation timing by heap content and incremental mode, `ProfilerUnsafeUtility.Timestamp` in
+  release players and Burst jobs, the release Test Runner player route run, `.GC()` kept out of timing tests, and
+  `Is.Not.AllocatingGCMemory()` passing falsely in non-development players). New topic
+  `measurement/measurement-traps-more.md` (Burst off, `NoOptimization`, timers, code placement and allocation
+  timing, split to keep `measurement-traps.md` under the size limit). README topic count updated to 323 (median
+  2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
