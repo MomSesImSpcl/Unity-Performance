@@ -348,6 +348,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/compiler-runtime/il2cpp-generics-limits.md (missing: `Unsafe.Unbox<T>` over a method type parameter breaks IL2CPP conversion); knowledge/compiler-runtime/unsafe.md (missing condition for `Unsafe.Unbox`).
 - Verify: type parameters of a generic class (not a method) were not checked; other Unity versions not checked; whether a newer 6.6 patch fixes the il2cpp internal error, and whether to report it to Unity (open decision in research/HANDOFF.md).
 - Verify result (2026-12-13, class C+E): C part: rerun the J09 standalone il2cpp.exe probe (Release x64) with `Unsafe.Unbox<T>` where T is a type parameter of a generic class, not a method (J09-F10, J09-F17: E4). Other Unity versions and a newer 6.6 patch are not installed (E: Mark installs one); whether to report it is already an open decision in research/HANDOFF.md (Mark).
+- Verify result (2026-12-19, class C probed): extend the rule to any generic T: IL2CPP Release player builds also failed in conversion with the same internal error ("for T with Type") when T was a type parameter of a generic class (static method; instance property) or of a generic struct, and when the `Unsafe.Unbox<T>` member of a used generic type was never called; the method-parameter control failed as J09-F17 found; Mono ran every form (V17-F04, E4).
 
 ## Conflicts
 
