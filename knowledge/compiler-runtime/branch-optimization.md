@@ -36,5 +36,7 @@ uint mask = (uint)((x - threshold) >> 31);     // manual bit tricks: only when y
 // 4. Arm order: Mono and IL2CPP have no layout hint, and C# arm order is not a portable one. IL2CPP
 //    (MSVC, Master and Release) puts the last-written arm (the else, the code after a guard's return, a
 //    chain's final else) on the fall-through path, Mono the first arm; the body of an if without else
-//    falls through on both. Read in Windows x64 machine code; the cost of the taken branch is not timed.
+//    falls through on both (Windows x64 machine code). Timed on an i7-5930K, arm order moved time by at
+//    most about one cycle per predictable decision, with no sign that holds across Mono, IL2CPP Master
+//    and Release, so order arms for readability.
 ```
