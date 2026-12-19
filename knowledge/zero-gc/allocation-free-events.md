@@ -1,6 +1,6 @@
 ## §3 Allocation-free events and callbacks
 
-C# `event` / `Action` multicast allocates whenever a `+=` or `-=` leaves two or more subscribers: each builds a new multicast delegate and its invocation array (176-193 B on Mono, 209-211 B on IL2CPP Master), while with the delegate cached in a field the first `+=` and a `-=` down to one or zero subscribers allocate nothing. A method group (`p.E += s.M`) adds a new delegate (128 B Mono, 145 B IL2CPP Master) to every `+=` and every `-=`, so cache the delegate for both. Lambda capture adds a closure on top — event-dense game code is a major allocator. Pick a replacement pattern per situation:
+C# `event` / `Action` multicast allocates whenever a `+=` or `-=` leaves two or more subscribers: each builds a new multicast delegate and its invocation array (176-193 B on Mono, 209-211 B on IL2CPP Master), while with the delegate cached in a field the first `+=` and a `-=` down to one or zero subscribers allocate nothing. A method group (`p.E += s.M`) adds a new delegate (128 B Mono, 145 B IL2CPP Master) to every `+=` and every `-=`, so cache the delegate for both. Lambda capture adds a closure on top. Pick a replacement pattern per situation:
 
 ```csharp
 // A. Interface callback + pre-allocated list (most general):
