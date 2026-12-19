@@ -198,6 +198,13 @@
   arm order on Mono and IL2CPP, `compiler-runtime/il2cpp-generics-limits.md` the IL2CPP build failure of
   `Unsafe.Unbox<T>` over a generic T, `compiler-runtime/runtime-compatibility.md` the class library per backend, and
   `measurement/native-profilers.md` what `--emit-source-mapping` changes in the build. No file added or renamed.
+- 2.15.35: seven topics corrected from Unity 6.6 player probes: `gc-allocation/extension-methods-hot-paths.md` gives
+  the struct size from which `in` pays per backend, `zero-gc/allocation-free-events.md` says which event `+=` and
+  `-=` allocate and gains `UnityEvent` costs (linked from `design/patterns-state-command.md`),
+  `csharp-rules/static-init-players.md` the `[AutoStaticsCleanup]` first-use cost,
+  `gc-allocation/gc-modes-heap-behavior.md` field-store barrier costs and why not to test
+  `ENABLE_SCRIPTING_GC_WBARRIERS`, and `span-simd-concurrency/string-parsing.md` keeps the first-character prefilter as
+  an option for rare first characters. No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
