@@ -124,6 +124,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 - Knowledge target: knowledge/jobs-burst-dots/burst.md:11 (missing condition; fixes.md: burst.md L11 covers direct calls, delegate caching and batching; the once-per-method `CompileFunctionPointer` rule is not there, see New errors); knowledge/compiler-runtime/function-pointers.md (covers `delegate*` only).
 - Verify: whether Mono caches the delegate per function pointer (B19-F24, E0).
 - Verify result (2026-12-17, class C): probe to build: managed player: a Mono Windows x64 Release player that reads `FunctionPointer<T>.Invoke` twice for one pointer, compares the delegate references and takes a `GC.GetTotalMemory` delta over 100,000 reads; changes: BURST-10 Rule ("each read creates one") and Backends ("unverified for Mono") (B19-F24, E0 for Mono).
+- Verify result (2026-12-19, class C probed): holds, and for Mono too: two `Invoke` reads of one pointer never returned the same delegate, and each read allocated 160 B on Mono and 146 B on IL2CPP Master and Release (212 and 158-160 gen-0 collections per 100,000 reads); Backends can say "verified for Mono and IL2CPP (Windows x64 players)" instead of "unverified for Mono" (V16-F01, E5).
 
 ### BURST-11: At Burst's external boundary pass every struct, vector and span by `in`, `out`, `ref` or pointer
 - Class: default (backend-specific: Burst)
