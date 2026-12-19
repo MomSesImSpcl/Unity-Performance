@@ -6,7 +6,9 @@ C# `event` / `Action` multicast allocates whenever a `+=` or `-=` leaves two or 
 // A. Interface callback + pre-allocated list (most general):
 public interface IDamageListener { void OnDamage(in DamageEvent e); }
 // Subscribers implement the interface; the bus holds a List<IDamageListener> (pooled);
-// struct events pass by `in` for zero copying.
+// struct events: a `readonly struct` by `in` pays for calls that are not inlined, from 16 B on Mono
+//    (8 B with `float` fields), from 32 B in Burst 2.0.0, only at 64 B on IL2CPP; smaller gain nothing
+//    (sizes: gc-allocation/extension-methods-hot-paths.md).
 // Broadcast: a for loop calling the interface directly — no delegates, no boxing;
 // unsubscribe by iterating in reverse or deferring removal.
 

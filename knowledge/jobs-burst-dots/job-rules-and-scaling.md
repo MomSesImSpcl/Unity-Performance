@@ -16,7 +16,7 @@ Source: Unity's DOTS e-book, 2022 LTS edition; check names against your Unity 6 
 
 ### Why Burst is fast
 - Gains come from SIMD and from better aliasing knowledge (when two pointers may hit the same memory, the compiler must be conservative), among other techniques.
-- It compiles a subset of C# without managed objects ([Burst](burst.md)), so it is applied only to chosen parts such as jobs.
+- It compiles a subset of C# without managed objects ([Burst](burst-hpc-subset.md)), so it is applied only to chosen parts such as jobs.
 
 ### Scaling limits
 - Threads share memory bandwidth: a task that splits across 10 threads rarely runs 10x faster; the e-book suggests 5-7x as more realistic, depending on the case.

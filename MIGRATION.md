@@ -237,6 +237,16 @@
   (check Enter Play Mode Settings), the static-reset topic also says what a field set only in a static constructor
   comes back as, and `csharp-rules/static-init-players.md` adds the Editor's once-per-domain module initializer. No
   file added or renamed.
+- 2.15.40: six topics corrected from Unity 6.6 Burst 2.0.0 Editor and player probes: `zero-gc/allocation-free-events.md`
+  gives the size from which a struct event by `in` pays per backend (Mono, IL2CPP, Burst),
+  `gc-allocation/extension-methods-hot-paths.md` adds the Burst by-value copy cost, `measurement/measurement-traps-more.md`
+  adds the Editor's batch fallback after a Burst error and the other per-user Burst preferences,
+  `compiler-runtime/branch-optimization.md` says how the Editor and player builds react to the negated-compare error.
+  `jobs-burst-dots/burst.md` is split: new topic `jobs-burst-dots/burst-hpc-subset.md` (the constraints list, now with
+  `static readonly` arrays, the `static readonly string` player crash, reference-type job fields and the Editor's
+  exception handling) and new topic `jobs-burst-dots/burst-build-settings.md` (the Inspector with safety checks and the
+  Editor checks-on timings, `Loop.ExpectVectorized`, the player safety-check variable, `OptimizeFor` and Native Debug
+  Mode); `burst.md` keeps the overview and direct calls and links both. README topic count updated to 328.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
