@@ -205,6 +205,13 @@
   `gc-allocation/gc-modes-heap-behavior.md` field-store barrier costs and why not to test
   `ENABLE_SCRIPTING_GC_WBARRIERS`, and `span-simd-concurrency/string-parsing.md` keeps the first-character prefilter as
   an option for rare first characters. No file added or renamed.
+- 2.15.36: five `measurement/` and `zero-gc/` topics corrected from Unity 6.6 profiler and test-player probes:
+  `measurement/capture-procedure.md` names `Profiler.CollectLegacyStats` instead of `Profiler.CollectGlobalStats`,
+  `measurement/profiler-marker.md` gives marker costs per build kind, metadata-marker costs and the `CreateMarker`
+  zero check, `measurement/unity-performance-testing.md` and `zero-gc/ci-allocation-assertions.md` say that test
+  players are built with the Checked variant and how to reset it, what `.GC()` and the canary do in release test
+  players and that samples are totals, and `zero-gc/allocation-free-events.md` drops an unsourced clause. No file
+  added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
