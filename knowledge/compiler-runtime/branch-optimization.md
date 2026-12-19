@@ -32,4 +32,9 @@ uint mask = (uint)((x - threshold) >> 31);     // manual bit tricks: only when y
 //    and Android Master's default ThinLTO does not fix that; in a Windows Release build (no /GL) it stays a
 //    call in the loop's slow path with a second bounds compare, while Windows Master gives it the same loop
 //    as a same-class helper. Keep rare non-throwing calls out of hot loops.
+
+// 4. Arm order: Mono and IL2CPP have no layout hint, and C# arm order is not a portable one. IL2CPP
+//    (MSVC, Master and Release) puts the last-written arm (the else, the code after a guard's return, a
+//    chain's final else) on the fall-through path, Mono the first arm; the body of an if without else
+//    falls through on both. Read in Windows x64 machine code; the cost of the taken branch is not timed.
 ```

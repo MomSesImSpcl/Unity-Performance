@@ -16,7 +16,7 @@ Native CPU profilers on a Unity player (tool matrix: [profiling tools](profiling
 ### Symbols
 
 - **IL2CPP**: `GameAssembly.pdb` is not in the player folder but in `<Product>_BackUpThisFolder_ButDontShipItWithYourGame`. Add that folder and the Editor's engine PDBs (Windows: `PlaybackEngines/windowsstandalonesupport/Variations/<variant>`) to the symbol path, and keep the folder with each capture: the DLL names a `Library` path that the next build overwrites.
-- **C# lines on IL2CPP**: the PDB maps to the generated C++. Add `--emit-source-mapping` to the additional IL2CPP arguments to get `//<source_info:file:line>` comments in it; the Editor adds it on its own only when Cloud Diagnostics can upload crash reports.
+- **C# lines on IL2CPP**: the PDB maps to the generated C++. Add `--emit-source-mapping` to the additional IL2CPP arguments to get `//<source_info:file:line>` comments in it; the Editor adds it on its own only when Cloud Diagnostics can upload crash reports. The flag leaves the machine code unchanged (Windows x64 Release), but the build is not bit-identical (some metadata is reordered), so compare code, not file hashes. Its comments and `Symbols/LineNumberMappings.json` hold local source paths and stay in the BackUpThisFolder (not shipped): keep that folder of the flagged build with the capture.
 - **Burst**: release builds export only hashed names (the `lib_burst_generated` manifest maps them back). Force Debug Information or a Development build adds a PDB with readable names; Force Debug Information keeps the optimized code apart from one stub call per entry point.
 
 ### Mono JIT frames

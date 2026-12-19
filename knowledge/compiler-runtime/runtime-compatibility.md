@@ -13,4 +13,6 @@ Runtime guardrails must be confirmed before you start, and not merely down to "I
 | Dynamic codegen (Emit / expression trees) | ✅ | ❌ forbidden under AOT | ✅ | ❌ |
 | New value-type generic instantiation | ✅ | ⚠️ needs AOT manifest | ✅ | ❌ crashes without supplemental metadata |
 
+**Class library (Unity 6.6)**: IL2CPP players convert the Mono-based `unityaot-<platform>` library, not the shipped .NET 10 `System.Private.CoreLib` (build response files: Windows x64 at both API levels, Android ARM64; iOS, macOS and Linux not checked). Mono-only assemblies (`Mono.Simd`, Dataflow) referenced through `csc.rsp` at the .NET Framework level fail the IL2CPP build in UnityLinker (`IL1005`, the assembly cannot be resolved), while a Mono player ships and runs them (Windows x64).
+
 **Guardrails prevent wrecks; they don't set a ceiling.** The matrix reflects runtime reality as of writing. If you know a newer version has lifted one of these limits, go with your knowledge and cite the version.
