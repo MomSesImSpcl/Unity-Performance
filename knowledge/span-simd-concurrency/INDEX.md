@@ -4,7 +4,7 @@ Span family, SIMD routes, async/concurrency performance, string parsing. Open on
 
 - [The Span family](span-family.md): Span parsing and formatting, zero-copy slices
 - [SIMD vectorization (L4)](simd.md): Unity → Burst; portable `Vector<T>` and hardware intrinsics are CoreCLR routes (neither Unity's Mono nor IL2CPP maps `Vector<T>` to SIMD; Unity has no .NET intrinsics)
-- [SIMD patterns in managed code](simd-patterns.md): class-library search against hand SWAR loops per backend and IL2CPP build, bitset iteration (`math.tzcnt` against a De Bruijn table), UTF-8 validation and the ASCII skip
+- [SIMD patterns in managed code](simd-patterns.md): class-library search against hand SWAR loops per backend, IL2CPP build and size, UTF-8 validation and the ASCII skip
 - [Concurrency and async performance](concurrency-async.md): Interlocked and `Volatile` cost per backend, locks, Parallel.For, task granularity, ValueTask, Span in async, thread count
 - [Concurrency and async costs in Unity 6.6](concurrency-async-costs.md): `ReaderWriterLockSlim` and `SpinWait` `Sleep(1)` fallback, spin unit per backend, ValueTask, pooled sources, UniTask against `Awaitable`
 - [Extreme string handling and parsing](string-parsing.md): Utf8Parser/Formatter, IBufferWriter, float round-trip text, ordinal comparison, interning
