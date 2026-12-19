@@ -4,10 +4,8 @@ Enable Burst on a Job (or on a `[BurstCompile]` static method): LLVM compiles th
 
 Experimental ARMV9A target (Android): in Burst 2.0.0, built into Unity 6.6, Neon crypto intrinsics fail to compile for it. `Arm.Neon.IsNeonCryptoSupported` is true there, yet a guarded `vaeseq_u8` stops with the internal compiler error "Cannot select: intrinsic %llvm.aarch64.crypto.aese"; the same code compiles for ARMV8A_AARCH64_HALFFP. No workaround is known that keeps ARMV9A, so leave it unticked in Burst AOT Settings for projects that call crypto intrinsics. Seen with Burst's standalone compiler for `vaeseq_u8`; the other AES and SHA intrinsics were not tried.
 
-Constraints (the HPC# subset):
+What Burst code may contain: [the HPC# subset](burst-hpc-subset.md). Inspector, safety checks, `OptimizeFor` and debug mode: [Burst build settings](burst-build-settings.md).
 
-- Only **unmanaged types**: structs, primitives, NativeContainers, and `Unity.Mathematics` types like float3 and float4x4. **Not allowed**: managed objects, classes, strings, ordinary arrays, boxing, or `throw` (restricted).
-- Prefer `Unity.Mathematics` (`math.xxx`, `float3`) over `Mathf` / `Vector3` for math — it's designed for SIMD and has Burst optimization hooks. Most `Mathf` types and methods work inside Burst code, but they are slower in some cases and vectorize worse.
-- Use `Unity.Mathematics.Random` for random numbers (a value type, reproducible, one instance per thread).
-- Debugging: Jobs > Burst > Inspector shows the generated assembly; `[BurstCompile(CompileSynchronously = true)]` guarantees the first call already runs the optimized version.
+Calling Burst from managed code:
+
 - It works outside Jobs too: in 6.6 managed code can call a `[BurstCompile]` static method directly if it is static and non-generic in a non-generic `[BurstCompile]` type (anything else silently stays managed); IL post-processing turns the call into a function-pointer call. Each call is an interop transition, so a small function can be slower than plain C#: pass a batch per call, never one element, and prefer jobs (in the Burst manual's sqrt kernel a plain `IJobParallelFor` beat a batched function pointer 1.26x and an unbatched one 1.93x). With `FunctionPointer<T>`, call `BurstCompiler.CompileFunctionPointer` once per method into a `static readonly` field (each call repeats reflection and, with Burst disabled, pins the delegate with a `GCHandle` that is never freed) and cache `Invoke` in a static field: each read creates a new delegate (in Windows x64 players 160 B per read on Mono, 146 B on IL2CPP Master and Release).
