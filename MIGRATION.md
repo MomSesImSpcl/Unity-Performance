@@ -184,6 +184,14 @@
   8 B through a hidden buffer written narrow and read back wide; `ref`/`out` avoids it; the Mono cases), and the
   Route B section of `span-simd-concurrency/simd.md` says Mono and IL2CPP player code is legacy SSE, so SSE/AVX
   transition stalls come from native AVX plug-ins, not managed code. No file added or renamed.
+- 2.15.33: three `algorithms/`, `jobs-burst-dots/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  loop, numeric and string probes (byte search per size from 16 B to 64 KB with the `fixed` `ulong*` SWAR loop first
+  and `MemoryMarshal.Cast` as the safe fallback with its cost, locating the hit with `math.tzcnt` for correctness,
+  Burst direct calls and `FunctionPointer<T>` with a new delegate per `Invoke` read on Mono and IL2CPP, cryptographic
+  hash allocations per provider in `algorithms/content-hashing.md`). New topic `compiler-runtime/bit-operations.md`
+  (managed `math.lzcnt` and `math.countbits` against hand forms per backend, plus the bitset iteration item, split to
+  keep `span-simd-concurrency/simd-patterns.md` under the size limit). README topic count updated to 326 (median
+  2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

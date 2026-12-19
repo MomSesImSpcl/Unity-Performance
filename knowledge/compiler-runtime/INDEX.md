@@ -11,6 +11,7 @@ Optimization ladder L0–L5, runtime compatibility, JIT/IL2CPP techniques, unsaf
 - [Bounds check elimination](bounds-check-elimination.md): loop shapes the compiler can prove, spans per backend
 - [IL2CPP check stripping](il2cpp-check-stripping.md): Il2CppSetOption, class-init tests, static fields in loops, small lookup tables
 - [Branch optimization](branch-optimization.md): predictable branches, branchless code
+- [Bit operations](bit-operations.md): `math.lzcnt`, `math.countbits` and bitset iteration outside Burst, `math.tzcnt` against a De Bruijn table
 - [Function pointers and C# 9+ tools](function-pointers.md): delegate*, SkipLocalsInit, ref returns, readonly struct + in
 - [P/Invoke and native calls](function-pointers-interop.md): marshaling per backend, `bool` and `char` traps, native call cost
 - [unsafe: the last resort (L5)](unsafe.md): entry conditions, MemoryMarshal.Cast, fixed pointer scans, Unsafe toolbox, fixed buffers and C# 9 inline storage
