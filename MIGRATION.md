@@ -192,6 +192,12 @@
   (managed `math.lzcnt` and `math.countbits` against hand forms per backend, plus the bitset iteration item, split to
   keep `span-simd-concurrency/simd-patterns.md` under the size limit). README topic count updated to 326 (median
   2.6 KB).
+- 2.15.34: five `compiler-runtime/` and `measurement/` topics corrected from Unity 6.6 machine-code and build probes
+  (nothing timed): `compiler-runtime/loop-transforms.md` says MSVC unrolls and unswitches il2cpp loops only when the
+  body has no bounds or null check left and stores nothing, `compiler-runtime/branch-optimization.md` gains `if`/`else`
+  arm order on Mono and IL2CPP, `compiler-runtime/il2cpp-generics-limits.md` the IL2CPP build failure of
+  `Unsafe.Unbox<T>` over a generic T, `compiler-runtime/runtime-compatibility.md` the class library per backend, and
+  `measurement/native-profilers.md` what `--emit-source-mapping` changes in the build. No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
