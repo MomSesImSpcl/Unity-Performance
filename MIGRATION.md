@@ -167,6 +167,12 @@
   860 / 780 B, not 670, `Task.Run` against managed jobs, `Sleep(1)` timings with their timer period and machine load).
   New topic `span-simd-concurrency/concurrency-async-costs.md` (Unity costs behind the concurrency and async comments,
   split to keep `concurrency-async.md` under the size limit). README topic count updated to 324 (median 2.6 KB).
+- 2.15.30: three `compiler-runtime/`, `networking/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  numeric probes (`Vector3` operators inlined on IL2CPP Master and Release with per-component writes slower there
+  and faster on Mono, NaN literals and the kept NaN payload per backend compiler on x64, subnormal floats in
+  decaying loops with the snap form per backend, double `"R"` round-trip failure rates and `"G17"`, the float
+  digit path per platform). `compiler-runtime/loop-transforms.md` links to the subnormal rule in
+  `networking/float-determinism.md`. No file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
