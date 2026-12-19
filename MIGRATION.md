@@ -226,6 +226,17 @@
   fit), `compiler-runtime/il2cpp-generic-virtual-depth.md` adds ZLinq's code size per site and the IL2CPP Master figures,
   and `zero-gc/library-selection-costs.md` gives ZLinq's captured-lambda bytes and states that its speed against
   System.Linq and a loop depends on element type and count (wording tightened to fit). No file added or renamed.
+- 2.15.39: eleven topics corrected from Unity 6.6 Editor and player probes: `compiler-runtime/loop-transforms.md`
+  gives the hand-unswitch gains on unchecked IL2CPP loops (`bool` and `switch` tests, none for store bodies; wording
+  tightened to fit), `measurement/profiler-practice.md` gives Profile Analyzer 1.5.0's depth numbering per capture kind
+  and the `.dll!` name filter, `measurement/profiling-cadence.md` replaces UTJ ProfilerReader with a batch-mode
+  `ProfilerDriver.LoadProfile` script, `gc-allocation/coroutine-cost-lifetime.md` states the `activeInHierarchy`
+  stop condition and that a stopped coroutine does not resume, `csharp-rules/documentation.md` and `xml-doc-tags.md`
+  say the XML doc warnings need `-doc`, `csharp-rules/static-reset-no-domain-reload.md`, `write-lifecycle.md`,
+  `guides/project-settings-runtime.md` and `authoring/editor-productivity.md` drop the domain-reload default claim
+  (check Enter Play Mode Settings), the static-reset topic also says what a field set only in a static constructor
+  comes back as, and `csharp-rules/static-init-players.md` adds the Editor's once-per-domain module initializer. No
+  file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
