@@ -393,6 +393,7 @@ Consolidated list: `research/fixes.md` (2026-12-12; 525 entries over 141 files: 
 - 2026-12-19 (Mark, ~02:45 local, PR #54 points): the `measurement/measurement-traps.md` split into `measurement-traps-more.md` is fine; `unity-performance-testing.md` L19 keeps "IL2CPP, plus Mono if Mono ships" (advice, O02-F13); the snippet's `.GC()` call is replaced by a comment; the allocation-timing row keeps its measured figures (V11-F04).
 - 2026-12-19 (Mark, ~03:15 local, PR #55 points): UniTask's 13-21 ns synchronous completion stays with its condition (Mono runtime outside a player); `Sleep(1)` keeps "about 15.6 ms at the Windows default (not measured)", from the cited 15.625 ms default timer period; the one new topic `span-simd-concurrency/concurrency-async-costs.md` is fine (not the two proposed files `async-costs.md` and `synchronization.md`).
 - 2026-12-19 (Mark, ~03:50 local, V13 fold question): the subnormal-float rule (V13-F02, NUMERICS-32: decay loops stick at a subnormal, about 130-140 cycles per subnormal multiply on Haswell-E, flush-to-zero off in players, Mono snap with two compares before the value turns subnormal) goes into the closest existing topic, `networking/float-determinism.md`, not a new `jobs-burst-dots/burst-float-modes.md`.
+- 2026-12-19 (Mark, ~04:10 local, PR #56 point): the subnormal-float bullet in `networking/float-determinism.md` gets a one-line link from the closest `compiler-runtime/` or `jobs-burst-dots/` topic before PR #56 merges, since the rule applies well beyond networking.
 
 ## Open decisions
 
