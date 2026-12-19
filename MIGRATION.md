@@ -173,6 +173,12 @@
   decaying loops with the snap form per backend, double `"R"` round-trip failure rates and `"G17"`, the float
   digit path per platform). `compiler-runtime/loop-transforms.md` links to the subnormal rule in
   `networking/float-determinism.md`. No file added or renamed.
+- 2.15.31: `span-simd-concurrency/simd.md` corrected from Unity 6.6 SIMD probes (`Vector<T>` is a software type on
+  Mono and IL2CPP; lane-wise `System.Numerics.Vector4` loops run as SSE on Mono x86-64 but stay scalar and slower than
+  `UnityEngine.Vector4` in IL2CPP Master and Release players). New topic `span-simd-concurrency/simd-patterns.md`
+  (bitset iteration with a De Bruijn table against `math.tzcnt(ulong)` outside Burst, strict `UTF8Encoding`
+  validation and the SWAR ASCII skip, plus the class-library search paragraph split out of `simd.md` to keep it under
+  the size limit). README topic count updated to 325 (median 2.6 KB).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
