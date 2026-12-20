@@ -51,12 +51,14 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 | all (method) | E1 | G02-F10 | first call slower than best case; microbenchmarks hide code and data footprint |
 | Mono and IL2CPP | E1 | O01-F04 | `Mono.JIT` marker (Mono only) and the backend markers to read in every capture |
 | Mono and IL2CPP | E3 | K07-F11 | archive "allocations" that moved with test order were first-use costs; measure the second and later calls |
+| Mono and IL2CPP Master (Windows x64 players, i7-5930K) | E5 | V29-F05 | first call of a 400-statement method: Mono 1.50 ms of JIT (second call 1.8-2.0 µs); IL2CPP 17.7, 5.4 and 2.5 µs for the first, second and third method first called in the process (second calls 1.9-2.6 µs; cold effects, not isolated) |
 
   Also cited: A07-F21 (homed in compiler), Z007-F06 (homed in compiler: about 12 µs per tiny method, 30 to 50 µs per small loop or value-type instantiation, about 0.4 ms for 1.5 KB of IL, x64), Z083-F08 (homed in unity-compat: `RuntimeHelpers.PrepareMethod` is empty on Mono), B01-F01 (homed in burst-jobs), B13-F15 (homed in burst-jobs).
 - Conflicts: none.
 - Knowledge target: knowledge/measurement/measurement-traps.md:6 (fixes.md: measurement-traps.md L6); knowledge/measurement/unity-performance-testing.md:11 (fixes.md: unity-performance-testing.md L11, both entries); knowledge/measurement/unity-performance-testing.md:21 (fixes.md: unity-performance-testing.md L21).
 - Verify: IL2CPP first-use cost (runtime metadata initialization) was not timed; JIT cost on mobile CPUs.
 - Verify result (2026-12-17, class C and D): C part, deferred: no rule change (the rule already says to report the first call apart, so the IL2CPP first-use size changes no text). D part: hardware-limited (JIT cost on mobile CPUs); the rule states the limit.
+- Verify result (2026-12-20, class C, partly measured by a later probe): an IL2CPP first-call cost was timed in a Windows x64 IL2CPP Master player: the first call of a 400-statement method cost 17.7 µs (17.2-18.4) when it was the first such call in the process, 5.4 µs as the second and 2.5 µs as the third, against 1.9-2.6 µs for second calls, while the Mono player's first call paid 1.50 ms of JIT (i7-5930K; V29-F05, E5); the cause on IL2CPP (likely the first touch of code pages and similar cold effects) was not isolated, so runtime metadata initialization stays untimed. No rule change: the Rule already reports the first call apart.
 
 ### MEAS-03: Make each timed sample last at least a millisecond by an inner loop of N calls, and read time only with `Stopwatch.GetTimestamp`
 - Class: hard (missing in knowledge)
