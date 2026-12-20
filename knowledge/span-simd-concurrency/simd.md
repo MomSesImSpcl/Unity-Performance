@@ -2,29 +2,7 @@
 
 One instruction computes 4/8/16 values. **Prerequisite: the data is already laid out contiguously as SoA** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead eats the entire gain.
 
-### Route A: portable SIMD (first choice for .NET servers and tooling)
-
-```csharp
-using System.Numerics;
-
-// Vector<T>: width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
-public static float SumSimd(ReadOnlySpan<float> data)
-{
-    var acc = Vector<float>.Zero;
-    int i = 0, w = Vector<float>.Count;
-    for (; i <= data.Length - w; i += w)
-        acc += new Vector<float>(data.Slice(i, w));
-    float sum = Vector.Dot(acc, Vector<float>.One);    // horizontal sum
-    for (; i < data.Length; i++) sum += data[i];        // scalar tail
-    return sum;
-}
-// .NET 7+ gives finer control: the cross-platform Vector128/256/512<T> APIs
-// (Shuffle, Blend, and friends all have portable versions)
-```
-
-Use several independent accumulators, combined pairwise after the loop: one (or unrolling into one) is a single dependency chain, which Burst does not reassociate or unroll, intrinsics included; likewise for scalar sums on Mono and IL2CPP ([loop transforms](../compiler-runtime/loop-transforms.md)).
-
-On CoreCLR, check the BCL first (`Span.IndexOf`, `SequenceEqual`, `TensorPrimitives`); Unity's class library against hand SWAR loops per backend: [SIMD patterns in managed code](simd-patterns.md).
+Route A (portable `Vector<T>`, first choice for .NET servers and tooling), independent accumulators, the class-library check and loop tails: [SIMD loops](simd-loops.md).
 
 ### Route B: hardware intrinsics (x86 Sse/Avx, Arm AdvSimd)
 
