@@ -247,6 +247,17 @@
   exception handling) and new topic `jobs-burst-dots/burst-build-settings.md` (the Inspector with safety checks and the
   Editor checks-on timings, `Loop.ExpectVectorized`, the player safety-check variable, `OptimizeFor` and Native Debug
   Mode); `burst.md` keeps the overview and direct calls and links both. README topic count updated to 328.
+- 2.15.41: ten topics and the core rules corrected from Unity 6.6 Editor probes: `zero-gc/analyzer-severity.md` says
+  Microsoft.Unity.Analyzers suppressions show only in the Editor log and IDE and CA rules need their analyzers imported,
+  `measurement/project-auditor.md` gives the rules 3.2.0 compile cost, `measurement/measurement-traps.md` names the
+  Editor's Debug code optimization and Script Debugging players, `measurement/profiler-practice.md` drops the Profile
+  Analyzer version from the depth filter, `compiler-runtime/il2cpp-compile-time.md` gives the size and IL2CPP build
+  time at Managed Stripping Level High, `platforms/mobile-build-size.md` adds the UnityLinker failure for Framework-only
+  `csc.rsp` references, `zero-gc/library-selection-adoption.md` adds ZLinq's drop-in generator package and scope, and
+  the domain-reload lines name the bundled Hub templates (off) and `-createProject` and upgraded projects (reload)
+  (`csharp-rules/static-reset-no-domain-reload.md`, `write-lifecycle.md`, `guides/project-settings-runtime.md`,
+  `measurement/project-auditor.md`), while `rules/unity-csharp-core.md` drops its version claim. No file added or
+  renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
