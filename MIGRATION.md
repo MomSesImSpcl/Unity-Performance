@@ -258,6 +258,13 @@
   (`csharp-rules/static-reset-no-domain-reload.md`, `write-lifecycle.md`, `guides/project-settings-runtime.md`,
   `measurement/project-auditor.md`), while `rules/unity-csharp-core.md` drops its version claim. No file added or
   renamed.
+- 2.15.42: five topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes, and one added: new topic
+  `span-simd-concurrency/burst-intrinsics.md` (explicit AVX2 gathers, `math.dot` against `dpps`, `cmin` trees and
+  `minpos`, byte masks with movemask, the `math.any` guard cost condition, `System.Numerics` in Burst), listed in the
+  category INDEX and linked from `span-simd-concurrency/simd.md`, whose `Vector4` advice now says managed code;
+  `jobs-burst-dots/burst.md` adds the Editor JIT target, `memory-layout/struct-passing-copies.md` the Burst struct-return
+  cost, and `jobs-burst-dots/burst-build-settings.md` and `measurement/unity-performance-testing.md` limit
+  `CompileSynchronously` to the Editor. README topic count updated to 329.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
