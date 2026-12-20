@@ -1,12 +1,14 @@
 ## 3. SIMD vectorization (L4)
 
-One instruction computes 4/8/16 values. **Prerequisite: the data is already laid out contiguously as SoA** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead eats the entire gain.
+One instruction computes 4/8/16 values. **Prerequisite: contiguous SoA data** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead can eat the gain. For Burst AoS the loop shape decides: plain-`float`-field loops reading 3 fields into one output, or scaling all, vectorized on X64_SSE4 and AVX2, 2.3-3.7x and 2.3-6.4x faster than `float3`; updating two 3-float groups in place ran 1.5-2.0x slower than `float3` on AVX2, unvectorized on X64_SSE4; SoA was fastest (Burst 2.0.0, Windows x64 Mono players, i7-5930K).
 
 Route A (portable `Vector<T>`, first choice for .NET servers and tooling), independent accumulators, the class-library check and loop tails: [SIMD loops](simd-loops.md).
 
 ### Route B: hardware intrinsics (x86 Sse/Avx, Arm AdvSimd)
 
 Only for extreme cases (specific shuffles, saturating arithmetic); you write one version per architecture plus a scalar fallback, which is expensive to maintain. Dispatch on `Vector128.IsHardwareAccelerated`. **Not available under IL2CPP/Mono.**
+
+Burst intrinsics need an `IsXxxSupported` test on every tier and a plain C# last tier (else a target with no true test silently skips the work). Test outside the loop, one loop per tier (dispatch at the Burst entry point): in Burst 2.0.0 a ladder in a loop can turn the whole method into `burst_abort`, silently; an X64_SSE4-only Mono player crashed. All aborted shapes had an unguarded lower tier holding a loop; not all such shapes aborted. An in-loop `else if (Sse2.IsSse2Supported)` is no fix: an AVX2, SSE2, Neon, plain C# ladder still aborted on ARM64; hoisted, every tested ladder compiled on all 7 x64/Arm targets (Inspector, Arm compile only). Search each shipped target's Inspector output (ARM64 too) for `burst_abort`.
 
 In Windows x64 players Mono and IL2CPP code is legacy SSE/SSE2 (IL2CPP compiles without `/arch`; the AVX code in `GameAssembly.dll` is runtime-dispatched library routines that carry `vzeroupper`), so SSE/AVX transition stalls do not come from managed code; a native AVX plug-in that returns without `vzeroupper` can cause them, while Burst's AVX2 target emits it itself.
 
