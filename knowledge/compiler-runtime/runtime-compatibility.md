@@ -9,10 +9,12 @@ Runtime guardrails must be confirmed before you start, and not merely down to "I
 | AggressiveInlining / sealed devirtualization | ✅ | inlining ✅ (a force on clang, a hint on MSVC: [inlining](inlining.md)); sealed ❌: override calls stay virtual, also under MSVC `/LTCG` ([devirtualization](devirtualization.md)) | inlining ⚠️ (lifts the 20-IL-byte limit, but not for methods with exception handlers, virtual calls, `stackalloc` or a non-corlib `throw new`); sealed ❌ | ❌ no inlining |
 | SIMD: hardware intrinsics | ✅ | ❌ | ❌ | ❌ |
 | The Unity answer for SIMD: Burst + Unity.Mathematics | — | ✅ | ✅ | — |
-| Function pointers `delegate*` | ✅ | ✅ (2021.2+) | ✅ | ⚠️ measure it |
+| Function pointers `delegate*` (need Allow 'unsafe' Code; managed or explicit `Cdecl`/`Stdcall`/`Thiscall`/`Fastcall`, no extensible conventions; in Burst a managed `delegate*` fails with BC1099 and the job runs managed in the Editor: use `delegate* unmanaged[Cdecl]` or `FunctionPointer<T>`) | ✅ | ✅ (2021.2+) | ✅ | ⚠️ measure it |
 | Dynamic codegen (Emit / expression trees) | ✅ | ❌ forbidden under AOT | ✅ | ❌ |
 | New value-type generic instantiation | ✅ | ⚠️ needs AOT manifest | ✅ | ❌ crashes without supplemental metadata |
 
 **Class library (Unity 6.6)**: IL2CPP players convert the Mono-based `unityaot-<platform>` library, not the shipped .NET 10 `System.Private.CoreLib` (build response files: Windows x64 at both API levels, Android ARM64; iOS, macOS and Linux not checked). Mono-only assemblies (`Mono.Simd`, Dataflow) referenced through `csc.rsp` at the .NET Framework level fail the IL2CPP build in UnityLinker (`IL1005`, the assembly cannot be resolved), while a Mono player ships and runs them (Windows x64).
+
+**Burst (Unity 6.6)**: in Burst jobs compiled at Unity's C# 9, target-typed `new` and conditional, relational and logical patterns, `init` accessors (with an internal `IsExternalInit`), `nint`/`nuint`, attributes on local functions, extension `GetEnumerator` and nullable value types compiled and gave the managed results; function pointers: see the table (Burst 2.0.0, Editor in batch mode; players not built).
 
 **Guardrails prevent wrecks; they don't set a ceiling.** The matrix reflects runtime reality as of writing. If you know a newer version has lifted one of these limits, go with your knowledge and cite the version.
