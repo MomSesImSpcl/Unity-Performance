@@ -273,6 +273,14 @@
   interleaved groups on AVX2 only and run slower than `float3`, `memory-layout/data-oriented-pipeline.md` adds the
   Burst fusion timing, `zero-gc/three-tier-buffers.md` the stack sizes per platform and the Editor's Burst `stackalloc`
   overflow, and `span-simd-concurrency/burst-intrinsics.md` the Burst tail timings. README topic count updated to 331.
+- 2.15.44: six topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes; no file added or renamed.
+  `jobs-burst-dots/job-system.md` replaces the unsourced 0.5 ms break-even with the measured job dispatch cost and
+  adds batch-size guidance, `memory-layout/random-access.md` adds the prefetch distance and the loop-body condition,
+  `jobs-burst-dots/burst-build-settings.md` adds the Editor fallback (one failing Burst job makes the jobs compiled
+  with it run managed; check the Editor log), which `measurement/measurement-traps-more.md` links,
+  `compiler-runtime/function-pointers-interop.md` adds the Burst `DllImport` part (`SetLastError` ignored,
+  `Marshal.GetLastWin32Error` unbindable, vector types by `ref`), and `compiler-runtime/runtime-compatibility.md` the
+  function-pointer conditions and the C# 9 features measured in Burst.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
