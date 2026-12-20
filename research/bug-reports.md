@@ -70,7 +70,7 @@ Do not tick ARMV9A in Burst AOT Settings for a project that calls the Neon AES i
 
 - Where to file: Unity Bug Reporter, area Burst.
 - Title: Burst 2.0.0 internal compiler error "Both operands to a binary operator are not of the same type!" for `-(a < b ? 1 : 0) & x`; player build fails, Editor silently runs the job as managed code
-- Versions: Unity 6000.6.11f1, Burst 2.0.0; Windows x64 Mono player build and Editor (Burst JIT); first seen with standalone `bcl.exe` (targets X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64; C# 9 compiled by the Editor's Roslyn 4.10).
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; Windows x64 Mono player build and Editor (Burst JIT); first seen with standalone `bcl.exe` (the I15 probe compiled for X64_SSE2, X64_SSE4, AVX2 and ARMV8A_AARCH64; I15-F08 does not say which of these failed; C# 9 compiled by the Editor's Roslyn 4.10).
 - Findings: I15-F08 (bcl, minimal variants), V23-F15 (player build and Editor); merged rule BURST-30.
 - Existing reports: Unity Issue Tracker "Both operands to a binary operator are not of the same type": 0 results; "Burst internal compiler error": no match (see report 1). No match.
 
@@ -637,3 +637,224 @@ public class StrRunner : MonoBehaviour
 
 - Only Windows x64 players were run; other platforms and Burst versions not tested.
 - Development players and the forced-safety-checks player variant were built in V23 for other probes; whether they crash for this job is not stated in V23-F02.
+
+## 8. CA1873 (NetAnalyzers 10.0.405) flags every `LogCritical` call with arguments, whatever `max_log_level` says
+
+- Where to file: GitHub `dotnet/sdk` (the NetAnalyzers source moved to `src/Microsoft.CodeAnalysis.NetAnalyzers` there; `dotnet/roslyn-analyzers` is archived). Checked read-only with `gh`.
+- Existing reports and fixes:
+  - https://github.com/dotnet/sdk/issues/53006 "Unexpected CA1873 warnings since 10.0.103" (closed 2026-02-13). Its comments show the same pattern (flagged at all levels except Warning and Error); a maintainer called the Critical case unexpected, and the issue was closed with the cited diagnostics described as by design.
+  - https://github.com/dotnet/sdk/pull/54891 "CA1873: Fix log level comparison" (merged into `main` 2026-07-16, milestone 11.0-preview7): changes `logLevel < LogLevelCritical` to `logLevel <= LogLevelCritical`, because the `<` "inadvertantly prevents critical log messages from ever being excluded" by `max_log_level`. This is the Critical defect V24-F02 saw. `gh search prs CA1873 --repo dotnet/sdk` found no `release/10.0.x` backport of it (the only CA1873 backport found is #51839 for #51818).
+  - Literal and other cheap arguments being flagged: by design per the maintainers (https://github.com/dotnet/sdk/pull/53027 closed unmerged: the `params object?[]` array is allocated even when logging is off; https://github.com/dotnet/sdk/issues/51903 closed). Not a bug to report.
+  - https://github.com/dotnet/sdk/issues/50893 (open, guarded non-extension calls) and https://github.com/dotnet/roslyn-analyzers/issues/7690 (open, `IsEnabled` guard): different cases.
+- Recommendation: no new bug report; the Critical defect is already fixed on `main`. Option for Mark: a short issue asking for a 10.0.x servicing backport of #54891 (draft below).
+- Versions: Microsoft.CodeAnalysis.NetAnalyzers 10.0.405 (nuget.org), imported into Unity 6000.6.11f1 as a `RoslynAnalyzer` DLL; Unity compiles with Roslyn 4.10, C# 9; `Microsoft.Extensions.Logging` as Unity 6.6 provides it (its version is not recorded in the findings). With NetAnalyzers 9.0.12 the same code gives no CA1873.
+- Findings: V24-F02.
+
+### Draft issue text (only if Mark wants the backport request)
+
+Title: Backport "CA1873: Fix log level comparison" (#54891) to 10.0.x
+
+> With Microsoft.CodeAnalysis.NetAnalyzers 10.0.405, CA1873 reports `LogCritical(...)` and `Log(LogLevel.Critical, ...)` calls that pass arguments at every `dotnet_code_quality.CA1873.max_log_level` value we tried (default, `warning`, `Trace`), while `LogWarning` and `LogError` follow the setting. #54891 fixes this on `main` (milestone 11.0-preview7). Could it be backported to a 10.0.x servicing release?
+>
+> Repro (`.globalconfig` with `is_global = true`, `dotnet_diagnostic.CA1873.severity = warning`, `dotnet_code_quality.CA1873.max_log_level = Trace`):
+>
+> ```csharp
+> using Microsoft.Extensions.Logging;
+>
+> public sealed class LogLevels
+> {
+>     private readonly ILogger _logger;
+>     public LogLevels(ILogger logger) { _logger = logger; }
+>
+>     public void Run(LogLevel level)
+>     {
+>         _logger.LogTrace("t {X}", "a");
+>         _logger.LogDebug("d {X}", "a");
+>         _logger.LogInformation("i {X}", "a");
+>         _logger.LogWarning("w {X}", "a");
+>         _logger.LogError("e {X}", "a");
+>         _logger.LogCritical("c {X}", "a");
+>         _logger.Log(LogLevel.Warning, "lw {X}", "a");
+>         _logger.Log(LogLevel.Error, "le {X}", "a");
+>         _logger.Log(LogLevel.Critical, "lc {X}", "a");
+>         _logger.Log(level, "lv {X}", "a");
+>         if (_logger.IsEnabled(LogLevel.Information)) _logger.LogDebug("g {X}", "a");
+>     }
+> }
+> ```
+>
+> Expected with `max_log_level = Trace`: CA1873 only on `LogTrace`. Actual: CA1873 on `LogTrace`, `LogCritical`, `Log(LogLevel.Critical, ...)` and `Log(level, ...)` (a `LogLevel` parameter, which the analyzer always checks). With `max_log_level = warning`: `LogTrace`, `LogDebug`, `LogInformation`, `LogWarning`, `Log(LogLevel.Warning, ...)`, both Critical forms and `Log(level, ...)` are flagged, `LogError` forms are not. With the default: Trace, Debug, Information and both Critical forms and `Log(level, ...)`.
+
+### Open
+
+- V24-F02 ran inside Unity's compile only; the same code was not built with `dotnet build`. Before posting, run it once in a plain .NET project with NetAnalyzers 10.0.405 (or the current 10.0.x).
+- Whether a 10.0.x release after 10.0.405 already contains the fix was not checked (only the PR search above).
+
+## 9. Burst `alignr_epi8` / `mm256_alignr_epi8`: operand order reversed against Intel's `_mm_alignr_epi8`, XML docs copy Intel's wording
+
+- Where to file: Unity Bug Reporter, area Burst (behaviour or documentation).
+- Title: Burst `Ssse3.alignr_epi8(a, b, n)` and `Avx2.mm256_alignr_epi8(a, b, n)` treat `a` as the low block (reverse of Intel's `_mm_alignr_epi8`) in both Burst-compiled and managed code, while the XML documentation copies Intel's description
+- Versions: Unity 6000.6.11f1, Burst 2.0.0, x86-64; Burst job in the Editor (Burst JIT) and Burst's managed fallback; Mono and IL2CPP Master Windows x64 players (through the validator below).
+- Findings: V25-F15 (with V25-F14).
+- Existing reports: Unity Issue Tracker "alignr": 1 result, related: UUM-161683 "Ssse3.alignr_epi8 and Avx2.mm256_alignr_epi8 return the bytes of the wrong operand when Burst's managed reference implementation is used" (Burst; Open for 7.0.X, In Progress for 7.1.X, Fixed in 6000.7.1f1; reproducible with 6000.0.0f1, 6000.7.0b10, 7000.0.0a16), https://issuetracker.unity.com/issues/27322/ssse3alignrepi8-and-avx2mm256alignrepi8-return-the-bytes-of-the-wrong-operand-when-bursts-managed-reference-implementation-is-used . Its title names only the managed reference implementation; in V25-F15 (6000.6.11f1) the Burst-compiled job and the managed call returned the same bytes (both reversed against Intel). Whether UUM-161683's fix changes the Burst-compiled order too is not known.
+
+### Steps
+
+1. `a` = bytes 0..31, `b` = bytes 100..131. Call `Ssse3.alignr_epi8(a, b, 15)` and `Avx2.mm256_alignr_epi8(a, b, 15)` in a Burst job, and `Ssse3.alignr_epi8` in managed code.
+
+### Repro code
+
+From the V25 probe (`AlignJob` in `V25.cs`, runner in `V25Ed.cs`):
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using Unity.Jobs;
+using static Unity.Burst.Intrinsics.X86;
+using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAttribute;
+
+[BurstCompile(CompileSynchronously = true)] public unsafe struct AlignJob : IJob
+{
+    [NP] public byte* A, B, O;
+    public void Execute() { if (Ssse3.IsSsse3Supported) Sse2.storeu_si128(O, Ssse3.alignr_epi8(Sse2.loadu_si128(A), Sse2.loadu_si128(B), 15)); if (Avx2.IsAvx2Supported) Avx.mm256_storeu_si256(O + 16, Avx2.mm256_alignr_epi8(Avx.mm256_loadu_si256(A), Avx.mm256_loadu_si256(B), 15)); }
+}
+```
+
+```csharp
+// runner (managed)
+var a = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var b = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var r = (byte*)UnsafeUtility.Malloc(48, 16, Allocator.Persistent);
+for (int i = 0; i < 32; i++) { a[i] = (byte)i; b[i] = (byte)(100 + i); }
+new AlignJob { A = a, B = b, O = r }.Run();
+var m = Unity.Burst.Intrinsics.X86.Ssse3.alignr_epi8(*(Unity.Burst.Intrinsics.v128*)a, *(Unity.Burst.Intrinsics.v128*)b, 15);
+Debug.Log($"alignr burst128: {r[0]},{r[1]},{r[2]} burst256 lane0: {r[16]},{r[17]} lane1: {r[32]},{r[33]} managed128: {m.Byte0},{m.Byte1},{m.Byte2}");
+```
+
+### Expected vs actual
+
+- Expected (Intel `_mm_alignr_epi8(a, b, 15)`, pseudocode `((a << 128) | b) >> 120`, `a` high): `b[15], a[0], a[1]` = 115, 0, 1; per 256-bit lane the same.
+- Actual (Burst job ran as Burst, managed flag 0): `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`, that is `((b << 128) | a) >> 8n`, `a` low.
+- Docs: both XML summaries copy Intel's text ("Concatenate 16-byte blocks in a and b ..."), which does not say which block is high, so code ported from C with Intel's order compiles without a warning and gives plausible wrong results. V25-F14: a Keiser-Lemire UTF-8 validator written with simdjson's order (`alignr(input, prev, 15)`) rejected every valid non-ASCII input in the Editor and in Mono and IL2CPP Master players; `alignr(prev, input, 15)` fixed it.
+- Ask: either match Intel's operand order, or state in the XML docs and the Burst manual that `a` is the low block.
+
+### Workaround
+
+Swap the first two arguments when porting from Intel's intrinsics, and test ported kernels against a scalar reference on non-trivial input.
+
+### Repro project
+
+- Scripts: `Assets/Repro/AlignRepro.cs` with `AlignJob` above and a MonoBehaviour whose `Start()` holds the runner lines (plus `UnsafeUtility.Free` for the three buffers); `Assets/Repro/Repro.asmdef` with `"allowUnsafeCode": true`, referencing `Unity.Burst`.
+- Packages: Burst 2.0.0 (built in); the V25 project also had `com.unity.collections` 6.6.0 and `com.unity.mathematics` 1.4.0 (not used here).
+- Settings that differ from a fresh project: one scene with a GameObject holding the runner; Burst enabled (default). The machine must support AVX2 for the 256-bit line.
+- Steps: enter Play mode; read the Console. Optionally disable Burst (Jobs > Burst > Enable Compilation off) and repeat to see the managed job path.
+- Check: `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`; Intel's order would give 115,0,1.
+
+### Open
+
+- The Neon `vextq_u8` form was not checked.
+- Mark to decide: file a new report (Burst-compiled order and docs, 6000.6.11f1) that cites UUM-161683, or add the data to UUM-161683 through Unity Discussions (the tracker's route for extra info), or skip.
+
+## 10. Burst `burst_abort`: a feature-test ladder inside a loop silently compiles the whole method to an abort on some targets
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 silently replaces a whole job with `burst_abort` ("System.InvalidOperationException") when an `IsXxxSupported` test inside a loop has an `else` containing a loop, on targets where the test is false (and for some ladders where a test is true); no compile message, the player crashes
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; Burst Inspector machine code and unoptimized LLVM IR for X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32 (safety checks off; ARM64 output is the Windows-on-ARM64 object format, cross-checked with the Android platform option); Windows x64 Mono players (X64_SSE4-only target and default targets) for the real-world kernel; `IJob` jobs. Arm: compile only, no hardware run.
+- Findings: V27-F10 (first seen, STR-34 kernel), V31-F01 (isolation, small shapes MB1-MB7, MC1, MC3, MC4, player runs), V33-F01 to F04 (Arm targets, ladders MB13/MB17, hoisted forms, unoptimized IR).
+- Existing reports: Unity Issue Tracker "burst_abort": 2 results (a fixed Editor crash on quitting while Burst jobs run, and an unrelated Animation issue); "IsAvx2Supported" and "Burst IsNeonSupported": 0 results. No match.
+
+### Steps
+
+1. Add the jobs below to a project (Burst 2.0.0, `com.unity.mathematics` 1.4.0 for `math.countbits`).
+2. Open the Burst Inspector, turn safety checks off, and for each job read the machine code on each target listed above. A job counts as aborted when its code calls `burst_abort` with the string "System.InvalidOperationException" (the abort pointer is initialized in every job that uses intrinsics; only a call counts).
+3. For MC4 and MC3, also read the unoptimized LLVM IR on X64_SSE4.
+
+### Repro code
+
+From the V31 and V33 probes (`V31M.cs`, `V33M.cs`; compiled in an Editor-only assembly for the Inspector), comments rewritten:
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using Unity.Jobs;
+using Unity.Mathematics;
+using static Unity.Burst.Intrinsics.X86;
+using static Unity.Burst.Intrinsics.Arm;
+using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAttribute;
+
+// MC4: aborts on X64_SSE2, X64_SSE4 and every Arm target; AVX2 compiles
+[BurstCompile] public unsafe struct MC4 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx.IsAvxSupported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else { for (int k = 0; k < 4; k++) ((ulong*)(D + i))[k] = ((ulong*)(B + i))[k]; } } } }
+// MC1: MC4 with a straight-line else (no loop); no abort on any target
+[BurstCompile] public unsafe struct MC1 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx.IsAvxSupported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else { ulong* s = (ulong*)(B + i), d = (ulong*)(D + i); d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; } } } }
+// MB7: else behind Sse2.IsSse2Supported (constant true on x64); no abort on any target
+[BurstCompile] public unsafe struct MB7 : IJob { [NP] public byte* B; [NP] public long* O; public int Len; public void Execute() {
+    long n = 0;
+    for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); n += math.countbits((uint)Avx2.mm256_movemask_epi8(Avx2.mm256_cmpeq_epi8(a, new v256((byte)34)))); } else if (Sse2.IsSse2Supported) { for (int k = 0; k < 32; k++) n += B[i + k] == 34 ? 1 : 0; } }
+    O[0] = n; } }
+// MC3: the test outside the work loops, inside an outer repeat loop; no abort on any target (IR comparison case)
+[BurstCompile] public unsafe struct MC3 : IJob { [NP] public byte* B, D; public int Len, R; public void Execute() {
+    for (int r = 0; r < R; r++) { if (Avx.IsAvxSupported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } } else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } } }
+// MB17: SIMD-05's ladder inside the loop; aborts on every Arm target (ARM64: where Neon is true); x64 compiles
+[BurstCompile] public unsafe struct MB17 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
+// MB13: Sse2-first ladder inside the loop; aborts on X64_SSE2, X64_SSE4 and AVX2 (where its first test is true) and on ARMV7A_NEON32
+[BurstCompile] public unsafe struct MB13 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
+// MB18: MB17 with the ladder outside the loop, one loop per tier (the workaround); no abort on any target
+[BurstCompile] public unsafe struct MB18 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    if (Avx2.IsAvx2Supported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } }
+    else if (Sse2.IsSse2Supported) { for (int i = 0; i < Len; i += 32) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } }
+    else if (Neon.IsNeonSupported) { for (int i = 0; i < Len; i += 32) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } }
+    else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } }
+```
+
+### Expected vs actual
+
+Expected: every job compiles to code that runs the tier its tests select (or the plain tier), on every target, or Burst reports a compile error.
+
+Actual (Inspector machine code; "abort" = the job's `Execute` holds only the abort call, the whole method is replaced; no compile message in any of these compiles):
+
+| job | X64_SSE2 | X64_SSE4 | AVX2 | ARMV8A_AARCH64 / _HALFFP / ARMV9A | ARMV7A_NEON32 |
+| --- | --- | --- | --- | --- | --- |
+| MC4 | abort | abort | none | abort | abort |
+| MC1 | none | none | none | none | none |
+| MB7 | none | none | none | none (the job stores 0: the count is dropped, no tier's test is true) | none |
+| MC3 | none | none | none | none | none |
+| MB17 | none | none | none | abort | abort |
+| MB13 | abort | abort | abort | none | abort |
+| MB18 | none | none | none | none | none |
+
+- MC4 and MC1 differ only in the `else` body: a 4-iteration `ulong` copy loop (no intrinsics) against the same four copies written straight-line. MB7 shows the same loop-bearing `else` compiles when it sits behind `Sse2.IsSse2Supported`, which is constant true on every x64 target. MB17 is SIMD-05's ladder (AVX2, SSE2, Neon, plain C#) and aborts on ARM64 where `Neon.IsNeonSupported` is true; MB13 aborts on x64 where its first test (`Sse2`) is true. MB18, the MB17 ladder hoisted out of the loop, compiles everywhere. On ARMV7A_NEON32, MB13 behaves as where `Neon.IsNeonSupported` is false.
+- Unoptimized IR (V33-F04, X64_SSE4; ARMV8A_AARCH64 the same): in MC4 the `for` loop's condition block itself is the abort, entered straight from the entry block, so every path passes it:
+
+```llvm
+BL.0000:                                          ; preds = %BL.entry
+  store i32 0, ptr %i, align 4, !dbg !53
+  store i32 0, ptr %i, align 4, !dbg !53
+  br label %BL.0056, !dbg !53
+
+BL.0056:                                          ; preds = %BL.0000
+  call x86_vectorcallcc void @burst_abort(ptr @burst.string.1ea13c7f7ea144ea32205d7ec317f39f, ptr @burst.string.1909f56bfc062723c751e8b465ee728b) #4, !dbg !53
+  unreachable, !dbg !53
+```
+
+  (`@burst.string.1ea13c7f...` is `c"System.InvalidOperationException\00"`.) In MC3 only `BL.000b`, the AVX branch behind the feature-test block, is an abort stub; the outer and inner loop-condition blocks (`BL.0062`, `BL.0055`) are ordinary code. In MC1, MB7 and MB8 every reached abort block sits behind a test that folds to false. So the decision is made in Burst's front end (IL to IR), before LLVM's optimization passes.
+- Real-world case (V27-F10, V31-F01 shape A0): the STR-34 two-stage JSON structural-character kernel, `if (Avx2.IsAvx2Supported) { AVX2 masks } else { SSE2 masks }` inside its 64-byte block loop, aborted on X64_SSE2 and X64_SSE4 in the Inspector. A Windows x64 Mono player built with only the X64_SSE4 Burst target crashed at the first call, 3 of 3 runs: exit code 0x80000003, player log "System.InvalidOperationException" ... "thrown from a job compiled with Burst ... burst will now abort the Application", "Crash!!!", top frame in `lib_burst_generated`. The default-target player (AVX2 code on this AVX2 CPU) ran correctly, 3 of 3. The kernel (about 50 lines per variant, from V31's `V31J.cs`) can be attached on request.
+
+### Workaround
+
+Test the feature once outside the loop, one loop per tier (the MB18 form; dispatch at the Burst entry point), with a test on every tier and a plain C# last tier; then search the Burst Inspector output of every shipped target, ARM64 included, for a `burst_abort` call. In V33 this compiled without an abort on all seven targets in every tested shape, the STR-34 kernel included (JA11, JA12), at the same instruction count as the in-loop form. The in-loop `else if (Sse2.IsSse2Supported)` form avoided the abort for the x86-only ladders tested (MB7, MB8, the A1/A3 kernels with guarded helpers) but not for MB13, MB14, MB17 and MB19.
+
+### Repro project
+
+- Scripts: `Assets/Editor/AbortRepro.cs` with the seven jobs above (as in the probes: an Editor-only location is enough for the Inspector; a runtime assembly also works). If placed outside `Editor`, add `Assets/Repro/Repro.asmdef` with `"allowUnsafeCode": true` and references `Unity.Burst`, `Unity.Mathematics`; for the Editor folder, turn on Player > Allow unsafe code.
+- Packages: `com.unity.mathematics` 1.4.0 (MB7); Burst 2.0.0 built in. The V31/V33 projects also had `com.unity.collections` 6.6.0 (not used by these jobs).
+- Settings that differ from a fresh project: none for the Inspector check (no `BurstAotSettings_*.json` in the probe projects; no Android module needed, the Inspector lists the Arm targets).
+- Steps: Jobs > Burst > Open Inspector; safety checks off; select each job; for each target (X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A, ARMV7A_NEON32) search the assembly for `burst_abort`; for MC4 and MC3 switch the view to the unoptimized LLVM IR on X64_SSE4. V33 drove the Inspector from a batch-mode Editor script (internal API through reflection); that runner can be supplied if a scripted check is wanted.
+- Check: the table above (MC4 on X64_SSE4: the `Execute` listing is only the abort call; MC1 and MB7 on X64_SSE4: no `burst_abort` call; MB17 on ARMV8A_AARCH64: abort; MB13 on AVX2: abort), and the MC4 IR excerpt above.
+
+### Open
+
+- Why the front end replaces MC4's loop-condition block and not MC3's, and what separates MB17/MB19 (abort on ARM64) from MB9/JA7 (no abort), were not isolated.
+- MC4 itself was not run in a player; the player crash was shown with the STR-34 kernel (shape A0). IL2CPP players not run (same Burst code). No Arm hardware run; iOS not compiled.
+- Other Burst versions not tested.
