@@ -19,10 +19,11 @@ struct Units {
 // it is also the prerequisite for SIMD across elements (L4): the same field of several elements per vector
 //   (per-component float arrays or AoSoA blocks, not Vector3[]). Mono does not auto-vectorize; IL2CPP only through
 //   clang (not MSVC) once null and bounds checks are gone. Burst vectorized x, y, z float arrays 8 per iteration
-//   on AVX2 and kept float3/float4 AoS loops at one element per iteration; plain-float or Vector3 AoS loops form
-//   interleaved groups on AVX2 only (none on X64_SSE4), 2.0x slower than float3 in L1 and 1.5x in L2. SoA ran
-//   2.3-10.5x faster than every AoS form in L1 (float3: 2.7x on X64_SSE4, 5.2x on AVX2) and 1.6-2.8x in L2
-//   (Burst 2.0.0, Windows x64 Mono players, i7-5930K).
+//   on AVX2 and kept float3/float4 AoS loops at one element per iteration; plain-float AoS loops reading 3
+//   fields to one output, or scaling all, vectorized on X64_SSE4 and AVX2, 2.3-6.4x over float3; updating two
+//   3-float groups in place, plain-float or Vector3 loops form interleaved groups on AVX2 only (not X64_SSE4), 2.0x
+//   slower than float3 in L1 and 1.5x in L2. SoA ran 2.3-10.5x faster than every AoS form in L1 (float3: 2.7x on
+//   X64_SSE4, 5.2x on AVX2) and 1.6-2.8x in L2 (Burst 2.0.0, Windows x64 Mono players, i7-5930K).
 // The Unity equivalent: ECS archetype chunks / NativeArray — the same idea, engineered.
 ```
 

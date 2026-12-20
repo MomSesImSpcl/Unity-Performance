@@ -305,6 +305,13 @@
   disassembly signs. `measurement/unity-performance-testing.md`, `measurement/perf-regression-guardrails.md`,
   `compiler-runtime/optimization-ladder.md`, `compiler-runtime/inlining.md`, `memory-layout/layout-verification.md`
   and `zero-gc/library-adoption.md` state the same limits. README topic count updated to 333.
+- 2.15.48: four topics corrected from Unity 6.6 Burst 2.0.0 probes (Windows x64 Mono players and Burst Inspector
+  compiles for x64 and Arm targets); no file added or renamed. `span-simd-concurrency/simd.md` adds the Burst
+  `burst_abort` caution for `IsXxxSupported` ladders written inside a loop, with the fix (test outside the loop, one
+  loop per tier, a test on every tier, a plain C# last tier, search every shipped target's Inspector output, ARM64
+  included) and the loop-shape condition for AoS vectorization; `span-simd-concurrency/burst-intrinsics.md` points
+  its byte-mask ladder to that fix; `jobs-burst-dots/burst-hpc-subset.md` and `memory-layout/aos-to-soa.md` state
+  when plain `float` AoS fields vectorize and beat `float3` and when they do not.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
