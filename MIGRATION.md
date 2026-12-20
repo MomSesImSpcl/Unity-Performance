@@ -265,6 +265,14 @@
   `jobs-burst-dots/burst.md` adds the Editor JIT target, `memory-layout/struct-passing-copies.md` the Burst struct-return
   cost, and `jobs-burst-dots/burst-build-settings.md` and `measurement/unity-performance-testing.md` limit
   `CompileSynchronously` to the Editor. README topic count updated to 329.
+- 2.15.43: six topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes, and two added: new topic
+  `span-simd-concurrency/simd-loops.md` takes the Route A section (portable `Vector<T>` example, accumulators, the
+  class-library check) of `span-simd-concurrency/simd.md` and adds the loop-tail order, and new topic
+  `memory-layout/random-access.md` covers batched independent lookups and `Common.Prefetch` in Burst; both are listed
+  in their category INDEX. `jobs-burst-dots/burst-hpc-subset.md` and `memory-layout/aos-to-soa.md` say AoS loops form
+  interleaved groups on AVX2 only and run slower than `float3`, `memory-layout/data-oriented-pipeline.md` adds the
+  Burst fusion timing, `zero-gc/three-tier-buffers.md` the stack sizes per platform and the Editor's Burst `stackalloc`
+  overflow, and `span-simd-concurrency/burst-intrinsics.md` the Burst tail timings. README topic count updated to 331.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
