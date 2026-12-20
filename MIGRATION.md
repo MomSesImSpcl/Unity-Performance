@@ -281,6 +281,12 @@
   `compiler-runtime/function-pointers-interop.md` adds the Burst `DllImport` part (`SetLastError` ignored,
   `Marshal.GetLastWin32Error` unbindable, vector types by `ref`), and `compiler-runtime/runtime-compatibility.md` the
   function-pointer conditions and the C# 9 features measured in Burst.
+- 2.15.45: four topics corrected from Unity 6.6 Mono and IL2CPP Master player probes; no file added or renamed.
+  `compiler-runtime/bit-operations.md` adds the managed speed of the `math` bit functions against per-bit loops
+  (`reversebits`, `ceilpow2` and `rol`/`ror` added), `compiler-runtime/runtime-compatibility.md` that records and
+  `init` with an internal `IsExternalInit` work in Mono and IL2CPP Master players, `measurement/measurement-traps.md`
+  that `RuntimeHelpers.PrepareMethod` is no warm-up, and `design/cohesion.md` the `IsExternalInit` condition for
+  positional records.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
