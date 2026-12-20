@@ -287,6 +287,15 @@
   `init` with an internal `IsExternalInit` work in Mono and IL2CPP Master players, `measurement/measurement-traps.md`
   that `RuntimeHelpers.PrepareMethod` is no warm-up, and `design/cohesion.md` the `IsExternalInit` condition for
   positional records.
+- 2.15.46: five topics corrected from Unity 6.6 Entities 6.6.0 and IL2CPP Master player probes, and one added: new
+  topic `jobs-burst-dots/ecs-baking.md` takes the baking and subscenes section of `jobs-burst-dots/ecs-systems.md`
+  and is listed in the jobs-burst-dots INDEX. `compiler-runtime/il2cpp-compile-time.md` drops "speeds loading" for
+  High stripping (no measurable start-up gain, batch mode and windowed), `jobs-burst-dots/ecs-systems.md` adds the
+  in-place relabel of whole-query tag changes with measured costs and that `ScheduleParallel` parallelism stops at
+  the number of matching chunks, `jobs-burst-dots/ecs-chunk-design.md` the entity-state cost by flip rate and the
+  `ComponentLookup` cost per read, `jobs-burst-dots/ecs-dots.md` the deprecated managed components and the
+  `UnityObjectRef.Value` cost per read, and `gc-allocation/unity-api-allocations.md` that a `TransformAccessArray`
+  job was not faster for flat root Transforms. README topic count updated to 332.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
