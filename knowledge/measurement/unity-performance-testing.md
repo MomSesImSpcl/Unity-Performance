@@ -1,6 +1,6 @@
 ## 2. On the Unity side: the Performance Testing package + ProfilerMarker
 
-BenchmarkDotNet can't run inside Unity; the standard substitute:
+In Unity use this, not [BenchmarkDotNet](benchmarkdotnet.md):
 
 ```csharp
 // com.unity.test-framework.performance package

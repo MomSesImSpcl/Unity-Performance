@@ -296,6 +296,15 @@
   `ComponentLookup` cost per read, `jobs-burst-dots/ecs-dots.md` the deprecated managed components and the
   `UnityObjectRef.Value` cost per read, and `gc-allocation/unity-api-allocations.md` that a `TransformAccessArray`
   job was not faster for flat root Transforms. README topic count updated to 332.
+- 2.15.47: seven topics corrected from Unity 6.6 BenchmarkDotNet player probes and source reads, and one added: new
+  topic `measurement/benchmarkdotnet-results.md` takes the result-reading discipline of `measurement/benchmarkdotnet.md`
+  and is listed in the measurement INDEX. `measurement/benchmarkdotnet.md` scopes BenchmarkDotNet to CoreCLR and
+  Unity's Mono (standalone, or a Mono player with workarounds, not advised; no IL2CPP or Burst run, 0.15.8 measured and
+  0.16.0-preview.2 read from its IL), marks `MemoryDiagnoser` opt-in and the power-plan switch of the default job;
+  the results topic corrects the Error/StdDev test, `Consume`, the version-dependent overhead default and the
+  disassembly signs. `measurement/unity-performance-testing.md`, `measurement/perf-regression-guardrails.md`,
+  `compiler-runtime/optimization-ladder.md`, `compiler-runtime/inlining.md`, `memory-layout/layout-verification.md`
+  and `zero-gc/library-adoption.md` state the same limits. README topic count updated to 333.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

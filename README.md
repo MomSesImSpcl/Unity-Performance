@@ -14,7 +14,7 @@ constraints and memory budgets on low-end hardware.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  332 topic files (median 2.6 KB), one technique or rule each, under
+  333 topic files (median 2.6 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
