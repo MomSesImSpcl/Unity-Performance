@@ -1,6 +1,6 @@
 # Benchmarking methodology: no numbers, no optimization
 
-Intuition about micro-optimization is wrong at an extremely high rate: JIT tiering (CoreCLR's; Unity's Mono compiles each method once at first call, IL2CPP and Burst have no tiers), dead code elimination, out-of-order execution, and cache warm-up all lead a hand-rolled stopwatch to completely wrong conclusions. This file covers BenchmarkDotNet, the standard way to measure on CoreCLR; its results do not transfer to Unity's backends, and of Unity's backends it reaches only Mono (below).
+Measure micro-optimizations instead of trusting intuition or a hand-rolled stopwatch: JIT tiering (CoreCLR's; Unity's Mono compiles each method once at first call, IL2CPP and Burst have no tiers), warm-up and dead code elimination can skew a manual timing, while a harness manages warm-up, iterations and statistics. This file covers BenchmarkDotNet, the standard way to measure on CoreCLR; its results do not transfer to Unity's backends, and of Unity's backends it reaches only Mono (below).
 
 ## 1. On the .NET side: BenchmarkDotNet (the standard for CoreCLR)
 
@@ -11,6 +11,7 @@ A CoreCLR, .NET Framework or stock Mono result is not Unity evidence. Where it r
 - **Not IL2CPP or Burst**: an IL2CPP Master player builds but runs no iteration: `Console.CancelKeyPress` throws first, and past it the in-process executor reads `Process.PriorityClass`, which IL2CPP does not support, before any setting can skip it; 0.16.0-preview.2 reads it first too (read from its IL, not built). The Editor was not tested. Use a [Unity harness](unity-performance-testing.md).
 
 ```csharp
+using System;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 
