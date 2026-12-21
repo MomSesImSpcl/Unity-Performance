@@ -20,6 +20,7 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Release test players](release-test-players.md): Test Framework build modifier, deferred exit
 - [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs
 - [More measurement traps](measurement-traps-more.md): Burst off, `NoOptimization`, timers, code placement, allocation timing
+- [GC measurement traps](measurement-traps-gc.md): Editor GC, heap counters, incremental collection counts
 - [Performance regression guardrails](perf-regression-guardrails.md): repeatable CI benchmarks, median interval comparison, numeric-equivalence tests, hotspot header comments
 - [Deep profiling](deep-profiling.md): when to use, cheaper options, build flag, command line, ring buffer size
 - [Profiler practice](profiler-practice.md): healthy capture signs, sampling vs instrumentation, Standalone Profiler

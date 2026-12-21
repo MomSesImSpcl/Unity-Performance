@@ -13,5 +13,6 @@ Span family, SIMD routes, async/concurrency performance, string parsing. Open on
 - [Locks in Unity](concurrency-locks.md): `lock` never spins on Mono or IL2CPP, IL2CPP monitor-record cost and lock-rate ceiling, `SpinLock` setup and when it wins
 - [Memory ordering per backend](concurrency-memory-model.md): safe publication with `Volatile`, ARM64 and IL2CPP reorderings, polling loops, `Volatile` and `Interlocked` cost per backend
 - [Concurrency and async costs in Unity 6.6](concurrency-async-costs.md): `ReaderWriterLockSlim` and `SpinWait` `Sleep(1)` fallback, spin unit per backend, ValueTask, pooled sources, UniTask against `Awaitable`
+- [Division cost per core](division-cost.md): x86 and Apple divide tables (not timed in Unity), reciprocal estimates
 - [Extreme string handling and parsing](string-parsing.md): Utf8Parser/Formatter, IBufferWriter, ordinal comparison, interning
 - [Float and double text in Unity](float-text.md): inexact class-library parsers and csFastFloat, `Utf8Formatter` float allocations, round-trip formats, C runtime formatting cost

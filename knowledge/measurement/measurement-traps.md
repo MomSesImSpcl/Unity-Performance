@@ -12,4 +12,4 @@
 
 The per-backend behaviour in the dead-code and constant-folding rows was seen in Windows x64 Mono and IL2CPP Master players with Burst jobs (IL2CPP built by MSVC with link-time code generation); IL2CPP Release was not checked.
 
-More traps (Burst off, `NoOptimization`, timers, code placement, allocation timing): [more measurement traps](measurement-traps-more.md).
+More traps (Burst off, `NoOptimization`, timers, code placement, allocation timing): [more measurement traps](measurement-traps-more.md). GC in the Editor and heap counters: [GC measurement traps](measurement-traps-gc.md).

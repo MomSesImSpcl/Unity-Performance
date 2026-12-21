@@ -7,7 +7,9 @@ Split from [SIMD vectorization](simd.md), which holds the prerequisite and the U
 ```csharp
 using System.Numerics;
 
-// Vector<T>: width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
+// CoreCLR: Vector<T> width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
+// Unity Mono and IL2CPP: Vector<T> is a fixed 16-byte software type (Vector<float>.Count 4 on every CPU)
+// with no ReadOnlySpan<T> constructor, so this sample does not compile in Unity
 public static float SumSimd(ReadOnlySpan<float> data)
 {
     var acc = Vector<float>.Zero;
