@@ -11,6 +11,14 @@ to one platform are tagged and live in their own topics, so a PC project never
 loads mobile budgets and a mobile project gets thermal throttling, IL2CPP
 constraints and memory budgets on low-end hardware.
 
+**Unity version:** the rules describe Unity 6000.6 (Unity 6.6, C# 9), named in
+`plugin.config.json` under `unity`. The target moves to a newer Unity version only
+after its rules are rechecked against the sources in `research/sources.md`, by
+the owner's decision, not automatically with each Unity release. At session start
+the plugin gives Claude a one-line project profile: the project's Unity version,
+the scripting backend set per platform, whether Burst and Entities are installed,
+and a warning when the project is on a Unity version the rules do not target.
+
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
@@ -19,7 +27,7 @@ constraints and memory budgets on low-end hardware.
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
 - **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
-  against a 3.7 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  against a 3.9 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the hook have Claude work through the optimization ladder while writing

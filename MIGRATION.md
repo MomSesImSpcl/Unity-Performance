@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Twenty-fifth follow-up: Unity target and project profile
+
+- 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
+  target changes only by the owner's decision after a recheck. `hooks/session-start.cjs` adds a one-line
+  project profile in Unity projects: Unity version, scripting backend set per platform, Burst and Entities,
+  and a warning when the project's Unity version is not the target. No knowledge file changes.
+
 ## Twenty-fourth follow-up: verified knowledge fixes
 
 - 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
