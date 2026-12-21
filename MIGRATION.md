@@ -383,7 +383,8 @@
   `write-unity-api.md` add big.LITTLE, `CS0006` and IL2CPP class-init conditions. Also: `unity66-baseline.md`
   gains the .NET Standard 2.1, polyfill and `EntityId` player facts, `struct-layout.md` the Pack alignment
   warning, `serialization-packets.md` a recommended pooled-`byte[]` default with resident buffers, and the
-  `zero-gc/INDEX.md` budget rises to 3072 B in `scripts/validate-skills.cjs`. README topic count 352, median 2.75 KB.
+  `zero-gc/INDEX.md` and `measurement/INDEX.md` budgets rise to 3072 B in `scripts/validate-skills.cjs`. README topic
+  count 352, median 2.75 KB.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
