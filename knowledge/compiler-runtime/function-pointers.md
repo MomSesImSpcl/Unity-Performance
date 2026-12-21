@@ -18,16 +18,21 @@ static int Add(int a, int b) => a + b;
 // also through MethodInfo.Invoke and Delegate.CreateDelegate. A native loop calling it cost 4.58 ns per call on IL2CPP and
 // 10.4 ns on Mono, 6% and 13% less than a [MonoPInvokeCallback] delegate pointer.
 
-// [SkipLocalsInit]: skips zeroing a large stackalloc (initlocals memsets it by default)
-// Available only on .NET 5+ (System.Runtime.CompilerServices); Unity managed code has no such attribute,
-// and inside Burst code you use the equivalent Unity.Burst.CompilerServices.SkipLocalsInitAttribute
+// [SkipLocalsInit]: skips zeroing a large stackalloc (initlocals memsets it by default, but Windows x64 Mono, Editor
+// and players, zeroes a stackalloc of 4080 B or more only for the size modulo 4096: clear such buffers yourself or
+// keep zero-dependent ones under 4080 B; IL2CPP zeroes all of it, Mono ARM64 always zeroes the block)
+// The BCL type is missing in Unity (CS0234): declare System.Runtime.CompilerServices.SkipLocalsInitAttribute
+// yourself (needs Allow 'unsafe' Code). IL2CPP 6.6 then drops the memset, Mono x64 the stackalloc clear (256 B:
+// 18.1 to 2.5 ns per call); other locals stay zeroed. The Unity Manual lists it as unsupported.
+// Inside Burst code use Unity.Burst.CompilerServices.SkipLocalsInitAttribute
 [SkipLocalsInit]
 static void Parse() { Span<byte> buf = stackalloc byte[512]; /* the stackalloc tier cap is 512 B; never read before being fully overwritten */ }
 
 // ref returns / ref locals: access large structs through without copying
 ref var slot = ref grid[Index(x, y)];  slot.hp -= dmg;   // no 24 B+ copy in and out
 // readonly struct + in parameters: eliminates defensive copies
-// (note that `in` on a non-readonly struct is actually slower)
+// (`in` on a non-readonly struct copies it before each non-readonly member call, not for field reads:
+// Mono and IL2CPP always, Burst 2.0.0 only when the member is not inlined)
 ```
 
 P/Invoke marshaling and native call costs per backend: [P/Invoke and native calls](function-pointers-interop.md).

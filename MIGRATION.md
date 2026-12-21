@@ -322,6 +322,20 @@
   in the project). `jobs-burst-dots/burst-hpc-subset.md` corrects the `static readonly string` read (access violation in
   release players, `NullReferenceException` in the Editor); `jobs-burst-dots/burst.md` notes that the ARMV9A crypto
   error also shows in the Burst Inspector. README topic count updated to 335.
+- 2.15.50: open verified fixes for `knowledge/compiler-runtime/`, with three splits. `branch-optimization.md` keeps
+  branchless code and predictable branches (bit-mask overflow precondition, min/max/clamp NaN and signed-zero rules
+  per target, the sort cost condition) and moves hot/cold separation and arm order to the new topic
+  `compiler-runtime/branch-layout.md`, which adds Burst `Hint` effects and predictor sizes per core;
+  `runtime-compatibility.md` moves its class-library and Burst paragraphs to the new topic
+  `compiler-runtime/unity66-baseline.md` (C# 9 baseline, missing APIs) and corrects the xLua, `Span`, SIMD intrinsics,
+  dynamic codegen and generic-instantiation cells and pins the matrix to Unity 6.6; the `Vector3` operator figures
+  move from `inlining.md` to the new topic `compiler-runtime/vector3-operators.md`, and `inlining.md` adds the native
+  call floor and Burst's inline attributes. The small lookup table item moves from `il2cpp-check-stripping.md` to
+  `bit-operations.md`; `il2cpp-check-stripping.md` adds the NDK clang reach and the division default.
+  `bounds-check-elimination.md`, `devirtualization.md`, `function-pointers.md`, `il2cpp-compile-time.md` and
+  `optimization-ladder.md` add their backend splits and conditions (Mono and MSVC/clang bounds checks, IL2CPP
+  specialization limits, stackalloc zeroing and a self-declared `SkipLocalsInit`, `in` copies, LTO per target, SoA
+  and lane figures). README topic count updated to 338.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

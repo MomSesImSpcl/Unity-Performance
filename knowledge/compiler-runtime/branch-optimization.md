@@ -14,29 +14,22 @@ int max = a > b ? a : b;                       // RyuJIT usually already emits c
 // char), while on Mono the unsigned form was faster (0.838 against 0.905 ns); random input not measured.
 // Read the generated code and time it on the shipping backend.
 uint mask = (uint)((x - threshold) >> 31);     // manual bit tricks: only when you've proven cmov wasn't emitted
+uint r = (a & mask) | (b & ~mask);             // all ones when x < threshold: a, else b; wrong if x - threshold overflows int
 // Burst 2.0.0 (Unity 6.6) stops with an internal compiler error when a negated comparison feeds a larger
 // expression, e.g. y ^ ((x ^ y) & -(x < y ? 1 : 0)). Write (x < y ? -1 : 0), or negate a local holding the
 // 0/1 value. A Windows x64 player build fails; the Editor logs it and runs the job as managed code.
-// Use the BCL versions of Math.Min/Max/Clamp (already optimal and vectorizable)
+// Min/max/clamp: choose by NaN and signed-zero rules, then by target. math.clamp/saturate turn NaN into the upper
+// bound, Mathf.Clamp returns NaN; no form is commutative on -0/+0, and math.min/max/clamp/saturate give different
+// zero signs in managed code, Burst x86 and Burst ARM64 (canonicalize before hashing). Burst 2.0.0 instruction
+// counts (not timed): Math.Min(float) and MathF.Min slowest; ternary and Mathf.Min one minss on x86, two
+// instructions on ARM64; math.min one fminnm on ARM64, four to six on x86. In Burst loops math.min/max float
+// reductions vectorize in the default float mode (a ternary does not; FloatMode.Fast stayed scalar), and a float
+// argmin in the float4/int4 value-plus-index form with math.select (4-5 times scalar).
 
 // 2. Make branches predictable (more often useful than eliminating them): pre-sort or bucket
-//    the data so similar elements are processed consecutively, pushing the branch predictor's
-//    hit rate toward 99% — often faster than branchless, and more readable.
-
-// 3. Hot/cold separation: extract the heavy code of exception, logging, and rare branches into
-//    NoInlining cold functions. Smaller hot-path code means better icache hit rates and easier inlining.
-//    IL2CPP does no hot/cold splitting: throw and check paths already sit after the return as cold blocks.
-//    A NoInlining helper helps only when the C++ compiler sees it never returns (same generated .cpp file,
-//    full LTO, or MSVC /LTCG in Windows Master builds). A helper in another assembly makes the calling loop
-//    save callee-saved registers and reload memory each iteration (33 against 25 ARM64 instructions at -O2),
-//    and Android Master's default ThinLTO does not fix that; in a Windows Release build (no /GL) it stays a
-//    call in the loop's slow path with a second bounds compare, while Windows Master gives it the same loop
-//    as a same-class helper. Keep rare non-throwing calls out of hot loops.
-
-// 4. Arm order: Mono and IL2CPP have no layout hint, and C# arm order is not a portable one. IL2CPP
-//    (MSVC, Master and Release) puts the last-written arm (the else, the code after a guard's return, a
-//    chain's final else) on the fall-through path, Mono the first arm; the body of an if without else
-//    falls through on both (Windows x64 machine code). Timed on an i7-5930K, arm order moved time by at
-//    most about one cycle per predictable decision, with no sign that holds across Mono, IL2CPP Master
-//    and Release, so order arms for readability.
+//    the data so similar elements are processed consecutively, raising the branch predictor's
+//    hit rate (often faster than branchless, and more readable) when the sort or bucketing cost
+//    is paid back by the work it speeds up.
 ```
+
+Hot/cold separation, arm order, Burst branch hints and predictor differences per core: [branch layout](branch-layout.md).
