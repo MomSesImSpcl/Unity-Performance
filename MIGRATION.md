@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-sixth follow-up: Unity 6.7 target
+
+- 2.17.8: UI, audio and Input System topics retargeted to Unity 6.7 (hidden-canvas costs and rebuild markers, layout-pending
+  waits, `textWrappingMode` and static text scale, Panel Renderer presenter, built-in Localization and Smart Strings,
+  Sample Rate Setting on Vorbis). New topics: `ui/localization.md` (Localization section moved from
+  `ui-toolkit-text-localization.md`), `ui/ui-toolkit-binding-cost.md` (Binding cost section moved from
+  `ui-toolkit-binding.md`), `ui/ui-toolkit-filters-materials.md`, `ui/ui-toolkit-lists-picking.md`,
+  `audio/audio-runtime-costs.md`, `audio/video-playback.md` and `authoring/input-timing.md`.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
