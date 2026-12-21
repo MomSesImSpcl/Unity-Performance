@@ -13,7 +13,7 @@ Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC 
 - [Full-set coverage: non-generic enumerators, method groups, string family](enumerator-boxing-coverage.md): Transform children, ArrayList/Hashtable enumerator boxing; checking every axis
 - [Coroutine cost and lifetime](coroutine-cost-lifetime.md): fewer coroutines, stop rules, Awaitable
 - [GC modes and heap](gc-modes-heap-behavior.md): incremental limits, GCMode, loading heap growth
-- [Incremental GC costs](incremental-gc-costs.md): write barrier per reference store per backend, fallback to a full collection
+- [Incremental GC costs](incremental-gc-costs.md): write barrier per reference store per backend, fallback to a full collection, unsliced finalizer walk
 - [Allocation checklist](managed-allocation-checklist.md): arrays, params, big arrays, reflection cache
 - [GCHandle and weak lookups](gchandle-weak-lookups.md): strong and weak handle cost per backend, WeakReference, ConditionalWeakTable
 - [Extension methods on hot paths](extension-methods-hot-paths.md): no boxed struct receivers, `in` for large structs, inlining only when measured
