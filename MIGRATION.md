@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core
+  packages 6.7 and 17.7, Addressables 4.2, Netcode for Entities 7.2 as a registry package, Netcode for
+  GameObjects 3.2, Project Auditor rules 3.2, XR Plug-in Management 6.0) and links 6000.7 docs; adds the
+  Localization Runtime, Smart Strings, Metal FX, Sprite Mask and Sprite Atlas modules, 2D Physics Core,
+  OpenXR Spatial Entities and the Figma connector; drops Oculus XR and WebGL Publisher. The module list
+  is split in three: new `knowledge/packages/modules-web-xr.md`. `guides/netcode-choice.md` and
+  `networking/ngo.md` cover Netcode for GameObjects 3.x and Netcode for Entities 7.x.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
