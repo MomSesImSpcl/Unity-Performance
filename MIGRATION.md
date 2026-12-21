@@ -351,6 +351,21 @@
   `struct-layout.md` add their conditions and backend splits (exception regions per backend, Unity allocation tests
   and counters, code size against inlining, declaration-order padding, marshalled `bool` and `Marshal.SizeOf`).
   README topic count updated to 342.
+- 2.15.52: open verified fixes for `knowledge/gc-allocation/` and `knowledge/zero-gc/`, with four splits.
+  `boxing.md` corrects the C# 9 concatenation and enum-key lines, the interface conversion and the unconstrained
+  `Equals(T)` fix, and adds default struct equality costs, `Dictionary` struct keys and generic-to-interface casts.
+  `pooling.md` adds `defaultCapacity`, the `using` return condition, array clearing, the `maxSize` scope, the
+  Editor-only double-release check and main-thread-only pools. `linq-iterators.md` and
+  `managed-allocation-checklist.md` add more struct enumerators, `params` with `Array.Empty<T>()` and allocation
+  analyzers; its GCHandle bullet moves to the new topic `gc-allocation/gchandle-weak-lookups.md`.
+  `gc-modes-heap-behavior.md` names `GarbageCollector.CollectIncremental`; its incremental-cost bullet moves to the
+  new topic `gc-allocation/incremental-gc-costs.md`. `ci-allocation-assertions.md` replaces the
+  `GC.GetAllocatedBytesForCurrentThread` and `Measure.Scope` templates and conditions the collection-count check;
+  its validity bullets move to the new topic `zero-gc/ci-allocation-validity.md`. The README claims of
+  `library-selection-more.md` give way to measured costs in `library-selection-more-costs.md` and the new topic
+  `zero-gc/library-selection-more-io-costs.md`. `library-selection-costs.md`, `three-tier-buffers.md`,
+  `library-adoption.md`, `pr-checklist.md` and `serialization-packets.md` add ArrayPool, UniTask, `stackalloc`
+  scope, AOT-heuristic, method-group and JSON conditions. README topic count updated to 346.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
