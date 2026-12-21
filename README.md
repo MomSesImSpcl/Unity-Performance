@@ -19,7 +19,7 @@ constraints and memory budgets on low-end hardware.
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
 - **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
-  against a 3.5 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  against a 3.7 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the hook have Claude work through the optimization ladder while writing
@@ -66,7 +66,7 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
-rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.5 KB)
+rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
 knowledge/INDEX.md               top index: 19 categories + 5 optional, one line each (2.5 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–2.5 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.75 KB)

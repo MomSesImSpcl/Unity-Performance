@@ -411,8 +411,10 @@
   speeds up reference chasing, not index walks (untimed); no file added or renamed.
 - 2.15.57: the core rules (`rules/unity-csharp-core.md`) correct `foreach` over `Transform` (an enumerator
   allocation, not boxing) and `<br/>` (every doc line but the last), and add the C# 9 condition for method-group
-  conversions, no `stackalloc` in loops and 3D-only NonAlloc physics. `patterns-architecture.md` replaces the
-  ECS threshold "thousands+" with work per entity and target platform. New topic `memory-layout/struct-returns.md`
+  conversions, no `stackalloc` in loops, pools returned only once nothing else holds the buffer, `Camera.main`
+  refreshed on scene loads or camera swaps, the `in` size per backend and 3D-only NonAlloc physics; its budget
+  rises to 3,750 B. `patterns-architecture.md` replaces the ECS threshold "thousands+" with work per entity and
+  target platform. New topic `memory-layout/struct-returns.md`
   takes the struct-return bullet of `struct-passing-copies.md` and adds that Apple ARM64 forwards narrow stores
   to a wider load (cost not measured).
 
