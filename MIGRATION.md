@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.2: `knowledge/rendering-engine/` and `authoring/cameras-stacking-capture.md` corrected for Unity 6.7
+  (dynamic batching advice removed, static batching off in new projects, Renderer Shader User Value,
+  baked occlusion culling deprecated, URP Scaling Mode and Upscaler Priority, GTAO, URP SSR, render
+  graph pass types, Tile-Only Deferred, `RenderMeshInstanced` structs, `backgroundLoadingPriority`,
+  texture streaming budget, PVRTC fallback dropped). New topics `gpu-resident-drawer-analysis.md`,
+  `urp-upscaling.md`, `urp-ao-ssr.md`, `shader-build-settings.md` and `asset-bundles-content.md`.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
