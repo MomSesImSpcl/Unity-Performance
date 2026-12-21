@@ -32,6 +32,7 @@ Retest on 6000.7.1f1 (2026-12-21): per Mark (2026-12-21), every report is sent e
 | 17 Project Auditor rules 1.0.1 stops code analysis | Unity Bug Reporter, Project Auditor | `bug-repros/17-auditor-rules-101` | yes | ready for Mark; fixed in 6000.7.1f1 (rules 3.2.0): report for 6.6 |
 | 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark; reproduces in 6000.7.1f1 |
 | 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 20 Checked and Debug players run no native container checks | Unity Bug Reporter, Collections (engine module; area name not checked) | `bug-repros/20-checked-player-container-checks` | yes | ready for Mark; 6000.7.1f1 bug (6000.6.11f1 comparison in the report) |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -2296,3 +2297,212 @@ The offline Scripting API page installed with the Editor (`Data/Documentation/en
 ### Open
 
 - Other samples on the Project Auditor pages were not compiled.
+
+## 20. Collections: Windows players built with the Checked or Debug managed code variant run no native container safety checks in 6000.7.1f1, although the release notes and the Manual say these variants include them
+
+- Where to file: Unity Bug Reporter, area Collections (in 6.7 an engine module, `UnityEngine.ManagedKernelModule`; the release note lists the change under Kernel; the reporter's area name was not checked).
+- Title: 6000.7.1f1: `NativeArray` and `NativeList` index out of range and use after `Dispose` throw in the Editor but pass silently in Windows players built with the Checked or Debug managed code variant, which the 6.7 release notes and Manual say include these checks
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Collections built into the engine (`NativeList<int>` loads from `UnityEngine.ManagedKernelModule`; no package in the project); Windows x64 Mono players. Compared with 6000.6.11f1 and `com.unity.collections` 6.6.0. Host: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: V41-F02 (first seen: 96 player runs, no check in any 6.7 Windows player configuration, IL2CPP Development plus Checked included); P01-F03 (release note) and P03-F14 (Manual); repro project built and verified 2026-12-22.
+- Documented behaviour (6.7):
+  - Release notes 6000.7.0f1, Kernel (https://unity.com/releases/editor/whats-new/6000.7.0f1): with Collections moved into `ManagedKernelModule`, `UNITY_DOTS_DEBUG` no longer turns on the `Native*`/`Unsafe*` checks in players; instead "use the Checked (or Debug) managed code variant to include those checks in player builds".
+  - Manual, Introduction to unmanaged collections, section Safety handles and checks (https://docs.unity.com/en-us/engine/6000.7/manual/analysis/performance-memory/collections/overview): the checks are always on in the Editor and in players built with the Checked variant; only a player without safety checks makes them zero-cost.
+  - Manual, Configure a build for debugging and profiling (https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/managed-code-variants): Checked adds safety checks (`UNITY_ENABLE_CHECKS`), described as runtime checks for out-of-bounds container access and concurrent writes; Debug includes everything Checked has; a Development Build no longer gives these checks, so the Checked variant must be chosen.
+- Existing reports (Unity Issue Tracker, 2026-12-22, read-only page fetches, default filters, not signed in, no cookies accepted): "Checked managed code variant" (2), "managed code variant" (7), "Checked variant" (19, mostly shader variants), "UNITY_DOTS_DEBUG" (0), "ManagedKernelModule" (6: Entities, Burst and `NativeText` crashes), "safety checks player" (1: a `TransformHandle` main-thread error, Closed), "NativeArray out of range build" (1: a Physics BVH refit crash, Open), "collections checks" (22): no match. The package filter `&product=Collections` is not recognised by the page (no filter shown, 0 results); in 6.7 Collections is part of the Editor, which the default filter covers. Verdict: no duplicate found.
+- 6000.6.11f1 comparison (same scripts in a fresh 6000.6.11f1 project with `com.unity.collections` 6.6.0 added, deleted afterwards): the Editor throws the same three exceptions; the Release, Checked and Debug players throw none either; the Development plus `UNITY_DOTS_DEBUG` player throws for the `NativeList` case only (`IndexOutOfRangeException: Index 4 is out of range in container of '4' Length.`). The report is about 6.7, where the release note moves the player checks from `UNITY_DOTS_DEBUG` to the Checked and Debug variants: in 6000.7.1f1 that Development plus `UNITY_DOTS_DEBUG` player no longer throws (as the note says), and the Checked and Debug players do not throw either (against the note).
+
+### Repro project
+
+Folder `bug-repros/20-checked-player-container-checks`. One runtime script with three container misuses, run in the Editor (control) and at player start, and an Editor script that builds Windows x64 Mono players with the Release, Checked and Debug variants. The variant is set with `PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ...)`, the call Test Framework 1.9.0 uses for its test players (`PlayerLauncherContextSettings.cs` L103), and set back after each build. These files use LF line endings.
+
+Files:
+
+- `Assets/Scripts/ContainerChecks.cs`:
+
+```csharp
+using System;
+using Unity.Collections;
+using UnityEngine;
+
+// Three container misuses that the native container safety checks report in the Editor.
+// None of them touches memory outside an allocation the test still owns, except the read after Dispose.
+public static class ContainerChecks
+{
+    static int s_Sink;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void RunInPlayer()
+    {
+        if (Application.isEditor) return;
+        Run();
+        Application.Quit();
+    }
+
+    public static void Run()
+    {
+        string defines = "";
+#if UNITY_ENABLE_CHECKS
+        defines += "UNITY_ENABLE_CHECKS ";
+#endif
+#if ENABLE_UNITY_COLLECTIONS_CHECKS
+        defines += "ENABLE_UNITY_COLLECTIONS_CHECKS ";
+#endif
+#if UNITY_DOTS_DEBUG
+        defines += "UNITY_DOTS_DEBUG ";
+#endif
+#if DEVELOPMENT_BUILD
+        defines += "DEVELOPMENT_BUILD ";
+#endif
+        Debug.Log($"REPRO Unity {Application.unityVersion} editor={Application.isEditor} isDebugBuild={Debug.isDebugBuild} defines=[{defines.Trim()}] NativeList in {typeof(NativeList<int>).Assembly.GetName().Name}");
+
+        // NativeArray index out of range: a view of 8 elements on a 16-element allocation, so index 8 is still owned memory.
+        var backing = new NativeArray<int>(16, Allocator.Persistent);
+        var view = backing.GetSubArray(0, 8);
+        Check("NativeArray<int> view[8] = 42 (Length 8)", () => { view[8] = 42; });
+        backing.Dispose();
+
+        // NativeList index out of range: Length 4, Capacity 8, so index 4 is still owned memory.
+        var list = new NativeList<int>(8, Allocator.Persistent);
+        for (int i = 0; i < 4; i++) list.Add(i);
+        Check("NativeList<int> list[4] = 42 (Length 4)", () => { list[4] = 42; });
+        list.Dispose();
+
+        // Use after Dispose through a copy taken before Dispose (the copy still holds the freed pointer).
+        var array = new NativeArray<int>(8, Allocator.Persistent);
+        var copy = array;
+        array.Dispose();
+        Check("NativeArray<int> copy[0] read after array.Dispose()", () => { s_Sink = copy[0]; });
+    }
+
+    static void Check(string name, Action action)
+    {
+        try
+        {
+            action();
+            Debug.Log($"REPRO {name}: no exception");
+        }
+        catch (Exception e)
+        {
+            Debug.Log($"REPRO {name}: {e.GetType().Name}: {e.Message}");
+        }
+    }
+}
+```
+
+- `Assets/Editor/BuildPlayers.cs`:
+
+```csharp
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Builds Windows x64 Mono players of one empty scene into Builds/<config>/Repro.exe.
+// The variant is set the way Test Framework 1.9.0 sets it for test players (PlayerLauncherContextSettings).
+public static class BuildPlayers
+{
+    const string ScenePath = "Assets/Scenes/Empty.unity";
+
+    [MenuItem("Repro/Build Release, Checked and Debug players")]
+    public static void BuildAll()
+    {
+        Build("Release", ManagedCodeVariant.Release, BuildOptions.None, null);
+        Build("Checked", ManagedCodeVariant.Checked, BuildOptions.None, null);
+        Build("Debug", ManagedCodeVariant.Debug, BuildOptions.None, null);
+    }
+
+    // Comparison only: in 6000.6 this configuration turned on the NativeList check in players.
+    [MenuItem("Repro/Build Development + UNITY_DOTS_DEBUG player")]
+    public static void BuildDevelopmentDotsDebug()
+    {
+        Build("DevelopmentDotsDebug", ManagedCodeVariant.Release, BuildOptions.Development, new[] { "UNITY_DOTS_DEBUG" });
+    }
+
+    [MenuItem("Repro/Run checks in the Editor")]
+    public static void RunInEditor() => ContainerChecks.Run();
+
+    static void Build(string name, ManagedCodeVariant variant, BuildOptions options, string[] defines)
+    {
+        if (!File.Exists(ScenePath))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene), ScenePath);
+        }
+
+        var target = NamedBuildTarget.Standalone;
+        var previous = PlayerSettings.GetManagedCodeVariant(target);
+        PlayerSettings.SetManagedCodeVariant(target, variant);
+        try
+        {
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = $"Builds/{name}/Repro.exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = options,
+                extraScriptingDefines = defines,
+            });
+            Debug.Log($"REPRO build {name}: variant={PlayerSettings.GetManagedCodeVariant(target)} options={options} result={report.summary.result}");
+        }
+        finally
+        {
+            PlayerSettings.SetManagedCodeVariant(target, previous);
+        }
+    }
+}
+```
+
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. The first build creates `Assets/Scenes/Empty.unity`.
+
+Packages: none added (Collections is built into the 6.7 engine). Settings changed from a fresh project: none (scripting backend Mono and Managed Code Variant are the fresh defaults; after a build the project stores `managedCodeVariant: Standalone: 3`, Release, where a fresh project stores `{}`).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.7.1f1.
+2. Repro > Run checks in the Editor. The Console shows three exceptions (control).
+3. Repro > Build Release, Checked and Debug players. Players go to `Builds/Release`, `Builds/Checked` and `Builds/Debug`.
+4. Run each `Builds/<variant>/Repro.exe -batchmode -nographics -logFile <log>`. It runs the three cases at start, logs them and quits.
+5. Optional comparison: Repro > Build Development + UNITY_DOTS_DEBUG player, then run `Builds/DevelopmentDotsDebug/Repro.exe` the same way.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.RunInEditor -logFile <log> -quit   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.BuildAll -logFile <log> -quit   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.BuildDevelopmentDotsDebug -logFile <log> -quit   (exit 0)
+<project>/Builds/<config>/Repro.exe -batchmode -nographics -logFile <player log>   (exit 0, for Release, Checked, Debug, DevelopmentDotsDebug)
+```
+
+### Expected vs actual
+
+Expected: the Checked and Debug players throw what the Editor throws, as the 6.7 release note and Manual say; or the documentation says that the player checks are not available.
+
+Actual, Editor (control):
+
+```
+REPRO Unity 6000.7.1f1 editor=True isDebugBuild=True defines=[UNITY_ENABLE_CHECKS ENABLE_UNITY_COLLECTIONS_CHECKS] NativeList in UnityEngine.ManagedKernelModule
+REPRO NativeArray<int> view[8] = 42 (Length 8): IndexOutOfRangeException: Index 8 is out of range of '8' Length.
+REPRO NativeList<int> list[4] = 42 (Length 4): IndexOutOfRangeException: Index 4 is out of range in container of '4' Length.
+REPRO NativeArray<int> copy[0] read after array.Dispose(): ObjectDisposedException: The Unity.Collections.NativeArray`1[System.Int32] has been deallocated, it is not allowed to access it
+```
+
+Build log: `REPRO build Release: variant=Release ...`, `REPRO build Checked: variant=Checked ...`, `REPRO build Debug: variant=Debug ...`, all `result=Succeeded`.
+
+Checked player (the Debug player logs the same lines; the Release player logs `defines=[]` and the same three "no exception" lines):
+
+```
+REPRO Unity 6000.7.1f1 editor=False isDebugBuild=False defines=[UNITY_ENABLE_CHECKS] NativeList in UnityEngine.ManagedKernelModule
+REPRO NativeArray<int> view[8] = 42 (Length 8): no exception
+REPRO NativeList<int> list[4] = 42 (Length 4): no exception
+REPRO NativeArray<int> copy[0] read after array.Dispose(): no exception
+```
+
+The variant reaches user code (`UNITY_ENABLE_CHECKS` is defined in the Checked and Debug players), but the containers in `UnityEngine.ManagedKernelModule` run no check. The Development plus `UNITY_DOTS_DEBUG` player also logs three "no exception" lines (`defines=[UNITY_DOTS_DEBUG DEVELOPMENT_BUILD]`), as the release note says for that define. Likely cause, from the findings and not re-checked here: every player copy of `UnityEngine.ManagedKernelModule.dll` shipped with 6000.7.1f1 has no IL call sites to the check methods (the Editor copy has 234 for `UNITY_ENABLE_CHECKS` and 524 for `ENABLE_UNITY_COLLECTIONS_CHECKS`; P01-F03), and the module copied into Release, Checked and Development plus `UNITY_DOTS_DEBUG` players was byte-identical (V41-F02).
+
+### Open
+
+- Only Windows x64 Mono players are in the project. V41-F02 saw the same in a Windows IL2CPP Development plus Checked player; CoreCLR and other platforms were not tried.
+- Job races, double `Dispose` and Burst-compiled code are not in the project. In V41-F02 the job race and double `Dispose` were silent in every player too, and Burst AOT ran with `--global-safety-checks-setting=Off` in every configuration, Checked included.
+- Whether the 6000.6 Manual makes the same claim for Checked players was not checked; in 6000.6.11f1 the Checked and Debug players did not throw either (comparison above).
