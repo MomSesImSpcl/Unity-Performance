@@ -1,5 +1,16 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.4: `knowledge/measurement/` corrected for Unity 6.7 (Project Auditor with bundled rules 3.2.0,
+  Critical severity, suppressed rule IDs, code reload issues, Upgrade and Migrate to CoreCLR analyses;
+  Rendering Profiler draw-call chart and per-path release counters; Rendering Debugger and render graph
+  markers need the Debug or Checked managed code variant; New Timeline job view; Memory Profiler Roots &
+  Impact and automated snapshots; native allocator settings and the 6.7 memory counters; Performance
+  Testing 6.7.0 and Test Framework 1.9.0; headless Docker Editor; `UnityScriptingBackend`; dynamic
+  resolution limits; Profiler buffer default confirmed). New topics `project-auditor-analyses.md`,
+  `profiler-modules.md` and `rendering-debug-tools.md`.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
