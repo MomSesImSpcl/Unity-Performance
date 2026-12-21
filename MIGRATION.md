@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-sixth follow-up: Unity 6.7 target
+
+- 2.17.9: physics, 2D and animation topics retargeted to Unity 6.7. New topics `physics/physics-core-2d.md`
+  (Physics Core 2D: definitions, batches, job-safe body and shape creation, world settings, callbacks),
+  `physics/physics-2d-bodies.md` (Rigidbody 2D cost, tilemap collider regeneration, 2D Profiler counters),
+  `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
+  and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
+  batching rewritten from a 6.7 measurement: sprites still batch dynamically.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
