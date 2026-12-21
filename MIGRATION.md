@@ -417,6 +417,18 @@
   target platform. New topic `memory-layout/struct-returns.md`
   takes the struct-return bullet of `struct-passing-copies.md` and adds that Apple ARM64 forwards narrow stores
   to a wider load (cost not measured).
+- 2.15.58: `simd-loops.md` conditions the `Vector<T>` width comment to CoreCLR (Unity: 16 bytes, no
+  `ReadOnlySpan<T>` constructor); `float-text.md` adds that Unity's `"R"` is not shortest; `burst.md` adds that
+  float mode belongs to the entry point and what `FloatPrecision.Low` changes; `float-determinism.md` adds
+  float-to-integer casts and FMA per backend; `cost-model.md` adds a native allocation row (mimalloc 3.3,
+  C# allocator timings); `managed-allocation-checklist.md` adds `new T()` and finalizer costs;
+  `memory-leak-snapshots.md` adds `WeakReference` leak tests, undisposed timers and finalization delay;
+  `concurrency-async-costs.md` adds `ConcurrentDictionary` and timer costs; `concurrency-memory-model.md`
+  adds that Burst `Interlocked` on ARMV8A_AARCH64 is not a full fence; `write-algorithms.md` adds exception
+  cost per backend; `library-adoption.md` adds stripping for generic-heavy plugin DLLs; the core rules name
+  `is null`/`is not null` in the liveness rule. New topics `measurement/measurement-traps-gc.md` (GC in the
+  Editor, heap counters, incremental collection counts) and `span-simd-concurrency/division-cost.md`
+  (x86 and Apple divide tables, reciprocal estimates).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
