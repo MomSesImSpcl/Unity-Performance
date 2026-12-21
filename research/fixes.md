@@ -41,6 +41,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class B): holds: `Span<T>` is a ref struct and cannot be a field, and `NativeBitArray`, `UnsafeBitArray` and `BitField64` all exist in the Unity 6.6 Collections package (BuiltInPackages/com.unity.collections/Unity.Collections/BitField.cs, NativeBitArray.cs, UnsafeBitArray.cs, E1).
 - L8 "use `uint` for a domain ≤32" — **missing condition**
+  - Note (2026-12-21): line changed in PR #80 (4690292) for the `Span<ulong>` entry (larger domains); this fix is still open; the quote now reads "(use `uint` for a domain ≤32; for larger domains a `ulong[]`", with no storage-only condition.
   - Fix: Unverified: on 64-bit targets `uint` saves storage only, not time.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class C, deferred: no rule change: no finding measures `uint` against `ulong` arithmetic time on 64-bit targets; word the Fix as a condition (storage first, speed only if measured) (E03-F18 and E04-F27 cover bool packing and `uint` widening only).
@@ -2669,6 +2670,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unity's `double.Parse`, `float.Parse` and `Utf8Parser.TryParse(double)` are not correctly rounded (up to 9,765 of 20k halfway cases wrong); `double.Parse` throws on overflow and parses "-0" as +0; `Utf8JsonReader.GetDouble` inherits the `Utf8Parser` errors. For exact float text, csFastFloat 4.1.6 (netstandard2.0, MIT) loads on Unity's Mono, was exact, allocates nothing and parsed 1.2-3.5 times faster (Mono x64).
   - Findings: Z131-F01 (E5, E2, E1), Z131-F07 (E5, E4, E2)
 - L3 "on .NET 8+ you can use `ISpanParsable<T>`" — **wrong**
+  - Note (2026-12-21): line changed in PR #79 (9bf1f65) for the float and double parser entry; this fix is still open; the quote now reads "on .NET 8+ you can use `ISpanParsable<T>`. In Unity the `float` and `double` parsers are not exact".
   - Fix: `ISpanParsable<T>` is .NET 7+ and does not exist in Unity 6.6.
   - Findings: none (HANDOFF line 263 states it under Z131 without a finding ID; the audit claim agrees)
 - L4 "write directly into a buffer with `IBufferWriter<byte>` + `Utf8Formatter`" — **missing condition**
