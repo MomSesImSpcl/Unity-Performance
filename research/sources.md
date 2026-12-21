@@ -343,6 +343,14 @@ Nick Chapsas YouTube channel (.NET and C#), auto-generated caption transcripts d
 | R02 | Nick Chapsas transcripts, part 01 (296 videos) | https://www.youtube.com/@nickchapsas | done | R02.md (6 findings): Find vs FirstOrDefault, Task forwarding, async lambdas becoming async void, ImmutableCollectionsMarshal |
 | R03 | Nick Chapsas transcripts, part 02 (300 videos) | https://www.youtube.com/@nickchapsas | done | R03.md (1 finding): exception rethrown at each await level in async chains |
 
+## S
+
+Unity libraries named in the Q sources (tweening, observable collections, DI containers), read from their repositories, docs and vendor benchmarks. Vendor figures are claims, not our measurements.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| S01 | PrimeTween, DOTween, LitMotion, ObservableCollections, VContainer, Reflex, Extenject, Init(args) | https://github.com/KyryloKuzyk/PrimeTween | done | S01.md (12 findings): PrimeTween license and pool capacity, vendor tween benchmarks, UnsafeUtility pin API obsolete in 6.7 and throwing on CoreCLR, backend #if chains and CoreCLR, VContainer 1.20.0 static reset, ObservableCollections.R3 allocation; also https://github.com/Cysharp/ObservableCollections, https://github.com/hadashiA/VContainer, https://github.com/gustavopsantos/Reflex, https://github.com/Mathijs-Bakker/Extenject |
+
 ## Z
 
 Secondary sources discovered while researching. Added by batch; same columns.
