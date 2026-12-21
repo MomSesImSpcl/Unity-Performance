@@ -25,6 +25,8 @@ value.TryFormat(buf, out int written);                 // int, float, double →
 string s = string.Create(len, state, (span, st) => { /* fill span directly */ });
 // Pass data through state so the lambda captures nothing (C# 9 static lambdas enforce it). On Unity's Mono x64
 // it was not faster than string.Join or a cached StringBuilder: use it for the single allocation, not for speed.
+// Key of 5 parts of 10 chars: string.Create 328 ns, Join 241, cached builder 254; 100 parts: 4,672 against
+// 3,420 and 3,439 (Unity 6.6 Mono x64 runtime outside a player, i7-5930K, one quiet run; four loaded reruns reordered the three).
 
 // Interop with collections:
 Span<int> sl = CollectionsMarshal.AsSpan(list);        // the List<T>'s backing array (.NET 5+, CoreCLR only: not in Unity 6.6; no add/remove meanwhile)
