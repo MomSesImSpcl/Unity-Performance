@@ -16,6 +16,7 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [BenchmarkDotNet](benchmarkdotnet.md): .NET benchmarking standard
 - [BenchmarkDotNet results](benchmarkdotnet-results.md): columns, versions, disassembly
 - [Unity Performance Testing package](unity-performance-testing.md): measuring in Unity, ProfilerMarker
+- [Allocation checks in tests](test-allocation-checks.md): `Is.Not.AllocatingGCMemory`, `.GC()` limits
 - [Release test players](release-test-players.md): Test Framework build modifier, deferred exit
 - [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs
 - [More measurement traps](measurement-traps-more.md): Burst off, `NoOptimization`, timers, code placement, allocation timing

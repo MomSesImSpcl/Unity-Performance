@@ -2,11 +2,15 @@
 
 Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the topics that match the task.
 
-- [C# Job System](job-system.md): IJobParallelFor, NativeArray, JobHandle dependencies, when to Complete, dispatch cost, batch size
+- [C# Job System](job-system.md): IJobParallelFor, NativeArray, disposal, JobHandle dependencies, parallel writes, dispatch cost
+- [Scheduling jobs](job-scheduling.md): batch size, `ScheduleBatchedJobs`, when to Complete
 - [Native and Unsafe containers](native-containers.md): where safety checks run, the `NativeList` wrapper cost in Burst and managed player code, `Allocator.Temp` cost
 - [Engine-supplied batch job APIs](batch-job-apis.md): parallelism without writing a job
-- [The Burst compiler](burst.md): GC-free native code that vectorizes suitable loops
+- [The Burst compiler](burst.md): what the gain depends on, safety-check menu, float modes, calling Burst from managed code
+- [Burst targets](burst-targets.md): x64 and Arm targets, Editor JIT target, Arm intrinsics that fail to compile, intrinsic rules
 - [Burst HPC# subset](burst-hpc-subset.md): allowed types, `static readonly` data, strings, reference-type job fields, `throw`
+- [Burst math](burst-math.md): `Unity.Mathematics` against `Mathf` in and outside Burst, `Unity.Mathematics.Random`
+- [Burst aliasing](burst-aliasing.md): overlap checks, `[NoAlias]`, non-inlined helpers, the static-caller `noalias` bug
 - [Burst build settings](burst-build-settings.md): Inspector with safety checks, Editor fallback to managed, the player safety-check variable, `OptimizeFor`, Native Debug Mode
 - [ECS / DOTS](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
 - [Main-thread scheduling techniques](main-thread-scheduling.md): time slicing and spreading work without jobs

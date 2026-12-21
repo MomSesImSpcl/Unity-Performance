@@ -1,4 +1,4 @@
-## 3. ECS / DOTS (Entities 1.x) — the ultimate move at maximum scale
+## 3. ECS / DOTS (Entities 6.6.0, a core package since Unity 6.4) — the ultimate move at maximum scale
 
 Data-oriented layout (SoA + contiguous archetype chunks) + fully Job-ified + Burst, supporting tens of thousands of active entities and up (bullet hell, RTS armies, crowd simulation).
 
