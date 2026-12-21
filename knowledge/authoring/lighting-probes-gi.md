@@ -6,7 +6,7 @@ Costs: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, li
 
 **Choose**: Light Probe Group: hand-placed, one probe per object (large objects light wrong), movable at runtime. APV: auto grid, per pixel, no lightmap UVs, scenarios, streaming; fixed grid. Set URP Asset > Lighting > **Light Probe System** to match.
 
-**Light Probe Group**: GameObject > Light > Light Probe Group; Edit Light Probes; place where dynamic objects go and lighting changes sharply. Runtime moves (modular scenes): Unity 6 `LightProbes` API, not the Transform.
+**Light Probe Group**: GameObject > Light > Light Probe Group; Edit Light Probes; place where dynamic objects go and lighting changes sharply. Runtime moves (modular scenes): `LightProbes` API, not the Transform; 6.7 can build them in code: [runtime probes](../lighting/cameras-lights-shadows.md).
 
 **APV setup**
 1. GameObject > Light > Adaptive Probe Volume, Mode **Global** (default 1/3/9/27 m).
@@ -25,7 +25,7 @@ Costs: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, li
 - Leaks (light through walls): thicker walls (near local probe spacing); Volume with **Adaptive Probe Volumes Options** override (Normal Bias off surfaces, View Bias toward camera; Sampling Noise softens seams); **Probe Adjustment Volume** (Invalidate Probes forces dilation; Intensity Scale).
 - Best fix: **Rendering Layers** for APV (up to 4 masks, Lighting > Adaptive Probe Volumes). Split interior/exterior meshes, mask the large ones (walls); the bake tags probes by the layer they hit most.
 
-**Sky occlusion**: Progressive GPU lightmapper, enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe at runtime, but URP updates it live only in Color or Gradient mode: animate that color with your sky.
+**Sky occlusion**: any baker but Progressive CPU; enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe at runtime, but URP updates it live only in Color or Gradient mode: animate that color with your sky.
 
 **Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (always on with Forward+). Interiors: enable **Box Projection** and match Box Size to the room.
 
