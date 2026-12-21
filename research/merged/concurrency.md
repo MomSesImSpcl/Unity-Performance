@@ -228,7 +228,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 | Mono, IL2CPP | E1, E4 | D14-F11 | Unity's concurrent types are mixed-origin code; D16's guidance does not transfer directly |
 | Mono, IL2CPP | E1, E4, E0 | D14-F12 | `ConcurrentQueue<T>` allocation-free in steady state; observation operations stop slot reuse |
 | Mono, IL2CPP | E1, E4, E0 | D14-F13 | `ConcurrentDictionary` node per add and per update; global operations take every lock |
-| Mono, IL2CPP (Haswell-E) | E5, E4, E2 | Z031-F04 | `TryRemove` miss costs 4-6x a `TryGetValue` miss; a `TryGetValue` guard costs 13 ns Mono, 40 ns IL2CPP on a hit |
+| Mono, IL2CPP (Haswell-E) | E5, E4, E2 | Z031-F04 | `TryRemove` miss costs 3-6x a `TryGetValue` miss (Z031-F04's timings: Mono 3.3-6.0x, IL2CPP 3.0-3.6x; its title said 4-6x); a `TryGetValue` guard costs 13 ns Mono, 40 ns IL2CPP on a hit |
 | Mono, IL2CPP (Haswell-E) | E5, E4, E2 | Z031-F06 | 8 threads racing on a new key ran the factory 5-7 times per key; all callers got one stored value |
 | Mono, IL2CPP | E1, E4, E0 | D14-F14 | `ConcurrentBag<T>` fast only for same-thread add and take; finalizable; reads a `ThreadLocal` per operation |
 | Unity source | E1 | D14-F16 | `ConcurrentStack<T>` allocates a node per push, counts in O(n); batch with `PushRange`/`TryPopRange` |
