@@ -1,5 +1,9 @@
-## More Cysharp replacements: costs and limits
+## More Cysharp replacements: messaging and data costs
 
 The table: [more Cysharp replacements](library-selection-more.md). Measured in Unity 6.6 Windows x64 players unless stated; measure in the project.
 
 - **MasterMemory 4.0.0** runs on MessagePack v4, whose default formatter factory is `DefaultAot`. Install it through NuGetForUnity or by hand: `MasterMemory.dll`, `MessagePack.dll`, `SerializerFoundation.dll` and `System.IO.Pipelines.dll` as plugins, and `MasterMemory.SourceGenerator.dll`, `MessagePack.SourceGenerator.dll` and `SerializerFoundation.Analyzers.dll` labelled `RoslynAnalyzer`; `init` properties need an `IsExternalInit` polyfill at C# 9. A 10,000-row table with its key in a base class built, loaded and looked up on Mono and IL2CPP Master with no `MasterMemoryResolver`, no resolver registration, no extra roots and no `link.xml`, at Minimal stripping (Medium and High not tried). `FindById` cost 88.9 ns on Mono and 44.8 ns on IL2CPP, 0 B per query. The README's "1900x faster than SQLite" (earlier 4700x) is a .NET measurement.
+- **MessagePipe**: publish allocates nothing but costs 2.4-4x a C# event with one handler: 17-22 against 6-9 ns on Mono, 25-26 against 6.5-8 ns on IL2CPP; keyed publish 85-180 ns; subscribing allocates.
+- **ObservableCollections**: every member, reads and enumeration included, takes a lock and runs handlers inside it, and `foreach` allocates an 82 B iterator that holds the lock for the whole loop (enumeration about 3.6-4.2x a `List<int>` on Mono and IL2CPP). Fit for UI and model binding at event rates, not for per-frame simulation data: read hot data from a plain `List<T>` or array.
+- **Ulid**: `NewUlid` costs the same as `Guid.NewGuid` on Mono and half on IL2CPP; parsing is 3-4.5x faster than `Guid.Parse` and allocation-free; equality and dictionary lookups on Mono cost 2-3x a Guid's.
+- **UnitGenerator**: the generated `==` goes through `EqualityComparer<T>.Default` and costs 9.5x (Mono) to 19x (IL2CPP) a raw `int` compare; `Equals(T)` and `AsPrimitive()` stay near raw cost, so use those on hot paths.
