@@ -405,6 +405,10 @@
 - 2.15.55: `job-system.md` conditions the `IJobParallelForTransform` line: `Schedule` runs transforms sharing a root
   on one thread, `ScheduleReadOnly` skips sorting and filtering (check `isValid`), and every `TransformAccess`
   property is a native call (use the combined `Get/SetPositionAndRotation`); no file added or renamed.
+- 2.15.56: Apple silicon conditions from Apple's CPU optimization guide: `false-sharing.md` adds that the L1
+  data cache fills 64-byte lines (keep data one thread uses together in one 64-byte line), `job-scheduling.md`
+  keeps many more batches than workers on asymmetric cores, and `data-oriented-pipeline.md` notes that Apple
+  chases pointers faster than indices (untimed); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
