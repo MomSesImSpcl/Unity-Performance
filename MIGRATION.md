@@ -449,6 +449,11 @@
   Unity 6.6; `memory-leak-snapshots.md` uses the Memory Profiler 1.2.0 label Shortest Path To Root;
   `finding-validation.md` adds that a same-value `SetActive` still makes an internal call;
   `antipatterns-a7-a12.md` adds that `uint` costs no time against `ulong` on x64 (ARM64 not measured).
+- 2.15.61: `rules/unity-csharp-core.md` adds two conditions to its complexity rule: for small N a linear scan
+  can beat hashing (measure on the target), and hoisting covers fields, statics, lengths, `ref`/pointer reads
+  and accumulators; its budget rises from 3800 to 3900 B in `scripts/validate-skills.cjs` (decided by the
+  project owner). `workflows/allocation-inventory.md` and `gc-allocation/enumerator-boxing-coverage.md` tie
+  method-group delegate allocation to Unity 6.6's C# 9 (C# 11's method-group caching does not apply).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
