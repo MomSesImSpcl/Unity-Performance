@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.5: `knowledge/platforms/`, `authoring/build-profiles.md` and `authoring/asset-pipeline-prefabs.md`
+  corrected for Unity 6.7 (Web Code Optimization measured per level, WebAssembly 2023 off deprecated,
+  PVRTC fallback dropped, Android core clusters and start records, Vulkan hardware profiles, URP XR
+  rendering path, foveation skip and support list, D3D12 filters, DirectStorage, `/MD` runtime, Dedicated
+  Server stripping, cached build callbacks, out-of-process import). New topics `build-size-modules.md`,
+  `web-graphics.md` and `xr-urp-support-tps.md`; `android-startup-jni.md` (startup section from
+  `android-runtime.md`).
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
