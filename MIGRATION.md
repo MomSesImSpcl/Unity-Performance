@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.7: `knowledge/jobs-burst-dots/` corrected for Unity 6.7 (containers in `UnityEngine.ManagedKernelModule`
+  and `link.xml`; container checks Editor-only in every player variant; leak reports in Development players;
+  Temp, TempJob and Domain allocator limits; `TransformHandle`; `NavWorld` in jobs; Burst auto-layout structs;
+  8-byte-aligned `Entity` padding, archetype and query budgets, single-playback ECBs, managed components as
+  errors; New Timeline job view; LLVM 22). New topic `burst-math-porting.md`; `authoring/npc-navigation.md`
+  links `NavWorld`.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
