@@ -12,6 +12,7 @@ Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the to
 - [Burst math](burst-math.md): `Unity.Mathematics` against `Mathf` in and outside Burst, `Unity.Mathematics.Random`
 - [Burst aliasing](burst-aliasing.md): overlap checks, `[NoAlias]`, non-inlined helpers, the static-caller `noalias` bug
 - [Burst build settings](burst-build-settings.md): Inspector with safety checks, Editor fallback to managed, the player safety-check variable, `OptimizeFor`, Native Debug Mode
+- [Vectorization diagnostics](vectorization-diagnostics.md): why a loop did not vectorize in Burst and IL2CPP, remarks per compiler
 - [ECS / DOTS](ecs-dots.md): adoption test, hybrid GameObject + ECS mode
 - [Main-thread scheduling techniques](main-thread-scheduling.md): time slicing and spreading work without jobs
 - [ECS systems and data](ecs-systems.md): structural changes and chunks, ISystem + IJobEntity, parallelism per chunk, `in`/`ref`, allocators, BlobAsset/DynamicBuffer
