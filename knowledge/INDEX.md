@@ -15,7 +15,7 @@ One file per topic. Open the matching category index, then only the topics you n
 - [lighting](lighting/INDEX.md): lightmaps, GI, shadows, probes, light cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, lines and trails
 - [physics](physics/INDEX.md): stepping, colliders, rigidbodies, queries, 2D physics
-- [audio](audio/INDEX.md): import settings, load types, mixer, voices
+- [audio](audio/INDEX.md): import settings, load types, mixer, voices, video playback
 - [ui](ui/INDEX.md): uGUI, TextMeshPro, UI Toolkit
 - [networking](networking/INDEX.md): authority, tick rate, bandwidth, prediction, tests, NGO
 - [animation](animation/INDEX.md): Animator cost, rigs, clips and curves, skinning, rebinding
