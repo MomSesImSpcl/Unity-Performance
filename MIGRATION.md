@@ -335,7 +335,8 @@
   `bounds-check-elimination.md`, `devirtualization.md`, `function-pointers.md`, `il2cpp-compile-time.md` and
   `optimization-ladder.md` add their backend splits and conditions (Mono and MSVC/clang bounds checks, IL2CPP
   specialization limits, stackalloc zeroing and a self-declared `SkipLocalsInit`, `in` copies, LTO per target, SoA
-  and lane figures). README topic count updated to 338.
+  and lane figures); the ladder's unsourced L0, L1, L3 and L5 gains become conditions without figures. README topic
+  count updated to 338.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
