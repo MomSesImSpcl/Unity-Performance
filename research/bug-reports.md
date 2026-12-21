@@ -22,6 +22,7 @@ Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its o
 | 9 Burst `alignr_epi8` order | Unity Bug Reporter, Burst | `bug-repros/09-burst-alignr-order` | yes | ready for Mark |
 | 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
 | 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark |
+| 12 Burst Neon FP16 vector intrinsics | Unity Bug Reporter, Burst | `bug-repros/12-burst-neon-fp16-vector` | yes | ready for Mark |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -1425,4 +1426,144 @@ In V35 two raw pointer parameters (`H2`) or two struct parameters (`H3`) kept th
 
 - Why the entry kind changes the clone's attributes was not isolated; V35-F01 notes the `!ubaa.` metadata differs between the two entry kinds (likely Burst's own aliasing pass).
 - IL2CPP players, X64_SSE2 and X64_SSE4 runs, `FunctionPointer<T>` calls and ARM64 not run.
+- Other Burst versions not tested.
+
+## 12. Burst: Neon FP16 vector intrinsics and `vcvt_f32_f16` fail with BC0102 "Failed to resolve assembly: 'Unity.Burst'" on every target where `IsNeonHalfFPSupported` is true
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 cannot compile Neon FP16 vector intrinsics (`vaddq_f16`) or `vcvt_f32_f16` for ARMV8A_AARCH64_HALFFP or ARMV9A: BC0102 "Failed to resolve assembly: 'Unity.Burst, Version=0.0.0.0'" in `ILTypeSystem.get_F16()`
+- Versions: Unity 6000.6.11f1, Burst 2.0.0 (built into the Editor); targets ARMV8A_AARCH64_HALFFP and ARMV9A (Android; the macOS Apple-silicon slice is always ARMV8A_AARCH64_HALFFP, G14-F09); compared with ARMV8A_AARCH64. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K.
+- Host: compile only. First seen with `bcl.exe` from the 6000.6.11f1 Windows Editor install, with the Editor's compiled `Unity.Burst.dll` shim in the assembly folders (G14-F02, G14-F10); verified with the repro project in the Burst Inspector of the 6000.6.11f1 Editor (Android and macOS platform options) and in an Android player build (Export Project, so no Gradle run) with ARMV8A_AARCH64_HALFFP ticked in Burst AOT Settings.
+- Findings: G14-F10 (with G14-F01 for the FP16 intrinsic set, G14-F02 for the HALFFP guard rules, G14-F09 for the macOS slice); repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "vaddq_f16" and "BC0102": 0 results; "burst f16": 1 (an open issue about converting a float above 65520 to `f16` with Burst compilation off, a different bug); "Failed to resolve assembly Unity.Burst": 1 (a fixed ILPostProcessor `ReflectionTypeLoadException` with precompiled plugins, a different bug). No match.
+
+### Repro project
+
+Folder `bug-repros/12-burst-neon-fp16-vector`. Two failing methods and one scalar FP16 method as the control, plus an empty scene and the Android settings needed for the player build. These files use LF line endings.
+
+Files:
+
+- `Assets/Fp16Repro.cs`:
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using static Unity.Burst.Intrinsics.Arm;
+
+[BurstCompile]
+public static unsafe class Fp16Repro
+{
+    // Neon FP16 vector intrinsic: fails with BC0102 where IsNeonHalfFPSupported is true.
+    [BurstCompile]
+    public static void AddVector(v128* a, v128* b, v128* result)
+    {
+        if (Neon.IsNeonHalfFPSupported)
+            *result = Neon.vaddq_f16(*a, *b);
+    }
+
+    // Half-to-float vector widening: fails the same way.
+    [BurstCompile]
+    public static void WidenVector(v64* a, v128* result)
+    {
+        if (Neon.IsNeonHalfFPSupported)
+            *result = Neon.vcvt_f32_f16(*a);
+    }
+
+    // Contrast: the scalar FP16 intrinsic compiles on the same target.
+    [BurstCompile]
+    public static void AddScalar(f16* a, f16* b, f16* result)
+    {
+        if (Neon.IsNeonHalfFPSupported)
+            *result = Neon.vaddh_f16(*a, *b);
+    }
+}
+```
+
+- `Assets/Fp16Repro.asmdef`:
+
+```json
+{
+    "name": "Fp16Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: an empty scene (no GameObjects), only so the player build has a scene.
+- `ProjectSettings/BurstAotSettings_Android.json`: written by the Burst AOT settings code (the same as ticking the boxes in the UI), with `"CpuTargetsArm64": 2560` (ARMV8A 512 plus ARMV8A_HALFFP 2048) and the other fields at their defaults.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules); Burst 2.0.0 is built into the Editor, no `com.unity.burst` entry needed.
+
+Settings changed from a fresh project: Project Settings > Burst AOT Settings > Android > Target Arm64 CPU Architectures = ARMV8A and ARMV8A_HALFFP (`BurstAotSettings_Android.json`, above); Player > Android > Package Name = `com.DefaultCompany.Fp16Repro` (`ProjectSettings.asset`: with the fresh project's default the Android build stops with "Package Name has not been set up correctly"; the product name is the folder name `12-burst-neon-fp16-vector`); Build Settings scene list = `Assets/Repro.unity` (`EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Unsafe code comes from the asmdef, so Player > Allow unsafe code stays off. Burst menu settings unchanged (Enable Compilation on, Safety Checks on, the defaults).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 (the Android Build Support module installed with its bundled OpenJDK, SDK and NDK, for step 4 only).
+2. Jobs > Burst > Open Inspector, select `AddVector(Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*)` and set the target dropdown to `ARMV8A_AARCH64_HALFFP` (or `ARMV9A`): the view shows `Unable to compile method in BurstCompilerService::CompileAsync`, and the Console logs the BC0102 below. `WidenVector(Unity.Burst.Intrinsics.v64*, Unity.Burst.Intrinsics.v128*)` gives the same with `vcvt_f32_f16`.
+3. Select `AddScalar(...)` with the same target: the listing compiles and contains `fadd	h0, h0, h1`. With target `ARMV8A_AARCH64` all three methods compile (the guarded branches fold away).
+4. Player: File > Build Profiles > Android > Switch Platform, tick Export Project (no Gradle run needed), Export into a folder outside the project: the build fails with "Burst compiler failed running" and the BC0102 below. Without `BurstAotSettings_Android.json` (default target ARMV8A only) the same export succeeds and contains `unityLibrary/src/main/jniLibs/arm64-v8a/lib_burst_generated.so`.
+
+Batch check: the Inspector output was read through Burst's internal Inspector API (`BurstCompiler.GetInspectorEntryPoints` / `GetInspectorDisassembly` by reflection, the method of report 1) from a temporary Editor script `Assets/Editor/InspectorDump.cs`; the Burst AOT setting, the package name, the scene and the Android export came from a temporary Editor script `Assets/Editor/AndroidCheck.cs` (`BurstPlatformAotSettings.GetOrCreateSettings` and `Save` by reflection; `PlayerSettings.SetApplicationIdentifier`; `EditorSceneManager.NewScene` and `EditorBuildSettings.scenes`; `EditorUserBuildSettings.SwitchActiveBuildTarget`, `exportAsGoogleAndroidProject = true` and `BuildPipeline.BuildPlayer`); both scripts (in an Editor-only asmdef) were removed afterwards and are not in the project. Safety checks off, passed as a compile option; assembly view.
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs AddVector,WidenVector,AddScalar -dumpTargets ARMV8A_AARCH64_HALFFP,ARMV9A,ARMV8A_AARCH64 -dumpOut <out> -logFile <log> -quit
+(the same with -dumpPlat Android and with -dumpPlat macOS: identical result)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod AndroidCheck.Setup -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod AndroidCheck.Build -checkOut <outside> -logFile <log> -quit   (Build Finished, Result: Failure; BC0102)
+(the same without BurstAotSettings_Android.json: Build Finished, Result: Success)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the scripts: exit 0, 0 compile errors, no project file changed)
+```
+
+Check:
+
+- Expected: on ARMV8A_AARCH64_HALFFP and ARMV9A, where `IsNeonHalfFPSupported` is constant true, `vaddq_f16` compiles to `fadd v0.8h, v0.8h, v1.8h` and `vcvt_f32_f16` to `fcvtl v0.4s, v0.4h` (the instructions G14-F10 got with a test `Unity.Burst.dll` that defines `f16`).
+- Actual, Burst Inspector, `AddVector` and `WidenVector` on ARMV8A_AARCH64_HALFFP and ARMV9A (default, Android and macOS platform options): Inspector text `Unable to compile method in BurstCompilerService::CompileAsync`; Editor log (path shortened):
+
+```
+<project>\Assets\Fp16Repro.cs(13,13): Burst error BC0102: Unexpected internal compiler error while processing function `IL_0014: call Unity.Burst.Intrinsics.v128 Unity.Burst.Intrinsics.Arm/Neon::vaddq_f16(Unity.Burst.Intrinsics.v128,Unity.Burst.Intrinsics.v128) args(IL_0009(ldobj), IL_000f(ldobj))`: Mono.Cecil.AssemblyResolutionException: Failed to resolve assembly: 'Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
+   at Burst.Compiler.IL.Syntax.ILTypeSystem.get_F16()
+   at Burst.Compiler.IL.ILCompiler.CreateBackendVectorType(Type elementType, Int32 vectorWidth)
+   at Burst.Compiler.IL.Intrinsics.ArmIntrinsicsProcessor.Call(ILCall call)
+   at Burst.Compiler.IL.ILCompiler.Call(ILInstruction inst)
+   ...
+ at Fp16Repro.AddVector$BurstManaged(...) (at <project>\Assets\Fp16Repro.cs:13)
+InvalidOperationException: Expected only one disassembly result but got 0
+```
+
+  `WidenVector` logs the same with `Fp16Repro.cs(21,13)` and `call Unity.Burst.Intrinsics.v128 Unity.Burst.Intrinsics.Arm/Neon::vcvt_f32_f16(Unity.Burst.Intrinsics.v64) args(IL_0009(ldobj))`.
+- Actual, Android export with ARMV8A and ARMV8A_HALFFP ticked (2 runs): `Build Finished, Result: Failure`:
+
+```
+UnityEditor.Build.BuildFailedException: Burst compiler failed running
+
+stdout:
+Starting 1 library requests
+Completed library  with result Compiled,Failed
+Error: (0,0): Burst error BC0102: Unexpected internal compiler error while processing function `IL_000e: call Unity.Burst.Intrinsics.v128 Unity.Burst.Intrinsics.Arm/Neon::vcvt_f32_f16(Unity.Burst.Intrinsics.v64) args(IL_0009(ldobj))`: Mono.Cecil.AssemblyResolutionException: Failed to resolve assembly: 'Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'
+   at Burst.Compiler.IL.Syntax.ILTypeSystem.get_F16()
+   at Burst.Compiler.IL.ILCompiler.CreateBackendVectorType(Type elementType, Int32 vectorWidth)
+   at Burst.Compiler.IL.Intrinsics.ArmIntrinsicsProcessor.Call(ILCall call)
+   ...
+ at Fp16Repro.WidenVector$BurstManaged(Unity.Burst.Intrinsics.v64* a, Unity.Burst.Intrinsics.v128* result)
+```
+
+  The build log names only `WidenVector`; `AddVector` is not reported separately there.
+- Contrast: `AddScalar` (`vaddh_f16` on `f16` values) compiles on ARMV8A_AARCH64_HALFFP and ARMV9A, listing line `fadd	h0, h0, h1`; all three methods compile on ARMV8A_AARCH64 (no `fadd`: the branches fold away); the Android export with the default target (ARMV8A only) succeeds.
+
+### Expected vs actual
+
+- Expected: the 162 Neon FP16 vector intrinsics (G14-F01) and `vcvt_f32_f16` compile wherever `IsNeonHalfFPSupported` is true, as the scalar FP16 intrinsics do.
+- Actual: every Burst method whose compiled path calls one fails with BC0102 on ARMV8A_AARCH64_HALFFP and ARMV9A, in the Burst Inspector and in the Android player build (repro project); standalone `bcl.exe` gives the same error with the project's shim, and also with a shim that adds a type forwarder for `f16` (G14-F10). The error message names the assembly `Unity.Burst`, which is present (the package shim), so the message is misleading.
+- Finding's mechanism (G14-F10, from the IL of `Burst.Compiler.IL.dll`, not from Burst's source): the `ILTypeSystem` constructor resolves the assembly `Unity.Burst` and calls Cecil's `ModuleDefinition.GetType("Unity.Burst.Intrinsics.f16")`, which returns only types defined in that module, not forwarded ones. In Burst 2.0.0 `f16` is defined in `UnityEngine.BurstModule` and the shim's `TypeForwarders.cs` does not forward it; the failure is swallowed, the cached `f16` type stays null, and `get_F16` later throws a new resolution exception. Other engine-type lookups go through `BurstModuleAssembly.Get`, which tries `UnityEngine.BurstModule` first. Only intrinsics that build a vector of `f16` elements need this lookup; scalar ones take the type from the call's signature. With a test `Unity.Burst.dll` that defines `f16` itself, `vaddq_f16` became `fadd v0.8h, v0.8h, v1.8h` and `vcvt_f32_f16` became `fcvtl v0.4s, v0.4h` (diagnostic only, not a workaround to ship).
+
+### Workaround
+
+Use the scalar FP16 intrinsics (`vaddh_f16` and the rest), or keep half data as `float` in Burst code; on x86 the F16C conversions (`cvtph_ps`) compile (G14-F10). Leaving ARMV8A_AARCH64_HALFFP and ARMV9A unticked lets an Android build succeed but folds the FP16 path away; the macOS Apple-silicon slice has no such setting (G14-F09).
+
+### Open
+
+- macOS: only the Inspector's macOS platform option was used; a macOS arm64 player build was not tried (the finding says that slice is always ARMV8A_AARCH64_HALFFP, G14-F09).
+- A full Android build with Gradle and a run on a device were not done; the export stops at the Burst step, before Gradle.
+- `vcvt_f16_f32` (float to half) takes the same path in principle, not probed; how Burst compiles `Unity.Mathematics.half` and `math.f16tof32` was not probed.
 - Other Burst versions not tested.
