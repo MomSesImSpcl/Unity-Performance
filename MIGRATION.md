@@ -428,7 +428,9 @@
   cost per backend; `library-adoption.md` adds stripping for generic-heavy plugin DLLs; the core rules name
   `is null`/`is not null` in the liveness rule. New topics `measurement/measurement-traps-gc.md` (GC in the
   Editor, heap counters, incremental collection counts) and `span-simd-concurrency/division-cost.md`
-  (x86 and Apple divide tables, reciprocal estimates).
+  (x86 and Apple divide tables, reciprocal estimates). The `csharp-rules/INDEX.md` budget rises from 2560 to
+  3072 B in `scripts/validate-skills.cjs` (decided by the project owner) so its write-algorithms entry can name
+  exception cost.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

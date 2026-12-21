@@ -4,7 +4,7 @@ Write-time hard rules, precedence, universal hard rules, XML docs. Open only the
 
 - [Precedence and applicability](precedence-and-applicability.md): project conventions win; HARD RULE vs DEFAULT; which paths are hot
 - [Write-time scope and deliverables](write-scope.md): hot-path definition; state complexity, N and allocation profile
-- [Write-time algorithm rules](write-algorithms.md): complexity × frequency, no hidden O(N), hoisting, sqrMagnitude
+- [Write-time algorithm rules](write-algorithms.md): complexity × frequency, no hidden O(N), hoisting, sqrMagnitude, exception cost (`throw`/`catch` vs `TryParse`)
 - [Zero allocation (1): strings, LINQ, closures, temporary memory](write-zero-alloc-strings-closures-buffers.md): per-frame strings, LINQ/yield ban, delegates, stackalloc/ArrayPool
 - [Zero allocation (2): pre-sizing, budgets, pools, boxing, coroutines, logging](write-zero-alloc-pools-boxing-logging.md): pool warm-up vs cap, returning buffers, cached yields
 - [Enum to and from text](enum-text.md): `Enum.ToString`/`IsDefined`/`TryParse` costs, switches, generated methods
