@@ -3209,6 +3209,8 @@ Files with fixes: 165. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unverified: re-check after each SDK version change.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class E): needs Mark: the re-check cadence is process, not a checkable fact; he decides whether to name SDK version changes.
+  - Decision (Mark, 2026-12-21, PR #78 points): leave the line as is.
+  - Closed without a change: Mark decided to keep L11 as is (HANDOFF Decision "PR #78 points").
 - L— — **gap**
   - Closed: applied in PR #78 (64a8087); origin/main at 4690292 L4 reads "Is a method group converted to a delegate? (Under C# 9 each conversion allocates a new delegate", so this gap needs no further change.
   - Fix: Add method-group-to-delegate conversion (item 2 or 8): under C# 9 each conversion allocates a new delegate; cache it in a `static readonly` field.

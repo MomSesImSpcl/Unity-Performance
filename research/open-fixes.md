@@ -6,19 +6,18 @@ Method: an entry with a `Closed` line counts as applied. For every other entry w
 
 | Group | Entries |
 | --- | --- |
-| Closed (applied, marked) | 607 |
-| A. Quoted line unchanged at the ref: not applied | 17 |
+| Closed (applied, marked) | 608 |
+| A. Quoted line unchanged at the ref: not applied | 16 |
 | B. Quoted line changed since its quote, no Closed line: a later PR changed the line (this entry applied, partly applied, or the line changed for another entry); check, then mark Closed or keep open | 5 |
 | C. No quoted line (gap entries, Conflicts, Gaps section): not checkable by line | 33 |
 | D. Quote not found at its base commit: check by hand | 0 |
 | All entries | 662 |
 
-## A. Quoted line unchanged at 4690292 (17)
+## A. Quoted line unchanged at 4690292 (16)
 
-### unverified (2)
+### unverified (1)
 
 - `knowledge/span-simd-concurrency/simd.md` L10 "width follows the hardware (AVX2 = 8×float, NEON = 4×float)" — wrong; unverified; PRs naming it: #46, #57, #79
-- `knowledge/zero-gc/pr-checklist.md` L11 "(checking once is enough — record it)?" — missing condition; unverified; needs Mark (class E, no Decision line)
 
 ### target file at or over 3,500 of 3,584 B (10)
 
