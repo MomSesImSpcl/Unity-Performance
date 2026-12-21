@@ -1,5 +1,16 @@
 # Skill structure migration
 
+## Twenty-sixth follow-up: Unity 6.7 target
+
+- 2.17.6: C# rules, allocation, memory, Unity API and zero-GC topics retargeted to Unity 6.7. New topics
+  `zero-gc/library-selection-tweens.md` (LitMotion row moved there; PrimeTween pool capacity and callbacks,
+  DOTween per-start allocation, vendor benchmarks), `zero-gc/library-selection-di.md` (VContainer, Reflex,
+  Extenject: resolve costs, stripping, version floors), `span-simd-concurrency/async-method-costs.md`
+  (`ValueTask` and `Awaitable` lines moved there; forwarders, rethrow per await level) and
+  `unity-api/serialization-loading.md` (serialized dictionaries, TypeTrees); the generic interface cast
+  section moved from `gc-allocation/boxing.md` to `extension-methods-hot-paths.md`. New 6.7 projects start
+  with domain reload off and the statics analyzer reports warnings; CoreCLR player tags on GC and heap lines.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the

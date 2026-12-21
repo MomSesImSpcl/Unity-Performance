@@ -12,11 +12,13 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [Frame data structures](frame-data-structures.md): double buffers, generation IDs, NativeArray reuse, async boxes
 - [Mopping up remaining spikes](mopping-up-spikes.md): third-party SDKs, deliberate GC windows, soak acceptance
 - [Library adoption discipline](library-adoption.md): rules before adopting a zero-alloc library
-- [Library selection table](library-selection.md): UniTask, ZString, ZLinq, MemoryPack, LitMotion and others
+- [Library selection table](library-selection.md): UniTask, ZString, ZLinq, MemoryPack, R3 and others
+- [Tween libraries](library-selection-tweens.md): LitMotion, PrimeTween (pool capacity, callbacks), DOTween per-start allocation, vendor benchmarks
+- [DI containers](library-selection-di.md): VContainer, Reflex, Extenject: resolve cost, stripping, version floors, CoreCLR
 - [Core-pick costs](library-selection-costs.md): when UniTask, Awaitable, ZString, ZLinq, MemoryPack, R3, ArrayPool are 0 B in 6.6
 - [Library licenses and lowest Unity versions](library-selection-adoption.md): per selection-table library (2026-12-18)
 - [More Cysharp replacements](library-selection-more.md): MessagePipe, ZLogger, MasterMemory, Ulid, compression, SoA
-- [More Cysharp costs: messaging, data](library-selection-more-costs.md): MasterMemory, MessagePipe, ObservableCollections, Ulid, UnitGenerator
+- [More Cysharp costs: messaging, data](library-selection-more-costs.md): MasterMemory, MessagePipe, ObservableCollections and its R3 bridge, Ulid, UnitGenerator
 - [More Cysharp costs: logging, I/O, memory](library-selection-more-io-costs.md): ZLogger, Utf8StreamReader, NativeMemoryArray, SoA generator, compression
 - [Library combinations and versions](library-combinations.md): per project profile; maintenance status
 - [Guardrail: tiered Roslyn Analyzer severity](analyzer-severity.md): authoring-time checks per directory
