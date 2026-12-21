@@ -1,0 +1,5 @@
+## Release-player timing: ProfilerUnsafeUtility.Timestamp
+
+Markers and recorders: [permanent instrumentation](profiler-marker.md).
+
+- `ProfilerUnsafeUtility.Timestamp` also times release players, on the main thread and in managed and Burst jobs: in Windows x64 Mono and IL2CPP Master players it returned real 100 ns ticks, agreed with `Stopwatch` within 0.1% from 1 ms up and was the cheaper read (20.7 against 30.8 ns on Mono, 17.0 against 20.7 ns on IL2CPP Master, one machine; IL2CPP Release not timed). Convert it with `TimestampToNanosecondsConversionRatio`, and never subtract a `Timestamp` from a `Stopwatch` value: IL2CPP's `Stopwatch` reads the same clock, but Mono's counts from process start and `Timestamp` from boot. To time a job over frames, store it at `Schedule`, read it when `IsCompleted` turns true: for Burst jobs of 4-45 ms that measured 1.001-1.006 times the in-job time, adding 14-29 µs start and 10-17 µs poll delays (one batch-mode frame), so use it for jobs of milliseconds, not microseconds.

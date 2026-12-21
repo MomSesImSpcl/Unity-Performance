@@ -2,6 +2,7 @@
 
 Finishing the optimization isn't the end — without guardrails, one casual refactor three months later gives it all back:
 
-1. Write the benchmark for each critical hot function as a **repeatable test** (a BenchmarkDotNet project / a Unity Performance Test) and commit it.
-2. Run it periodically in CI, compare against the baseline, and alert when regression exceeds a threshold (say 15%).
-3. Put a header comment on the hot function: "This function is a performance hotspot; changes require re-running XxxBench. Baseline: mean X ns / 0 B" — a warning sign for future maintainers (including AI).
+1. Write the benchmark for each critical hot function as a **repeatable test** and commit it: for Unity code a Unity Performance Test in a player of the shipping backend; a BenchmarkDotNet project measures CoreCLR, or Unity's Mono as a standalone runtime (in a Mono player only with workarounds, not advised), not IL2CPP (0.15.8; 0.16.0-preview.2 by IL read) or Burst ([limits](benchmarkdotnet.md)).
+2. Run it periodically in CI and compare against the baseline on independent sample units: rounds or process launches, A and B interleaved on the same device, with the same Editor changeset and settings. Compare medians with a rank-based interval against a relative threshold plus an absolute noise floor, and flag multimodal samples; a fixed percentage (say 15%) against a mean is weaker. Do the comparison in CI tooling outside Unity: Pragmastat `Compare2` (Greater, Less or Inconclusive; at least 7 samples per side at its default misrate) replaces Perfolizer's Mann-Whitney and equivalence tests, which are obsolete upstream.
+3. Put a header comment on the hot function: "This function is a performance hotspot; changes require re-running XxxBench. Baseline: median X ns / 0 B" — a warning sign for future maintainers (including AI).
+4. An optimization that can change precision, rounding, exception behaviour or evaluation order (float reassociation, `FloatMode.Fast`, a reciprocal multiply, another math library) ships only with a test that compares old and new results under a stated tolerance; changes that are exact by construction need none.

@@ -6,4 +6,4 @@ A project's existing conventions take precedence over this skill's defaults. Whe
 
 Rules come in two tiers: violating one marked [HARD RULE] fails the review; ones marked [DEFAULT] apply when the project has no convention of its own.
 
-Hot paths (frame loop, combat, network send/receive, high QPS) enforce all performance clauses, and any path that every user interaction must traverse falls under the same clauses. The cold-path exemption covers only editor tooling, one-off scripts, and initialization code.
+Hot paths (frame loop, combat, network send/receive, high QPS) enforce all performance clauses, and any path that every user interaction must traverse falls under the same clauses. The cold-path exemption covers only editor tooling, one-off scripts, and initialization code. As a recommended default, initialization counts as cold only outside play: during play, spawn peaks are hot, and loading work such as pool warm-up can cause load hitches, which this exemption does not address.

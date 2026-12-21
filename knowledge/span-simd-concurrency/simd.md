@@ -1,33 +1,13 @@
 ## 3. SIMD vectorization (L4)
 
-One instruction computes 4/8/16 values. **Prerequisite: the data is already laid out contiguously as SoA** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead eats the entire gain.
+One instruction computes 4/8/16 values, by element width and target. In Unity 6.6 `float4`/`int4` are 128-bit (4 floats) on every target and Mathematics has no 8-wide float type: 8 float lanes come only from auto-vectorized loops on the Burst AVX2 target or `v256` intrinsics, and no Unity route has 16 (no AVX-512 target, no `Vector512`). **Prerequisite: contiguous SoA data** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead can eat the gain. For Burst AoS the loop shape decides: plain-`float`-field loops reading 3 fields into one output, or scaling all, vectorized on X64_SSE4 and AVX2, 2.3-3.7x and 2.3-6.4x faster than `float3`; updating two 3-float groups in place ran 1.5-2.0x slower than `float3` on AVX2, unvectorized on X64_SSE4; SoA was fastest (Burst 2.0.0, Windows x64 Mono players, i7-5930K).
 
-### Route A: portable SIMD (first choice for .NET servers and tooling)
-
-```csharp
-using System.Numerics;
-
-// Vector<T>: width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
-public static float SumSimd(ReadOnlySpan<float> data)
-{
-    var acc = Vector<float>.Zero;
-    int i = 0, w = Vector<float>.Count;
-    for (; i <= data.Length - w; i += w)
-        acc += new Vector<float>(data.Slice(i, w));
-    float sum = Vector.Dot(acc, Vector<float>.One);    // horizontal sum
-    for (; i < data.Length; i++) sum += data[i];        // scalar tail
-    return sum;
-}
-// .NET 7+ gives finer control: the cross-platform Vector128/256/512<T> APIs
-// (Shuffle, Blend, and friends all have portable versions)
-```
-
-Check the BCL first: `Span.IndexOf` / `SequenceEqual` / `Fill`, and `TensorPrimitives` (.NET 8+, with dot products, distances, and activation functions all vectorized) — don't hand-write what the BCL already vectorized.
-
-### Route B: hardware intrinsics (x86 Sse/Avx, Arm AdvSimd)
-
-Only for extreme cases (specific shuffles, saturating arithmetic); you write one version per architecture plus a scalar fallback, which is expensive to maintain. Dispatch on `Vector128.IsHardwareAccelerated`. **Not available under IL2CPP/Mono.**
+Route A (portable `Vector<T>`, first choice for .NET servers and tooling), independent accumulators, the class-library check and loop tails: [SIMD loops](simd-loops.md). Route B (hardware intrinsics: .NET's, Burst's `IsXxxSupported` guards and ladders, `burst_abort`, SSE/AVX transitions): [SIMD intrinsics](simd-intrinsics.md).
 
 ### Route C: Unity → Burst (the only right answer)
 
-Hand-written `Vector<T>` in Unity managed code essentially never vectorizes. Move numeric heavy lifting into a `[BurstCompile]` Job with `Unity.Mathematics` (float4 / math.xxx), and Burst vectorizes automatically with per-platform SIMD (including NEON). Writing tips: keep the inner loop branch-free or use `math.select`, keep data contiguous in a NativeArray, and keep iterations independent so they can be parallelized — then check the Burst Inspector to confirm vector instructions were emitted.
+Hand-written `Vector<T>` in Unity managed code never vectorizes: on Mono and IL2CPP it is a 16-byte software type (`IsHardwareAccelerated` false), and a library whose `Vector<T>` path skips that check runs slower than its scalar path. The exception is `System.Numerics.Vector4` on Mono x86-64: loops made only of lane-wise operations (multiply-add, `Min`/`Max`, per-lane square root) compile to SSE and ran 5-49x faster than the same loops over `UnityEngine.Vector4`, `float4` or a plain struct in a Windows x64 Mono player (i7-5930K), but IL2CPP keeps them scalar: as fast as or up to 1.8x slower than `UnityEngine.Vector4` in an IL2CPP Master player, 2.0-4.2x slower in Release (MSVC, x64 SSE2 baseline). `Dot` gained nothing; a per-field dot was the fastest dot on every backend. So keep `Vector4` only in managed code that runs on Mono x86-64 alone; do not port Unity math to `System.Numerics` for speed. Move numeric heavy lifting into a `[BurstCompile]` Job with `Unity.Mathematics` (float4 / math.xxx), and Burst vectorizes automatically with per-platform SIMD (including NEON). Writing tips: keep the inner loop branch-free or use `math.select`, keep data contiguous in a NativeArray, and keep iterations independent so they can be parallelized; then confirm vector instructions in the Burst Inspector. Burst-only results: [Burst SIMD](burst-intrinsics.md).
+
+Burst vectorizes only loops that meet its conditions (counter, aliasing, early exits, reductions), and the `math.select` store form has its own: [Burst auto-vectorization](burst-autovec.md).
+
+**IL2CPP plain loops**: MSVC (Windows IL2CPP, 14.52 Release `/Ox`) never auto-vectorizes a C# loop, because il2cpp emits loops as `goto` blocks, even with checks off or `fixed` pointers. NDK clang (ARM64, r27c) in Unity's default Android Master build (ThinLTO) leaves array `for`/`foreach` sums scalar but vectorizes a `Span<T>` loop over the same array (IL2CPP LTO Mode Full restores the array loops); Release (`-Os`) vectorizes none. Use Burst for SIMD work.

@@ -68,7 +68,8 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
     if (!listed.includes(file)) errors.push(`${index}: missing link to ${file}`);
     if (cat !== 'workflows') budget(path.join(K, cat, file), 3584);
   }
-  budget(index, cat === 'workflows' ? 6144 : 2560);
+  // zero-gc and measurement get 3072 B so their next splits fit (owner decision).
+  budget(index, cat === 'workflows' ? 6144 : ['zero-gc', 'measurement'].includes(cat) ? 3072 : 2560);
 }
 // The top index grows with every category, so it gets more room than a category index (owner decision).
 budget(path.join(K, 'INDEX.md'), 3072);

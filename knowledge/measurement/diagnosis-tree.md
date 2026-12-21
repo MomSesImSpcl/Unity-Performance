@@ -10,7 +10,7 @@ Low FPS / stutter → check the Profiler Timeline first: what is the main thread
 ├─ User scripts dominate → CPU logic bound → algorithm dimension + hot-path dimension ([algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) as fallback)
 ├─ Canvas.SendWillRenderCanvases/BuildBatch dominates → UI rebuild → UI dimension ([rebuild trigger inventory](../ui/rebuild-triggers.md) as fallback)
 └─ Physics.Processing dominates → physics configuration
-Periodic spikes → nine times out of ten it's GC.Collect → sort by GC Alloc to find the allocation source
+Periodic spikes → check GC.Collect first (incremental GC, on by default, spreads a collection over several frames) → sort by GC Alloc to find the allocation source; other periodic causes: FixedUpdate catch-up, asset loads, shader compilation, UnloadUnusedAssets
 Stutter only during a specific action (opening a view / spawning enemies / loading) → burst cost → pooling / async loading / spreading across frames
 Memory climbing / crashes → leak → two-snapshot comparison in Memory Profiler ([memory leak localization](memory-leak-snapshots.md))
 ```

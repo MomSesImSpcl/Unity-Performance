@@ -1,5 +1,415 @@
 # Skill structure migration
 
+## Twenty-fourth follow-up: verified knowledge fixes
+
+- 2.15.4: eight `knowledge/gc-allocation/` topics corrected for Unity 6.6 (delegates and `Sort`,
+  coroutine and `Awaitable`/UniTask costs, heap shrinking and write barriers, `StringBuilder`
+  numbers and ZString, Physics2D and material APIs); no file added or renamed.
+- 2.15.5: five `knowledge/measurement/` topics corrected for Unity 6.6 (Development and
+  Deep Profiling Support player costs, `-deepprofiling` and the Android activity, Profiler
+  frame count and `Others`, Project Auditor as a built-in module with its rules package,
+  critical context and CI gate, measurement traps, VTune on non-Intel CPUs); new topic
+  `knowledge/measurement/native-profilers.md` (free counter tools, symbols per backend,
+  Mono JIT frames).
+- 2.15.6: seven `knowledge/unity-api/` topics corrected for Unity 6.6 (`Camera.main` and lookup
+  caching, delegate and interpolation allocation, Physics2D queries, `[Conditional]` limits,
+  `Task.Delay` timers, Update, transform and `Instantiate` costs, stack trace defaults, token
+  cancellation cost, float precision). New topic `knowledge/unity-api/code-hygiene-logging-async.md`
+  takes the logging, Regex and async sections of `code-hygiene.md`.
+- 2.15.7: four `knowledge/zero-gc/` topics corrected for Unity 6.6 (library conditions for UniTask,
+  Awaitable, ZString, ZLinq, MemoryPack, R3 and `ArrayPool`; number cache, ZString buffer and
+  `DEBUG` in Development players; analyzer loading, `.globalconfig` tiers and the HAA successor;
+  static channel reset). New topic `zero-gc/library-selection-costs.md` (linked from the
+  zero-gc index) holds the library conditions the selection table has no room for.
+- 2.15.7: new topic `zero-gc/library-selection-adoption.md` (linked from the zero-gc index) lists each
+  selection-table library's license and lowest Unity version, read from its repository on 2026-12-18.
+- 2.15.8: four `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`params` and enum keys,
+  `stackalloc` on Mono, Mono exception regions, Physics2D and `Awaitable`, statics cleanup errors
+  and `.globalconfig`, `Transform` loops, `WaitForSecondsRealtime`, `[Conditional]` symbols, loop
+  hoisting per backend); no file added or renamed.
+- 2.15.9: six `knowledge/jobs-burst-dots/` topics corrected for Unity 6.6 (job worker
+  count and safety checks, batch query commands and obsolete `NavMeshQuery`, background
+  thread costs, Entities 6.6 labels and chunk capacity); new topic
+  `knowledge/jobs-burst-dots/ecs-chunk-design.md`; no file renamed.
+- 2.15.10: seven `knowledge/platforms/` topics corrected for Unity 6.6 (Web exceptions, WebAssembly
+  2023 default and Code Optimization trade-off, Web heap limits and native containers, Android job
+  worker count, Adaptive Performance providers, mobile figures without a source softened, VTune,
+  symbols and Mono JIT frames on PC, iOS script call optimization and generic sharing); new topics
+  `knowledge/platforms/web-simd-threads.md` (SIMD128 per setting, managed threads on Web), and,
+  split for size, `knowledge/platforms/mobile-profiling.md` (from `mobile.md`) and
+  `knowledge/platforms/android-graphics.md` (from `android-runtime.md`).
+- 2.15.11: seven `knowledge/design/` topics corrected for Unity 6.6 (interface calls, boxing
+  and `sealed` dispatch, `UnityEvent` costs and custom delegates, records, default interface
+  members, `IEnumerable<T>` parameters on hot paths, pool trade-offs, `HashSet` order); no file
+  added or renamed.
+- 2.15.12: six `knowledge/zero-gc/` topics corrected for Unity 6.6 (C# 9 feature list, Unity 6
+  memory counters and the `GC Allocated In Frame` byte counter, `ArrayPool<T>.Shared` limits,
+  MemoryPack's 2022.3.12f1 minimum, `ObjectPool` `maxSize` and reference-slot clearing, prefab
+  keys without `GetInstanceID()`, ECS structural changes, `Task` against UniTask and `Awaitable`
+  suspension, the `GCMode.Disabled` soak check); unsourced figures removed and the single pool API
+  worded as a recommended default; no file added or renamed.
+- 2.15.13: six `knowledge/workflows/` topics and two `knowledge/physics/` topics corrected for Unity 6.6
+  (method-group delegates under C# 9, GC conditions for a loading-screen collect, TMP `text` setter,
+  release-player verification, runtime premises and `Span<T>` without unsafe, Physics2D NonAlloc,
+  `ContactEvent` against callbacks); no file added or renamed.
+- 2.15.15: eight `knowledge/measurement/` topics corrected for Unity 6.6 (Development player
+  timings, Burst as a third code generator, frame-rate rows and battery wording, the resolution
+  test and Highlights module, plug-in memory and `GC Allocated In Frame`, heap shrinking per
+  backend, periodic spikes, peak memory per platform, sampling overhead, Profile Analyzer 1.4.2);
+  no file added or renamed.
+- 2.15.16: `compiler-runtime`, `algorithms`, `authoring`, `guides`, `packages` and `span-simd-concurrency`
+  topics corrected for Unity 6.6 (Emit and expression trees under IL2CPP, source-generator setup,
+  generic virtual calls and the generic depth limit, complexity conditions, build symbols for asserts
+  and diagnostics, Mono-capable targets, write-barrier cost, Mathematics docs, `Vector<T>` in Unity).
+  New topics `compiler-runtime/il2cpp-generic-virtual-depth.md` and `authoring/unity-test-framework.md`
+  (the Test Framework section moved out of `authoring/debugging-testing.md`).
+- 2.15.17: ten `knowledge/csharp-rules/` topics corrected for Unity 6.6 (`Camera.main` cost, obsolete
+  `FindObjectOfType` and Physics2D NonAlloc, closures at scope entry and C# 9 method groups,
+  `stackalloc` on Mono, `ArrayPool<T>.Shared` trimming and locks, returning pooled buffers, `is null`
+  on Unity objects, `<returns>` exemptions, cold-path and threading defaults); no file added or renamed.
+- 2.15.18: README topic count updated to 306 (median 2.4 KB) after the verified-fix
+  PRs added new topics.
+- 2.15.19: nineteen `csharp-rules/`, `gc-allocation/`, `memory-layout/`, `workflows/` and `zero-gc/`
+  topics corrected from Unity 6.6 player probes (`ArrayPool<T>.Shared` re-allocates after every GC on
+  Mono, on IL2CPP a 64 KB `byte[]` after some, UniTask pools keep a burst's peak until capped, GC
+  trigger, heap growth steps and growth under a garbage burst, partial and full collections, `CollectIncremental` only with Incremental GC on, `class Point` size, array
+  scanning, class field order per backend, struct `GetHashCode` allocation, `GC.CollectionCount` per
+  GC mode); no file added or renamed.
+- 2.15.20: ten `csharp-rules/`, `design/`, `gc-allocation/`, `span-simd-concurrency/`, `unity-api/`,
+  `workflows/` and `zero-gc/` topics corrected from Unity 6.6 string probes (culture-defaulting calls run
+  Mono's collator on IL2CPP too, the `CompareOrdinal` equality form is Mono-only, hand search loops
+  against span helpers per backend, `RegexOptions.Compiled` buys nothing by default, `[SerializeReference]`
+  cost, ScriptableObject load allocation, invariant-culture integer parse and format, Utf8StreamReader
+  and its pooled buffer); no file added or renamed.
+- 2.15.21: seven `algorithms/`, `jobs-burst-dots/`, `networking/` and `span-simd-concurrency/` topics
+  corrected from Unity 6.6 collection probes (struct-key comparers, scan-or-hash crossovers per key type
+  and backend, Frozen collections without a package, `Span<T>.Sort` missing and sort allocation, hand and
+  span-keyed hash tables, sparse sets, binary search, B-trees, membership filters, counting-sort grids,
+  the `NativeList` wrapper cost in managed player code, `Allocator.Temp` in Burst, multi-substring search,
+  stable hashes for networked state). New topics `algorithms/collection-lookup-costs.md`,
+  `algorithms/data-structure-costs.md` and `jobs-burst-dots/native-containers.md` (the `Native*` default's
+  detail moved out of `job-system.md` to stay under the size limit). README topic count updated to 309
+  (median 2.5 KB).
+- 2.15.22: six `compiler-runtime/`, `memory-layout/` and `zero-gc/` topics
+  corrected from Unity 6.6 interop and serialization probes (bool and enum validation before
+  `MemoryMarshal.Cast`, `BinaryPrimitives` and bit-converter cost per backend, the `decimal` bits note,
+  function-pointer cost and identity per backend, `[UnmanagedCallersOnly]` on Windows x64, pinning cost,
+  writing `static readonly` data, IL2CPP callbacks from native threads, MasterMemory 4.0.0 on IL2CPP, the
+  unsafe context per assembly and the function-pointer snippet's `unsafe` block, `GetArrayDataReference`
+  missing in 6.6, the `MemoryMarshal.Cast` reference check and dropped tail, Unity-native unsafe helpers
+  and `FixedString`/`FixedList`).
+  New topics `zero-gc/serialization-packets-libraries.md` (FlatSharp modes and `UnityNativeArray` vectors,
+  protobuf-net on IL2CPP), `zero-gc/library-selection-more-costs.md` (MasterMemory install and limits, split
+  to keep the table under the size limit), `csharp-rules/enum-text.md` (enum text cost and generated
+  methods) and `algorithms/content-hashing.md` (`Hash128`, XXH64 and `xxHash3` per backend). The
+  "Returning buffers" bullet moved from `write-zero-alloc-strings-closures-buffers.md` to
+  `write-zero-alloc-pools-boxing-logging.md` to make room for the enum-text link. README topic count
+  updated to 313 (median 2.5 KB).
+- 2.15.23: seventeen `authoring/`, `compiler-runtime/`, `csharp-rules/`, `gc-allocation/`, `memory-layout/`
+  and `zero-gc/` topics corrected from Unity 6.6 compiler and runtime probes (struct passing by value
+  against `in` per ABI and backend, `sealed` not devirtualizing on IL2CPP or Mono, `AggressiveInlining`
+  and throw helpers per backend, conditional moves and hot/cold helpers under MSVC Release and Master,
+  class-init tests and static fields in loops, small lookup tables, System.Linq code size per site,
+  delegate invoke cost per shape, `UNITY_64` replaced by `sizeof(IntPtr)`, UniTask runners on IL2CPP,
+  block copies, `GCHandle` and weak lookups). New topics `compiler-runtime/inlining-mono-il2cpp.md`
+  (inlining limits, Mono math calls, `static readonly` folding and throw helpers per backend, split to
+  keep `inlining.md` under the size limit) and `compiler-runtime/function-pointers-interop.md` (P/Invoke
+  marshaling and native call cost per backend, split to keep `function-pointers.md` under the size
+  limit). The UniTask cancellation and PlayerLoop figures left `zero-gc/library-selection-costs.md` to
+  make room; they stay in `gc-allocation/coroutines-async.md`. README topic count updated to 315
+  (median 2.5 KB).
+- 2.15.24: eleven `algorithms/`, `compiler-runtime/`, `csharp-rules/`, `memory-layout/`, `networking/`,
+  `span-simd-concurrency/` and `workflows/` topics corrected from Unity 6.6 loop probes (`List<T>` loop cost
+  per IL2CPP build and interface-typed loops, span checks under `Il2CppSetOption` and span indexing per
+  backend, span `for` against `foreach`, struct copies in loops, `T[,]`, `GetLength` and jagged rows, scalar
+  float accumulators, span search per C++ Compiler Configuration, Mono adding floats in double precision).
+  New topics `compiler-runtime/loop-transforms.md` (unswitching, unrolling, accumulators, division and modulo
+  per backend; linked from a new L3 Loops row of the optimization ladder) and `networking/float-determinism.md`
+  (float facts per backend and NaN canonicalization, split to keep `latency-prediction.md` under the size
+  limit). README topic count updated to 317 (median 2.5 KB).
+- 2.15.25: nine `compiler-runtime/`, `memory-layout/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  memory-layout probes (a reference overlapped by a value field loads on both backends, IL2CPP object, array
+  and string sizes, operator copies of large structs, pointer chasing against struct arrays, index against
+  reference links, C# 9 inline storage with `[InlineArray]` failing, array copy, clear and fill APIs per
+  backend, power-of-two distances and 4K aliasing, false sharing per case and for statics, `Volatile` and
+  `Interlocked` cost per backend). New topics `memory-layout/struct-passing-copies.md` (struct vs class,
+  by-value limits and struct copies, split to keep `hotpath-structure.md` under the size limit),
+  `memory-layout/layout-verification.md` (verification methods, split from `advanced-allocation.md`) and
+  `compiler-runtime/unsafe-read-only-data.md` (writes to read-only data per backend, split from `unsafe.md`).
+  README topic count updated to 320 (median 2.6 KB).
+- 2.15.26: seven `algorithms/`, `compiler-runtime/`, `csharp-rules/`, `design/`, `memory-layout/` and `unity-api/`
+  topics and `rules/unity-csharp-core.md` corrected from Unity 6.6 data-oriented design probes (when merging passes
+  pays, virtual call cost per backend, alive and dead lists, layout cost in and out of cache, recompute-all against a
+  dirty flag or list by change rate with the dirty flag no longer a hard rule, the one-`int` handle wrapper on Mono,
+  `Transform` span methods, `SetGameObjectsActive` not a speed-up). New topic `memory-layout/oop-costs.md` (code
+  cache friendliness and the costs of OOP-heavy code, split to keep `data-oriented-pipeline.md` under the size
+  limit). README topic count updated to 321 (median 2.6 KB).
+- 2.15.27: seven `compiler-runtime/`, `csharp-rules/`, `design/` and `gc-allocation/` topics corrected from Unity 6.6
+  C# language probes (which LINQ calls allocate and how much, default interface members running on both backends
+  with struct boxing per backend and a per-backend binary mismatch failure, struct functor and interface call costs
+  on IL2CPP, sealed classes and array store checks with and without Incremental GC, write barrier cost confirmed
+  in Master players, module initializer order in players). New topic `csharp-rules/static-init-players.md` (players
+  start with fresh statics, `[AutoStaticsCleanup]` in players, module initializers per backend; split to keep
+  `static-reset-no-domain-reload.md` under the size limit). README topic count updated to 322 (median 2.6 KB).
+- 2.15.28: four `measurement/` and `zero-gc/` topics corrected from Unity 6.6 measurement probes (IL2CPP Master
+  moving a pure computation in front of the start timestamp and hoisting a `NoInlining` call with a constant
+  argument, what an unused loop loses per backend, the Burst "Enable Compilation" preference not reaching a Mono
+  player build, allocation timing by heap content and incremental mode, `ProfilerUnsafeUtility.Timestamp` in
+  release players and Burst jobs, the release Test Runner player route run, `.GC()` kept out of timing tests, and
+  `Is.Not.AllocatingGCMemory()` passing falsely in non-development players). New topic
+  `measurement/measurement-traps-more.md` (Burst off, `NoOptimization`, timers, code placement and allocation
+  timing, split to keep `measurement-traps.md` under the size limit). README topic count updated to 323 (median
+  2.6 KB).
+- 2.15.29: six `gc-allocation/`, `jobs-burst-dots/`, `measurement/`, `span-simd-concurrency/` and `zero-gc/` topics
+  corrected from Unity 6.6 concurrency probes (the `Sleep(1)` fallback of `ReaderWriterLockSlim` and `SpinWait` is one
+  timer period, the spin unit per backend and IL2CPP configuration, `ValueTask` and `Awaitable` player timings,
+  `BackgroundThreadAsync` and main-thread `Task.Run` heap bytes on Mono and IL2CPP Master with the context copy about
+  860 / 780 B, not 670, `Task.Run` against managed jobs, `Sleep(1)` timings with their timer period and machine load).
+  New topic `span-simd-concurrency/concurrency-async-costs.md` (Unity costs behind the concurrency and async comments,
+  split to keep `concurrency-async.md` under the size limit). README topic count updated to 324 (median 2.6 KB).
+- 2.15.30: three `compiler-runtime/`, `networking/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  numeric probes (`Vector3` operators inlined on IL2CPP Master and Release with per-component writes slower there
+  and faster on Mono, NaN literals and the kept NaN payload per backend compiler on x64, subnormal floats in
+  decaying loops with the snap form per backend, double `"R"` round-trip failure rates and `"G17"`, the float
+  digit path per platform). `compiler-runtime/loop-transforms.md` links to the subnormal rule in
+  `networking/float-determinism.md`. No file added or renamed.
+- 2.15.31: `span-simd-concurrency/simd.md` corrected from Unity 6.6 SIMD probes (`Vector<T>` is a software type on
+  Mono and IL2CPP; lane-wise `System.Numerics.Vector4` loops run as SSE on Mono x86-64 but stay scalar and slower than
+  `UnityEngine.Vector4` in IL2CPP Master and Release players). New topic `span-simd-concurrency/simd-patterns.md`
+  (bitset iteration with a De Bruijn table against `math.tzcnt(ulong)` outside Burst, strict `UTF8Encoding`
+  validation and the SWAR ASCII skip, plus the class-library search paragraph split out of `simd.md` to keep it under
+  the size limit). README topic count updated to 325 (median 2.6 KB).
+- 2.15.32: two topics extended from Unity 6.6 CPU-architecture probes (machine code read, not timed):
+  `memory-layout/struct-passing-copies.md` covers struct returns (IL2CPP Windows x64 returns non-inlined structs over
+  8 B through a hidden buffer written narrow and read back wide; `ref`/`out` avoids it; the Mono cases), and the
+  Route B section of `span-simd-concurrency/simd.md` says Mono and IL2CPP player code is legacy SSE, so SSE/AVX
+  transition stalls come from native AVX plug-ins, not managed code. No file added or renamed.
+- 2.15.33: three `algorithms/`, `jobs-burst-dots/` and `span-simd-concurrency/` topics corrected from Unity 6.6
+  loop, numeric and string probes (byte search per size from 16 B to 64 KB with the `fixed` `ulong*` SWAR loop first
+  and `MemoryMarshal.Cast` as the safe fallback with its cost, locating the hit with `math.tzcnt` for correctness,
+  Burst direct calls and `FunctionPointer<T>` with a new delegate per `Invoke` read on Mono and IL2CPP, cryptographic
+  hash allocations per provider in `algorithms/content-hashing.md`). New topic `compiler-runtime/bit-operations.md`
+  (managed `math.lzcnt` and `math.countbits` against hand forms per backend, plus the bitset iteration item, split to
+  keep `span-simd-concurrency/simd-patterns.md` under the size limit). README topic count updated to 326 (median
+  2.6 KB).
+- 2.15.34: five `compiler-runtime/` and `measurement/` topics corrected from Unity 6.6 machine-code and build probes
+  (nothing timed): `compiler-runtime/loop-transforms.md` says MSVC unrolls and unswitches il2cpp loops only when the
+  body has no bounds or null check left and stores nothing, `compiler-runtime/branch-optimization.md` gains `if`/`else`
+  arm order on Mono and IL2CPP, `compiler-runtime/il2cpp-generics-limits.md` the IL2CPP build failure of
+  `Unsafe.Unbox<T>` over a generic T, `compiler-runtime/runtime-compatibility.md` the class library per backend, and
+  `measurement/native-profilers.md` what `--emit-source-mapping` changes in the build. No file added or renamed.
+- 2.15.35: seven topics corrected from Unity 6.6 player probes: `gc-allocation/extension-methods-hot-paths.md` gives
+  the struct size from which `in` pays per backend, `zero-gc/allocation-free-events.md` says which event `+=` and
+  `-=` allocate and gains `UnityEvent` costs (linked from `design/patterns-state-command.md`),
+  `csharp-rules/static-init-players.md` the `[AutoStaticsCleanup]` first-use cost,
+  `gc-allocation/gc-modes-heap-behavior.md` field-store barrier costs and why not to test
+  `ENABLE_SCRIPTING_GC_WBARRIERS`, and `span-simd-concurrency/string-parsing.md` keeps the first-character prefilter as
+  an option for rare first characters. No file added or renamed.
+- 2.15.36: five `measurement/` and `zero-gc/` topics corrected from Unity 6.6 profiler and test-player probes:
+  `measurement/capture-procedure.md` names `Profiler.CollectLegacyStats` instead of `Profiler.CollectGlobalStats`,
+  `measurement/profiler-marker.md` gives marker costs per build kind, metadata-marker costs and the `CreateMarker`
+  zero check, `measurement/unity-performance-testing.md` and `zero-gc/ci-allocation-assertions.md` say that test
+  players are built with the Checked variant and how to reset it, what `.GC()` and the canary do in release test
+  players and that samples are totals, and `zero-gc/allocation-free-events.md` drops an unsourced clause. No file
+  added or renamed.
+- 2.15.37: three topics corrected from Unity 6.6 player timing and build-size probes:
+  `compiler-runtime/loop-transforms.md` gives the hand-unroll gain on unchecked IL2CPP loops (small for `int`, 2-3x
+  for `float` with separate accumulators), marks the IL2CPP unswitch figure as bounds-checked and splits the
+  accumulator factors by bounds checks, `compiler-runtime/branch-optimization.md` says arm order moved time by at most
+  about one cycle per predictable decision, so order arms for readability, and `platforms/mobile-build-size.md` says
+  the API Compatibility Level alone does not change size and Managed Stripping Level shrinks only the managed part. No
+  file added or renamed.
+- 2.15.38: four topics corrected from Unity 6.6 player probes of ZLinq and Profiling Core:
+  `packages/profiling-testing.md` warns that Profiling Core 1.0.3's parametric `ProfilerMarker` and `ProfilerCounter<T>`
+  constructors crash Instrumented-variant non-development players and how to guard them, `measurement/profiler-marker.md`
+  names those constructors and says the package's markers cost the same in Development players (wording tightened to
+  fit), `compiler-runtime/il2cpp-generic-virtual-depth.md` adds ZLinq's code size per site and the IL2CPP Master figures,
+  and `zero-gc/library-selection-costs.md` gives ZLinq's captured-lambda bytes and states that its speed against
+  System.Linq and a loop depends on element type and count (wording tightened to fit). No file added or renamed.
+- 2.15.39: eleven topics corrected from Unity 6.6 Editor and player probes: `compiler-runtime/loop-transforms.md`
+  gives the hand-unswitch gains on unchecked IL2CPP loops (`bool` and `switch` tests, none for store bodies; wording
+  tightened to fit), `measurement/profiler-practice.md` gives Profile Analyzer 1.5.0's depth numbering per capture kind
+  and the `.dll!` name filter, `measurement/profiling-cadence.md` replaces UTJ ProfilerReader with a batch-mode
+  `ProfilerDriver.LoadProfile` script, `gc-allocation/coroutine-cost-lifetime.md` states the `activeInHierarchy`
+  stop condition and that a stopped coroutine does not resume, `csharp-rules/documentation.md` and `xml-doc-tags.md`
+  say the XML doc warnings need `-doc`, `csharp-rules/static-reset-no-domain-reload.md`, `write-lifecycle.md`,
+  `guides/project-settings-runtime.md` and `authoring/editor-productivity.md` drop the domain-reload default claim
+  (check Enter Play Mode Settings), the static-reset topic also says what a field set only in a static constructor
+  comes back as, and `csharp-rules/static-init-players.md` adds the Editor's once-per-domain module initializer. No
+  file added or renamed.
+- 2.15.40: six topics corrected from Unity 6.6 Burst 2.0.0 Editor and player probes: `zero-gc/allocation-free-events.md`
+  gives the size from which a struct event by `in` pays per backend (Mono, IL2CPP, Burst),
+  `gc-allocation/extension-methods-hot-paths.md` adds the Burst by-value copy cost, `measurement/measurement-traps-more.md`
+  adds the Editor's batch fallback after a Burst error and the other per-user Burst preferences,
+  `compiler-runtime/branch-optimization.md` says how the Editor and player builds react to the negated-compare error.
+  `jobs-burst-dots/burst.md` is split: new topic `jobs-burst-dots/burst-hpc-subset.md` (the constraints list, now with
+  `static readonly` arrays, the `static readonly string` player crash, reference-type job fields and the Editor's
+  exception handling) and new topic `jobs-burst-dots/burst-build-settings.md` (the Inspector with safety checks and the
+  Editor checks-on timings, `Loop.ExpectVectorized`, the player safety-check variable, `OptimizeFor` and Native Debug
+  Mode); `burst.md` keeps the overview and direct calls and links both. README topic count updated to 328.
+- 2.15.41: ten topics and the core rules corrected from Unity 6.6 Editor probes: `zero-gc/analyzer-severity.md` says
+  Microsoft.Unity.Analyzers suppressions show only in the Editor log and IDE and CA rules need their analyzers imported,
+  `measurement/project-auditor.md` gives the rules 3.2.0 compile cost, `measurement/measurement-traps.md` names the
+  Editor's Debug code optimization and Script Debugging players, `measurement/profiler-practice.md` drops the Profile
+  Analyzer version from the depth filter, `compiler-runtime/il2cpp-compile-time.md` gives the size and IL2CPP build
+  time at Managed Stripping Level High, `platforms/mobile-build-size.md` adds the UnityLinker failure for Framework-only
+  `csc.rsp` references, `zero-gc/library-selection-adoption.md` adds ZLinq's drop-in generator package and scope, and
+  the domain-reload lines name the bundled Hub templates (off) and `-createProject` and upgraded projects (reload)
+  (`csharp-rules/static-reset-no-domain-reload.md`, `write-lifecycle.md`, `guides/project-settings-runtime.md`,
+  `measurement/project-auditor.md`), while `rules/unity-csharp-core.md` drops its version claim. No file added or
+  renamed.
+- 2.15.42: five topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes, and one added: new topic
+  `span-simd-concurrency/burst-intrinsics.md` (explicit AVX2 gathers, `math.dot` against `dpps`, `cmin` trees and
+  `minpos`, byte masks with movemask, the `math.any` guard cost condition, `System.Numerics` in Burst), listed in the
+  category INDEX and linked from `span-simd-concurrency/simd.md`, whose `Vector4` advice now says managed code;
+  `jobs-burst-dots/burst.md` adds the Editor JIT target, `memory-layout/struct-passing-copies.md` the Burst struct-return
+  cost, and `jobs-burst-dots/burst-build-settings.md` and `measurement/unity-performance-testing.md` limit
+  `CompileSynchronously` to the Editor. README topic count updated to 329.
+- 2.15.43: six topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes, and two added: new topic
+  `span-simd-concurrency/simd-loops.md` takes the Route A section (portable `Vector<T>` example, accumulators, the
+  class-library check) of `span-simd-concurrency/simd.md` and adds the loop-tail order, and new topic
+  `memory-layout/random-access.md` covers batched independent lookups and `Common.Prefetch` in Burst; both are listed
+  in their category INDEX. `jobs-burst-dots/burst-hpc-subset.md` and `memory-layout/aos-to-soa.md` say AoS loops form
+  interleaved groups on AVX2 only and run slower than `float3`, `memory-layout/data-oriented-pipeline.md` adds the
+  Burst fusion timing, `zero-gc/three-tier-buffers.md` the stack sizes per platform and the Editor's Burst `stackalloc`
+  overflow, and `span-simd-concurrency/burst-intrinsics.md` the Burst tail timings. README topic count updated to 331.
+- 2.15.44: six topics corrected from Unity 6.6 Burst 2.0.0 player and Editor probes; no file added or renamed.
+  `jobs-burst-dots/job-system.md` replaces the unsourced 0.5 ms break-even with the measured job dispatch cost and
+  adds batch-size guidance, `memory-layout/random-access.md` adds the prefetch distance and the loop-body condition,
+  `jobs-burst-dots/burst-build-settings.md` adds the Editor fallback (one failing Burst job makes the jobs compiled
+  with it run managed; check the Editor log), which `measurement/measurement-traps-more.md` links,
+  `compiler-runtime/function-pointers-interop.md` adds the Burst `DllImport` part (`SetLastError` ignored,
+  `Marshal.GetLastWin32Error` unbindable, vector types by `ref`), and `compiler-runtime/runtime-compatibility.md` the
+  function-pointer conditions and the C# 9 features measured in Burst.
+- 2.15.45: four topics corrected from Unity 6.6 Mono and IL2CPP Master player probes; no file added or renamed.
+  `compiler-runtime/bit-operations.md` adds the managed speed of the `math` bit functions against per-bit loops
+  (`reversebits`, `ceilpow2` and `rol`/`ror` added), `compiler-runtime/runtime-compatibility.md` that records and
+  `init` with an internal `IsExternalInit` work in Mono and IL2CPP Master players, `measurement/measurement-traps.md`
+  that `RuntimeHelpers.PrepareMethod` is no warm-up, and `design/cohesion.md` the `IsExternalInit` condition for
+  positional records.
+- 2.15.46: five topics corrected from Unity 6.6 Entities 6.6.0 and IL2CPP Master player probes, and one added: new
+  topic `jobs-burst-dots/ecs-baking.md` takes the baking and subscenes section of `jobs-burst-dots/ecs-systems.md`
+  and is listed in the jobs-burst-dots INDEX. `compiler-runtime/il2cpp-compile-time.md` drops "speeds loading" for
+  High stripping (no measurable start-up gain, batch mode and windowed), `jobs-burst-dots/ecs-systems.md` adds the
+  in-place relabel of whole-query tag changes with measured costs and that `ScheduleParallel` parallelism stops at
+  the number of matching chunks, `jobs-burst-dots/ecs-chunk-design.md` the entity-state cost by flip rate and the
+  `ComponentLookup` cost per read, `jobs-burst-dots/ecs-dots.md` the deprecated managed components and the
+  `UnityObjectRef.Value` cost per read, and `gc-allocation/unity-api-allocations.md` that a `TransformAccessArray`
+  job was not faster for flat root Transforms. README topic count updated to 332.
+- 2.15.47: seven topics corrected from Unity 6.6 BenchmarkDotNet player probes and source reads, and one added: new
+  topic `measurement/benchmarkdotnet-results.md` takes the result-reading discipline of `measurement/benchmarkdotnet.md`
+  and is listed in the measurement INDEX. `measurement/benchmarkdotnet.md` scopes BenchmarkDotNet to CoreCLR and
+  Unity's Mono (standalone, or a Mono player with workarounds, not advised; no IL2CPP or Burst run, 0.15.8 measured and
+  0.16.0-preview.2 read from its IL), marks `MemoryDiagnoser` opt-in and the power-plan switch of the default job;
+  the results topic corrects the Error/StdDev test, `Consume`, the version-dependent overhead default and the
+  disassembly signs. `measurement/unity-performance-testing.md`, `measurement/perf-regression-guardrails.md`,
+  `compiler-runtime/optimization-ladder.md`, `compiler-runtime/inlining.md`, `memory-layout/layout-verification.md`
+  and `zero-gc/library-adoption.md` state the same limits. README topic count updated to 333.
+- 2.15.48: four topics corrected from Unity 6.6 Burst 2.0.0 probes (Windows x64 Mono players and Burst Inspector
+  compiles for x64 and Arm targets); no file added or renamed. `span-simd-concurrency/simd.md` adds the Burst
+  `burst_abort` caution for `IsXxxSupported` ladders written inside a loop, with the fix (test outside the loop, one
+  loop per tier, a test on every tier, a plain C# last tier, search every shipped target's Inspector output, ARM64
+  included) and the loop-shape condition for AoS vectorization; `span-simd-concurrency/burst-intrinsics.md` points
+  its byte-mask ladder to that fix; `jobs-burst-dots/burst-hpc-subset.md` and `memory-layout/aos-to-soa.md` state
+  when plain `float` AoS fields vectorize and beat `float3` and when they do not.
+- 2.15.49: `span-simd-concurrency/simd.md` split by topic: Route B (.NET intrinsics, Burst `IsXxxSupported`
+  guards and ladders, `burst_abort`, SSE/AVX transitions) moves to the new topic `span-simd-concurrency/simd-intrinsics.md`,
+  which now limits "not available under IL2CPP/Mono" to .NET intrinsics, names Burst's intrinsic sets and the BC1200
+  guard in helper methods, and adds that the `burst_abort` crash also hit a default-target player on an AVX2 CPU;
+  `simd.md` states the lane counts per Unity route. The Test Framework build-modifier recipe of
+  `measurement/unity-performance-testing.md` moves to the new topic `measurement/release-test-players.md`, which adds
+  that the post-build cleanup must exit the Editor on the next update (an immediate exit left the Checked variant saved
+  in the project). `jobs-burst-dots/burst-hpc-subset.md` corrects the `static readonly string` read (access violation in
+  release players, `NullReferenceException` in the Editor); `jobs-burst-dots/burst.md` notes that the ARMV9A crypto
+  error also shows in the Burst Inspector. README topic count updated to 335.
+- 2.15.50: open verified fixes for `knowledge/compiler-runtime/`, with three splits. `branch-optimization.md` keeps
+  branchless code and predictable branches (bit-mask overflow precondition, min/max/clamp NaN and signed-zero rules
+  per target, the sort cost condition) and moves hot/cold separation and arm order to the new topic
+  `compiler-runtime/branch-layout.md`, which adds Burst `Hint` effects and predictor sizes per core;
+  `runtime-compatibility.md` moves its class-library and Burst paragraphs to the new topic
+  `compiler-runtime/unity66-baseline.md` (C# 9 baseline, missing APIs) and corrects the xLua, `Span`, SIMD intrinsics,
+  dynamic codegen and generic-instantiation cells and pins the matrix to Unity 6.6; the `Vector3` operator figures
+  move from `inlining.md` to the new topic `compiler-runtime/vector3-operators.md`, and `inlining.md` adds the native
+  call floor and Burst's inline attributes. The small lookup table item moves from `il2cpp-check-stripping.md` to
+  `bit-operations.md`; `il2cpp-check-stripping.md` adds the NDK clang reach and the division default.
+  `bounds-check-elimination.md`, `devirtualization.md`, `function-pointers.md`, `il2cpp-compile-time.md` and
+  `optimization-ladder.md` add their backend splits and conditions (Mono and MSVC/clang bounds checks, IL2CPP
+  specialization limits, stackalloc zeroing and a self-declared `SkipLocalsInit`, `in` copies, LTO per target, SoA
+  and lane figures); the ladder's unsourced L0, L1, L3 and L5 gains become conditions without figures. README topic
+  count updated to 338.
+- 2.15.51: open verified fixes for `knowledge/memory-layout/`, with four splits. `aos-to-soa.md` adds hybrid AoSoA
+  blocks, the GC scan of reference columns and the access-pattern condition of the SoA gain; its "when it applies"
+  and hot/cold paragraphs move to the new topic `memory-layout/soa-when-it-pays.md`, which adds the hot/cold timings.
+  `cost-model.md` drops the unsourced cache-latency figures, replaces the CoreCLR pointer bump with Unity's bdwgc
+  allocation path and adds the mark-phase and 32-bit conditions; its heap-region list moves to the new topic
+  `memory-layout/heap-regions.md`, which marks the LOH and POH as CoreCLR only and adds Unity's large-object, pool
+  and unmapping limits. The statics paragraph of `false-sharing.md` moves to the new topic
+  `memory-layout/false-sharing-statics.md`; `false-sharing.md` adds when padding pays, stride against alignment and
+  Burst's register accumulation. The copy, clear and fill bullets of `advanced-allocation.md` move to the new topic
+  `memory-layout/copy-clear-fill.md`; `advanced-allocation.md` adds the stack bounds, the `stackalloc` scope and the
+  missing `CollectionsMarshal`. `hotpath-structure.md`, `layout-verification.md`, `oop-costs.md` and
+  `struct-layout.md` add their conditions and backend splits (exception regions per backend, Unity allocation tests
+  and counters, code size against inlining, declaration-order padding, marshalled `bool` and `Marshal.SizeOf`).
+  README topic count updated to 342.
+- 2.15.52: open verified fixes for `knowledge/gc-allocation/` and `knowledge/zero-gc/`, with four splits.
+  `boxing.md` corrects the C# 9 concatenation and enum-key lines, the interface conversion and the unconstrained
+  `Equals(T)` fix, and adds default struct equality costs, `Dictionary` struct keys and generic-to-interface casts.
+  `pooling.md` adds `defaultCapacity`, the `using` return condition, array clearing, the `maxSize` scope, the
+  Editor-only double-release check and main-thread-only pools. `linq-iterators.md` and
+  `managed-allocation-checklist.md` add more struct enumerators, `params` with `Array.Empty<T>()` and allocation
+  analyzers; its GCHandle bullet moves to the new topic `gc-allocation/gchandle-weak-lookups.md`.
+  `gc-modes-heap-behavior.md` names `GarbageCollector.CollectIncremental`; its incremental-cost bullet moves to the
+  new topic `gc-allocation/incremental-gc-costs.md`. `ci-allocation-assertions.md` replaces the
+  `GC.GetAllocatedBytesForCurrentThread` and `Measure.Scope` templates and conditions the collection-count check;
+  its validity bullets move to the new topic `zero-gc/ci-allocation-validity.md`. The README claims of
+  `library-selection-more.md` give way to measured costs in `library-selection-more-costs.md` and the new topic
+  `zero-gc/library-selection-more-io-costs.md`. `library-selection-costs.md`, `three-tier-buffers.md`,
+  `library-adoption.md`, `pr-checklist.md` and `serialization-packets.md` add ArrayPool, UniTask, `stackalloc`
+  scope, AOT-heuristic, method-group and JSON conditions. README topic count updated to 346.
+- 2.15.53: open verified fixes for `knowledge/measurement/`, `knowledge/span-simd-concurrency/`,
+  `knowledge/platforms/`, `knowledge/csharp-rules/` and `knowledge/lighting/`, with six new topics.
+  `concurrency-async.md` moves lock behavior to the new topic `span-simd-concurrency/concurrency-locks.md` and
+  memory ordering with the `Volatile`/`Interlocked` costs to `span-simd-concurrency/concurrency-memory-model.md`,
+  and conditions `Parallel.For` and the thread count. `string-parsing.md` moves float text to the new topic
+  `span-simd-concurrency/float-text.md` (inexact parsers, `Utf8Formatter` float allocations) and conditions
+  interpolated string handlers and `string.Intern`. `simd.md` adds IL2CPP C++-compiler vectorization and links the
+  new topic `span-simd-concurrency/burst-autovec.md` (Burst auto-vectorization and select-store conditions);
+  `simd-loops.md` and `span-family.md` add `Vector512`, horizontal steps, CoreCLR-only `CollectionsMarshal` and
+  ref struct limits. `profiler-marker.md` adds recorder conditions and moves `Timestamp` to the new topic
+  `measurement/profiler-timestamp.md`; `profiler-practice.md` moves the Profile Analyzer section to the new topic
+  `measurement/profile-analyzer.md`; `perf-regression-guardrails.md` and `unity-performance-testing.md` add
+  interval comparisons, a numeric-equivalence step, warm-up and marker conditions. `mobile.md`,
+  `cameras-lights-shadows.md` drop unsourced figures; `android-runtime.md`, `mobile-build-size.md` and
+  `write-unity-api.md` add big.LITTLE, `CS0006` and IL2CPP class-init conditions. Also: `unity66-baseline.md`
+  gains the .NET Standard 2.1, polyfill and `EntityId` player facts, `struct-layout.md` the Pack alignment
+  warning, `serialization-packets.md` a recommended pooled-`byte[]` default with resident buffers, and the
+  `zero-gc/INDEX.md` and `measurement/INDEX.md` budgets rise to 3072 B in `scripts/validate-skills.cjs`. README topic
+  count 352, median 2.75 KB.
+- 2.15.54: open verified fixes for `knowledge/algorithms/` and `knowledge/jobs-burst-dots/`, with six new topics.
+  `collection-internals.md` corrects `StringBuilder` growth, `GetValueRefOrNullRef` and `Channel<T>` for Unity 6.6,
+  conditions the ring buffer and moves iteration costs to the new topic `algorithms/collection-iteration.md`.
+  `data-structure-costs.md` adds priority queues, slot-pool holes and weighted random picks (scan or branch-free
+  Fenwick tree); `data-structure-selection.md`, `space-discipline.md`, `cache-friendly-layout.md` and both
+  anti-pattern tables add the missing conditions. `burst.md` replaces the 10-100x rule of thumb with what the gain
+  depends on, adds the safety-check menu and float modes, and moves targets to the new topic
+  `jobs-burst-dots/burst-targets.md` (default AOT targets, Arm levels, Editor JIT target, ARMV9A crypto, Neon FP16
+  vector intrinsics that fail with BC0102 in Burst 2.0.0, intrinsic rules). `burst-hpc-subset.md` moves math and
+  random numbers to the new topic `jobs-burst-dots/burst-math.md` (why `math` wins only in Burst,
+  `Unity.Mathematics.Random` pitfalls) and adds `decimal` and `char`. New topic `jobs-burst-dots/burst-aliasing.md`:
+  overlap checks, non-inlined helpers and the static-caller `noalias` bug. `job-system.md` conditions leak reports,
+  fixes `dependsOn`, names `[NativeDisableParallelForRestriction]` and moves batch size and completion to the new
+  topic `jobs-burst-dots/job-scheduling.md` (`ScheduleBatchedJobs`). `ecs-chunk-design.md` adds the
+  10,000-entity figures, `ecs-dots.md` names Entities 6.6.0. Also: `string-parsing.md` words the `string.Intern`
+  cost, and `unity-performance-testing.md` adds that `WarmupCount` without `MeasurementCount` throws and moves
+  allocation checks to the new topic `measurement/test-allocation-checks.md`. README topic count 358.
+
+## Twenty-third follow-up: Burst compiler bug warnings
+
+- 2.15.2: `knowledge/jobs-burst-dots/burst.md` warns that Neon crypto intrinsics
+  fail to compile for the experimental ARMV9A target in Burst 2.0.0 (Unity 6.6).
+- 2.15.3: `knowledge/compiler-runtime/branch-optimization.md` warns that a negated
+  comparison inside a larger expression stops Burst 2.0.0 (Unity 6.6), with the workaround.
+
 ## Twenty-second follow-up: package-first development
 
 - Helper promotion (project PR, package PR, swap PR, `// promote:` markers) is

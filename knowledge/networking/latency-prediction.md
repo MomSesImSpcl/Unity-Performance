@@ -17,6 +17,7 @@ Library-agnostic. Server authority costs one round trip before the client sees t
 
 ### Determinism
 
-- **[HARD RULE] True rollback, re-simulation and lag compensation need a deterministic simulation**: the same inputs must give the same results on client and server.
+- **[HARD RULE] True rollback, re-simulation and lag compensation need a deterministic simulation**: the same inputs must give the same results on client and server. Plain `float` math is not reproducible across backends or machines: keep matching state in fixed-point integers or in Burst with `FloatMode.Deterministic`, and canonicalize NaN and signed zeros before hashing raw float bits ([float determinism](float-determinism.md)).
+- **[HARD RULE] Hashes compared across processes or machines** (state checksums, replay checks, message IDs) **use a defined, stable algorithm**: XXH64 or `xxHash3.Hash64` over a canonical serialized form. `System.HashCode`, `HashCode.Combine` and `ValueTuple.GetHashCode` took a different value in every process (22 Windows x64 player processes, Unity 6000.1.3f1 to 6000.6.11f1, Mono and IL2CPP Master), and Burst compiles `HashCode` with seed 0, so a job and the main thread disagree. `string.GetHashCode` and `Hash128` gave identical values across those versions, backends and processes, but that stability is not documented.
 - Unity's built-in physics (PhysX) is **not deterministic**; don't build rollback on it. Unity Physics (DOTS) is deterministic and Havok Physics is offered as its alternative backend **[DOTS]**.
 - Without determinism, use a simpler anticipation model: show the predicted value, accept the server value when it arrives, smooth the difference.
