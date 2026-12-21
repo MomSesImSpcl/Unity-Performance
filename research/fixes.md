@@ -981,6 +981,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 ## knowledge/design/patterns-architecture.md
 
 - L4 "large entity counts (thousands+) with per-frame batch processing" — **missing condition**
+  - Closed except the unfit-data clause: applied in PR #84 (042fbe4); origin/main at 042fbe4 L4 reads "many entities batch-processed every frame, where the count that pays depends on the work per entity and the target platform", the 6.6 `Update` cost is in `unity-api/update-architecture.md` L3 and Burst jobs without entities in `jobs-burst-dots/ecs-dots.md` L12; that entities are the wrong structure for hierarchies, fine-grained data such as vertices and data with complex relations is in no knowledge file (checked 2026-12-21), and that stays open.
   - Fix: The "thousands+" threshold for ECS/DoD depends on how much work each entity does and on the target platform; state those conditions instead of a fixed count. 6.6 data for the decision: an `Update` callback costs about 95-200 ns per behaviour per frame in desktop release players against 2-7 ns per object in a managed manager loop (10,000 behaviours about 1-2 ms before any work), Burst jobs with Collections and Mathematics can be adopted without entities, and entities are the wrong structure for hierarchies, fine-grained data such as vertices and data with complex relations.
   - Findings: Z094-F09 (E1, E5 via Z094-F04), Z094-F04 (E5, E3) (DOD-19)
 - L11 "refreshing immediately on every assignment is banned" — **missing condition**
@@ -2336,6 +2337,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Line and quote from origin/main at 038ab45 (applied in PR #58 from the Gaps entry "Narrow stores read back wide: struct returns on IL2CPP and Mono", without its Burst sentence). The line covers IL2CPP and Mono; Burst is missing. In Burst a non-inlined helper returns a struct over 16 B through a hidden buffer (a `float4` comes back in a register), and the shape is now timed: on the AVX2 target (Windows x64 Mono and IL2CPP Master players running the same Burst code, i7-5930K) a non-inlined helper returning a 24-byte struct cost 6.6-6.8 ns per call against 1.8 ns for the same helper writing through `ref` (3.7x) and 1.5 ns inlined, while a non-inlined `float4` return cost 1.7 ns. The callee writes the buffer with 4-, 4-, 8-, 4- and 4-byte stores and the caller's 16-byte reload spans three of them (store forwarding fails, per the sources). So in Burst too: let such helpers inline, pass the destination by `ref` or pointer, or return structs of 16 B or less. File at 3,371 of 3,584 B at 038ab45.
   - Findings: V25-F12 (E5, E4); G04-F02 (E1, E4) for the forwarding rule and the Burst shape (CPU-01)
 - L6 "which store forwarding cannot serve, so the load waits for the stores to commit" — **missing condition**
+  - Closed: applied in PR #84 (042fbe4), moved to `memory-layout/struct-returns.md`; origin/main at 042fbe4 struct-returns.md L5 reads "which x64 store forwarding cannot serve" and "Apple ARM64 cores serve such a wide load from the narrower stores without that wait, but mixed store and load sizes can make them hold loads back; the cost there is not measured", so this line needs no further change.
   - Fix: Line and quote from origin/main at 2f00302. The forwarding failure is the x86 rule (G04-F02). Apple ARM64 cores serve one wider load from several narrower in-flight stores, generally without extra delay; there the risk is the dependence predictor holding loads when store and load sizes differ. Keep the advice (return by `ref` or `out`, at most 16 B in Burst) as the portable default, but name the cost for x64: Apple ARM64 not measured.
   - Findings: G24-F07 (E1), G04-F02 (E1, E4)
   - Decision (coordinator, 2026-12-21): not applied in PR #83: the file is 3,582 of 3,584 B; goes into the file-split PR 2.15.57.
@@ -3330,12 +3332,12 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 ## rules/unity-csharp-core.md
 
 - L12 "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" — **missing condition**
-  - Still open (checked 2026-12-21): origin/main at f09edb3 L12 still reads "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" without the small-N condition that knowledge/csharp-rules/write-algorithms.md L4 carries ("For small N a linear scan can beat hashing: measure the crossover on the target before switching"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry; the file is at 3,560 of 3,584 B.
+  - Still open (checked 2026-12-21): origin/main at 042fbe4 L12 still reads "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" without the small-N condition that knowledge/csharp-rules/write-algorithms.md L4 carries ("For small N a linear scan can beat hashing: measure the crossover on the target before switching"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry, and PR #84 did not change it; the file is at 3,720 of 3,750 B (budget raised in PR #84).
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L4 (unverified small-N condition).
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): holds in part: an int linear scan beats `Dictionary<int,int>` up to about 12 entries on Unity's Mono (M06-F08), so an N condition is supported, but that figure is a Mono measurement and not a general threshold; same result as knowledge/csharp-rules/write-algorithms.md L4.
 - L12 "hoist invariants" — **missing condition**
-  - Still open (checked 2026-12-21): origin/main at f09edb3 L12 still reads "hoist invariants" without what knowledge/csharp-rules/write-algorithms.md L5 adds ("copy instance fields, statics, field-held arrays and their counts, and values read through `ref`, `in` or pointers into locals; keep sums, counters, output cursors and found flags in locals"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry.
+  - Still open (checked 2026-12-21): origin/main at 042fbe4 L12 still reads "hoist invariants" without what knowledge/csharp-rules/write-algorithms.md L5 adds ("copy instance fields, statics, field-held arrays and their counts, and values read through `ref`, `in` or pointers into locals; keep sums, counters, output cursors and found flags in locals"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry.
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L5 (also hoist fields, statics, field-held arrays and counts, `ref`/pointer targets, and keep accumulators in locals); this line repeats that rule.
   - Findings: Z118-F02 (E4, E2, E0 for timings), Z118-F03 (E4), B08-F05 (E4), H03-F11 (E4, E2, E1); full list in that entry
 - L12 "cache plus dirty flag across frames" — **missing condition**
@@ -3343,23 +3345,29 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L5; this line repeats that rule. Mark 2026-12-18 dropped `[HARD RULE]` from the dirty flag there, so here the clause must not stay under this line's `[HARD RULE]` tag without its condition: state the condition in brief (a dirty list when few elements change, recompute everything when many do or the per-element work is cheap) or move the clause out of the hard-rule line.
   - Findings: I02-F23 (E2); V09-F06 (E5) for the measured choice (DOD-16)
 - L14 "no capturing lambdas or method-group-to-delegate conversions" — **missing condition**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L14 reads "no capturing lambdas; at C# 9 no method-group conversions", so this line needs no further change.
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L5 (method groups: C# version condition, unverified).
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): holds: under Unity 6.6's C# 9 compiler a method group converts to a new delegate on every evaluation and C# 11's caching is unavailable (A09-F07, A08-F13); same result as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L5.
 - L14 "`foreach` over interface-typed collections or `Transform`" — **wrong**
+  - Closed except the `params T[]` part: applied in PR #84 (042fbe4); origin/main at 042fbe4 L14 reads "no per-frame iterator allocations (`foreach` over `Transform`;" and "`foreach` over interface-typed collections)", so the `Transform` part is applied; L14 still names only "`params object[]`", and the unverified `params T[]` part stays open.
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-pools-boxing-logging.md L6 (`Transform` enumerator allocation, not boxing). Unverified (audit): `params T[]` allocates its array for any element type, not only `params object[]`.
   - Findings: B19-F12 (E4); `params` part: audit claim, unverified
 - L14 "temporary memory via `stackalloc` + `Span<T>` (≤512 B)" — **missing condition**
+  - Closed except the zero-init part: applied in PR #84 (042fbe4); origin/main at 042fbe4 L14 reads "`stackalloc` + `Span<T>` (≤512 B, not in loops)", so the loop part is applied; the unverified zero-init cost and `[SkipLocalsInit]` are not in L14 (the knowledge side has `[SkipLocalsInit]` in `compiler-runtime/function-pointers.md` L21-L28), and that stays open.
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 (`stackalloc`). `stackalloc` inside a loop grows the stack until the method returns on every Unity backend, so never inside a loop body (as zero-gc/three-tier-buffers.md L7). Unverified (audit): the zero-init cost and `[SkipLocalsInit]` (self-declared under .NET Standard 2.1, needs `unsafe`) are not mentioned.
   - Findings: A19-F10 (E1, E4), Z007-F01 (E4, E1), C12-F07 (E1; E4 via A15-F07); SkipLocalsInit part: audit claim, unverified
 - L14 "or pools returned in `finally`/`using`" — **missing condition**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L14 reads "pools returned in `finally`/`using` once nothing else holds the buffer", so this line needs no further change.
   - Fix: Same fix as knowledge/csharp-rules/write-zero-alloc-strings-closures-buffers.md L6 (return in `finally` only when nothing can still hold the buffer); this line repeats that rule.
   - Findings: D04-F21 (E1)
 - L15 "Cache `GetComponent`/`Camera.main`" — **missing condition**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L15 reads "Cache `GetComponent`/`Camera.main` (refresh on scene loads or camera swaps)", so this line needs no further change.
   - Fix: Same fix as knowledge/csharp-rules/write-unity-api.md L3 (keep caching; refresh on scene loads or camera swaps).
   - Findings: B19-F16 (E4, E1), Z094-F05 (E5) (UNSAFE-39)
   - Conflict: same as write-unity-api.md L3 (audit "cached since 2020.2" versus B19-F16 per-access native lookup); settled by Z094-F05's player timings.
 - L15 "NonAlloc physics" — **missing condition**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L15 reads "3D NonAlloc physics", with the `Physics2D` alternative in `csharp-rules/write-unity-api.md` L5, so this line needs no further change.
   - Fix: Same fix as knowledge/csharp-rules/write-unity-api.md L4 (3D only; Physics2D NonAlloc methods are obsolete, use the `ContactFilter2D` overloads).
   - Findings: B19-F19 (E4), B19-F17 (E4)
 - L17 "With domain reload off (the Play default in Unity 6.6; version-dependent)" — **missing condition**
@@ -3369,17 +3377,19 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Same fix as knowledge/csharp-rules/static-reset-no-domain-reload.md L5. Addition (line and quote from origin/main at 74b7ee4, still L17): the new-versus-upgraded part is now probed: `-createProject` projects in 6000.6.11f1 and projects upgraded from 6000.1, 6000.3 and 6000.4 reload the domain (V22-F07), projects with the settings file of the two Hub templates bundled with 6000.6.11f1 do not (V24-F09). Replace the parenthesis with Mark's wording above. The file is at 3,582 of 3,584 B at 74b7ee4 (2 B free): the replacement must fit the parenthesis's 50 bytes (the linked static-reset topic can carry the detail), or the file needs tightening elsewhere or a split.
   - Findings: A01-F21 (E1); V22-F07 (E5) for new and upgraded projects, V24-F09 (E4) for the bundled Hub templates (COMPAT-19), originally an audit claim
 - L20 "end each line with `<br/>` (IDE hovers merge plain line breaks)" — **wrong**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L20 reads "end every line but the last with `<br/>`", so this line needs no further change.
   - Fix: Unverified: documentation.md puts `<br/>` at the end of the line it ends, and its example's last summary line has none; say "end every line but the last with `<br/>`".
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class B): holds: documentation.md puts `<br/>` at the end of the line it ends and its example's last summary line has none (knowledge/csharp-rules/documentation.md L10 and its example, E1), so the rule text should read "end every line but the last with `<br/>`".
 - L21 "`in` for structs over 16 B, `readonly struct`" — **missing backend split**
+  - Closed: applied in PR #84 (042fbe4); origin/main at 042fbe4 L21 reads "`in` for structs over 16 B in non-inlined calls (Windows x64: from 12 B, Mono there from 8 B)", so this line needs no further change.
   - Fix: Same fix as knowledge/csharp-rules/write-data-types.md L3; this line repeats that rule.
   - Findings: Z162-F03 (E4), Z162-F04 (E1, E4), D08-F03 (E4)
 - L— — **gap**
   - Fix: Unverified: C# 9 `is null` / `is not null` also bypass `UnityEngine.Object`'s overloaded `==`; the liveness rule (L17) bans only `?.` and `??`.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): holds: `is null` and `is not null` bypass the overloaded `==` of `UnityEngine.Object` like `?.` and `??`, and run in under 1 ns against 4 to 8 ns for `== null` (C02-F34, Z094-F03, E4); the liveness rule bans only `?.` and `??`.
-  - Mark (2026-12-21): `rules/unity-csharp-core.md` is at 3,720 of 3,584 B at origin/main 042fbe4 (PR #84 grew it past the budget that `scripts/validate-skills.cjs` checks), so naming `is null`/`is not null` in L17 ("no `?.`/`??` on `UnityEngine.Object`"; +24 B, or +10 B for `/`is null`` alone) needs room first. Options: (1) trim the rules file back under 3,584 B and add the words; (2) leave L17 as is, since `knowledge/csharp-rules/write-lifecycle.md` L5 (PR #41, 48ecb27) already bans `is null`/`is not null` for liveness; (3) replace the L17 clause by a link to that line.
+  - Mark (2026-12-21): `rules/unity-csharp-core.md` is at 3,720 of 3,750 B at origin/main 042fbe4 (budget raised in PR #84), so naming `is null`/`is not null` in L17 ("no `?.`/`??` on `UnityEngine.Object`"; +24 B, or +10 B for `/`is null`` alone) fits in the 30 B left. Options: (1) add the words; (2) leave L17 as is, since `knowledge/csharp-rules/write-lifecycle.md` L5 (PR #41, 48ecb27) already bans `is null`/`is not null` for liveness; (3) replace the L17 clause by a link to that line.
 
 ## Conflicts
 
