@@ -1,6 +1,6 @@
 ## SIMD loops: portable `Vector<T>`, accumulators and tails
 
-Split from [SIMD vectorization](simd.md), which holds the prerequisite, Route B and the Unity route (Burst, Route C).
+Split from [SIMD vectorization](simd.md), which holds the prerequisite and the Unity route (Burst, Route C); Route B: [SIMD intrinsics](simd-intrinsics.md).
 
 ### Route A: portable SIMD (first choice for .NET servers and tooling)
 
