@@ -1,0 +1,1428 @@
+# End-of-run bug report drafts
+
+Status: drafts for Mark's review. Nothing here has been posted or filed. Unity reports go through Mark's own Unity Bug Reporter sign-in; GitHub reports are posted only after his yes. Each draft uses only facts from the cited findings and the verified repro projects; anything they leave open is written as open.
+
+Shared environment unless a report says otherwise: Unity 6000.6.11f1 (Windows Editor), Burst 2.0.0 (built into the Editor; `com.unity.burst` is a shim that forwards to the engine module), Windows 10 19045 x64, Intel Core i7-5930K (Haswell-E, AVX2, no AVX-512). `<project>` stands for the repro project folder.
+
+Duplicate checks (2026-12-20, read-only): Unity Issue Tracker search page (`https://issuetracker.unity.com/?q=...`, default filters, non-essential cookies rejected, not signed in); GitHub with `gh search issues` / `gh search prs`. Queries and matches are listed per report.
+
+Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its own isolated Unity project that contains only the code for that one bug; Mark sends it through the Editor's Bug Reporter himself (no zip). Each project was built and verified on 2026-12-21 by a separate agent; each Unity draft's "Repro project" section lists that project's files with their full code (the C# and asmdef files use LF line endings), packages, settings changed from a fresh 6000.6.11f1 `-createProject` project, steps in the Editor UI, the batch command used for the check, and the verified output. Project folders are under `bug-repros/`; `Library`, `Logs`, `UserSettings` and the generated `.sln`/`.csproj` are not in them (Unity regenerates them).
+
+| Report | File in | Project folder | Verified | Status |
+| --- | --- | --- | --- | --- |
+| 1 Burst ARMV9A Neon AES | Unity Bug Reporter, Burst | `bug-repros/01-burst-armv9a-aes` | yes | ready for Mark |
+| 2 Burst negated 0/1 compare | Unity Bug Reporter, Burst | `bug-repros/02-burst-negated-compare` | yes | ready for Mark |
+| 3 IL2CPP `Unsafe.Unbox<T>` | Unity Bug Reporter, IL2CPP | `bug-repros/03-il2cpp-unsafe-unbox` | yes | ready for Mark |
+| 4 Test Framework Checked variant | Unity Bug Reporter, Test Framework package | `bug-repros/04-testframework-checked-variant` | yes | ready for Mark |
+| 5 Profiling Core constructors | Unity Bug Reporter, Profiling Core package | `bug-repros/05-profiling-core-marker-crash` | yes | ready for Mark |
+| 6a `enterPlayModeOptionsEnabled` reads False | Unity Bug Reporter, Editor | `bug-repros/06a-epm-options-enabled-false` | yes | ready for Mark |
+| 6b `-createProject` projects reload the domain (documentation) | Unity Bug Reporter, documentation report (area not checked) | `bug-repros/06b-createproject-domain-reload-docs` | yes | ready for Mark |
+| 7 Burst `static readonly string` | Unity Bug Reporter, Burst | `bug-repros/07-burst-static-readonly-string` | yes | ready for Mark |
+| 8 CA1873 `LogCritical` | none | none | no | not filed |
+| 9 Burst `alignr_epi8` order | Unity Bug Reporter, Burst | `bug-repros/09-burst-alignr-order` | yes | ready for Mark |
+| 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
+| 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark |
+
+## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 cannot compile `vaeseq_u8` under `IsNeonCryptoSupported` for the ARMV9A target: "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; target ARMV9A (Android, marked experimental in the Manual); compared with ARMV8A_AARCH64_HALFFP and ARMV8A_AARCH64.
+- Host: compile only. First seen with `bcl.exe` from the 6000.6.11f1 Windows Editor install (`Editor/Data/Tools/Burst/Client/bcl/bcl.exe`, G14-F03); verified in the Burst Inspector of the 6000.6.11f1 Editor with the repro project (Windows 10 19045 x64, Intel Core i7-5930K).
+- Findings: G14-F03 (with G14-F02, B06-F02 for the property values); merged rule SIMD-08; repro project verified 2026-12-21.
+- Existing reports: Unity Issue Tracker "ARMV9A" and "crypto.aese": 0 results; "Burst internal compiler error": 10 results, none about crypto intrinsics or ARMV9A (closest: an open Burst issue about `Arm.Neon.vsetq_lane_u32` "Invalid insertelement operands" on Android ARM64, a different intrinsic and error). No match.
+
+### Repro project
+
+Folder `bug-repros/01-burst-armv9a-aes`.
+
+Files:
+
+- `Assets/AesRepro.cs`:
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using static Unity.Burst.Intrinsics.Arm;
+
+[BurstCompile]
+public static unsafe class AesRepro
+{
+    [BurstCompile]
+    public static void Aese(v128* data, v128* key, v128* result)
+    {
+        if (Neon.IsNeonCryptoSupported)
+            *result = Neon.vaeseq_u8(*data, *key);
+    }
+}
+```
+
+- `Assets/AesRepro.asmdef`:
+
+```json
+{
+    "name": "AesRepro",
+    "allowUnsafeCode": true
+}
+```
+
+- The two `.meta` files; `Packages/manifest.json`, `Packages/packages-lock.json` and `ProjectSettings/*` as `-createProject` and the first import wrote them.
+
+Packages: none added (the fresh manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules); Burst 2.0.0 is built into the Editor, no `com.unity.burst` entry needed.
+
+Settings changed from a fresh project: none. Unsafe code comes from the asmdef, so Player > Allow unsafe code stays off.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Jobs > Burst > Open Inspector.
+3. In the left list select `Aese(Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*)`.
+4. Set the target dropdown to `ARMV9A`: the view shows `Unable to compile method in BurstCompilerService::CompileAsync`, and the Console logs the `Cannot select` exception below.
+5. Set the target to `ARMV8A_AARCH64_HALFFP`: the listing compiles and contains `aese	v1.16b, v0.16b`.
+
+Batch check: the Inspector output was read through Burst's internal Inspector API (`BurstCompiler.GetInspectorEntryPoints` / `GetInspectorDisassembly` by reflection, the method V33 used) from a temporary Editor script `Assets/Editor/InspectorDump.cs`, removed afterwards (not in the project); safety checks off, passed as a compile option; assembly view.
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs Aese -dumpTargets ARMV9A,ARMV8A_AARCH64_HALFFP,ARMV8A_AARCH64 -dumpOut <out> -logFile <log> -quit
+(the same with -dumpPlat Android: identical result)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
+```
+
+Check:
+
+- Expected: ARMV9A compiles to `aese` as ARMV8A_AARCH64_HALFFP does, or `IsNeonCryptoSupported` is false on ARMV9A and the branch folds away.
+- Actual, ARMV9A (default platform and the Android platform option the same): Inspector text `Unable to compile method in BurstCompilerService::CompileAsync`; Editor log:
+
+```
+Unexpected error while getting disassembly: Burst.Backend.CompilerBackendException: Cannot select: intrinsic %llvm.aarch64.crypto.aese
+   at Burst.Backend.StandardCompilerBackend.ErrorHandlerCallback(String reason)
+   at Burst.Backend.StandardCompilerBackend.PrintModuleAssembly(...)
+   ...
+   at Burst.Compiler.IL.Server.DumpOnlyCompiler.Compile(String methodName, AotCompilerOptions options, CacheManager cacheManager)
+InvalidOperationException: Expected only one disassembly result but got 0
+```
+
+- Actual, ARMV8A_AARCH64_HALFFP: compiles; listing line `aese	v1.16b, v0.16b` (also with the Android platform option). ARMV8A_AARCH64: compiles, no `aese` (the branch folds away there).
+
+### Expected vs actual
+
+- Expected: on ARMV9A, where `IsNeonCryptoSupported` folds to constant true (B06-F02), the call compiles to `aese` as it does on ARMV8A_AARCH64_HALFFP; or, if ARMV9A does not provide AES, `IsNeonCryptoSupported` is false there and the branch folds away.
+- Actual (ARMV9A): the Burst Inspector reports `Burst.Backend.CompilerBackendException: Cannot select: intrinsic %llvm.aarch64.crypto.aese` (repro project, above); standalone `bcl.exe --platform=Android --target=ARMV9A` reports "Burst internal compiler error: ... Cannot select: intrinsic %llvm.aarch64.crypto.aese" (G14-F03). ARMV8A_AARCH64_HALFFP: compiles.
+- Finding's mechanism note (not confirmed in Burst's source): in LLVM's AArch64 feature model Armv9-A does not include the optional AES/SHA crypto features, while Burst's ARMV9A target (the Manual: ARMV8A_HALFFP plus SVE2) reports crypto as supported to C#.
+
+### Workaround
+
+Do not tick ARMV9A in Burst AOT Settings for a project that calls the Neon AES intrinsics; keep ARMV8A_AARCH64_HALFFP as the highest Android Arm64 target.
+
+### Open
+
+- The Burst Inspector reports the same error as `bcl.exe` (repro project). The Android player build with ARMV9A ticked in Burst AOT Settings was not tried (a Gradle build may download dependencies); whether it fails or the method falls back is open.
+- Other Burst versions not tested; SHA intrinsics on ARMV9A not tested.
+
+## 2. Burst: negated 0/1 compare inside a binary operator fails LLVM module verification
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 internal compiler error "Both operands to a binary operator are not of the same type!" for `-(a < b ? 1 : 0) & x`; player build fails, Editor silently runs the job as managed code
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; Windows x64 Mono player build and Editor (Burst JIT); first seen with standalone `bcl.exe` (the I15 probe compiled for X64_SSE2, X64_SSE4, AVX2 and ARMV8A_AARCH64; I15-F08 does not say which of these failed; C# 9 compiled by the Editor's Roslyn 4.10).
+- Findings: I15-F08 (bcl, minimal variants), V23-F15 (player build and Editor); merged rule BURST-30; repro project verified 2026-12-21.
+- Existing reports: Unity Issue Tracker "Both operands to a binary operator are not of the same type": 0 results; "Burst internal compiler error": no match (see report 1). No match.
+
+### Repro project
+
+Folder `bug-repros/02-burst-negated-compare`.
+
+Files:
+
+- `Assets/Repro/MaskRepro.cs` (the job; `M23.Managed` is a `[BurstDiscard]` flag that shows whether the job ran as managed code):
+
+```csharp
+using Unity.Burst;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+
+public static class M23
+{
+    [BurstDiscard] public static void Managed(ref bool m) => m = true;
+}
+
+[BurstCompile]
+public unsafe struct MaskJob : IJob
+{
+    public int A, B, X; [NativeDisableUnsafePtrRestriction] public long* O;
+    public void Execute() { int m = -(A < B ? 1 : 0) & X; bool mg = false; M23.Managed(ref mg); O[0] = m; O[1] = mg ? 1 : 0; }
+}
+```
+
+- `Assets/Repro/MaskRunner.cs`:
+
+```csharp
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+
+public class MaskRunner : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        var o = (long*)UnsafeUtility.Malloc(16, 8, Allocator.Persistent);
+        new MaskJob { A = 1, B = 2, X = 0x55, O = o }.Run();
+        Debug.Log($"MaskJob m={o[0]} ranManaged={o[1] == 1}");
+        UnsafeUtility.Free(o, Allocator.Persistent);
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no references needed):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `MaskRunner`, nothing else.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest; no `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` needed). Burst 2.0.0 is built in.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Scripting backend Mono and Development Build off (fresh defaults). Unsafe code through the asmdef; Player > Allow unsafe code stays off.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1. The Console already shows the Burst error once the scripts compile (Burst compiles the job in the background).
+2. Open `Assets/Repro.unity`, enter Play mode, read the Console.
+3. File > Build Profiles > Windows (x64, Development Build off) > Build, into a folder outside the project.
+
+Batch check (the scene and the Play mode run used temporary Editor scripts, removed afterwards; Play mode: a batch-mode Editor with `Assets/Repro.unity` open entered Play mode, waited 8 s and exited; the final build check ran on the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+```
+
+Check:
+
+- Expected: the job compiles with Burst; Play mode logs `MaskJob m=85 ranManaged=False`; the build succeeds.
+- Actual, Editor (Console / Editor log), at script compile and again in Play mode:
+
+```
+Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!
+MaskJob m=85 ranManaged=True
+```
+
+- Actual, Windows x64 Mono player build (non-development): Unity exit code 1, 0 compile errors;
+
+```
+UnityEditor.Build.BuildFailedException: Burst compiler failed running
+Error: Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!
+Build Finished, Result: Failure.
+```
+
+- Control (verification only, reverted): with the workaround form `(A < B ? -1 : 0) & X` the same Play mode run logged `MaskJob m=85 ranManaged=False` twice, so `ranManaged=True` above is the fallback after the compile error, not Burst's asynchronous compile.
+
+### Expected vs actual
+
+- Expected: the job compiles with Burst; `m` = 85 (`0x55`).
+- Actual, Windows x64 Mono player build: `Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!` and the build fails (`Build Finished, Result: Failure.`, repro project above).
+- Actual, Editor: the same error in the Console; the job ran as managed code (`ranManaged=True`) and returned 85, the correct value. Control: the same job in the workaround form, with no Burst error in the project, ran as Burst on the first Play mode run; that matches V23-F06's error-free case. V23-F06's other observation, an error-free job of the same compile batch dragged to managed code by a failing one, was not tested (the project holds one job) (V34-F02).
+- Actual, `bcl.exe` (I15-F08): LLVM module verification reports an `and` between an i32 and an i1. It fails for `<`, `>`, `==` on int and for unsigned compares, with `and`, `add` and `xor` consuming the negated value. Roslyn compiles `cond ? 1 : 0` to a bare compare (`clt`, `cgt`, `ceq`, `clt.un`, `cgt.un`), so the IL is compare, `neg`, binary operator.
+- Shapes that compiled (I15-F08): returning the negated value directly, `0 - c`, `cond ? -1 : 0`, using the 0-or-1 value without negation, and storing the 0-or-1 value in a local first (IL `stloc`/`ldloc`).
+
+### Workaround
+
+Write `cond ? -1 : 0`, or store the 0-or-1 value in a local before negating it.
+
+### Open
+
+- IL2CPP player build not tried (V23-F15 built Mono); other Burst versions not tested. Why the compare's boolean type survives `neg` was not confirmed in Burst's source.
+
+## 3. IL2CPP internal error on `Unsafe.Unbox<T>` with a generic T
+
+- Where to file: Unity Bug Reporter, area IL2CPP.
+- Title: IL2CPP player build fails with "IL2CPP Internal Error: Attempt to access method info data on ... when no method info would be passed in" for `Unsafe.Unbox<T>` inside any generic method or generic type
+- Versions: Unity 6000.6.11f1, il2cpp.exe of that Editor; IL2CPP Release (per V17-F04 the conversion step does not depend on Master or Release; Master not built), Windows x64, managed stripping Minimal, API compatibility .NET Standard; Mono player runs every form.
+- Findings: J09-F10 (CommunityToolkit.HighPerformance 8.4.2 `Box<T>.GetReference`), J09-F17 (generic method), V17-F04 (generic class and struct parameters, unused member of a used generic type); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Existing reports: Unity Issue Tracker "Unsafe.Unbox": 0 results; "Attempt to access method info data": 1 result (an open IL2CPP issue about "fatal error C1001" with Visual Studio 2026, unrelated). No match.
+
+### Repro project
+
+Folder `bug-repros/03-il2cpp-unsafe-unbox` (the smallest form, J09-F17 and the V17-F04 control).
+
+Files:
+
+- `Assets/UnboxRepro.cs`:
+
+```csharp
+using System.Runtime.CompilerServices;
+using UnityEngine;
+
+public class UnboxRepro : MonoBehaviour
+{
+    static ref T UnboxM<T>(object o) where T : struct => ref Unsafe.Unbox<T>(o);
+
+    void Start()
+    {
+        object m = 41; UnboxM<int>(m)++;
+        Debug.Log($"unbox method int={(int)m}");
+    }
+}
+```
+
+- `Assets/Main.unity`: one GameObject `UnboxRepro` holding the `UnboxRepro` component.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules). No asmdef.
+
+Settings changed from a fresh project:
+
+- Player > Other Settings (Standalone): Scripting Backend IL2CPP (`scriptingBackend: Standalone: 1`), C++ Compiler Configuration Release (`il2cppCompilerConfiguration: Standalone: 1`), Managed Stripping Level Minimal (`managedStrippingLevel: Standalone: 4`). API Compatibility Level is the fresh default (.NET Standard).
+- Build Settings scene list: `Assets/Main.unity`.
+- Development Build off (fresh default).
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (Windows Build Support (IL2CPP) installed).
+2. File > Build Profiles > Windows (active platform; Architecture x64) > Build, to any folder outside the project.
+3. The build fails; the Console shows the IL2CPP internal error below.
+4. Control: Edit > Project Settings > Player > Other Settings > Scripting Backend: Mono, build and run; the player log (`Player.log` in `LocalLow\DefaultCompany\03-il2cpp-unsafe-unbox`) prints `unbox method int=42`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildTarget Win64 -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+```
+
+Check:
+
+- Expected: the build succeeds and the player prints `unbox method int=42`, as the Mono player does.
+- Actual: Unity exits with code 1 after about 57-69 s (whole batch run); the Editor log shows:
+
+```
+Error: IL2CPP error for method 'T& UnboxRepro::UnboxM(System.Object)' in assembly '<project>\Library\Bee\artifacts\WinPlayerBuildProgram\ManagedStripped\Assembly-CSharp.dll'
+System.InvalidOperationException: IL2CPP Internal Error: Attempt to access method info data on T& UnboxRepro::UnboxM<System.Int32>(System.Object) for T with Method when no method info would be passed in
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.AssertMissedHiddenMethodInfoCollection(MemberReference, GenericContextUsage) + 0x1fc
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.GetRGCTXAccess(TypeReference, MethodReference) + 0x8c
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.RetrieveType(TypeReference, MethodReference, Func`1, Func`2, Func`2, RuntimeGenericContextInfo, GenericSharingAnalysisResults) + 0x27
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.TypeInfoFor(TypeReference, TypeDataRequired) + 0x10a
+   at Unity.IL2CPP.IntrinsicRemap.GetUnsafeUnboxArguments(IGeneratedMethodCodeWriter, IntrinsicRemap.IntrinsicCall, ResolvedMethodInfo, MethodReference, RuntimeMetadataSupport) + 0xbf
+...
+Build Finished, Result: Failure.
+```
+
+- Control (same project, Scripting Backend Mono, same command): `Build Finished, Result: Success.`, exit 0; the player started with `-batchmode -nographics -logFile <log>` logged `unbox method int=42` (it does not quit by itself).
+
+### Other failing forms (V17-F04, not in the repro project)
+
+Each built alone, they fail the same way:
+
+```csharp
+public sealed class UBoxC<T> where T : struct
+{
+    public readonly object Box;
+    public UBoxC(T v) { Box = v; }
+    public static ref T Get(object o) => ref System.Runtime.CompilerServices.Unsafe.Unbox<T>(o);
+    public ref T Ref => ref System.Runtime.CompilerServices.Unsafe.Unbox<T>(Box);
+}
+public struct UBoxS<T> where T : struct { public static ref T Get(object o) => ref System.Runtime.CompilerServices.Unsafe.Unbox<T>(o); }
+public sealed class UBoxI<T> where T : struct { public readonly object Box; public UBoxI(T v) { Box = v; } public ref T Ref => ref System.Runtime.CompilerServices.Unsafe.Unbox<T>(Box); }
+
+// callers, one per build:
+// object o = 41; UBoxC<int>.Get(o)++;
+// var b = new UBoxC<float>(1.5f); b.Ref += 1f;   // fails on UBoxC<System.Single>::Get, which this build never calls
+// object d = 2.0; UBoxS<double>.Get(d) *= 3.0;
+// var bi = new UBoxI<float>(1.5f); bi.Ref += 1f;
+```
+
+### Expected vs actual
+
+- Expected: the build succeeds and the player prints 42, as Mono does (Mono: 41 becomes 42, 1.5 becomes 2.5, 2 becomes 6).
+- Actual: the build fails in il2cpp conversion with the internal error shown under Repro project (there for `UnboxRepro::UnboxM<System.Int32>`, "for T with Method"). For a class or struct type parameter the message ends "for T with Type when no method info would be passed in", naming e.g. ``Probe/UBoxC`1<System.Int32>::Get(System.Object)`` (V17-F04; `Probe` was the probe's class name).
+- A concrete `Unsafe.Unbox<int>(object)` converts and runs (J09-F10). A library that wraps `Unsafe.Unbox` generically breaks the build as soon as the type is instantiated: CommunityToolkit.HighPerformance 8.4.2 `Box<int> b = 41; b.GetReference()++;` fails with the same error on ``T& CommunityToolkit.HighPerformance.BoxExtensions::GetReference<System.Int32>(...)`` (J09-F10).
+
+### Workaround
+
+In code that must build with IL2CPP, call `Unsafe.Unbox<T>` only with a concrete value type, in no generic method and in no member of a generic class or struct; otherwise unbox with a `(T)obj` cast (a copy) or keep the value in a class field.
+
+### Open
+
+- Other Unity versions not checked; Master configuration not built; platforms other than Windows x64 not built for this repro. The repro project holds only the smallest form; the class and struct forms above were built in V17-F04.
+- The converter's source was not read; the RGCTX explanation is inferred from the error text and stack.
+
+## 4. Test Framework: every test player is built with the Checked variant and explicit null checks, and nothing in the run output says so
+
+- Where to file: Unity Bug Reporter, package Test Framework (`com.unity.test-framework` 1.8.0); the run-info part concerns Performance Testing (`com.unity.test-framework.performance` 6.6.0).
+- Title: Test Framework 1.8.0 builds every test player with the Checked managed code variant and explicit null checks, overriding the project's Release variant, while the run info reports only "Development": false
+- Versions: Unity 6000.6.11f1, Test Framework 1.8.0 (Editor built-in), Performance Testing 6.6.0; Windows x64 players, Mono and IL2CPP Master; batch mode `-runTests -testPlatform StandaloneWindows64`.
+- Findings: V19-F05 (step 2 and step 5); related V11-F01, O02-F09, O02-F10, Z001-F01; repro project verified 2026-12-21 (Mono; the last run on the delivered folder).
+- Existing reports: Unity Issue Tracker "test player explicit null checks": 0 results; "Managed Code Variant": 7 results, none about the Test Framework. No match.
+
+### Repro project
+
+Folder `bug-repros/04-testframework-checked-variant`.
+
+Files:
+
+- `Assets/Tests/VariantTests.asmdef`:
+
+```json
+{ "name": "VariantTests", "references": ["UnityEngine.TestRunner"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }
+```
+
+- `Assets/Tests/VariantTests.cs` (one play-mode test that logs the player's build symbols):
+
+```csharp
+using NUnit.Framework;
+using UnityEngine;
+
+public class VariantTests
+{
+    [Test]
+    public void LogBuildSymbols()
+    {
+        string defs = "";
+#if ENABLE_PROFILER
+        defs += "ENABLE_PROFILER ";
+#endif
+#if UNITY_INCLUDE_INSTRUMENTATION
+        defs += "UNITY_INCLUDE_INSTRUMENTATION ";
+#endif
+#if UNITY_ENABLE_CHECKS
+        defs += "UNITY_ENABLE_CHECKS ";
+#endif
+#if DEBUG
+        defs += "DEBUG ";
+#endif
+        Debug.Log($"VARIANTPROBE isDebugBuild={Debug.isDebugBuild} defines=[{defs.Trim()}]");
+    }
+}
+```
+
+- `Assets/TestBuild/TestBuild.asmdef`:
+
+```json
+{ "name": "TestBuild", "references": ["UnityEditor.TestRunner", "UnityEngine.TestRunner"], "includePlatforms": ["Editor"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }
+```
+
+- `Assets/TestBuild/NonDevTestPlayer.cs` (makes the test player non-development and not auto-run, built to `Builds/TestPlayer/TestPlayer.exe`, logs what `ModifyOptions` sees; with the environment variable `REPRO_RELVAR=1` it sets the variant back to Release, the control):
+
+```csharp
+using System;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.TestTools;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+[assembly: TestPlayerBuildModifier(typeof(NonDevTestPlayer))]
+[assembly: PostBuildCleanup(typeof(NonDevTestPlayer))]
+
+public class NonDevTestPlayer : ITestPlayerBuildModifier, IPostBuildCleanup
+{
+    static bool s_Running;
+
+    public BuildPlayerOptions ModifyOptions(BuildPlayerOptions o)
+    {
+        o.options &= ~(BuildOptions.Development | BuildOptions.ConnectToHost | BuildOptions.AllowDebugging | BuildOptions.ConnectWithProfiler | BuildOptions.WaitForPlayerConnection | BuildOptions.EnableDeepProfilingSupport);
+        o.options &= ~BuildOptions.AutoRunPlayer;
+        o.locationPathName = "Builds/TestPlayer/TestPlayer.exe";
+        var nt = NamedBuildTarget.Standalone;
+        Debug.Log($"REPRO in ModifyOptions: variant={PlayerSettings.GetManagedCodeVariant(nt)} explicitNullChecks={EditorUserBuildSettings.explicitNullChecks}");
+        if (Environment.GetEnvironmentVariable("REPRO_RELVAR") == "1") { PlayerSettings.SetManagedCodeVariant(nt, ManagedCodeVariant.Release); EditorUserBuildSettings.explicitNullChecks = false; }
+        s_Running = true;
+        return o;
+    }
+
+    public void Cleanup()
+    {
+        // Exit on the next update (the pattern in TestPlayerBuildModifierAttribute's docs), so the launcher restores the project's variant first.
+        if (s_Running && Application.isBatchMode) EditorApplication.update += () => EditorApplication.Exit(0);
+    }
+}
+```
+
+- The `.meta` files Unity generated, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. No scene (the Test Framework makes its own).
+
+Packages: `com.unity.test-framework` 1.8.0 added to the manifest (resolves as `"source": "builtin"` from the Editor); everything else as `-createProject` wrote it (`com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules). Performance Testing is not in the project.
+
+Settings changed from a fresh project: Player > Other Settings (Standalone) > Managed Code Variant: Release (`managedCodeVariant: Standalone: 3`; fresh projects store `{}`). Explicit null checks off and scripting backend Mono are the fresh defaults.
+
+Steps (command line, Editor closed; the Editor UI route, Window > General > Test Runner > play mode > run in a Windows player, was not exercised: with the modifier the player does not start by itself, so it would be started by hand as in step 2, and its log is `Player.log` in `LocalLow\DefaultCompany\04-testframework-checked-variant`):
+
+1. `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform StandaloneWindows64 -logFile <editor log>`. The Editor builds the test player to `<project>/Builds/TestPlayer/TestPlayer.exe` and exits with 0 (about 45 s with an existing Library).
+2. `<project>/Builds/TestPlayer/TestPlayer.exe -batchmode -nographics -logFile <player log>`. It runs the test, logs the line, then keeps running: close it.
+3. Control: delete `Builds`, `set REPRO_RELVAR=1` in the same prompt, repeat steps 1 and 2.
+
+Each run leaves an `Assets/InitTestScene<guid>.unity` (+ `.meta`), because the Editor exits before the run ends; delete it afterwards.
+
+Batch check: the commands in steps 1 and 2.
+
+Check:
+
+- Expected: the test player uses the project's Release variant (no variant symbols), or the run output says that the variant and explicit null checks were overridden.
+- Actual, Editor log (what `ITestPlayerBuildModifier.ModifyOptions` sees although the project stores Release):
+
+```
+REPRO in ModifyOptions: variant=Checked explicitNullChecks=True
+Build Finished, Result: Success.
+```
+
+  Player log:
+
+```
+VARIANTPROBE isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]
+```
+
+  The Editor log has no other line naming the managed code variant or explicit null checks.
+- Control (`REPRO_RELVAR=1`): Editor log `REPRO in ModifyOptions: variant=Checked explicitNullChecks=True` (the modifier then sets Release); player log `VARIANTPROBE isDebugBuild=False defines=[]`.
+- After each run `ProjectSettings.asset` still stores `managedCodeVariant: Standalone: 3` (the launcher restored it).
+
+### Expected vs actual
+
+- Expected: the test player uses the project's Release variant (no variant symbols), or the override is reported in the run output.
+- Actual: Test Framework 1.8.0's `PlayerLauncherContextSettings` (`UnityEditor.TestRunner/TestLaunchers/PlayerLauncherContextSettings.cs` L98-103) calls `PlayerSettings.SetManagedCodeVariant(target, ManagedCodeVariant.Checked)` (source comment: "Test players should have checks enabled so assertions fire") and sets `EditorUserBuildSettings.explicitNullChecks = true` for every test player, restoring both afterwards in `Dispose` (L125-126). The override is already in place when `ITestPlayerBuildModifier.ModifyOptions` runs (`variant=Checked explicitNullChecks=True`, repro project). The non-development players built from the Release-variant project logged `isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]` (Mono and IL2CPP Master). The Performance Testing run info (`##performancetestruninfo2:` in the player's NUnit XML) carried `"Development":false` and no managed code variant, IL2CPP code generation, C++ compiler configuration, explicit null checks, stripping level or Burst settings.
+- Setting `PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ManagedCodeVariant.Release)` and `explicitNullChecks = false` inside `ModifyOptions` produced players with `defines=[]`; the launcher's cleanup still restored the project's values. That holds only if the modifier's `IPostBuildCleanup.Cleanup` exits the Editor on the next update (as the delivered `NonDevTestPlayer` does): with an immediate `EditorApplication.Exit(0)` in `Cleanup`, the Editor quit inside `ExecutePostBuildCleanupMethods`, before `PlayerLauncherContextSettings.Dispose` ran (`PlayerLauncher.cs` L63-84), and the forced value was saved into the project (`managedCodeVariant: Standalone: 1`, Checked).
+- Consequence seen in V19-F05: in Checked non-development players `Is.Not.AllocatingGCMemory()` passed an allocating canary, and `.GC()` failed its test with `[Assert] GC.Alloc ProfilerRecorder must be valid for the GC measurements`.
+
+### Workaround
+
+In an `ITestPlayerBuildModifier.ModifyOptions`, set the managed code variant back to Release and `EditorUserBuildSettings.explicitNullChecks = false`; if the modifier's cleanup exits the Editor, exit on the next update so the launcher restores the project's values first; record the build settings from the build script (for example a `StreamingAssets` JSON), not from the run info.
+
+### Open
+
+- Whether the Test Framework documentation states this override was not checked by the findings, so the report does not claim it is undocumented; it asks that the override be visible in the run output or controllable.
+- Whether a test player started with `AutoRunPlayer` (Test Runner default, Development on) behaves differently was not part of V19-F05; only non-development players were checked for the symbols.
+- The repro project ran Mono only; IL2CPP Master (V19-F05) was not repeated. The run-info part (Performance Testing 6.6.0, `##performancetestruninfo2:`) is not in the project: it needs a second package, a `[Test, Performance]` test and a player-side `ITestRunCallback` that saves the NUnit XML (V19's route).
+
+## 5. Profiling Core 1.0.3: `ProfilerMarker<TP1..TP3>` and `ProfilerCounter<T>` constructors crash Instrumented non-development players
+
+- Where to file: Unity Bug Reporter, package Profiling Core (`com.unity.profiling.core` 1.0.3); possibly also the engine's `ProfilerUnsafeUtility.SetMarkerMetadata`.
+- Title: Constructing `ProfilerMarker<T>` (1-3 parameters) or `ProfilerCounter<T>` from Profiling Core 1.0.3 crashes a non-development Instrumented-variant player with an access violation in `ProfilerUnsafeUtility.SetMarkerMetadata`
+- Versions: Unity 6000.6.11f1, Profiling Core 1.0.3; Windows x64 players, Mono and IL2CPP Master, non-development, managed code variant Instrumented; players started with `-batchmode -nographics`.
+- Findings: V21-F04 (runs and package source), V19-F03 (`CreateMarker` returns a null marker in a non-development player); repro project verified 2026-12-21 (Mono; twice, the second time on the delivered folder).
+- Existing reports: Unity Issue Tracker "SetMarkerMetadata", "ProfilerMarker crash" and "ProfilerMarker Instrumented": 0 results each; "Profiling Core": 98 results, none about these constructors in the first page (Profiler window and module issues). No match found.
+
+### Repro project
+
+Folder `bug-repros/05-profiling-core-marker-crash`.
+
+Files:
+
+- `Assets/Repro/PcRepro.cs` (one object per player start, chosen with `-case`, default `c1`; `Step` appends a line to the steps file, `-steps`, default `steps.txt` in `Application.persistentDataPath`, before and after each risky call, so a crash still shows the last step reached):
+
+```csharp
+using System;
+using System.IO;
+using Unity.Profiling;
+using UnityEngine;
+
+public class PcRepro : MonoBehaviour
+{
+    static string Arg(string name, string def) { var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1]; return def; }
+    static string s_Steps;
+    static void Step(string s) { File.AppendAllText(s_Steps, s + Environment.NewLine); Debug.Log(s); }
+
+    void Start()
+    {
+        s_Steps = Arg("-steps", Path.Combine(Application.persistentDataPath, "steps.txt"));
+        string g = Arg("-case", "c1");
+        Step($"supported={UnityEngine.Profiling.Profiler.supported} plainHandle={new ProfilerMarker("Repro.Info").Handle != IntPtr.Zero}");
+        Step("step " + g + " before construct");
+        switch (g)
+        {
+            case "c1": { var m = new ProfilerMarker<int>("Repro.C1", "i"); Step("step c1 constructed"); m.Begin(1); m.End(); break; }
+            case "c2": { var m = new ProfilerMarker<int, int>("Repro.C2", "i", "n"); Step("step c2 constructed"); m.Begin(1, 2); m.End(); break; }
+            case "c3": { var m = new ProfilerMarker<int, int, float>("Repro.C3", "i", "n", "f"); Step("step c3 constructed"); m.Begin(1, 2, 1.5f); m.End(); break; }
+            case "cnt": { var c = new ProfilerCounter<int>(ProfilerCategory.Scripts, "Repro.Cnt", ProfilerMarkerDataUnit.Count); Step("step cnt constructed"); c.Sample(5); break; }
+            case "cntv": { var c = new ProfilerCounterValue<int>("Repro.CntV"); Step("step cntv constructed"); c.Value = 5; c.Sample(); break; }
+        }
+        Step("step " + g + " done");
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Main.unity`: one GameObject `PcRepro` holding the `PcRepro` component.
+- The `.meta` files (`Assets/Repro.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. No Editor script: the variant is set in Player settings.
+
+Packages: `com.unity.profiling.core` 1.0.3 as a registry reference (`"com.unity.profiling.core": "1.0.3"`; `packages-lock.json` records `"source": "registry"`); everything else as `-createProject` wrote it (`com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
+
+Settings changed from a fresh project:
+
+- Player > Other Settings (Standalone) > Managed Code Variant: Instrumented (`managedCodeVariant: Standalone: 2`; fresh projects store `{}`).
+- Build Settings scene list: `Assets/Main.unity`.
+- Development Build off and Scripting Backend Mono: fresh defaults.
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1. Edit > Project Settings > Player > Other Settings shows Managed Code Variant Instrumented.
+2. File > Build Profiles > Windows (Development Build off) > Build, to a folder outside the project.
+3. Start the built player (double-click, or from a prompt with `-batchmode -nographics -case c1`). It crashes at once; the crash log and `Player.log` in `LocalLow\DefaultCompany\05-profiling-core-marker-crash` show `SetMarkerMetadata` under `PcRepro:Start ()`; `steps.txt` in that folder ends at `step c1 before construct`.
+4. Repeat with `-case c2`, `c3`, `cnt` (crash) and `cntv` (runs, quits).
+5. Control: set Managed Code Variant to Release, build, run `-case c1`: no crash.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildTarget Win64 -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+<outside>\p.exe -batchmode -nographics -logFile <player log> -case c1 -steps <file>     (then c2, c3, cnt, cntv)
+```
+
+Check:
+
+- Expected: construction succeeds; without a profiler the marker is inert, as a plain `ProfilerMarker` is.
+- Actual (Instrumented, non-development, Mono):
+
+| case | exit code | last line in the steps file |
+| --- | --- | --- |
+| c1 `ProfilerMarker<int>` | -1073741819 | `step c1 before construct` |
+| c2 `ProfilerMarker<int, int>` | -1073741819 | `step c2 before construct` |
+| c3 `ProfilerMarker<int, int, float>` | -1073741819 | `step c3 before construct` |
+| cnt `ProfilerCounter<int>` | -1073741819 | `step cnt before construct` |
+| cntv `ProfilerCounterValue<int>` | 0 | `step cntv done` |
+
+  Every crashing run's steps file starts with `supported=False plainHandle=False`. Player log, c1 (addresses differ per run; c2, c3 and cnt show the same two `SetMarkerMetadata` frames):
+
+```
+Crash!!!
+...
+0x00007FF8B4735728 (UnityPlayer) (function-name not available)
+0x0000014F5422A1EA (UnityEngine.CoreModule) (wrapper managed-to-native) Unity.Profiling.LowLevel.Unsafe.ProfilerUnsafeUtility:SetMarkerMetadata_Injected (intptr,int,UnityEngine.Bindings.ManagedSpanWrapper&,byte,byte)
+0x0000014F5422A093 (UnityEngine.CoreModule) Unity.Profiling.LowLevel.Unsafe.ProfilerUnsafeUtility:SetMarkerMetadata (intptr,int,string,byte,byte)
+0x0000014F542252DB (Assembly-CSharp) PcRepro:Start ()
+```
+
+- Control (Release variant, same project and command): `c1` and `cnt` exit 0 with `step ... constructed` and `step ... done`.
+
+### Expected vs actual
+
+- Expected: construction succeeds; in a player without a profiler connection the marker is inert, as a plain `ProfilerMarker` is.
+- Actual (Mono and IL2CPP Master in V21-F04, Mono in the repro project; non-development, Instrumented): `ProfilerMarker<int>`, `<int, int>`, `<int, int, float>` and `ProfilerCounter<int>` each crash the player at construction: exit code -1073741819 (access violation), the step file stops at "before construct", and the crash stack in the player log has `ProfilerUnsafeUtility.SetMarkerMetadata` (Mono: `SetMarkerMetadata_Injected` wrapper) directly under the method that holds the inlined constructor. A static class with such markers in static fields crashes in its static constructor. `ProfilerCounterValue<int>` runs.
+- Runs: Development Build with the Release variant (Mono, IL2CPP Master) and non-development Release variant (Mono) run every case.
+- Package source (1.0.3 tarball, `Runtime/`): every constructor of `ProfilerMarker<TP1>` (`ProfilerMarker1Param.cs` L48-49, L65-66), `ProfilerMarker<TP1, TP2>` (`ProfilerMarker2Params.cs` L63-65, L83-85), `ProfilerMarker<TP1, TP2, TP3>` (`ProfilerMarker3Params.cs` L69-72, L92-95) and `ProfilerCounter<T>` (`ProfilerCounter.cs` L44-45) calls `ProfilerUnsafeUtility.SetMarkerMetadata(m_Ptr, ...)` right after `m_Ptr = ProfilerUnsafeUtility.CreateMarker(...)`, inside `#if ENABLE_PROFILER`, with no test of `m_Ptr`. Both Instrumented players report `Profiler.supported` False and a zero handle for a plain `ProfilerMarker` (V19-F03); the Instrumented variant defines `ENABLE_PROFILER`, so the constructor bodies compile in.
+
+### Workaround
+
+Do not construct these types in Instrumented non-development builds: guard them with `#if DEVELOPMENT_BUILD || UNITY_EDITOR`, or use a wrapper that checks `CreateMarker`'s result before `SetMarkerMetadata`.
+
+### Open
+
+- Only Profiling Core 1.0.3 was checked. Whether the fix belongs in the package (check `m_Ptr`) or in the engine (`SetMarkerMetadata` accepting the null marker) is Unity's call; the finding names both.
+- The Release-variant non-development check ran on Mono only. The repro project ran Mono only; IL2CPP Master (V21-F04) was not repeated.
+
+## 6a. Enter Play Mode settings: `EditorSettings.enterPlayModeOptionsEnabled` reads False while the file stores 1
+
+- Where to file: Unity Bug Reporter, area Editor (Enter Play Mode settings / scripting).
+- Title: `EditorSettings.enterPlayModeOptionsEnabled` returns False for a project whose `EditorSettings.asset` stores `m_EnterPlayModeOptionsEnabled: 1`
+- Versions: Unity 6000.6.11f1 Windows Editor; in V22-F07 also projects created with 6000.1.3f1, 6000.3.22f1 and 6000.4.1f1, read before and after upgrading to 6000.6.11f1.
+- Findings: V22-F07; repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Split from the combined draft 6 (Mark, 2026-12-21): this is the bug report (the API disagrees with the file); the documentation part is report 6b.
+- Existing reports (related, not duplicates): Unity Issue Tracker "enterPlayModeOptionsEnabled": 2 results. UUM-138521 "EnterPlayModeOptions doesn't take effect if user manually modifies m_EnterPlayModeOptionsEnabled to 0" (Fixed in 6000.6.0a4, 6000.5.0b5, 6000.4.5f1, 6000.3.14f1, 6000.0.74f1; its actual-result note says enabled/disabled options are no longer a concept), https://issuetracker.unity.com/issues/7424/enterplaymodeoptions-doesnt-take-effect-if-user-manually-modifies-menterplaymodeoptionsenabled-to-0 . The second result, UUM-168515, is cited in report 6b.
+
+### Repro project
+
+Folder `bug-repros/06a-epm-options-enabled-false`.
+
+Files:
+
+- `Assets/Editor/EpmRepro.cs` (an Editor script is needed: no Editor UI shows `enterPlayModeOptionsEnabled`):
+
+```csharp
+using UnityEditor;
+using UnityEngine;
+
+public static class EpmRepro
+{
+    // Menu for the Editor UI; batch mode: -executeMethod EpmRepro.Log -quit
+    [MenuItem("Repro/Log Enter Play Mode Settings")]
+    public static void Log()
+    {
+        Debug.Log($"EPMREPRO editor={Application.unityVersion} enterPlayModeOptionsEnabled={EditorSettings.enterPlayModeOptionsEnabled} enterPlayModeOptions={EditorSettings.enterPlayModeOptions} ({(int)EditorSettings.enterPlayModeOptions})");
+    }
+}
+```
+
+- The `.meta` files (`Assets/Editor.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*` as `-createProject` wrote them.
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
+
+Settings changed from a fresh project: none. The point is the created project's own `ProjectSettings/EditorSettings.asset`, which stores:
+
+```
+  m_EnterPlayModeOptionsEnabled: 1
+  m_EnterPlayModeOptions: 0
+```
+
+Steps (Editor UI):
+
+1. Open `ProjectSettings/EditorSettings.asset` in a text editor: `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+2. Open the project with 6000.6.11f1. Menu Repro > Log Enter Play Mode Settings.
+3. The Console shows `EPMREPRO editor=6000.6.11f1 enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -createProject <project> -quit
+(add Assets/Editor/EpmRepro.cs)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod EpmRepro.Log -logFile <log> -quit
+```
+
+Check:
+
+- Expected: `enterPlayModeOptionsEnabled` returns True, matching the stored `m_EnterPlayModeOptionsEnabled: 1`, or the documentation says what the property returns now.
+- Actual (Editor log, both runs):
+
+```
+EPMREPRO editor=6000.6.11f1 enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)
+```
+
+  The file is unchanged after the run. The script compiles without warnings.
+
+### Expected vs actual
+
+- File (the `-createProject` projects of all four Editor versions, V22-F07): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+- API: `enterPlayModeOptionsEnabled=False enterPlayModeOptions=None` in the creating Editor, and again in 6000.6.11f1 after upgrading the 6000.1/6000.3/6000.4 projects (file unchanged by the upgrade; V22-F07). Expected: the API value matches the stored 1, or the documentation says what the property returns now.
+- In 6000.6.11f1 the property carries no `[Obsolete]` attribute (reflection on `UnityEditor.CoreModule.dll`: only `StaticAccessorAttribute("GetEditorSettings()")`).
+
+### Workaround
+
+Read `EditorSettings.enterPlayModeOptions` (or Project Settings > Editor > Enter Play Mode Settings), not `enterPlayModeOptionsEnabled`; in report 6b's runs `enterPlayModeOptions` matched the observed behaviour.
+
+### Open
+
+- Whether `enterPlayModeOptionsEnabled` is meant to be obsolete in 6.x (UUM-138521's note says enabled/disabled options are no longer a concept) is open; it is not marked `[Obsolete]` in 6000.6.11f1.
+- The repro project checks only the 6000.6.11f1 `-createProject` project; the upgraded 6000.1/6000.3/6000.4 projects (V22-F07) were not re-checked.
+
+## 6b. Documentation: projects created with `-createProject` in 6000.6.11f1 reload the domain on entering Play mode, against the Manual's statement for 6.5
+
+- Where to file: Unity Bug Reporter, documentation report on the Manual pages `domain-reloading`, `configurable-enter-play-mode` and `UpgradeGuideUnity65` (which Bug Reporter area takes documentation reports was not checked).
+- Title: The Manual says entering Play mode does not reload the domain by default from 6.5, but a project created with `-createProject` in 6000.6.11f1 stores `m_EnterPlayModeOptions: 0` and reloads the domain, while the bundled URP Blank template stores `DisableDomainReload`
+- Versions: Unity 6000.6.11f1 Windows Editor; in V22-F07 also project creation with 6000.1.3f1, 6000.3.22f1 and 6000.4.1f1.
+- Findings: V22-F07, V24-F09 (bundled Hub templates); A01-F21 (the Manual's statement); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Split from the combined draft 6 (Mark, 2026-12-21): this is the documentation report (the default depends on how the project was created); the API part is report 6a.
+- Existing reports (related, not duplicates): UUM-168515 "Enter Play Mode switches to Reload Scene only when opening a project whose EditorSettings.asset has no Enter Play Mode fields" (Open; reproducible 6000.7.0b7 and later, not with 6000.6.11f1; cites a 7000.0 release note that the new default applies only to projects without an `EditorSettings.asset`), https://issuetracker.unity.com/issues/29433/enter-play-mode-switches-to-reload-scene-only-when-opening-a-project-whose-editorsettingsasset-has-no-enter-play-mode-fields (found with the "enterPlayModeOptionsEnabled" search, see 6a). "domain reload default new project": 16 results, no match.
+
+### Repro project
+
+Folder `bug-repros/06b-createproject-domain-reload-docs`.
+
+Files:
+
+- `Assets/Scripts/ReloadProbe.cs` (a static counter that no code resets, logged on every Play mode entry: without a domain reload the second entry logs `enter #2`, with one it logs `enter #1` again):
+
+```csharp
+using UnityEngine;
+
+public static class ReloadProbe
+{
+    // Never reset by code: it keeps counting across Play sessions only if entering Play mode does not reload the domain.
+    static int s_Session;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        s_Session++;
+        Debug.Log($"RELOADPROBE enter #{s_Session}");
+    }
+}
+```
+
+- The `.meta` files (`Assets/Scripts.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*` as `-createProject` wrote them. No scene needed (an untitled scene works).
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
+
+Settings changed from a fresh project: none. The created project's `ProjectSettings/EditorSettings.asset` stores `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 0` (`EnterPlayModeOptions.None`: domain and scene reload).
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (it opens an untitled scene).
+2. Press Play; the Console shows `RELOADPROBE enter #1`. Stop.
+3. Press Play again; the Console shows `RELOADPROBE enter #1` again: the domain was reloaded, against the Manual's "off by default from 6.5".
+4. Edit > Project Settings > Editor > Enter Play Mode Settings shows the project's setting (stored as `m_EnterPlayModeOptions: 0`).
+5. Optional comparison: close the Editor, replace `ProjectSettings/EditorSettings.asset` with the one inside the Editor's bundled URP template (`Editor/Data/Resources/PackageManager/ProjectTemplates/com.unity.template.urp-blank-17.2.6.tgz` in the Editor install, path `package/ProjectData~/ProjectSettings/EditorSettings.asset`, which stores `m_EnterPlayModeOptions: 1`), repeat steps 2 and 3: the second entry logs `enter #2`.
+
+Batch check (`EpmTwice.Run` is a verification-only Editor script, not in the project: copied to `Assets/Editor/` for each run and removed afterwards; it logs `EditorSettings.enterPlayModeOptions`, opens an empty scene, enters and exits Play mode twice, and quits the Editor):
+
+```
+Unity.exe -batchmode -createProject <project> -quit
+(add Assets/Scripts/ReloadProbe.cs)
+Unity.exe -batchmode -projectPath <project> -executeMethod EpmTwice.Run -logFile <log>     (no -quit; the driver exits)
+```
+
+Check:
+
+- Expected (Manual, A01-F21): a new 6.6 project does not reload the domain on entering Play mode; or the Manual says which projects get the new default.
+- Actual, `-createProject` project (Editor log, both runs):
+
+```
+EPMTWICE editor=6000.6.11f1 enterPlayModeOptions=None (0)
+Begin MonoManager ReloadAssembly
+RELOADPROBE enter #1
+Begin MonoManager ReloadAssembly
+RELOADPROBE enter #1
+EPMTWICE done
+```
+
+- Comparison, the same project with the URP Blank template's `EditorSettings.asset` (file restored afterwards), no `Begin MonoManager ReloadAssembly` between the two entries:
+
+```
+EPMTWICE editor=6000.6.11f1 enterPlayModeOptions=DisableDomainReload (1)
+RELOADPROBE enter #1
+RELOADPROBE enter #2
+EPMTWICE done
+```
+
+### Expected vs actual
+
+- File (the `-createProject` projects of all four Editor versions, V22-F07): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+- Behaviour in a fresh 6000.6.11f1 `-createProject` project: the domain reloads on every Play mode entry (repro project above; in V22-F07 the C# 9 module initializer also ran again before each entry). The Manual (A01-F21) says entering Play mode does not reload the domain by default from 6.5. Expected: either no reload for a new 6.6 project, or the Manual says which projects get the new default.
+- The two Hub templates bundled with 6000.6.11f1 (`com.unity.template.urp-blank-17.2.6`, `com.unity.template.2d-cross-platform-2d-7.0.0`) store `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 1` (`DisableDomainReload`); a project with the URP template's `EditorSettings.asset` read `True` / `DisableDomainReload` (V24-F09) and did not reload the domain (V24-F09, repro project). So the default depends on how the project was created.
+
+### Workaround
+
+Do not rely on a default: check Project Settings > Editor > Enter Play Mode Settings, or set `EditorSettings.enterPlayModeOptions` explicitly.
+
+### Open
+
+- The Hub's own project creation from the templates was not run (template files read; their settings file tested in another project).
+- Other Editor versions (6000.1.3f1, 6000.3.22f1, 6000.4.1f1) were not re-run in the repro project.
+
+## 7. Burst: reading a `static readonly string` in a job crashes release players
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst job that reads a `static readonly string` (through `Debug.Log` or a `FixedString64Bytes` assignment) crashes Windows x64 Mono and IL2CPP Master release players with an access violation in Burst's static initializer and no build diagnostic; in the Editor the job throws `NullReferenceException`
+- Versions: Unity 6000.6.11f1, Burst 2.0.0 AOT (default targets; the players ran the AVX2 code; safety checks off in the player), `com.unity.collections` 6.6.0; Windows x64 players, non-development, Mono and IL2CPP Master; Editor: Burst JIT, default Editor Burst options (safety checks on). Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V23-F02 (players and Editor); B03-F09 (mechanism from the compile-time evaluator); merged rule BURST-04; repro project verified 2026-12-21 (final check on the delivered folder).
+- Existing reports: Unity Issue Tracker "static readonly string Burst": 0 results. No match.
+
+### Repro project
+
+Folder `bug-repros/07-burst-static-readonly-string`.
+
+Files:
+
+- `Assets/Repro/StrRepro.cs` (the job; `Kind` 0 is the `const string` control; `M23.Managed` is a `[BurstDiscard]` flag that shows whether the job ran as managed code):
+
+```csharp
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+
+public static class M23
+{
+    [BurstDiscard] public static void Managed(ref bool m) => m = true;
+}
+
+public static class Str23 { public static readonly string S = "v23 static readonly"; public const string C = "v23 const"; }
+
+[BurstCompile]
+public unsafe struct StrJob : IJob
+{
+    public int Kind; [NativeDisableUnsafePtrRestriction] public long* O;
+    public void Execute()
+    {
+        FixedString64Bytes f = default;
+        if (Kind == 0) { Debug.Log(Str23.C); f = Str23.C; }
+        else if (Kind == 1) Debug.Log(Str23.S);
+        else if (Kind == 2) f = Str23.S;
+        O[2] = f.Length; long b = 0; for (int i = 0; i < math.min(f.Length, 8); i++) b |= (long)f[i] << (8 * i); O[3] = b;
+        bool mg = false; M23.Managed(ref mg); O[0] = 1; O[1] = mg ? 1 : 0;
+    }
+}
+```
+
+- `Assets/Repro/StrRunner.cs` (the serialized `Kind` is the Play mode default; a player's `-kind N` argument overrides it):
+
+```csharp
+using System;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+
+public class StrRunner : MonoBehaviour
+{
+    public int Kind; // Play mode default; a player's -kind argument overrides it
+
+    unsafe void Start()
+    {
+        var a = Environment.GetCommandLineArgs(); int kind = Kind;
+        for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-kind") kind = int.Parse(a[i + 1]);
+        var o = (long*)UnsafeUtility.Malloc(32, 8, Allocator.Persistent);
+        Debug.Log($"before Run kind={kind}");
+        new StrJob { Kind = kind, O = o }.Run();
+        var bytes = new byte[8]; for (int i = 0; i < 8; i++) bytes[i] = (byte)(o[3] >> (8 * i));
+        Debug.Log($"after Run kind={kind} burst={o[1] == 0} fixedLen={o[2]} first8={System.Text.Encoding.ASCII.GetString(bytes).Replace('\0', '.')}");
+        UnsafeUtility.Free(o, Allocator.Persistent);
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef`:
+
+```json
+{
+    "name": "Repro",
+    "references": ["Unity.Burst", "Unity.Collections", "Unity.Mathematics"],
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `StrRunner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages (registry): `com.unity.collections` 6.6.0 and `com.unity.mathematics` 1.4.0 added to the fresh manifest. UPM resolves with them `com.unity.burst` 2.0.0 (the shim), `com.unity.test-framework` 1.8.0, `com.unity.test-framework.performance` 6.6.0, `com.unity.nuget.mono-cecil` 1.11.6 and `com.unity.ext.nunit` 2.1.0.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity`; `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. The delivered project stays on Mono (default), Development Build off, default Burst AOT targets (no `BurstAotSettings_*.json`).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 and open `Assets/Repro.unity`.
+2. Editor: select `Runner`, set `Kind` to 0, 1 or 2 in the Inspector, enter Play mode and read the Console.
+3. Mono player: File > Build Profiles > Windows (x64, Development Build off) > Build, into a folder outside the project. Run `p.exe -kind 0 -logFile k0.log`, then `-kind 1`, then `-kind 2`, one process each.
+4. IL2CPP player: Player Settings > Other Settings > Scripting Backend IL2CPP, C++ Compiler Configuration Master; build and run as in step 3.
+
+Batch check (the scene and the Editor Play mode runs, with `-kind N` on the Editor command line, used temporary Editor scripts, removed afterwards; for IL2CPP, `ProjectSettings.asset` was temporarily set to `scriptingBackend: Standalone: 1`, `il2cppCompilerConfiguration: Standalone: 2` and restored; the final Mono check ran on the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\mono\p.exe -logFile <log> -quit
+p.exe -kind <0|1|2> -logFile <log>     (one process per kind, 90 s limit)
+```
+
+Check:
+
+- Expected: kinds 1 and 2 behave like kind 0, or the build reports that the static field cannot be read.
+- Kind 0 (control), Mono and IL2CPP players and Editor: `v23 const`, then `after Run kind=0 burst=True fixedLen=9 first8=v23 cons`; exit code 0.
+- Kinds 1 and 2, Mono and IL2CPP Master players: the log ends after `before Run kind=1` (or `kind=2`); exit code -1073741819 (0xC0000005, access violation); the build logs have no Burst error or warning. Player log (the same frames in both backends, in all six crashing runs and the final check):
+
+```
+before Run kind=1
+Crash!!!
+...
+0x00007FF8DD0B709F (lib_burst_generated) burst.initialize.statics.baf840f8150b604b0fd300ceb19dd50e_avx2
+0x00007FF8DD0B9BD7 (lib_burst_generated) 7948d2da5a93e951608e01728621f39c
+```
+
+- Kinds 1 and 2, Editor Play mode: no crash; the job throws, and the runner then prints leftovers of the uninitialized `Malloc` buffer (the job stopped before writing them):
+
+```
+before Run kind=1
+System.NullReferenceException: Object reference not set to an instance of an object
+This Exception was thrown from a job compiled with Burst, which has limited exception support.
+0x00007ff942ef14ce (ntdll) KiUserExceptionDispatcher
+0x00007ff8b3521423 (Unity) DebugStringToFilePostprocessedStacktrace
+...
+after Run kind=1 burst=False fixedLen=4294967295 first8=........
+```
+
+  (Kind 1 as shown; for kind 2 the fault is inside the Burst job's `Execute` itself.)
+
+### Expected vs actual
+
+- Expected: kinds 1 and 2 behave like the `const string` control (kind 0), or the build reports that the static field cannot be read.
+- Kind 0 (control): the log shows `v23 const`; `FixedString64Bytes` length 9, first bytes `v23 cons`.
+- Kinds 1 and 2, players: the process dies with an access violation in `burst.initialize.statics...` inside `lib_burst_generated` (repro project above). The build log has no Burst error or warning for this job. V23-F02 recorded exit code 139 for both backends (V23's run files do not record how it was read, and no V23 log contains "segmentation fault", V34-F05); the repro project's Mono and IL2CPP players exit with -1073741819 (0xC0000005) and log `Crash!!!` without that text.
+- Kinds 1 and 2, Editor: no crash; the job throws `System.NullReferenceException` "thrown from a job compiled with Burst" (repro project). V23-F02's Editor runs threw the same exception: it is in all four of V23's Editor logs for kinds 1 and 2, and V23-F02's "FixedString of length 0" was its harness's result buffer, cleared before the job (V34-F05).
+- B03-F09's mechanism (not re-read in V23): the compile-time evaluator's object address for the string leaks into the generated code as a constant pointer (0x100A, length read from 0x1008) in the never-mapped lowest 64 KB. The faulting address was not read in V23 or in the repro project; the repro project's top Burst frame is the static initializer `burst.initialize.statics..._avx2`.
+
+### Workaround
+
+Use `const string`, or pass the text in through a job field (`FixedString`) set on the main thread.
+
+### Open
+
+- Only Windows x64 players were run; other platforms and Burst versions not tested.
+- Why V23-F02 recorded exit code 139 while the repro project shows 0xC0000005 was not checked: V23's run files do not record its players' exit codes. The Editor half is answered (V34-F05): the job throws `NullReferenceException` in the Editor in both runs, and V23's empty FixedString was the harness's cleared buffer.
+- Development players and the forced-safety-checks player variant were built in V23 for other probes; whether they crash for this job is not stated in V23-F02.
+
+## 8. CA1873 (NetAnalyzers 10.0.405) flags every `LogCritical` call with arguments, whatever `max_log_level` says
+
+- Status: Not filed (Mark, 2026-12-21): fixed on dotnet/sdk main by PR #54891. The text below is kept as a record; no repro project.
+- Where to file: GitHub `dotnet/sdk` (the NetAnalyzers source moved to `src/Microsoft.CodeAnalysis.NetAnalyzers` there; `dotnet/roslyn-analyzers` is archived). Checked read-only with `gh`.
+- Existing reports and fixes:
+  - https://github.com/dotnet/sdk/issues/53006 "Unexpected CA1873 warnings since 10.0.103" (closed 2026-02-13). Its comments show the same pattern (flagged at all levels except Warning and Error); a maintainer called the Critical case unexpected, and the issue was closed with the cited diagnostics described as by design.
+  - https://github.com/dotnet/sdk/pull/54891 "CA1873: Fix log level comparison" (merged into `main` 2026-07-16, milestone 11.0-preview7): changes `logLevel < LogLevelCritical` to `logLevel <= LogLevelCritical`, because the `<` "inadvertantly prevents critical log messages from ever being excluded" by `max_log_level`. This is the Critical defect V24-F02 saw. `gh search prs CA1873 --repo dotnet/sdk` found no `release/10.0.x` backport of it (the only CA1873 backport found is #51839 for #51818).
+  - Literal and other cheap arguments being flagged: by design per the maintainers (https://github.com/dotnet/sdk/pull/53027 closed unmerged: the `params object?[]` array is allocated even when logging is off; https://github.com/dotnet/sdk/issues/51903 closed). Not a bug to report.
+  - https://github.com/dotnet/sdk/issues/50893 (open, guarded non-extension calls) and https://github.com/dotnet/roslyn-analyzers/issues/7690 (open, `IsEnabled` guard): different cases.
+- Recommendation: no new bug report; the Critical defect is already fixed on `main`. Option for Mark: a short issue asking for a 10.0.x servicing backport of #54891 (draft below).
+- Versions: Microsoft.CodeAnalysis.NetAnalyzers 10.0.405 (nuget.org), imported into Unity 6000.6.11f1 as a `RoslynAnalyzer` DLL; Unity compiles with Roslyn 4.10, C# 9; `Microsoft.Extensions.Logging` as Unity 6.6 provides it (its version is not recorded in the findings). With NetAnalyzers 9.0.12 the same code gives no CA1873.
+- Findings: V24-F02.
+
+### Draft issue text (only if Mark wants the backport request)
+
+Title: Backport "CA1873: Fix log level comparison" (#54891) to 10.0.x
+
+> With Microsoft.CodeAnalysis.NetAnalyzers 10.0.405, CA1873 reports `LogCritical(...)` and `Log(LogLevel.Critical, ...)` calls that pass arguments at every `dotnet_code_quality.CA1873.max_log_level` value we tried (default, `warning`, `Trace`), while `LogWarning` and `LogError` follow the setting. #54891 fixes this on `main` (milestone 11.0-preview7). Could it be backported to a 10.0.x servicing release?
+>
+> Repro (`.globalconfig` with `is_global = true`, `dotnet_diagnostic.CA1873.severity = warning`, `dotnet_code_quality.CA1873.max_log_level = Trace`):
+>
+> ```csharp
+> using Microsoft.Extensions.Logging;
+>
+> public sealed class LogLevels
+> {
+>     private readonly ILogger _logger;
+>     public LogLevels(ILogger logger) { _logger = logger; }
+>
+>     public void Run(LogLevel level)
+>     {
+>         _logger.LogTrace("t {X}", "a");
+>         _logger.LogDebug("d {X}", "a");
+>         _logger.LogInformation("i {X}", "a");
+>         _logger.LogWarning("w {X}", "a");
+>         _logger.LogError("e {X}", "a");
+>         _logger.LogCritical("c {X}", "a");
+>         _logger.Log(LogLevel.Warning, "lw {X}", "a");
+>         _logger.Log(LogLevel.Error, "le {X}", "a");
+>         _logger.Log(LogLevel.Critical, "lc {X}", "a");
+>         _logger.Log(level, "lv {X}", "a");
+>         if (_logger.IsEnabled(LogLevel.Information)) _logger.LogDebug("g {X}", "a");
+>     }
+> }
+> ```
+>
+> Expected with `max_log_level = Trace`: CA1873 only on `LogTrace`. Actual: CA1873 on `LogTrace`, `LogCritical`, `Log(LogLevel.Critical, ...)` and `Log(level, ...)` (a `LogLevel` parameter, which the analyzer always checks). With `max_log_level = warning`: `LogTrace`, `LogDebug`, `LogInformation`, `LogWarning`, `Log(LogLevel.Warning, ...)`, both Critical forms and `Log(level, ...)` are flagged, `LogError` forms are not. With the default: Trace, Debug, Information and both Critical forms and `Log(level, ...)`.
+
+### Open
+
+- V24-F02 ran inside Unity's compile only; the same code was not built with `dotnet build`. Before posting, run it once in a plain .NET project with NetAnalyzers 10.0.405 (or the current 10.0.x).
+- Whether a 10.0.x release after 10.0.405 already contains the fix was not checked (only the PR search above).
+
+## 9. Burst `alignr_epi8` / `mm256_alignr_epi8`: operand order reversed against Intel's `_mm_alignr_epi8`, XML docs copy Intel's wording
+
+- Where to file: Unity Bug Reporter, area Burst (behaviour or documentation).
+- Title: Burst `Ssse3.alignr_epi8(a, b, n)` and `Avx2.mm256_alignr_epi8(a, b, n)` treat `a` as the low block (reverse of Intel's `_mm_alignr_epi8`) in both Burst-compiled and managed code, while the XML documentation copies Intel's description
+- Versions: Unity 6000.6.11f1, Burst 2.0.0, x86-64; Burst job in the Editor (Burst JIT), Burst Inspector (AVX2, X64_SSE4) and Burst's managed implementation; Mono and IL2CPP Master Windows x64 players (through the validator below). Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V25-F15 (with V25-F14); repro project verified 2026-12-21.
+- Filing (Mark, 2026-12-21): a new report that cites UUM-161683.
+- Existing reports: Unity Issue Tracker "alignr": 1 result, related: UUM-161683 "Ssse3.alignr_epi8 and Avx2.mm256_alignr_epi8 return the bytes of the wrong operand when Burst's managed reference implementation is used" (Burst; Open for 7.0.X, In Progress for 7.1.X, Fixed in 6000.7.1f1; reproducible with 6000.0.0f1, 6000.7.0b10, 7000.0.0a16), https://issuetracker.unity.com/issues/27322/ssse3alignrepi8-and-avx2mm256alignrepi8-return-the-bytes-of-the-wrong-operand-when-bursts-managed-reference-implementation-is-used . Its title names only the managed reference implementation; in V25-F15 (6000.6.11f1) the Burst-compiled job and the managed call returned the same bytes (both reversed against Intel). Whether UUM-161683's fix changes the Burst-compiled order too is not known; 6000.7.1f1 was not tested.
+
+### Repro project
+
+Folder `bug-repros/09-burst-alignr-order`.
+
+Files:
+
+- `Assets/Repro/AlignRepro.cs` (`a` = bytes 0..31, `b` = bytes 100..131; `alignr_epi8(a, b, 15)` and `mm256_alignr_epi8(a, b, 15)` in a Burst job, `alignr_epi8` again in managed code; `AlignFlag.Managed` is a `[BurstDiscard]` flag in byte `O[48]`, so the log line shows whether the job ran as Burst):
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+using static Unity.Burst.Intrinsics.X86;
+using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAttribute;
+
+public static class AlignFlag { [BurstDiscard] public static void Managed(ref bool m) => m = true; }
+
+[BurstCompile(CompileSynchronously = true)] public unsafe struct AlignJob : IJob
+{
+    [NP] public byte* A, B, O;
+    public void Execute() { if (Ssse3.IsSsse3Supported) Sse2.storeu_si128(O, Ssse3.alignr_epi8(Sse2.loadu_si128(A), Sse2.loadu_si128(B), 15)); if (Avx2.IsAvx2Supported) Avx.mm256_storeu_si256(O + 16, Avx2.mm256_alignr_epi8(Avx.mm256_loadu_si256(A), Avx.mm256_loadu_si256(B), 15)); bool mg = false; AlignFlag.Managed(ref mg); O[48] = (byte)(mg ? 1 : 0); }
+}
+
+public class AlignRepro : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        var a = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var b = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var r = (byte*)UnsafeUtility.Malloc(49, 16, Allocator.Persistent);
+        for (int i = 0; i < 32; i++) { a[i] = (byte)i; b[i] = (byte)(100 + i); }
+        new AlignJob { A = a, B = b, O = r }.Run();
+        var m = Unity.Burst.Intrinsics.X86.Ssse3.alignr_epi8(*(Unity.Burst.Intrinsics.v128*)a, *(Unity.Burst.Intrinsics.v128*)b, 15);
+        Debug.Log($"alignr burst128: {r[0]},{r[1]},{r[2]} burst256 lane0: {r[16]},{r[17]} lane1: {r[32]},{r[33]} managed128: {m.Byte0},{m.Byte1},{m.Byte2} jobRanManaged={r[48] == 1}");
+        UnsafeUtility.Free(a, Allocator.Persistent); UnsafeUtility.Free(b, Allocator.Persistent); UnsafeUtility.Free(r, Allocator.Persistent);
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no `Unity.Burst` reference needed: Burst is built into the engine and no `com.unity.burst` package is installed):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `AlignRepro`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest; no `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` needed). Burst 2.0.0 is built in.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity`; `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Burst left enabled (default). Unsafe code through the asmdef. The 256-bit line needs an AVX2 CPU.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 and open `Assets/Repro.unity`.
+2. Enter Play mode and read the Console.
+3. Optional: Jobs > Burst > Open Inspector, select `AlignJob - (IJob)`, target AVX2: the listing shows `vpalignr xmm0, xmm0, xmmword ptr [rdx], 15`, where `xmm0` holds `B` and `rdx` is `A`.
+
+Batch check (the scene, the Play mode run in a batch-mode Editor and the Inspector read through Burst's internal Inspector API used temporary Editor scripts, removed afterwards):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open: exit 0, 0 compile errors)
+```
+
+Check:
+
+- Expected (Intel `_mm_alignr_epi8(a, b, 15)` = `((a << 128) | b) >> 120`, `a` high): `b[15], a[0], a[1]` = 115, 0, 1; the same per 256-bit lane.
+- Actual (Console):
+
+```
+alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101 jobRanManaged=False
+```
+
+- Inspector, AVX2 target: `mov rdx, qword ptr [rcx]` (A), `mov rcx, qword ptr [rcx + 8]` (B), `vmovdqu xmm0, xmmword ptr [rcx]`, `vpalignr xmm0, xmm0, xmmword ptr [rdx], 15`, and the same with `ymm0`. X64_SSE4: `palignr xmm1, xmm0, 15`.
+
+### Expected vs actual
+
+- Expected (Intel `_mm_alignr_epi8(a, b, 15)`, pseudocode `((a << 128) | b) >> 120`, `a` high): `b[15], a[0], a[1]` = 115, 0, 1; per 256-bit lane the same.
+- Actual (the job ran as Burst, `jobRanManaged=False`): `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`, that is `((b << 128) | a) >> 8n`, `a` low. The Burst-compiled code and the managed call agree. In the AVX2 listing Burst passes `b` as `vpalignr`'s first source, which is the high block.
+- Docs: both XML summaries copy Intel's text ("Concatenate 16-byte blocks in a and b ..."), which does not say which block is high, so code ported from C with Intel's order compiles without a warning and gives plausible wrong results. V25-F14: a Keiser-Lemire UTF-8 validator written with simdjson's order (`alignr(input, prev, 15)`) rejected every valid non-ASCII input in the Editor and in Mono and IL2CPP Master players; `alignr(prev, input, 15)` fixed it.
+- Ask: either match Intel's operand order, or state in the XML docs and the Burst manual that `a` is the low block.
+
+### Workaround
+
+Swap the first two arguments when porting from Intel's intrinsics, and test ported kernels against a scalar reference on non-trivial input.
+
+### Open
+
+- The Neon `vextq_u8` form was not checked.
+- 6000.7.1f1 (UUM-161683's fix) was not tested; the job with Burst compilation turned off (Jobs > Burst > Enable Compilation, a per-user Editor preference) was not run in the repro project.
+
+## 10. Burst `burst_abort`: a feature-test ladder inside a loop silently compiles the whole method to an abort on some targets
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 silently replaces a whole job with `burst_abort` ("System.InvalidOperationException") when an `IsXxxSupported` test inside a loop has an `else` containing a loop, on targets where the test is false (and for some ladders where a test is true); no compile message, the player crashes
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; Burst Inspector machine code and unoptimized LLVM IR for X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32 (safety checks off; ARM64 output is the Windows-on-ARM64 object format, cross-checked with the Android platform option); a default-target Windows x64 Mono player (MB13 runner, repro project; V27/V31 also ran the real-world kernel in players); `IJob` jobs. Arm: compile only, no hardware run. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V27-F10 (first seen, STR-34 kernel), V31-F01 (isolation, small shapes MB1-MB7, MC1, MC3, MC4, player runs), V33-F01 to F04 (Arm targets, ladders MB13/MB17, hoisted forms, unoptimized IR); repro project verified 2026-12-21 (minimal shapes only; the MB13 runner added at Mark's request the same day).
+- Existing reports: Unity Issue Tracker "burst_abort": 2 results (a fixed Editor crash on quitting while Burst jobs run, and an unrelated Animation issue); "IsAvx2Supported" and "Burst IsNeonSupported": 0 results. No match.
+
+### Repro project
+
+Folder `bug-repros/10-burst-abort-ladder`. The minimal shapes alone reproduce the bug, in the Inspector and in a player, so the STR-34 kernel is not in the project (Mark, 2026-12-21: it goes in only if the minimal shapes do not reproduce).
+
+Files:
+
+- `Assets/Repro/AbortRepro.cs` (the five jobs MC4, MC1, MB7, MB17, MB13, from the V31 and V33 probes `V31M.cs` and `V33M.cs`, comments rewritten):
+
+```csharp
+using Unity.Burst;
+using Unity.Burst.Intrinsics;
+using Unity.Jobs;
+using Unity.Mathematics;
+using static Unity.Burst.Intrinsics.X86;
+using static Unity.Burst.Intrinsics.Arm;
+using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAttribute;
+
+// MC4: aborts on X64_SSE2, X64_SSE4 and every Arm target; AVX2 compiles
+[BurstCompile] public unsafe struct MC4 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx.IsAvxSupported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else { for (int k = 0; k < 4; k++) ((ulong*)(D + i))[k] = ((ulong*)(B + i))[k]; } } } }
+// MC1: MC4 with a straight-line else (no loop); no abort on any target
+[BurstCompile] public unsafe struct MC1 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx.IsAvxSupported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else { ulong* s = (ulong*)(B + i), d = (ulong*)(D + i); d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; } } } }
+// MB7: else behind Sse2.IsSse2Supported (constant true on x64); no abort on any target
+[BurstCompile] public unsafe struct MB7 : IJob { [NP] public byte* B; [NP] public long* O; public int Len; public void Execute() {
+    long n = 0;
+    for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); n += math.countbits((uint)Avx2.mm256_movemask_epi8(Avx2.mm256_cmpeq_epi8(a, new v256((byte)34)))); } else if (Sse2.IsSse2Supported) { for (int k = 0; k < 32; k++) n += B[i + k] == 34 ? 1 : 0; } }
+    O[0] = n; } }
+// MB17: SIMD-05's ladder inside the loop; aborts on every Arm target (ARM64: where Neon is true); x64 compiles
+[BurstCompile] public unsafe struct MB17 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
+// MB13: Sse2-first ladder inside the loop; aborts on X64_SSE2, X64_SSE4 and AVX2 (where its first test is true) and on ARMV7A_NEON32
+[BurstCompile] public unsafe struct MB13 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    for (int i = 0; i < Len; i += 32) { if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
+```
+
+- `Assets/Repro/MB13Runner.cs`:
+
+```csharp
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+
+public class MB13Runner : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        var b = (byte*)UnsafeUtility.Malloc(64, 16, Allocator.Persistent); var d = (byte*)UnsafeUtility.Malloc(64, 16, Allocator.Persistent);
+        for (int i = 0; i < 64; i++) { b[i] = (byte)i; d[i] = 0; }
+        Debug.Log("before MB13");
+        new MB13 { B = b, D = d, Len = 64 }.Run();
+        Debug.Log($"after MB13 d[63]={d[63]}");
+        UnsafeUtility.Free(b, Allocator.Persistent); UnsafeUtility.Free(d, Allocator.Persistent);
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no `Unity.Burst` reference needed: Burst is built into the engine):
+
+```json
+{
+    "name": "Repro",
+    "references": ["Unity.Mathematics"],
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `MB13Runner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages (registry): `com.unity.mathematics` 1.4.0 added (for `math.countbits` in MB7). UPM also resolves `com.unity.test-framework` 1.8.0 and `com.unity.ext.nunit` 2.1.0 from the fresh project's defaults. No `com.unity.burst` entry needed.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Default Burst AOT targets (no `BurstAotSettings_*.json`), scripting backend Mono, Development Build off; unsafe code through the asmdef (Player > Allow unsafe code stays off).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Jobs > Burst > Open Inspector, safety checks off.
+3. Select each job (`MC4 - (IJob)`, `MC1 - (IJob)`, `MB7 - (IJob)`, `MB17 - (IJob)`, `MB13 - (IJob)`). For each target X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32, search the assembly for `burst_abort`. A job counts as aborted when its code holds the abort string "System.InvalidOperationException" and a call to `burst_abort_Ptr` (the abort pointer is initialized in every job that uses intrinsics; only a call counts).
+4. MC4 on X64_SSE4: switch the view to unoptimized LLVM IR and find `BL.0056`.
+5. Player: File > Build Profiles > Windows (x64, Development Build off, default settings) > Build, into a folder outside the project. Run the built `.exe` (or `p.exe -logFile run.log`) on an x64 CPU. It dies right after `before MB13`; read the player log (`Player.log` in `LocalLow\DefaultCompany\10-burst-abort-ladder` without `-logFile`). MB13 aborts on every x64 target, so the CPU type does not matter.
+
+Batch check (the Inspector output was read through Burst's internal Inspector API, the method V33 used, from a temporary Editor script `InspectorDump`, removed afterwards; safety checks off, passed as a compile option; default platform; the scene was made with a temporary Editor script, removed before the build; the build and the player runs used the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs MC4,MC1,MB7,MB17,MB13 -dumpTargets X64_SSE2,X64_SSE4,AVX2,ARMV8A_AARCH64,ARMV8A_AARCH64_HALFFP,ARMV9A,ARMV7A_NEON32 -dumpOut <out> -logFile <log> -quit
+(the same with -dumpJobs MC4 -dumpTargets X64_SSE4 -dumpOpt 2 for the unoptimized IR)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit   (Build Finished, Result: Success, 0 compile errors, no Burst warning or error)
+p.exe -logFile <log>   (3 runs, 90 s limit each)
+```
+
+Check, Inspector:
+
+- Expected: every job compiles to code that runs the tier its tests select, or Burst reports a compile error.
+- Actual ("abort" as defined in step 3; no compile message appeared for any of these compiles):
+
+| job | X64_SSE2 | X64_SSE4 | AVX2 | ARMV8A_AARCH64 / _HALFFP / ARMV9A | ARMV7A_NEON32 |
+| --- | --- | --- | --- | --- | --- |
+| MC4 | abort | abort | none | abort | abort |
+| MC1 | none | none | none | none | none |
+| MB7 | none | none | none | none | none |
+| MB17 | none | none | none | abort | abort |
+| MB13 | abort | abort | abort | none | abort |
+
+- MC4 on X64_SSE4, the whole `Execute` body:
+
+```
+	push	rbp
+	sub	rsp, 32
+	lea	rbp, [rsp + 32]
+	lea	rcx, [rip + .Lburst.string.1ea13c7f7ea144ea32205d7ec317f39f]
+	lea	rdx, [rip + .Lburst.string.1909f56bfc062723c751e8b465ee728b]
+	call	qword ptr [rip + burst_abort_Ptr]
+```
+
+- MC4 unoptimized IR, X64_SSE4 (`@burst.string.1ea13c7f...` is `c"System.InvalidOperationException\00"`):
+
+```llvm
+BL.0000:                                          ; preds = %BL.entry
+  store i32 0, ptr %i, align 4, !dbg !53
+  store i32 0, ptr %i, align 4, !dbg !53
+  br label %BL.0056, !dbg !53
+
+BL.0056:                                          ; preds = %BL.0000
+  call x86_vectorcallcc void @burst_abort(ptr @burst.string.1ea13c7f7ea144ea32205d7ec317f39f, ptr @burst.string.1909f56bfc062723c751e8b465ee728b) #4, !dbg !53
+  unreachable, !dbg !53
+```
+
+Check, player (default Windows x64 Mono player, default Burst AOT targets, non-development, built from the delivered folder, run 3 times on the AVX2 CPU):
+
+- Expected: the player logs `before MB13`, then `after MB13 d[63]=63`, and exits with code 0.
+- Actual: all 3 runs exited with code 0x80000003; `after MB13` was never logged; the build log had no Burst warning or error. Player log:
+
+```
+before MB13
+System.InvalidOperationException: 
+This Exception was thrown from a job compiled with Burst, which has limited exception support. Turn off burst (Jobs -> Burst -> Enable Compilation) to inspect full exceptions & stacktraces. In this standalone build configuration burst will now abort the Application.
+Crash!!!
+0x00007FF93E2F18FE (lib_burst_generated) burst.initialize.statics.59c92a6ed350d9cffa7578ae81879aca_avx2
+0x00007FF93E2F1A37 (lib_burst_generated) a40228f6cb70edd6e7cc68f3cadd843e
+```
+
+### Expected vs actual
+
+Expected: every job compiles to code that runs the tier its tests select (or the plain tier), on every target, or Burst reports a compile error.
+
+Actual: the table and listings under Repro project ("abort" = the job's `Execute` holds only the abort call, the whole method is replaced; no compile message). Findings beyond the project:
+
+- MC4 and MC1 differ only in the `else` body: a 4-iteration `ulong` copy loop (no intrinsics) against the same four copies written straight-line. MB7 shows the same loop-bearing `else` compiles when it sits behind `Sse2.IsSse2Supported`, which is constant true on every x64 target; on the Arm targets MB7 stores 0 (the count is dropped, no tier's test is true). MB17 is SIMD-05's ladder (AVX2, SSE2, Neon, plain C#) and aborts on ARM64 where `Neon.IsNeonSupported` is true; MB13 aborts on x64 where its first test (`Sse2`) is true. On ARMV7A_NEON32, MB13 behaves as where `Neon.IsNeonSupported` is false. In V31/V33 two shapes not in the project compiled on every target: MC3 (the test outside the work loops, inside an outer repeat loop) and MB18 (the MB17 ladder hoisted out of the loop, see Workaround).
+- Unoptimized IR (V33-F04, X64_SSE4; ARMV8A_AARCH64 the same): in MC4 the `for` loop's condition block itself is the abort (`BL.0056` above), entered straight from the entry block, so every path passes it. In MC3 only `BL.000b`, the AVX branch behind the feature-test block, is an abort stub; the outer and inner loop-condition blocks (`BL.0062`, `BL.0055`) are ordinary code. In MC1, MB7 and MB8 every reached abort block sits behind a test that folds to false. So the decision is made in Burst's front end (IL to IR), before LLVM's optimization passes.
+- Player: the MB13 runner crashes a default-target player on an AVX2 CPU (repro project above), so the crash needs no special target setting. Real-world case (V27-F10, V31-F01 shape A0): the STR-34 two-stage JSON structural-character kernel, an `if (Avx2.IsAvx2Supported) { AVX2 masks } else { SSE2 masks }` test inside its 64-byte block loop, aborted on X64_SSE2 and X64_SSE4 in the Inspector; a Windows x64 Mono player built with only the X64_SSE4 Burst target crashed at the first call, 3 of 3 runs, exit code 0x80000003, while the default-target player (AVX2 code on this AVX2 CPU) ran correctly, 3 of 3.
+
+### Workaround
+
+Test the feature once outside the loop, one loop per tier (the MB18 form; dispatch at the Burst entry point), with a test on every tier and a plain C# last tier; then search the Burst Inspector output of every shipped target, ARM64 included, for a `burst_abort` call. In V33 this compiled without an abort on all seven targets in every tested shape, the STR-34 kernel included (JA11, JA12), at the same instruction count as the in-loop form. The in-loop `else if (Sse2.IsSse2Supported)` form avoided the abort for the x86-only ladders tested (MB7, MB8, the A1/A3 kernels with guarded helpers) but not for MB13, MB14, MB17 and MB19.
+
+MB18 (V33, not in the repro project), the MB17 ladder hoisted out of the loop:
+
+```csharp
+[BurstCompile] public unsafe struct MB18 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    if (Avx2.IsAvx2Supported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } }
+    else if (Sse2.IsSse2Supported) { for (int i = 0; i < Len; i += 32) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } }
+    else if (Neon.IsNeonSupported) { for (int i = 0; i < Len; i += 32) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } }
+    else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } }
+```
+
+### Open
+
+- Why the front end replaces MC4's loop-condition block and not MC3's, and what separates MB17/MB19 (abort on ARM64) from MB9/JA7 (no abort), were not isolated.
+- MC4 itself was not run in a player; the repro project's player crash uses MB13. IL2CPP players not run (same Burst code). No Arm hardware run; iOS not compiled.
+- Other Burst versions not tested.
+
+## 11. Burst: a NoInlining helper called from a static `[BurstCompile]` method gets a `noalias` clone and gives wrong results for overlapping input
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 marks a raw pointer parameter `noalias` in the clone of a `[MethodImpl(MethodImplOptions.NoInlining)]` helper made for a static `[BurstCompile]` caller when the other parameter is a by-value struct holding a pointer; overlapping input gives wrong results, while the same call from a job is correct
+- Versions: Unity 6000.6.11f1, Burst 2.0.0 (frontend 5e66a987, `burst-llvm-21`); Editor Play mode (default Burst settings, safety checks on) and a default-target Windows x64 Mono player (non-development; it picks the AVX2 target at run time), both from the repro project; V35 also ran the batch-mode Editor JIT with safety checks off and on and read the optimized IR from Unity's replayed AOT options and from standalone `bcl.exe`. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: B08-F11 (first seen, standalone `bcl.exe`, static entry points executed outside Unity), V23-F09 (not reproduced: every shape called from a job), V35-F01 (isolated: the caller kind decides; Editor and player runs, IR); repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, non-essential cookies rejected, not signed in): "noalias", "burst aliasing", "burst pointer struct", "burst static method" and "burst miscompile": 0 results; "NoInlining": 2 (a CS0104 ambiguous reference with `SkipLocalsInit`, Deep Profile on CoreCLR); "burst overlapping": 1 (VFX Graph debug info); "burst vectorized": 3 (a `ReadOnlySpan<T>.IndexOf` exception, a `Span.Fill()` crash, an Animation window crash); "burst wrong result": 6 (F16C and `alignr_epi8` managed reference implementations, collection-expression spans, Burst Inspector names, SSE4.2 `cmpestr*` flags, a VFX HLSL macro). No match.
+
+### Repro project
+
+Folder `bug-repros/11-burst-noalias-static-caller`. One helper, one static Burst caller, one job caller as the control, a runner and a scene; from V35's `Alias23.cs` cases E2 (static) and J23b (job). These files use LF line endings.
+
+Files:
+
+- `Assets/Repro/NoAliasRepro.cs`:
+
+```csharp
+using System.Runtime.CompilerServices;
+using Unity.Burst;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+
+// A struct that holds a pointer, passed by value next to a raw pointer.
+public unsafe struct B3 { public float* P; }
+
+[BurstCompile]
+public static unsafe class NoAliasRepro
+{
+    // Shift loop b.P[i] = src[i]. Called with b.P = buf + 1, src = buf and buf[i] = i, the loop must give 0,0,0,...
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void Copy(B3 b, float* src) { for (int i = 0; i < 64; i++) b.P[i] = src[i]; }
+
+    // Static Burst entry point, called directly from managed code: gives 0,0,1,2,3,...
+    [BurstCompile(CompileSynchronously = true)]
+    public static void StaticCaller(float* dst, float* src) { Copy(new B3 { P = dst }, src); src[70] = RanManaged(); }
+
+    // 0 when running as Burst code, 1 when running as managed code ([BurstDiscard] code is left out of Burst code).
+    public static float RanManaged() { float m = 0; SetManaged(ref m); return m; }
+    [BurstDiscard] static void SetManaged(ref float m) => m = 1;
+}
+
+// The same call from a Burst job: gives 0,0,0,...
+[BurstCompile(CompileSynchronously = true)]
+public unsafe struct JobCaller : IJob
+{
+    [NativeDisableUnsafePtrRestriction] public float* Dst, Src;
+    public void Execute() { NoAliasRepro.Copy(new B3 { P = Dst }, Src); Src[70] = NoAliasRepro.RanManaged(); }
+}
+```
+
+- `Assets/Repro/Runner.cs`:
+
+```csharp
+using System.Text;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+
+public class Runner : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        float* buf = (float*)UnsafeUtility.Malloc(80 * sizeof(float), 64, Allocator.Persistent);
+        for (int c = 0; c < 2; c++)
+        {
+            for (int i = 0; i < 80; i++) buf[i] = i;
+            buf[70] = -1;
+            if (c == 0) NoAliasRepro.StaticCaller(buf + 1, buf);
+            else new JobCaller { Dst = buf + 1, Src = buf }.Run();
+            var sb = new StringBuilder(c == 0 ? "static caller" : "job caller").Append(": managed=").Append(buf[70]).Append(" out=");
+            for (int i = 0; i < 12; i++) sb.Append(buf[i]).Append(',');
+            Debug.Log(sb.ToString());
+        }
+        UnsafeUtility.Free(buf, Allocator.Persistent);
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no references: Burst is built into the engine, and every type used is in the engine modules):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `Runner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh project's manifest, unchanged; UPM also resolves `com.unity.test-framework` 1.8.0 and `com.unity.ext.nunit` 2.1.0 from its defaults). No `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` entry needed.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Default Burst AOT targets (no `BurstAotSettings_*.json`; the build's `lib_burst_generated.txt` lists `X64_SSE2` and `AVX2` and `--global-safety-checks-setting=Off`), scripting backend Mono, Development Build off; unsafe code through the asmdef (Player > Allow unsafe code stays off). Burst menu settings unchanged: both entry points use `CompileSynchronously = true`, so the first Play mode call already runs Burst code.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 (Jobs > Burst > Enable Compilation on, the default).
+2. Open `Assets/Repro.unity`, press Play and read the Console. `managed=0` means the call ran as Burst code; `managed=1` (Burst compilation off) gives the correct result.
+3. Player: File > Build Profiles > Windows (x64, Development Build off, default settings) > Build, into a folder outside the project. Run the built `.exe` and read the player log (`Player.log` in `LocalLow\DefaultCompany\11-burst-noalias-static-caller`, or pass `-logFile run.log`): the same two lines as in the Editor.
+
+Batch check (the scene was made and Play mode was entered from a temporary Editor script `ReproCheck`, removed before the build: `MakeScene` creates the scene with `EditorSceneManager.NewScene`, adds the `Runner` GameObject, saves it and sets `EditorBuildSettings.scenes`; `Play` opens the scene, sets `EditorApplication.isPlaying = true` and exits the Editor after 60 Play mode updates; the build, the player runs and the final open used the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.MakeScene -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.Play -logFile <log>   (Play mode in the batch-mode Editor; exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit   (Build Finished, Result: Success; 0 compile errors; no Burst warning or error)
+p.exe -batchmode -nographics -logFile <log>   (3 runs)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open: exit 0, 0 compile errors, no project file changed)
+```
+
+Check:
+
+- Expected (a sequential copy over the overlapping range): both lines `out=0,0,0,0,0,0,0,0,0,0,0,0,`.
+- Actual, Editor Play mode (default Burst settings, safety checks on) and the player (all 3 runs), the same two lines:
+
+```
+static caller: managed=0 out=0,0,1,2,3,4,5,6,7,8,9,10,
+job caller: managed=0 out=0,0,0,0,0,0,0,0,0,0,0,0,
+```
+
+### Expected vs actual
+
+Expected: a helper parameter is treated as possibly aliasing unless the code says otherwise (`[NoAlias]`), whatever kind of method calls the helper; the static caller gives the same result as the job caller.
+
+Actual: the static caller's result is a block copy (`buf[i] = i - 1`), as if `b.P` and `src` could not overlap; the job caller is correct. Findings beyond the project:
+
+- Optimized IR (V35-F01, Unity's player AOT options replayed, AVX2): the module holds two copies of the helper: `H1(%B3 %b, ptr %src)` with the vectorizer's `%diff.check = icmp ult i64 %0, 128` and a scalar fallback, called by the job entries, and `H1.1(%B3 %b, ptr noalias %src)`, a straight run of `<8 x float>` loads and stores, called by the static entries. The standalone compile of the same source (csc plus `bcl.exe --platform=Windows --target=AVX2`) gave the same split. No IR was taken from the repro project.
+- Shapes (V35-F01, Mono player AVX2 and Editor JIT with safety checks off and on): wrong for every static caller of `H1(B3 b, float* src)` (pointers made in Burst code from one buffer, passed in by the managed caller, or read from a `B3*` parameter) and of `H1n(B3 b, float* src, int n)`; `H4(NativeArray<float> d, float* src)` wrong too, except in the Editor with safety checks on (its indexer checks are in the loop). Correct from static callers: `H2(float* dst, float* src)` and `H3(B3 b, B3 c)`, which carry no `noalias`. Correct from job callers: `H1` with pointers from one job field or from two.
+- B08-F11 saw the `noalias` with standalone `bcl.exe` (static entry points executed outside Unity); V23-F09 called every shape from a job and did not reproduce it. The caller kind was the whole difference.
+
+### Workaround
+
+In V35 two raw pointer parameters (`H2`) or two struct parameters (`H3`) kept the overlap check from static callers, and every shape called from a job kept it. B08-F11: `Unity.Burst.CompilerServices.Aliasing.ExpectAliased(b.P, src)` inside the helper fails where Burst makes the assumption, so it can guard such helpers.
+
+### Open
+
+- Why the entry kind changes the clone's attributes was not isolated; V35-F01 notes the `!ubaa.` metadata differs between the two entry kinds (likely Burst's own aliasing pass).
+- IL2CPP players, X64_SSE2 and X64_SSE4 runs, `FunctionPointer<T>` calls and ARM64 not run.
+- Other Burst versions not tested.
