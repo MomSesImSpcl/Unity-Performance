@@ -402,6 +402,9 @@
   10,000-entity figures, `ecs-dots.md` names Entities 6.6.0. Also: `string-parsing.md` words the `string.Intern`
   cost, and `unity-performance-testing.md` adds that `WarmupCount` without `MeasurementCount` throws and moves
   allocation checks to the new topic `measurement/test-allocation-checks.md`. README topic count 358.
+- 2.15.55: `job-system.md` conditions the `IJobParallelForTransform` line: `Schedule` runs transforms sharing a root
+  on one thread, `ScheduleReadOnly` skips sorting and filtering (check `isValid`), and every `TransformAccess`
+  property is a native call (use the combined `Get/SetPositionAndRotation`); no file added or renamed.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
