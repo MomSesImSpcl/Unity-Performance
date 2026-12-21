@@ -5,7 +5,7 @@ Open only when the project ships on phones or tablets. General rules live in the
 ### Frame rate and budget
 
 - **Leave part of the frame time idle** so the chip can cool; how much is a rule of thumb to re-measure on each target device. Short peaks (cutscenes, loading) are fine, sustained ones trigger thermal throttling. Budget table: [frame budgets](../measurement/frame-budgets.md).
-- Unity defaults mobile to 30 fps and most mobile games target 30 (60 fps with that idle margin is hard and drains the battery about twice as fast). Set it with `Application.targetFrameRate`; lower it for static scenes and full-screen menus.
+- Unity defaults mobile to 30 fps and most mobile games target 30 (60 fps with that idle margin is hard and costs more battery and heat, by an amount that depends on device, content and thermal state). Set it with `Application.targetFrameRate`; lower it for static scenes and full-screen menus.
 - **Vsync is enforced by the device** whatever the Quality setting says. A frame that misses the refresh is held and shown again, so a near miss costs a whole refresh interval (60 to 30 fps), not a few ms.
 
 ### Project settings

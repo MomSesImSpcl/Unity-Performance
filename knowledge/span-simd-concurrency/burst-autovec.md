@@ -1,0 +1,9 @@
+## Burst auto-vectorization: loop conditions
+
+Split from [SIMD vectorization](simd.md) (Route C); confirm vector code in the Burst Inspector.
+
+- **Counter**: a unit-step `int` counter bounded by a count computed before the loop. `i += 2`, `i += 3` and `while (p < end)` pointer walks stay scalar; a short fixed inner loop inside a per-element loop blocks the outer loop until written out.
+- **Aliasing**: may-alias pointer pairs add runtime overlap checks: mark written pointers `[NoAlias]`, copy struct-held pointers into locals.
+- **Early exits**: searches vectorize only when LLVM sees the memory size and a constant maximum bound (`static readonly` arrays, `math.min(n, C)`-capped stack buffers); otherwise write multi-vector compares with `math.any` by hand.
+- **Reductions**: float reductions stay one serial chain in the default float mode on x86 (an in-order reduction on ARM): use several `float4` accumulators or `FloatMode.Fast` where the order may change. Integer reductions are split automatically only in loops Burst vectorizes: a `math.countbits` sum on X64_SSE4 stays one `popcnt` chain, and four accumulators ran it 2x faster (in cache, i7-5930K). `FloatMode.Deterministic` disables loop vectorization.
+- **Select stores**: the select-store form (load inputs unconditionally, write `o[i] = c ? a[i] : o[i]` or `math.select`) needs the whole range to be valid memory and no other thread writing those elements, because it rewrites every element. Conditional loads block vectorization on SSE4 and NEON (ARMV8A is the default Arm64 target; the 6.6 default x64 targets are X64_SSE2 and AVX2, and SSE2 was not probed), and conditional stores become a branch and a scalar store per lane there; on AVX2 they become masked stores, which are microcode (about 12 cycles each) on AMD Zen 1 to Zen 4. Where stores are rare the per-lane branch form can win; byte and short data get no masked store even on AVX2.

@@ -18,11 +18,13 @@ public static float SumSimd(ReadOnlySpan<float> data)
     for (; i < data.Length; i++) sum += data[i];        // scalar tail
     return sum;
 }
-// .NET 7+ gives finer control: the cross-platform Vector128/256/512<T> APIs
+// .NET 7+ gives finer control: the cross-platform Vector64/128/256<T> APIs (Vector512<T>: .NET 8+; none in Unity 6.6)
 // (Shuffle, Blend, and friends all have portable versions)
 ```
 
 Use several independent accumulators, combined pairwise after the loop: one (or unrolling into one) is a single dependency chain, which Burst does not reassociate or unroll, intrinsics included; likewise for scalar sums on Mono and IL2CPP ([loop transforms](../compiler-runtime/loop-transforms.md)).
+
+In Burst do the horizontal step once after the loop as a shuffle tree (`math.csum` is one; for 256-bit data add the halves first, as x86 horizontal adds work per 128-bit half); dot products and min/max trees: [Burst SIMD](burst-intrinsics.md).
 
 On CoreCLR, check the BCL first (`Span.IndexOf`, `SequenceEqual`, `TensorPrimitives`); Unity's class library against hand SWAR loops per backend: [SIMD patterns in managed code](simd-patterns.md).
 

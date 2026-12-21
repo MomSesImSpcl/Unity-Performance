@@ -6,10 +6,11 @@ Interlocked.Increment(ref count);                      // faster than lock, but 
 // → Better: accumulate per thread locally and merge at the end
 //   (eliminates the shared write entirely; for false sharing see [false sharing](../memory-layout/false-sharing.md))
 
-// Fine-grained spinning: lock (Monitor) is already good (it spins then escalates);
-// use SpinLock only for extremely short critical sections and only when measurement proves it wins.
+// Fine-grained spinning: lock (Monitor) is the default; on CoreCLR it spins then escalates,
+// on Unity a contended lock blocks at once; SpinLock beat it most at long holds there ([locks](concurrency-locks.md)).
 // Read-heavy: ReaderWriterLockSlim often loses to lock — measure first;
 // an immutable snapshot (replacing a volatile reference wholesale) is frequently the faster answer.
+// Publish it with Volatile.Write, read it once into a local with Volatile.Read ([memory model](concurrency-memory-model.md)).
 // In Unity contended ReaderWriterLockSlim and SpinWait waits fall back to Thread.Sleep(1).
 
 // The correct form of a parallel loop:
@@ -18,6 +19,10 @@ Parallel.For(0, n, () => 0L,                            // thread-local state
     local => Interlocked.Add(ref total, local));        // synchronize once, at the end
 // Task granularity: if a unit takes <1 μs, chunk manually (Partitioner.Create),
 // otherwise scheduling overhead dominates.
+// In Unity keep Parallel for editor tools or offline work (set MaxDegreeOfParallelism): it runs part
+// of the loop on the calling thread (from the main thread it blocks the frame, and main-thread-only APIs
+// or waits on the main thread fail or deadlock), allocates per call, competes with the job workers and
+// hangs on the Web. Per-frame data-parallel work: IJobFor/IJobParallelFor with Burst.
 
 // Async on hot paths:
 // ValueTask: use ValueTask<T> for high-frequency interfaces that usually complete synchronously,
@@ -33,6 +38,6 @@ Parallel.For(0, n, () => 0L,                            // thread-local state
 
 Unity 6.6 costs behind these comments, per backend: [concurrency and async costs](concurrency-async-costs.md).
 
-**`Volatile` and `Interlocked` per backend**: IL2CPP inlines `Volatile.*` and `Interlocked.CompareExchange`/`Exchange`; `Increment`, `Add`, `Read` and `Thread.Volatile*` are runtime calls, and every volatile access carries a full fence. On Windows x64 that fence is a locked instruction, called out of line in Release (with it `Volatile.Read` and `Volatile.Write` cost 17.6 and 21.0 ns against 0.61 on Mono, 17-21x a plain read) and inlined in Master, where one thread on a `long` static took, in ns per operation Mono / IL2CPP Master, 0.279 / 5.42 for a `Volatile.Read` loop, 1.83 / 5.45 for `Volatile.Write` and 5.35 / 5.52 for `Interlocked.Increment`: each volatile access costs about one `Interlocked.Increment`. Mono x64 compiles `Volatile.*` to plain accesses. On IL2CPP read a shared volatile value once per batch into a local and publish once per batch; fenced volatile accesses also false-share there like atomics ([false sharing](../memory-layout/false-sharing.md)). A misaligned `Interlocked` faults on ARM64 on both backends, except on LSE2 cores, where one inside a 16-byte block runs and one crossing a 16-byte boundary may fault or run: align atomics naturally.
+Locks and `SpinLock` in Unity: [locks](concurrency-locks.md); memory ordering, `Volatile` and `Interlocked` per backend: [memory model](concurrency-memory-model.md).
 
-Thread-count discipline: parallelism for CPU-bound work equals the physical core count (beyond that you're only buying context switches); outside Unity's main loop, use the Job System rather than starting your own threads (which fight the engine's worker threads).
+Thread-count discipline: parallelism for CPU-bound work equals the physical core count (beyond that you're only buying context switches) only as a starting point: Unity 6.6 keeps one job worker per logical processor minus one by default ([job scaling](../jobs-burst-dots/job-rules-and-scaling.md)) and on Android adapts the count at run time, big.LITTLE cores make core counts misleading, and AMD advises physical cores for gameplay only on Ryzen with 8 or more cores (all logical processors below that); outside Unity's main loop, use the Job System rather than starting your own threads (which fight the engine's worker threads).

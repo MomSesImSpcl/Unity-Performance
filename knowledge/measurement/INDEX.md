@@ -9,7 +9,8 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Native profilers](native-profilers.md): free tools, counters by OS and CPU vendor, symbols per backend, Mono JIT frames
 - [Standard data capture procedure](capture-procedure.md): on-device Development Build steps
 - [CPU-bound vs GPU-bound](cpu-vs-gpu-bound.md): the first split
-- [Permanent instrumentation: ProfilerMarker](profiler-marker.md): marking your code
+- [Permanent instrumentation: ProfilerMarker](profiler-marker.md): marking your code, costs, recorders
+- [Timestamp timing](profiler-timestamp.md): release players and jobs
 - [Memory leak localization](memory-leak-snapshots.md): two Memory Profiler snapshots
 - [Frame budgets and acceptance definition](frame-budgets.md): per device
 - [BenchmarkDotNet](benchmarkdotnet.md): .NET benchmarking standard
@@ -18,9 +19,10 @@ Acceptance targets, iron rules, diagnosis tree, profiling, benchmarking. Open on
 - [Release test players](release-test-players.md): Test Framework build modifier, deferred exit
 - [Common measurement traps](measurement-traps.md): Debug builds, warm-up, dead code, constant folding, scale, single runs
 - [More measurement traps](measurement-traps-more.md): Burst off, `NoOptimization`, timers, code placement, allocation timing
-- [Performance regression guardrails](perf-regression-guardrails.md): repeatable CI benchmarks, hotspot header comments
+- [Performance regression guardrails](perf-regression-guardrails.md): repeatable CI benchmarks, median interval comparison, numeric-equivalence tests, hotspot header comments
 - [Deep profiling](deep-profiling.md): when to use, cheaper options, build flag, command line, ring buffer size
-- [Profiler practice](profiler-practice.md): healthy capture signs, sampling vs instrumentation, Standalone Profiler, Profile Analyzer
+- [Profiler practice](profiler-practice.md): healthy capture signs, sampling vs instrumentation, Standalone Profiler
+- [Profile Analyzer](profile-analyzer.md): median vs longest frame, depth filter, versions
 - [Memory budgets](memory-budgets.md): per-platform and per-team, Memory Profiler caveats
 - [Profiling cadence](profiling-cadence.md): prototype to end-of-sprint checkpoints, automated CI capture
 - [Project Auditor](project-auditor.md): static allocation and settings checks, CI gate, Domain Reload, shader variants
