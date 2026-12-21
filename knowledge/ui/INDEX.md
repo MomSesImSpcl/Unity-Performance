@@ -17,3 +17,5 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [Localization](localization.md): built-in modules, content sources, loading, localized bindings, Smart Strings
 - [UI Toolkit hiding and pooling](ui-toolkit-hiding-pooling.md): hide methods compared, element pools
 - [UI Toolkit atlas, hints, profiling](ui-toolkit-runtime-atlas-profiling.md): usage hints, dynamic atlas, batch breaks
+- [UI Toolkit filters and materials](ui-toolkit-filters-materials.md): custom material and filter batching, box-shadow, filter budget, world-space batches, custom geometry jobs, new USS
+- [UI Toolkit lists, picking, accessibility](ui-toolkit-lists-picking.md): ListView refresh, UQuery, element lifetime, PickingMode, EventSystem bridge, screen tracking

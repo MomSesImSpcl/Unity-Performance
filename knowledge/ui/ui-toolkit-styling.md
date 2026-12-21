@@ -11,11 +11,13 @@
 - Shared look lives in USS selectors; inline values only for one-off exceptions (a unique icon). In UI Builder, turn overrides into selectors with **Extract Inlined Style to Selector** (or **Add Style Class to List** for all of them).
 - Change state from code by swapping classes (`AddToClassList`, `RemoveFromClassList`, `EnableInClassList`). Built-in states (`:hover`, `:focus`, `:active`) are pseudo-classes and need no code; custom states need classes.
 - Repeated values (colors, sizes, asset references): USS variables.
-- Themes: a TSS file inheriting the Unity Default Runtime Theme (or your base theme) that overrides only the selectors that differ; missing ones fall back to the parent. Assign it as the Panel Settings **Theme Style Sheet**.
+- Themes: a TSS file inheriting the Unity Default Runtime Theme (or your base theme) that overrides only the selectors that differ; missing ones fall back to the parent. Assign it as the Panel Settings **Theme Style Sheet**. In 6.7 theme sheets and the USS files they import win over Unity's built-in styles whatever the specificity.
 
 ## Transitions instead of coroutines
 
 Animate state changes with USS transitions (property, duration > 0, easing, delay) triggered by a class or pseudo-class change, not with coroutines writing styles. Sequence follow-up work from `TransitionEndEvent`, and handle `TransitionCancelEvent` too, so a canceled transition doesn't stall the sequence. Per-frame animation on large hierarchies: see [UI Toolkit performance](ui-toolkit.md).
+
+Keyframes (6.7): an Animator on the Panel Renderer's GameObject plays `AnimationClip`s that target elements, or USS assigns a `UIAnimationClip` with `animation-name` (no blending: the last applied wins). A running clip owns its properties, so transitions on them do nothing; keyframe `translate`, not `top`. What an Animator driving UI Toolkit costs per frame is undocumented.
 
 ## Naming (BEM)
 

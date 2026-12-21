@@ -9,11 +9,11 @@
 ## Masks
 
 - Prefer rectangular masks (`Overflow.Hidden` on an axis-aligned rectangle): they clip without the stencil buffer.
-- Stencil masks (rounded corners, rotated or non-rectangular): at most 7 nested levels, and only one parent mask. Use the **Mask Container** usage hint sparingly.
+- Stencil masks (rounded corners, rotated or non-rectangular): at most 7 nested levels, and only one parent mask. Put the **Mask Container** usage hint on the common ancestor of nested masks (fewer batches), otherwise use it sparingly.
 
 ## Animating elements
 
-- Animate `translate`, `scale` and `rotate`, never `width`, `height`, `top` or `left`: transform changes skip layout, size and position changes trigger it.
+- Animate `translate`, `scale` and `rotate` (also `color`, `background-color` and `opacity`: no geometry regeneration), never `width`, `height`, `top` or `left`: transform changes skip layout, size and position changes trigger it.
 - Set `usageHints = UsageHints.DynamicTransform` on elements you animate, and `UsageHints.GroupTransform` on the parent of many moving children.
 - Inline style values only for per-frame animation on large hierarchies (a class switch re-resolves styles for the whole subtree). State changes: swap classes (`AddToClassList`/`RemoveFromClassList`/`EnableInClassList`), no authored inline styles: inline beats every selector, so class changes stop working.
 

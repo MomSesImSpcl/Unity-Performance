@@ -4,7 +4,7 @@ Extends [UI Toolkit performance](ui-toolkit.md).
 
 ### Usage hints
 
-- `UsageHints` values: `DynamicTransform`, `GroupTransform`, `MaskContainer`, `DynamicColor`. They can cut draw calls and avoid geometry regeneration.
+- `UsageHints` values: `DynamicTransform`, `GroupTransform`, `MaskContainer`, `DynamicColor`. They can cut draw calls and avoid geometry regeneration. `DynamicColor` reads colors from a GPU buffer, so color changes skip mesh regeneration; color transitions add it automatically, and a mesh modifier cancels it unless registered with `MeshModifierOptions.NoVertexColorAccess`. Set hints at edit time or before the element joins a panel: a transition that adds a missing hint regenerates the render data of the element and its children for a frame.
 - **`DynamicTransform`** sends transform updates to the GPU instead of rebuilding the mesh on the CPU. Set in UI Builder, UXML (`usage-hints="DynamicTransform"`) or C#. Animation rules: [UI Toolkit performance](ui-toolkit.md).
 
 ### Dynamic atlas
