@@ -1,6 +1,6 @@
 ## Burst auto-vectorization: loop conditions
 
-Split from [SIMD vectorization](simd.md) (Route C); confirm vector code in the Burst Inspector.
+Split from [SIMD vectorization](simd.md) (Route C); confirm vector code in the Burst Inspector ([why a loop did not vectorize](../jobs-burst-dots/vectorization-diagnostics.md)).
 
 - **Counter**: a unit-step `int` counter bounded by a count computed before the loop. `i += 2`, `i += 3` and `while (p < end)` pointer walks stay scalar; a short fixed inner loop inside a per-element loop blocks the outer loop until written out.
 - **Aliasing**: may-alias pointer pairs add runtime overlap checks: mark written pointers `[NoAlias]`, copy struct-held pointers into locals.

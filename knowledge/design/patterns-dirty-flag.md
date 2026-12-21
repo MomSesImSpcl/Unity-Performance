@@ -1,0 +1,6 @@
+## Dirty flag
+
+Part of [architecture-level patterns](patterns-architecture.md).
+
+- **Dirty flag**: expensive derived data (bounding boxes, sorted lists, UI layout) is recomputed only after the source changes *and* when it is actually read; this pays when the source changes more often than the result is read and recomputing is expensive. The recommended default for UI refresh is **data changes → mark dirty → flush once at the end of the frame**, not a refresh on every assignment. For per-element data pick by change rate: recompute everything when most elements change or the work per element is tiny; keep a dirty list of indices when few change; keep a running total when the result can be updated incrementally. A per-element flag scanned every frame never won clearly in Windows x64 Mono and IL2CPP Master players, IL2CPP Release not timed ([figures](../csharp-rules/write-algorithms.md)).
+  - Beyond UI: load or unload a world sector only when its flag says the player crossed its distance threshold; recompute a path only when an obstacle or the target moved; move a formation's units only after the formation is marked dirty. Cost: state lags until the flush, so a reader that needs the current value flushes first.

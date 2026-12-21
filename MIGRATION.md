@@ -431,6 +431,14 @@
   (x86 and Apple divide tables, reciprocal estimates). The `csharp-rules/INDEX.md` budget rises from 2560 to
   3072 B in `scripts/validate-skills.cjs` (decided by the project owner) so its write-algorithms entry can name
   exception cost.
+- 2.15.59: new topic `jobs-burst-dots/vectorization-diagnostics.md` (how to see why a loop did not vectorize:
+  Burst block labels and loop metadata, the partial `--dump=IRPassAnalysis` remarks, clang remarks through
+  `--compiler-flags` and at link time under ThinLTO, MSVC `/Qvec-report:2` without `/GL`), linked from the
+  jobs-burst-dots index and `burst-autovec.md`. `bounds-check-elimination.md` adds Android IL2CPP store loops
+  in Release and Master. `design/patterns-architecture.md` splits: the dirty flag moves to the new topic
+  `design/patterns-dirty-flag.md` (linked from the design index and `complexity-discipline.md`), and the ECS
+  line adds the data entities fit badly (hierarchies, vertices, complex relations); the design index wording
+  is shortened to fit the new entry.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
