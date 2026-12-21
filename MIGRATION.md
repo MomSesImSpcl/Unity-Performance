@@ -1,5 +1,11 @@
 # Skill structure migration
 
+## Twenty-sixth follow-up: knowledge-index marker
+
+- 2.17.0: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional
+  [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server, which then searches the
+  knowledge topics by section without any setup. Without that server nothing changes. No knowledge file changes.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the

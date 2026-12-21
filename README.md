@@ -275,6 +275,14 @@ not declare the server for Codex. Codex users can run the same search in a shell
 `node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
 index like the server does).
 
+### Knowledge search with knowledge-index (optional)
+
+`knowledge-index.json` at the plugin root marks `knowledge/` for the
+[knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server. When that server is
+installed, Claude can search the knowledge topics by section with `search_knowledge` and gets only the
+matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files. Without it
+nothing changes: the indexes and the hooks above work as before.
+
 ### Code-standards hook (Claude Code)
 
 Claude often writes simple Unity scripts without loading `code-standards`, however
