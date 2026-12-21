@@ -385,6 +385,23 @@
   warning, `serialization-packets.md` a recommended pooled-`byte[]` default with resident buffers, and the
   `zero-gc/INDEX.md` and `measurement/INDEX.md` budgets rise to 3072 B in `scripts/validate-skills.cjs`. README topic
   count 352, median 2.75 KB.
+- 2.15.54: open verified fixes for `knowledge/algorithms/` and `knowledge/jobs-burst-dots/`, with six new topics.
+  `collection-internals.md` corrects `StringBuilder` growth, `GetValueRefOrNullRef` and `Channel<T>` for Unity 6.6,
+  conditions the ring buffer and moves iteration costs to the new topic `algorithms/collection-iteration.md`.
+  `data-structure-costs.md` adds priority queues, slot-pool holes and weighted random picks (scan or branch-free
+  Fenwick tree); `data-structure-selection.md`, `space-discipline.md`, `cache-friendly-layout.md` and both
+  anti-pattern tables add the missing conditions. `burst.md` replaces the 10-100x rule of thumb with what the gain
+  depends on, adds the safety-check menu and float modes, and moves targets to the new topic
+  `jobs-burst-dots/burst-targets.md` (default AOT targets, Arm levels, Editor JIT target, ARMV9A crypto, Neon FP16
+  vector intrinsics that fail with BC0102 in Burst 2.0.0, intrinsic rules). `burst-hpc-subset.md` moves math and
+  random numbers to the new topic `jobs-burst-dots/burst-math.md` (why `math` wins only in Burst,
+  `Unity.Mathematics.Random` pitfalls) and adds `decimal` and `char`. New topic `jobs-burst-dots/burst-aliasing.md`:
+  overlap checks, non-inlined helpers and the static-caller `noalias` bug. `job-system.md` conditions leak reports,
+  fixes `dependsOn`, names `[NativeDisableParallelForRestriction]` and moves batch size and completion to the new
+  topic `jobs-burst-dots/job-scheduling.md` (`ScheduleBatchedJobs`). `ecs-chunk-design.md` adds the
+  10,000-entity figures, `ecs-dots.md` names Entities 6.6.0. Also: `string-parsing.md` words the `string.Intern`
+  cost, and `unity-performance-testing.md` adds that `WarmupCount` without `MeasurementCount` throws and moves
+  allocation checks to the new topic `measurement/test-allocation-checks.md`. README topic count 358.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
