@@ -1498,6 +1498,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unverified: determinism holds only for the same build, platform and CPU architecture; it does not imply cross-platform determinism.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class D): hardware-limited: cross-platform determinism of Unity Physics needs the same simulation run on different CPU architectures (x64 and ARM64); the 6.6 package docs say "completely deterministic" with no platform condition (BuiltInPackages/com.unity.physics/Documentation~/design.md, index.md).
+  - Decision (Mark, 2026-12-21): no hardware for this; leave it open as it is.
 
 ## knowledge/jobs-burst-dots/ecs-chunk-design.md
 
@@ -1802,6 +1803,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unverified: may not hold on high-refresh (ProMotion) displays; verify against current Safari or state the condition.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class D): hardware-limited: whether Safari caps web at 60 FPS on high-refresh (ProMotion) displays needs a browser on such a display; the Manual states no cap (webgl-browsercompatibility.html, web-build-settings.html), so the rule states the condition.
+  - Decision (Mark, 2026-12-21): no hardware for this; leave it open as it is.
 - L— — **gap**
   - Closed: applied in PR #42 (d2822e7); origin/main at 4690292 L12 reads "144 FPS **[PC]**", so this gap needs no further change.
   - Fix: Unverified: no rows for 120/144 Hz PC targets or 40 FPS modes.
@@ -2409,6 +2411,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unverified: PlayStation uses neither DX12 nor Vulkan, so the Split recommendation needs a platform condition: say which consoles and graphics APIs it applies to.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class D): hardware-limited: console player settings and graphics APIs need the console SDKs and devkits, which are not in the offline docs or PlaybackEngines; the Manual lists Graphics Jobs Mode only for Vulkan and DX12 on desktop and Android, so the Split recommendation needs a platform condition (Manual/configure-graphics-jobs-mode.html, Manual/PlayerSettings-linux.html).
+  - Decision (Mark, 2026-12-21): no hardware for this; leave it open as it is.
 
 ## knowledge/platforms/mobile-build-size.md
 
@@ -2856,7 +2859,8 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 ## knowledge/workflows/allocation-inventory.md
 
 - L5 "closures and method-group delegates, coroutines and Tasks, hot-path JSON" — **missing condition**
-  - Closed except the L15 mention: L5 was applied in PR #40 (d48c64c) and reads at f09edb3 "Unity 6.6 compiles C# 9, where every method-group conversion to a delegate allocates a new delegate; C# 11's method-group caching does not apply."; L15 still names "method-group delegates" with no C# version, as does the linked `gc-allocation/enumerator-boxing-coverage.md` L3 (checked 2026-12-21), and that stays open; the quote above is from 3a16532.
+  - Closed: the L15 mention was applied in PR #88 (de2051f); origin/main at de2051f L15 reads "method-group delegates, which allocate on every conversion under Unity 6.6's C# 9" and the linked `gc-allocation/enumerator-boxing-coverage.md` L3 reads "Unity 6.6 compiles C# 9, where each method-group-to-delegate conversion allocates too", so this line needs no further change.
+  - Earlier: closed except the L15 mention: L5 was applied in PR #40 (d48c64c) and reads at f09edb3 "Unity 6.6 compiles C# 9, where every method-group conversion to a delegate allocates a new delegate; C# 11's method-group caching does not apply."; L15 still names "method-group delegates" with no C# version, as does the linked `gc-allocation/enumerator-boxing-coverage.md` L3 (checked 2026-12-21), and that stays open; the quote above is from 3a16532.
   - Fix: Unverified: tie method-group delegate allocation to the C# version. Unity 6.6 compiles C# 9, where each method-group conversion to a delegate allocates. C# 11's method-group caching is not available there. The same applies to the mention at L15.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): holds: under Unity 6.6's C# 9 compiler a method group converts to a new delegate on every evaluation, C# 11's static method-group caching is unavailable (A09-F07, A14-F20, E4).
@@ -3342,12 +3346,12 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 ## rules/unity-csharp-core.md
 
 - L12 "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" — **missing condition**
-  - Still open (checked 2026-12-21): origin/main at 042fbe4 L12 still reads "No hidden O(N) in loops (`List.Contains`/`Remove(item)`/`IndexOf`)" without the small-N condition that knowledge/csharp-rules/write-algorithms.md L4 carries ("For small N a linear scan can beat hashing: measure the crossover on the target before switching"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry, and PR #84 did not change it; the file is at 3,720 of 3,750 B (budget raised in PR #84).
+  - Closed: applied in PR #88 (de2051f) per Mark 2026-12-21; origin/main at de2051f `rules/unity-csharp-core.md` L12 reads "small N: scan may beat hashing, measure", so this line needs no further change; the full condition stays in knowledge/csharp-rules/write-algorithms.md L4.
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L4 (unverified small-N condition).
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): holds in part: an int linear scan beats `Dictionary<int,int>` up to about 12 entries on Unity's Mono (M06-F08), so an N condition is supported, but that figure is a Mono measurement and not a general threshold; same result as knowledge/csharp-rules/write-algorithms.md L4.
 - L12 "hoist invariants" — **missing condition**
-  - Still open (checked 2026-12-21): origin/main at 042fbe4 L12 still reads "hoist invariants" without what knowledge/csharp-rules/write-algorithms.md L5 adds ("copy instance fields, statics, field-held arrays and their counts, and values read through `ref`, `in` or pointers into locals; keep sums, counters, output cursors and found flags in locals"); the line changed in PR #52 (e21e084) for the dirty-flag entry, not for this entry.
+  - Closed: applied in PR #88 (de2051f) per Mark 2026-12-21; origin/main at de2051f `rules/unity-csharp-core.md` L12 reads "hoist invariants (fields, statics, lengths, `ref`/pointer reads), accumulators", so this line needs no further change; the full list stays in knowledge/csharp-rules/write-algorithms.md L5.
   - Fix: Same fix as knowledge/csharp-rules/write-algorithms.md L5 (also hoist fields, statics, field-held arrays and counts, `ref`/pointer targets, and keep accumulators in locals); this line repeats that rule.
   - Findings: Z118-F02 (E4, E2, E0 for timings), Z118-F03 (E4), B08-F05 (E4), H03-F11 (E4, E2, E1); full list in that entry
 - L12 "cache plus dirty flag across frames" — **missing condition**
@@ -3468,6 +3472,7 @@ Errors and checks from `HANDOFF.md` that name no knowledge file and that no file
   - Findings: H01-F03 (E4)
   - Needs (2026-12-21): a probe of the array, `Span<T>` and `fixed` store loops in the default Android IL2CPP configurations, Release (`-Os`) and Master (ThinLTO): H01-F03 shows the `Span<T>` loop vectorizing only at `-O2` without LTO, H01-F04 shows masked per-lane stores at `-Os`, and Z341-F02 shows read loops not vectorizing under ThinLTO, so "the same loop over `Span<T>` ... does [vectorize]" has no finding for a shipped Android build; the `fixed` null-array case is untested in a player too. Already covered at 042fbe4: Web (`platforms/web-simd-threads.md` L8) and MSVC store loops (`compiler-runtime/bounds-check-elimination.md` L19, 2,945 B, the likely home).
   - Evidence (2026-12-21): V37-F01, V37-F02: in Android Release (`-Os`) and Master (ThinLTO) array store loops stay scalar with a per-iteration bounds check and length reload; `Span<T>` gets full-width stores only in Master (masked per-lane stores in Release), `fixed` zero loops 8-byte stores in Master; `fixed` keeps its null-and-empty test unless the pointer is dereferenced unconditionally; still needs a device run for the null-array runtime behaviour (the codegen part is ready).
+  - Decision (Mark, 2026-12-21): no hardware for this; leave it open as it is.
 - `Volatile` and `Interlocked` cost per backend (HANDOFF lines 225, 236, 251, 253, 269) — **gap**
   - Closed: the Burst ARMV8A clause was applied in PR #85 (00e6603) per Mark 2026-12-21; origin/main at 00e6603 `span-simd-concurrency/concurrency-memory-model.md` L9 reads "**Burst `Interlocked` on ARMV8A_AARCH64 is not a full fence**" and "it compiles to an exclusive load/store loop (`ldaxr`/`stlxr`) with no trailing `dmb`"; the rest was applied earlier (line below), so this gap needs no further change.
   - Earlier: closed except the Burst ARMV8A clause: applied in PR #51 (c96bc9a), moved to `span-simd-concurrency/concurrency-memory-model.md` in PR #79 (9bf1f65); origin/main at 042fbe4 L7 reads "each volatile access costs about one `Interlocked.Increment`" and "align atomics naturally"; the clause "Burst ARMV8A `Interlocked` uses `ldaxr`/`stlxr` with no `dmb`" is in no knowledge file.
