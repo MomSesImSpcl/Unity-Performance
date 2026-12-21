@@ -337,6 +337,20 @@
   specialization limits, stackalloc zeroing and a self-declared `SkipLocalsInit`, `in` copies, LTO per target, SoA
   and lane figures); the ladder's unsourced L0, L1, L3 and L5 gains become conditions without figures. README topic
   count updated to 338.
+- 2.15.51: open verified fixes for `knowledge/memory-layout/`, with four splits. `aos-to-soa.md` adds hybrid AoSoA
+  blocks, the GC scan of reference columns and the access-pattern condition of the SoA gain; its "when it applies"
+  and hot/cold paragraphs move to the new topic `memory-layout/soa-when-it-pays.md`, which adds the hot/cold timings.
+  `cost-model.md` drops the unsourced cache-latency figures, replaces the CoreCLR pointer bump with Unity's bdwgc
+  allocation path and adds the mark-phase and 32-bit conditions; its heap-region list moves to the new topic
+  `memory-layout/heap-regions.md`, which marks the LOH and POH as CoreCLR only and adds Unity's large-object, pool
+  and unmapping limits. The statics paragraph of `false-sharing.md` moves to the new topic
+  `memory-layout/false-sharing-statics.md`; `false-sharing.md` adds when padding pays, stride against alignment and
+  Burst's register accumulation. The copy, clear and fill bullets of `advanced-allocation.md` move to the new topic
+  `memory-layout/copy-clear-fill.md`; `advanced-allocation.md` adds the stack bounds, the `stackalloc` scope and the
+  missing `CollectionsMarshal`. `hotpath-structure.md`, `layout-verification.md`, `oop-costs.md` and
+  `struct-layout.md` add their conditions and backend splits (exception regions per backend, Unity allocation tests
+  and counters, code size against inlining, declaration-order padding, marshalled `bool` and `Marshal.SizeOf`).
+  README topic count updated to 342.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

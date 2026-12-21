@@ -13,9 +13,11 @@ struct Units {
     public Vector3[] pos;               // the position system touches only these two columns
     public float[]   hp;
     public int[]     state;
-    public string[]  name;              // cold data isolated, not polluting cache
+    public string[]  name;              // cold data isolated, not polluting cache; still a reference array the GC
+                                        //   marks through (only unmanaged-element arrays are pointer-free, skipped)
 }
-// Where the gain comes from: 100% cache-line utilization plus the elimination of pointer hops;
+// Where the gain comes from, for a pass that reads the touched columns element by element: every byte of each
+//   loaded line is used and the pointer hops are gone (a pass or random access using the whole record favors AoS);
 // it is also the prerequisite for SIMD across elements (L4): the same field of several elements per vector
 //   (per-component float arrays or AoSoA blocks, not Vector3[]). Mono does not auto-vectorize; IL2CPP only through
 //   clang (not MSVC) once null and bounds checks are gone. Burst vectorized x, y, z float arrays 8 per iteration
@@ -27,6 +29,6 @@ struct Units {
 // The Unity equivalent: ECS archetype chunks / NativeArray — the same idea, engineered.
 ```
 
-When it applies: **bulk, homogeneous, column-processed** data (units, particles, orders, market quotes). Don't SoA scattered business objects — the readability cost isn't worth it. SoA is a per-access-pattern choice: split fields processed apart or searched (keep search keys such as times or ids in their own array); keep fields always used together (x, y, z) in one struct unless the loop vectorizes across elements, since splitting them costs three cache lines per element; data with frequent insertion and deletion fits plain SoA poorly. For particles the backend decides (Windows x64 players, i7-5930K): a full-field pass was faster over a lean struct in Mono and IL2CPP (SoA 1.2-1.75x slower; IL2CPP SoA pays 7 null and bounds checks per particle against 1), while in Burst SoA beat AoS `float3` 1.4-4.5x. Passes over 1 or 2 of 6 fields are where SoA pays: in Burst 3-12x over the lean struct and 8-20x over a 64-byte record; on IL2CPP at most 2.3x (one-field read 1.3-2.3x at every size, two-field update 1.8x in DRAM and within 15% in cache, where pointer blocks of 4 were faster still); on Mono never against the lean struct (two-field update about 6 ns per particle in every layout, one-field read 0.61-1.0x the lean struct's speed).
+When it applies, per access pattern and backend, and hot/cold splits: [when SoA pays](soa-when-it-pays.md).
 
-The generalization of hot/cold separation: store hot fields (touched every frame) apart from cold ones (touched occasionally). The smaller the hot struct, the more elements fit in a cache line.
+**Hybrid AoSoA** (blocks of 4 or 8 elements per field, `struct { float4 px, py, pz, vx, vy, vz; }` or `fixed float px[8]`) serves code that needs both SIMD width and random access to whole elements. Burst asm (6000.6.11f1; X64_SSE2, X64_SSE4, AVX2, ARMV8A): `fixed float[8]` blocks unroll to one 256-bit op per field on AVX2, `float4` blocks stay 128-bit (also on AVX2), AoS `float3` stays one element per iteration on every target. Timed (particle update, one thread, i7-5930K), both block forms cost 1.1-1.5x SoA's time in Burst and ran at about the same speed, so `float4` blocks are enough; on IL2CPP `fixed float[8]` blocks walked through a pointer were the fastest managed layout (unsafe code). SoA arrays in a struct passed by `ref` to a static `[BurstCompile]` method get overlap checks for every array pair and vectorize only from 20-32 elements; as job fields they do not. Entities chunks hold SoA per component type within 16 KiB.

@@ -1,0 +1,5 @@
+## False sharing: statics and small objects
+
+Part of [false sharing](false-sharing.md).
+
+**Statics and small objects share lines too.** Unity's Boehm heap hands out small objects 32 bytes apart, also when two threads allocate at the same moment, so separate counter objects do not separate their lines. Mono and IL2CPP keep a class's statics in one small block next to other runtime allocations; IL2CPP places the blocks of small classes 16 bytes apart in one line, so separate unpadded holder classes cost as much as one class (30.3 against 5.39 ns per contended `Interlocked.Increment` padded, IL2CPP Master; Mono's blocks happened to land on separate lines, not guaranteed). On IL2CPP volatile reads and writes fence, so they false-share like atomics (not on Mono). Give each static that several threads write its own holder class whose static is a padded explicit-layout struct (size 128, value at offset 64), and keep it out of classes whose other statics are read on hot paths: a `Volatile.Read` loop beside a contended counter in one class slowed 5.3x on Mono and 3.8x on IL2CPP Master. Statics written once and then only read need no padding.
