@@ -307,6 +307,42 @@ Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number
 | O16 | Linux perf | https://perf.wiki.kernel.org/ | done | O13.md done (11 findings; amd.com unreachable: uProf Intel support and EULA unverified; no profiler installed or run): native C# profiling in 6.6 needs IL2CPP; Unity Mono players emit no perf map/jitdump (Windows: only ETW names Mono JIT frames); IL2CPP symbols from BackUpThisFolder PDB + Editor engine PDBs, C# lines only with --emit-source-mapping; Burst release exports hashed names, Force Debug Information adds PDB; counters: VTune (Intel, Windows), uProf (AMD), perf (Linux), simpleperf (Android, in NDK r27c); VTune non-Intel works except hardware event sampling; no maintained Tracy Unity integration; knowledge pc.md/profiling-tools.md errors; C06-F22 --jitmap cannot work |
 
 
+## P
+
+Unity 6.7 manual (6000.7), read as a diff against the 6.6 manual page by page (Markdown page variants). Classes: changed-in-6.7, new-in-6.7, missing-for-6.6. Evidence E1 unless a finding says otherwise.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| P01 | What's new in Unity 6.7, upgrade guide, 6000.7.0f1 release notes | https://docs.unity.com/en-us/engine/6000.7/manual/whats-new/unity67 | done | P01.md (39 findings, index of 6.7 changes): also https://unity.com/releases/editor/whats-new/6000.7.0f1 and https://docs.unity.com/en-us/engine/6000.7/manual/upgrade-guides; experimental CoreCLR player, Collections in an engine module, Fast Enter Play Mode default, Burst ARM64 fixes, static batching off in new projects |
+| P02 | Scripting, programming environment, extending the Editor | https://docs.unity.com/en-us/engine/6000.7/manual/scripting | done | P02.md (9 findings): link.substitutions.xml and link.attributes.xml, Smart Strings, PropertyPath allocation, Mathf vs Mathematics results, MSBuild compilation, OnCode* callbacks |
+| P03 | Analysis, best-practice guides, troubleshooting, glossary | https://docs.unity.com/en-us/engine/6000.7/manual/analysis | done | P03.md (27 findings): Project Auditor upgrade and CoreCLR analyses, GPU Resident Drawer analysis, CoreCLR GC, job timeline; also https://docs.unity.com/en-us/engine/6000.7/manual/best-practice-guides |
+| P04 | UI Toolkit, accessibility, localization, input | https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits | done | P04.md (27 findings): PanelRenderer, UI Toolkit batching and markers, binding cost, Localization Runtime, uGUI layout, Input System timing |
+| P05 | Platforms, building and publishing, Editor, XR, multiplayer, services | https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific | in progress | P05.md |
+| P06 | Render pipelines, cameras, post-processing | https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines | done | P06.md (24 findings): URP upscaler priority list, DLSS/FSR/MetalFX in URP, dynamic batching, SSAO volume override, on-tile post-processing |
+| P07 | Physics, audio, video, animation, GameObjects, scenes, assets | https://docs.unity.com/en-us/engine/6000.7/manual/audio | done | P07.md (33 findings): audio performance section, scriptable audio effects, rig optimization, TransformHandle, background loading budgets, AssetBundle costs |
+| P08 | Packages list | https://docs.unity.com/en-us/engine/6000.7/manual/packages-list | done | P08.md (17 findings): core package changes, Burst compiler build, Performance Testing harness fixes, Project Auditor rules 3.2.0, Netcode packages, Addressables 4.x |
+| P09 | Lighting, materials and shaders, visual effects, environments | https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview | done | P09.md (29 findings): Surface Cache GI, Enlighten deprecated, URP SSR, keyword dynamic branching, shader build settings, variant memory, texture streaming budget |
+| P10 | Unity 2D | https://docs.unity.com/en-us/engine/6000.7/manual/unity2d | done | P10.md (21 findings): Physics Core 2D components and callback costs, Rigidbody2D costs, Tilemap and SRP Batcher, 2D lights, Sprite Mask batching |
+
+## Q
+
+git-amend YouTube channel (Unity C# programming), auto-generated caption transcripts downloaded by the user. One video URL per finding.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| Q01 | git-amend transcripts, part 00 (91 videos) | https://www.youtube.com/@git-amend | done | Q01.md (12 findings): CanvasGroup alpha claim vs ui/canvas-splitting.md (probe), property bags attribute, RenderMeshInstanced in URP, ComputePenetration, Unity CLI in CI |
+| Q02 | git-amend transcripts, part 01 (91 videos) | https://www.youtube.com/@git-amend | done | Q02.md (11 findings): OnCode* lifecycle attributes, CullingGroup, Allocator.Domain, ContactModifyEvent, Jobs Profiler package, memory snapshots from code, AudioSource pooling |
+
+## R
+
+Nick Chapsas YouTube channel (.NET and C#), auto-generated caption transcripts downloaded by the user. .NET/CoreCLR claims are evidence, never Unity rules.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| R01 | Nick Chapsas transcripts, part 00 (291 videos) | https://www.youtube.com/@nickchapsas | done | R01.md (4 findings): List predicate methods, Regex backtracking and timeouts, expression-bodied properties, enum generator allocations |
+| R02 | Nick Chapsas transcripts, part 01 (296 videos) | https://www.youtube.com/@nickchapsas | done | R02.md (6 findings): Find vs FirstOrDefault, Task forwarding, async lambdas becoming async void, ImmutableCollectionsMarshal |
+| R03 | Nick Chapsas transcripts, part 02 (300 videos) | https://www.youtube.com/@nickchapsas | done | R03.md (1 finding): exception rethrown at each await level in async chains |
+
 ## Z
 
 Secondary sources discovered while researching. Added by batch; same columns.
