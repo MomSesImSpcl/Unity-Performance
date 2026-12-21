@@ -11,7 +11,7 @@ One section per knowledge file that needs a fix, sorted by path, then the open c
 - Entries marked "(Extra: ...)" were not in HANDOFF or the audit; they were noticed while reading a cited finding.
 - Hash-locked lines: most knowledge lines are recorded in `evals/content-preservation.json`; a reworded line needs its hash replaced in the same PR (see `audit.md` contentPreservation).
 
-Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing condition 345, missing backend split 49, gap 123, stale: line gone 1, stale: already fixed 2 (658 in all).
+Files with fixes: 165. Entries by kind: wrong 109, outdated for 6.6 29, missing condition 347, missing backend split 49, gap 123, stale: line gone 1, stale: already fixed 2 (660 in all).
 
 ## knowledge/algorithms/antipatterns-a1-a6.md
 
@@ -1520,6 +1520,14 @@ Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Line and quote from origin/main at 1fb7df3 (applied from the first L18 entry in PR #35). IL2CPP is now measured, and the figures are heap bytes in Windows x64 players (i7-5930K): a `BackgroundThreadAsync()` + `MainThreadAsync()` round trip costs 1,085 B on Mono and 1,028 B on IL2CPP Master, a `Task.Run` from the main thread 1,099 / 1,033 B including the pool thread (240 / 257 B with flow suppressed), so the context copy adds about 860 B (Mono) and 780 B (IL2CPP), not "about 670 B"; `MainThreadAsync()` back adds about nothing. Say "about 1.0-1.1 kB per switch from the main thread on Mono and IL2CPP". The line's "for per-frame or per-item work use jobs" is now measured: 1,000 `Task.Run` units took 4.1x (Mono) and 7.9x (IL2CPP Master) as long as 1,000 managed (non-Burst) jobs scheduled and completed one by one, 17x and 36x as a batch, 12x and 21x as a dependency chain, and each task from the main thread allocated about 1.1 kB where a job allocated 0 B (12 logical CPUs, 11 job workers; Burst jobs not measured).
   - Findings: V12-F02 (E5, E4), V12-F04 (E5), V12-F05 (E5), Z084-F03 (E4), F07-F06 (E4) (CONC-13, CONC-16, CONC-20)
 
+## knowledge/lighting/cameras-lights-shadows.md
+
+- L5 "up to ~1 ms each" — **missing condition**
+  - Fix: Line and quote from origin/main at f09edb3 (unchanged since 3a16532). The ~1 ms per camera figure has no source: the same figure in `platforms/mobile.md` L16 had no source in the 6.6 docs and no finding (that entry's Verify result of 2026-12-18) and PR #39 (003334b) softened it there to "Each enabled camera adds CPU cost, which matters most on low-end mobile (measure it per device)"; no `sources.md` row, finding or merged/ entry gives a per-camera CPU cost (checked 2026-12-21). Drop the figure: say the cost per camera weighs more on low-end mobile and is measured per device. The file is at 3,255 of 3,584 B.
+  - Decision (Mark, 2026-12-21, fixes.md bookkeeping questions): add an entry for this line.
+  - Findings: none (no source found)
+  - Verify result (2026-12-21, class A, as the `platforms/mobile.md` L16 entry): remove or soften (Mark 2026-12-18): the ~1 ms per camera figure has no source in the 6.6 docs and no finding; drop the number or state it as a rule of thumb to re-measure per device.
+
 ## knowledge/measurement/benchmarkdotnet.md
 
 - L3 "tiered JIT compilation ... This file specifies the only trustworthy way to measure." — **wrong**
@@ -2227,6 +2235,11 @@ Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Fix: Unverified: the 65% figure comes from an e-book and is stated without source or conditions (devices, workload); cite it and state the conditions.
   - Findings: none (audit claim, unverified)
   - Verify result (2026-12-18, class A): remove or soften (Mark 2026-12-18): the 65% figure has no source in the 6.6 docs and no finding; drop the number or state it as a rule of thumb to re-measure per device.
+- L8 "drains the battery about twice as fast" — **missing condition**
+  - Fix: Line and quote from origin/main at f09edb3 (PR #39, 003334b, replaced its "65% rule" wording and kept the 2x). The 2x is unsourced: the Manual says only that a lower rendering frame rate saves power, prolongs battery life and avoids heat throttling, and no offline source gives the 2x figure (the `measurement/frame-budgets.md` L6 entry's Verify result of 2026-12-18); no `sources.md` row, finding or merged/ entry gives a battery figure for 60 against 30 fps (checked 2026-12-21). Soften without a figure, as PR #42 (d2822e7) did for `measurement/frame-budgets.md` L7 ("costs more battery and heat than 30 FPS, by an amount that depends on device, content and thermal state"). The file is at 2,829 of 3,584 B.
+  - Decision (Mark, 2026-12-21, fixes.md bookkeeping questions): add an entry for this line.
+  - Findings: none (no source found)
+  - Verify result (2026-12-21, class B, as the `measurement/frame-budgets.md` L6 entry): holds: the Manual says only that a lower rendering frame rate saves power, prolongs battery life and avoids heat throttling; no source offline gives the 2x figure (Documentation/en/Manual/OptimizingGraphicsPerformance.html, E1).
 - L16 "Each enabled camera can cost **up to ~1 ms of CPU** on low-end mobile" — **missing condition**
   - Closed: applied in PR #39 (003334b) as the Verify result asks; origin/main at f09edb3 L16 reads "Each enabled camera adds CPU cost, which matters most on low-end mobile (measure it per device)", so this line needs no further change; `lighting/cameras-lights-shadows.md` L5 still reads "(**[mobile]** up to ~1 ms each)" (not this entry's line); the quote above is from 3a16532.
   - Fix: Unverified: the ~1 ms per camera figure comes from an e-book and is stated without source or measurement conditions; cite it and state them.
