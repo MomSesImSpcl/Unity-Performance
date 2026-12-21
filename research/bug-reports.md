@@ -1,6 +1,6 @@
 # End-of-run bug report drafts
 
-Status: drafts for Mark's review. Nothing here has been posted or filed. Unity reports go through Mark's own Unity Bug Reporter sign-in; GitHub reports are posted only after his yes. Each draft uses only facts from the cited findings; anything the findings leave open is written as open.
+Status: drafts for Mark's review. Nothing here has been posted or filed. Unity reports go through Mark's own Unity Bug Reporter sign-in; GitHub reports are posted only after his yes. Each draft uses only facts from the cited findings and the verified repro projects; anything they leave open is written as open.
 
 Shared environment unless a report says otherwise: Unity 6000.6.11f1 (Windows Editor), Burst 2.0.0 (built into the Editor; `com.unity.burst` is a shim that forwards to the engine module), Windows 10 19045 x64, Intel Core i7-5930K (Haswell-E, AVX2, no AVX-512). `<project>` stands for the repro project folder.
 
@@ -791,19 +791,18 @@ Do not rely on a default: check Project Settings > Editor > Enter Play Mode Sett
 ## 7. Burst: reading a `static readonly string` in a job crashes release players
 
 - Where to file: Unity Bug Reporter, area Burst.
-- Title: Burst job that reads a `static readonly string` (through `Debug.Log` or a `FixedString64Bytes` assignment) crashes Windows x64 Mono and IL2CPP release players with no build diagnostic; the Editor silently yields an empty string
-- Versions: Unity 6000.6.11f1, Burst 2.0.0 AOT (targets X64_SSE2 and AVX2, safety checks off in the player), `com.unity.collections` 6.6.0; Windows x64 players, non-development, Mono and IL2CPP Master; Editor: Burst JIT, safety checks on, Native Debug Mode Compilation off.
-- Findings: V23-F02 (players and Editor); B03-F09 (mechanism from the compile-time evaluator); merged rule BURST-04.
+- Title: Burst job that reads a `static readonly string` (through `Debug.Log` or a `FixedString64Bytes` assignment) crashes Windows x64 Mono and IL2CPP Master release players with an access violation in Burst's static initializer and no build diagnostic; in the Editor the job throws `NullReferenceException`
+- Versions: Unity 6000.6.11f1, Burst 2.0.0 AOT (default targets; the players ran the AVX2 code; safety checks off in the player), `com.unity.collections` 6.6.0; Windows x64 players, non-development, Mono and IL2CPP Master; Editor: Burst JIT, default Editor Burst options (safety checks on). Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V23-F02 (players and Editor); B03-F09 (mechanism from the compile-time evaluator); merged rule BURST-04; repro project verified 2026-12-21 (final check on the delivered folder).
 - Existing reports: Unity Issue Tracker "static readonly string Burst": 0 results. No match.
 
-### Steps
+### Repro project
 
-1. Add the job below; run it from a MonoBehaviour with `Kind` 0 (control), 1 or 2.
-2. Build Windows x64 players (Mono, IL2CPP Master; non-development) and run each kind in its own player process. Also enter Play mode in the Editor.
+Folder `bug-repros/07-burst-static-readonly-string`.
 
-### Repro code
+Files:
 
-From the V23 probe (BURST-04 group):
+- `Assets/Repro/StrRepro.cs` (the job; `Kind` 0 is the `const string` control; `M23.Managed` is a `[BurstDiscard]` flag that shows whether the job ran as managed code):
 
 ```csharp
 using Unity.Burst;
@@ -836,33 +835,22 @@ public unsafe struct StrJob : IJob
 }
 ```
 
-### Expected vs actual
-
-- Expected: kinds 1 and 2 behave like the `const string` control (kind 0), or the build reports that the static field cannot be read.
-- Kind 0 (control): the player log shows `v23 const`; `FixedString64Bytes` length 9, first bytes `v23 cons`.
-- Kinds 1 and 2, players: the process dies. Mono: "Native Crash Reporting", segmentation fault, exit code 139. IL2CPP Master: "Crash!!!", exit code 139. Top frames inside `lib_burst_generated`. The build log has no Burst error or warning for this job.
-- Kinds 1 and 2, Editor: no crash; `Debug.Log(Str23.S)` logs no line with the string's text, and the FixedString comes back with length 0.
-- B03-F09's mechanism (not re-read in V23): the compile-time evaluator's object address for the string leaks into the generated code as a constant pointer (0x100A, length read from 0x1008) in the never-mapped lowest 64 KB; the faulting address of the V23 crashes was not read.
-
-### Workaround
-
-Use `const string`, or pass the text in through a job field (`FixedString`) set on the main thread.
-
-### Repro project
-
-- Scripts: `Assets/Repro/StrRepro.cs` with `M23`, `Str23`, `StrJob` above plus a runner; `Assets/Repro/Repro.asmdef` with `"allowUnsafeCode": true` and references `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`:
+- `Assets/Repro/StrRunner.cs` (the serialized `Kind` is the Play mode default; a player's `-kind N` argument overrides it):
 
 ```csharp
 using System;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
 using UnityEngine;
 
 public class StrRunner : MonoBehaviour
 {
+    public int Kind; // Play mode default; a player's -kind argument overrides it
+
     unsafe void Start()
     {
-        var a = Environment.GetCommandLineArgs(); int kind = 0;
+        var a = Environment.GetCommandLineArgs(); int kind = Kind;
         for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-kind") kind = int.Parse(a[i + 1]);
         var o = (long*)UnsafeUtility.Malloc(32, 8, Allocator.Persistent);
         Debug.Log($"before Run kind={kind}");
@@ -875,18 +863,87 @@ public class StrRunner : MonoBehaviour
 }
 ```
 
-- Packages: `com.unity.collections` 6.6.0, `com.unity.mathematics` 1.4.0 (the V23 project's set); Burst 2.0.0 built in.
-- Settings that differ from a fresh project: one scene with a GameObject holding `StrRunner`; Windows x64; Mono, then IL2CPP with C++ Compiler Configuration Master; non-development; default Burst AOT targets.
-- Steps: build each player; run `p.exe -kind 0 -logFile <log>`, then `-kind 1`, then `-kind 2`, one process each; enter Play mode in the Editor with each kind (set the `-kind` default in the runner or a serialized field).
-- Check: kind 0 logs `after Run kind=0 burst=True fixedLen=9 first8=v23 cons`; kinds 1 and 2 end after `before Run` with exit code 139 and a crash in `lib_burst_generated`; in the Editor kinds 1 and 2 log `fixedLen=0` and no string text.
+- `Assets/Repro/Repro.asmdef`:
+
+```json
+{
+    "name": "Repro",
+    "references": ["Unity.Burst", "Unity.Collections", "Unity.Mathematics"],
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `StrRunner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages (registry): `com.unity.collections` 6.6.0 and `com.unity.mathematics` 1.4.0 added to the fresh manifest. UPM resolves with them `com.unity.burst` 2.0.0 (the shim), `com.unity.test-framework` 1.8.0, `com.unity.test-framework.performance` 6.6.0, `com.unity.nuget.mono-cecil` 1.11.6 and `com.unity.ext.nunit` 2.1.0.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity`; `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. The delivered project stays on Mono (default), Development Build off, default Burst AOT targets (no `BurstAotSettings_*.json`).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 and open `Assets/Repro.unity`.
+2. Editor: select `Runner`, set `Kind` to 0, 1 or 2 in the Inspector, enter Play mode and read the Console.
+3. Mono player: File > Build Profiles > Windows (x64, Development Build off) > Build, into a folder outside the project. Run `p.exe -kind 0 -logFile k0.log`, then `-kind 1`, then `-kind 2`, one process each.
+4. IL2CPP player: Player Settings > Other Settings > Scripting Backend IL2CPP, C++ Compiler Configuration Master; build and run as in step 3.
+
+Batch check (the scene and the Editor Play mode runs, with `-kind N` on the Editor command line, used temporary Editor scripts, removed afterwards; for IL2CPP, `ProjectSettings.asset` was temporarily set to `scriptingBackend: Standalone: 1`, `il2cppCompilerConfiguration: Standalone: 2` and restored; the final Mono check ran on the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\mono\p.exe -logFile <log> -quit
+p.exe -kind <0|1|2> -logFile <log>     (one process per kind, 90 s limit)
+```
+
+Check:
+
+- Expected: kinds 1 and 2 behave like kind 0, or the build reports that the static field cannot be read.
+- Kind 0 (control), Mono and IL2CPP players and Editor: `v23 const`, then `after Run kind=0 burst=True fixedLen=9 first8=v23 cons`; exit code 0.
+- Kinds 1 and 2, Mono and IL2CPP Master players: the log ends after `before Run kind=1` (or `kind=2`); exit code -1073741819 (0xC0000005, access violation); the build logs have no Burst error or warning. Player log (the same frames in both backends, in all six crashing runs and the final check):
+
+```
+before Run kind=1
+Crash!!!
+...
+0x00007FF8DD0B709F (lib_burst_generated) burst.initialize.statics.baf840f8150b604b0fd300ceb19dd50e_avx2
+0x00007FF8DD0B9BD7 (lib_burst_generated) 7948d2da5a93e951608e01728621f39c
+```
+
+- Kinds 1 and 2, Editor Play mode: no crash; the job throws, and the runner then prints leftovers of the uninitialized `Malloc` buffer (the job stopped before writing them):
+
+```
+before Run kind=1
+System.NullReferenceException: Object reference not set to an instance of an object
+This Exception was thrown from a job compiled with Burst, which has limited exception support.
+0x00007ff942ef14ce (ntdll) KiUserExceptionDispatcher
+0x00007ff8b3521423 (Unity) DebugStringToFilePostprocessedStacktrace
+...
+after Run kind=1 burst=False fixedLen=4294967295 first8=........
+```
+
+  (Kind 1 as shown; for kind 2 the fault is inside the Burst job's `Execute` itself.)
+
+### Expected vs actual
+
+- Expected: kinds 1 and 2 behave like the `const string` control (kind 0), or the build reports that the static field cannot be read.
+- Kind 0 (control): the log shows `v23 const`; `FixedString64Bytes` length 9, first bytes `v23 cons`.
+- Kinds 1 and 2, players: the process dies with an access violation in `burst.initialize.statics...` inside `lib_burst_generated` (repro project above). The build log has no Burst error or warning for this job. V23-F02 recorded exit code 139 for both backends and "Native Crash Reporting", segmentation fault for Mono; the repro project's Mono and IL2CPP players exit with -1073741819 (0xC0000005) and log `Crash!!!` without that text.
+- Kinds 1 and 2, Editor: no crash; the job throws `System.NullReferenceException` "thrown from a job compiled with Burst" (repro project). V23-F02's Editor run recorded no exception, no line with the string's text and a FixedString of length 0.
+- B03-F09's mechanism (not re-read in V23): the compile-time evaluator's object address for the string leaks into the generated code as a constant pointer (0x100A, length read from 0x1008) in the never-mapped lowest 64 KB. The faulting address was not read in V23 or in the repro project; the repro project's top Burst frame is the static initializer `burst.initialize.statics..._avx2`.
+
+### Workaround
+
+Use `const string`, or pass the text in through a job field (`FixedString`) set on the main thread.
 
 ### Open
 
 - Only Windows x64 players were run; other platforms and Burst versions not tested.
+- Why V23-F02 saw exit code 139 and an empty string in the Editor, while the repro project shows 0xC0000005 and a `NullReferenceException`, was not checked.
 - Development players and the forced-safety-checks player variant were built in V23 for other probes; whether they crash for this job is not stated in V23-F02.
 
 ## 8. CA1873 (NetAnalyzers 10.0.405) flags every `LogCritical` call with arguments, whatever `max_log_level` says
 
+- Status: Not filed (Mark, 2026-12-21): fixed on dotnet/sdk main by PR #54891. The text below is kept as a record; no repro project.
 - Where to file: GitHub `dotnet/sdk` (the NetAnalyzers source moved to `src/Microsoft.CodeAnalysis.NetAnalyzers` there; `dotnet/roslyn-analyzers` is archived). Checked read-only with `gh`.
 - Existing reports and fixes:
   - https://github.com/dotnet/sdk/issues/53006 "Unexpected CA1873 warnings since 10.0.103" (closed 2026-02-13). Its comments show the same pattern (flagged at all levels except Warning and Error); a maintainer called the Critical case unexpected, and the issue was closed with the cited diagnostics described as by design.
@@ -941,45 +998,95 @@ Title: Backport "CA1873: Fix log level comparison" (#54891) to 10.0.x
 
 - Where to file: Unity Bug Reporter, area Burst (behaviour or documentation).
 - Title: Burst `Ssse3.alignr_epi8(a, b, n)` and `Avx2.mm256_alignr_epi8(a, b, n)` treat `a` as the low block (reverse of Intel's `_mm_alignr_epi8`) in both Burst-compiled and managed code, while the XML documentation copies Intel's description
-- Versions: Unity 6000.6.11f1, Burst 2.0.0, x86-64; Burst job in the Editor (Burst JIT) and Burst's managed fallback; Mono and IL2CPP Master Windows x64 players (through the validator below).
-- Findings: V25-F15 (with V25-F14).
-- Existing reports: Unity Issue Tracker "alignr": 1 result, related: UUM-161683 "Ssse3.alignr_epi8 and Avx2.mm256_alignr_epi8 return the bytes of the wrong operand when Burst's managed reference implementation is used" (Burst; Open for 7.0.X, In Progress for 7.1.X, Fixed in 6000.7.1f1; reproducible with 6000.0.0f1, 6000.7.0b10, 7000.0.0a16), https://issuetracker.unity.com/issues/27322/ssse3alignrepi8-and-avx2mm256alignrepi8-return-the-bytes-of-the-wrong-operand-when-bursts-managed-reference-implementation-is-used . Its title names only the managed reference implementation; in V25-F15 (6000.6.11f1) the Burst-compiled job and the managed call returned the same bytes (both reversed against Intel). Whether UUM-161683's fix changes the Burst-compiled order too is not known.
+- Versions: Unity 6000.6.11f1, Burst 2.0.0, x86-64; Burst job in the Editor (Burst JIT), Burst Inspector (AVX2, X64_SSE4) and Burst's managed implementation; Mono and IL2CPP Master Windows x64 players (through the validator below). Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V25-F15 (with V25-F14); repro project verified 2026-12-21.
+- Filing (Mark, 2026-12-21): a new report that cites UUM-161683.
+- Existing reports: Unity Issue Tracker "alignr": 1 result, related: UUM-161683 "Ssse3.alignr_epi8 and Avx2.mm256_alignr_epi8 return the bytes of the wrong operand when Burst's managed reference implementation is used" (Burst; Open for 7.0.X, In Progress for 7.1.X, Fixed in 6000.7.1f1; reproducible with 6000.0.0f1, 6000.7.0b10, 7000.0.0a16), https://issuetracker.unity.com/issues/27322/ssse3alignrepi8-and-avx2mm256alignrepi8-return-the-bytes-of-the-wrong-operand-when-bursts-managed-reference-implementation-is-used . Its title names only the managed reference implementation; in V25-F15 (6000.6.11f1) the Burst-compiled job and the managed call returned the same bytes (both reversed against Intel). Whether UUM-161683's fix changes the Burst-compiled order too is not known; 6000.7.1f1 was not tested.
 
-### Steps
+### Repro project
 
-1. `a` = bytes 0..31, `b` = bytes 100..131. Call `Ssse3.alignr_epi8(a, b, 15)` and `Avx2.mm256_alignr_epi8(a, b, 15)` in a Burst job, and `Ssse3.alignr_epi8` in managed code.
+Folder `bug-repros/09-burst-alignr-order`.
 
-### Repro code
+Files:
 
-From the V25 probe (`AlignJob` in `V25.cs`, runner in `V25Ed.cs`):
+- `Assets/Repro/AlignRepro.cs` (`a` = bytes 0..31, `b` = bytes 100..131; `alignr_epi8(a, b, 15)` and `mm256_alignr_epi8(a, b, 15)` in a Burst job, `alignr_epi8` again in managed code; `AlignFlag.Managed` is a `[BurstDiscard]` flag in byte `O[48]`, so the log line shows whether the job ran as Burst):
 
 ```csharp
 using Unity.Burst;
 using Unity.Burst.Intrinsics;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.Jobs;
+using UnityEngine;
 using static Unity.Burst.Intrinsics.X86;
 using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAttribute;
+
+public static class AlignFlag { [BurstDiscard] public static void Managed(ref bool m) => m = true; }
 
 [BurstCompile(CompileSynchronously = true)] public unsafe struct AlignJob : IJob
 {
     [NP] public byte* A, B, O;
-    public void Execute() { if (Ssse3.IsSsse3Supported) Sse2.storeu_si128(O, Ssse3.alignr_epi8(Sse2.loadu_si128(A), Sse2.loadu_si128(B), 15)); if (Avx2.IsAvx2Supported) Avx.mm256_storeu_si256(O + 16, Avx2.mm256_alignr_epi8(Avx.mm256_loadu_si256(A), Avx.mm256_loadu_si256(B), 15)); }
+    public void Execute() { if (Ssse3.IsSsse3Supported) Sse2.storeu_si128(O, Ssse3.alignr_epi8(Sse2.loadu_si128(A), Sse2.loadu_si128(B), 15)); if (Avx2.IsAvx2Supported) Avx.mm256_storeu_si256(O + 16, Avx2.mm256_alignr_epi8(Avx.mm256_loadu_si256(A), Avx.mm256_loadu_si256(B), 15)); bool mg = false; AlignFlag.Managed(ref mg); O[48] = (byte)(mg ? 1 : 0); }
+}
+
+public class AlignRepro : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        var a = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var b = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var r = (byte*)UnsafeUtility.Malloc(49, 16, Allocator.Persistent);
+        for (int i = 0; i < 32; i++) { a[i] = (byte)i; b[i] = (byte)(100 + i); }
+        new AlignJob { A = a, B = b, O = r }.Run();
+        var m = Unity.Burst.Intrinsics.X86.Ssse3.alignr_epi8(*(Unity.Burst.Intrinsics.v128*)a, *(Unity.Burst.Intrinsics.v128*)b, 15);
+        Debug.Log($"alignr burst128: {r[0]},{r[1]},{r[2]} burst256 lane0: {r[16]},{r[17]} lane1: {r[32]},{r[33]} managed128: {m.Byte0},{m.Byte1},{m.Byte2} jobRanManaged={r[48] == 1}");
+        UnsafeUtility.Free(a, Allocator.Persistent); UnsafeUtility.Free(b, Allocator.Persistent); UnsafeUtility.Free(r, Allocator.Persistent);
+    }
 }
 ```
 
-```csharp
-// runner (managed)
-var a = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var b = (byte*)UnsafeUtility.Malloc(32, 16, Allocator.Persistent); var r = (byte*)UnsafeUtility.Malloc(48, 16, Allocator.Persistent);
-for (int i = 0; i < 32; i++) { a[i] = (byte)i; b[i] = (byte)(100 + i); }
-new AlignJob { A = a, B = b, O = r }.Run();
-var m = Unity.Burst.Intrinsics.X86.Ssse3.alignr_epi8(*(Unity.Burst.Intrinsics.v128*)a, *(Unity.Burst.Intrinsics.v128*)b, 15);
-Debug.Log($"alignr burst128: {r[0]},{r[1]},{r[2]} burst256 lane0: {r[16]},{r[17]} lane1: {r[32]},{r[33]} managed128: {m.Byte0},{m.Byte1},{m.Byte2}");
+- `Assets/Repro/Repro.asmdef` (no `Unity.Burst` reference needed: Burst is built into the engine and no `com.unity.burst` package is installed):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
 ```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `AlignRepro`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest; no `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` needed). Burst 2.0.0 is built in.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity`; `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Burst left enabled (default). Unsafe code through the asmdef. The 256-bit line needs an AVX2 CPU.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 and open `Assets/Repro.unity`.
+2. Enter Play mode and read the Console.
+3. Optional: Jobs > Burst > Open Inspector, select `AlignJob - (IJob)`, target AVX2: the listing shows `vpalignr xmm0, xmm0, xmmword ptr [rdx], 15`, where `xmm0` holds `B` and `rdx` is `A`.
+
+Batch check (the scene, the Play mode run in a batch-mode Editor and the Inspector read through Burst's internal Inspector API used temporary Editor scripts, removed afterwards):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open: exit 0, 0 compile errors)
+```
+
+Check:
+
+- Expected (Intel `_mm_alignr_epi8(a, b, 15)` = `((a << 128) | b) >> 120`, `a` high): `b[15], a[0], a[1]` = 115, 0, 1; the same per 256-bit lane.
+- Actual (Console):
+
+```
+alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101 jobRanManaged=False
+```
+
+- Inspector, AVX2 target: `mov rdx, qword ptr [rcx]` (A), `mov rcx, qword ptr [rcx + 8]` (B), `vmovdqu xmm0, xmmword ptr [rcx]`, `vpalignr xmm0, xmm0, xmmword ptr [rdx], 15`, and the same with `ymm0`. X64_SSE4: `palignr xmm1, xmm0, 15`.
 
 ### Expected vs actual
 
 - Expected (Intel `_mm_alignr_epi8(a, b, 15)`, pseudocode `((a << 128) | b) >> 120`, `a` high): `b[15], a[0], a[1]` = 115, 0, 1; per 256-bit lane the same.
-- Actual (Burst job ran as Burst, managed flag 0): `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`, that is `((b << 128) | a) >> 8n`, `a` low.
+- Actual (the job ran as Burst, `jobRanManaged=False`): `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`, that is `((b << 128) | a) >> 8n`, `a` low. The Burst-compiled code and the managed call agree. In the AVX2 listing Burst passes `b` as `vpalignr`'s first source, which is the high block.
 - Docs: both XML summaries copy Intel's text ("Concatenate 16-byte blocks in a and b ..."), which does not say which block is high, so code ported from C with Intel's order compiles without a warning and gives plausible wrong results. V25-F14: a Keiser-Lemire UTF-8 validator written with simdjson's order (`alignr(input, prev, 15)`) rejected every valid non-ASCII input in the Editor and in Mono and IL2CPP Master players; `alignr(prev, input, 15)` fixed it.
 - Ask: either match Intel's operand order, or state in the XML docs and the Burst manual that `a` is the low block.
 
@@ -987,36 +1094,26 @@ Debug.Log($"alignr burst128: {r[0]},{r[1]},{r[2]} burst256 lane0: {r[16]},{r[17]
 
 Swap the first two arguments when porting from Intel's intrinsics, and test ported kernels against a scalar reference on non-trivial input.
 
-### Repro project
-
-- Scripts: `Assets/Repro/AlignRepro.cs` with `AlignJob` above and a MonoBehaviour whose `Start()` holds the runner lines (plus `UnsafeUtility.Free` for the three buffers); `Assets/Repro/Repro.asmdef` with `"allowUnsafeCode": true`, referencing `Unity.Burst`.
-- Packages: Burst 2.0.0 (built in); the V25 project also had `com.unity.collections` 6.6.0 and `com.unity.mathematics` 1.4.0 (not used here).
-- Settings that differ from a fresh project: one scene with a GameObject holding the runner; Burst enabled (default). The machine must support AVX2 for the 256-bit line.
-- Steps: enter Play mode; read the Console. Optionally disable Burst (Jobs > Burst > Enable Compilation off) and repeat to see the managed job path.
-- Check: `alignr burst128: 15,100,101 burst256 lane0: 15,100 lane1: 31,116 managed128: 15,100,101`; Intel's order would give 115,0,1.
-
 ### Open
 
 - The Neon `vextq_u8` form was not checked.
-- Mark to decide: file a new report (Burst-compiled order and docs, 6000.6.11f1) that cites UUM-161683, or add the data to UUM-161683 through Unity Discussions (the tracker's route for extra info), or skip.
+- 6000.7.1f1 (UUM-161683's fix) was not tested; the job with Burst compilation turned off (Jobs > Burst > Enable Compilation, a per-user Editor preference) was not run in the repro project.
 
 ## 10. Burst `burst_abort`: a feature-test ladder inside a loop silently compiles the whole method to an abort on some targets
 
 - Where to file: Unity Bug Reporter, area Burst.
 - Title: Burst 2.0.0 silently replaces a whole job with `burst_abort` ("System.InvalidOperationException") when an `IsXxxSupported` test inside a loop has an `else` containing a loop, on targets where the test is false (and for some ladders where a test is true); no compile message, the player crashes
-- Versions: Unity 6000.6.11f1, Burst 2.0.0; Burst Inspector machine code and unoptimized LLVM IR for X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32 (safety checks off; ARM64 output is the Windows-on-ARM64 object format, cross-checked with the Android platform option); Windows x64 Mono players (X64_SSE4-only target and default targets) for the real-world kernel; `IJob` jobs. Arm: compile only, no hardware run.
-- Findings: V27-F10 (first seen, STR-34 kernel), V31-F01 (isolation, small shapes MB1-MB7, MC1, MC3, MC4, player runs), V33-F01 to F04 (Arm targets, ladders MB13/MB17, hoisted forms, unoptimized IR).
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; Burst Inspector machine code and unoptimized LLVM IR for X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32 (safety checks off; ARM64 output is the Windows-on-ARM64 object format, cross-checked with the Android platform option); a default-target Windows x64 Mono player (MB13 runner, repro project; V27/V31 also ran the real-world kernel in players); `IJob` jobs. Arm: compile only, no hardware run. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: V27-F10 (first seen, STR-34 kernel), V31-F01 (isolation, small shapes MB1-MB7, MC1, MC3, MC4, player runs), V33-F01 to F04 (Arm targets, ladders MB13/MB17, hoisted forms, unoptimized IR); repro project verified 2026-12-21 (minimal shapes only; the MB13 runner added at Mark's request the same day).
 - Existing reports: Unity Issue Tracker "burst_abort": 2 results (a fixed Editor crash on quitting while Burst jobs run, and an unrelated Animation issue); "IsAvx2Supported" and "Burst IsNeonSupported": 0 results. No match.
 
-### Steps
+### Repro project
 
-1. Add the jobs below to a project (Burst 2.0.0, `com.unity.mathematics` 1.4.0 for `math.countbits`).
-2. Open the Burst Inspector, turn safety checks off, and for each job read the machine code on each target listed above. A job counts as aborted when its code calls `burst_abort` with the string "System.InvalidOperationException" (the abort pointer is initialized in every job that uses intrinsics; only a call counts).
-3. For MC4 and MC3, also read the unoptimized LLVM IR on X64_SSE4.
+Folder `bug-repros/10-burst-abort-ladder`. The minimal shapes alone reproduce the bug, in the Inspector and in a player, so the STR-34 kernel is not in the project (Mark, 2026-12-21: it goes in only if the minimal shapes do not reproduce).
 
-### Repro code
+Files:
 
-From the V31 and V33 probes (`V31M.cs`, `V33M.cs`; compiled in an Editor-only assembly for the Inspector), comments rewritten:
+- `Assets/Repro/AbortRepro.cs` (the five jobs MC4, MC1, MB7, MB17, MB13, from the V31 and V33 probes `V31M.cs` and `V33M.cs`, comments rewritten):
 
 ```csharp
 using Unity.Burst;
@@ -1038,41 +1135,98 @@ using NP = Unity.Collections.LowLevel.Unsafe.NativeDisableUnsafePtrRestrictionAt
     long n = 0;
     for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); n += math.countbits((uint)Avx2.mm256_movemask_epi8(Avx2.mm256_cmpeq_epi8(a, new v256((byte)34)))); } else if (Sse2.IsSse2Supported) { for (int k = 0; k < 32; k++) n += B[i + k] == 34 ? 1 : 0; } }
     O[0] = n; } }
-// MC3: the test outside the work loops, inside an outer repeat loop; no abort on any target (IR comparison case)
-[BurstCompile] public unsafe struct MC3 : IJob { [NP] public byte* B, D; public int Len, R; public void Execute() {
-    for (int r = 0; r < R; r++) { if (Avx.IsAvxSupported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } } else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } } }
 // MB17: SIMD-05's ladder inside the loop; aborts on every Arm target (ARM64: where Neon is true); x64 compiles
 [BurstCompile] public unsafe struct MB17 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
     for (int i = 0; i < Len; i += 32) { if (Avx2.IsAvx2Supported) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } else if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
 // MB13: Sse2-first ladder inside the loop; aborts on X64_SSE2, X64_SSE4 and AVX2 (where its first test is true) and on ARMV7A_NEON32
 [BurstCompile] public unsafe struct MB13 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
     for (int i = 0; i < Len; i += 32) { if (Sse2.IsSse2Supported) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } else if (Neon.IsNeonSupported) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } else { for (int k = 0; k < 32; k++) D[i + k] = B[i + k]; } } } }
-// MB18: MB17 with the ladder outside the loop, one loop per tier (the workaround); no abort on any target
-[BurstCompile] public unsafe struct MB18 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
-    if (Avx2.IsAvx2Supported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } }
-    else if (Sse2.IsSse2Supported) { for (int i = 0; i < Len; i += 32) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } }
-    else if (Neon.IsNeonSupported) { for (int i = 0; i < Len; i += 32) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } }
-    else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } }
 ```
 
-### Expected vs actual
+- `Assets/Repro/MB13Runner.cs`:
 
-Expected: every job compiles to code that runs the tier its tests select (or the plain tier), on every target, or Burst reports a compile error.
+```csharp
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
 
-Actual (Inspector machine code; "abort" = the job's `Execute` holds only the abort call, the whole method is replaced; no compile message in any of these compiles):
+public class MB13Runner : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        var b = (byte*)UnsafeUtility.Malloc(64, 16, Allocator.Persistent); var d = (byte*)UnsafeUtility.Malloc(64, 16, Allocator.Persistent);
+        for (int i = 0; i < 64; i++) { b[i] = (byte)i; d[i] = 0; }
+        Debug.Log("before MB13");
+        new MB13 { B = b, D = d, Len = 64 }.Run();
+        Debug.Log($"after MB13 d[63]={d[63]}");
+        UnsafeUtility.Free(b, Allocator.Persistent); UnsafeUtility.Free(d, Allocator.Persistent);
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no `Unity.Burst` reference needed: Burst is built into the engine):
+
+```json
+{
+    "name": "Repro",
+    "references": ["Unity.Mathematics"],
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `MB13Runner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages (registry): `com.unity.mathematics` 1.4.0 added (for `math.countbits` in MB7). UPM also resolves `com.unity.test-framework` 1.8.0 and `com.unity.ext.nunit` 2.1.0 from the fresh project's defaults. No `com.unity.burst` entry needed.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Default Burst AOT targets (no `BurstAotSettings_*.json`), scripting backend Mono, Development Build off; unsafe code through the asmdef (Player > Allow unsafe code stays off).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Jobs > Burst > Open Inspector, safety checks off.
+3. Select each job (`MC4 - (IJob)`, `MC1 - (IJob)`, `MB7 - (IJob)`, `MB17 - (IJob)`, `MB13 - (IJob)`). For each target X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32, search the assembly for `burst_abort`. A job counts as aborted when its code holds the abort string "System.InvalidOperationException" and a call to `burst_abort_Ptr` (the abort pointer is initialized in every job that uses intrinsics; only a call counts).
+4. MC4 on X64_SSE4: switch the view to unoptimized LLVM IR and find `BL.0056`.
+5. Player: File > Build Profiles > Windows (x64, Development Build off, default settings) > Build, into a folder outside the project. Run the built `.exe` (or `p.exe -logFile run.log`) on an x64 CPU. It dies right after `before MB13`; read the player log (`Player.log` in `LocalLow\DefaultCompany\10-burst-abort-ladder` without `-logFile`). MB13 aborts on every x64 target, so the CPU type does not matter.
+
+Batch check (the Inspector output was read through Burst's internal Inspector API, the method V33 used, from a temporary Editor script `InspectorDump`, removed afterwards; safety checks off, passed as a compile option; default platform; the scene was made with a temporary Editor script, removed before the build; the build and the player runs used the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs MC4,MC1,MB7,MB17,MB13 -dumpTargets X64_SSE2,X64_SSE4,AVX2,ARMV8A_AARCH64,ARMV8A_AARCH64_HALFFP,ARMV9A,ARMV7A_NEON32 -dumpOut <out> -logFile <log> -quit
+(the same with -dumpJobs MC4 -dumpTargets X64_SSE4 -dumpOpt 2 for the unoptimized IR)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit   (Build Finished, Result: Success, 0 compile errors, no Burst warning or error)
+p.exe -logFile <log>   (3 runs, 90 s limit each)
+```
+
+Check, Inspector:
+
+- Expected: every job compiles to code that runs the tier its tests select, or Burst reports a compile error.
+- Actual ("abort" as defined in step 3; no compile message appeared for any of these compiles):
 
 | job | X64_SSE2 | X64_SSE4 | AVX2 | ARMV8A_AARCH64 / _HALFFP / ARMV9A | ARMV7A_NEON32 |
 | --- | --- | --- | --- | --- | --- |
 | MC4 | abort | abort | none | abort | abort |
 | MC1 | none | none | none | none | none |
-| MB7 | none | none | none | none (the job stores 0: the count is dropped, no tier's test is true) | none |
-| MC3 | none | none | none | none | none |
+| MB7 | none | none | none | none | none |
 | MB17 | none | none | none | abort | abort |
 | MB13 | abort | abort | abort | none | abort |
-| MB18 | none | none | none | none | none |
 
-- MC4 and MC1 differ only in the `else` body: a 4-iteration `ulong` copy loop (no intrinsics) against the same four copies written straight-line. MB7 shows the same loop-bearing `else` compiles when it sits behind `Sse2.IsSse2Supported`, which is constant true on every x64 target. MB17 is SIMD-05's ladder (AVX2, SSE2, Neon, plain C#) and aborts on ARM64 where `Neon.IsNeonSupported` is true; MB13 aborts on x64 where its first test (`Sse2`) is true. MB18, the MB17 ladder hoisted out of the loop, compiles everywhere. On ARMV7A_NEON32, MB13 behaves as where `Neon.IsNeonSupported` is false.
-- Unoptimized IR (V33-F04, X64_SSE4; ARMV8A_AARCH64 the same): in MC4 the `for` loop's condition block itself is the abort, entered straight from the entry block, so every path passes it:
+- MC4 on X64_SSE4, the whole `Execute` body:
+
+```
+	push	rbp
+	sub	rsp, 32
+	lea	rbp, [rsp + 32]
+	lea	rcx, [rip + .Lburst.string.1ea13c7f7ea144ea32205d7ec317f39f]
+	lea	rdx, [rip + .Lburst.string.1909f56bfc062723c751e8b465ee728b]
+	call	qword ptr [rip + burst_abort_Ptr]
+```
+
+- MC4 unoptimized IR, X64_SSE4 (`@burst.string.1ea13c7f...` is `c"System.InvalidOperationException\00"`):
 
 ```llvm
 BL.0000:                                          ; preds = %BL.entry
@@ -1085,23 +1239,46 @@ BL.0056:                                          ; preds = %BL.0000
   unreachable, !dbg !53
 ```
 
-  (`@burst.string.1ea13c7f...` is `c"System.InvalidOperationException\00"`.) In MC3 only `BL.000b`, the AVX branch behind the feature-test block, is an abort stub; the outer and inner loop-condition blocks (`BL.0062`, `BL.0055`) are ordinary code. In MC1, MB7 and MB8 every reached abort block sits behind a test that folds to false. So the decision is made in Burst's front end (IL to IR), before LLVM's optimization passes.
-- Real-world case (V27-F10, V31-F01 shape A0): the STR-34 two-stage JSON structural-character kernel, `if (Avx2.IsAvx2Supported) { AVX2 masks } else { SSE2 masks }` inside its 64-byte block loop, aborted on X64_SSE2 and X64_SSE4 in the Inspector. A Windows x64 Mono player built with only the X64_SSE4 Burst target crashed at the first call, 3 of 3 runs: exit code 0x80000003, player log "System.InvalidOperationException" ... "thrown from a job compiled with Burst ... burst will now abort the Application", "Crash!!!", top frame in `lib_burst_generated`. The default-target player (AVX2 code on this AVX2 CPU) ran correctly, 3 of 3. The kernel (about 50 lines per variant, from V31's `V31J.cs`) can be attached on request.
+Check, player (default Windows x64 Mono player, default Burst AOT targets, non-development, built from the delivered folder, run 3 times on the AVX2 CPU):
+
+- Expected: the player logs `before MB13`, then `after MB13 d[63]=63`, and exits with code 0.
+- Actual: all 3 runs exited with code 0x80000003; `after MB13` was never logged; the build log had no Burst warning or error. Player log:
+
+```
+before MB13
+System.InvalidOperationException: 
+This Exception was thrown from a job compiled with Burst, which has limited exception support. Turn off burst (Jobs -> Burst -> Enable Compilation) to inspect full exceptions & stacktraces. In this standalone build configuration burst will now abort the Application.
+Crash!!!
+0x00007FF93E2F18FE (lib_burst_generated) burst.initialize.statics.59c92a6ed350d9cffa7578ae81879aca_avx2
+0x00007FF93E2F1A37 (lib_burst_generated) a40228f6cb70edd6e7cc68f3cadd843e
+```
+
+### Expected vs actual
+
+Expected: every job compiles to code that runs the tier its tests select (or the plain tier), on every target, or Burst reports a compile error.
+
+Actual: the table and listings under Repro project ("abort" = the job's `Execute` holds only the abort call, the whole method is replaced; no compile message). Findings beyond the project:
+
+- MC4 and MC1 differ only in the `else` body: a 4-iteration `ulong` copy loop (no intrinsics) against the same four copies written straight-line. MB7 shows the same loop-bearing `else` compiles when it sits behind `Sse2.IsSse2Supported`, which is constant true on every x64 target; on the Arm targets MB7 stores 0 (the count is dropped, no tier's test is true). MB17 is SIMD-05's ladder (AVX2, SSE2, Neon, plain C#) and aborts on ARM64 where `Neon.IsNeonSupported` is true; MB13 aborts on x64 where its first test (`Sse2`) is true. On ARMV7A_NEON32, MB13 behaves as where `Neon.IsNeonSupported` is false. In V31/V33 two shapes not in the project compiled on every target: MC3 (the test outside the work loops, inside an outer repeat loop) and MB18 (the MB17 ladder hoisted out of the loop, see Workaround).
+- Unoptimized IR (V33-F04, X64_SSE4; ARMV8A_AARCH64 the same): in MC4 the `for` loop's condition block itself is the abort (`BL.0056` above), entered straight from the entry block, so every path passes it. In MC3 only `BL.000b`, the AVX branch behind the feature-test block, is an abort stub; the outer and inner loop-condition blocks (`BL.0062`, `BL.0055`) are ordinary code. In MC1, MB7 and MB8 every reached abort block sits behind a test that folds to false. So the decision is made in Burst's front end (IL to IR), before LLVM's optimization passes.
+- Player: the MB13 runner crashes a default-target player on an AVX2 CPU (repro project above), so the crash needs no special target setting. Real-world case (V27-F10, V31-F01 shape A0): the STR-34 two-stage JSON structural-character kernel, an `if (Avx2.IsAvx2Supported) { AVX2 masks } else { SSE2 masks }` test inside its 64-byte block loop, aborted on X64_SSE2 and X64_SSE4 in the Inspector; a Windows x64 Mono player built with only the X64_SSE4 Burst target crashed at the first call, 3 of 3 runs, exit code 0x80000003, while the default-target player (AVX2 code on this AVX2 CPU) ran correctly, 3 of 3.
 
 ### Workaround
 
 Test the feature once outside the loop, one loop per tier (the MB18 form; dispatch at the Burst entry point), with a test on every tier and a plain C# last tier; then search the Burst Inspector output of every shipped target, ARM64 included, for a `burst_abort` call. In V33 this compiled without an abort on all seven targets in every tested shape, the STR-34 kernel included (JA11, JA12), at the same instruction count as the in-loop form. The in-loop `else if (Sse2.IsSse2Supported)` form avoided the abort for the x86-only ladders tested (MB7, MB8, the A1/A3 kernels with guarded helpers) but not for MB13, MB14, MB17 and MB19.
 
-### Repro project
+MB18 (V33, not in the repro project), the MB17 ladder hoisted out of the loop:
 
-- Scripts: `Assets/Editor/AbortRepro.cs` with the seven jobs above (as in the probes: an Editor-only location is enough for the Inspector; a runtime assembly also works). If placed outside `Editor`, add `Assets/Repro/Repro.asmdef` with `"allowUnsafeCode": true` and references `Unity.Burst`, `Unity.Mathematics`; for the Editor folder, turn on Player > Allow unsafe code.
-- Packages: `com.unity.mathematics` 1.4.0 (MB7); Burst 2.0.0 built in. The V31/V33 projects also had `com.unity.collections` 6.6.0 (not used by these jobs).
-- Settings that differ from a fresh project: none for the Inspector check (no `BurstAotSettings_*.json` in the probe projects; no Android module needed, the Inspector lists the Arm targets).
-- Steps: Jobs > Burst > Open Inspector; safety checks off; select each job; for each target (X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A, ARMV7A_NEON32) search the assembly for `burst_abort`; for MC4 and MC3 switch the view to the unoptimized LLVM IR on X64_SSE4. V33 drove the Inspector from a batch-mode Editor script (internal API through reflection); that runner can be supplied if a scripted check is wanted.
-- Check: the table above (MC4 on X64_SSE4: the `Execute` listing is only the abort call; MC1 and MB7 on X64_SSE4: no `burst_abort` call; MB17 on ARMV8A_AARCH64: abort; MB13 on AVX2: abort), and the MC4 IR excerpt above.
+```csharp
+[BurstCompile] public unsafe struct MB18 : IJob { [NP] public byte* B, D; public int Len; public void Execute() {
+    if (Avx2.IsAvx2Supported) { for (int i = 0; i < Len; i += 32) { v256 a = Avx.mm256_loadu_si256(B + i); Avx.mm256_storeu_si256(D + i, a); } }
+    else if (Sse2.IsSse2Supported) { for (int i = 0; i < Len; i += 32) { v128 a = Sse2.loadu_si128(B + i), c = Sse2.loadu_si128(B + i + 16); Sse2.storeu_si128(D + i, a); Sse2.storeu_si128(D + i + 16, c); } }
+    else if (Neon.IsNeonSupported) { for (int i = 0; i < Len; i += 32) { v128 a = Neon.vld1q_u8(B + i), c = Neon.vld1q_u8(B + i + 16); Neon.vst1q_u8(D + i, a); Neon.vst1q_u8(D + i + 16, c); } }
+    else { for (int i = 0; i < Len; i++) D[i] = B[i]; } } }
+```
 
 ### Open
 
 - Why the front end replaces MC4's loop-condition block and not MC3's, and what separates MB17/MB19 (abort on ARM64) from MB9/JA7 (no abort), were not isolated.
-- MC4 itself was not run in a player; the player crash was shown with the STR-34 kernel (shape A0). IL2CPP players not run (same Burst code). No Arm hardware run; iOS not compiled.
+- MC4 itself was not run in a player; the repro project's player crash uses MB13. IL2CPP players not run (same Burst code). No Arm hardware run; iOS not compiled.
 - Other Burst versions not tested.
