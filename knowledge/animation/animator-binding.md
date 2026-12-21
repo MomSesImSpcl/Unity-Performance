@@ -23,7 +23,7 @@ While the Animator drives the character, every bone `Rigidbody` is `isKinematic 
 - Use root motion only when foot contact matters (complex footwork, combos); otherwise in-place clips moved by code. A red loop-match indicator on import means motion is keyed into the clip.
 - Root-motion clips need Apply Root Motion on the Animator, or the character snaps back to the origin when the clip loops.
 - With a `Rigidbody`: Bake Into Pose on Root Transform Rotation and Root Transform Position (Y), not on Position (XZ). Gameplay jumps use `Rigidbody.AddForce`, not root-motion Y.
-- Move `Rigidbody` characters with `MovePosition`, `MoveRotation` or forces, never by writing `transform`.
+- Move `Rigidbody` characters in FixedUpdate with `Rigidbody.Move` (Unity: more efficient than `MovePosition` plus `MoveRotation` when both change) or forces, never by writing `transform`.
 
 ## Events and transitions
 
