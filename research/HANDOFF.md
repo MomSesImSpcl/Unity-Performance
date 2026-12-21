@@ -505,6 +505,7 @@ Consolidated list: `research/fixes.md` (2026-12-12; 525 entries over 141 files: 
 - 2026-12-21 (Mark, PR #87 points): core rules budget raised to 3,800 B so the core names `stackalloc` zeroing and `[SkipLocalsInit]`; "no `params` arguments" short form in core accepted (conditions in managed-allocation-checklist.md); no link from the full managed-allocation-checklist.md to the incremental-GC finalizer bullet until it is next split.
 - 2026-12-21 (Mark, PR #88 points): core rules budget raised to 3,900 B for the L12 small-N and hoisting conditions (short form; full text in write-algorithms.md).
 - 2026-12-21 (Mark, hardware-only entries): entries that need hardware this machine lacks (ARM64 device, ProMotion display, console devkits) stay open as they are; no further work.
+- 2026-12-21 (Mark, Unity 6.7 target): the plugin targets Unity 6.7 (6000.7) from now on. Release v2.16.0 is the 6.6 snapshot, so every knowledge change from now on must be correct for 6.7 and needs no 6.6 caveat. Mark decides when the target moves again, not automatically the latest LTS. Input: sources P (6.7 manual), Q, R and `research/unity-67-review.md`; Mark: probe whatever needs probing (local 6000.7.1f1 Editor).
 
 ## Open decisions
 
