@@ -312,6 +312,15 @@
   included) and the loop-shape condition for AoS vectorization; `span-simd-concurrency/burst-intrinsics.md` points
   its byte-mask ladder to that fix; `jobs-burst-dots/burst-hpc-subset.md` and `memory-layout/aos-to-soa.md` state
   when plain `float` AoS fields vectorize and beat `float3` and when they do not.
+- 2.15.49: `span-simd-concurrency/simd.md` split by topic: Route B (.NET intrinsics, Burst `IsXxxSupported`
+  guards and ladders, `burst_abort`, SSE/AVX transitions) moves to the new topic `span-simd-concurrency/simd-intrinsics.md`,
+  which now limits "not available under IL2CPP/Mono" to .NET intrinsics, names Burst's intrinsic sets and the BC1200
+  guard in helper methods; `simd.md` states the lane counts per Unity route. The Test Framework build-modifier recipe of
+  `measurement/unity-performance-testing.md` moves to the new topic `measurement/release-test-players.md`, which adds
+  that the post-build cleanup must exit the Editor on the next update (an immediate exit left the Checked variant saved
+  in the project). `jobs-burst-dots/burst-hpc-subset.md` corrects the `static readonly string` read (access violation in
+  release players, `NullReferenceException` in the Editor); `jobs-burst-dots/burst.md` notes that the ARMV9A crypto
+  error also shows in the Burst Inspector. README topic count updated to 335.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 
