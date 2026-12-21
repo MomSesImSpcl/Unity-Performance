@@ -440,7 +440,9 @@
   line adds the data entities fit badly (hierarchies, vertices, complex relations); the design index wording
   is shortened to fit the new entry.
 - 2.15.60: `rules/unity-csharp-core.md` names `params` arguments as an allocation for any element type, not
-  only `params object[]`. `csharp-rules/write-zero-alloc-strings-closures-buffers.md` adds the `stackalloc`
+  only `params object[]`, and that `stackalloc` buffers are zeroed on each call unless `[SkipLocalsInit]`; its
+  budget rises from 3750 to 3800 B in `scripts/validate-skills.cjs` (decided by the project owner).
+  `csharp-rules/write-zero-alloc-strings-closures-buffers.md` adds the `stackalloc`
   zeroing cost per backend and `[SkipLocalsInit]`. `gc-allocation/incremental-gc-costs.md` adds that
   Incremental GC shortens the collection frame for live finalizable objects and `WeakReference`s but does
   not slice their walk and runs more cycles. `string-parsing.md` says `ISpanParsable<T>` does not exist in
