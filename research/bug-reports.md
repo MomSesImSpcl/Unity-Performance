@@ -8,28 +8,30 @@ Duplicate checks (2026-12-20, read-only): Unity Issue Tracker search page (`http
 
 Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its own isolated Unity project that contains only the code for that one bug; Mark sends it through the Editor's Bug Reporter himself (no zip). Each project was built and verified on 2026-12-21 by a separate agent; each Unity draft's "Repro project" section lists that project's files with their full code (the C# and asmdef files use LF line endings), packages, settings changed from a fresh 6000.6.11f1 `-createProject` project, steps in the Editor UI, the batch command used for the check, and the verified output. Project folders are under `bug-repros/`; `Library`, `Logs`, `UserSettings` and the generated `.sln`/`.csproj` are not in them (Unity regenerates them).
 
+Retest on 6000.7.1f1 (2026-12-21): per Mark (2026-12-21), every report is sent even where 6000.7.1f1 fixes it, because 6.6 is still widely used; each report's "Retest on 6000.7.1f1" line says whether it reproduces there. Method: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor on the same host, Burst 2.0.0 built in (compiler build a6503e3c; 6000.6.11f1 has dac2ac10); each repro project copied and opened (auto-upgraded) in batch mode, not signed in, check scripts added only to the copy, copies deleted afterwards; the same check route as the report. In every project the upgrade moved `com.unity.ide.rider` 3.1.0 to 3.1.2 and `com.unity.ide.visualstudio` 2.0.26 to 2.0.29 and added the built-in modules `com.unity.modules.localizationruntime`, `com.unity.modules.smartstrings` and `com.unity.modules.spritemask` (1.0.0); other package changes are in the report's line.
+
 | Report | File in | Project folder | Verified | Status |
 | --- | --- | --- | --- | --- |
-| 1 Burst ARMV9A Neon AES | Unity Bug Reporter, Burst | `bug-repros/01-burst-armv9a-aes` | yes | ready for Mark |
-| 2 Burst negated 0/1 compare | Unity Bug Reporter, Burst | `bug-repros/02-burst-negated-compare` | yes | ready for Mark |
-| 3 IL2CPP `Unsafe.Unbox<T>` | Unity Bug Reporter, IL2CPP | `bug-repros/03-il2cpp-unsafe-unbox` | yes | ready for Mark |
-| 4 Test Framework Checked variant | Unity Bug Reporter, Test Framework package | `bug-repros/04-testframework-checked-variant` | yes | ready for Mark |
-| 5 Profiling Core constructors | Unity Bug Reporter, Profiling Core package | `bug-repros/05-profiling-core-marker-crash` | yes | ready for Mark |
-| 6a `enterPlayModeOptionsEnabled` reads False | Unity Bug Reporter, Editor | `bug-repros/06a-epm-options-enabled-false` | yes | ready for Mark |
-| 6b `-createProject` projects reload the domain (documentation) | Unity Bug Reporter, documentation report (area not checked) | `bug-repros/06b-createproject-domain-reload-docs` | yes | ready for Mark |
-| 7 Burst `static readonly string` | Unity Bug Reporter, Burst | `bug-repros/07-burst-static-readonly-string` | yes | ready for Mark |
+| 1 Burst ARMV9A Neon AES | Unity Bug Reporter, Burst | `bug-repros/01-burst-armv9a-aes` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 2 Burst negated 0/1 compare | Unity Bug Reporter, Burst | `bug-repros/02-burst-negated-compare` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 3 IL2CPP `Unsafe.Unbox<T>` | Unity Bug Reporter, IL2CPP | `bug-repros/03-il2cpp-unsafe-unbox` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 4 Test Framework Checked variant | Unity Bug Reporter, Test Framework package | `bug-repros/04-testframework-checked-variant` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 5 Profiling Core constructors | Unity Bug Reporter, Profiling Core package | `bug-repros/05-profiling-core-marker-crash` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 6a `enterPlayModeOptionsEnabled` reads False | Unity Bug Reporter, Editor | `bug-repros/06a-epm-options-enabled-false` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 6b `-createProject` projects reload the domain (documentation) | Unity Bug Reporter, documentation report (area not checked) | `bug-repros/06b-createproject-domain-reload-docs` | yes | ready for Mark; partly fixed in 6000.7.1f1 (new projects do not reload; Manual unchanged) |
+| 7 Burst `static readonly string` | Unity Bug Reporter, Burst | `bug-repros/07-burst-static-readonly-string` | yes | ready for Mark; reproduces in 6000.7.1f1 |
 | 8 CA1873 `LogCritical` | none | none | no | not filed |
 | 9 Burst `alignr_epi8` order | Unity Bug Reporter, Burst | `bug-repros/09-burst-alignr-order` | yes | fixed in 6000.7.1f1 (UUM-161683): do not file |
-| 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
-| 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark |
-| 12 Burst Neon FP16 vector intrinsics | Unity Bug Reporter, Burst | `bug-repros/12-burst-neon-fp16-vector` | yes | ready for Mark |
-| 13 IL2CPP `Mathf.Round` / `Math.Round` round away | Unity Bug Reporter, IL2CPP | `bug-repros/13-il2cpp-mathf-round` | yes | ready for Mark |
-| 14 Mono x64 `stackalloc` zeroing | Unity Bug Reporter, Scripting (Mono) | `bug-repros/14-mono-stackalloc-zeroing` | yes | ready for Mark |
-| 15 Burst `Interlocked` not a full fence on ARMV8A | Unity Bug Reporter, Burst | `bug-repros/15-burst-interlocked-armv8a-fence` | yes (generated code; no ARM64 run) | ready for Mark |
-| 16 IL2CPP struct array field throws OutOfMemoryException | Unity Bug Reporter, IL2CPP | `bug-repros/16-il2cpp-struct-array-safearray` | yes | ready for Mark |
-| 17 Project Auditor rules 1.0.1 stops code analysis | Unity Bug Reporter, Project Auditor | `bug-repros/17-auditor-rules-101` | yes | ready for Mark |
-| 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark |
-| 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark |
+| 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 12 Burst Neon FP16 vector intrinsics | Unity Bug Reporter, Burst | `bug-repros/12-burst-neon-fp16-vector` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 13 IL2CPP `Mathf.Round` / `Math.Round` round away | Unity Bug Reporter, IL2CPP | `bug-repros/13-il2cpp-mathf-round` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 14 Mono x64 `stackalloc` zeroing | Unity Bug Reporter, Scripting (Mono) | `bug-repros/14-mono-stackalloc-zeroing` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 15 Burst `Interlocked` not a full fence on ARMV8A | Unity Bug Reporter, Burst | `bug-repros/15-burst-interlocked-armv8a-fence` | yes (generated code; no ARM64 run) | ready for Mark; reproduces in 6000.7.1f1 |
+| 16 IL2CPP struct array field throws OutOfMemoryException | Unity Bug Reporter, IL2CPP | `bug-repros/16-il2cpp-struct-array-safearray` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 17 Project Auditor rules 1.0.1 stops code analysis | Unity Bug Reporter, Project Auditor | `bug-repros/17-auditor-rules-101` | yes | ready for Mark; fixed in 6000.7.1f1 (rules 3.2.0): report for 6.6 |
+| 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark; reproduces in 6000.7.1f1 |
+| 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark; reproduces in 6000.7.1f1 |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -39,6 +41,7 @@ Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its o
 - Host: compile only. First seen with `bcl.exe` from the 6000.6.11f1 Windows Editor install (`Editor/Data/Tools/Burst/Client/bcl/bcl.exe`, G14-F03); verified in the Burst Inspector of the 6000.6.11f1 Editor with the repro project (Windows 10 19045 x64, Intel Core i7-5930K).
 - Findings: G14-F03 (with G14-F02, B06-F02 for the property values); merged rule SIMD-08; repro project verified 2026-12-21.
 - Existing reports: Unity Issue Tracker "ARMV9A" and "crypto.aese": 0 results; "Burst internal compiler error": 10 results, none about crypto intrinsics or ARMV9A (closest: an open Burst issue about `Arm.Neon.vsetq_lane_u32` "Invalid insertelement operands" on Android ARM64, a different intrinsic and error). No match. Recheck 2026-12-21 (see method above): "aese", "AES", "crypto", "vaeseq_u8", "Arm.Neon crypto", "ARMV9A", "Cannot select" and "Neon" (Editor and Burst package): no further match (BUR-2382, ARMV9A assembly formatting in the Burst Inspector on M1, Fixed; an mbed TLS CVE request). Burst 1.8 changelog (to 1.8.31): no AES fix. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces; Burst 2.0.0, compiler build a6503e3c; Burst Inspector ARMV9A still `Burst.Backend.CompilerBackendException: Cannot select: intrinsic %llvm.aarch64.crypto.aese`, ARMV8A_AARCH64_HALFFP still `aese v1.16b, v0.16b`; project upgrade changed only the IDE packages (rider 3.1.2, visualstudio 2.0.29) and added three modules.
 
 ### Repro project
 
@@ -135,6 +138,7 @@ Do not tick ARMV9A in Burst AOT Settings for a project that calls the Neon AES i
 - Versions: Unity 6000.6.11f1, Burst 2.0.0; Windows x64 Mono player build and Editor (Burst JIT); first seen with standalone `bcl.exe` (the I15 probe compiled for X64_SSE2, X64_SSE4, AVX2 and ARMV8A_AARCH64; I15-F08 does not say which of these failed; C# 9 compiled by the Editor's Roslyn 4.10).
 - Findings: I15-F08 (bcl, minimal variants), V23-F15 (player build and Editor); merged rule BURST-30; repro project verified 2026-12-21.
 - Existing reports: Unity Issue Tracker "Both operands to a binary operator are not of the same type": 0 results; "Burst internal compiler error": no match (see report 1). No match. Recheck 2026-12-21 (see method above): with the Burst package filter, "not of the same type" and "binary operator" find BUR-2845 "Non-int fields return Error (Burst internal compiler error: ... Both operands to a binary operator are not of the same type!) when bitshifting" (Burst package, Fixed in 1.8.22; repro only in an attached project), https://issuetracker.unity.com/issues/17463 . Same verifier message, different trigger (a bit shift on non-int fields, not a negated 0/1 compare), and this repro still fails with Burst 2.0.0. Related, not a duplicate; the report should name BUR-2845. UUM-163110 (Open, a Burst ternary truncated to the false arm's type) is a wrong-value bug, not a compile error. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces; Burst 2.0.0, compiler build a6503e3c; Windows x64 Mono build still fails with `Error while verifying module: Both operands to a binary operator are not of the same type!` (`Build Finished, Result: Failure.`; the failure line now ends `Burst compiler failed running with exit code 1`), Editor Play mode still `MaskJob m=85 ranManaged=True`; project upgrade changed only the IDE packages and added three modules.
 
 ### Repro project
 
@@ -254,6 +258,7 @@ Write `cond ? -1 : 0`, or store the 0-or-1 value in a local before negating it.
 - Versions: Unity 6000.6.11f1, il2cpp.exe of that Editor; IL2CPP Release (per V17-F04 the conversion step does not depend on Master or Release; Master not built), Windows x64, managed stripping Minimal, API compatibility .NET Standard; Mono player runs every form.
 - Findings: J09-F10 (CommunityToolkit.HighPerformance 8.4.2 `Box<T>.GetReference`), J09-F17 (generic method), V17-F04 (generic class and struct parameters, unused member of a used generic type); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
 - Existing reports: Unity Issue Tracker "Unsafe.Unbox": 0 results; "Attempt to access method info data": 1 result (an open IL2CPP issue about "fatal error C1001" with Visual Studio 2026, unrelated). No match. Recheck 2026-12-21 (see method above): "Unsafe.Unbox", "Unbox", "Unsafe" (Editor and Burst package), "Attempt to access method info" and the "IL2CPP" list: no match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): still fails; same batch check, exit code 1, the same "IL2CPP Internal Error: Attempt to access method info data on T& UnboxRepro::UnboxM<System.Int32>(System.Object) for T with Method when no method info would be passed in" with the same stack (the stripped assembly path now has an extra `x64` folder); upgrade changed only the IDE packages (rider 3.1.2, visualstudio 2.0.29) and added built-in modules. Mono control not re-run.
 
 ### Repro project
 
@@ -356,7 +361,7 @@ In code that must build with IL2CPP, call `Unsafe.Unbox<T>` only with a concrete
 
 ### Open
 
-- Other Unity versions not checked; Master configuration not built; platforms other than Windows x64 not built for this repro. The repro project holds only the smallest form; the class and struct forms above were built in V17-F04.
+- Other Unity versions not checked besides the 6000.7.1f1 retest; Master configuration not built; platforms other than Windows x64 not built for this repro. The repro project holds only the smallest form; the class and struct forms above were built in V17-F04.
 - The converter's source was not read; the RGCTX explanation is inferred from the error text and stack.
 
 ## 4. Test Framework: every test player is built with the Checked variant and explicit null checks, and nothing in the run output says so
@@ -366,6 +371,7 @@ In code that must build with IL2CPP, call `Unsafe.Unbox<T>` only with a concrete
 - Versions: Unity 6000.6.11f1, Test Framework 1.8.0 (Editor built-in), Performance Testing 6.6.0; Windows x64 players, Mono and IL2CPP Master; batch mode `-runTests -testPlatform StandaloneWindows64`.
 - Findings: V19-F05 (step 2 and step 5); related V11-F01, O02-F09, O02-F10, Z001-F01; repro project verified 2026-12-21 (Mono; the last run on the delivered folder).
 - Existing reports: Unity Issue Tracker "test player explicit null checks": 0 results; "Managed Code Variant": 7 results, none about the Test Framework. No match. Recheck 2026-12-21 (see method above): "Checked", "variant", "player" and "null checks" with the Test-Framework package filter (only DSTR-558, an `Assert.ThrowsAsync` hang, Closed), "Checked variant", "explicit null checks", "test player Checked" and "Managed Code Variant": no match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces with Test Framework 1.9.0 (built in; the upgrade moved it from 1.8.0). `ModifyOptions` logs `variant=Checked explicitNullChecks=True`, the player logs `defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]`, the control logs `defines=[]`, and the project keeps `Standalone: 3`.
 
 ### Repro project
 
@@ -511,6 +517,7 @@ In an `ITestPlayerBuildModifier.ModifyOptions`, set the managed code variant bac
 - Versions: Unity 6000.6.11f1, Profiling Core 1.0.3; Windows x64 players, Mono and IL2CPP Master, non-development, managed code variant Instrumented; players started with `-batchmode -nographics`.
 - Findings: V21-F04 (runs and package source), V19-F03 (`CreateMarker` returns a null marker in a non-development player); repro project verified 2026-12-21 (Mono; twice, the second time on the delivered folder).
 - Existing reports: Unity Issue Tracker "SetMarkerMetadata", "ProfilerMarker crash" and "ProfilerMarker Instrumented": 0 results each; "Profiling Core": 98 results, none about these constructors in the first page (Profiler window and module issues). No match found. Recheck 2026-12-21 (see method above): "ProfilerMarker" (2: job timing data, Fixed in 6000.6.0a7; `Begin` on a worker thread logging PersistentManager errors, 7.0), "ProfilerCounter", "SetMarkerMetadata", "ProfilerMarker Instrumented" and "Profiling Core": no match. The tracker has no Profiling Core package filter. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces with Profiling Core 1.0.3 (now built into the Editor, `"source": "builtin"`). In the Instrumented non-development Mono player, c1, c2, c3 and cnt exit -1073741819 at `before construct` with `SetMarkerMetadata_Injected` in the crash stack; cntv exits 0. Release-variant control not re-run.
 
 ### Repro project
 
@@ -628,6 +635,7 @@ Do not construct these types in Instrumented non-development builds: guard them 
 - Findings: V22-F07; repro project verified 2026-12-21 (twice, the second time on the delivered folder).
 - Split from the combined draft 6 (Mark, 2026-12-21): this is the bug report (the API disagrees with the file); the documentation part is report 6b.
 - Existing reports (related, not duplicates): Unity Issue Tracker "enterPlayModeOptionsEnabled": 2 results. UUM-138521 "EnterPlayModeOptions doesn't take effect if user manually modifies m_EnterPlayModeOptionsEnabled to 0" (Fixed in 6000.6.0a4, 6000.5.0b5, 6000.4.5f1, 6000.3.14f1, 6000.0.74f1; its actual-result note says enabled/disabled options are no longer a concept), https://issuetracker.unity.com/issues/7424/enterplaymodeoptions-doesnt-take-effect-if-user-manually-modifies-menterplaymodeoptionsenabled-to-0 . The second result, UUM-168515, is cited in report 6b. Recheck 2026-12-21 (see method above): "enterPlayModeOptionsEnabled" gives the same 2 results. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces. With the 6000.6.11f1 project's file unchanged (`m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`), the log shows `EPMREPRO editor=6000.7.1f1 enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)`.
 
 ### Repro project
 
@@ -711,6 +719,7 @@ Read `EditorSettings.enterPlayModeOptions` (or Project Settings > Editor > Enter
 - Findings: V22-F07, V24-F09 (bundled Hub templates); A01-F21 (the Manual's statement); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
 - Split from the combined draft 6 (Mark, 2026-12-21): this is the documentation report (the default depends on how the project was created); the API part is report 6a.
 - Existing reports (related, not duplicates): UUM-168515 "Enter Play Mode switches to Reload Scene only when opening a project whose EditorSettings.asset has no Enter Play Mode fields" (Open; reproducible 6000.7.0b7 and later, not with 6000.6.11f1; cites a 7000.0 release note that the new default applies only to projects without an `EditorSettings.asset`), https://issuetracker.unity.com/issues/29433/enter-play-mode-switches-to-reload-scene-only-when-opening-a-project-whose-editorsettingsasset-has-no-enter-play-mode-fields (found with the "enterPlayModeOptionsEnabled" search, see 6a). "domain reload default new project": 16 results, no match. Recheck 2026-12-21 (see method above): "createProject domain reload" (0), "Reload Domain default new project" (16) and "domain reload Enter Play Mode" (25): no match beyond UUM-168515. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): partly fixed. A fresh 6000.7.1f1 `-createProject` project stores `m_EnterPlayModeOptions: 1` and logs `enter #1`, `enter #2` (no domain reload). The 6000.6.11f1 repro project, opened in 6000.7.1f1, still logs `enterPlayModeOptions=None (0)` and `enter #1` twice. The 6000.7 Manual pages `domain-reloading` and `configurable-enter-play-mode` still state "off by default" without saying which projects get it; the 6000.7 copy of the 6.5 upgrade guide no longer mentions Enter Play Mode. See Expected vs actual.
 
 ### Repro project
 
@@ -786,6 +795,7 @@ EPMTWICE done
 
 - File (the `-createProject` projects of all four Editor versions, V22-F07): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
 - Behaviour in a fresh 6000.6.11f1 `-createProject` project: the domain reloads on every Play mode entry (repro project above; in V22-F07 the C# 9 module initializer also ran again before each entry). The Manual (A01-F21) says entering Play mode does not reload the domain by default from 6.5. Expected: either no reload for a new 6.6 project, or the Manual says which projects get the new default.
+- 6000.7.1f1 (retest 2026-12-21): a fresh `-createProject` project now stores `m_EnterPlayModeOptions: 1` (`DisableDomainReload`) and does not reload the domain (`enter #1`, `enter #2`), so new 6.7 projects match the Manual. A project created in 6000.6.11f1 keeps `None (0)` when opened in 6000.7.1f1 and still reloads. The 6000.7 Manual pages `domain-reloading` and `configurable-enter-play-mode` still say the domain is not reloaded by default, without saying which projects get that default (new projects only, or projects without the Enter Play Mode fields in `EditorSettings.asset`, as UUM-168515 describes). So the documentation gap remains in 6.7: projects created in 6.5 or 6.6 with `-createProject` keep reloading.
 - The two Hub templates bundled with 6000.6.11f1 (`com.unity.template.urp-blank-17.2.6`, `com.unity.template.2d-cross-platform-2d-7.0.0`) store `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 1` (`DisableDomainReload`); a project with the URP template's `EditorSettings.asset` read `True` / `DisableDomainReload` (V24-F09) and did not reload the domain (V24-F09, repro project). So the default depends on how the project was created.
 
 ### Workaround
@@ -804,6 +814,7 @@ Do not rely on a default: check Project Settings > Editor > Enter Play Mode Sett
 - Versions: Unity 6000.6.11f1, Burst 2.0.0 AOT (default targets; the players ran the AVX2 code; safety checks off in the player), `com.unity.collections` 6.6.0; Windows x64 players, non-development, Mono and IL2CPP Master; Editor: Burst JIT, default Editor Burst options (safety checks on). Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
 - Findings: V23-F02 (players and Editor); B03-F09 (mechanism from the compile-time evaluator); merged rule BURST-04; repro project verified 2026-12-21 (final check on the delivered folder).
 - Existing reports: Unity Issue Tracker "static readonly string Burst": 0 results. No match. Recheck 2026-12-21 (see method above): "static readonly string", "readonly string", "static readonly" with the Burst package filter (BUR-1952, static constructor code called from Burst, Fixed in 1.8.0-pre.2) and "string Burst job crash": no match. The Burst 1.8 changelog's static readonly fixes concern arrays and constants, not strings. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces (Mono player and Editor; IL2CPP not rerun); Burst 2.0.0, compiler build a6503e3c, `com.unity.collections` upgraded to 6.7.0 by the project upgrade; kinds 1 and 2 still crash the Windows x64 Mono player with 0xC0000005 in `burst.initialize.statics..._avx2` with no build diagnostic, and still throw `NullReferenceException` in the Editor; kind 0 still correct.
 
 ### Repro project
 
@@ -1116,6 +1127,7 @@ Swap the first two arguments when porting from Intel's intrinsics, and test port
 - Versions: Unity 6000.6.11f1, Burst 2.0.0; Burst Inspector machine code and unoptimized LLVM IR for X64_SSE2, X64_SSE4, AVX2, ARMV8A_AARCH64, ARMV8A_AARCH64_HALFFP, ARMV9A and ARMV7A_NEON32 (safety checks off; ARM64 output is the Windows-on-ARM64 object format, cross-checked with the Android platform option); a default-target Windows x64 Mono player (MB13 runner, repro project; V27/V31 also ran the real-world kernel in players); `IJob` jobs. Arm: compile only, no hardware run. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
 - Findings: V27-F10 (first seen, STR-34 kernel), V31-F01 (isolation, small shapes MB1-MB7, MC1, MC3, MC4, player runs), V33-F01 to F04 (Arm targets, ladders MB13/MB17, hoisted forms, unoptimized IR); repro project verified 2026-12-21 (minimal shapes only; the MB13 runner added at Mark's request the same day).
 - Existing reports: Unity Issue Tracker "burst_abort": 2 results (a fixed Editor crash on quitting while Burst jobs run, and an unrelated Animation issue); "IsAvx2Supported" and "Burst IsNeonSupported": 0 results. No match. Recheck 2026-12-21 (see method above): "burst_abort", "abort" (Burst package: BUR-2874, a `-disableManagedDebugger` crash, Fixed), "IsAvx2Supported", "IsNeonSupported", "feature detection Burst" and the "Burst" lists: no match. Closest: BUR-2744 "CPU feature checks (Avx.IsAvxSupported) are ignored when building projects" (Burst package, Fixed in 1.8.18), where the build fails with AVX exceptions, not a silent abort. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces; Burst 2.0.0, compiler build a6503e3c; Inspector abort table identical (MC4, MB17, MB13 still compile to `burst_abort` "System.InvalidOperationException" on the same targets, no compile message), default-target Windows x64 Mono player still dies after `before MB13` with exit 0x80000003 (3 of 3); project upgrade changed only the IDE packages and added three modules.
 
 ### Repro project
 
@@ -1300,6 +1312,7 @@ MB18 (V33, not in the repro project), the MB17 ladder hoisted out of the loop:
 - Versions: Unity 6000.6.11f1, Burst 2.0.0 (frontend 5e66a987, `burst-llvm-21`); Editor Play mode (default Burst settings, safety checks on) and a default-target Windows x64 Mono player (non-development; it picks the AVX2 target at run time), both from the repro project; V35 also ran the batch-mode Editor JIT with safety checks off and on and read the optimized IR from Unity's replayed AOT options and from standalone `bcl.exe`. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
 - Findings: B08-F11 (first seen, standalone `bcl.exe`, static entry points executed outside Unity), V23-F09 (not reproduced: every shape called from a job), V35-F01 (isolated: the caller kind decides; Editor and player runs, IR); repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, non-essential cookies rejected, not signed in): "noalias", "burst aliasing", "burst pointer struct", "burst static method" and "burst miscompile": 0 results; "NoInlining": 2 (a CS0104 ambiguous reference with `SkipLocalsInit`, Deep Profile on CoreCLR); "burst overlapping": 1 (VFX Graph debug info); "burst vectorized": 3 (a `ReadOnlySpan<T>.IndexOf` exception, a `Span.Fill()` crash, an Animation window crash); "burst wrong result": 6 (F16C and `alignr_epi8` managed reference implementations, collection-expression spans, Burst Inspector names, SSE4.2 `cmpestr*` flags, a VFX HLSL macro). No match. Recheck 2026-12-21 (see method above): "noalias", "NoInlining", "alias" and "overlapping" with the Burst package filter (Burst Inspector layout, a 1.8.16 optimisation crash), "aliasing", "wrong results Burst" and the "Burst" lists: no match. The Burst 1.8 changelog has no-alias fixes up to 1.8.23, none about a static caller's clone. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces; Burst 2.0.0, compiler build a6503e3c; Editor Play mode and the default-target Windows x64 Mono player (3 of 3) still give `static caller: managed=0 out=0,0,1,2,3,4,5,6,7,8,9,10,` against `job caller: managed=0 out=0,0,0,0,0,0,0,0,0,0,0,0,`; project upgrade changed only the IDE packages and added three modules.
 
 ### Repro project
 
@@ -1444,6 +1457,7 @@ In V35 two raw pointer parameters (`H2`) or two struct parameters (`H3`) kept th
 - Host: compile only. First seen with `bcl.exe` from the 6000.6.11f1 Windows Editor install, with the Editor's compiled `Unity.Burst.dll` shim in the assembly folders (G14-F02, G14-F10); verified with the repro project in the Burst Inspector of the 6000.6.11f1 Editor (Android and macOS platform options) and in an Android player build (Export Project, so no Gradle run) with ARMV8A_AARCH64_HALFFP ticked in Burst AOT Settings.
 - Findings: G14-F10 (with G14-F01 for the FP16 intrinsic set, G14-F02 for the HALFFP guard rules, G14-F09 for the macOS slice); repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "vaddq_f16" and "BC0102": 0 results; "burst f16": 1 (an open issue about converting a float above 65520 to `f16` with Burst compilation off, a different bug); "Failed to resolve assembly Unity.Burst": 1 (a fixed ILPostProcessor `ReflectionTypeLoadException` with precompiled plugins, a different bug). No match. Recheck 2026-12-21 (see method above): "BC0102" with the Burst package filter gives 3 (BUR-2629 on `ReadOnlySpan<T>._pointer`, Fixed in 1.8.15; BUR-2510 interpolated strings in a throw, Fixed in 1.8.10; UUM-164141 a float4 read from a byte pointer, Open), and "Failed to resolve assembly" with the Burst package filter gives 3 (BUR-2070 on script reload, Closed; BUR-2518 precompiled assembly variants, Closed; BUR-2206 entry points, Fixed), none about FP16 or `Unity.Burst`. "FP16", "f16", "half", "half precision", "vaddq", "vcvt_f32_f16", "IsNeonHalfFPSupported" and "Arm.Neon": no further match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces; Burst 2.0.0, compiler build a6503e3c; `vaddq_f16` and `vcvt_f32_f16` still fail with BC0102 "Failed to resolve assembly: 'Unity.Burst, ...'" in `ILTypeSystem.get_F16()` on ARMV8A_AARCH64_HALFFP and ARMV9A (Inspector, Android and macOS options) and the Android export with ARMV8A_HALFFP ticked still fails (`Build Finished, Result: Failure.`), the default-target export succeeds; `vaddh_f16` still compiles to `fadd h0, h0, h1`; project upgrade changed only the IDE packages and added three modules.
 
 ### Repro project
 
@@ -1584,6 +1598,7 @@ Use the scalar FP16 intrinsics (`vaddh_f16` and the rest), or keep half data as 
 - Host: Windows 10 19045 x64, Intel Core i7-5930K.
 - Findings: Z326-F07 (first seen with the standalone `il2cpp.exe` of 6000.6.11f1 Release x64 against the player IL2CPP CoreModule; libil2cpp source read); A02-F13 and A06-F20 (the `Mathf.h` intrinsic mappings); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
 - Existing reports (Unity Issue Tracker, 2026-12-21, browser, see method above): "Mathf.Round" (1, UI Toolkit element rounding), "Math.Round" (1, a Web Platform fix), "Round IL2CPP", "IL2CPP rounding" and "bankers_round" (0), "rounding" (25, none about Math.Round), "round half", "midpoint" and the "IL2CPP" list: no match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): still wrong; IL2CPP Windows x64 player, two runs, the same six lines (0.49999997 gives 1, -0.49999997 gives -1, 8388609 gives 8388610, 0.49999999999999994 gives 1, 4503599627370497 gives 4503599627370498, 2.5 gives 2); `il2cpp-codegen.h` still uses `floor(x + 0.5)` / `floorf(x + 0.5f)`. Mono control not re-run.
 
 ### Repro project
 
@@ -1675,7 +1690,7 @@ On IL2CPP, do not rely on `Mathf.Round` for values just below a half or for odd 
 
 ### Open
 
-- Other Unity versions not checked; Master C++ configuration not built; only Windows x64 was run. Z326-F07 compiled the same generated C++ for ARM64 with NDK clang and saw the same `modf`/`floor` path, but it was not run there.
+- Other Unity versions not checked besides the 6000.7.1f1 retest; Master C++ configuration not built; only Windows x64 was run. Z326-F07 compiled the same generated C++ for ARM64 with NDK clang and saw the same `modf`/`floor` path, but it was not run there.
 - Builds with Arm Compiler (`__ARMCC_VERSION`) use `__builtin_round`, which rounds halves away from zero (2.5 to 3), a different deviation; not built or run.
 - Duplicate search: done 2026-12-21 in the browser, no match (see Existing reports).
 
@@ -1686,6 +1701,7 @@ On IL2CPP, do not rely on `Mathf.Round` for values just below a half or for odd 
 - Versions: Unity 6000.6.11f1; Editor (edit mode and Play mode) and a default Windows x64 Mono player (non-development), both from the repro project; an IL2CPP player of the same project as the control. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K.
 - Findings: Z007-F01 (probe with the 6000.6.11f1 x64 player runtime and the Editor's runtime in a small host, machine code and `mini-amd64.c` read), merged UNSAFE-13; repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "stackalloc": 3 (NativeText stack overflow on Windows, two Burst span hangs), "localloc": 25 unrelated fuzzy matches, "uninitialized memory": 1 (a camera background issue). No match. Recheck 2026-12-21 (see method above): "stackalloc" (7, adds UUM-15533, IL2CPP `stackalloc int[0]`, Closed, another backend and bug), "Mono stackalloc", "localsinit", "SkipLocalsInit" (a CoreCLR CS0104 error), "zeroed", "uninitialized" and the "Mono" list: no match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): still wrong; Editor edit mode, Editor Play mode and a Windows x64 Mono player (3 runs) all print `16:0 4064:0 4080:0 4095:4095 4096:4096 4097:4081 5000:4088 8192:8192 12000:8192 20000:16384`, the same as 6000.6.11f1. IL2CPP control not re-run.
 
 ### Repro project
 
@@ -1801,7 +1817,7 @@ Clear large buffers yourself (`span.Clear()`) when the code reads before writing
 ### Open
 
 - macOS and Linux Mono (x64) and Windows x86 Mono are correct by source reading only (Z007-F01); not run.
-- Other Unity versions and later 6000.6 patches not tested.
+- Other Unity versions (besides the 6000.7.1f1 retest) and later 6000.6 patches not tested.
 - Whether to report it upstream (mono/mono, dotnet/runtime) is Mark's decision (HANDOFF Open decisions).
 
 ## 15. Burst: `Interlocked` operations are not a full fence on ARMV8A_AARCH64 for Android, iOS, Linux and macOS
@@ -1812,6 +1828,7 @@ Clear large buffers yourself (`span.Clear()`) when the code reads before writing
 - Host: only generated code was examined (compile only); no runtime failure or reordering was observed, and no ARM64 hardware was available. Burst Inspector of the 6000.6.11f1 Windows Editor with the repro project (Windows 10 19045 x64, Intel Core i7-5930K); first seen with standalone `bcl.exe --platform=Android` (Z163-F07).
 - Findings: Z163-F07 (first seen; its "Windows ARM64" line corrected by the repro: Windows gets a `dmb`), Z386-F05 (Arm ARM text), Z055-F04 (Mono and IL2CPP ARM64 put `dmb ish` after the atomic); merged rule CONC-03; repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, browser, see method above; Editor and Burst package): "Interlocked" (1: UUM-77985 "Slow synchronization primitives (lock, volatile, interlocked) on IL2CPP", Closed, IL2CPP performance), "CompareExchange", "fence", "memory barrier", "ARMV8A", "atomic", "dmb" and "ldaxr" (graphics fences, a WASM Burst Inspector issue, BUR-2826 a crash on `burst_Intrinsic_atomic_or`, Closed) and the "Burst" lists: no match. Burst 1.8 changelog: Interlocked entries only up to 1.3.0 (Interlocked.Read, float and double Exchange), no fence fix. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces (generated code); Burst 2.0.0, compiler build a6503e3c; ARMV8A_AARCH64 for Android, iOS, Linux and macOS still `ldaxr`/`stlxr` with no `dmb`, Windows (and the default platform) still `dmb ish` after the loop; x64 `lock` forms and the IR (`seq_cst`, no `fence`) unchanged. One change: ARMV8A_AARCH64_HALFFP and ARMV9A with the Windows (and the default) platform now emit `ldaddal`/`casal` without the trailing `dmb ish` that 6000.6.11f1 emits there (6000.6.11f1 rechecked the same day in a copy of the repro project, Burst Inspector internal API); Android and iOS unchanged (`ldaddal`/`casal`, no `dmb`). A successful `*al` operation is fully ordered by itself, so this change is not the bug (see Check); project upgrade changed only the IDE packages and added three modules.
 
 ### Repro project
 
@@ -1877,7 +1894,7 @@ Batch check: the Inspector output was read through Burst's internal Inspector AP
 ```
 Unity.exe -batchmode -nographics -createProject <project> -quit
 Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs StoreIncrementLoad,StoreCompareExchangeLoad -dumpTargets ARMV8A_AARCH64,ARMV8A_AARCH64_HALFFP,ARMV9A,X64_SSE2,AVX2 -dumpOut <out> -logFile <log> -quit
-(the same for the three Arm targets with -dumpPlat Android and -dumpPlat iOS; ARMV8A_AARCH64 with -dumpPlat Windows, Linux, macOS; ARMV8A_AARCH64 with -dumpOpt 2 and 3 for IR)
+(the same for the three Arm targets with -dumpPlat Android and -dumpPlat iOS; ARMV8A_AARCH64 with -dumpPlat Windows, Linux, macOS; ARMV8A_AARCH64_HALFFP and ARMV9A with -dumpPlat Windows; ARMV8A_AARCH64 with -dumpOpt 2 and 3 for IR)
 Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
 ```
 
@@ -1897,7 +1914,8 @@ Check:
 ```
 
 - Actual, ARMV8A_AARCH64, platform Android, `StoreCompareExchangeLoad`: `str w8, [x0]`, then `ldaxr w9, [x1]` / `cbnz w9, .LBB4_4` / `stlxr w9, w8, [x1]` / `cbnz w9, .LBB4_1`, then `ldr w0, [x2]`; failure path `.LBB4_4: clrex`, `ldr w0, [x2]`. No `dmb`.
-- Actual, platform Windows, ARMV8A_AARCH64: the same loops followed by `dmb ish` on the success path; the CompareExchange failure path (`clrex`) has no `dmb`. HALFFP and ARMV9A on Windows: `ldaddal` / `casal` followed by `dmb ish`; on Android: `ldaddal` / `casal` with no `dmb`.
+- Actual, platform Windows, ARMV8A_AARCH64: the same loops followed by `dmb ish` on the success path; the CompareExchange failure path (`clrex`) has no `dmb`. HALFFP and ARMV9A on Windows and on the default platform: `ldaddal` / `casal` followed by `dmb ish` (rechecked on 6000.6.11f1 on 2026-12-21; 6000.7.1f1 no longer emits this `dmb ish`, see the retest line); on Android: `ldaddal` / `casal` with no `dmb`.
+- Which of these is the bug: by Arm's memory model a successful LSE operation with the `al` suffix (`ldaddal`, `casal`) has acquire and release semantics on one access and is itself fully ordered, so a missing `dmb` after it is not the bug. The bug is the ARMV8A_AARCH64 `ldaxr`/`stlxr` loop without a `dmb` (an acquire load plus a release store, not a full barrier), and its CompareExchange failure path (`clrex`, no `dmb`, on every platform including Windows); whether a failed `casal` orders the plain accesses is open.
 - Actual, X64_SSE2 and AVX2: `lock inc dword ptr [rdx]` and `lock cmpxchg dword ptr [rdx], ecx` between the store and the load.
 - IR (ARMV8A_AARCH64, unoptimized and optimized): `atomicrmw add ptr %counter, i32 1 seq_cst` and `cmpxchg ptr %flag, i32 0, i32 1 seq_cst seq_cst`, no `fence`.
 
@@ -1905,7 +1923,7 @@ Check:
 
 Expected: `Interlocked` methods are full fences, as the .NET runtime memory model states ("effects of reads and writes must be observable no later or no earlier than a full-fence operation", `docs/design/specs/Memory-model.md` in dotnet/runtime), as Mono documents (Interlocked methods "all have sequential consistency semantics") and as Unity's Mono and IL2CPP ARM64 code implements; Burst's Manual says Burst supports "all methods provided by System.Threading.Interlocked" and states no weaker ordering.
 
-Actual: on ARMV8A_AARCH64 for Android, iOS, Linux and macOS, the atomic is an `ldaxr`/`stlxr` pair with no barrier. Under the Arm memory model (Arm ARM B2.3; Arm's herdtools7 model; Linux commit 8e86f0b409a4 "arm64: atomics: fix use of acquire + release for full barrier semantics") an acquire load plus a release store is not a full barrier: the plain store before the call and the plain load after it may be reordered with each other. Code that relies on the .NET rule, such as a store-then-load handshake through an `Interlocked` call or plain data published before an `Interlocked` flag, is ordered on x64 and Windows ARM64 but, by the Arm memory model, not on iOS or Android ARMV8A devices (not observed at runtime). Burst passes the operations to LLVM as C++-style `seq_cst` atomics, which order only atomic accesses among themselves; the platform difference appears to come from LLVM's AArch64 backend adding a trailing `dmb` for Windows targets (not confirmed in LLVM source). ECMA-335 Partition I §12.6.5 asks only for "implicit acquire/release operations", which the loop meets; the stronger rule is the .NET runtime memory model's.
+Actual: on ARMV8A_AARCH64 for Android, iOS, Linux and macOS, the atomic is an `ldaxr`/`stlxr` pair with no barrier. Under the Arm memory model (Arm ARM B2.3; Arm's herdtools7 model; Linux commit 8e86f0b409a4 "arm64: atomics: fix use of acquire + release for full barrier semantics") an acquire load plus a release store is not a full barrier: the plain store before the call and the plain load after it may be reordered with each other. On ARMV8A_AARCH64_HALFFP and ARMV9A the successful `ldaddal`/`casal` is fully ordered by itself, so only their failed-CompareExchange path is in question (see Open). Code that relies on the .NET rule, such as a store-then-load handshake through an `Interlocked` call or plain data published before an `Interlocked` flag, is ordered on x64 and Windows ARM64 but, by the Arm memory model, not on iOS or Android ARMV8A devices (not observed at runtime). Burst passes the operations to LLVM as C++-style `seq_cst` atomics, which order only atomic accesses among themselves; the platform difference appears to come from LLVM's AArch64 backend adding a trailing `dmb` for Windows targets (not confirmed in LLVM source). ECMA-335 Partition I §12.6.5 asks only for "implicit acquire/release operations", which the loop meets; the stronger rule is the .NET runtime memory model's.
 
 ### Workaround
 
@@ -1914,7 +1932,7 @@ Put `Thread.MemoryBarrier()` (`dmb ish` on every Arm target, Z163-F07) between a
 ### Open
 
 - No runtime reordering observed: no ARM64 hardware here; the report rests on generated code and Arm's memory model.
-- tvOS, visionOS and Windows ARM64 player builds not run; HALFFP/ARMV9A checked for Android and iOS only. Whether a failed `casal` (HALFFP, ARMV9A) orders an earlier plain store was not analysed.
+- tvOS, visionOS and Windows ARM64 player builds not run; HALFFP/ARMV9A checked for Android, iOS, Windows and the default platform only. Whether a failed `casal` (HALFFP, ARMV9A) orders an earlier plain store was not analysed; on Windows this matters from 6000.7.1f1, which dropped the `dmb ish` after `casal`.
 - Whether Unity intends .NET full-fence semantics for Burst or C++ `seq_cst` semantics is not documented; Unity may answer "documentation". Other Burst versions not tested.
 - Unity Issue Tracker duplicate search: done 2026-12-21, no match (see Existing reports).
 
@@ -1925,6 +1943,7 @@ Put `Thread.MemoryBarrier()` (`dmb ish` on every Arm target, Z163-F07) between a
 - Versions: Unity 6000.6.11f1, il2cpp of that Editor; WebGL (IL2CPP), default player settings; checked in Chromium (Claude browser pane). By libil2cpp source the same path is used on every target where `IL2CPP_USE_GENERIC_COM` is set (all non-Windows targets and Windows "games" targets); only WebGL was run.
 - Findings: Z011-F10 (generated C++ and libil2cpp source); repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, browser, see method above): "SAFEARRAY", "P/Invoke struct array", "marshaling struct array", "DllImport struct", "MarshalAs" and "Marshal.SizeOf" (0); "struct array field" (12, serialization and Burst, none about P/Invoke); "OutOfMemoryException" (6) and "PlatformNotSupportedException" (5: Mono "Operation is not supported on this platform" issues, an IL2CPP `ValidateSchema` error, a Web `BindJSImportST` MissingMethodException), none about marshaling; "marshal array" (1, a Mono `copy_from_unmanaged_fixed` crash); "WebGL marshal" (1: UUM-33942, blittable classes not pinned, Fixed) and the "IL2CPP" list: no match. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): still wrong; WebGL build, served from 127.0.0.1 and opened in Chromium, logs the same two lines ("null array: System.PlatformNotSupportedException: Operation is not supported on this platform." and "int[4] array: System.OutOfMemoryException: Insufficient memory to continue the execution of the program."); the libil2cpp `SafeArrayCreate` stub and the `IL2CPP_E_OUTOFMEMORY` path are unchanged.
 
 ### Repro project
 
@@ -2027,7 +2046,7 @@ Keep managed arrays out of P/Invoke structs. Use one of these instead:
 - Only WebGL was run. Android, iOS, Linux, macOS and Windows "games" targets come from libil2cpp source (`IL2CPP_USE_GENERIC_COM`) and were not run.
 - Windows desktop players marshal the field as an OLE SAFEARRAY (documented .NET default; generated code checked in Z011-F10, not re-run for this report).
 - Mono differs from both CoreCLR and IL2CPP: it passes a pointer to the elements, and on the copy back it throws a MarshalDirectiveException ("can't be marshalled as LPArray"). This is not part of this report.
-- Other Unity versions not checked. Unity Issue Tracker not searched.
+- Other Unity versions not checked besides the 6000.7.1f1 retest. Unity Issue Tracker not searched.
 
 ## 17. Project Auditor: with the Editor's bundled rules package 1.0.1, code analysis stops at the first method of each assembly and reports almost nothing
 
@@ -2036,6 +2055,7 @@ Keep managed arrays out of P/Invoke structs. Use one of these instead:
 - Versions: Unity 6000.6.11f1 (Project Auditor built into the Editor, `UnityEditor.ProjectAuditorModule.dll`; the Editor carries `Data/Resources/PackageManager/Editor/com.unity.project-auditor-rules-1.0.1.tgz`); `com.unity.project-auditor-rules` 1.0.1; compared with 3.2.0. Host: Windows 10 19045 x64, Intel Core i7-5930K.
 - Findings: Z762-F03 (first seen: 4 code issues with 1.0.1 against 80 with 3.2.0 in the probe project); repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "ObsoleteDatabase": 0 results; "Project Auditor": 149 results, first page (25) read, no match (closest: a Fixed issue about the Rules package being required to run analysis, and a Fixed "Invalid ID string" issue when the manifest lists the Rules package). Other pages not read. Recheck 2026-12-21 (see method above): all "Project Auditor" pages (188) and every Project Auditor Rules package issue screened by title; "ObsoleteDatabase" (Editor and Rules package) and "rules 1.0.1": no match. Related, not duplicates: UUM-148029 "Obsolete API database does not contain entries for 6000.6 when running a Project Auditor code analysis" (Closed, As Designed: obsolete data lags behind the newest Unity version), https://issuetracker.unity.com/issues/23677 , about missing entries, not a missing file that stops the analysis; UUM-151218 `Audit()` returns an empty report when the Rules package is missing (Fixed in 6000.6.2f1 and 6000.7.0b1). The Rules package changelog says 1.0.2 (2026-02-25) added the obsolete API database and 2.0.0 renamed `ObsoleteDatabase.json` to `ObsoleteDatabase.gen.json`. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): does not reproduce. Opening the project upgrades the pinned rules package from 1.0.1 to 3.2.0 (lock `"source": "registry"`; the Editor bundles only the 3.2.0 tgz, whose `Rules/` has `ObsoleteDatabase.gen.json`). There is no "Could not find file" warning, and the audit returns 9 code issues including all seven `AuditTarget.cs` calls. Not testable there: whether the 6000.7 module still drops the rest of an assembly when the obsolete database file is missing (the Editor never keeps 1.0.1). Still affects 6000.6.11f1, so the report is sent for 6.6.
 
 ### Repro project
 
@@ -2131,6 +2151,7 @@ Update `com.unity.project-auditor-rules` from the registry (1.0.2 or later carri
 - Versions: Unity 6000.6.11f1 (Project Auditor built into the Editor); `com.unity.project-auditor-rules` 3.2.0 (PAC0058 is in 1.0.1 too, but there bug 17 stops the analysis first). Host: Windows 10 19045 x64, Intel Core i7-5930K.
 - Findings: Z762-F06 (first seen; module IL: message methods are matched through an event list that lacks `OnGUI`); repro project verified 2026-12-21 (with the 3.2.0 package, see Open).
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "Project Auditor OnGUI": 1 result (truncated package script file names, Closed). No match. Recheck 2026-12-21 (see method above): "PAC0058" and "PAC0031" (0), "OnGUI" with the Rules package filter (0), "OnGUI Project Auditor" (2: the issue above and UUM-140402, a Module Settings key error, Fixed) and the full Project Auditor and Rules package lists: no match. Rules package changelog: no OnGUI entry. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces with rules 3.2.0, resolved by UPM from the delivered manifest (lock `"source": "registry"`; its `Rules/ApiDatabase.json` still has the PAC0058 `OnGUI` entry). The log shows `Project Auditor found 1 code issues` and `PAC0031 Assets/Scripts/MessageTarget.cs:8 'UnityEngine.MonoBehaviour.OnTriggerStay' usage`, with no PAC0058 for `OnGUI` on line 9 (the six `RunAudit.cs` and `nunit.framework.dll` issues of 6000.6.11f1 are gone).
 
 ### Repro project
 
@@ -2185,17 +2206,18 @@ and no PAC0058 (the other six issues are in `RunAudit.cs` and `nunit.framework.d
 
 ### Open
 
-- Verified with 3.2.0 taken from the tgz that the 6000.7.1f1 Editor carries (same version as the registry's), not with a registry download; the delivered manifest line `"3.2.0"` was not resolved on this machine.
+- On 6000.6.11f1 verified with 3.2.0 taken from the tgz that the 6000.7.1f1 Editor carries (same version as the registry's), not with a registry download. The delivered manifest line `"3.2.0"` resolved from the registry in the 6000.7.1f1 retest (lock `"source": "registry"`); not on 6000.6.11f1.
 - The cause (the module's event list) is from the finding's IL reading, not re-checked here.
 - Whether Preferences > Analysis > Project Auditor > Use Roslyn Analyzers (PAR0022 covers `OnGUI`, Z762-F09) is meant to replace PAC0058 is not documented.
 
-## 19. Project Auditor documentation: the Manual's `AnalysisParams` sample fails with CS0029, and the Scripting API gives `Categories` the wrong type
+## 19. Project Auditor documentation: the Manual's `AnalysisParams` sample fails with CS0029, and the offline Scripting API copy gives `Categories` the wrong type
 
 - Where to file: Unity Bug Reporter, documentation report (or the online Manual page's "Report a problem with this page" link).
-- Title: Manual "Run Project Auditor from the command line": `Categories = new[] { IssueCategory.Code }` fails with CS0029 in 6000.6.11f1; `AnalysisParams.Categories` is `SerializableEnum<IssueCategory>[]`, but the Scripting API page shows `SerializableEnum<IssueCategory>`
-- Versions: Unity 6000.6.11f1 (Manual and Scripting API built 2026-11-24, offline copies in the Editor install; the online page is `https://docs.unity.com/en-us/engine/6000.6/manual/analysis/project-auditor/programming/run-from-command-line`). Host: Windows 10 19045 x64.
+- Title: Manual "Run Project Auditor from the command line": `Categories = new[] { IssueCategory.Code }` fails with CS0029 in 6000.6.11f1; `AnalysisParams.Categories` is `SerializableEnum<IssueCategory>[]`, but the offline Scripting API page installed with the Editor shows `SerializableEnum<IssueCategory>`
+- Versions: Unity 6000.6.11f1 (Manual and Scripting API built 2026-11-24, offline copies in the Editor install; the online page is `https://docs.unity.com/en-us/engine/6000.6/manual/analysis/project-auditor/programming/run-from-command-line`). The online Scripting API pages for 6000.6 and 6000.7 (`https://docs.unity.com/en-us/engine/6000.7/script-reference/unity/projectauditor/editor/analysisparams/categories`) show the correct `SerializableEnum<IssueCategory>[]`; only the offline copy installed with the Editor is wrong. Host: Windows 10 19045 x64.
 - Findings: Z762-F10 (first seen); repro project verified 2026-12-21.
 - Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "AnalysisParams": 3 results (a null rule passed to `WithAdditionalDiagnosticRules`, Fixed; PrecompiledAssembly items when `Categories` did not include them, Closed; Cecil parsing every precompiled assembly, Closed). No match. Recheck 2026-12-21 (see method above): "AnalysisParams" (4), "CS0029" (7, none about Project Auditor), "Categories" with the Rules package filter (0), "Project Auditor documentation" (8, documentation links to the wrong version) and the full Project Auditor list: no match. Related: UUM-162793, `ProjectAuditor.Audit` throws ArgumentNullException when `Categories` is left null with an OnStarted callback (Fixed in 6000.7.0f1); the PrecompiledAssembly issue above (UUM-154778) was closed with a note that auditing one area reports every area of that module. Verdict: no duplicate found.
+- Retest on 6000.7.1f1 (2026-12-21): reproduces. The sample still fails with `error CS0029: Cannot implicitly convert type 'Unity.ProjectAuditor.Editor.IssueCategory[]' to '...SerializableEnum<...IssueCategory>[]'`, and the 6000.7 online Manual still shows `Categories = new[] { IssueCategory.Code }`. The online Scripting API pages (6000.6 and 6000.7) show the correct `SerializableEnum<IssueCategory>[]`; only the offline copy installed with the Editor (6000.6.11f1 and 6000.7.1f1) lacks `[]`.
 
 ### Repro project
 
@@ -2257,7 +2279,7 @@ Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (
 
 ### Expected vs actual
 
-Expected: the Manual's sample compiles, and the Scripting API page shows the field's real type.
+Expected: the Manual's sample compiles, and the offline Scripting API page shows the field's real type, as the online pages do.
 
 Actual:
 
@@ -2265,11 +2287,11 @@ Actual:
 Assets\Editor\ProjectAuditorCI.cs(18,24): error CS0029: Cannot implicitly convert type 'Unity.ProjectAuditor.Editor.IssueCategory[]' to 'Unity.ProjectAuditor.Editor.Core.SerializableEnum<Unity.ProjectAuditor.Editor.IssueCategory>[]'
 ```
 
-The Scripting API page `AnalysisParams.Categories` declares `public SerializableEnum<IssueCategory> Categories;`.
+The offline Scripting API page installed with the Editor (`Data/Documentation/en/ScriptReference/Unity.ProjectAuditor.Editor.AnalysisParams.Categories.html`, 6000.6.11f1 and 6000.7.1f1) declares `public SerializableEnum<IssueCategory> Categories;`. The online pages for 6000.6 and 6000.7 show the correct `SerializableEnum<IssueCategory>[]`.
 
 ### Fix
 
-`Categories = new SerializableEnum<IssueCategory>[] { IssueCategory.Code },` with `using Unity.ProjectAuditor.Editor.Core;` compiles (checked in a copy of the project: exit 0, no errors; `SerializableEnum<T>` converts implicitly from `T`). The Scripting API page should show `SerializableEnum<IssueCategory>[]`.
+`Categories = new SerializableEnum<IssueCategory>[] { IssueCategory.Code },` with `using Unity.ProjectAuditor.Editor.Core;` compiles (checked in a copy of the project: exit 0, no errors; `SerializableEnum<T>` converts implicitly from `T`). The offline Scripting API page should show `SerializableEnum<IssueCategory>[]`, as the online pages do.
 
 ### Open
 
