@@ -11,7 +11,7 @@ One section per knowledge file that needs a fix, sorted by path, then the open c
 - Entries marked "(Extra: ...)" were not in HANDOFF or the audit; they were noticed while reading a cited finding.
 - Hash-locked lines: most knowledge lines are recorded in `evals/content-preservation.json`; a reworded line needs its hash replaced in the same PR (see `audit.md` contentPreservation).
 
-Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing condition 344, missing backend split 49, gap 122, stale: line gone 1, stale: already fixed 2 (656 in all).
+Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing condition 345, missing backend split 49, gap 122, stale: line gone 1, stale: already fixed 2 (657 in all).
 
 ## knowledge/algorithms/antipatterns-a1-a6.md
 
@@ -2116,6 +2116,10 @@ Files with fixes: 164. Entries by kind: wrong 109, outdated for 6.6 29, missing 
   - Moved (Mark, 2026-12-19): the verified part of this entry (`Vector<T>` not accelerated in Unity, the `System.Numerics.Vector4` exception with its measured gain on Mono and cost on IL2CPP, libraries that skip the `IsHardwareAccelerated` check, Route A for CoreCLR only) is now the L35 entry below (the Route C prose), not this Route A code comment.
   - Fix: Line and quote from origin/main at ef5b53c. Unverified (audit): the `Vector<T>(ReadOnlySpan<T>)` constructor's availability in .NET Standard 2.1.
   - Findings: none (audit claim, unverified); the moved part's findings are under L35
+- L11 "an X64_SSE4-only Mono player crashed" — **missing condition**
+  - Fix: Line and quote from origin/main at 264f016 (the `burst_abort` line; in PR #75 the line moves with Route B to `knowledge/span-simd-concurrency/simd-intrinsics.md` L9). The crash is not limited to X64_SSE4-only builds or older CPUs: an in-loop ladder that aborts on AVX2 (MB13: `if (Sse2) ... else if (Neon) ... else { loop }`) crashed a default-target non-development Windows x64 Mono player on an AVX2 CPU in 3 of 3 runs (exit code 0x80000003, "burst will now abort the Application", clean build log). Burst 2.0.0, 6000.6.11f1, i7-5930K; IL2CPP not run.
+  - Decision (Mark, 2026-12-21): into PR #75.
+  - Findings: V34-F07 (E5, E4) (SIMD-05)
 - L13 "var acc = Vector<float>.Zero;" — **missing condition**
   - Fix: A float sum needs several independent vector accumulators combined pairwise; one accumulator, or unrolling into one, keeps a single dependency chain, and Burst does not reassociate or unroll it (hand-written intrinsic loops included). On Mono and IL2CPP, where `Vector<T>` is not accelerated (L10), the same holds for scalar accumulators (line and quote from origin/main at 24762d8): neither backend vectorized or reassociated a float sum, and 2, 4 and 8 scalar accumulators ran a 4,096-element `float` sum 2.0x, 2.5x and 2.6x faster in IL2CPP Master and Release and 2.0x, 3.2x and 3.5x faster on Mono (Windows x64 players), whose JIT kept the single accumulator in a stack slot and added in double (about 15 cycles per element); the result's last bits changed with the accumulator count. Unverified (audit): reordering a float sum affects determinism.
   - Findings: D06-F09 (E4, E2), B06-F07 (E4), V07-F05 (E5, E4) for Mono and IL2CPP and the changed last bits (LOOPS-14); determinism part: audit claim, unverified
