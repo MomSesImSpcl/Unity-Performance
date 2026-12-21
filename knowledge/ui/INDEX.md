@@ -5,7 +5,7 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [Canvas splitting](canvas-splitting.md): static vs dynamic canvases, the first principle
 - [Rebuild trigger inventory](rebuild-triggers.md): what triggers Canvas rebuilds, checked one by one
 - [Raycasting and scrolling lists](raycasts-scroll-lists.md): Raycast Target, GraphicRaycaster, virtualized inventory/leaderboard/chat lists
-- [TextMeshPro](textmeshpro.md): SetText, SetCharArray, font atlases, word wrap and Auto Size, material effects
+- [TextMeshPro](textmeshpro.md): SetText, SetCharArray, font atlases and subsetting, word wrap and Auto Size, static scale, material effects
 - [UI rendering cost (GPU)](ui-gpu-cost.md): overdraw, Mask vs RectMask2D, atlases, canvas render mode
 - [UI acceptance checklist](ui-acceptance-checklist.md): walk through it in a UI review
 - [UI Toolkit performance](ui-toolkit.md): batching, atlases, Vertex Budget, masks, animating and hiding elements, ListView, asset loading
