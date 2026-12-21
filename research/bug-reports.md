@@ -6,25 +6,38 @@ Shared environment unless a report says otherwise: Unity 6000.6.11f1 (Windows Ed
 
 Duplicate checks (2026-12-20, read-only): Unity Issue Tracker search page (`https://issuetracker.unity.com/?q=...`, default filters, non-essential cookies rejected, not signed in); GitHub with `gh search issues` / `gh search prs`. Queries and matches are listed per report.
 
-Repro projects: per Mark (2026-12-20), every Unity report gets its own isolated Unity project that contains only the code for that one bug; a separate agent builds and verifies them. Each Unity draft lists what that project needs under "Repro project". None of these projects has been built yet.
+Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its own isolated Unity project that contains only the code for that one bug; Mark sends it through the Editor's Bug Reporter himself (no zip). Each project was built and verified on 2026-12-21 by a separate agent; each Unity draft's "Repro project" section lists that project's files with their full code (the files use CRLF line endings; shown here with LF), packages, settings changed from a fresh 6000.6.11f1 `-createProject` project, steps in the Editor UI, the batch command used for the check, and the verified output. Project folders are under `bug-repros/`; `Library`, `Logs`, `UserSettings` and the generated `.sln`/`.csproj` are not in them (Unity regenerates them).
+
+| Report | File in | Project folder | Verified | Status |
+| --- | --- | --- | --- | --- |
+| 1 Burst ARMV9A Neon AES | Unity Bug Reporter, Burst | `bug-repros/01-burst-armv9a-aes` | yes | ready for Mark |
+| 2 Burst negated 0/1 compare | Unity Bug Reporter, Burst | `bug-repros/02-burst-negated-compare` | yes | ready for Mark |
+| 3 IL2CPP `Unsafe.Unbox<T>` | Unity Bug Reporter, IL2CPP | `bug-repros/03-il2cpp-unsafe-unbox` | yes | ready for Mark |
+| 4 Test Framework Checked variant | Unity Bug Reporter, Test Framework package | `bug-repros/04-testframework-checked-variant` | yes | ready for Mark |
+| 5 Profiling Core constructors | Unity Bug Reporter, Profiling Core package | `bug-repros/05-profiling-core-marker-crash` | yes | ready for Mark |
+| 6a `enterPlayModeOptionsEnabled` reads False | Unity Bug Reporter, Editor | `bug-repros/06a-epm-options-enabled-false` | yes | ready for Mark |
+| 6b `-createProject` projects reload the domain (documentation) | Unity Bug Reporter, documentation report (area not checked) | `bug-repros/06b-createproject-domain-reload-docs` | yes | ready for Mark |
+| 7 Burst `static readonly string` | Unity Bug Reporter, Burst | `bug-repros/07-burst-static-readonly-string` | yes | ready for Mark |
+| 8 CA1873 `LogCritical` | none | none | no | not filed |
+| 9 Burst `alignr_epi8` order | Unity Bug Reporter, Burst | `bug-repros/09-burst-alignr-order` | yes | ready for Mark |
+| 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
 - Where to file: Unity Bug Reporter, area Burst.
-- Title: Burst 2.0.0 internal compiler error "Cannot select: intrinsic %llvm.aarch64.crypto.aese" for `vaeseq_u8` under `IsNeonCryptoSupported` on the ARMV9A target
-- Versions: Unity 6000.6.11f1, Burst 2.0.0; target ARMV9A (Android, marked experimental in the Manual); compared with ARMV8A_AARCH64_HALFFP.
-- Host: compile only, `bcl.exe` from the 6000.6.11f1 Windows Editor install (`Editor/Data/Tools/Burst/Client/bcl/bcl.exe`); the finding does not record the CPU (not relevant to a compile-only check).
-- Findings: G14-F03 (with G14-F02, B06-F02 for the property values); merged rule SIMD-08.
+- Title: Burst 2.0.0 cannot compile `vaeseq_u8` under `IsNeonCryptoSupported` for the ARMV9A target: "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; target ARMV9A (Android, marked experimental in the Manual); compared with ARMV8A_AARCH64_HALFFP and ARMV8A_AARCH64.
+- Host: compile only. First seen with `bcl.exe` from the 6000.6.11f1 Windows Editor install (`Editor/Data/Tools/Burst/Client/bcl/bcl.exe`, G14-F03); verified in the Burst Inspector of the 6000.6.11f1 Editor with the repro project (Windows 10 19045 x64, Intel Core i7-5930K).
+- Findings: G14-F03 (with G14-F02, B06-F02 for the property values); merged rule SIMD-08; repro project verified 2026-12-21.
 - Existing reports: Unity Issue Tracker "ARMV9A" and "crypto.aese": 0 results; "Burst internal compiler error": 10 results, none about crypto intrinsics or ARMV9A (closest: an open Burst issue about `Arm.Neon.vsetq_lane_u32` "Invalid insertelement operands" on Android ARM64, a different intrinsic and error). No match.
 
-### Steps (as probed)
+### Repro project
 
-1. Compile a `[BurstCompile]` static method that calls `Arm.Neon.vaeseq_u8` inside `if (Arm.Neon.IsNeonCryptoSupported)` with Burst 2.0.0 for target ARMV9A (`bcl.exe --platform=Android --target=ARMV9A`).
-2. Compile the same method for ARMV8A_AARCH64_HALFFP.
+Folder `bug-repros/01-burst-armv9a-aes`.
 
-### Repro code
+Files:
 
-The G14 probe's own source is not in the kept scratch folders; this restates the probed call (C# 9, unsafe):
+- `Assets/AesRepro.cs`:
 
 ```csharp
 using Unity.Burst;
@@ -43,27 +56,67 @@ public static unsafe class AesRepro
 }
 ```
 
+- `Assets/AesRepro.asmdef`:
+
+```json
+{
+    "name": "AesRepro",
+    "allowUnsafeCode": true
+}
+```
+
+- The two `.meta` files; `Packages/manifest.json`, `Packages/packages-lock.json` and `ProjectSettings/*` as `-createProject` and the first import wrote them.
+
+Packages: none added (the fresh manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules); Burst 2.0.0 is built into the Editor, no `com.unity.burst` entry needed.
+
+Settings changed from a fresh project: none. Unsafe code comes from the asmdef, so Player > Allow unsafe code stays off.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Jobs > Burst > Open Inspector.
+3. In the left list select `Aese(Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*, Unity.Burst.Intrinsics.v128*)`.
+4. Set the target dropdown to `ARMV9A`: the view shows `Unable to compile method in BurstCompilerService::CompileAsync`, and the Console logs the `Cannot select` exception below.
+5. Set the target to `ARMV8A_AARCH64_HALFFP`: the listing compiles and contains `aese	v1.16b, v0.16b`.
+
+Batch check: the Inspector output was read through Burst's internal Inspector API (`BurstCompiler.GetInspectorEntryPoints` / `GetInspectorDisassembly` by reflection, the method V33 used) from a temporary Editor script `Assets/Editor/InspectorDump.cs`, removed afterwards (not in the project); safety checks off, passed as a compile option; assembly view.
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs Aese -dumpTargets ARMV9A,ARMV8A_AARCH64_HALFFP,ARMV8A_AARCH64 -dumpOut <out> -logFile <log> -quit
+(the same with -dumpPlat Android: identical result)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
+```
+
+Check:
+
+- Expected: ARMV9A compiles to `aese` as ARMV8A_AARCH64_HALFFP does, or `IsNeonCryptoSupported` is false on ARMV9A and the branch folds away.
+- Actual, ARMV9A (default platform and the Android platform option the same): Inspector text `Unable to compile method in BurstCompilerService::CompileAsync`; Editor log:
+
+```
+Unexpected error while getting disassembly: Burst.Backend.CompilerBackendException: Cannot select: intrinsic %llvm.aarch64.crypto.aese
+   at Burst.Backend.StandardCompilerBackend.ErrorHandlerCallback(String reason)
+   at Burst.Backend.StandardCompilerBackend.PrintModuleAssembly(...)
+   ...
+   at Burst.Compiler.IL.Server.DumpOnlyCompiler.Compile(String methodName, AotCompilerOptions options, CacheManager cacheManager)
+InvalidOperationException: Expected only one disassembly result but got 0
+```
+
+- Actual, ARMV8A_AARCH64_HALFFP: compiles; listing line `aese	v1.16b, v0.16b` (also with the Android platform option). ARMV8A_AARCH64: compiles, no `aese` (the branch folds away there).
+
 ### Expected vs actual
 
 - Expected: on ARMV9A, where `IsNeonCryptoSupported` folds to constant true (B06-F02), the call compiles to `aese` as it does on ARMV8A_AARCH64_HALFFP; or, if ARMV9A does not provide AES, `IsNeonCryptoSupported` is false there and the branch folds away.
-- Actual (ARMV9A): "Burst internal compiler error: ... Cannot select: intrinsic %llvm.aarch64.crypto.aese". ARMV8A_AARCH64_HALFFP: compiles.
+- Actual (ARMV9A): the Burst Inspector reports `Burst.Backend.CompilerBackendException: Cannot select: intrinsic %llvm.aarch64.crypto.aese` (repro project, above); standalone `bcl.exe --platform=Android --target=ARMV9A` reports "Burst internal compiler error: ... Cannot select: intrinsic %llvm.aarch64.crypto.aese" (G14-F03). ARMV8A_AARCH64_HALFFP: compiles.
 - Finding's mechanism note (not confirmed in Burst's source): in LLVM's AArch64 feature model Armv9-A does not include the optional AES/SHA crypto features, while Burst's ARMV9A target (the Manual: ARMV8A_HALFFP plus SVE2) reports crypto as supported to C#.
 
 ### Workaround
 
 Do not tick ARMV9A in Burst AOT Settings for a project that calls the Neon AES intrinsics; keep ARMV8A_AARCH64_HALFFP as the highest Android Arm64 target.
 
-### Repro project
-
-- Scripts: `Assets/AesRepro.cs` with the code above (an asmdef is not needed if "Allow unsafe code" is on in Player settings; or `Assets/AesRepro.asmdef` with `"allowUnsafeCode": true`).
-- Packages: none beyond a fresh 6000.6.11f1 project (Burst 2.0.0 is built in).
-- Settings that differ from a fresh project: Player > Allow unsafe code on (if no asmdef). For a player build: Android platform, Arm64 architecture, Burst AOT Settings (Android) with ARMV9A ticked.
-- Steps: open Jobs > Burst > Open Inspector, select `AesRepro.Aese`, pick target ARMV9A, read the output and the Console; then pick ARMV8A_AARCH64_HALFFP. Optionally build the Android player with ARMV9A ticked.
-- Check: ARMV9A shows the "Cannot select: intrinsic %llvm.aarch64.crypto.aese" error; HALFFP shows `aese` in the listing.
-
 ### Open
 
-- G14-F03 ran only through standalone `bcl.exe`. Whether the Burst Inspector and the Android player build report the same error, and whether the build fails or the method falls back, was not tested.
+- The Burst Inspector reports the same error as `bcl.exe` (repro project). The Android player build with ARMV9A ticked in Burst AOT Settings was not tried (a Gradle build may download dependencies); whether it fails or the method falls back is open.
 - Other Burst versions not tested; SHA intrinsics on ARMV9A not tested.
 
 ## 2. Burst: negated 0/1 compare inside a binary operator fails LLVM module verification
@@ -71,16 +124,16 @@ Do not tick ARMV9A in Burst AOT Settings for a project that calls the Neon AES i
 - Where to file: Unity Bug Reporter, area Burst.
 - Title: Burst 2.0.0 internal compiler error "Both operands to a binary operator are not of the same type!" for `-(a < b ? 1 : 0) & x`; player build fails, Editor silently runs the job as managed code
 - Versions: Unity 6000.6.11f1, Burst 2.0.0; Windows x64 Mono player build and Editor (Burst JIT); first seen with standalone `bcl.exe` (the I15 probe compiled for X64_SSE2, X64_SSE4, AVX2 and ARMV8A_AARCH64; I15-F08 does not say which of these failed; C# 9 compiled by the Editor's Roslyn 4.10).
-- Findings: I15-F08 (bcl, minimal variants), V23-F15 (player build and Editor); merged rule BURST-30.
+- Findings: I15-F08 (bcl, minimal variants), V23-F15 (player build and Editor); merged rule BURST-30; repro project verified 2026-12-21.
 - Existing reports: Unity Issue Tracker "Both operands to a binary operator are not of the same type": 0 results; "Burst internal compiler error": no match (see report 1). No match.
 
-### Steps
+### Repro project
 
-1. Put the job below in a runtime assembly and run it once in the Editor (Burst enabled), then build a Windows x64 Mono player.
+Folder `bug-repros/02-burst-negated-compare`.
 
-### Repro code
+Files:
 
-From the V23 probe (V23-F15), with the probe's managed-code flag kept:
+- `Assets/Repro/MaskRepro.cs` (the job; `M23.Managed` is a `[BurstDiscard]` flag that shows whether the job ran as managed code):
 
 ```csharp
 using Unity.Burst;
@@ -100,27 +153,12 @@ public unsafe struct MaskJob : IJob
 }
 ```
 
-Run in the V23 probe as `new MaskJob { A = 1, B = 2, X = 0x55, O = O }.Run();` with `O` a `long*` to at least two elements.
-
-### Expected vs actual
-
-- Expected: the job compiles with Burst; `m` = 85 (`0x55`).
-- Actual, Windows x64 Mono player build: `Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!` and the build fails (`BUILDRESULT Failed` in the build script's log).
-- Actual, Editor (batch mode): the same error in the Editor log; the job ran as managed code (`O[1]` = 1) and returned 85, the correct value. An error-free job compiled in the same batch also ran as managed code (V23-F06).
-- Actual, `bcl.exe` (I15-F08): LLVM module verification reports an `and` between an i32 and an i1. It fails for `<`, `>`, `==` on int and for unsigned compares, with `and`, `add` and `xor` consuming the negated value. Roslyn compiles `cond ? 1 : 0` to a bare compare (`clt`, `cgt`, `ceq`, `clt.un`, `cgt.un`), so the IL is compare, `neg`, binary operator.
-- Shapes that compiled (I15-F08): returning the negated value directly, `0 - c`, `cond ? -1 : 0`, using the 0-or-1 value without negation, and storing the 0-or-1 value in a local first (IL `stloc`/`ldloc`).
-
-### Workaround
-
-Write `cond ? -1 : 0`, or store the 0-or-1 value in a local before negating it.
-
-### Repro project
-
-- Scripts: `Assets/Repro/MaskRepro.cs` with `M23` and `MaskJob` above plus a runner, `Assets/Repro/Repro.asmdef` (`"allowUnsafeCode": true`):
+- `Assets/Repro/MaskRunner.cs`:
 
 ```csharp
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
 using UnityEngine;
 
 public class MaskRunner : MonoBehaviour
@@ -135,14 +173,69 @@ public class MaskRunner : MonoBehaviour
 }
 ```
 
-- Packages: Burst 2.0.0 (built in). The V23 probe project also had `com.unity.collections` 6.6.0 and `com.unity.mathematics` 1.4.0; this job does not use them.
-- Settings that differ from a fresh project: none, apart from one scene in Build Settings with a GameObject holding `MaskRunner`.
-- Steps: (a) enter Play mode; (b) build a Windows x64 Mono player (non-development).
-- Check: (a) the Console/Editor log shows the Burst internal compiler error above and the runner logs `m=85 ranManaged=True`; (b) the build fails with the same error. Expected without the bug: `ranManaged=False` and a successful build.
+- `Assets/Repro/Repro.asmdef` (no references needed):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `MaskRunner`, nothing else.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest; no `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` needed). Burst 2.0.0 is built in.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Scripting backend Mono and Development Build off (fresh defaults). Unsafe code through the asmdef; Player > Allow unsafe code stays off.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1. The Console already shows the Burst error once the scripts compile (Burst compiles the job in the background).
+2. Open `Assets/Repro.unity`, enter Play mode, read the Console.
+3. File > Build Profiles > Windows (x64, Development Build off) > Build, into a folder outside the project.
+
+Batch check (the scene and the Play mode run used temporary Editor scripts, removed afterwards; Play mode: a batch-mode Editor with `Assets/Repro.unity` open entered Play mode, waited 8 s and exited; the final build check ran on the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+```
+
+Check:
+
+- Expected: the job compiles with Burst; Play mode logs `MaskJob m=85 ranManaged=False`; the build succeeds.
+- Actual, Editor (Console / Editor log), at script compile and again in Play mode:
+
+```
+Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!
+MaskJob m=85 ranManaged=True
+```
+
+- Actual, Windows x64 Mono player build (non-development): Unity exit code 1, 0 compile errors;
+
+```
+UnityEditor.Build.BuildFailedException: Burst compiler failed running
+Error: Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!
+Build Finished, Result: Failure.
+```
+
+- Control (verification only, reverted): with the workaround form `(A < B ? -1 : 0) & X` the same Play mode run logged `MaskJob m=85 ranManaged=False` twice, so `ranManaged=True` above is the fallback after the compile error, not Burst's asynchronous compile.
+
+### Expected vs actual
+
+- Expected: the job compiles with Burst; `m` = 85 (`0x55`).
+- Actual, Windows x64 Mono player build: `Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!` and the build fails (`Build Finished, Result: Failure.`, repro project above).
+- Actual, Editor: the same error in the Console; the job ran as managed code (`ranManaged=True`) and returned 85, the correct value. In V23-F06's batch an error-free job also ran as managed code; in the repro project the error-free control ran as Burst on the first Play mode run.
+- Actual, `bcl.exe` (I15-F08): LLVM module verification reports an `and` between an i32 and an i1. It fails for `<`, `>`, `==` on int and for unsigned compares, with `and`, `add` and `xor` consuming the negated value. Roslyn compiles `cond ? 1 : 0` to a bare compare (`clt`, `cgt`, `ceq`, `clt.un`, `cgt.un`), so the IL is compare, `neg`, binary operator.
+- Shapes that compiled (I15-F08): returning the negated value directly, `0 - c`, `cond ? -1 : 0`, using the 0-or-1 value without negation, and storing the 0-or-1 value in a local first (IL `stloc`/`ldloc`).
+
+### Workaround
+
+Write `cond ? -1 : 0`, or store the 0-or-1 value in a local before negating it.
 
 ### Open
 
-- The V23 player build used the probe's `V23_MASK` scripting define to include this job; the isolated project should include it unconditionally.
 - IL2CPP player build not tried (V23-F15 built Mono); other Burst versions not tested. Why the compare's boolean type survives `neg` was not confirmed in Burst's source.
 
 ## 3. IL2CPP internal error on `Unsafe.Unbox<T>` with a generic T
@@ -150,17 +243,16 @@ public class MaskRunner : MonoBehaviour
 - Where to file: Unity Bug Reporter, area IL2CPP.
 - Title: IL2CPP player build fails with "IL2CPP Internal Error: Attempt to access method info data on ... when no method info would be passed in" for `Unsafe.Unbox<T>` inside any generic method or generic type
 - Versions: Unity 6000.6.11f1, il2cpp.exe of that Editor; IL2CPP Release (per V17-F04 the conversion step does not depend on Master or Release; Master not built), Windows x64, managed stripping Minimal, API compatibility .NET Standard; Mono player runs every form.
-- Findings: J09-F10 (CommunityToolkit.HighPerformance 8.4.2 `Box<T>.GetReference`), J09-F17 (generic method), V17-F04 (generic class and struct parameters, unused member of a used generic type).
+- Findings: J09-F10 (CommunityToolkit.HighPerformance 8.4.2 `Box<T>.GetReference`), J09-F17 (generic method), V17-F04 (generic class and struct parameters, unused member of a used generic type); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
 - Existing reports: Unity Issue Tracker "Unsafe.Unbox": 0 results; "Attempt to access method info data": 1 result (an open IL2CPP issue about "fatal error C1001" with Visual Studio 2026, unrelated). No match.
 
-### Steps
+### Repro project
 
-1. Add the code below to a project, scripting backend IL2CPP, Windows x64.
-2. Build the player.
+Folder `bug-repros/03-il2cpp-unsafe-unbox` (the smallest form, J09-F17 and the V17-F04 control).
 
-### Repro code
+Files:
 
-The smallest form (J09-F17, V17-F04 control):
+- `Assets/UnboxRepro.cs`:
 
 ```csharp
 using System.Runtime.CompilerServices;
@@ -178,7 +270,52 @@ public class UnboxRepro : MonoBehaviour
 }
 ```
 
-Other forms that fail the same way (V17-F04, each built alone):
+- `Assets/Main.unity`: one GameObject `UnboxRepro` holding the `UnboxRepro` component.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules). No asmdef.
+
+Settings changed from a fresh project:
+
+- Player > Other Settings (Standalone): Scripting Backend IL2CPP (`scriptingBackend: Standalone: 1`), C++ Compiler Configuration Release (`il2cppCompilerConfiguration: Standalone: 1`), Managed Stripping Level Minimal (`managedStrippingLevel: Standalone: 4`). API Compatibility Level is the fresh default (.NET Standard).
+- Build Settings scene list: `Assets/Main.unity`.
+- Development Build off (fresh default).
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (Windows Build Support (IL2CPP) installed).
+2. File > Build Profiles > Windows (active platform; Architecture x64) > Build, to any folder outside the project.
+3. The build fails; the Console shows the IL2CPP internal error below.
+4. Control: Edit > Project Settings > Player > Other Settings > Scripting Backend: Mono, build and run; the player log (`Player.log` in `LocalLow\DefaultCompany\03-il2cpp-unsafe-unbox`) prints `unbox method int=42`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildTarget Win64 -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+```
+
+Check:
+
+- Expected: the build succeeds and the player prints `unbox method int=42`, as the Mono player does.
+- Actual: Unity exits with code 1 after about 57-69 s (whole batch run); the Editor log shows:
+
+```
+Error: IL2CPP error for method 'T& UnboxRepro::UnboxM(System.Object)' in assembly '<project>\Library\Bee\artifacts\WinPlayerBuildProgram\ManagedStripped\Assembly-CSharp.dll'
+System.InvalidOperationException: IL2CPP Internal Error: Attempt to access method info data on T& UnboxRepro::UnboxM<System.Int32>(System.Object) for T with Method when no method info would be passed in
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.AssertMissedHiddenMethodInfoCollection(MemberReference, GenericContextUsage) + 0x1fc
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.GetRGCTXAccess(TypeReference, MethodReference) + 0x8c
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.RetrieveType(TypeReference, MethodReference, Func`1, Func`2, Func`2, RuntimeGenericContextInfo, GenericSharingAnalysisResults) + 0x27
+   at Unity.IL2CPP.SharedRuntimeMetadataAccess.TypeInfoFor(TypeReference, TypeDataRequired) + 0x10a
+   at Unity.IL2CPP.IntrinsicRemap.GetUnsafeUnboxArguments(IGeneratedMethodCodeWriter, IntrinsicRemap.IntrinsicCall, ResolvedMethodInfo, MethodReference, RuntimeMetadataSupport) + 0xbf
+...
+Build Finished, Result: Failure.
+```
+
+- Control (same project, Scripting Backend Mono, same command): `Build Finished, Result: Success.`, exit 0; the player started with `-batchmode -nographics -logFile <log>` logged `unbox method int=42` (it does not quit by itself).
+
+### Other failing forms (V17-F04, not in the repro project)
+
+Each built alone, they fail the same way:
 
 ```csharp
 public sealed class UBoxC<T> where T : struct
@@ -201,36 +338,16 @@ public sealed class UBoxI<T> where T : struct { public readonly object Box; publ
 ### Expected vs actual
 
 - Expected: the build succeeds and the player prints 42, as Mono does (Mono: 41 becomes 42, 1.5 becomes 2.5, 2 becomes 6).
-- Actual: the build fails about 13-18 s into `BuildPlayer`, in il2cpp conversion (exit code `0xFFFFFFFF` for the `IL2CPP_CodeGen` step), with:
-
-```
-Error: IL2CPP error for method 'T& Probe::UnboxM(System.Object)' in assembly '<project>\Library\Bee\artifacts\WinPlayerBuildProgram\ManagedStripped\Probe.dll'
-System.InvalidOperationException: IL2CPP Internal Error: Attempt to access method info data on T& Probe::UnboxM<System.Int32>(System.Object) for T with Method when no method info would be passed in
-   at Unity.IL2CPP.SharedRuntimeMetadataAccess.AssertMissedHiddenMethodInfoCollection(MemberReference, GenericContextUsage) + 0x1fc
-   at Unity.IL2CPP.SharedRuntimeMetadataAccess.GetRGCTXAccess(TypeReference, MethodReference) + 0x8c
-   at Unity.IL2CPP.SharedRuntimeMetadataAccess.RetrieveType(TypeReference, MethodReference, Func`1, Func`2, Func`2, RuntimeGenericContextInfo, GenericSharingAnalysisResults) + 0x27
-   at Unity.IL2CPP.SharedRuntimeMetadataAccess.TypeInfoFor(TypeReference, TypeDataRequired) + 0x10a
-   at Unity.IL2CPP.IntrinsicRemap.GetUnsafeUnboxArguments(IGeneratedMethodCodeWriter, IntrinsicRemap.IntrinsicCall, ResolvedMethodInfo, MethodReference, RuntimeMetadataSupport) + 0xbf
-```
-
-  (`Probe` was the probe's class name.) For a class or struct type parameter the message ends "for T with Type when no method info would be passed in", naming e.g. ``Probe/UBoxC`1<System.Int32>::Get(System.Object)``.
+- Actual: the build fails in il2cpp conversion with the internal error shown under Repro project (there for `UnboxRepro::UnboxM<System.Int32>`, "for T with Method"). For a class or struct type parameter the message ends "for T with Type when no method info would be passed in", naming e.g. ``Probe/UBoxC`1<System.Int32>::Get(System.Object)`` (V17-F04; `Probe` was the probe's class name).
 - A concrete `Unsafe.Unbox<int>(object)` converts and runs (J09-F10). A library that wraps `Unsafe.Unbox` generically breaks the build as soon as the type is instantiated: CommunityToolkit.HighPerformance 8.4.2 `Box<int> b = 41; b.GetReference()++;` fails with the same error on ``T& CommunityToolkit.HighPerformance.BoxExtensions::GetReference<System.Int32>(...)`` (J09-F10).
 
 ### Workaround
 
 In code that must build with IL2CPP, call `Unsafe.Unbox<T>` only with a concrete value type, in no generic method and in no member of a generic class or struct; otherwise unbox with a `(T)obj` cast (a copy) or keep the value in a class field.
 
-### Repro project
-
-- Scripts: `Assets/UnboxRepro.cs` with the `UnboxRepro` MonoBehaviour above (no asmdef needed; `System.Runtime.CompilerServices.Unsafe` is in the 6.6 BCL extensions).
-- Packages: none beyond a fresh 6000.6.11f1 project.
-- Settings that differ from a fresh project: Player > Scripting Backend IL2CPP (Windows x64), C++ Compiler Configuration Release, managed stripping Minimal; one scene in Build Settings with a GameObject holding `UnboxRepro`.
-- Steps: build a Windows x64 player (non-development). Control: switch to Mono, build and run; the player log prints `unbox method int=42`.
-- Check: the IL2CPP build fails with the internal error above.
-
 ### Open
 
-- Other Unity versions not checked; Master configuration not built; platforms other than Windows x64 not built for this repro.
+- Other Unity versions not checked; Master configuration not built; platforms other than Windows x64 not built for this repro. The repro project holds only the smallest form; the class and struct forms above were built in V17-F04.
 - The converter's source was not read; the RGCTX explanation is inferred from the error text and stack.
 
 ## 4. Test Framework: every test player is built with the Checked variant and explicit null checks, and nothing in the run output says so
