@@ -439,6 +439,14 @@
   `design/patterns-dirty-flag.md` (linked from the design index and `complexity-discipline.md`), and the ECS
   line adds the data entities fit badly (hierarchies, vertices, complex relations); the design index wording
   is shortened to fit the new entry.
+- 2.15.60: `rules/unity-csharp-core.md` names `params` arguments as an allocation for any element type, not
+  only `params object[]`. `csharp-rules/write-zero-alloc-strings-closures-buffers.md` adds the `stackalloc`
+  zeroing cost per backend and `[SkipLocalsInit]`. `gc-allocation/incremental-gc-costs.md` adds that
+  Incremental GC shortens the collection frame for live finalizable objects and `WeakReference`s but does
+  not slice their walk and runs more cycles. `string-parsing.md` says `ISpanParsable<T>` does not exist in
+  Unity 6.6; `memory-leak-snapshots.md` uses the Memory Profiler 1.2.0 label Shortest Path To Root;
+  `finding-validation.md` adds that a same-value `SetActive` still makes an internal call;
+  `antipatterns-a7-a12.md` adds that `uint` costs no time against `ulong` on x64 (ARM64 not measured).
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

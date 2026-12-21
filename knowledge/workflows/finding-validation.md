@@ -11,7 +11,7 @@ Shared by unity-performance (performance findings) and csharp-zero-gc (allocatio
    If you can't say under what conditions it runs (or allocates), don't report it. An unreachable finding wastes the user's review time and erodes trust in the rest.
 2. **Already handled below**: has the engine, framework, importer, compiler or BCL already done this? Examples:
    - TMP's `text` setter in uGUI 2.6.0 (TextMeshPro in Unity 6.6) already early-outs on an equal value, unless the text was last set through `SetText` or `SetCharArray`, so a dirty check on top only adds a getter round trip; for another TMP version check the installed package source first.
-   - `SetActive` with the same value already early-outs.
+   - `SetActive` with the same value already early-outs natively (no `OnEnable`/`OnDisable`), but every call still makes an internal call into native code, as does reading `activeSelf`: a managed cached flag is cheaper on Mono and IL2CPP, which matters only at thousands of calls per frame.
    - The texture importer's max size already downsamples at import time, whatever the source size.
    - The platform's default compression is already ASTC.
    - The path loader already short-circuits identical paths, and concurrent loads are already coalesced by an existing static memo.
