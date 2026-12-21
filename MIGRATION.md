@@ -315,7 +315,8 @@
 - 2.15.49: `span-simd-concurrency/simd.md` split by topic: Route B (.NET intrinsics, Burst `IsXxxSupported`
   guards and ladders, `burst_abort`, SSE/AVX transitions) moves to the new topic `span-simd-concurrency/simd-intrinsics.md`,
   which now limits "not available under IL2CPP/Mono" to .NET intrinsics, names Burst's intrinsic sets and the BC1200
-  guard in helper methods; `simd.md` states the lane counts per Unity route. The Test Framework build-modifier recipe of
+  guard in helper methods, and adds that the `burst_abort` crash also hit a default-target player on an AVX2 CPU;
+  `simd.md` states the lane counts per Unity route. The Test Framework build-modifier recipe of
   `measurement/unity-performance-testing.md` moves to the new topic `measurement/release-test-players.md`, which adds
   that the post-build cleanup must exit the Editor on the next update (an immediate exit left the Checked variant saved
   in the project). `jobs-burst-dots/burst-hpc-subset.md` corrects the `static readonly string` read (access violation in
