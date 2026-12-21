@@ -21,6 +21,7 @@ Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its o
 | 8 CA1873 `LogCritical` | none | none | no | not filed |
 | 9 Burst `alignr_epi8` order | Unity Bug Reporter, Burst | `bug-repros/09-burst-alignr-order` | yes | ready for Mark |
 | 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
+| 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -1281,4 +1282,147 @@ MB18 (V33, not in the repro project), the MB17 ladder hoisted out of the loop:
 
 - Why the front end replaces MC4's loop-condition block and not MC3's, and what separates MB17/MB19 (abort on ARM64) from MB9/JA7 (no abort), were not isolated.
 - MC4 itself was not run in a player; the repro project's player crash uses MB13. IL2CPP players not run (same Burst code). No Arm hardware run; iOS not compiled.
+- Other Burst versions not tested.
+
+## 11. Burst: a NoInlining helper called from a static `[BurstCompile]` method gets a `noalias` clone and gives wrong results for overlapping input
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 marks a raw pointer parameter `noalias` in the clone of a `[MethodImpl(MethodImplOptions.NoInlining)]` helper made for a static `[BurstCompile]` caller when the other parameter is a by-value struct holding a pointer; overlapping input gives wrong results, while the same call from a job is correct
+- Versions: Unity 6000.6.11f1, Burst 2.0.0 (frontend 5e66a987, `burst-llvm-21`); Editor Play mode (default Burst settings, safety checks on) and a default-target Windows x64 Mono player (non-development; it picks the AVX2 target at run time), both from the repro project; V35 also ran the batch-mode Editor JIT with safety checks off and on and read the optimized IR from Unity's replayed AOT options and from standalone `bcl.exe`. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K (AVX2).
+- Findings: B08-F11 (first seen, standalone `bcl.exe`, static entry points executed outside Unity), V23-F09 (not reproduced: every shape called from a job), V35-F01 (isolated: the caller kind decides; Editor and player runs, IR); repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, non-essential cookies rejected, not signed in): "noalias", "burst aliasing", "burst pointer struct", "burst static method" and "burst miscompile": 0 results; "NoInlining": 2 (a CS0104 ambiguous reference with `SkipLocalsInit`, Deep Profile on CoreCLR); "burst overlapping": 1 (VFX Graph debug info); "burst vectorized": 3 (a `ReadOnlySpan<T>.IndexOf` exception, a `Span.Fill()` crash, an Animation window crash); "burst wrong result": 6 (F16C and `alignr_epi8` managed reference implementations, collection-expression spans, Burst Inspector names, SSE4.2 `cmpestr*` flags, a VFX HLSL macro). No match.
+
+### Repro project
+
+Folder `bug-repros/11-burst-noalias-static-caller`. One helper, one static Burst caller, one job caller as the control, a runner and a scene; from V35's `Alias23.cs` cases E2 (static) and J23b (job). These files use LF line endings.
+
+Files:
+
+- `Assets/Repro/NoAliasRepro.cs`:
+
+```csharp
+using System.Runtime.CompilerServices;
+using Unity.Burst;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+
+// A struct that holds a pointer, passed by value next to a raw pointer.
+public unsafe struct B3 { public float* P; }
+
+[BurstCompile]
+public static unsafe class NoAliasRepro
+{
+    // Shift loop b.P[i] = src[i]. Called with b.P = buf + 1, src = buf and buf[i] = i, the loop must give 0,0,0,...
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void Copy(B3 b, float* src) { for (int i = 0; i < 64; i++) b.P[i] = src[i]; }
+
+    // Static Burst entry point, called directly from managed code: gives 0,0,1,2,3,...
+    [BurstCompile(CompileSynchronously = true)]
+    public static void StaticCaller(float* dst, float* src) { Copy(new B3 { P = dst }, src); src[70] = RanManaged(); }
+
+    // 0 when running as Burst code, 1 when running as managed code ([BurstDiscard] code is left out of Burst code).
+    public static float RanManaged() { float m = 0; SetManaged(ref m); return m; }
+    [BurstDiscard] static void SetManaged(ref float m) => m = 1;
+}
+
+// The same call from a Burst job: gives 0,0,0,...
+[BurstCompile(CompileSynchronously = true)]
+public unsafe struct JobCaller : IJob
+{
+    [NativeDisableUnsafePtrRestriction] public float* Dst, Src;
+    public void Execute() { NoAliasRepro.Copy(new B3 { P = Dst }, Src); Src[70] = NoAliasRepro.RanManaged(); }
+}
+```
+
+- `Assets/Repro/Runner.cs`:
+
+```csharp
+using System.Text;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+using Unity.Jobs;
+using UnityEngine;
+
+public class Runner : MonoBehaviour
+{
+    unsafe void Start()
+    {
+        float* buf = (float*)UnsafeUtility.Malloc(80 * sizeof(float), 64, Allocator.Persistent);
+        for (int c = 0; c < 2; c++)
+        {
+            for (int i = 0; i < 80; i++) buf[i] = i;
+            buf[70] = -1;
+            if (c == 0) NoAliasRepro.StaticCaller(buf + 1, buf);
+            else new JobCaller { Dst = buf + 1, Src = buf }.Run();
+            var sb = new StringBuilder(c == 0 ? "static caller" : "job caller").Append(": managed=").Append(buf[70]).Append(" out=");
+            for (int i = 0; i < 12; i++) sb.Append(buf[i]).Append(',');
+            Debug.Log(sb.ToString());
+        }
+        UnsafeUtility.Free(buf, Allocator.Persistent);
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Repro/Repro.asmdef` (no references: Burst is built into the engine, and every type used is in the engine modules):
+
+```json
+{
+    "name": "Repro",
+    "allowUnsafeCode": true
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `Runner` with `Runner`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh project's manifest, unchanged; UPM also resolves `com.unity.test-framework` 1.8.0 and `com.unity.ext.nunit` 2.1.0 from its defaults). No `com.unity.burst`, `com.unity.collections` or `com.unity.mathematics` entry needed.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Default Burst AOT targets (no `BurstAotSettings_*.json`; the build's `lib_burst_generated.txt` lists `X64_SSE2` and `AVX2` and `--global-safety-checks-setting=Off`), scripting backend Mono, Development Build off; unsafe code through the asmdef (Player > Allow unsafe code stays off). Burst menu settings unchanged: both entry points use `CompileSynchronously = true`, so the first Play mode call already runs Burst code.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1 (Jobs > Burst > Enable Compilation on, the default).
+2. Open `Assets/Repro.unity`, press Play and read the Console. `managed=0` means the call ran as Burst code; `managed=1` (Burst compilation off) gives the correct result.
+3. Player: File > Build Profiles > Windows (x64, Development Build off, default settings) > Build, into a folder outside the project. Run the built `.exe` and read the player log (`Player.log` in `LocalLow\DefaultCompany\11-burst-noalias-static-caller`, or pass `-logFile run.log`): the same two lines as in the Editor.
+
+Batch check (the scene was made and Play mode was entered from a temporary Editor script `ReproCheck`, removed before the build: `MakeScene` creates the scene with `EditorSceneManager.NewScene`, adds the `Runner` GameObject, saves it and sets `EditorBuildSettings.scenes`; `Play` opens the scene, sets `EditorApplication.isPlaying = true` and exits the Editor after 60 Play mode updates; the build, the player runs and the final open used the delivered folder):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.MakeScene -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.Play -logFile <log>   (Play mode in the batch-mode Editor; exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\p.exe -logFile <log> -quit   (Build Finished, Result: Success; 0 compile errors; no Burst warning or error)
+p.exe -batchmode -nographics -logFile <log>   (3 runs)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open: exit 0, 0 compile errors, no project file changed)
+```
+
+Check:
+
+- Expected (a sequential copy over the overlapping range): both lines `out=0,0,0,0,0,0,0,0,0,0,0,0,`.
+- Actual, Editor Play mode (default Burst settings, safety checks on) and the player (all 3 runs), the same two lines:
+
+```
+static caller: managed=0 out=0,0,1,2,3,4,5,6,7,8,9,10,
+job caller: managed=0 out=0,0,0,0,0,0,0,0,0,0,0,0,
+```
+
+### Expected vs actual
+
+Expected: a helper parameter is treated as possibly aliasing unless the code says otherwise (`[NoAlias]`), whatever kind of method calls the helper; the static caller gives the same result as the job caller.
+
+Actual: the static caller's result is a block copy (`buf[i] = i - 1`), as if `b.P` and `src` could not overlap; the job caller is correct. Findings beyond the project:
+
+- Optimized IR (V35-F01, Unity's player AOT options replayed, AVX2): the module holds two copies of the helper: `H1(%B3 %b, ptr %src)` with the vectorizer's `%diff.check = icmp ult i64 %0, 128` and a scalar fallback, called by the job entries, and `H1.1(%B3 %b, ptr noalias %src)`, a straight run of `<8 x float>` loads and stores, called by the static entries. The standalone compile of the same source (csc plus `bcl.exe --platform=Windows --target=AVX2`) gave the same split. No IR was taken from the repro project.
+- Shapes (V35-F01, Mono player AVX2 and Editor JIT with safety checks off and on): wrong for every static caller of `H1(B3 b, float* src)` (pointers made in Burst code from one buffer, passed in by the managed caller, or read from a `B3*` parameter) and of `H1n(B3 b, float* src, int n)`; `H4(NativeArray<float> d, float* src)` wrong too, except in the Editor with safety checks on (its indexer checks are in the loop). Correct from static callers: `H2(float* dst, float* src)` and `H3(B3 b, B3 c)`, which carry no `noalias`. Correct from job callers: `H1` with pointers from one job field or from two.
+- B08-F11 saw the `noalias` with standalone `bcl.exe` (static entry points executed outside Unity); V23-F09 called every shape from a job and did not reproduce it. The caller kind was the whole difference.
+
+### Workaround
+
+In V35 two raw pointer parameters (`H2`) or two struct parameters (`H3`) kept the overlap check from static callers, and every shape called from a job kept it. B08-F11: `Unity.Burst.CompilerServices.Aliasing.ExpectAliased(b.P, src)` inside the helper fails where Burst makes the assumption, so it can guard such helpers.
+
+### Open
+
+- Why the entry kind changes the clone's attributes was not isolated; V35-F01 notes the `!ubaa.` metadata differs between the two entry kinds (likely Burst's own aliasing pass).
+- IL2CPP players, X64_SSE2 and X64_SSE4 runs, `FunctionPointer<T>` calls and ARM64 not run.
 - Other Burst versions not tested.
