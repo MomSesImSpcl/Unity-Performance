@@ -226,7 +226,7 @@ Build Finished, Result: Failure.
 
 - Expected: the job compiles with Burst; `m` = 85 (`0x55`).
 - Actual, Windows x64 Mono player build: `Burst internal compiler error: Burst.Compiler.IL.CompilerException: Error while verifying module: Both operands to a binary operator are not of the same type!` and the build fails (`Build Finished, Result: Failure.`, repro project above).
-- Actual, Editor: the same error in the Console; the job ran as managed code (`ranManaged=True`) and returned 85, the correct value. In V23-F06's batch an error-free job also ran as managed code; in the repro project the error-free control ran as Burst on the first Play mode run.
+- Actual, Editor: the same error in the Console; the job ran as managed code (`ranManaged=True`) and returned 85, the correct value. Control: the same job in the workaround form, with no Burst error in the project, ran as Burst on the first Play mode run; that matches V23-F06's error-free case. V23-F06's other observation, an error-free job of the same compile batch dragged to managed code by a failing one, was not tested (the project holds one job) (V34-F02).
 - Actual, `bcl.exe` (I15-F08): LLVM module verification reports an `and` between an i32 and an i1. It fails for `<`, `>`, `==` on int and for unsigned compares, with `and`, `add` and `xor` consuming the negated value. Roslyn compiles `cond ? 1 : 0` to a bare compare (`clt`, `cgt`, `ceq`, `clt.un`, `cgt.un`), so the IL is compare, `neg`, binary operator.
 - Shapes that compiled (I15-F08): returning the negated value directly, `0 - c`, `cond ? -1 : 0`, using the 0-or-1 value without negation, and storing the 0-or-1 value in a local first (IL `stloc`/`ldloc`).
 
@@ -928,7 +928,7 @@ after Run kind=1 burst=False fixedLen=4294967295 first8=........
 - Expected: kinds 1 and 2 behave like the `const string` control (kind 0), or the build reports that the static field cannot be read.
 - Kind 0 (control): the log shows `v23 const`; `FixedString64Bytes` length 9, first bytes `v23 cons`.
 - Kinds 1 and 2, players: the process dies with an access violation in `burst.initialize.statics...` inside `lib_burst_generated` (repro project above). The build log has no Burst error or warning for this job. V23-F02 recorded exit code 139 for both backends and "Native Crash Reporting", segmentation fault for Mono; the repro project's Mono and IL2CPP players exit with -1073741819 (0xC0000005) and log `Crash!!!` without that text.
-- Kinds 1 and 2, Editor: no crash; the job throws `System.NullReferenceException` "thrown from a job compiled with Burst" (repro project). V23-F02's Editor run recorded no exception, no line with the string's text and a FixedString of length 0.
+- Kinds 1 and 2, Editor: no crash; the job throws `System.NullReferenceException` "thrown from a job compiled with Burst" (repro project). V23-F02's Editor runs threw the same exception: it is in all four of V23's Editor logs for kinds 1 and 2, and V23-F02's "FixedString of length 0" was its harness's result buffer, cleared before the job (V34-F05).
 - B03-F09's mechanism (not re-read in V23): the compile-time evaluator's object address for the string leaks into the generated code as a constant pointer (0x100A, length read from 0x1008) in the never-mapped lowest 64 KB. The faulting address was not read in V23 or in the repro project; the repro project's top Burst frame is the static initializer `burst.initialize.statics..._avx2`.
 
 ### Workaround
@@ -938,7 +938,7 @@ Use `const string`, or pass the text in through a job field (`FixedString`) set 
 ### Open
 
 - Only Windows x64 players were run; other platforms and Burst versions not tested.
-- Why V23-F02 saw exit code 139 and an empty string in the Editor, while the repro project shows 0xC0000005 and a `NullReferenceException`, was not checked.
+- Why V23-F02 recorded exit code 139 while the repro project shows 0xC0000005 was not checked: V23's run files do not record its players' exit codes. The Editor half is answered (V34-F05): the job throws `NullReferenceException` in the Editor in both runs, and V23's empty FixedString was the harness's cleared buffer.
 - Development players and the forced-safety-checks player variant were built in V23 for other probes; whether they crash for this job is not stated in V23-F02.
 
 ## 8. CA1873 (NetAnalyzers 10.0.405) flags every `LogCritical` call with arguments, whatever `max_log_level` says
