@@ -37,6 +37,6 @@ Unity 6 brings faster event dispatch, jobified geometry generation and parallel 
 
 ## Panels and layout
 
-- Give special UIs (HUD, minimap) their own Panel Settings asset when they need different settings or styles. A UI Document's **Sort Order** orders documents that share one Panel Settings.
+- Give special UIs (HUD, minimap) their own Panel Settings asset when they need different settings or styles. A Panel Renderer's **Sort Order** orders siblings that share one Panel Settings; a child Panel Renderer draws on top of its parent.
 - Decide the Scale Mode (**Scale With Screen Size** with a Reference Resolution for resolution-independent UI) and the highest target resolution before authoring art and layouts.
 - `position: absolute` for pop-ups, decorations and elements that follow game objects (health bars): they overlay the parent, ignore grow, shrink and margins, and are anchored with left/top/right/bottom. Everything else stays relative (flexbox).

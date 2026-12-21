@@ -9,7 +9,8 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [UI rendering cost (GPU)](ui-gpu-cost.md): overdraw, Mask vs RectMask2D, atlases, canvas render mode
 - [UI acceptance checklist](ui-acceptance-checklist.md): walk through it in a UI review
 - [UI Toolkit performance](ui-toolkit.md): batching, atlases, Vertex Budget, masks, animating and hiding elements, ListView, asset loading
-- [UI Toolkit presenters and binding](ui-toolkit-binding.md): MVP presenter, MVVM runtime data binding, converters, change-only binding updates
+- [UI Toolkit presenters and binding](ui-toolkit-binding.md): Panel Renderer presenter, MVVM runtime data binding, converters, setup
+- [UI Toolkit binding cost](ui-toolkit-binding-cost.md): property bags, paths, change-only updates, CustomBinding, converters
 - [UI Toolkit custom controls and input](ui-toolkit-custom-controls.md): UxmlElement controls, lifecycle events, SetValueWithoutNotify, event propagation, manipulators
 - [UI Toolkit styling and naming](ui-toolkit-styling.md): selector cost and precedence, classes vs inline styles, themes, transitions, BEM naming
 - [UI Toolkit text and art](ui-toolkit-text-localization.md): font atlases, subsetting, Advanced Text Generator, fallbacks, emoji, sprite import, SVG, Render Textures
