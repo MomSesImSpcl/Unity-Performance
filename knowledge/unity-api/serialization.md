@@ -16,3 +16,5 @@ private void OnValidate() => _maxSpeed = Mathf.Max(_minSpeed, _maxSpeed);
 - **Serialized enums store the integer**, not the name. Give every member an explicit value and only append new members; never insert, reorder or remove one, or every asset that stored the old number now means a different member. Retire a member by keeping its value unused. Categories that designers extend often: [extendable enum assets](../design/scriptableobjects-patterns.md).
 - **`[Range(min, max)]` on bounded serialized numbers**: the Inspector shows a slider and can't assign a value outside the range. Code that writes the field isn't checked; `OnValidate` for rules between fields (above).
 - **Group related Inspector data in a `[Serializable]` struct or class** (`PlayerStats` with speed, hit points, flags) and serialize one field of that type, instead of many loose fields on the component.
+
+Serialized `Dictionary` fields and TypeTrees: [dictionaries and TypeTrees](serialization-loading.md).

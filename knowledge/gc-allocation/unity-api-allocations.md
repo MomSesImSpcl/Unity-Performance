@@ -8,6 +8,7 @@
 | `Mesh.vertices` / `triangles` | Copies the whole array on every access | `GetVertices(List<Vector3>)` / the Advanced Mesh API |
 | `gameObject.tag` / `name` | Allocates a string on every access | `CompareTag()`, or `CompareTag(TagHandle)` with a handle from `TagHandle.GetExistingTag` taken once (can be faster); cache the name |
 | `Input.touches` | Allocates an array | `Input.GetTouch(i)` + `touchCount`, or the new Input System |
+| `GetOutputData` / `GetSpectrumData` (`AudioSource`, `AudioListener`) that return a `float[]` | Allocated a new array per call; compile errors in 6.7 | The overloads that fill a caller-supplied `float[]`, allocated once |
 | `Animator.SetFloat("Speed", v)` | Hashes the string every call | `static readonly int SpeedId = Animator.StringToHash("Speed")` |
 | `renderer.material.SetColor("_Color", c)` | Same as above; reading `renderer.material`/`materials` instantiates a material copy (`SetColor` on a shared material does not) | `Shader.PropertyToID`; `MaterialPropertyBlock` only in the Built-in RP or for explicit instancing (URP/HDRP: an MPB breaks SRP Batcher and GPU Resident Drawer compatibility) |
 | `Camera.main` | Internally cached since 2020.2, but still has lookup semantics | Cache the reference at initialization (safe across versions) |

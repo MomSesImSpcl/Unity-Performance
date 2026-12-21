@@ -2,7 +2,7 @@
 
 Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC settings. Open only the topics that match the task.
 
-- [Boxing](boxing.md): struct as interface/object, default struct equality, generic interface casts, foreach over interfaces
+- [Boxing](boxing.md): struct as interface/object, default struct equality, foreach over interfaces
 - [Closures and delegates](closures-delegates.md): capturing lambdas, cached static delegates, invoke cost per shape, IComparer, subscriptions
 - [LINQ and iterators](linq-iterators.md): LINQ ban on hot paths, foreach over concrete types
 - [Strings](strings.md): per-frame text, StringBuilder/ZString, TMP SetText, ordinal comparison
@@ -16,4 +16,4 @@ Boxing, closures, LINQ, strings, Unity API allocations, pooling, coroutines, GC 
 - [Incremental GC costs](incremental-gc-costs.md): write barrier per reference store per backend, fallback to a full collection, unsliced finalizer walk
 - [Allocation checklist](managed-allocation-checklist.md): arrays, params, big arrays, reflection cache
 - [GCHandle and weak lookups](gchandle-weak-lookups.md): strong and weak handle cost per backend, WeakReference, ConditionalWeakTable
-- [Extension methods on hot paths](extension-methods-hot-paths.md): no boxed struct receivers, `in` for large structs, inlining only when measured
+- [Extension methods on hot paths](extension-methods-hot-paths.md): no boxed struct receivers, generic interface casts, `in` for large structs, inlining only when measured
