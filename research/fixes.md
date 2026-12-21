@@ -1573,6 +1573,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 - L5 "small batches spread uneven work, large ones cut per-batch cost; start at 1 and raise it until the gain stops" — **missing condition**
   - Fix: Line and quote from origin/main at 2f00302. On asymmetric cores (Apple performance and efficiency cores; Android big.LITTLE by the same reasoning) a batch size that leaves about one batch per worker is a static split: workers on slower cores straggle and the job waits for them. Keep the batch count well above the worker count (Apple's starting point for work items is about 3x the core count), then tune; light work still wants large batches.
   - Findings: G24-F02 (E1)
+  - Closed: applied in PR #83 (4bc57b4); origin/main at 4bc57b4 L5 reads "On asymmetric cores (Apple performance and efficiency cores) keep many more batches than workers", so this line needs no further change.
 
 ## knowledge/jobs-burst-dots/job-system.md
 
@@ -2213,6 +2214,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 - L8 "an `int` index into a struct array beat a class reference past L2 on both backends" — **missing condition**
   - Fix: Line and quote from origin/main at 2f00302. The timings are Windows x64 only. Apple ARM64 cores have a shorter load-to-load path when the loaded value is the next load's base register (a reference walk, `node = node.next`) but not when it is the index of the next load (`nodes[node.next]`), so in cache-resident walks on Apple the reference may close part of the gap; past L2, memory latency dominates. Not measured on Apple: add the platform to the condition, not a new ranking.
   - Findings: G24-F08 (E1; the C#-to-addressing mapping is inference, not read in generated code)
+  - Closed: applied in PR #83 (4bc57b4); origin/main at 4bc57b4 L8 reads "Untimed on Apple, whose cores speed up reference chasing, not index walks.", so this line needs no further change.
 - L20 "it is loaded at most about once per frame instead of at scattered call sites" — **missing condition**
   - Closed: applied in PR #77 (4525f23) in `memory-layout/oop-costs.md`; origin/main at 4690292 `memory-layout/oop-costs.md` L6 reads "Code must be loaded from memory when not cached." and `memory-layout/oop-costs.md` L7 reads "Inlining and unrolling pull the other way", so this line needs no further change.
   - Fix: Unverified: this simplifies instruction-cache and ITLB behavior; the code-size and inlining trade-off and how to measure it are missing.
@@ -2234,6 +2236,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 - L3 "Apple ARM64 (iOS, macOS) has 128-byte lines, so 64-byte padding can still false-share there" — **missing condition**
   - Fix: Line and quote from origin/main at 2f00302. On Apple silicon 128 B is the coherence unit, so independently written shared slots need 128-byte padding; but the L1 data cache (and the private L2 where present) fills 64-byte lines, so data one thread uses together should fit in one 64-byte line: the other half of a 128-byte line is a second L1 miss. Apple ARM64 not measured.
   - Findings: G24-F04 (E1)
+  - Closed: applied in PR #83 (4bc57b4); origin/main at 4bc57b4 L3 reads "Apple ARM64 (iOS, macOS) keeps cores coherent in 128-byte lines, so 64-byte padding can still false-share there, but its L1 data cache fills 64-byte lines", so this line needs no further change.
 - L11 "[StructLayout(LayoutKind.Explicit, Size = 64)]" — **missing condition**
   - Closed: applied in PR #77 (4525f23); origin/main at 4690292 L18 reads "Pad only data that different threads write at high rates (per-thread counters, queue indices, per-worker accumulators)", so this line needs no further change.
   - Fix: Padding pays only for data written by different threads at high rates (per-thread counters, queue indices, per-worker accumulators); elsewhere it wastes memory and cache. Per-thread accumulation merged once avoids the problem. On Haswell-E (i7-5930K) a 64-byte stride was enough; the 128-byte hedge (L3 entry) gained nothing there and matters only for Apple ARM64 (not measured, hardware-limited).
@@ -2331,6 +2334,7 @@ Files with fixes: 166. Entries by kind: wrong 109, outdated for 6.6 29, missing 
 - L6 "which store forwarding cannot serve, so the load waits for the stores to commit" — **missing condition**
   - Fix: Line and quote from origin/main at 2f00302. The forwarding failure is the x86 rule (G04-F02). Apple ARM64 cores serve one wider load from several narrower in-flight stores, generally without extra delay; there the risk is the dependence predictor holding loads when store and load sizes differ. Keep the advice (return by `ref` or `out`, at most 16 B in Burst) as the portable default, but name the cost for x64: Apple ARM64 not measured.
   - Findings: G24-F07 (E1), G04-F02 (E1, E4)
+  - Decision (coordinator, 2026-12-21): not applied in PR #83: the file is 3,582 of 3,584 B; goes into the file-split PR 2.15.57.
 
 ## knowledge/networking/float-determinism.md
 
