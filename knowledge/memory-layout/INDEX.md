@@ -13,7 +13,8 @@ Cost model, struct layout, AoS→SoA, false sharing, allocation strategy. Open o
 - [Block copies, clears and fills](copy-clear-fill.md): small block copies, array copy, clear and fill APIs per backend
 - [Verification methods](layout-verification.md): verifying layout, cache and GC
 - [Structure and data layout on hot paths](hotpath-structure.md): stackalloc, jagged arrays, power-of-two distances and strides, SoA, no throw on hot paths
-- [Struct passing and copies](struct-passing-copies.md): struct vs class, by-value limits per ABI, `in`, struct returns, copies in loops and operators
+- [Struct passing and copies](struct-passing-copies.md): struct vs class, by-value limits per ABI, `in`, copies in loops and operators
+- [Struct returns](struct-returns.md): hidden return buffers, store forwarding per CPU, Burst's 16 B limit
 - [Data-oriented pipeline](data-oriented-pipeline.md): data first, merge and cache steps, when merging pays, budgets
 - [Code cache and OOP costs](oop-costs.md): code cache friendliness, scattered objects, virtual call cost per backend
 - [Random access](random-access.md): batched independent lookups, `Common.Prefetch` in Burst and when it paid
