@@ -355,31 +355,22 @@ In code that must build with IL2CPP, call `Unsafe.Unbox<T>` only with a concrete
 - Where to file: Unity Bug Reporter, package Test Framework (`com.unity.test-framework` 1.8.0); the run-info part concerns Performance Testing (`com.unity.test-framework.performance` 6.6.0).
 - Title: Test Framework 1.8.0 builds every test player with the Checked managed code variant and explicit null checks, overriding the project's Release variant, while the run info reports only "Development": false
 - Versions: Unity 6000.6.11f1, Test Framework 1.8.0 (Editor built-in), Performance Testing 6.6.0; Windows x64 players, Mono and IL2CPP Master; batch mode `-runTests -testPlatform StandaloneWindows64`.
-- Findings: V19-F05 (step 2 and step 5); related V11-F01, O02-F09, O02-F10, Z001-F01.
+- Findings: V19-F05 (step 2 and step 5); related V11-F01, O02-F09, O02-F10, Z001-F01; repro project verified 2026-12-21 (Mono; the last run on the delivered folder).
 - Existing reports: Unity Issue Tracker "test player explicit null checks": 0 results; "Managed Code Variant": 7 results, none about the Test Framework. No match.
-
-### Steps
-
-1. Set the project's managed code variant to Release (`PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ManagedCodeVariant.Release)`) and keep explicit null checks off.
-2. Add a play-mode test that logs which build symbols the player was compiled with, and an `ITestPlayerBuildModifier` that clears `Development`, `ConnectToHost` and `AutoRunPlayer` (a non-development test player).
-3. Run `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform StandaloneWindows64`, then start the built player.
-
-### Expected vs actual
-
-- Expected: the test player uses the project's Release variant (no variant symbols), or the override is reported in the run output.
-- Actual: Test Framework 1.8.0's `PlayerLauncherContextSettings` calls `PlayerSettings.SetManagedCodeVariant(target, ManagedCodeVariant.Checked)` (source comment: "Test players should have checks enabled so assertions fire") and sets `EditorUserBuildSettings.explicitNullChecks = true` for every test player, restoring both afterwards. The non-development players built from the Release-variant project logged `isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]` (Mono and IL2CPP Master). The Performance Testing run info (`##performancetestruninfo2:` in the player's NUnit XML) carried `"Development":false` and no managed code variant, IL2CPP code generation, C++ compiler configuration, explicit null checks, stripping level or Burst settings.
-- Setting `PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ManagedCodeVariant.Release)` and `explicitNullChecks = false` inside `ModifyOptions` produced players with `defines=[]`; the launcher's cleanup still restored the project's values.
-- Consequence seen in V19-F05: in Checked non-development players `Is.Not.AllocatingGCMemory()` passed an allocating canary, and `.GC()` failed its test with `[Assert] GC.Alloc ProfilerRecorder must be valid for the GC measurements`.
-
-### Workaround
-
-In an `ITestPlayerBuildModifier.ModifyOptions`, set the managed code variant back to Release and `EditorUserBuildSettings.explicitNullChecks = false`; record the build settings from the build script (for example a `StreamingAssets` JSON), not from the run info.
 
 ### Repro project
 
-- Scripts:
-  - `Assets/Tests/VariantTests.asmdef`: `{ "name": "VariantTests", "references": ["UnityEngine.TestRunner"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }`
-  - `Assets/Tests/VariantTests.cs`:
+Folder `bug-repros/04-testframework-checked-variant`.
+
+Files:
+
+- `Assets/Tests/VariantTests.asmdef`:
+
+```json
+{ "name": "VariantTests", "references": ["UnityEngine.TestRunner"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }
+```
+
+- `Assets/Tests/VariantTests.cs` (one play-mode test that logs the player's build symbols):
 
 ```csharp
 using NUnit.Framework;
@@ -408,8 +399,13 @@ public class VariantTests
 }
 ```
 
-  - `Assets/TestBuild/TestBuild.asmdef`: `{ "name": "TestBuild", "references": ["UnityEditor.TestRunner", "UnityEngine.TestRunner"], "includePlatforms": ["Editor"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }`
-  - `Assets/TestBuild/NonDevTestPlayer.cs` (trimmed from the V19 modifier; the `REPRO_RELVAR` switch is V19's `V19_RELVAR` control):
+- `Assets/TestBuild/TestBuild.asmdef`:
+
+```json
+{ "name": "TestBuild", "references": ["UnityEditor.TestRunner", "UnityEngine.TestRunner"], "includePlatforms": ["Editor"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }
+```
+
+- `Assets/TestBuild/NonDevTestPlayer.cs` (makes the test player non-development and not auto-run, built to `Builds/TestPlayer/TestPlayer.exe`, logs what `ModifyOptions` sees; with the environment variable `REPRO_RELVAR=1` it sets the variant back to Release, the control):
 
 ```csharp
 using System;
@@ -440,63 +436,80 @@ public class NonDevTestPlayer : ITestPlayerBuildModifier, IPostBuildCleanup
 
     public void Cleanup()
     {
-        if (s_Running && Application.isBatchMode) EditorApplication.Exit(0);
+        // Exit on the next update (the pattern in TestPlayerBuildModifierAttribute's docs), so the launcher restores the project's variant first.
+        if (s_Running && Application.isBatchMode) EditorApplication.update += () => EditorApplication.Exit(0);
     }
 }
 ```
 
-- Packages: `com.unity.test-framework` 1.8.0 (built in). For the run-info part also `com.unity.test-framework.performance` 6.6.0 and one `[Test, Performance]` test plus a player-side `ITestRunCallback` that saves the NUnit XML (V19's route); optional.
-- Settings that differ from a fresh project: managed code variant Release for Standalone; explicit null checks off; Windows x64; Mono (repeat with IL2CPP Master).
-- Steps: run `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform StandaloneWindows64 -logFile <editor log>`; then start `Builds/TestPlayer/TestPlayer.exe -logFile <player log>`. Repeat with environment variable `REPRO_RELVAR=1`.
-- Check: the player log shows `VARIANTPROBE isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]` (with `REPRO_RELVAR=1`: `defines=[]`). The `REPRO in ModifyOptions` line in the Editor log shows what the modifier sees; V19 did not record that value for the default builds.
+- The `.meta` files Unity generated, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. No scene (the Test Framework makes its own).
+
+Packages: `com.unity.test-framework` 1.8.0 added to the manifest (resolves as `"source": "builtin"` from the Editor); everything else as `-createProject` wrote it (`com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules). Performance Testing is not in the project.
+
+Settings changed from a fresh project: Player > Other Settings (Standalone) > Managed Code Variant: Release (`managedCodeVariant: Standalone: 3`; fresh projects store `{}`). Explicit null checks off and scripting backend Mono are the fresh defaults.
+
+Steps (command line, Editor closed; the Editor UI route, Window > General > Test Runner > play mode > run in a Windows player, was not exercised: with the modifier the player does not start by itself, so it would be started by hand as in step 2, and its log is `Player.log` in `LocalLow\DefaultCompany\04-testframework-checked-variant`):
+
+1. `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform StandaloneWindows64 -logFile <editor log>`. The Editor builds the test player to `<project>/Builds/TestPlayer/TestPlayer.exe` and exits with 0 (about 45 s with an existing Library).
+2. `<project>/Builds/TestPlayer/TestPlayer.exe -batchmode -nographics -logFile <player log>`. It runs the test, logs the line, then keeps running: close it.
+3. Control: delete `Builds`, `set REPRO_RELVAR=1` in the same prompt, repeat steps 1 and 2.
+
+Each run leaves an `Assets/InitTestScene<guid>.unity` (+ `.meta`), because the Editor exits before the run ends; delete it afterwards.
+
+Batch check: the commands in steps 1 and 2.
+
+Check:
+
+- Expected: the test player uses the project's Release variant (no variant symbols), or the run output says that the variant and explicit null checks were overridden.
+- Actual, Editor log (what `ITestPlayerBuildModifier.ModifyOptions` sees although the project stores Release):
+
+```
+REPRO in ModifyOptions: variant=Checked explicitNullChecks=True
+Build Finished, Result: Success.
+```
+
+  Player log:
+
+```
+VARIANTPROBE isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]
+```
+
+  The Editor log has no other line naming the managed code variant or explicit null checks.
+- Control (`REPRO_RELVAR=1`): Editor log `REPRO in ModifyOptions: variant=Checked explicitNullChecks=True` (the modifier then sets Release); player log `VARIANTPROBE isDebugBuild=False defines=[]`.
+- After each run `ProjectSettings.asset` still stores `managedCodeVariant: Standalone: 3` (the launcher restored it).
+
+### Expected vs actual
+
+- Expected: the test player uses the project's Release variant (no variant symbols), or the override is reported in the run output.
+- Actual: Test Framework 1.8.0's `PlayerLauncherContextSettings` (`UnityEditor.TestRunner/TestLaunchers/PlayerLauncherContextSettings.cs` L98-103) calls `PlayerSettings.SetManagedCodeVariant(target, ManagedCodeVariant.Checked)` (source comment: "Test players should have checks enabled so assertions fire") and sets `EditorUserBuildSettings.explicitNullChecks = true` for every test player, restoring both afterwards in `Dispose` (L125-126). The override is already in place when `ITestPlayerBuildModifier.ModifyOptions` runs (`variant=Checked explicitNullChecks=True`, repro project). The non-development players built from the Release-variant project logged `isDebugBuild=False defines=[ENABLE_PROFILER UNITY_INCLUDE_INSTRUMENTATION UNITY_ENABLE_CHECKS]` (Mono and IL2CPP Master). The Performance Testing run info (`##performancetestruninfo2:` in the player's NUnit XML) carried `"Development":false` and no managed code variant, IL2CPP code generation, C++ compiler configuration, explicit null checks, stripping level or Burst settings.
+- Setting `PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ManagedCodeVariant.Release)` and `explicitNullChecks = false` inside `ModifyOptions` produced players with `defines=[]`; the launcher's cleanup still restored the project's values. That holds only if the modifier's `IPostBuildCleanup.Cleanup` exits the Editor on the next update (as the delivered `NonDevTestPlayer` does): with an immediate `EditorApplication.Exit(0)` in `Cleanup`, the Editor quit inside `ExecutePostBuildCleanupMethods`, before `PlayerLauncherContextSettings.Dispose` ran (`PlayerLauncher.cs` L63-84), and the forced value was saved into the project (`managedCodeVariant: Standalone: 1`, Checked).
+- Consequence seen in V19-F05: in Checked non-development players `Is.Not.AllocatingGCMemory()` passed an allocating canary, and `.GC()` failed its test with `[Assert] GC.Alloc ProfilerRecorder must be valid for the GC measurements`.
+
+### Workaround
+
+In an `ITestPlayerBuildModifier.ModifyOptions`, set the managed code variant back to Release and `EditorUserBuildSettings.explicitNullChecks = false`; if the modifier's cleanup exits the Editor, exit on the next update so the launcher restores the project's values first; record the build settings from the build script (for example a `StreamingAssets` JSON), not from the run info.
 
 ### Open
 
 - Whether the Test Framework documentation states this override was not checked by the findings, so the report does not claim it is undocumented; it asks that the override be visible in the run output or controllable.
 - Whether a test player started with `AutoRunPlayer` (Test Runner default, Development on) behaves differently was not part of V19-F05; only non-development players were checked for the symbols.
+- The repro project ran Mono only; IL2CPP Master (V19-F05) was not repeated. The run-info part (Performance Testing 6.6.0, `##performancetestruninfo2:`) is not in the project: it needs a second package, a `[Test, Performance]` test and a player-side `ITestRunCallback` that saves the NUnit XML (V19's route).
 
 ## 5. Profiling Core 1.0.3: `ProfilerMarker<TP1..TP3>` and `ProfilerCounter<T>` constructors crash Instrumented non-development players
 
 - Where to file: Unity Bug Reporter, package Profiling Core (`com.unity.profiling.core` 1.0.3); possibly also the engine's `ProfilerUnsafeUtility.SetMarkerMetadata`.
 - Title: Constructing `ProfilerMarker<T>` (1-3 parameters) or `ProfilerCounter<T>` from Profiling Core 1.0.3 crashes a non-development Instrumented-variant player with an access violation in `ProfilerUnsafeUtility.SetMarkerMetadata`
 - Versions: Unity 6000.6.11f1, Profiling Core 1.0.3; Windows x64 players, Mono and IL2CPP Master, non-development, managed code variant Instrumented; players started with `-batchmode -nographics`.
-- Findings: V21-F04 (runs and package source), V19-F03 (`CreateMarker` returns a null marker in a non-development player).
+- Findings: V21-F04 (runs and package source), V19-F03 (`CreateMarker` returns a null marker in a non-development player); repro project verified 2026-12-21 (Mono; twice, the second time on the delivered folder).
 - Existing reports: Unity Issue Tracker "SetMarkerMetadata", "ProfilerMarker crash" and "ProfilerMarker Instrumented": 0 results each; "Profiling Core": 98 results, none about these constructors in the first page (Profiler window and module issues). No match found.
-
-### Steps
-
-1. Add Profiling Core 1.0.3. In a MonoBehaviour, construct `new ProfilerMarker<int>("Repro.C1", "i")` and call `Begin(1)`/`End()`.
-2. Build a Windows x64 player, non-development, managed code variant Instrumented. Start it.
-
-### Repro code
-
-From the V21 probe (`Pc.cs`), one object per player start:
-
-```csharp
-case "c1": { var m = new ProfilerMarker<int>("V21.C1", "i"); Step("step c1 constructed"); m.Begin(1); m.End(); break; }
-case "c2": { var m = new ProfilerMarker<int, int>("V21.C2", "i", "n"); Step("step c2 constructed"); m.Begin(1, 2); m.End(); break; }
-case "c3": { var m = new ProfilerMarker<int, int, float>("V21.C3", "i", "n", "f"); Step("step c3 constructed"); m.Begin(1, 2, 1.5f); m.End(); break; }
-case "cnt": { var c = new ProfilerCounter<int>(ProfilerCategory.Scripts, "V21.Cnt", ProfilerMarkerDataUnit.Count); Step("step cnt constructed"); c.Sample(5); break; }
-case "cntv": { var c = new ProfilerCounterValue<int>("V21.CntV"); Step("step cntv constructed"); c.Value = 5; Step("step cntv value written"); c.Sample(); break; }
-```
-
-`Step` appends a line to a file before and after each risky call, so a crash still shows the last step reached.
-
-### Expected vs actual
-
-- Expected: construction succeeds; in a player without a profiler connection the marker is inert, as a plain `ProfilerMarker` is.
-- Actual (Mono and IL2CPP Master, non-development, Instrumented): `ProfilerMarker<int>`, `<int, int>`, `<int, int, float>` and `ProfilerCounter<int>` each crash the player at construction: exit code -1073741819 (access violation), the step file stops at "before construct", and the crash stack in the player log has `ProfilerUnsafeUtility.SetMarkerMetadata` (Mono: `SetMarkerMetadata_Injected` wrapper) directly under the method that holds the inlined constructor. A static class with such markers in static fields crashes in its static constructor. `ProfilerCounterValue<int>` runs.
-- Runs: Development Build with the Release variant (Mono, IL2CPP Master) and non-development Release variant (Mono) run every case.
-- Package source (1.0.3 tarball, `Runtime/`): every constructor of `ProfilerMarker<TP1>` (`ProfilerMarker1Param.cs` L48-49, L65-66), `ProfilerMarker<TP1, TP2>` (`ProfilerMarker2Params.cs` L63-65, L83-85), `ProfilerMarker<TP1, TP2, TP3>` (`ProfilerMarker3Params.cs` L69-72, L92-95) and `ProfilerCounter<T>` (`ProfilerCounter.cs` L44-45) calls `ProfilerUnsafeUtility.SetMarkerMetadata(m_Ptr, ...)` right after `m_Ptr = ProfilerUnsafeUtility.CreateMarker(...)`, inside `#if ENABLE_PROFILER`, with no test of `m_Ptr`. Both Instrumented players report `Profiler.supported` False and a zero handle for a plain `ProfilerMarker` (V19-F03); the Instrumented variant defines `ENABLE_PROFILER`, so the constructor bodies compile in.
-
-### Workaround
-
-Do not construct these types in Instrumented non-development builds: guard them with `#if DEVELOPMENT_BUILD || UNITY_EDITOR`, or use a wrapper that checks `CreateMarker`'s result before `SetMarkerMetadata`.
 
 ### Repro project
 
-- Scripts:
-  - `Assets/Repro/PcRepro.cs`:
+Folder `bug-repros/05-profiling-core-marker-crash`.
+
+Files:
+
+- `Assets/Repro/PcRepro.cs` (one object per player start, chosen with `-case`, default `c1`; `Step` appends a line to the steps file, `-steps`, default `steps.txt` in `Application.persistentDataPath`, before and after each risky call, so a crash still shows the last step reached):
 
 ```csharp
 using System;
@@ -530,133 +543,250 @@ public class PcRepro : MonoBehaviour
 }
 ```
 
-  - `Assets/Editor/BuildRepro.cs` (from the V21 build script):
+- `Assets/Main.unity`: one GameObject `PcRepro` holding the `PcRepro` component.
+- The `.meta` files (`Assets/Repro.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. No Editor script: the variant is set in Player settings.
 
-```csharp
-using UnityEditor;
-using UnityEditor.Build;
+Packages: `com.unity.profiling.core` 1.0.3 as a registry reference (`"com.unity.profiling.core": "1.0.3"`; `packages-lock.json` records `"source": "registry"`); everything else as `-createProject` wrote it (`com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
 
-public static class BuildRepro
-{
-    // -executeMethod BuildRepro.Instrumented
-    public static void Instrumented()
-    {
-        var nt = NamedBuildTarget.Standalone;
-        PlayerSettings.SetManagedCodeVariant(nt, ManagedCodeVariant.Instrumented);
-        EditorUserBuildSettings.development = false;
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Main.unity" }, locationPathName = "Builds/ins/p.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None });
-        EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
-    }
-}
+Settings changed from a fresh project:
+
+- Player > Other Settings (Standalone) > Managed Code Variant: Instrumented (`managedCodeVariant: Standalone: 2`; fresh projects store `{}`).
+- Build Settings scene list: `Assets/Main.unity`.
+- Development Build off and Scripting Backend Mono: fresh defaults.
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1. Edit > Project Settings > Player > Other Settings shows Managed Code Variant Instrumented.
+2. File > Build Profiles > Windows (Development Build off) > Build, to a folder outside the project.
+3. Start the built player (double-click, or from a prompt with `-batchmode -nographics -case c1`). It crashes at once; the crash log and `Player.log` in `LocalLow\DefaultCompany\05-profiling-core-marker-crash` show `SetMarkerMetadata` under `PcRepro:Start ()`; `steps.txt` in that folder ends at `step c1 before construct`.
+4. Repeat with `-case c2`, `c3`, `cnt` (crash) and `cntv` (runs, quits).
+5. Control: set Managed Code Variant to Release, build, run `-case c1`: no crash.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildTarget Win64 -buildWindows64Player <outside>\p.exe -logFile <log> -quit
+<outside>\p.exe -batchmode -nographics -logFile <player log> -case c1 -steps <file>     (then c2, c3, cnt, cntv)
 ```
 
-- Packages: `com.unity.profiling.core` 1.0.3 (the probe used the 1.0.3 tarball as a `file:` dependency; a registry reference `"com.unity.profiling.core": "1.0.3"` is the clean form).
-- Settings that differ from a fresh project: scene `Assets/Main.unity` with a GameObject holding `PcRepro`, in Build Settings; scripting backend Mono (repeat with IL2CPP Master).
-- Steps: `Unity.exe -batchmode -projectPath <project> -executeMethod BuildRepro.Instrumented -logFile <log>`; then `Builds/ins/p.exe -batchmode -nographics -case c1 -steps <file> -logFile <player log>`; repeat for `c2`, `c3`, `cnt`, `cntv`. Control: the same with `ManagedCodeVariant.Release` (no crash).
-- Check: `c1`, `c2`, `c3`, `cnt` exit with code -1073741819, the steps file ends at "before construct", and the player log's crash stack shows `SetMarkerMetadata`; `cntv` exits normally after "done".
+Check:
+
+- Expected: construction succeeds; without a profiler the marker is inert, as a plain `ProfilerMarker` is.
+- Actual (Instrumented, non-development, Mono):
+
+| case | exit code | last line in the steps file |
+| --- | --- | --- |
+| c1 `ProfilerMarker<int>` | -1073741819 | `step c1 before construct` |
+| c2 `ProfilerMarker<int, int>` | -1073741819 | `step c2 before construct` |
+| c3 `ProfilerMarker<int, int, float>` | -1073741819 | `step c3 before construct` |
+| cnt `ProfilerCounter<int>` | -1073741819 | `step cnt before construct` |
+| cntv `ProfilerCounterValue<int>` | 0 | `step cntv done` |
+
+  Every crashing run's steps file starts with `supported=False plainHandle=False`. Player log, c1 (addresses differ per run; c2, c3 and cnt show the same two `SetMarkerMetadata` frames):
+
+```
+Crash!!!
+...
+0x00007FF8B4735728 (UnityPlayer) (function-name not available)
+0x0000014F5422A1EA (UnityEngine.CoreModule) (wrapper managed-to-native) Unity.Profiling.LowLevel.Unsafe.ProfilerUnsafeUtility:SetMarkerMetadata_Injected (intptr,int,UnityEngine.Bindings.ManagedSpanWrapper&,byte,byte)
+0x0000014F5422A093 (UnityEngine.CoreModule) Unity.Profiling.LowLevel.Unsafe.ProfilerUnsafeUtility:SetMarkerMetadata (intptr,int,string,byte,byte)
+0x0000014F542252DB (Assembly-CSharp) PcRepro:Start ()
+```
+
+- Control (Release variant, same project and command): `c1` and `cnt` exit 0 with `step ... constructed` and `step ... done`.
+
+### Expected vs actual
+
+- Expected: construction succeeds; in a player without a profiler connection the marker is inert, as a plain `ProfilerMarker` is.
+- Actual (Mono and IL2CPP Master in V21-F04, Mono in the repro project; non-development, Instrumented): `ProfilerMarker<int>`, `<int, int>`, `<int, int, float>` and `ProfilerCounter<int>` each crash the player at construction: exit code -1073741819 (access violation), the step file stops at "before construct", and the crash stack in the player log has `ProfilerUnsafeUtility.SetMarkerMetadata` (Mono: `SetMarkerMetadata_Injected` wrapper) directly under the method that holds the inlined constructor. A static class with such markers in static fields crashes in its static constructor. `ProfilerCounterValue<int>` runs.
+- Runs: Development Build with the Release variant (Mono, IL2CPP Master) and non-development Release variant (Mono) run every case.
+- Package source (1.0.3 tarball, `Runtime/`): every constructor of `ProfilerMarker<TP1>` (`ProfilerMarker1Param.cs` L48-49, L65-66), `ProfilerMarker<TP1, TP2>` (`ProfilerMarker2Params.cs` L63-65, L83-85), `ProfilerMarker<TP1, TP2, TP3>` (`ProfilerMarker3Params.cs` L69-72, L92-95) and `ProfilerCounter<T>` (`ProfilerCounter.cs` L44-45) calls `ProfilerUnsafeUtility.SetMarkerMetadata(m_Ptr, ...)` right after `m_Ptr = ProfilerUnsafeUtility.CreateMarker(...)`, inside `#if ENABLE_PROFILER`, with no test of `m_Ptr`. Both Instrumented players report `Profiler.supported` False and a zero handle for a plain `ProfilerMarker` (V19-F03); the Instrumented variant defines `ENABLE_PROFILER`, so the constructor bodies compile in.
+
+### Workaround
+
+Do not construct these types in Instrumented non-development builds: guard them with `#if DEVELOPMENT_BUILD || UNITY_EDITOR`, or use a wrapper that checks `CreateMarker`'s result before `SetMarkerMetadata`.
 
 ### Open
 
 - Only Profiling Core 1.0.3 was checked. Whether the fix belongs in the package (check `m_Ptr`) or in the engine (`SetMarkerMetadata` accepting the null marker) is Unity's call; the finding names both.
-- The Release-variant non-development check ran on Mono only.
+- The Release-variant non-development check ran on Mono only. The repro project ran Mono only; IL2CPP Master (V21-F04) was not repeated.
 
-## 6. Enter Play Mode settings: `enterPlayModeOptionsEnabled` reads False while the file stores 1, and new 6.6 projects reload the domain against the Manual's 6.5 statement
+## 6a. Enter Play Mode settings: `EditorSettings.enterPlayModeOptionsEnabled` reads False while the file stores 1
 
-- Where to file: Unity Bug Reporter, area Editor (Enter Play Mode settings / scripting); the second part may also be a documentation report on the Manual pages `domain-reloading`, `configurable-enter-play-mode` and `UpgradeGuideUnity65`.
-- Title: `EditorSettings.enterPlayModeOptionsEnabled` returns False for projects whose `EditorSettings.asset` stores `m_EnterPlayModeOptionsEnabled: 1`, and projects created with `-createProject` in 6000.6.11f1 reload the domain on entering Play mode although the Manual says domain reload is off by default from 6.5
-- Versions: Unity 6000.6.11f1 Windows Editor, batch mode; project creation also with 6000.1.3f1, 6000.3.22f1 and 6000.4.1f1.
-- Findings: V22-F07, V24-F09 (bundled Hub templates); A01-F21 (the Manual's statement).
-- Existing reports (related, not duplicates): Unity Issue Tracker "enterPlayModeOptionsEnabled": 2 results. UUM-138521 "EnterPlayModeOptions doesn't take effect if user manually modifies m_EnterPlayModeOptionsEnabled to 0" (Fixed in 6000.6.0a4, 6000.5.0b5, 6000.4.5f1, 6000.3.14f1, 6000.0.74f1; its actual-result note says enabled/disabled options are no longer a concept), https://issuetracker.unity.com/issues/7424/enterplaymodeoptions-doesnt-take-effect-if-user-manually-modifies-menterplaymodeoptionsenabled-to-0 . UUM-168515 "Enter Play Mode switches to Reload Scene only when opening a project whose EditorSettings.asset has no Enter Play Mode fields" (Open; reproducible 6000.7.0b7 and later, not with 6000.6.11f1; cites a 7000.0 release note that the new default applies only to projects without an `EditorSettings.asset`), https://issuetracker.unity.com/issues/29433/enter-play-mode-switches-to-reload-scene-only-when-opening-a-project-whose-editorsettingsasset-has-no-enter-play-mode-fields . "domain reload default new project": 16 results, no match.
+- Where to file: Unity Bug Reporter, area Editor (Enter Play Mode settings / scripting).
+- Title: `EditorSettings.enterPlayModeOptionsEnabled` returns False for a project whose `EditorSettings.asset` stores `m_EnterPlayModeOptionsEnabled: 1`
+- Versions: Unity 6000.6.11f1 Windows Editor; in V22-F07 also projects created with 6000.1.3f1, 6000.3.22f1 and 6000.4.1f1, read before and after upgrading to 6000.6.11f1.
+- Findings: V22-F07; repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Split from the combined draft 6 (Mark, 2026-12-21): this is the bug report (the API disagrees with the file); the documentation part is report 6b.
+- Existing reports (related, not duplicates): Unity Issue Tracker "enterPlayModeOptionsEnabled": 2 results. UUM-138521 "EnterPlayModeOptions doesn't take effect if user manually modifies m_EnterPlayModeOptionsEnabled to 0" (Fixed in 6000.6.0a4, 6000.5.0b5, 6000.4.5f1, 6000.3.14f1, 6000.0.74f1; its actual-result note says enabled/disabled options are no longer a concept), https://issuetracker.unity.com/issues/7424/enterplaymodeoptions-doesnt-take-effect-if-user-manually-modifies-menterplaymodeoptionsenabled-to-0 . The second result, UUM-168515, is cited in report 6b.
 
-### Steps
+### Repro project
 
-1. `Unity.exe -batchmode -createProject <project> -quit` with 6000.6.11f1 (empty built-in template).
-2. Read `ProjectSettings/EditorSettings.asset`, then read `EditorSettings.enterPlayModeOptionsEnabled` and `EditorSettings.enterPlayModeOptions` from an Editor script.
-3. Enter Play mode twice in one Editor run and check whether statics and the module initializer reset.
+Folder `bug-repros/06a-epm-options-enabled-false`.
+
+Files:
+
+- `Assets/Editor/EpmRepro.cs` (an Editor script is needed: no Editor UI shows `enterPlayModeOptionsEnabled`):
+
+```csharp
+using UnityEditor;
+using UnityEngine;
+
+public static class EpmRepro
+{
+    // Menu for the Editor UI; batch mode: -executeMethod EpmRepro.Log -quit
+    [MenuItem("Repro/Log Enter Play Mode Settings")]
+    public static void Log()
+    {
+        Debug.Log($"EPMREPRO editor={Application.unityVersion} enterPlayModeOptionsEnabled={EditorSettings.enterPlayModeOptionsEnabled} enterPlayModeOptions={EditorSettings.enterPlayModeOptions} ({(int)EditorSettings.enterPlayModeOptions})");
+    }
+}
+```
+
+- The `.meta` files (`Assets/Editor.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*` as `-createProject` wrote them.
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
+
+Settings changed from a fresh project: none. The point is the created project's own `ProjectSettings/EditorSettings.asset`, which stores:
+
+```
+  m_EnterPlayModeOptionsEnabled: 1
+  m_EnterPlayModeOptions: 0
+```
+
+Steps (Editor UI):
+
+1. Open `ProjectSettings/EditorSettings.asset` in a text editor: `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+2. Open the project with 6000.6.11f1. Menu Repro > Log Enter Play Mode Settings.
+3. The Console shows `EPMREPRO editor=6000.6.11f1 enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -createProject <project> -quit
+(add Assets/Editor/EpmRepro.cs)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod EpmRepro.Log -logFile <log> -quit
+```
+
+Check:
+
+- Expected: `enterPlayModeOptionsEnabled` returns True, matching the stored `m_EnterPlayModeOptionsEnabled: 1`, or the documentation says what the property returns now.
+- Actual (Editor log, both runs):
+
+```
+EPMREPRO editor=6000.6.11f1 enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)
+```
+
+  The file is unchanged after the run. The script compiles without warnings.
 
 ### Expected vs actual
 
-- File (all four Editor versions' `-createProject` projects): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
-- API: `enterPlayModeOptionsEnabled=False enterPlayModeOptions=None` in the creating Editor, and again in 6000.6.11f1 after upgrading the 6000.1/6000.3/6000.4 projects (file unchanged by the upgrade). Expected: the API value matches the stored 1, or the field's meaning is documented.
-- Behaviour in the fresh 6000.6.11f1 project (two Play sessions in one batch-mode run): both entries logged `enter #1` from an uncleaned static counter and the C# 9 module initializer ran again before each entry, so the domain reloaded each time. The Manual (A01-F21) says entering Play mode does not reload the domain by default from 6.5. Expected: either no reload for a new 6.6 project, or the Manual says which projects get the new default.
-- The two Hub templates bundled with 6000.6.11f1 (`com.unity.template.urp-blank-17.2.6`, `com.unity.template.2d-cross-platform-2d-7.0.0`) store `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 1` (`DisableDomainReload`); a project with the URP template's `EditorSettings.asset` read `True` / `DisableDomainReload` and did not reload the domain (second entry `enter #2`, module initializer once) (V24-F09). So the default depends on how the project was created.
+- File (the `-createProject` projects of all four Editor versions, V22-F07): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+- API: `enterPlayModeOptionsEnabled=False enterPlayModeOptions=None` in the creating Editor, and again in 6000.6.11f1 after upgrading the 6000.1/6000.3/6000.4 projects (file unchanged by the upgrade; V22-F07). Expected: the API value matches the stored 1, or the documentation says what the property returns now.
+- In 6000.6.11f1 the property carries no `[Obsolete]` attribute (reflection on `UnityEditor.CoreModule.dll`: only `StaticAccessorAttribute("GetEditorSettings()")`).
+
+### Workaround
+
+Read `EditorSettings.enterPlayModeOptions` (or Project Settings > Editor > Enter Play Mode Settings), not `enterPlayModeOptionsEnabled`; in report 6b's runs `enterPlayModeOptions` matched the observed behaviour.
+
+### Open
+
+- Whether `enterPlayModeOptionsEnabled` is meant to be obsolete in 6.x (UUM-138521's note says enabled/disabled options are no longer a concept) is open; it is not marked `[Obsolete]` in 6000.6.11f1.
+- The repro project checks only the 6000.6.11f1 `-createProject` project; the upgraded 6000.1/6000.3/6000.4 projects (V22-F07) were not re-checked.
+
+## 6b. Documentation: projects created with `-createProject` in 6000.6.11f1 reload the domain on entering Play mode, against the Manual's statement for 6.5
+
+- Where to file: Unity Bug Reporter, documentation report on the Manual pages `domain-reloading`, `configurable-enter-play-mode` and `UpgradeGuideUnity65` (which Bug Reporter area takes documentation reports was not checked).
+- Title: The Manual says entering Play mode does not reload the domain by default from 6.5, but a project created with `-createProject` in 6000.6.11f1 stores `m_EnterPlayModeOptions: 0` and reloads the domain, while the bundled URP Blank template stores `DisableDomainReload`
+- Versions: Unity 6000.6.11f1 Windows Editor; in V22-F07 also project creation with 6000.1.3f1, 6000.3.22f1 and 6000.4.1f1.
+- Findings: V22-F07, V24-F09 (bundled Hub templates); A01-F21 (the Manual's statement); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Split from the combined draft 6 (Mark, 2026-12-21): this is the documentation report (the default depends on how the project was created); the API part is report 6a.
+- Existing reports (related, not duplicates): UUM-168515 "Enter Play Mode switches to Reload Scene only when opening a project whose EditorSettings.asset has no Enter Play Mode fields" (Open; reproducible 6000.7.0b7 and later, not with 6000.6.11f1; cites a 7000.0 release note that the new default applies only to projects without an `EditorSettings.asset`), https://issuetracker.unity.com/issues/29433/enter-play-mode-switches-to-reload-scene-only-when-opening-a-project-whose-editorsettingsasset-has-no-enter-play-mode-fields (found with the "enterPlayModeOptionsEnabled" search, see 6a). "domain reload default new project": 16 results, no match.
+
+### Repro project
+
+Folder `bug-repros/06b-createproject-domain-reload-docs`.
+
+Files:
+
+- `Assets/Scripts/ReloadProbe.cs` (a static counter that no code resets, logged on every Play mode entry: without a domain reload the second entry logs `enter #2`, with one it logs `enter #1` again):
+
+```csharp
+using UnityEngine;
+
+public static class ReloadProbe
+{
+    // Never reset by code: it keeps counting across Play sessions only if entering Play mode does not reload the domain.
+    static int s_Session;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        s_Session++;
+        Debug.Log($"RELOADPROBE enter #{s_Session}");
+    }
+}
+```
+
+- The `.meta` files (`Assets/Scripts.meta` included), `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*` as `-createProject` wrote them. No scene needed (an untitled scene works).
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules).
+
+Settings changed from a fresh project: none. The created project's `ProjectSettings/EditorSettings.asset` stores `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 0` (`EnterPlayModeOptions.None`: domain and scene reload).
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (it opens an untitled scene).
+2. Press Play; the Console shows `RELOADPROBE enter #1`. Stop.
+3. Press Play again; the Console shows `RELOADPROBE enter #1` again: the domain was reloaded, against the Manual's "off by default from 6.5".
+4. Edit > Project Settings > Editor > Enter Play Mode Settings shows the project's setting (stored as `m_EnterPlayModeOptions: 0`).
+5. Optional comparison: close the Editor, replace `ProjectSettings/EditorSettings.asset` with the one inside the Editor's bundled URP template (`Editor/Data/Resources/PackageManager/ProjectTemplates/com.unity.template.urp-blank-17.2.6.tgz` in the Editor install, path `package/ProjectData~/ProjectSettings/EditorSettings.asset`, which stores `m_EnterPlayModeOptions: 1`), repeat steps 2 and 3: the second entry logs `enter #2`.
+
+Batch check (`EpmTwice.Run` is a verification-only Editor script, not in the project: copied to `Assets/Editor/` for each run and removed afterwards; it logs `EditorSettings.enterPlayModeOptions`, opens an empty scene, enters and exits Play mode twice, and quits the Editor):
+
+```
+Unity.exe -batchmode -createProject <project> -quit
+(add Assets/Scripts/ReloadProbe.cs)
+Unity.exe -batchmode -projectPath <project> -executeMethod EpmTwice.Run -logFile <log>     (no -quit; the driver exits)
+```
+
+Check:
+
+- Expected (Manual, A01-F21): a new 6.6 project does not reload the domain on entering Play mode; or the Manual says which projects get the new default.
+- Actual, `-createProject` project (Editor log, both runs):
+
+```
+EPMTWICE editor=6000.6.11f1 enterPlayModeOptions=None (0)
+Begin MonoManager ReloadAssembly
+RELOADPROBE enter #1
+Begin MonoManager ReloadAssembly
+RELOADPROBE enter #1
+EPMTWICE done
+```
+
+- Comparison, the same project with the URP Blank template's `EditorSettings.asset` (file restored afterwards), no `Begin MonoManager ReloadAssembly` between the two entries:
+
+```
+EPMTWICE editor=6000.6.11f1 enterPlayModeOptions=DisableDomainReload (1)
+RELOADPROBE enter #1
+RELOADPROBE enter #2
+EPMTWICE done
+```
+
+### Expected vs actual
+
+- File (the `-createProject` projects of all four Editor versions, V22-F07): `m_EnterPlayModeOptionsEnabled: 1`, `m_EnterPlayModeOptions: 0`.
+- Behaviour in a fresh 6000.6.11f1 `-createProject` project: the domain reloads on every Play mode entry (repro project above; in V22-F07 the C# 9 module initializer also ran again before each entry). The Manual (A01-F21) says entering Play mode does not reload the domain by default from 6.5. Expected: either no reload for a new 6.6 project, or the Manual says which projects get the new default.
+- The two Hub templates bundled with 6000.6.11f1 (`com.unity.template.urp-blank-17.2.6`, `com.unity.template.2d-cross-platform-2d-7.0.0`) store `m_EnterPlayModeOptionsEnabled: 1` and `m_EnterPlayModeOptions: 1` (`DisableDomainReload`); a project with the URP template's `EditorSettings.asset` read `True` / `DisableDomainReload` (V24-F09) and did not reload the domain (V24-F09, repro project). So the default depends on how the project was created.
 
 ### Workaround
 
 Do not rely on a default: check Project Settings > Editor > Enter Play Mode Settings, or set `EditorSettings.enterPlayModeOptions` explicitly.
 
-### Repro project
-
-- Scripts:
-  - `Assets/Editor/EpmRepro.cs` (from the V22 probes `EPM.cs` and `V22StEditor.cs`):
-
-```csharp
-using System;
-using System.IO;
-using UnityEditor;
-using UnityEditor.SceneManagement;
-using UnityEngine;
-
-// Two Play sessions in one batch-mode Editor run (no -quit); phases in SessionState so a domain reload cannot lose them.
-[InitializeOnLoad]
-public static class EpmRepro
-{
-    const string Ph = "epmreproph";
-    static string Out { get { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, "-epmout"); return k >= 0 ? a[k + 1] : "epm.txt"; } }
-
-    public static void Run()
-    {
-        File.AppendAllText(Out, $"editor={Application.unityVersion} enterPlayModeOptionsEnabled={EditorSettings.enterPlayModeOptionsEnabled} enterPlayModeOptions={EditorSettings.enterPlayModeOptions} ({(int)EditorSettings.enterPlayModeOptions})\n");
-        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-        SessionState.SetInt(Ph, 1); SessionState.SetInt("epmreproN", 0);
-        EditorApplication.isPlaying = true;
-    }
-    static EpmRepro() { EditorApplication.update += Tick; }
-    static void Tick()
-    {
-        int ph = SessionState.GetInt(Ph, 0);
-        if (ph == 0) return;
-        int n = SessionState.GetInt("epmreproN", 0) + 1; SessionState.SetInt("epmreproN", n);
-        if (n > 20000) { SessionState.SetInt(Ph, 0); EditorApplication.Exit(2); return; }
-        if ((ph == 1 || ph == 3) && EditorApplication.isPlaying && n % 50 == 0) { SessionState.SetInt(Ph, ph + 1); EditorApplication.isPlaying = false; }
-        else if (ph == 2 && !EditorApplication.isPlaying) { SessionState.SetInt(Ph, 3); EditorApplication.isPlaying = true; }
-        else if (ph == 4 && !EditorApplication.isPlaying) { SessionState.SetInt(Ph, 0); EditorApplication.Exit(0); }
-    }
-}
-```
-
-  - `Assets/Scripts/ReloadProbe.cs`:
-
-```csharp
-using System;
-using System.IO;
-using UnityEngine;
-
-namespace System.Runtime.CompilerServices { [AttributeUsage(AttributeTargets.Method)] sealed class ModuleInitializerAttribute : Attribute { } }
-
-public static class ReloadProbe
-{
-    static string Out { get { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, "-epmout"); return k >= 0 ? a[k + 1] : null; } }
-    public static int ModInitRuns, Session;
-
-    [System.Runtime.CompilerServices.ModuleInitializer]
-    internal static void Init() { ModInitRuns++; if (Out != null) File.AppendAllText(Out, $"module initializer run #{ModInitRuns}\n"); }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Boot() { if (Out == null) return; Session++; File.AppendAllText(Out, $"enter #{Session} (uncleaned static) ModInitRuns={ModInitRuns}\n"); }
-}
-```
-
-- Packages: none beyond what `-createProject` writes.
-- Settings: none changed; the point is the created project's own `EditorSettings.asset`.
-- Steps: (1) `Unity.exe -batchmode -createProject <project> -quit`; (2) add the two scripts; (3) `Unity.exe -batchmode -projectPath <project> -executeMethod EpmRepro.Run -epmout <file> -logFile <log>` (no `-quit`; the script exits). For the template comparison, replace `ProjectSettings/EditorSettings.asset` with the one from the bundled URP Blank template's `ProjectData~/ProjectSettings/` and repeat.
-- Check: the `-createProject` project's file shows `m_EnterPlayModeOptionsEnabled: 1` / `m_EnterPlayModeOptions: 0`; the output shows `enterPlayModeOptionsEnabled=False enterPlayModeOptions=None (0)` and `enter #1` twice (domain reloaded). With the template's file: `True`, `DisableDomainReload`, then `enter #1` and `enter #2`, one module initializer run.
-
 ### Open
 
 - The Hub's own project creation from the templates was not run (template files read; their settings file tested in another project).
-- Whether `enterPlayModeOptionsEnabled` is meant to be obsolete in 6.x (UUM-138521's note suggests the enabled flag is no longer a concept) was not checked; if so, the report reduces to "the API and the file disagree" plus the documentation part.
-- Mark to decide: one report with both parts, or a bug report (API mismatch) and a documentation report (default per creation path).
+- Other Editor versions (6000.1.3f1, 6000.3.22f1, 6000.4.1f1) were not re-run in the repro project.
 
 ## 7. Burst: reading a `static readonly string` in a job crashes release players
 
