@@ -1,10 +1,14 @@
 {
   "name": "unity-perf",
-  "version": "2.15.61",
+  "version": "2.16.0",
   "author": {
     "name": "MomSesImSpcl"
   },
   "description": "Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring.",
+  "unity": {
+    "version": "6000.6",
+    "csharp": "9.0"
+  },
   "keywords": [
     "unity",
     "performance",

@@ -1,5 +1,6 @@
 // SessionStart hook: in a Unity project, tell Claude before any code is written that existing helpers are searched
-// with find_helper first, and, when package-first development is on, how the shared package stands: not installed or
+// with find_helper first, give a one-line project profile (Unity version, scripting backends, Burst and Entities, and
+// whether the rules target this Unity version), and, when package-first development is on, how the shared package stands: not installed or
 // not a git submodule yet (suggest the setup), or a submodule with uncommitted, unsubmitted or upstream changes.
 // Silent outside a Unity project. Reads files and local git state only; never fetches, installs or writes anything.
 // Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
@@ -34,11 +35,44 @@ process.stdin.on('end', () => {
     'Library/PackageCache/). Always do so before writing a helper, extension method or utility, to find an existing ' +
     'one; confirm a match with LSP hover if available, then read the file. ' +
     `Logic needed twice or clearly general becomes a shared helper as ${reuse} describes.`;
+  text += ` ${projectProfile(root, plugin)}`;
   const promotion = readPromotion(cwd);
   if (promotion.enabled) text += ` ${promotionHint(cwd)}`;
   if (promotion.enabled && promotion.package) text += ` ${packageStatus(root, promotion)}`;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
 });
+
+/**
+ * One line on the project: its Unity version, the scripting backend set per platform, Burst and Entities, and whether
+ * the rules target this Unity version (the `unity` entry of the plugin's plugin.config.json).
+ * @param {string} root The Unity project root.
+ * @param {string} plugin The plugin root.
+ * @returns {string} The line.
+ */
+function projectProfile(root, plugin) {
+  /**
+   * Reads a file of the project.
+   * @param {string} file The path relative to the project root.
+   * @returns {string} The content, or `''` when the file is missing.
+   */
+  const read = (file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return ''; } };
+  let target = null;
+  try { target = JSON.parse(fs.readFileSync(path.join(plugin, 'plugin.config.json'), 'utf8')).unity ?? null; } catch { /* No target: no check. */ }
+  const version = /m_EditorVersion:\s*(\S+)/.exec(read('ProjectSettings/ProjectVersion.txt'))?.[1] ?? 'unknown';
+  // ProjectSettings.asset lists only the platforms whose backend was set: "    Android: 1" lines under "  scriptingBackend:".
+  const block = /^ {2}scriptingBackend:\r?\n((?: {4}\S+: \d+\r?\n)*)/m.exec(read('ProjectSettings/ProjectSettings.asset'))?.[1] ?? '';
+  const names = { 0: 'Mono', 1: 'IL2CPP' };
+  const backends = [...block.matchAll(/(\S+): (\d+)/g)].map(([, p, v]) => `${p}: ${names[v] ?? `value ${v}`}`);
+  const packages = read('Packages/packages-lock.json') + read('Packages/manifest.json');
+  const installed = ['burst', 'entities'].filter(p => packages.includes(`"com.unity.${p}"`)).map(p => p[0].toUpperCase() + p.slice(1));
+  let line = `Project profile: Unity ${version}; scripting backend ${backends.length ? `set for ${backends.join(', ')}, other platforms at their default` : 'at each platform default'}` +
+    `; ${installed.length ? `${installed.join(' and ')} installed` : 'no Burst or Entities'}. Use the rules for these backends.`;
+  if (target?.version) {
+    line += ` The rules target Unity ${target.version} (C# ${target.csharp}).`;
+    if (!version.startsWith(`${target.version}.`)) line += ' This project is on another version: say once that the rules are not verified for it where a version-specific rule matters.';
+  }
+  return line;
+}
 
 /**
  * True when the package is a manifest dependency, embedded under Packages/, or resolved in Library/PackageCache/.
