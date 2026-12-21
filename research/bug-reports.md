@@ -23,6 +23,13 @@ Repro projects: per Mark (2026-12-20, 2026-12-21), every Unity report gets its o
 | 10 Burst `burst_abort` ladder | Unity Bug Reporter, Burst | `bug-repros/10-burst-abort-ladder` | yes | ready for Mark |
 | 11 Burst `noalias` clone for a static caller | Unity Bug Reporter, Burst | `bug-repros/11-burst-noalias-static-caller` | yes | ready for Mark |
 | 12 Burst Neon FP16 vector intrinsics | Unity Bug Reporter, Burst | `bug-repros/12-burst-neon-fp16-vector` | yes | ready for Mark |
+| 13 IL2CPP `Mathf.Round` / `Math.Round` round away | Unity Bug Reporter, IL2CPP | `bug-repros/13-il2cpp-mathf-round` | yes | ready for Mark |
+| 14 Mono x64 `stackalloc` zeroing | Unity Bug Reporter, Scripting (Mono) | `bug-repros/14-mono-stackalloc-zeroing` | yes | ready for Mark |
+| 15 Burst `Interlocked` not a full fence on ARMV8A | Unity Bug Reporter, Burst | `bug-repros/15-burst-interlocked-armv8a-fence` | yes (generated code; no ARM64 run) | ready for Mark |
+| 16 IL2CPP struct array field throws OutOfMemoryException | Unity Bug Reporter, IL2CPP | `bug-repros/16-il2cpp-struct-array-safearray` | yes | ready for Mark |
+| 17 Project Auditor rules 1.0.1 stops code analysis | Unity Bug Reporter, Project Auditor | `bug-repros/17-auditor-rules-101` | yes | ready for Mark |
+| 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark |
+| 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -1567,3 +1574,702 @@ Use the scalar FP16 intrinsics (`vaddh_f16` and the rest), or keep half data as 
 - A full Android build with Gradle and a run on a device were not done; the export stops at the Burst step, before Gradle.
 - `vcvt_f16_f32` (float to half) takes the same path in principle, not probed; how Burst compiles `Unity.Mathematics.half` and `math.f16tof32` was not probed.
 - Other Burst versions not tested.
+
+## 13. IL2CPP: `Mathf.Round` and `Math.Round` return the next integer for values just below .5 and for large odd integers
+
+- Where to file: Unity Bug Reporter, area IL2CPP.
+- Title: IL2CPP `Mathf.Round(0.49999997f)` returns 1 and `Mathf.Round(8388609f)` returns 8388610 (`Math.Round(2^52+1)` likewise): libil2cpp `bankers_roundf`/`bankers_round` compute `floor(x + 0.5)`, and the addition rounds first; Mono returns the nearest integer
+- Versions: Unity 6000.6.11f1, IL2CPP Windows x64 player (non-development, default C++ compiler configuration and stripping, API compatibility .NET Standard); control: the Mono player of the same project.
+- Host: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: Z326-F07 (first seen with the standalone `il2cpp.exe` of 6000.6.11f1 Release x64 against the player IL2CPP CoreModule; libil2cpp source read); A02-F13 and A06-F20 (the `Mathf.h` intrinsic mappings); repro project verified 2026-12-21 (twice, the second time on the delivered folder).
+- Existing reports: Unity Issue Tracker "Mathf.Round" (2026-12-21, read-only, not signed in): 0 results. Other queries not run.
+
+### Repro project
+
+Folder `bug-repros/13-il2cpp-mathf-round`. These files use LF line endings.
+
+Files:
+
+- `Assets/RoundRepro.cs`:
+
+```csharp
+using System;
+using UnityEngine;
+
+public class RoundRepro : MonoBehaviour
+{
+    // Read from fields so no compiler can fold the calls.
+    static readonly float[] floats = { 0.49999997f, -0.49999997f, 8388609f, 2.5f };
+    static readonly double[] doubles = { 0.49999999999999994, 4503599627370497.0 };
+
+    void Start()
+    {
+        foreach (float f in floats)
+            Debug.Log($"Mathf.Round({f:R}) = {Mathf.Round(f):R}");
+        foreach (double d in doubles)
+            Debug.Log($"Math.Round({d:R}) = {Math.Round(d):R}");
+        Application.Quit();
+    }
+}
+```
+
+- `Assets/Main.unity`: one GameObject `RoundRepro` holding the `RoundRepro` component.
+- The two `.meta` files; `Packages/manifest.json`, `Packages/packages-lock.json` and `ProjectSettings/*` as `-createProject` and the first import wrote them.
+
+Packages: none added (the fresh `-createProject` manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules). No asmdef.
+
+Settings changed from a fresh project:
+
+- Player > Other Settings (Standalone): Scripting Backend IL2CPP (`scriptingBackend: Standalone: 1`). C++ Compiler Configuration, Managed Stripping Level and API Compatibility Level keep the fresh defaults.
+- Build Settings scene list: `Assets/Main.unity` (`ProjectSettings/EditorBuildSettings.asset`).
+- Development Build off (fresh default).
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (Windows Build Support (IL2CPP) installed).
+2. File > Build Profiles > Windows (Architecture x64) > Build to any folder outside the project, then run the player. It quits by itself after logging.
+3. Read `Player.log` in `LocalLow\DefaultCompany\13-il2cpp-mathf-round`.
+4. Control: Edit > Project Settings > Player > Other Settings > Scripting Backend: Mono, build and run again (or enter Play mode in the Editor, which uses Mono).
+
+Batch check (the scene was made by a temporary Editor script, removed before the builds):
+
+```
+Unity.exe -batchmode -nographics -quit -projectPath <project> -buildTarget Win64 -buildWindows64Player <outside>\p.exe -logFile <log>
+<outside>\p.exe -batchmode -nographics -logFile <player log>
+```
+
+Check:
+
+- Expected (nearest integer, ties to even; the Mono player prints this):
+
+```
+Mathf.Round(0.49999997) = 0
+Mathf.Round(-0.49999997) = 0
+Mathf.Round(8388609) = 8388609
+Mathf.Round(2.5) = 2
+Math.Round(0.49999999999999994) = 0
+Math.Round(4503599627370497) = 4503599627370497
+```
+
+- Actual, IL2CPP player (`Build Finished, Result: Success.`, player exit code 0, two builds and runs):
+
+```
+Mathf.Round(0.49999997) = 1
+Mathf.Round(-0.49999997) = -1
+Mathf.Round(8388609) = 8388610
+Mathf.Round(2.5) = 2
+Math.Round(0.49999999999999994) = 1
+Math.Round(4503599627370497) = 4503599627370498
+```
+
+### Expected vs actual
+
+- Expected: `Mathf.Round` "Returns f rounded to the nearest integer number" (Unity Scripting API). `Math.Round(Double)` rounds "to the nearest integral value, and rounds midpoint values to the nearest even number" (.NET API). 0.49999997f and 0.49999999999999994 are below the half, so they round to 0. 8388609f (2^23+1) and 4503599627370497 (2^52+1) are already integers, so they come back unchanged.
+- Actual: IL2CPP rounds them up to the next integer: 1, -1, 8388610 and 4503599627370498. Exact halves are correct (2.5 gives 2).
+- Cause, from the libil2cpp source shipped with the Editor (`il2cpp/libil2cpp/codegen/il2cpp-codegen.h`, the non-`__ARMCC_VERSION` branch): `bankers_roundf` returns `floorf(x + 0.5f)` (`ceilf(x - 0.5f)` below zero) whenever `modf` does not see an exact .5, and `bankers_round` does the same in double. The sum `x + 0.5` is rounded to the nearest float or double before the `floor`. For 0.49999997f (0.5 - 2^-25) the exact sum 1 - 2^-25 lies halfway between the floats 1 - 2^-24 and 1.0 and rounds to the even 1.0f. For 2^23+1 the spacing is 1, so 2^23+1.5 rounds to the even 2^23+2. `Mathf.Round` maps to `bankers_roundf` through the `intrinsics/UnityEngine.CoreModule/UnityEngine/Mathf.h` mapping, `Math.Round(double)` to `bankers_round`. Suggested fix: use `nearbyint`/`rint` (round-to-nearest-even under the default FP mode) or `roundeven` instead of `floor(x + 0.5)`.
+
+### Workaround
+
+On IL2CPP, do not rely on `Mathf.Round` for values just below a half or for odd integers in [2^23, 2^24), or on `Math.Round(double)` near 2^52. `Mathf.RoundToInt` is correct for every float, because the float is widened to double first and `x + 0.5` is exact in double (Z326-F07). For round-half-up, use `(int)Math.Floor((double)x + 0.5)`.
+
+### Open
+
+- Other Unity versions not checked; Master C++ configuration not built; only Windows x64 was run. Z326-F07 compiled the same generated C++ for ARM64 with NDK clang and saw the same `modf`/`floor` path, but it was not run there.
+- Builds with Arm Compiler (`__ARMCC_VERSION`) use `__builtin_round`, which rounds halves away from zero (2.5 to 3), a different deviation; not built or run.
+- Duplicate search: only "Mathf.Round" was searched (WebFetch, possibly JavaScript-rendered); a browser search for "IL2CPP Round" and "bankers_round" is still to do.
+
+## 14. Mono (Windows x64): a `stackalloc` of 4080 bytes or more is only partly zeroed although the method has `localsinit`
+
+- Where to file: Unity Bug Reporter, area Scripting (Mono runtime; area name not checked in the reporter).
+- Title: Mono on Windows x64 zeroes only (size rounded up to 16) mod 4096 bytes of a `stackalloc` buffer in a `localsinit` method; every full 4 KB page keeps stale stack data (Editor and Mono players)
+- Versions: Unity 6000.6.11f1; Editor (edit mode and Play mode) and a default Windows x64 Mono player (non-development), both from the repro project; an IL2CPP player of the same project as the control. Host for the repro: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: Z007-F01 (probe with the 6000.6.11f1 x64 player runtime and the Editor's runtime in a small host, machine code and `mini-amd64.c` read), merged UNSAFE-13; repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "stackalloc": 3 (NativeText stack overflow on Windows, two Burst span hangs), "localloc": 25 unrelated fuzzy matches, "uninitialized memory": 1 (a camera background issue). No match.
+
+### Repro project
+
+Folder `bug-repros/14-mono-stackalloc-zeroing`. One MonoBehaviour and a scene. The C# file uses LF line endings.
+
+Files:
+
+- `Assets/Repro/StackallocRepro.cs`:
+
+```csharp
+using System;
+using System.Runtime.CompilerServices;
+using System.Text;
+using UnityEngine;
+
+public class StackallocRepro : MonoBehaviour
+{
+    static readonly int[] Sizes = { 16, 4064, 4080, 4095, 4096, 4097, 5000, 8192, 12000, 20000 };
+
+    void Start()
+    {
+        Debug.Log(Run());
+        Application.Quit();
+    }
+
+    // For each size: fill 64 KB of stack with 0xAB, then count the non-zero bytes of a fresh stackalloc of that size.
+    // The method has localsinit (Roslyn's default), so every count must be 0.
+    public static string Run()
+    {
+        var counts = new int[Sizes.Length];
+        for (int i = 0; i < Sizes.Length; i++)
+        {
+            DirtyStack();
+            counts[i] = CountNonZero(Sizes[i]);
+        }
+        var sb = new StringBuilder("stackalloc non-zero bytes (size:count):");
+        for (int i = 0; i < Sizes.Length; i++) sb.Append(' ').Append(Sizes[i]).Append(':').Append(counts[i]);
+        return sb.ToString();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static void DirtyStack()
+    {
+        Span<byte> junk = stackalloc byte[65536];
+        junk.Fill(0xAB);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int CountNonZero(int size)
+    {
+        Span<byte> buffer = stackalloc byte[size];
+        int count = 0;
+        for (int i = 0; i < buffer.Length; i++)
+            if (buffer[i] != 0) count++;
+        return count;
+    }
+}
+```
+
+- `Assets/Repro.unity`: one GameObject `StackallocRepro` with `StackallocRepro`.
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh manifest). No asmdef and no unsafe code: the `Span<byte>` form of `stackalloc` needs neither.
+
+Settings changed from a fresh project: Build Settings scene list = `Assets/Repro.unity` (`ProjectSettings/EditorBuildSettings.asset`); `ProjectSettings/SceneTemplateSettings.json` was created by Unity when the scene was made. Scripting backend Mono (the default), Development Build off.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Open `Assets/Repro.unity`, press Play and read the Console line.
+3. Player: File > Build Profiles > Windows (x64, Development Build off, default settings) > Build, into a folder outside the project. Run the built `.exe` and read the player log (`Player.log` in `LocalLow\DefaultCompany\14-mono-stackalloc-zeroing`, or pass `-logFile run.log`): the same line as in the Editor.
+4. Control: switch Player > Scripting Backend to IL2CPP, build and run again: every count is 0.
+
+Batch check (the scene was made, edit mode and Play mode were run and the backend was switched from a temporary Editor script `ReproCheck`, removed before the final open: `MakeScene` creates the scene with `EditorSceneManager.NewScene`, adds the GameObject, saves it and sets `EditorBuildSettings.scenes`; `EditMode` logs `StackallocRepro.Run()`; `Play` opens the scene and sets `EditorApplication.isPlaying = true`; `SetBackend` sets the Standalone scripting backend; `ProjectSettings.asset` was restored from a copy after the IL2CPP build):
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.MakeScene -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.EditMode -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.Play -logFile <log>   (Play mode in the batch-mode Editor; line logged, Editor stopped afterwards)
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\mono\p.exe -logFile <log> -quit   (Build Finished, Result: Success)
+p.exe -batchmode -nographics -logFile <log>   (3 runs)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ReproCheck.SetBackend -il2cpp -logFile <log> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <outside>\il2cpp\p.exe -logFile <log> -quit   (Build Finished, Result: Success)
+p.exe -batchmode -nographics -logFile <log>   (3 runs)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open: exit 0, 0 compile errors, no project file changed)
+```
+
+Check:
+
+- Expected: `stackalloc non-zero bytes (size:count): 16:0 4064:0 4080:0 4095:0 4096:0 4097:0 5000:0 8192:0 12000:0 20000:0` (the IL2CPP player's output).
+- Actual, Editor edit mode, Editor Play mode and the Mono player (all 3 runs), the same line:
+
+```
+stackalloc non-zero bytes (size:count): 16:0 4064:0 4080:0 4095:4095 4096:4096 4097:4081 5000:4088 8192:8192 12000:8192 20000:16384
+```
+
+### Expected vs actual
+
+Expected: in a method with the `localsinit` flag (Roslyn's default; no `[SkipLocalsInit]`), the `localloc` block is initialized to 0 ("The block of memory returned is initialized to 0 only if the initialize flag on the method is `true`", `OpCodes.Localloc` docs; ECMA-335 Partition III `localloc`), as on IL2CPP and for every size below 4080 bytes on Mono.
+
+Actual: only (size rounded up to 16) mod 4096 bytes are zeroed; every full 4 KB page keeps what was on the stack before (here the 0xAB fill). Code that reads a `stackalloc` buffer before writing it (counters, histograms, bit sets, hash tables) gives wrong results, and stale stack data can leak. Findings beyond the project:
+
+- Mechanism (Z007-F01, `mono/mini/mini-amd64.c` and the JIT's machine code): on `TARGET_WIN32`, `mono_emit_stack_alloc` probes the stack one page at a time and counts the size register down by 4096 per page; the clear that follows (`shr` plus `rep stosq`) uses the same register, which by then holds only the remainder. On other x64 operating systems the page loop runs only when the buffer is not zeroed; the x86 backend (`mini-x86.c`) zeroes each page inside its loop; Mono ARM64 always zeroes the full size (A19-F10).
+- Z007-F01 got the same counts with the Editor's own Mono runtime and with the x64 player runtime outside Unity, for the pointer form and the `Span<byte>` form and for constant and variable sizes.
+- Upstream (Z007-F01, checked 2026-12-11, not re-checked): mono/mono `main` and dotnet/runtime `main` have the same amd64 code; no issue or fix was found.
+- The C# reference calls the content of `stackalloc` memory undefined; that covers `[SkipLocalsInit]` methods. The method here carries `localsinit`, Mono does emit a clear for it, and the clear is short only because of the reused register.
+
+### Workaround
+
+Clear large buffers yourself (`span.Clear()`) when the code reads before writing, or keep zero-dependent `stackalloc` buffers under 4080 bytes (Z007-F01, UNSAFE-13). IL2CPP builds are not affected.
+
+### Open
+
+- macOS and Linux Mono (x64) and Windows x86 Mono are correct by source reading only (Z007-F01); not run.
+- Other Unity versions and later 6000.6 patches not tested.
+- Whether to report it upstream (mono/mono, dotnet/runtime) is Mark's decision (HANDOFF Open decisions).
+
+## 15. Burst: `Interlocked` operations are not a full fence on ARMV8A_AARCH64 for Android, iOS, Linux and macOS
+
+- Where to file: Unity Bug Reporter, area Burst.
+- Title: Burst 2.0.0 compiles `Interlocked.Increment` / `CompareExchange` on ARMV8A_AARCH64 to an `ldaxr`/`stlxr` loop with no `dmb` for Android, iOS, Linux and macOS, so plain loads and stores around the call can be reordered, unlike .NET's full-fence `Interlocked`, Unity's Mono and IL2CPP, and Burst's own Windows ARM64 and x64 output
+- Versions: Unity 6000.6.11f1, Burst 2.0.0; targets ARMV8A_AARCH64 (Burst Inspector platform options Android, iOS, Linux, macOS), compared with Windows, ARMV8A_AARCH64_HALFFP, ARMV9A, X64_SSE2 and AVX2.
+- Host: only generated code was examined (compile only); no runtime failure or reordering was observed, and no ARM64 hardware was available. Burst Inspector of the 6000.6.11f1 Windows Editor with the repro project (Windows 10 19045 x64, Intel Core i7-5930K); first seen with standalone `bcl.exe --platform=Android` (Z163-F07).
+- Findings: Z163-F07 (first seen; its "Windows ARM64" line corrected by the repro: Windows gets a `dmb`), Z386-F05 (Arm ARM text), Z055-F04 (Mono and IL2CPP ARM64 put `dmb ish` after the atomic); merged rule CONC-03; repro project verified 2026-12-21.
+- Existing reports: not checked yet (Unity Issue Tracker search still to do).
+
+### Repro project
+
+Folder `bug-repros/15-burst-interlocked-armv8a-fence`. Two static Burst methods: a plain store, an `Interlocked` call, a plain load (the shape of a Dekker-style handshake). These files use LF line endings.
+
+Files:
+
+- `Assets/InterlockedRepro.cs`:
+
+```csharp
+using System.Threading;
+using Unity.Burst;
+
+[BurstCompile]
+public static unsafe class InterlockedRepro
+{
+    // Plain store, Interlocked call, plain load. In .NET an Interlocked call is a full fence,
+    // so the load of *other cannot be performed before the store to *data is visible.
+    [BurstCompile]
+    public static int StoreIncrementLoad(int* data, int* counter, int* other)
+    {
+        *data = 1;
+        Interlocked.Increment(ref *counter);
+        return *other;
+    }
+
+    [BurstCompile]
+    public static int StoreCompareExchangeLoad(int* data, int* flag, int* other)
+    {
+        *data = 1;
+        Interlocked.CompareExchange(ref *flag, 1, 0);
+        return *other;
+    }
+}
+```
+
+- `Assets/InterlockedRepro.asmdef`:
+
+```json
+{
+    "name": "InterlockedRepro",
+    "allowUnsafeCode": true
+}
+```
+
+- The two `.meta` files; `Packages/manifest.json`, `Packages/packages-lock.json` and `ProjectSettings/*` as `-createProject` and the first import wrote them.
+
+Packages: none added (the fresh manifest: `com.unity.ide.rider` 3.1.0, `com.unity.ide.visualstudio` 2.0.26, built-in modules); Burst 2.0.0 is built into the Editor.
+
+Settings changed from a fresh project: none. Unsafe code comes from the asmdef, so Player > Allow unsafe code stays off. Burst menu settings unchanged.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Jobs > Burst > Open Inspector.
+3. In the left list select `StoreIncrementLoad(...)`.
+4. Set the target dropdown to `ARMV8A_AARCH64` and the platform to Android (or iOS): between `str w8, [x0]` and `ldr w0, [x2]` there is only the `ldaxr`/`stlxr` loop, no `dmb`.
+5. Same with platform Windows: a `dmb ish` follows the loop. Target `X64_SSE2`: `lock inc dword ptr [rdx]`.
+6. Repeat with `StoreCompareExchangeLoad(...)`.
+
+Batch check: the Inspector output was read through Burst's internal Inspector API (`BurstCompiler.GetInspectorEntryPoints` / `GetInspectorDisassembly` by reflection, the method V33 used) from a temporary Editor script `Assets/Editor/InspectorDump.cs`, removed afterwards (not in the project); safety checks off, passed as a compile option; assembly view, plus the IR and optimized IR views for ARMV8A_AARCH64.
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod InspectorDump.Run -dumpJobs StoreIncrementLoad,StoreCompareExchangeLoad -dumpTargets ARMV8A_AARCH64,ARMV8A_AARCH64_HALFFP,ARMV9A,X64_SSE2,AVX2 -dumpOut <out> -logFile <log> -quit
+(the same for the three Arm targets with -dumpPlat Android and -dumpPlat iOS; ARMV8A_AARCH64 with -dumpPlat Windows, Linux, macOS; ARMV8A_AARCH64 with -dumpOpt 2 and 3 for IR)
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (final open after removing the script: exit 0, 0 compile errors)
+```
+
+Check:
+
+- Expected: every target and platform puts a full barrier between the plain store and the plain load, as x64 does with its `lock` prefix and as Unity's Mono and IL2CPP ARM64 do with `dmb ish` after the atomic.
+- Actual, ARMV8A_AARCH64, platform Android (iOS, Linux, macOS the same), `StoreIncrementLoad`:
+
+```
+	str	w8, [x0]
+.LBB4_1:
+	ldaxr	w8, [x1]
+	add	w8, w8, #1
+	stlxr	w9, w8, [x1]
+	cbnz	w9, .LBB4_1
+	ldr	w0, [x2]
+```
+
+- Actual, ARMV8A_AARCH64, platform Android, `StoreCompareExchangeLoad`: `str w8, [x0]`, then `ldaxr w9, [x1]` / `cbnz w9, .LBB4_4` / `stlxr w9, w8, [x1]` / `cbnz w9, .LBB4_1`, then `ldr w0, [x2]`; failure path `.LBB4_4: clrex`, `ldr w0, [x2]`. No `dmb`.
+- Actual, platform Windows, ARMV8A_AARCH64: the same loops followed by `dmb ish` on the success path; the CompareExchange failure path (`clrex`) has no `dmb`. HALFFP and ARMV9A on Windows: `ldaddal` / `casal` followed by `dmb ish`; on Android: `ldaddal` / `casal` with no `dmb`.
+- Actual, X64_SSE2 and AVX2: `lock inc dword ptr [rdx]` and `lock cmpxchg dword ptr [rdx], ecx` between the store and the load.
+- IR (ARMV8A_AARCH64, unoptimized and optimized): `atomicrmw add ptr %counter, i32 1 seq_cst` and `cmpxchg ptr %flag, i32 0, i32 1 seq_cst seq_cst`, no `fence`.
+
+### Expected vs actual
+
+Expected: `Interlocked` methods are full fences, as the .NET runtime memory model states ("effects of reads and writes must be observable no later or no earlier than a full-fence operation", `docs/design/specs/Memory-model.md` in dotnet/runtime), as Mono documents (Interlocked methods "all have sequential consistency semantics") and as Unity's Mono and IL2CPP ARM64 code implements; Burst's Manual says Burst supports "all methods provided by System.Threading.Interlocked" and states no weaker ordering.
+
+Actual: on ARMV8A_AARCH64 for Android, iOS, Linux and macOS, the atomic is an `ldaxr`/`stlxr` pair with no barrier. Under the Arm memory model (Arm ARM B2.3; Arm's herdtools7 model; Linux commit 8e86f0b409a4 "arm64: atomics: fix use of acquire + release for full barrier semantics") an acquire load plus a release store is not a full barrier: the plain store before the call and the plain load after it may be reordered with each other. Code that relies on the .NET rule, such as a store-then-load handshake through an `Interlocked` call or plain data published before an `Interlocked` flag, is ordered on x64 and Windows ARM64 but, by the Arm memory model, not on iOS or Android ARMV8A devices (not observed at runtime). Burst passes the operations to LLVM as C++-style `seq_cst` atomics, which order only atomic accesses among themselves; the platform difference appears to come from LLVM's AArch64 backend adding a trailing `dmb` for Windows targets (not confirmed in LLVM source). ECMA-335 Partition I §12.6.5 asks only for "implicit acquire/release operations", which the loop meets; the stronger rule is the .NET runtime memory model's.
+
+### Workaround
+
+Put `Thread.MemoryBarrier()` (`dmb ish` on every Arm target, Z163-F07) between a store and a later load that must not reorder, and make every shared access in a lock-free protocol an atomic or a `Volatile` access; do not rely on an `Interlocked` call to order plain data.
+
+### Open
+
+- No runtime reordering observed: no ARM64 hardware here; the report rests on generated code and Arm's memory model.
+- tvOS, visionOS and Windows ARM64 player builds not run; HALFFP/ARMV9A checked for Android and iOS only. Whether a failed `casal` (HALFFP, ARMV9A) orders an earlier plain store was not analysed.
+- Whether Unity intends .NET full-fence semantics for Burst or C++ `seq_cst` semantics is not documented; Unity may answer "documentation". Other Burst versions not tested.
+- Unity Issue Tracker duplicate search not done.
+
+## 16. IL2CPP: a struct with a plain array field throws OutOfMemoryException in P/Invoke on non-Windows targets
+
+- Where to file: Unity Bug Reporter, area IL2CPP.
+- Title: IL2CPP P/Invoke with a struct holding an array field (no `MarshalAs`) throws "System.OutOfMemoryException: Insufficient memory to continue the execution of the program." on WebGL (generic COM targets) instead of PlatformNotSupportedException
+- Versions: Unity 6000.6.11f1, il2cpp of that Editor; WebGL (IL2CPP), default player settings; checked in Chromium (Claude browser pane). By libil2cpp source the same path is used on every target where `IL2CPP_USE_GENERIC_COM` is set (all non-Windows targets and Windows "games" targets); only WebGL was run.
+- Findings: Z011-F10 (generated C++ and libil2cpp source); repro project verified 2026-12-21.
+- Existing reports: not searched.
+
+### Repro project
+
+Folder `bug-repros/16-il2cpp-struct-array-safearray`.
+
+Files:
+
+- `Assets/SafeArrayRepro.cs`:
+
+```csharp
+using System;
+using System.Runtime.InteropServices;
+using UnityEngine;
+
+public static class SafeArrayRepro
+{
+    struct Data
+    {
+        public int[] values; // plain array field, no [MarshalAs]
+        public int count;
+    }
+
+    [DllImport("__Internal")]
+    static extern int ReproCount(ref Data data);
+
+    [RuntimeInitializeOnLoadMethod]
+    static void Run()
+    {
+        Call("null array", null);
+        Call("int[4] array", new[] { 1, 2, 3, 4 });
+    }
+
+    static void Call(string label, int[] values)
+    {
+        var data = new Data { values = values, count = values?.Length ?? 0 };
+        try { Debug.Log($"{label}: native returned {ReproCount(ref data)}"); }
+        catch (Exception e) { Debug.Log($"{label}: {e.GetType().FullName}: {e.Message}"); }
+    }
+}
+```
+
+- `Assets/Plugins/Repro.jslib`:
+
+```js
+mergeInto(LibraryManager.library, {
+  // Returns the struct's count field (the int after the 4-byte array field on wasm32).
+  ReproCount: function (data) { return HEAP32[(data >> 2) + 1]; }
+});
+```
+
+- `Assets/Main.unity`: an empty scene (no GameObjects; the script runs through `RuntimeInitializeOnLoadMethod`).
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added (the fresh `-createProject` manifest). No asmdef.
+
+Settings changed from a fresh project:
+
+- Build Settings scene list: `Assets/Main.unity`. Nothing else (WebGL player settings are the fresh defaults, including Gzip compression and "Explicitly Thrown Exceptions Only").
+
+Steps (Editor UI):
+
+1. Open the project with 6000.6.11f1 (Web Build Support installed).
+2. File > Build Profiles > Web > Switch Platform, then Build And Run.
+3. In the browser that opens, open the developer console (F12) and read the two log lines below.
+
+Batch check: there is no `-buildWebGLPlayer` argument, and `-build` needs a build profile asset. The check used a temporary Editor script, not in the project, that calls `BuildPipeline.BuildPlayer(new[] { "Assets/Main.unity" }, <outside>, BuildTarget.WebGL, BuildOptions.None)`, run with:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildTarget WebGL -executeMethod TempBuild.Build -logFile <log>
+```
+
+The build was served from 127.0.0.1 with `Content-Encoding: gzip` for the `.gz` files and opened in Chromium.
+
+Check:
+
+- Expected: both calls fail with the same "not supported" exception (`System.PlatformNotSupportedException`, or a `MarshalDirectiveException` as CoreCLR raises for this field without COM interop: "Array fields must be paired with ByValArray").
+- Actual: `Build Finished, Result: Success.`; the browser console shows:
+
+```
+null array: System.PlatformNotSupportedException: Operation is not supported on this platform.
+int[4] array: System.OutOfMemoryException: Insufficient memory to continue the execution of the program.
+```
+
+### Expected vs actual
+
+- Expected: an array field without `MarshalAs` defaults to SAFEARRAY marshaling (.NET "Default Marshalling for Arrays", "Arrays within Structures"). On targets without SAFEARRAY support the call should fail with an exception that says the operation is unsupported, as it does for a null array.
+- Actual: for any non-null array the call throws `OutOfMemoryException`, although memory is plentiful. In libil2cpp 6000.6.11f1, `os/Generic/COM.cpp` `COM::SafeArrayCreate` is a stub that returns NULL, and `vm/COM.cpp` `COM::MarshalSafeArray` treats NULL as `IL2CPP_E_OUTOFMEMORY`. The other generic stubs (`SafeArrayDestroy`, `SafeArrayAccessData`) return `IL2CPP_COR_E_PLATFORMNOTSUPPORTED`.
+- The misleading message sends developers hunting for a memory problem. The real cause is the missing `[MarshalAs(UnmanagedType.ByValArray, SizeConst = N)]` (or a pointer field).
+
+### Workaround
+
+Keep managed arrays out of P/Invoke structs. Use one of these instead:
+
+- a `fixed` buffer;
+- `[MarshalAs(UnmanagedType.ByValArray, SizeConst = N)]` for an inline array;
+- a pointer plus a length to pinned or native memory.
+
+### Open
+
+- Only WebGL was run. Android, iOS, Linux, macOS and Windows "games" targets come from libil2cpp source (`IL2CPP_USE_GENERIC_COM`) and were not run.
+- Windows desktop players marshal the field as an OLE SAFEARRAY (documented .NET default; generated code checked in Z011-F10, not re-run for this report).
+- Mono differs from both CoreCLR and IL2CPP: it passes a pointer to the elements, and on the copy back it throws a MarshalDirectiveException ("can't be marshalled as LPArray"). This is not part of this report.
+- Other Unity versions not checked. Unity Issue Tracker not searched.
+
+## 17. Project Auditor: with the Editor's bundled rules package 1.0.1, code analysis stops at the first method of each assembly and reports almost nothing
+
+- Where to file: Unity Bug Reporter, area Project Auditor (Editor).
+- Title: Project Auditor in 6000.6.11f1 with `com.unity.project-auditor-rules` 1.0.1 (the version the Editor ships) skips the code rules of each assembly: "Could not find file ...Rules/ObsoleteDatabase.json" is logged as a warning and the audit returns almost no code issues
+- Versions: Unity 6000.6.11f1 (Project Auditor built into the Editor, `UnityEditor.ProjectAuditorModule.dll`; the Editor carries `Data/Resources/PackageManager/Editor/com.unity.project-auditor-rules-1.0.1.tgz`); `com.unity.project-auditor-rules` 1.0.1; compared with 3.2.0. Host: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: Z762-F03 (first seen: 4 code issues with 1.0.1 against 80 with 3.2.0 in the probe project); repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "ObsoleteDatabase": 0 results; "Project Auditor": 149 results, first page (25) read, no match (closest: a Fixed issue about the Rules package being required to run analysis, and a Fixed "Invalid ID string" issue when the manifest lists the Rules package). Other pages not read.
+
+### Repro project
+
+Folder `bug-repros/17-auditor-rules-101`. One MonoBehaviour with seven calls that 1.0.1's own `ApiDatabase.json` reports, and an Editor menu item that runs the audit and prints the code issues. These files use LF line endings.
+
+Files:
+
+- `Assets/Scripts/AuditTarget.cs`:
+
+```csharp
+using UnityEngine;
+
+// Each method holds one call that the rules package's ApiDatabase.json reports.
+public class AuditTarget : MonoBehaviour
+{
+    public string ReadTag() => gameObject.tag;                         // GameObject.tag
+    public string ReadName() => name;                                  // Object.name
+    public Material ReadMaterial() => GetComponent<Renderer>().material; // Renderer.material
+    public Vector3[] ReadVertices(Mesh m) => m.vertices;               // Mesh.vertices
+    public RaycastHit[] Cast() => Physics.RaycastAll(Vector3.zero, Vector3.up); // Physics.RaycastAll
+    public Object FindOne() => FindObjectOfType<Camera>();             // Object.FindObjectOfType
+    void OnTriggerStay(Collider other) { }                             // MonoBehaviour.OnTriggerStay
+}
+```
+
+- `Assets/Editor/RunAudit.cs`:
+
+```csharp
+using Unity.ProjectAuditor.Editor;
+using UnityEditor;
+using UnityEngine;
+
+public static class RunAudit
+{
+    // Window > Analysis > Project Auditor does the same; this prints the code issues it finds.
+    [MenuItem("Repro/Run Project Auditor")]
+    public static void Run()
+    {
+        var report = new ProjectAuditor().Audit();
+        var codeIssues = report.FindByCategory(IssueCategory.Code);
+        Debug.Log($"Project Auditor found {codeIssues.Count} code issues");
+        foreach (var issue in codeIssues)
+            Debug.Log($"{issue.Id} {issue.Location?.FormattedPath} {issue.Description}");
+    }
+}
+```
+
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: `com.unity.project-auditor-rules` 1.0.1 added to the fresh project's manifest (the version the Editor carries). Settings changed from a fresh project: none.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Repro > Run Project Auditor (or Window > Analysis > Project Auditor > Analyze, then the Code view).
+3. Read the Console.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod RunAudit.Run -logFile <log> -quit   (exit 0; 2 runs)
+```
+
+### Expected vs actual
+
+Expected: the code issues of all seven calls in `AuditTarget.cs` (all seven are in 1.0.1's `ApiDatabase.json`), or, if the installed rules package is too old for the module, an error that says so and a failed audit.
+
+Actual (both runs):
+
+```
+Could not find file "<project>\Library\PackageCache\com.unity.project-auditor-rules@cdd6b1fac602\Rules\ObsoleteDatabase.json"   (warning, twice, from CodeModule:AnalyzeAssembly)
+Project Auditor found 1 code issues
+PAC2002 Assets/Editor/RunAudit.cs:11 'Unity.ProjectAuditor.Editor.ProjectAuditor' allocation
+```
+
+With 3.2.0 instead (same files; 3.2.0 taken from the tgz that the 6000.7.1f1 Editor carries, referenced with `file:` in a copy of the project), the same call returns 15 code issues, among them all seven `AuditTarget.cs` calls (PAC0223 line 6, PAC0231 line 7, PAC0039 line 8, PAC0069 line 9, PAC0008 line 10, PAC0234 line 11, PAC0031 line 12) plus PAC0194 and PAC2001. Cause: 1.0.1 has no `Rules/ObsoleteDatabase.json`; the module's obsolete-API analyzer (`ObsoleteAttributeAnalyzer`, through `ObsoleteLibrary.ReadFromDisk`) reads it on the first method body, and `CodeModule.AnalyzeAssembly` catches the exception and drops the rest of the assembly (seen with a placeholder file in a copy: the exception's stack runs `ObsoleteLibrary.ReadFromDisk` < `ObsoleteAttributeAnalyzer.Analyze` < `CodeModule.AnalyzeMethodBody` < `CodeModule.AnalyzeAssembly`).
+
+### Workaround
+
+Update `com.unity.project-auditor-rules` from the registry (1.0.2 or later carries the obsolete-API database, per its changelog in Z762-F03) and pin the version in `Packages/manifest.json`.
+
+### Open
+
+- Which version the Project Auditor window's Install Rules button installs in 6000.6.11f1 (the bundled 1.0.1 or a registry version) was not checked; if it is 1.0.1, every new user hits this.
+- Whether UPM used the Editor's bundled tgz or the registry for 1.0.1 was not checked (lock file: `"source": "registry"`).
+- 1.0.2 and 1.0.3 not tested here.
+
+## 18. Project Auditor: rule PAC0058 (`OnGUI` method present) is never reported, while PAC0031 (`OnTriggerStay`) is
+
+- Where to file: Unity Bug Reporter, area Project Auditor (Editor).
+- Title: Project Auditor in 6000.6.11f1 never reports PAC0058 for a MonoBehaviour `OnGUI` method, although the rules package's `ApiDatabase.json` defines it; `OnTriggerStay` (PAC0031) in the same class is reported
+- Versions: Unity 6000.6.11f1 (Project Auditor built into the Editor); `com.unity.project-auditor-rules` 3.2.0 (PAC0058 is in 1.0.1 too, but there bug 17 stops the analysis first). Host: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: Z762-F06 (first seen; module IL: message methods are matched through an event list that lacks `OnGUI`); repro project verified 2026-12-21 (with the 3.2.0 package, see Open).
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "Project Auditor OnGUI": 1 result (truncated package script file names, Closed). No match.
+
+### Repro project
+
+Folder `bug-repros/18-auditor-ongui-pac0058`. One MonoBehaviour with `OnGUI` and, as the control, `OnTriggerStay`; the same Editor menu item as report 17 (rules 1.0.1). These files use LF line endings.
+
+Files:
+
+- `Assets/Scripts/MessageTarget.cs`:
+
+```csharp
+using UnityEngine;
+
+// ApiDatabase.json has a MonoBehaviour rule for both messages: PAC0031 (OnTriggerStay) and PAC0058 (OnGUI).
+public class MessageTarget : MonoBehaviour
+{
+    int count;
+
+    void OnTriggerStay(Collider other) { count++; } // reported as PAC0031
+    void OnGUI() { count++; }                        // PAC0058 expected, never reported
+}
+```
+
+- `Assets/Editor/RunAudit.cs`: the same file as in report 17 (rules 1.0.1).
+- `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*` (the `.meta` files of the two scripts are made when the project is first opened).
+
+Packages: `com.unity.project-auditor-rules` 3.2.0 added to the fresh project's manifest (from the registry). Settings changed from a fresh project: none.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1. Its `Packages/manifest.json` pins `com.unity.project-auditor-rules` 3.2.0, which UPM downloads from the registry when the project opens (internet connection needed). The Editor's bundled 1.0.1 cannot show this bug: report 17 stops the analysis first.
+2. Repro > Run Project Auditor (or Window > Analysis > Project Auditor > Analyze, then the Code view).
+3. Read the Console.
+
+Batch check (on a copy whose manifest pointed `com.unity.project-auditor-rules` at the 3.2.0 tgz with `file:`):
+
+```
+Unity.exe -batchmode -nographics -projectPath <copy> -executeMethod RunAudit.Run -logFile <log> -quit   (exit 0)
+```
+
+### Expected vs actual
+
+Expected: PAC0058 on `MessageTarget.cs:9` (the entry `{"id": "PAC0058", "type": "UnityEngine.MonoBehaviour", "method": "OnGUI"}` in `Rules/ApiDatabase.json`, no version bound) next to PAC0031 on line 8.
+
+Actual:
+
+```
+Project Auditor found 7 code issues
+PAC0031 Assets/Scripts/MessageTarget.cs:8 'UnityEngine.MonoBehaviour.OnTriggerStay' usage
+```
+
+and no PAC0058 (the other six issues are in `RunAudit.cs` and `nunit.framework.dll`).
+
+### Open
+
+- Verified with 3.2.0 taken from the tgz that the 6000.7.1f1 Editor carries (same version as the registry's), not with a registry download; the delivered manifest line `"3.2.0"` was not resolved on this machine.
+- The cause (the module's event list) is from the finding's IL reading, not re-checked here.
+- Whether Preferences > Analysis > Project Auditor > Use Roslyn Analyzers (PAR0022 covers `OnGUI`, Z762-F09) is meant to replace PAC0058 is not documented.
+
+## 19. Project Auditor documentation: the Manual's `AnalysisParams` sample fails with CS0029, and the Scripting API gives `Categories` the wrong type
+
+- Where to file: Unity Bug Reporter, documentation report (or the online Manual page's "Report a problem with this page" link).
+- Title: Manual "Run Project Auditor from the command line": `Categories = new[] { IssueCategory.Code }` fails with CS0029 in 6000.6.11f1; `AnalysisParams.Categories` is `SerializableEnum<IssueCategory>[]`, but the Scripting API page shows `SerializableEnum<IssueCategory>`
+- Versions: Unity 6000.6.11f1 (Manual and Scripting API built 2026-11-24, offline copies in the Editor install; the online page is `https://docs.unity.com/en-us/engine/6000.6/manual/analysis/project-auditor/programming/run-from-command-line`). Host: Windows 10 19045 x64.
+- Findings: Z762-F10 (first seen); repro project verified 2026-12-21.
+- Existing reports (Unity Issue Tracker, 2026-12-21, read-only, default filters, not signed in): "AnalysisParams": 3 results (a null rule passed to `WithAdditionalDiagnosticRules`, Fixed; PrecompiledAssembly items when `Categories` did not include them, Closed; Cecil parsing every precompiled assembly, Closed). No match.
+
+### Repro project
+
+Folder `bug-repros/19-auditor-categories-sample`. The page's "Configure Project Auditor" sample, copied unchanged into the method of the page's first sample so that it compiles on its own. This file uses LF line endings.
+
+Files:
+
+- `Assets/Editor/ProjectAuditorCI.cs`:
+
+```csharp
+using System.Linq;
+using Unity.ProjectAuditor.Editor;
+using UnityEditor;
+using UnityEngine;
+
+// The Manual's "Configure Project Auditor" sample (Run Project Auditor from the command line),
+// copied unchanged into the method of the page's first sample so that it compiles on its own.
+public static class ProjectAuditorCI
+{
+    public static void AuditAndExport()
+    {
+        string reportPath = "my-report.projectauditor";
+        var projectAuditor = new ProjectAuditor();
+
+        int foundIssues = 0;
+        var analysisParams = new AnalysisParams
+        {
+          Categories = new[] { IssueCategory.Code },
+          AssemblyNames = new[] { "Assembly-CSharp" },
+          Platform = BuildTarget.Android,
+          CodeOptimization = CodeOptimization.Debug,
+          OnIncomingIssues = issues => { foundIssues += issues.Count(); },
+          OnCompleted = (report) =>
+          {
+            Debug.Log($"Found {foundIssues} code issues");
+            report.Save(reportPath);
+          }
+        };
+        projectAuditor.AuditAsync(analysisParams);
+    }
+}
+```
+
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Packages: none added. Settings changed from a fresh project: none.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.6.11f1.
+2. Read the Console after the script compile.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -logFile <log> -quit   (exit 1, "Scripts have compiler errors")
+```
+
+### Expected vs actual
+
+Expected: the Manual's sample compiles, and the Scripting API page shows the field's real type.
+
+Actual:
+
+```
+Assets\Editor\ProjectAuditorCI.cs(18,24): error CS0029: Cannot implicitly convert type 'Unity.ProjectAuditor.Editor.IssueCategory[]' to 'Unity.ProjectAuditor.Editor.Core.SerializableEnum<Unity.ProjectAuditor.Editor.IssueCategory>[]'
+```
+
+The Scripting API page `AnalysisParams.Categories` declares `public SerializableEnum<IssueCategory> Categories;`.
+
+### Fix
+
+`Categories = new SerializableEnum<IssueCategory>[] { IssueCategory.Code },` with `using Unity.ProjectAuditor.Editor.Core;` compiles (checked in a copy of the project: exit 0, no errors; `SerializableEnum<T>` converts implicitly from `T`). The Scripting API page should show `SerializableEnum<IssueCategory>[]`.
+
+### Open
+
+- Other samples on the Project Auditor pages were not compiled.
