@@ -366,6 +366,24 @@
   `zero-gc/library-selection-more-io-costs.md`. `library-selection-costs.md`, `three-tier-buffers.md`,
   `library-adoption.md`, `pr-checklist.md` and `serialization-packets.md` add ArrayPool, UniTask, `stackalloc`
   scope, AOT-heuristic, method-group and JSON conditions. README topic count updated to 346.
+- 2.15.53: open verified fixes for `knowledge/measurement/`, `knowledge/span-simd-concurrency/`,
+  `knowledge/platforms/`, `knowledge/csharp-rules/` and `knowledge/lighting/`, with six new topics.
+  `concurrency-async.md` moves lock behavior to the new topic `span-simd-concurrency/concurrency-locks.md` and
+  memory ordering with the `Volatile`/`Interlocked` costs to `span-simd-concurrency/concurrency-memory-model.md`,
+  and conditions `Parallel.For` and the thread count. `string-parsing.md` moves float text to the new topic
+  `span-simd-concurrency/float-text.md` (inexact parsers, `Utf8Formatter` float allocations) and conditions
+  interpolated string handlers and `string.Intern`. `simd.md` adds IL2CPP C++-compiler vectorization and links the
+  new topic `span-simd-concurrency/burst-autovec.md` (Burst auto-vectorization and select-store conditions);
+  `simd-loops.md` and `span-family.md` add `Vector512`, horizontal steps, CoreCLR-only `CollectionsMarshal` and
+  ref struct limits. `profiler-marker.md` adds recorder conditions and moves `Timestamp` to the new topic
+  `measurement/profiler-timestamp.md`; `profiler-practice.md` moves the Profile Analyzer section to the new topic
+  `measurement/profile-analyzer.md`; `perf-regression-guardrails.md` and `unity-performance-testing.md` add
+  interval comparisons, a numeric-equivalence step, warm-up and marker conditions. `mobile.md`,
+  `cameras-lights-shadows.md` drop unsourced figures; `android-runtime.md`, `mobile-build-size.md` and
+  `write-unity-api.md` add big.LITTLE, `CS0006` and IL2CPP class-init conditions. Also: `unity66-baseline.md`
+  gains the .NET Standard 2.1, polyfill and `EntityId` player facts, `struct-layout.md` the Pack alignment
+  warning, `serialization-packets.md` a recommended pooled-`byte[]` default with resident buffers, and the
+  `zero-gc/INDEX.md` budget rises to 3072 B in `scripts/validate-skills.cjs`. README topic count 352, median 2.75 KB.
 
 ## Twenty-third follow-up: Burst compiler bug warnings
 

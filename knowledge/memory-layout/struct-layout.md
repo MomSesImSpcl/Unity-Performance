@@ -8,6 +8,8 @@ struct Good { double b; int d; byte a; byte c; }   // 16 B — 33% less memory; 
                                                    //   whole elements and is bandwidth-bound
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]     // explicit control; mandatory for network/file binary layouts
+                                                    // Pack below natural alignment creates unaligned fields: keep
+                                                    //   Interlocked and wide atomic fields naturally aligned (misaligned atomics fault on ARM64)
 struct Packet { /* ... */ }
 
 // Verification tools: Unsafe.SizeOf<T>() (the true managed size) / sizeof(T) (in an unsafe context)

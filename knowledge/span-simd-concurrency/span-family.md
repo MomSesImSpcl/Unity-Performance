@@ -23,10 +23,14 @@ value.TryFormat(buf, out int written);                 // int, float, double →
 
 // string.Create: string construction with one allocation, written in place
 string s = string.Create(len, state, (span, st) => { /* fill span directly */ });
+// Pass data through state so the lambda captures nothing (C# 9 static lambdas enforce it). On Unity's Mono x64
+// it was not faster than string.Join or a cached StringBuilder: use it for the single allocation, not for speed.
 
 // Interop with collections:
-Span<int> sl = CollectionsMarshal.AsSpan(list);        // the List<T>'s backing array (.NET 5+; no add/remove meanwhile)
-ref var v = ref CollectionsMarshal.GetValueRefOrNullRef(dict, key);   // update a dictionary value without a second lookup (.NET 6+)
+Span<int> sl = CollectionsMarshal.AsSpan(list);        // the List<T>'s backing array (.NET 5+, CoreCLR only: not in Unity 6.6; no add/remove meanwhile)
+ref var v = ref CollectionsMarshal.GetValueRefOrNullRef(dict, key);   // update a dictionary value without a second lookup (.NET 6+, CoreCLR only)
 ```
 
-Limits and workarounds: `Span<T>` is a ref struct — it can't go in a field, into an async method, or into a lambda capture. When you need to "store it," use `Memory<T>` (which can be a field; take `.Span` when using it). In Unity, Span is fully available (2021.2+); CollectionsMarshal requires a matching .NET version, and where it isn't available, fall back from List to an array.
+Limits and workarounds: `Span<T>` is a ref struct — it can't go in a field, into an async method, or into a lambda capture. When you need to "store it," use `Memory<T>` (which can be a field; take `.Span` when using it). In Unity, Span is fully available (2021.2+); CollectionsMarshal is unavailable in Unity 6.6: use an array instead of `List<T>`.
+
+Other ref struct limits in C# 9 (Unity 6.6): no boxing or conversion to an interface, no use as a type argument, tuple element or array element, no fields outside another ref struct, no locals across `await` or `yield` (move span work into a synchronous helper; the C# 13 relaxation is unavailable). To keep span data beyond a call, store the owner (array, `Memory<T>`, pointer plus length) and recreate the span. Cost per backend (Unity 6.6, x64): in a linked IL2CPP build span indexing timed equal to array indexing; on Mono a span index loop is about 1.5x an array loop, and slicing removes no check.
