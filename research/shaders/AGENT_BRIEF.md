@@ -19,7 +19,7 @@ bundles the graphics packages at 17.7.0 under
 `C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Resources\PackageManager\BuiltInPackages\`
 (`com.unity.render-pipelines.core`, `.universal`, `.high-definition`, `com.unity.shadergraph`,
 `com.unity.visualeffectgraph`, `com.unity.shaderanalysis`), and the built-in include files under
-`C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\CGIncludes\`. In repo files write such paths as
+`C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Resources\CGIncludes\`. In repo files write such paths as
 `<Unity install>/...`, never the local path.
 
 ## Existing knowledge to check for overlaps

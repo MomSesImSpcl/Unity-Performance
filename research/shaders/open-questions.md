@@ -22,3 +22,9 @@ Collected from the domain reports; each findings file has its own open-questions
 - int64 and 64-bit atomics per API unknown; mesh shaders and bindless absent from the 6.7 docs (U67).
 - No current Xe2, RDNA4 or RTX 50 game optimization guide found (DSK).
 - DSK web figures came through a summarizing fetch tool: recheck any figure before it enters knowledge.
+- Which Vulkan buffer-layout flag Unity passes to DXC; DXC's path to Metal; Unity's shipping HLSLcc vs the
+  public 2020 snapshot; the shader model Unity's DXC targets and whether it emits `WaveSize` (HLC).
+- Core RP `Common.hlsl` defines `WaveReadLaneFirst` as an identity function where wave ops are off (HLC):
+  check what that means for code written against it.
+- No source quantifies dependent texture chains or live ranges (HLC).
+- `shader-build-settings.md` DXC bullet omits that Vulkan, Metal and GL go through FXC plus HLSLcc (HLC).
