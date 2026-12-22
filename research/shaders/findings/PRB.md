@@ -14,7 +14,7 @@
 - API: public `ShaderData.Pass.CompileVariant(ShaderType, string[] keywords, ShaderCompilerPlatform, BuildTarget,
   GraphicsTier.Tier1, forExternalTool: true)` and `PreprocessVariant(..., stripLineDirectives: true)`, called
   from an Editor script (`PrbProbe.Run`). Default platform keywords unless noted. `ShaderUtil.OpenCompiledShader`
-  was not used because it opens the result in an external editor. Compute kernels: internal
+  was not tried, to avoid launching an external editor from batch mode. Compute kernels: internal
   `ShaderUtil.CompileComputeShaderVariant(ComputeShader, kernel, keywords, GraphicsDeviceType, BuildTarget)` by reflection.
 - Reading the bytecode: DXBC container parts decide FXC (`SHEX`) or DXC (`DXIL`). DXBC is disassembled with
   `D3DDisassemble` (D3DCompiler_47), DXIL with `IDxcCompiler::Disassemble` (the Editor's `Tools/dxcompiler.dll`).
