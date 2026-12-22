@@ -67,3 +67,10 @@ only processes you started, by id.
    `research/shaders/bug-reports.md` (and commit that file too).
 
 Report in at most 200 words: per probe the result and evidence level, and your last commit hash.
+
+## Rule change (Mark, 2026-12-22, during PR2)
+
+The "Lock v2, adaptive rounds, no Mono players" section of `checkpoint-rules.md` replaces the CPU lock and
+lock fairness rules: compiles and builds take `build1.lock` or `build2.lock` while `cpu.lock` is absent;
+timed blocks take `cpu.lock` and wait for both build locks to clear; 20 s gap after any release. Windows
+players for probe 7 are IL2CPP (no Mono players). Unity slots are 4.
