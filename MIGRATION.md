@@ -1,7 +1,15 @@
 # Skill structure migration
 
-## Unity 6.7 target
+## Twenty-sixth follow-up: Unity 6.7 target
 
+- 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
+  Unity 6.6 release. `compiler-runtime/unity66-baseline.md` is renamed `unity-baseline.md` (the file names
+  the version) and adds the iOS .NET Preview level. New topics `compiler-runtime/coreclr-player.md` (the
+  experimental CoreCLR desktop player: compile surface, GC, pinning, backend `#if` chains, profiling) and
+  `compiler-runtime/managed-stripping.md` (stripping moved out of `il2cpp-compile-time.md`, plus the 6.7
+  `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
+  `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
+  backends.
 - 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core
   packages 6.7 and 17.7, Addressables 4.2, Netcode for Entities 7.2 as a registry package, Netcode for
   GameObjects 3.2, Project Auditor rules 3.2, XR Plug-in Management 6.0) and links 6000.7 docs; adds the
@@ -15,6 +23,13 @@
   graph pass types, Tile-Only Deferred, `RenderMeshInstanced` structs, `backgroundLoadingPriority`,
   texture streaming budget, PVRTC fallback dropped). New topics `gpu-resident-drawer-analysis.md`,
   `urp-upscaling.md`, `urp-ao-ssr.md`, `shader-build-settings.md` and `asset-bundles-content.md`.
+- 2.17.3: lighting, VFX and lighting and shader authoring topics updated for Unity 6.7 (Enlighten and
+  Progressive GPU deprecated, Mixed light cost, URP light caps on Web and OpenGL Core, Shadowmask and
+  Rendering Layer limits, runtime light probes, ambient occlusion as a Volume override, Shader Graph
+  stencil overrides, terrain and Particle System cost levers). New topics `lighting/surface-cache-gi.md`
+  and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
+  `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
+  `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
 - 2.17.4: `knowledge/measurement/` corrected for Unity 6.7 (Project Auditor with bundled rules 3.2.0,
   Critical severity, suppressed rule IDs, code reload issues, Upgrade and Migrate to CoreCLR analyses;
   Rendering Profiler draw-call chart and per-path release counters; Rendering Debugger and render graph
@@ -30,30 +45,6 @@
   Server stripping, cached build callbacks, out-of-process import). New topics `build-size-modules.md`,
   `web-graphics.md` and `xr-urp-support-tps.md`; `android-startup-jni.md` (startup section from
   `android-runtime.md`).
-- 2.17.7: `knowledge/jobs-burst-dots/` corrected for Unity 6.7 (containers in `UnityEngine.ManagedKernelModule`
-  and `link.xml`; container checks Editor-only in every player variant; leak reports in Development players;
-  Temp, TempJob and Domain allocator limits; `TransformHandle`; `NavWorld` in jobs; Burst auto-layout structs;
-  8-byte-aligned `Entity` padding, archetype and query budgets, single-playback ECBs, managed components as
-  errors; New Timeline job view; LLVM 22). New topic `burst-math-porting.md`; `authoring/npc-navigation.md`
-  links `NavWorld`.
-
-## Twenty-sixth follow-up: Unity 6.7 target
-
-- 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
-  Unity 6.6 release. `compiler-runtime/unity66-baseline.md` is renamed `unity-baseline.md` (the file names
-  the version) and adds the iOS .NET Preview level. New topics `compiler-runtime/coreclr-player.md` (the
-  experimental CoreCLR desktop player: compile surface, GC, pinning, backend `#if` chains, profiling) and
-  `compiler-runtime/managed-stripping.md` (stripping moved out of `il2cpp-compile-time.md`, plus the 6.7
-  `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
-  `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
-  backends.
-- 2.17.3: lighting, VFX and lighting and shader authoring topics updated for Unity 6.7 (Enlighten and
-  Progressive GPU deprecated, Mixed light cost, URP light caps on Web and OpenGL Core, Shadowmask and
-  Rendering Layer limits, runtime light probes, ambient occlusion as a Volume override, Shader Graph
-  stencil overrides, terrain and Particle System cost levers). New topics `lighting/surface-cache-gi.md`
-  and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
-  `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
-  `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
 - 2.17.6: C# rules, allocation, memory, Unity API and zero-GC topics retargeted to Unity 6.7. New topics
   `zero-gc/library-selection-tweens.md` (LitMotion row moved there; PrimeTween pool capacity and callbacks,
   DOTween per-start allocation, vendor benchmarks), `zero-gc/library-selection-di.md` (VContainer, Reflex,
@@ -62,6 +53,12 @@
   `unity-api/serialization-loading.md` (serialized dictionaries, TypeTrees); the generic interface cast
   section moved from `gc-allocation/boxing.md` to `extension-methods-hot-paths.md`. New 6.7 projects start
   with domain reload off and the statics analyzer reports warnings; CoreCLR player tags on GC and heap lines.
+- 2.17.7: `knowledge/jobs-burst-dots/` corrected for Unity 6.7 (containers in `UnityEngine.ManagedKernelModule`
+  and `link.xml`; container checks Editor-only in every player variant; leak reports in Development players;
+  Temp, TempJob and Domain allocator limits; `TransformHandle`; `NavWorld` in jobs; Burst auto-layout structs;
+  8-byte-aligned `Entity` padding, archetype and query budgets, single-playback ECBs, managed components as
+  errors; New Timeline job view; LLVM 22). New topic `burst-math-porting.md`; `authoring/npc-navigation.md`
+  links `NavWorld`.
 - 2.17.8: UI, audio and Input System topics retargeted to Unity 6.7 (hidden-canvas costs and rebuild markers, layout-pending
   waits, `textWrappingMode` and static text scale, Panel Renderer presenter, built-in Localization and Smart Strings,
   Sample Rate Setting on Vorbis). New topics: `ui/localization.md` (Localization section moved from
