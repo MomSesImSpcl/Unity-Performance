@@ -363,6 +363,18 @@ No benchmark was run. Vendor figures keep their GPU and conditions. Traffic figu
 - Sources: as in F05, F10, F11, F14, F16, F27.
 - Overlaps: gpu-desktop-architectures.md and gpu-tile-based.md each hold one side; no contradiction inside one topic.
 
+### ARC-F29: In a post chain only same-pass attachments can be memoryless; sampled intermediates cannot
+- Topics: render-graph, bandwidth, mobile, unity-compat
+- Claim: Apple: memoryless textures exist only during one render pass, cannot be loaded or stored, and suit attachments used within one pass (depth, stencil, fully transient MSAA). Render Graph marks a graph texture memoryless only when it lives inside one native pass and is not global (MOB-F03). A post intermediate sampled by a later pass (bloom mips, DoF, TAA history, scene colour read by blur) must have memory and a store.
+- Mechanism: neighbourhood sampling reads outside the current tile, which tile memory cannot serve (F04).
+- Conditions: the scene depth and MSAA colour can still be memoryless before post if nothing samples them later (Depth Texture, Opaque Texture, depth-based post force a store); on-tile post keeps scene colour memoryless only when every effect is per-pixel.
+- Applies to: tilers with memoryless support (Metal, Vulkan lazily allocated).
+- Unity 6.7: automatic in Render Graph; `RenderTexture.memorylessMode` for imported textures; check `SystemInfo.supportsMemorylessTextures`.
+- Verify: Render Graph Viewer resource list (memoryless flag) and store actions.
+- Evidence: E1 (Apple), E4 via MOB-F03 (core source).
+- Sources: Apple "Choosing a resource storage mode for Apple GPUs", "Setting load and store actions"; MOB-F03.
+- Overlaps: xr-multiview-tiles.md ("only memoryless intermediate textures stay on-tile") and MOB-F03 agree; this adds which post resources can never qualify.
+
 ## Rejected
 - "Compute is faster for post-processing" as a general rule: AMD measured up to about 2% on desktop; Arm and Qualcomm advise the opposite on mobile (F16).
 - "Clears are free on tilers": Apple documents a per-pixel cost; PowerVR says clear and don't-care are equal. Rule kept as "declare WriteAll" instead (F10).
