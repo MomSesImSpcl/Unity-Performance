@@ -33,6 +33,7 @@ Retest on 6000.7.1f1 (2026-12-21): per Mark (2026-12-21), every report is sent e
 | 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark; reproduces in 6000.7.1f1 |
 | 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark; reproduces in 6000.7.1f1 |
 | 20 Checked and Debug players run no native container checks | Unity Bug Reporter, Collections (engine module; area name not checked) | `bug-repros/20-checked-player-container-checks` | yes | ready for Mark; 6000.7.1f1 bug (6000.6.11f1 comparison in the report) |
+| 21 URP Surface Cache GI "Type tracking is not enabled" errors and garbage every frame after the feature was off | Unity Bug Reporter, URP (Surface Cache GI) | `bug-repros/21-urp-surface-cache-gi-alloc` | yes | ready for Mark; 6000.7.1f1 bug (Surface Cache GI is new in 6.7) |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -2506,3 +2507,291 @@ The variant reaches user code (`UNITY_ENABLE_CHECKS` is defined in the Checked a
 - Only Windows x64 Mono players are in the project. V41-F02 saw the same in a Windows IL2CPP Development plus Checked player; CoreCLR and other platforms were not tried.
 - Job races, double `Dispose` and Burst-compiled code are not in the project. In V41-F02 the job race and double `Dispose` were silent in every player too, and Burst AOT ran with `--global-safety-checks-setting=Off` in every configuration, Checked included.
 - Whether the 6000.6 Manual makes the same claim for Checked players was not checked; in 6000.6.11f1 the Checked and Debug players did not throw either (comparison above).
+
+## 21. URP Surface Cache GI: in a player, re-enabling the renderer feature after it was off logs "Type tracking is not enabled for the system." six times per frame and allocates 50-80 KB of managed memory per frame
+
+- Where to file: Unity Bug Reporter, area Universal Render Pipeline (Surface Cache Global Illumination; the reporter's exact area name was not checked).
+- Title: 6000.7.1f1 URP 17.7.0: Surface Cache GI in a Windows player logs "Type tracking is not enabled for the system." 6 times every frame (and 50-80 KB of GC allocation per frame) after the Surface Cache Global Illumination renderer feature was disabled and enabled again at runtime
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, URP 17.7.0 (built into the Editor); Windows x64 Mono players, Release and Development, Direct3D 12, NVIDIA GeForce GTX 1080 Ti (driver 32.0.15.7640). Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 not applicable (Surface Cache GI is new in 6.7).
+- Findings: V45-F16 (repro runs), V45-F15 (larger project: the same state also threw a `NullReferenceException` every frame and rendered nothing), V45-F13 (first seen as 246 KB of managed allocation per frame); repro project built and verified 2026-12-22.
+- Existing reports: not searched (no Issue Tracker check was run for this draft; do one before sending).
+
+### Repro project
+
+Folder `bug-repros/21-urp-surface-cache-gi-alloc` (on Mark's machine `C:\Unity Projects\Bug Repros\21-urp-surface-cache-gi-alloc`). A fresh 6000.7.1f1 `-createProject` project plus URP 17.7.0; `ScgiSetup.Setup` created the URP asset (one Universal Renderer with the Surface Cache Global Illumination feature), the Volume profile with the Surface Cache GI override, `Assets/Scene.unity` (plane, cube, directional light, camera, global Volume) and the build scene list. One runtime script runs by itself in a player and writes `SCGI` lines to the Player.log.
+
+Files:
+
+- `Assets/ScgiProbe.cs`:
+
+```csharp
+// Repro: URP Surface Cache GI allocates managed memory every frame (Unity 6000.7.1f1, URP 17.7.0).
+// Runs by itself in a player: measures managed bytes per frame and logged exceptions with Surface Cache GI on, with its State set to Disabled, with the renderer feature off, and on again after each.
+// Results go to the Player.log (lines starting with "SCGI") and, with -scgi-out <file>, to that file. Development player plus -scgi-raw <file>: writes a Profiler capture with allocation callstacks.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Profiling;
+using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Scripting;
+
+public class ScgiProbe : MonoBehaviour
+{
+    static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, n); return k >= 0 && k + 1 < a.Length ? a[k + 1] : null; }
+    static string outPath;
+    static void Log(string s) { Debug.Log("SCGI " + s); if (outPath != null) File.AppendAllText(outPath, s + "\n"); }
+    static int exceptions, errors, warnings; static string firstException, firstError, firstWarning;
+    static void OnLog(string message, string stack, LogType type)
+    {
+        if (type == LogType.Exception) { exceptions++; firstException ??= message; }
+        else if (type == LogType.Error || type == LogType.Assert) { errors++; firstError ??= message; }
+        else if (type == LogType.Warning) { warnings++; firstWarning ??= message; }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if (Application.isEditor) return;
+        outPath = Arg("-scgi-out");
+        Application.logMessageReceivedThreaded += OnLog;
+        DontDestroyOnLoad(new GameObject("ScgiProbe", typeof(ScgiProbe)));
+    }
+
+    IEnumerator Start()
+    {
+        QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+        var vol = FindAnyObjectByType<Volume>();
+        vol.profile.TryGet(out SurfaceCacheGIVolumeOverride sc);
+        var asset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+        var feature = asset.rendererDataList[0].rendererFeatures.OfType<SurfaceCacheGIRendererFeature>().FirstOrDefault();
+#if ENABLE_IL2CPP
+        const string be = "il2cpp";
+#else
+        const string be = "mono";
+#endif
+        Log($"unity={Application.unityVersion} backend={be} development={Debug.isDebugBuild} gfx={SystemInfo.graphicsDeviceType} gpu={SystemInfo.graphicsDeviceName} res={Screen.width}x{Screen.height} override={(sc != null)} feature={(feature != null)}");
+        var allocBytes = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+        var allocCount = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocation In Frame Count");
+        Log($"recorders: GC Allocated In Frame valid={allocBytes.Valid}, GC Allocation In Frame Count valid={allocCount.Valid}");
+        foreach (var v in (Arg("-scgi-variants") ?? "on,stateDisabled,on,featureOff,on").Split(','))
+        {
+            sc.enabled.overrideState = true; sc.enabled.value = v != "stateDisabled";
+            feature.SetActive(v != "featureOff");
+            for (int i = 0; i < 300; i++) yield return null;
+            exceptions = errors = warnings = 0; firstException = firstError = firstWarning = null;
+            var bytes = new List<double>(); var counts = new List<double>(); var recBytes = new List<double>(); var ms = new List<double>();
+            for (int run = 0; run < 5; run++)
+            {
+                GC.Collect(); yield return null;
+                GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
+                long m0 = GC.GetTotalMemory(false);
+                var c = new double[300]; var b = new double[300]; var t = new double[300];
+                for (int f = 0; f < 300; f++) { yield return null; c[f] = allocCount.LastValue; b[f] = allocBytes.LastValue; t[f] = Time.unscaledDeltaTime * 1000.0; }
+                long m1 = GC.GetTotalMemory(false);
+                GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+                bytes.Add((m1 - m0) / 300.0); counts.Add(Median(c)); recBytes.Add(Median(b)); ms.Add(Median(t));
+            }
+            Log($"{v}\tmanaged_bytes_per_frame(GC.GetTotalMemory)={Median(bytes):F0} (runs {bytes.Min():F0}-{bytes.Max():F0})\tGC_Allocated_In_Frame={Median(recBytes):F0}\tGC_Allocation_In_Frame_Count={Median(counts):F0}\tframe_ms={Median(ms):F3}\texceptions={exceptions} errors={errors} warnings={warnings} in 1500 frames");
+            if (firstException != null) Log($"{v}\tfirst exception: {firstException}");
+            if (firstError != null) Log($"{v}\tfirst error: {firstError}");
+            if (firstWarning != null) Log($"{v}\tfirst warning: {firstWarning.Split('\n')[0]}");
+        }
+        string raw = Arg("-scgi-raw");
+        if (raw != null && Debug.isDebugBuild)
+        {
+            sc.enabled.value = true; feature.SetActive(true);
+            for (int i = 0; i < 300; i++) yield return null;
+            Profiler.logFile = raw; Profiler.enableBinaryLog = true; Profiler.enableAllocationCallstacks = true; Profiler.enabled = true;
+            for (int i = 0; i < 20; i++) yield return null;
+            Profiler.enabled = false; Profiler.enableBinaryLog = false; Profiler.logFile = "";
+            Log($"profiler capture written: {Path.GetFileName(raw)} allocationCallstacks=True frames=20");
+        }
+        allocBytes.Dispose(); allocCount.Dispose();
+        Log("done");
+        Application.Quit(0);
+    }
+
+    static double Median(IList<double> v) { var a = v.ToArray(); Array.Sort(a); int n = a.Length; return n % 2 == 1 ? a[n / 2] : 0.5 * (a[n / 2 - 1] + a[n / 2]); }
+}
+```
+
+- `Assets/Editor/ScgiSetup.cs` (scene and asset setup, batch builds, and the Profiler capture reader used for the check):
+
+```csharp
+// Builds the repro scene and players, and reads a Profiler capture for GC.Alloc samples (batch mode helpers; the project also works by hand: open Scene.unity, File > Build And Run).
+// -executeMethod ScgiSetup.Build -scgi-dir <dir> -scgi-cfg <name> [-scgi-dev 1]
+// -executeMethod ScgiSetup.Analyze -scgi-raw <capture.raw> -scgi-report <file>
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.Profiling;
+using UnityEditor.SceneManagement;
+using UnityEditorInternal;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class ScgiSetup
+{
+    const string ScenePath = "Assets/Scene.unity";
+    static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, n); return k >= 0 && k + 1 < a.Length ? a[k + 1] : null; }
+
+    public static void Setup()
+    {
+        if (!File.Exists("Assets/URP.asset"))
+        {
+            var create = typeof(UniversalRenderPipelineAsset).GetMethod("CreateRendererAsset", BindingFlags.NonPublic | BindingFlags.Static);
+            var rd = (ScriptableRendererData)create.Invoke(null, new object[] { "Assets/URP_Renderer.asset", RendererType.UniversalRenderer, false, "Renderer" });
+            var f = ScriptableObject.CreateInstance<SurfaceCacheGIRendererFeature>(); f.name = "SurfaceCacheGI";
+            AssetDatabase.AddObjectToAsset(f, rd); rd.rendererFeatures.Add(f);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out string g, out long id);
+            var so = new SerializedObject(rd); var map = so.FindProperty("m_RendererFeatureMap");
+            map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id; so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(rd);
+            AssetDatabase.CreateAsset(UniversalRenderPipelineAsset.Create(rd), "Assets/URP.asset");
+            AssetDatabase.SaveAssets();
+        }
+        if (!File.Exists("Assets/Volume.asset"))
+        {
+            var vp = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(vp, "Assets/Volume.asset");
+            var sc = vp.Add<SurfaceCacheGIVolumeOverride>(true); sc.name = "SurfaceCacheGI"; AssetDatabase.AddObjectToAsset(sc, vp);
+            EditorUtility.SetDirty(vp); AssetDatabase.SaveAssets();
+        }
+        GraphicsSettings.defaultRenderPipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/URP.asset");
+        for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = null; }
+        if (!File.Exists(ScenePath))
+        {
+            var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.localScale = new Vector3(4, 1, 4);
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); cube.transform.position = new Vector3(0, 0.5f, 0);
+            var sun = new GameObject("Directional Light").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(50, -30, 0); sun.shadows = LightShadows.Soft;
+            var cam = new GameObject("Main Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; cam.transform.position = new Vector3(0, 4, -8); cam.transform.LookAt(Vector3.zero);
+            cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            var vol = new GameObject("Global Volume").AddComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Volume.asset");
+            EditorSceneManager.SaveScene(s, ScenePath);
+        }
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.productName = "ScgiRepro"; PlayerSettings.runInBackground = true;
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        AssetDatabase.SaveAssets();
+    }
+
+    public static void Build()
+    {
+        Setup();
+        string dir = Arg("-scgi-dir"), cfg = Arg("-scgi-cfg") ?? "release"; bool dev = Arg("-scgi-dev") == "1";
+        var o = new BuildPlayerOptions { scenes = new[] { ScenePath }, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = Path.Combine(dir, cfg, "ScgiRepro.exe"), options = dev ? BuildOptions.Development : BuildOptions.None };
+        var r = BuildPipeline.BuildPlayer(o);
+        var info = $"SCGIBUILD cfg={cfg} dev={dev} result={r.summary.result} time={r.summary.totalTime.TotalSeconds:F0}s size={r.summary.totalSize}";
+        Debug.Log(info); File.AppendAllText(Path.Combine(dir, "builds.txt"), info + "\n");
+        EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
+    // Sums GC.Alloc samples of the capture by thread, parent marker path and managed callstack.
+    public static void Analyze()
+    {
+        string raw = Arg("-scgi-raw"), report = Arg("-scgi-report");
+        var lines = new List<string>();
+        bool loaded = ProfilerDriver.LoadProfile(raw, false);
+        int first = ProfilerDriver.firstFrameIndex, last = ProfilerDriver.lastFrameIndex;
+        lines.Add($"loaded={loaded} frames={first}..{last}");
+        var agg = new Dictionary<string, (long bytes, int count)>();
+        var cs = new List<ulong>();
+        int frames = 0;
+        for (int fr = first; fr <= last && fr >= 0; fr++)
+        {
+            frames++;
+            for (int th = 0; ; th++)
+            {
+                using (var v = ProfilerDriver.GetRawFrameDataView(fr, th))
+                {
+                    if (v == null || !v.valid) break;
+                    var stack = new List<(int idx, int left)>();
+                    for (int i = 0; i < v.sampleCount; i++)
+                    {
+                        while (stack.Count > 0 && stack[stack.Count - 1].left == 0) stack.RemoveAt(stack.Count - 1);
+                        if (stack.Count > 0) { var t = stack[stack.Count - 1]; stack[stack.Count - 1] = (t.idx, t.left - 1); }
+                        string name = v.GetMarkerName(v.GetSampleMarkerId(i));
+                        if (name == "GC.Alloc")
+                        {
+                            long size = v.GetSampleMetadataCount(i) > 0 ? v.GetSampleMetadataAsLong(i, 0) : 0;
+                            string path = string.Join(" > ", stack.Skip(Math.Max(0, stack.Count - 5)).Select(s => v.GetMarkerName(v.GetSampleMarkerId(s.idx))));
+                            cs.Clear(); v.GetSampleCallstack(i, cs);
+                            string calls = string.Join(" < ", cs.Take(8).Select(a => { var m = v.ResolveMethodInfo(a); return string.IsNullOrEmpty(m.methodName) ? "?" : m.methodName; }));
+                            string key = $"{v.threadName}\t{path}\t{calls}";
+                            agg.TryGetValue(key, out var e); agg[key] = (e.bytes + size, e.count + 1);
+                        }
+                        stack.Add((i, v.GetSampleChildrenCount(i)));
+                    }
+                }
+            }
+        }
+        long total = agg.Values.Sum(x => x.bytes);
+        lines.Add($"frames={frames} GC.Alloc samples={agg.Values.Sum(x => x.count)} bytes={total} bytes_per_frame={(frames > 0 ? total / frames : 0)}");
+        foreach (var kv in agg.OrderByDescending(k => k.Value.bytes))
+            lines.Add($"{kv.Value.bytes / Math.Max(1, frames)} B/frame\t{kv.Value.count / (double)Math.Max(1, frames):F1} allocs/frame\t{kv.Key}");
+        File.WriteAllLines(report, lines);
+        EditorApplication.Exit(0);
+    }
+}
+```
+
+- `Assets/Scene.unity`, `Assets/URP.asset`, `Assets/URP_Renderer.asset`, `Assets/Volume.asset`, `Assets/DefaultVolumeProfile.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`, the `.meta` files, `Packages/manifest.json` (fresh manifest plus `"com.unity.render-pipelines.universal": "17.7.0"`), `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Settings changed from a fresh project (by `ScgiSetup.Setup`): Graphics default render pipeline = `Assets/URP.asset`, every Quality level's render pipeline cleared, Color Space Linear, product name ScgiRepro, Run In Background on, windowed 1280x720, scripting backend Mono, build scene list = `Assets/Scene.unity`.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.7.1f1.
+2. File > Build And Run (Windows, the scene is already in the list). The player runs for under a minute and quits by itself.
+3. Open the player log (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\ScgiRepro\Player.log`) and read the `SCGI` lines: five phases (on from startup, State Disabled, on, renderer feature off, on), each with managed bytes per frame and the number of errors logged.
+4. Optional: build with Development Build on and run with `-scgi-raw <file>.raw`; the player writes a 20-frame Profiler capture with allocation callstacks in the broken state, which the Profiler window (or `ScgiSetup.Analyze`) opens.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+(add "com.unity.render-pipelines.universal": "17.7.0" to Packages/manifest.json, add the two scripts)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Build -scgi-dir <out> -scgi-cfg release -logFile <log>   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Build -scgi-dir <out> -scgi-cfg dev -scgi-dev 1 -logFile <log>   (exit 0)
+<out>/release/ScgiRepro.exe -screen-fullscreen 0 -scgi-out <file> -logFile <player log>   (exit 0)
+<out>/dev/ScgiRepro.exe -screen-fullscreen 0 -scgi-out <file> -scgi-raw <capture.raw> -logFile <player log>   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Analyze -scgi-raw <capture.raw> -scgi-report <file>   (exit 0)
+```
+
+### Expected vs actual
+
+Expected: Surface Cache GI works again when its renderer feature is enabled again, without errors, as it does in the Editor and as it does when only its State is set to Disabled and back.
+
+Actual, Release player (`SCGI` lines; the script's own baseline is 41 B per frame):
+
+```
+on	managed_bytes_per_frame(GC.GetTotalMemory)=1242 (runs 1229-1242)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+stateDisabled	managed_bytes_per_frame(GC.GetTotalMemory)=41 (runs 41-41)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+on	managed_bytes_per_frame(GC.GetTotalMemory)=1242 (runs 1242-1256)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+featureOff	managed_bytes_per_frame(GC.GetTotalMemory)=41 (runs 41-41)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+on	managed_bytes_per_frame(GC.GetTotalMemory)=52579 (runs 52565-52579)	...	exceptions=0 errors=9030 warnings=0 in 1500 frames
+on	first error: Type tracking is not enabled for the system.
+```
+
+During the feature-off phase the Player.log shows six warnings, one per type (MeshRenderer, Light, Material, Mesh, Terrain, TerrainData): "ObjectDispatcher hasn't collected changes for type MeshRenderer for more than 64 frames. The Type tracking will be disabled. Use 'maxDispatchHistoryFramesCount' to increase maximum number of frames of the dispatch history." Afterwards each frame logs "Type tracking is not enabled for the system." six times with the stack `ObjectDispatcher:GetTypeChangesAndClear` < `ObjectDispatcherChangeSource:CollectChanges` < `SurfaceCacheGIRendererFeature/SurfaceCacheWorldPass:RecordRenderGraph` (37 MB of Player.log in this run). Development player: same pattern, 81,087 B per frame (`GC Allocated In Frame` 72,832 B in 66 allocations) against 1,240 B in 17 allocations while working; the Profiler capture puts 62.4 KB per frame under `SurfaceCache.GameObjectChangeCollection > ObjectDispatcher.DispatchTypeChanges > LogStringToConsole > StackTraceUtility.ExtractStackTrace`.
+
+Likely cause, from the URP 17.7.0 source (`Runtime/RendererFeatures/SurfaceCacheGIRendererFeature/ObjectDispatcherChangeSource.cs`), not verified by a patched build: the constructor sets `_dispatcher.maxDispatchHistoryFramesCount = int.MaxValue;` only inside `#if UNITY_EDITOR`, so players keep the default 64-frame history and lose the type tracking for good once the pass has not collected for longer.
+
+### Open
+
+- The trigger is not just "off for more than 64 frames": a run with the feature off from startup and then on logged no error (1,283 B per frame). The five-phase sequence above reproduced in both Release and Development players.
+- In a larger project (3,600 renderers; the camera switched with `UniversalAdditionalCameraData.SetRenderer` to a renderer with the feature after about 4,000 frames on one without it), the same state also threw `NullReferenceException` in `SurfaceCacheWorldAdapter.UpdateMeshRenderers` every frame, the render graph logged "Render Graph Execution error" and the camera rendered nothing (V45-F15). This repro project does not show that part.
+- Not run: the Editor (Play mode), IL2CPP, other platforms and GPUs; whether toggling the feature in the Editor also triggers it.
