@@ -2128,33 +2128,33 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z885 | hadashiA, other repositories | https://github.com/hadashiA | skipped | CT1: Mrs.Driller and Triller (2016-2017 game projects, no technique, library or framework named); 36 non-Unity repos (Ruby, JavaScript, Swift, Emacs Lisp, others; list in CT1.md). Samples and no-licence repos re-triaged 2026-12-22 (Z937-Z941). 85 forks and UniTaskPubSub (archived) excluded |
 
-| Z886 | mob-sakai/ParticleEffectForUGUI | https://github.com/mob-sakai/ParticleEffectForUGUI | todo | CT1 covered: queued in probe V48 U2; MIT, pushed 2026-12-02 |
+| Z886 | mob-sakai/ParticleEffectForUGUI | https://github.com/mob-sakai/ParticleEffectForUGUI | done | Z879-F12 (main-thread Simulate, BakeMesh, CombineMeshes, SetMesh per system per frame; Mesh Sharing); CT1 covered: queued in probe V48 U2; MIT, pushed 2026-12-02 |
 
-| Z887 | mob-sakai/UIEffect | https://github.com/mob-sakai/UIEffect | todo | CT1 covered: queued in probe V49 U3; MIT, pushed 2026-12-11 |
+| Z887 | mob-sakai/UIEffect | https://github.com/mob-sakai/UIEffect | done | Z879-F13 (material per component unless UIEffectReplica/preset; shadow modes copy vertices); CT1 covered: queued in probe V49 U3; MIT, pushed 2026-12-11 |
 
-| Z888 | mob-sakai/CompositeCanvasRenderer | https://github.com/mob-sakai/CompositeCanvasRenderer | todo | CT1 (a) perf: bakes uGUI graphics into one RenderTexture (README: fewer draw calls); probe (new, uGUI only): batches, rebuild ms, GPU ms, RT memory against normal drawing; Unity 2022.3+, MIT, pushed 2026-07-04 |
+| Z888 | mob-sakai/CompositeCanvasRenderer | https://github.com/mob-sakai/CompositeCanvasRenderer | done | Z879-F14 (CommandBuffer bake into RT when dirty, one quad between bakes); CT1 (a) perf: bakes uGUI graphics into one RenderTexture (README: fewer draw calls); probe (new, uGUI only): batches, rebuild ms, GPU ms, RT memory against normal drawing; Unity 2022.3+, MIT, pushed 2026-07-04 |
 
-| Z889 | mob-sakai/SoftMaskForUGUI | https://github.com/mob-sakai/SoftMaskForUGUI | todo | CT1 (a) perf: soft masking for uGUI; probe (new, uGUI only): against Mask and RectMask2D softness, batches, rebuild, GPU ms, buffer memory (knowledge ui/ui-gpu-cost.md); Unity 2019.4+, MIT, pushed 2026-12-02 |
+| Z889 | mob-sakai/SoftMaskForUGUI | https://github.com/mob-sakai/SoftMaskForUGUI | done | Z879-F15 (screen-sized ARGB32 buffer per SoftMask, redrawn when dirty; AntiAliasing mode without RT); CT1 (a) perf: soft masking for uGUI; probe (new, uGUI only): against Mask and RectMask2D softness, batches, rebuild, GPU ms, buffer memory (knowledge ui/ui-gpu-cost.md); Unity 2019.4+, MIT, pushed 2026-12-02 |
 
-| Z890 | mob-sakai/UnmaskForUGUI | https://github.com/mob-sakai/UnmaskForUGUI | todo | CT1 (a) perf: reverse masking for uGUI; probe: add to the masking probe (Z889); Unity 2017.1+, MIT, pushed 2025-01-31 |
+| Z890 | mob-sakai/UnmaskForUGUI | https://github.com/mob-sakai/UnmaskForUGUI | done | Z879-F16 (inverted stencil material; LateUpdate per component); CT1 (a) perf: reverse masking for uGUI; probe: add to the masking probe (Z889); Unity 2017.1+, MIT, pushed 2025-01-31 |
 
-| Z891 | mob-sakai/UIMaterialPropertyInjector | https://github.com/mob-sakai/UIMaterialPropertyInjector | todo | CT1 (a) perf: material property changes and animation on uGUI graphics; probe (new): against per-element material instances, B per change, batches; Unity 2019.4+, MIT, pushed 2026-07-02 |
+| Z891 | mob-sakai/UIMaterialPropertyInjector | https://github.com/mob-sakai/UIMaterialPropertyInjector | done | Z879-F17 (no rebuild, no allocation per change by reading; material per injector unless sharingGroupId); CT1 (a) perf: material property changes and animation on uGUI graphics; probe (new): against per-element material instances, B per change, batches; Unity 2019.4+, MIT, pushed 2026-07-02 |
 
-| Z892 | mob-sakai/UIDynamicSampler | https://github.com/mob-sakai/UIDynamicSampler | todo | CT1 (a) perf: anti-jaggies for scaled uGUI through a cached dynamic texture; optional probe: GPU ms and texture memory against none; Unity 2020.3+, MIT, pushed 2026-06-12 |
+| Z892 | mob-sakai/UIDynamicSampler | https://github.com/mob-sakai/UIDynamicSampler | done | Z879-F18 (cached display-size RT per texture and size; breaks atlas batching); CT1 (a) perf: anti-jaggies for scaled uGUI through a cached dynamic texture; optional probe: GPU ms and texture memory against none; Unity 2020.3+, MIT, pushed 2026-06-12 |
 
-| Z893 | mob-sakai/Coffee.Internal | https://github.com/mob-sakai/Coffee.Internal | todo | CT1 (a) use: package-development tools incl. NanoMonitor (README: zero-allocation stats monitor); no probe; MIT, pushed 2026-12-02 |
+| Z893 | mob-sakai/Coffee.Internal | https://github.com/mob-sakai/Coffee.Internal | done | Z879-F19 (preWillRenderCanvases/willRenderCanvases hook order), Z879-F20 (NanoMonitor no-alloc formatting); CT1 (a) use: package-development tools incl. NanoMonitor (README: zero-allocation stats monitor); no probe; MIT, pushed 2026-12-02 |
 
-| Z894 | mob-sakai/OpenSesame | https://github.com/mob-sakai/OpenSesame | todo | CT1 (a) use: custom Roslyn compiler with access to internals of other assemblies; no probe; Unity 2018.3+, NOASSERTION, pushed 2021-11-19 |
+| Z894 | mob-sakai/OpenSesame | https://github.com/mob-sakai/OpenSesame | done | Z879-F21; CT1 (a) use: custom Roslyn compiler with access to internals of other assemblies; no probe; Unity 2018.3+, NOASSERTION, pushed 2021-11-19 |
 
-| Z895 | mob-sakai/SimpleBuildInterface | https://github.com/mob-sakai/SimpleBuildInterface | todo | CT1 (a) use: build CLI without -executeMethod; no probe; Unity 2018.1+, MIT, pushed 2024-01-06 |
+| Z895 | mob-sakai/SimpleBuildInterface | https://github.com/mob-sakai/SimpleBuildInterface | done | Z879-F22; CT1 (a) use: build CLI without -executeMethod; no probe; Unity 2018.1+, MIT, pushed 2024-01-06 |
 
-| Z896 | mob-sakai/SubAssetEditor | https://github.com/mob-sakai/SubAssetEditor | todo | CT1 (a) use: Editor for sub-assets; no probe; MIT, pushed 2025-10-24 |
+| Z896 | mob-sakai/SubAssetEditor | https://github.com/mob-sakai/SubAssetEditor | done | Z879-F22; CT1 (a) use: Editor for sub-assets; no probe; MIT, pushed 2025-10-24 |
 
-| Z897 | mob-sakai/UpmGitExtension | https://github.com/mob-sakai/UpmGitExtension | todo | CT1 (a) use: Package Manager UI for git packages; no probe; Unity 2020.1+, MIT, pushed 2025-10-15 |
+| Z897 | mob-sakai/UpmGitExtension | https://github.com/mob-sakai/UpmGitExtension | done | Z879-F22; CT1 (a) use: Package Manager UI for git packages; no probe; Unity 2020.1+, MIT, pushed 2025-10-15 |
 
-| Z898 | mob-sakai/UnityBuiltinShaders | https://github.com/mob-sakai/UnityBuiltinShaders | todo | CT1 (a) use: Unity built-in shader source per Editor version (README lists 6000.1.6f1); reference, no probe; no licence file, pushed 2026-06-17 |
+| Z898 | mob-sakai/UnityBuiltinShaders | https://github.com/mob-sakai/UnityBuiltinShaders | done | Z879-F23 (newest tag 6000.3.0b4); CT1 (a) use: Unity built-in shader source per Editor version (README lists 6000.1.6f1); reference, no probe; no licence file, pushed 2026-06-17 |
 
-| Z899 | mob-sakai/unity-changeset | https://github.com/mob-sakai/unity-changeset | todo | CT1 (a) use: TypeScript tool for Unity Editor changesets; same row: unity-changeset-action, unity-list-action (GitHub Actions for Unity CI); no probe; MIT, pushed 2026-12-17 |
+| Z899 | mob-sakai/unity-changeset | https://github.com/mob-sakai/unity-changeset | done | Z879-F23; CT1 (a) use: TypeScript tool for Unity Editor changesets; same row: unity-changeset-action, unity-list-action (GitHub Actions for Unity CI); no probe; MIT, pushed 2026-12-17 |
 
 | Z900 | mob-sakai, other repositories | https://github.com/mob-sakai | skipped | CT1: playground (scratch repo with one RotateMe script), github-unicoder and google-spreadsheet-favorite-bar (browser extensions), profile, site. 8 forks and 38 archived excluded (list in CT1.md) |
 
