@@ -38,6 +38,9 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Volumes: manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/{volumes,volumes-troubleshooting,volume-component-reference} (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
 - Tile-based rendering in XR: manual/xr/graphics/on-tile-rendering (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
 - HDR output in URP, custom pass troubleshooting, custom overlay: manual/materials-and-shaders/graphics-color/hdr/hdr-in-urp/{hdr-output,troubleshoot-hdr-custom-pass,hdr-output-implement-custom-overlay} (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Optimize for untethered XR devices: manual/xr/graphics/untethered-device-optimization (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Introduction to post-processing (pipelines, Built-in and PPv2 status): manual/post-processing-and-full-screen-effects/overview (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- HDRP 17.7.0 package docs (Bloom, Chromatic Aberration, Depth of Field, Motion Blur, custom post-processing scripts): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Documentation~/` (read 2026-12-22; HDRP 17.7.0; Unity Companion License; partial: Frame Settings page has no post-processing lines, not followed further)
 - URP post-process Volume script templates: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt`, `NewPostProcessVolumeComponent.cs.txt` (read 2026-12-22; URP 17.7.0 sha1 247aa70; Unity Companion License; done)
 - Full Screen Pass feature source: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/FullScreenPassRendererFeature.cs`, `Runtime/RenderingUtils.cs` (read 2026-12-22; URP 17.7.0; Unity Companion License; done for the lines cited)
 
@@ -342,7 +345,55 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Sources: manual/post-processing-and-full-screen-effects/urp/integration-with-post-processing; manual/post-processing-and-full-screen-effects/effect-availability-reference; .../effect-list/lens-distortion; .../effect-list/panini-projection
 - Overlaps: post-processing.md lists the same cheap set: agrees. New: VR avoid list, URP has no auto exposure, the stale AA column.
 
+### UDC-F28: Untethered XR: on-tile post or no post; copies cost GMEM loads; foveation skip only pays without MSAA
+- Topics: xr, mobile, bandwidth, antialiasing
+- Claim: Unity recommends on-tile post-processing on untethered XR, "because post-processing is expensive" there without on-tile mode; before Unity 6.3 (no on-tile post), disable post-processing. Opaque and Depth Texture cause extra copies and GMEM loads; read depth through a depth input attachment (D3D12, Vulkan). 2x MSAA "provides a good balance" (Forward and Forward+ only). On Meta Quest (6.7+, OpenXR 1.19.0+) Unity skips foveation on post and final blit passes, which cuts GPU time only without MSAA: profile both. Disable HDR (most headsets cannot show it).
+- Mechanism: each off-tile pass stores and reloads two eye-size targets.
+- Conditions: if an effect outside the on-tile five is essential, budget it as off-tile work for both eyes.
+- Applies to: URP; Quest-class and other tile-based standalone headsets; Vulkan. Unity 6.7: built in.
+- Verify: Render Graph Viewer on device: one merged pass to the eye texture.
+- Evidence: E1.
+- Sources: manual/xr/graphics/untethered-device-optimization; manual/xr/graphics/on-tile-rendering
+- Overlaps: xr-multiview-tiles.md and xr-resolution-foveation.md (foveation skip on post, memoryless, avoid list): agree. New: "post is expensive without on-tile" as Unity's stated reason, pre-6.3 advice.
+
+### UDC-F29: HDRP post-processing cost levers stated in the 17.7 docs
+- Topics: bloom-blur, dof, motion-blur, temporal
+- Claim: Bloom Resolution Quarter or Half; Quarter is advised for very high resolutions such as 4K consoles as "less resource-intensive". High Quality Prefiltering uses 13 samples instead of 4 (less flicker from small bright objects, more cost); High Quality Filtering is bicubic instead of bilinear. Chromatic Aberration is computed after Bloom "for performance reasons"; its Quality picks Max Samples (HDRP Asset presets or Custom). DoF near and far Sample Count: lower is faster. Physically Based DoF runs a second TAA pass. Motion Blur, in order of effect: lower Sample Count (samples are clamped to at least a pixel apart, so slow movers barely change), higher Minimum Velocity (less screen blurred), lower Maximum Velocity and Camera Clamp ("more friendly to the GPU" access).
+- Mechanism: tap counts and pass resolution; short blur vectors keep texture reads cache-local.
+- Conditions: Quarter-resolution Bloom matters most at 4K output; at 1080p the saving and the softness both shrink.
+- Applies to: HDRP; all. Unity 6.7: built in.
+- Verify: Rendering Debugger or GPU profiler per pass.
+- Evidence: E1.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Documentation~/Post-Processing-Bloom.md` lines 42-46, 57; `Post-Processing-Chromatic-Aberration.md` lines 20-24; `Post-Processing-Depth-of-Field.md` lines 31, 40; `Post-Processing-Motion-Blur.md` lines 84-88; `custom-post-processing-scripts.md` line 74
+- Overlaps: post-processing.md HDRP motion blur bullet: agrees. Bloom resolution, prefiltering taps, CA ordering, DoF sample counts and the second TAA pass are new. URP Bloom High Quality Filtering is also bicubic (UDC-F26).
+
+### UDC-F30: HDRP custom post-process: IsActive gate, Setup/Cleanup material, pooled targets forbid blending
+- Topics: cpu, architecture, unity-compat
+- Claim: HDRP calls `IsActive()` before `Render`; false means the effect is not processed. Unity calls it good practice to check every configuration where the effect breaks or does nothing (sample: material found and intensity above 0). The sample creates its material in `Setup` (`new Material(Shader.Find(...))`) and releases it in `Cleanup` with `CoreUtils.Destroy`; the shader must be referenced by a scene, a Resources folder or Always Included Shaders or the effect fails in builds. Targets come from a pool, so the destination content is unknown: no transparency or blend modes. Injection points: AfterOpaqueAndSky, BeforeTAA, BeforePostProcess, AfterPostProcessBlurs, AfterPostProcess; TAA runs between BeforeTAA and BeforePostProcess.
+- Mechanism: same gate idea as URP's template (UDC-F04), but with pipeline-owned scheduling.
+- Conditions: `Shader.Find` belongs in `Setup`, never per frame.
+- Applies to: HDRP; all. Unity 6.7: built in.
+- Verify: effect at intensity 0 absent from the Frame Debugger.
+- Evidence: E1.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Documentation~/custom-post-processing-scripts.md` lines 31-53, 64-80, 178-186
+- Overlaps: none: new.
+
+### UDC-F31: Built-in pipeline post-processing in 6.7 is the PPv2 package on a deprecated pipeline
+- Topics: unity-compat
+- Claim: The Built-in Render Pipeline is deprecated, to become obsolete later, and supported through the full Unity 6.7 LTS lifecycle. It has no post-processing by default; post needs the Post Processing Version 2 package (`com.unity.postprocessing`). Post Processing Stack v1 is deprecated. URP is not compatible with PPv2; HDRP and URP ship their own. PPv2 lacks Panini Projection, Shadows Midtones Highlights and Split Toning; it has Auto Exposure and Deferred Fog, which URP lacks.
+- Mechanism: n/a.
+- Conditions: new post-processing knowledge should target URP and HDRP; Built-in only for maintenance.
+- Applies to: Built-in. Unity 6.7: package (PPv2).
+- Verify: n/a.
+- Evidence: E1.
+- Sources: manual/post-processing-and-full-screen-effects/overview; manual/post-processing-and-full-screen-effects/effect-availability-reference
+- Overlaps: render-bottleneck-causes.md (Built-in deprecated, supported through 6.7 LTS): agrees.
+
 ## Rejected
+- Effect availability table, URP anti-aliasing column ("FXAA/SMAA"): stale; the URP camera reference and anti-aliasing page list TAA, and STP exists.
+- Motion Blur page "URP only blurs camera motions": contradicted by the same page's Camera and Objects mode.
+- Depth input attachment page as a source for "avoids Copy Depth": that page does not say so; the Render Graph optimize page does (UDC-F10).
+- Effect list, Color Lookup, Film Grain, Panini, Lens Distortion, Chromatic Aberration and Color Adjustments pages as cost sources: they state no cost (CA intensity 0 disables, nothing more).
 
 ## Open questions
 - Full Screen Pass with Fetch Color Buffer on: does the "Copy Color Full Screen" blit merge with anything, and is a cheaper path (swap like the template) planned? URR to confirm in RecordRenderGraph context.
@@ -355,3 +406,8 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Lens Flare (SRP) occlusion: the manual says the CPU takes the random samples; core 17.7 may sample depth on the GPU. CPU domain to confirm.
 
 ## Discovered sources
+- Analyze a render graph and View the render graph for a built project: manual/render-pipelines/universal-render-pipeline/customizing-urp/render-graph/view (how to read merges on a device; PRF domain)
+- HDRP execution order: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Documentation~/rendering-execution-order.md` (where each HDRP post pass and injection point sits)
+- HDRP custom post-processing with dynamic resolution and DLSS: `.../Documentation~/custom-post-processing-dynamic-resolution-dlss.md` (resolution of custom passes around the upscaler)
+- Unity videos linked from the URP profiling landing page: "Graphics rendering: Getting the best performance with Unity 6" (https://www.youtube.com/watch?v=Oc6T4hh5gaI) and "Performance tips and tricks from a Unity consultant" (https://www.youtube.com/watch?v=CmD8MVGkDxQ) (not watched; may hold measured post-processing examples)
+- URP 2D Renderer post-processing page: not found at manual/render-pipelines/universal-render-pipeline/2d/post-processing-2d (404); the 2D notes found are in HDR output (post off for SDR cameras), upscaling requirements (no temporal upscalers) and camera render order. A 2D-specific page is still a gap.
