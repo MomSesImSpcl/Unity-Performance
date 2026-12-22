@@ -553,3 +553,4 @@ Consolidated list: `research/fixes.md` (2026-12-12; 525 entries over 141 files: 
 
 
 - 2026-12-22 (Mark): the post-processing optimization task (Post Processing Optimization.txt) runs as a separate session like the shader one: one new branch from main, push but no merge until all is done; Unity slots are shared through the probes session (max 3 across sessions).
+- 2026-12-22 (Mark, probe throughput): the CPU lock is split (timed blocks exclusive; builds and compiles share 2 seats) and Unity slots go from 3 to 4. Timed blocks end early once the spread is tight (at least 5 rounds, last 5 within 5%; full count for close comparisons, bimodal or drifting results; warm-ups never shortened). New probes no longer build or time Mono players: IL2CPP and CoreCLR only; Mono figures already measured stay, and Mono is probed only when the question is about Mono itself (Editor, Mono-only behaviour). Rules in the probe checkpoint rules, "Lock v2".
