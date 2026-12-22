@@ -136,7 +136,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 
 ### HLC-F08: FXC and DXC give different numeric results for some intrinsics
 - Topics: correctness, compilation-variants, arithmetic
-- Claim: Unity 6.7 manual: DXC returns pi/2 for `atan2(0,0)` where FXC returns NaN; DXC rounds `round(0.5)` to 0.0 while FXC gives 1.0 for constants and 0.0 otherwise. DXC wiki: DXC always lowers `pow` to the log-multiply-exp form, while FXC can expand small constant exponents into multiplies, so edge inputs differ (`-HV 2016` restores FXC behaviour); DXC errors on out-of-bounds constant array indexing and on `[unroll]` loops whose trip count is unknown or too large, where FXC warns and keeps the loop. DXC rejects writes to cbuffer values (copy to a local first), `COLOR`/`VFACE` semantics, implicit vector truncation, `Texture2DMS` without sample count, and resources as function parameters.
+- Claim: Unity 6.7 manual: DXC returns pi/2 for `atan2(0,0)` where FXC returns NaN; DXC rounds `round(0.5)` to 0.0 while FXC gives 1.0 for constants and 0.0 otherwise. DXC wiki: DXC always lowers `pow` to the log-multiply-exp form, while FXC can expand small constant exponents into multiplies, so edge inputs differ: the wiki's example is `pow(x, 3)` at runtime `x = 0`, NaN on DXC and 0 on FXC, and negative bases give NaN through the log (`-HV 2016` restores FXC behaviour); DXC errors on out-of-bounds constant array indexing and on `[unroll]` loops whose trip count is unknown or too large, where FXC warns and keeps the loop. DXC rejects writes to cbuffer values (copy to a local first), `COLOR`/`VFACE` semantics, implicit vector truncation, `Texture2DMS` without sample count, and resources as function parameters.
 - Mechanism: different front ends and lowering; FXC is frozen.
 - Conditions: any shader built for both D3D11 (FXC) and D3D12-DXC, or using DXC keywords.
 - Applies to: D3D11/12; DXC on Vulkan/Metal; all stages
@@ -454,6 +454,62 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Verify: round-trip test values on CPU (`Mathf.FloatToHalf`) and GPU.
 - Evidence: E1 (D3D11.3 functional spec §22.13.1-2; Core RP 17.7.0 `ShaderLibrary/Packing.hlsl` lines 274-284)
 - Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none found.
+
+### HLC-F31: Core RP `Threading.hlsl`: portable wave operations with a groupshared fallback
+- Topics: wave-ops, compute, unity-compat
+- Claim: SRP Core 17.7.0 ships `ShaderLibrary/Threading.hlsl`, a `Threading::Wave` (and group) API that resolves to native SM6 wave intrinsics when `UNITY_HW_SUPPORTS_WAVE` is set (and, if `THREADING_WAVE_SIZE` is defined, when `UNITY_HW_WAVE_SIZE` matches it), and otherwise to a groupshared emulation; `THREADING_BLOCK_SIZE` (flattened group size) is required, `THREADING_FORCE_WAVE_EMULATION` forces the fallback for testing. Unity's Surface Cache and STP compute shaders use it. Separately, HDRP's scalarized light loop is gated on `PLATFORM_SUPPORTS_WAVE_INTRINSICS`, which the public PC/mobile API headers do not define (console headers do), so it is off on the default PC path.
+- Mechanism: one source, two implementations chosen by the wave keywords (F05).
+- Conditions: compute only; emulation costs groupshared space and barriers, so it is slower than native but correct everywhere.
+- Applies to: all Unity compute targets
+- Unity 6.7: available as is (include `Packages/com.unity.render-pipelines.core/ShaderLibrary/Threading.hlsl`; needs the Core RP package)
+- Implementation: `#define THREADING_BLOCK_SIZE 64`, `#pragma multi_compile _ UNITY_DEVICE_SUPPORTS_WAVE_ANY`, include `Threading.hlsl`, then use `Threading::Wave` methods (`Sum`, `PrefixSum`, `ReadLaneFirst`, ballots).
+- Correctness: define `THREADING_WAVE_SIZE` whenever the algorithm depends on a specific width; test with forced emulation.
+- Verify: run the keyword-on and forced-emulation variants and compare outputs.
+- Evidence: E1 (Core RP 17.7.0 `ShaderLibrary/Threading.hlsl` lines 3-46, `ThreadingSM6Impl.hlsl`; HDRP 17.7.0 `LightLoop.hlsl` line 8)
+- Sources: `<Unity install>/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Threading.hlsl`
+- Overlaps: none found; UGS may report the same file.
+
+### HLC-F32: Unity silences FXC warnings for narrowing and implicit vector truncation
+- Topics: correctness, unity-compat
+- Claim: `HLSLSupport.cginc` (6000.7.1f1) disables FXC warnings 3205 (conversion to a smaller type), 3206 (implicit vector truncation), 3568 (unknown pragma) and 3571 (`pow` of a possibly negative base) whenever the HLSL compiler is used. DXC instead requires explicit truncation (manual: replace `float a = uv.xy` style code).
+- Mechanism: legacy shaders compile cleanly, but genuine precision-loss and swizzle mistakes stay silent on the FXC path.
+- Conditions: shaders that include `HLSLSupport.cginc` (Built-In includes; URP/HDRP code includes it through Unity's shader preprocessing as well, unverified per pipeline).
+- Applies to: all FXC-based targets
+- Unity 6.7: available as is; re-enable locally with `#pragma warning (default : 3206)` (FXC syntax; unverified that Unity forwards it)
+- Implementation: write explicit swizzles and casts (`(int)x`, `v.xy`); compile once with DXC (`#pragma use_dxc`) as a lint pass even if shipping FXC.
+- Correctness: `float3 n = tex.Sample(...)` silently drops alpha; `int i = f` truncates toward zero.
+- Verify: temporary `#pragma use_dxc` build of the shader and read its errors.
+- Evidence: E1 (6000.7.1f1 `HLSLSupport.cginc` lines 122-128; 6.7 manual shader-dxc-compiler)
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reducing/shader-dxc-compiler
+- Overlaps: none found.
+
+### HLC-F33: WaveSize: a shader that names a wave size fails to load where that size is unavailable
+- Topics: wave-ops, compilation-variants, platform
+- Claim: SM6.6 `[WaveSize(n)]` declares that a compute shader needs one wave size: it must run at that size where supported and fails to load elsewhere. SM6.8 adds `[WaveSize(min, max, preferred)]` (powers of two 4-128): the shader loads if any size in the range is supported, and the preferred size is a hint. SM6.6 also adds 64-bit atomics, `IsHelperLane()`, derivatives and defined quad layout in compute, packed 8-bit intrinsics and `ResourceDescriptorHeap` indexing.
+- Mechanism: some algorithms (wave-sized reductions, ballots stored in 32 bits) are only correct at one width.
+- Conditions: use only with a fallback path; GPUs differ (NVIDIA 32, AMD RDNA 32/64, GCN 64, Intel and mobile various: DSK/MOB).
+- Applies to: D3D12 SM6.6/6.8; Vulkan via subgroup size control; compute
+- Unity 6.7: Unity exposes wave width through `UNITY_DEVICE_SUPPORTS_WAVE_<n>` variants with runtime selection; whether Unity emits `[WaveSize]` for them, and which shader model its DXC targets, is unverified; `#pragma require int64bufferatomics` covers 64-bit atomics
+- Implementation: prefer size-agnostic code (`WaveGetLaneCount`); if width matters, use a sized keyword plus a keyword-off fallback.
+- Correctness: a missing fallback means a shader that does not load on some GPUs.
+- Verify: test on GPUs with different native widths.
+- Evidence: E1 (DirectX-Specs HLSL Shader Model 6.6; hlsl-specs proposal 0013 Wave Size Range, status Completed)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/HLSL_ShaderModel6_6.html , https://microsoft.github.io/hlsl-specs/proposals/0013-wave-size-range/
+- Overlaps: none found.
+
+### HLC-F34: HLSL language status: what is standardized, what is still a proposal, and what Unity can use
+- Topics: unity-compat, compilation-variants
+- Claim: the HLSL proposals index (2026-12-22) lists Completed items such as Wave Size Range (0013), Expanded Comparison Sampling (0014), Conforming Literals (0017), DXIL Vectors (0030), SM69 Required Features (0044) and 16-bit isSpecialFloat (0038); Accepted but not necessarily shipped: Long Vectors (0026), Linear Algebra Matrix (0035), groupshared Arguments (0043), Group Wave Index (0048), Variable Group Shared Memory (0049); Under Review: Math Modes (0009); Under Consideration: Formalized Memory and Execution Model (0050), ByteAddressBuffer Alignment (0051), 8-bit integers (0055); Rejected: Cooperative Vectors (0029). The LLVM DirectX back end (Clang HLSL to DXIL, SM6.0+) is an official LLVM target focused on D3D12; DXC remains the production compiler.
+- Mechanism: HLSL has no ratified memory model or math-mode spec; behaviour is defined by DXC, DXIL and D3D specs.
+- Conditions: treat anything not Completed as future-facing; Unity 6.7 reaches only what its DXC integration exposes (F01, F04, F05), and FXC (SM5.0) for most targets.
+- Applies to: reference knowledge
+- Unity 6.7: FXC SM5 features everywhere; SM6 features only via DXC (production on D3D12, experimental on Vulkan/Metal); none of the Accepted/Under Review proposals
+- Implementation: none.
+- Correctness: do not rely on unformalized memory-ordering behaviour beyond D3D11.3 §7.14 (F18).
+- Verify: re-check the proposals index when a newer Unity changes its DXC version.
+- Evidence: E1 (hlsl-specs proposals index; LLVM DirectXUsage page)
+- Sources: https://microsoft.github.io/hlsl-specs/proposals/ , https://llvm.org/docs/DirectXUsage.html
 - Overlaps: none found.
 
 ## Rejected
