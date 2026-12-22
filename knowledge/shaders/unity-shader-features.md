@@ -8,7 +8,7 @@ Pragmas and keywords: [Unity shader compatibility](unity-shader-compatibility.md
 | :- | :- | :- | :- | :- |
 | Wave ops | `UNITY_DEVICE_SUPPORTS_WAVE_*` | D3D12; Vulkan, Metal experimental; not D3D11, WebGPU | keyword picked at runtime | keyword-off variant |
 | Native 16-bit | `UNITY_DEVICE_SUPPORTS_NATIVE_16BIT` | as wave ops | keyword at runtime | 32-bit variant |
-| Min precision | `half`; Shader Precision Model | all; desktop `half` = `float` unless Uniform | none | may run 32-bit |
+| Min precision | `half`; Shader Precision Model | all; desktop `half` 32-bit unless Unified | none | may run 32-bit |
 | Compute | `.compute`, target 4.5 | D3D11/12, Metal, Vulkan, GL 4.3, GLES 3.1, WebGPU; not WebGL, macOS GL | `supportsComputeShaders`, `ComputeShader.IsSupported` | fragment passes |
 | Async compute | `Graphics.ExecuteCommandBufferAsync` | D3D12, consoles | `supportsAsyncCompute` | graphics queue (automatic) |
 | Indirect | `DispatchIndirect`, `DrawProceduralIndirect` | compute APIs | `supportsIndirectArgumentsBuffer` | none |
@@ -20,8 +20,8 @@ Pragmas and keywords: [Unity shader compatibility](unity-shader-compatibility.md
 | int64 atomics | `require int64bufferatomics` | not WebGPU; others unverified | `ComputeShader.IsSupported` | 32-bit pairs |
 | Mesh shaders, bindless | none | - | - | compute + indirect; arrays |
 
-- **Wave ops**: Core RP enables them in compute only. Lane count is 4 to 128 and varies by vendor and shader: [HARD RULE] never size groups or loops from a fixed width without a size keyword.
-- **Async compute** pays only when overlapped passes load different units ([Desktop GPUs](gpu-desktop-architectures.md)). [HARD RULE] `GraphicsFence.passed` throws `NotSupportedException` without async compute; fences order queues, not CPU and GPU (use `AsyncGPUReadback`).
+- **Wave ops**: Core RP enables them in compute only; lane count 4 to 128 varies by vendor and shader: size and fallback rules in [wave intrinsics](wave-intrinsics.md).
+- **Async compute** pays only when overlapped passes load different units ([Desktop GPUs](gpu-desktop-architectures.md)); fence rules: [dispatch](compute-dispatch.md).
 - **Indirect** has no fallback: [HARD RULE] check the flag first. `supportsMultiDrawIndirect[CountBuffer]` gates multi-draws.
 - **Tessellation**: `UNITY_CAN_COMPILE_TESSELLATION` means it compiles, not that the device runs it.
 - **Framebuffer fetch** saves bandwidth only on tile GPUs in one merged pass: [Tile-based GPUs](gpu-tile-based.md).
