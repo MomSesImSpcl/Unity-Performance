@@ -11,3 +11,4 @@ locks in evals/content-preservation.json updated only for lines deliberately cha
 | rendering-engine/urp-settings-checklist.md | "Fast sRGB/Linear conversion: On" | CLR-F15 (crushes darks up to about 5 codes with Dithering or a user LUT) | add condition | open |
 | rendering-engine/urp-settings-checklist.md | "Grading Mode: Low Dynamic Range" | CLR-F03, F04, F10 (ACES/AgX run per pixel in LDR; coarse darks; HDR output forces HDR grading) | add condition | open |
 | authoring/post-processing-grading.md | "Volumes blend LUTs only if sizes match" | CLR-F05 (LUT textures never blend; a size mismatch switches the LUT off) | correct | open |
+| rendering-engine/urp-ao-ssr.md | "Low turns on Downsample" | DMR-F12 (17.7 source: Medium, the default, downsamples too) | correct to Low and Medium | open |
