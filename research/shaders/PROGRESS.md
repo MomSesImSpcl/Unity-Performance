@@ -46,7 +46,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | HLC | findings/HLC.md | done, 34 findings (9312af5) |
 | DSK | findings/DSK.md | done, 32 findings (7baf997; web figures via summarizing fetch: recheck before quoting) |
 | MOB | findings/MOB.md | done, 39 findings (82e8a2d; some PowerVR and Unity text via WebFetch summaries) |
-| ALG | findings/ALG.md | running |
+| ALG | findings/ALG.md | done, 27 findings (937eb05) |
 | PRF | findings/PRF.md | done, 30 findings (d47e6bb; RGP and roofline from search summaries) |
 | NUM | findings/NUM.md | running |
 | PRB | findings/PRB.md | waiting: compile-only Unity probes need a free slot (all 3 held by the probes session at 17:12Z) |

@@ -46,3 +46,7 @@ Collected from the domain reports; each findings file has its own open-questions
 - PRF gaps: GPU Recorder support per platform and in release players (Unity's test skips Windows players,
   UUM-138158), Render Graph merged-pass timing, DXIL and compute listings, Streamline counters; the
   benchmark template is not compiled.
+- Core RP `GPUSort` may give wrong results for counts that are not a power of two (ALG, source reading):
+  confirm with a Unity probe before any bug report or knowledge claim.
+- How HLSLcc and the Metal backend treat `globallycoherent`; hidden counter behaviour on Metal and Vulkan;
+  the Decoupled Fallback paper (SPAA 2025) unread (ALG).
