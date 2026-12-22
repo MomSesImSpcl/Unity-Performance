@@ -17,3 +17,5 @@ locks in evals/content-preservation.json updated only for lines deliberately cha
 | rendering-engine/startup-scene-transitions.md L20 | `ShaderVariantCollection.WarmUp` advice | CPU (6.7 manual advises against it on Vulkan, D3D12, Metal; use GraphicsStateCollection) | condition per API | open |
 | rendering-engine/post-processing.md L5 | default volumes evaluated "at scene load" | CPU-F (pipeline creation or explicit Set / `OnVolumeProfileChanged`) | reword | open |
 | measurement/profiling-tools.md | post-processing runs once for a stack | PRF (each camera with Post Processing ticked runs its own LUT, Bloom and Uber) | correct after PR #103 merges (it edits this file) | open |
+| platforms/web-graphics.md L12 | Strip Unused Post Processing Variants, no condition | CPU-F23 (drops effects enabled only at runtime) | add condition after PR #103 merges (it edits this file) | open |
+| rendering-engine/post-processing.md | "Disable Bloom High Quality Filtering" | URS-F08, FLT (HQ adds 13-tap prefilter and bicubic upsample; without it Quarter flickers) | condition it, after PP1 | open (PP1) |

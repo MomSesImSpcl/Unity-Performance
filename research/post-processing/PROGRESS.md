@@ -66,7 +66,7 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | CPU | done, 30 findings | a051808 |
 | PRF | done, 29 findings | 9d63361 |
 | TMP | done, 31 findings | 1fabaae |
-| Writer W4 | running | - |
+| Writer W4 | done: temporal-aa-upscaling, color-grading-tonemapping, postfx-platforms, postfx-diagnosis | 943a65e |
 | Writers W2, W3 | running (started ~22:40Z) | - |
 | Writer W1 | running | - |
 | DMR2 (decks: Jimenez 2014 DoF and motion blur, Abadie, Stachowiak SSR, Sousa 2013) | running | - |
