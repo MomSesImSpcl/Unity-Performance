@@ -16,7 +16,8 @@ format. Inputs: every finite half value in the range, or 20k to 200k float32 sam
 range is wide). Reference: float64 `math` functions on the rounded input. "Format floor" is the error of the
 exact function rounded to the format. Transcendentals are emulated as correctly rounded, so real GPUs can only
 be worse (D3D allows 2^-21 relative for rcp/rsq/exp and 8e-4 absolute for sincos). `pow` is emulated as
-`exp2(y * log2(x))`, the DXC lowering. Results below are labelled E2 and are CPU emulation, never GPU
+`exp2(y * log2(x))`, the DXC lowering. Two small add-ons (`quad_and_quant.py`, `tchou.py`) reuse the same
+helpers for F34-F36. Integer hashes are emulated with 32-bit masking and are bit-exact. Results below are labelled E2 and are CPU emulation, never GPU
 measurements; no GPU, driver or Unity run was involved.
 
 ## Sources reviewed
@@ -33,7 +34,9 @@ measurements; no GPU, driver or Unity run was involved.
 - Filament, Physically Based Rendering in Filament: https://google.github.io/filament/main/filament.html (retrieved 2026-12-22; no version on the page; licence not stated on the page, Filament repository is Apache-2.0; status partial: sections 4.4.1, 4.6, 4.8.3, 4.10, 4.12.1, punctual light attenuation, pre-exposed lights)
 - Fabian Giesen, A trip through the Graphics Pipeline 2011, part 7 (Z/stencil) and part 8 (pixel processing): https://fgiesen.wordpress.com/2011/07/08/a-trip-through-the-graphics-pipeline-2011-part-7/ , https://fgiesen.wordpress.com/2011/07/10/a-trip-through-the-graphics-pipeline-2011-part-8/ (retrieved 2026-12-22; dated 2011-07-08 and 2011-07-10; licence not stated; status done)
 - Sebastian Aaltonen, No Graphics API: https://www.sebastianaaltonen.com/blog/no-graphics-api/ (retrieved 2026-12-22; dated 2025-12-16; licence not stated; status partial: first 100k characters; the blog's only post)
-- D3D11.3 Functional Specification §22.13 (utof, ftou): https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (the HLC copy in the scratchpad, read 2026-12-22; CC BY 4.0 per repo; status partial: conversion instructions only)
+- Unity Core RP 17.7.0 `ShaderLibrary/Hashes.hlsl` and com.unity.shadergraph 17.7.0 `Editor/Data/Nodes/Procedural/Noise/*.cs`: same BuiltInPackages folder (read 2026-12-22; 17.7.0; Unity Companion License; status done for Hash_Tchou_2_1 and the Gradient Noise node)
+- Microsoft Learn, ddx: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-ddx (retrieved 2026-12-22; updated 2024-11-19; CC BY 4.0; done)
+- D3D11.3 Functional Specification §3.2.3.6 (FLOAT to UNORM), deriv_rtx_coarse/fine instructions, §22.13 (utof, ftou): https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (the HLC copy in the scratchpad, read 2026-12-22; CC BY 4.0 per repo; status partial: conversion instructions only)
 
 ## Findings
 
@@ -470,6 +473,76 @@ measurements; no GPU, driver or Unity run was involved.
 - Evidence: E1 (Drobot slides "Normal Storage Precision", his measurement, hardware not relevant)
 - Sources: https://michaldrobot.com/wp-content/uploads/2014/05/gcn_alu_opt_digitaldragons2014.pdf
 - Overlaps: UGS-F14 agrees.
+
+### NUM-F32: Replace math with a lookup texture only when the shader is ALU-bound and the table stays in cache
+- Topics: arithmetic, texture-sampling, memory-layout
+- Claim: Aaltonen (2025): NVIDIA and AMD recently doubled ALU rates and "most shaders today are not ALU bound"; GPU memory loads are slow relative to ALU, and wide raw loads beat texel loads in throughput and registers. DSK-F22: a table lookup trades ALU for memory and can lose when bandwidth-bound. Persson 2014: prefer `Load` over `Sample` when filtering is not needed. Lagarde's cost model treats VGPR count as more important than instruction count; a texture fetch also holds registers while it waits.
+- Mechanism: a LUT replaces a few full-rate MADs or one quarter-rate op with a texture instruction whose latency must be hidden by other waves.
+- Conditions: helps for genuinely expensive functions (multi-term BRDF integrals, scattering tables, 2D functions of two smooth parameters) on ALU-bound shaders; hurts for short polynomials or single transcendentals, on bandwidth-bound passes, and when the LUT lookup depends on a prior fetch (dependent read).
+- Applies to: all; all APIs; all stages
+- Unity 6.7: available as is (Texture2D LUTs; Unity's own pre-integrated FGD/DFG tables in Core RP/HDRP are examples of the "expensive function" case, not checked here)
+- Implementation: keep `FastACos`-class approximations in ALU; bake only functions that cost tens of instructions, at the smallest resolution that meets the error target, sampled with `SampleLevel(..., 0)` or `Load`.
+- Correctness: LUT resolution and bilinear filtering add their own error; measure it like an approximation (F11).
+- Verify: GPU capture: ALU vs texture-unit utilization before and after (PRF domain).
+- Evidence: E1 (Aaltonen post; Persson 2014 slide 42; Lagarde cost-model notes); E0 for the general crossover (no measurement)
+- Sources: https://www.sebastianaaltonen.com/blog/no-graphics-api/ ; https://www.slideshare.net/DevCentralAMD/lowlevel-shader-optimization-for-nextgen-and-dx11-by-emil-persson
+- Overlaps: knowledge/rendering-engine/gpu-load.md ("avoid per-pixel recomputation (do it per vertex or via a LUT where possible)") states a condition-free rule; these sources make it conditional on the shader being ALU-bound. Flag for the coordinator.
+
+### NUM-F33: Moving math to the vertex shader is not free: interpolation costs ALU per float
+- Topics: shader-stages, arithmetic
+- Claim: Persson 2014 (GCN): attribute interpolation is done by the pixel shader at 2 ALU per float (`nointerpolation` 1 ALU), packing varyings "does nothing" on GCN, `SV_Position` comes preloaded, and an FP32-to-FP16 conversion costs 1 ALU per 2 floats. So moving a computation that is cheaper than about 2 ALU per output component from the pixel to the vertex shader saves nothing on GCN, and adds a varying.
+- Mechanism: GCN reads vertex attributes from LDS and interpolates with barycentrics in the pixel shader (Drobot's "manual interpolation" slides say the same).
+- Conditions: per-vertex work pays when the per-pixel computation is long (lighting terms, several transcendentals) and varies linearly enough across the triangle; it loses for one or two MADs, and on dense meshes where vertices approach pixels.
+- Applies to: AMD GCN (stated); other GPUs interpolate in fixed-function or similar ways (not verified here); all APIs; vertex and fragment stages
+- Unity 6.7: available as is (`nointerpolation` modifier in HLSL; Shader Graph custom interpolators, which pack into float vectors: UGS-F25)
+- Implementation: keep short math per pixel; pass `nointerpolation` for flat per-triangle values.
+- Correctness: per-vertex results interpolate linearly; non-linear functions (normalize, pow, specular) differ visibly from per-pixel evaluation.
+- Verify: RGA ISA counts of `v_interp_*` instructions; GPU timing.
+- Evidence: E1 (Persson 2014 slides 11, 17, 18; Drobot 2014 interpolation slides)
+- Sources: https://www.slideshare.net/DevCentralAMD/lowlevel-shader-optimization-for-nextgen-and-dx11-by-emil-persson ; https://michaldrobot.com/wp-content/uploads/2014/05/gcn_alu_opt_digitaldragons2014.pdf
+- Overlaps: knowledge/rendering-engine/gpu-load.md "do it per vertex": conditional, same flag as F32.
+
+### NUM-F34: Manual UNORM quantization must round: `uint(x * 255)` truncates with -0.5 LSB bias
+- Topics: precision, memory-layout, correctness
+- Claim: D3D11.3 §3.2.3.6: the hardware FLOAT to UNORM conversion (render target or typed UAV write) clamps (NaN to 0), scales by 2^n - 1, adds 0.5 and truncates, with 0.6 ULP tolerance; but shader `ftou`/`ftoi` (the `uint()` cast) always rounds toward zero (§22.13.4). E2: packing with `uint(x * 255)` gives max error 1.0 LSB and mean bias -0.5 LSB, and only x = 1.0 reaches 255 (0.99999994 gives 254); `uint(x * 255 + 0.5)` gives 0.5 LSB max and no bias.
+- Mechanism: the cast truncates; the hardware format conversion rounds.
+- Conditions: any manual bit packing (`PackFloatToR8G8B8`-style code, G-buffer packing into `uint`, compute writes to `RWByteAddressBuffer`), and any comparison of manually packed data with hardware-converted data.
+- Applies to: all; D3D documented, `uint()` truncation is C semantics on every API; all stages
+- Unity 6.7: available as is; Core RP `Packing.hlsl` packers (UGS-F14) should be preferred over hand-written ones (their rounding not re-checked here)
+- Implementation: `uint q = (uint)(saturate(x) * 255.0 + 0.5);` and unpack with `q * (1.0 / 255.0)`.
+- Correctness: `saturate` first: NaN becomes 0 on D3D and negative inputs would wrap; values above 1 would overflow into the next field.
+- Verify: round-trip all 256 codes through pack and unpack in a test compute shader.
+- Evidence: E1 (D3D11.3 spec §3.2.3.6, §22.13.4); E2 (CPU emulation, not GPU)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: HLC-F30 (f32tof16 packing) does not cover UNORM rounding; complements it.
+
+### NUM-F35: Coarse vs fine derivatives, and Unity's quad-read fallback built on `ddx_fine`
+- Topics: shader-stages, wave-ops, precision
+- Claim: D3D11.3: `deriv_rtx_coarse` computes one x/y derivative pair per 2x2 quad, with vendor-chosen rows and columns; `deriv_rtx_fine` gives each pixel the delta of its own row and column; the quad alignment over a primitive is unspecified. Microsoft's `ddx` page does not say whether plain `ddx` is coarse or fine. Core RP `Common.hlsl` emulates `QuadReadAcrossX/Y/Diagonal` without SM6 quad intrinsics as `value - ddx_fine(value) * (+-1)`. E2: that reconstruction is exact for 83% of same-magnitude [0,1) pairs and has error up to about 1.2e-7 times the larger magnitude; for a value near 1 next to one near 1e4 it is almost never exact (error up to 7e-4 absolute). Integer-valued floats below 2^24 come back exactly.
+- Mechanism: `a + (b - a)` rounds once in the subtraction and once in the addition.
+- Conditions: the fallback is a cheap neighbour exchange for pixel shaders on targets without wave/quad intrinsics; use it for similar-magnitude data or integer IDs; it needs all four quad lanes and uniform control flow, like any derivative (F28).
+- Applies to: all GPUs; SM5 `ddx_fine` (D3D11+, Vulkan, Metal equivalents); pixel stage only
+- Unity 6.7: available as is (`QuadReadAcrossX` etc. in Core RP `Common.hlsl`, native on platforms defining `INTRINSIC_QUAD_SHUFFLE`)
+- Implementation: `float n = QuadReadAcrossX(v, uint2(positionCS.xy));` in uniform flow, before any `discard`.
+- Correctness: use `ddx_fine` when the result must belong to the current pixel's row (edge detection, quad exchange); `ddx_coarse` or plain `ddx` may use another row.
+- Verify: debug view comparing the exchanged value with a neighbour fetched from a full-screen buffer.
+- Evidence: E1 (D3D11.3 spec deriv_rtx_coarse/fine; Microsoft Learn ddx, updated 2024-11-19; Core RP 17.7.0 `Common.hlsl` lines 525-542); E2 (CPU emulation of the arithmetic, not GPU)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm ; https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-ddx
+- Overlaps: HLC-F17 (helper lanes and quad ops) agrees.
+
+### NUM-F36: Shader Graph's noise hashes (`Hash_Tchou_*`) are cheap but weakly mixed, reach 1.0, and collide in half above 2048
+- Topics: algorithms, precision, shader-graph
+- Claim: Core RP `Hashes.hlsl` `Hash_Tchou_2_1_uint` (comment "~6 alu (2 mul)") is used by Shader Graph's Gradient Noise, Simple Noise and Voronoi nodes. E2 avalanche on the 24 bits the float wrappers keep: mean flip probability 0.38-0.40 (ideal 0.5), and some input/output bit pairs never or always flip, even for low input bits (pcg: 0.500, worst 0.08). The float wrappers return `(r >> 8) / 0xFFFFFF`, so 1.0 is reachable (once per 2^24 calls). The Gradient Noise node computes `p = UV * Scale`, `floor(p)` and `frac(p)` in `$precision`; in real half, `frac(p)` has only 16 positions per cell at p >= 64, 2 at p >= 512 and none at p >= 1024 (the noise turns constant), and the `_half` hash wrappers see only every second integer above 2048 (E2: 1,025 distinct of 2,048 in [2048, 4096)).
+- Mechanism: one multiply-xorshift-multiply round; half has 11 significant bits.
+- Conditions: adequate for decorrelated noise gradients at small coordinates, where Unity chose speed; not for statistically sensitive sampling (stochastic effects, Monte Carlo); in half, keep `UV * Scale` well below 64 or switch the node to Single.
+- Applies to: all; all APIs; all stages
+- Unity 6.7: available as is (Shader Graph noise nodes; Graph precision Half selects the `_half` wrapper on mobile: UGS-F22)
+- Implementation: set noise nodes (or the graph) to Single precision when UV times Scale can exceed about 64 on half devices; for quality-critical randomness use a Custom Function with pcg (F07).
+- Correctness: same [0,1] caveat as F06 if the value indexes an array.
+- Verify: noise at UV x scale above 2048 on a half device; histogram test.
+- Evidence: E2 (CPU integer emulation; bit-exact on GPUs); E1 (source and node usage)
+- Sources: Core RP 17.7.0 `ShaderLibrary/Hashes.hlsl`; com.unity.shadergraph 17.7.0 `Editor/Data/Nodes/Procedural/Noise/GradientNoiseNode.cs` (lines 83-102), `SimpleNoiseNode.cs`, `VoronoiNode.cs`
+- Overlaps: refines UGS-F29 (lists the op count, not the quality); knowledge/authoring/shaders-water-refraction.md and shaders-raymarch-noise.md use these nodes without precision notes.
 
 ## Rejected
 - "Polynomial approximations are always faster than the intrinsic": rejected. Lagarde's own counts show `atan` native at 23 instructions versus 14-16 for approximations, a modest gain, and Aaltonen states most shaders are not ALU-bound; gains exist only when a capture shows ALU or SFU limits (F13).
