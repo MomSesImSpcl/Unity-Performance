@@ -2038,47 +2038,47 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z840 | Preshing, LockCompetition.zip | http://preshing.com/files/LockCompetition.zip | todo | source of the 2011 benchmark behind Z798-F01; license not stated, not downloaded (found by Z798) |
 
-| Z841 | annulusgames/uPools | https://github.com/annulusgames/uPools | todo | CT1 (a) perf: GameObject, generic, UniTask-async and Addressables pools; probe: add to V46 P1 (rent/return ns and B); Unity 2019.4+, MIT, pushed 2024-07-06 |
+| Z841 | annulusgames/uPools | https://github.com/annulusgames/uPools | done | Z841-F01, Z841-F02 (source read e11ce9c1: unbounded Stack, hierarchy walk per Rent/Return, child OnReturn question, AssetReference ctors throw, real minimum 2021.2); probe additions in V46 P1; CT1 (a) perf: GameObject, generic, UniTask-async and Addressables pools; probe: add to V46 P1 (rent/return ns and B); Unity 2019.4+, MIT, pushed 2024-07-06 |
 
-| Z842 | annulusgames/BurstLinq | https://github.com/annulusgames/BurstLinq | todo | CT1 (a) perf: Burst LINQ aggregates over arrays, List, NativeArray, Span (Unity analogue of SimdLinq, J02); probe: add to L1 against ZLinq, System.Linq, hand loop, Burst job, incl. first-call cost; Unity 2020.1+, MIT, pushed 2024-03-21 |
+| Z842 | annulusgames/BurstLinq | https://github.com/annulusgames/BurstLinq | done | Z841-F03 (source read fc354905: Burst direct call per call, empty Sum throws, unchecked, FloatMode.Fast); probe additions in V50 L1b; CT1 (a) perf: Burst LINQ aggregates over arrays, List, NativeArray, Span (Unity analogue of SimdLinq, J02); probe: add to L1 against ZLinq, System.Linq, hand loop, Burst job, incl. first-call cost; Unity 2020.1+, MIT, pushed 2024-03-21 |
 
-| Z843 | annulusgames/ZeroMessenger | https://github.com/annulusgames/ZeroMessenger | todo | CT1 covered: queued in probe V46 E2 (events, against V43 E1); README/source read with the probe; MIT, pushed 2025-02-17 |
+| Z843 | annulusgames/ZeroMessenger | https://github.com/annulusgames/ZeroMessenger | done | Z841-F04 (source read 59baa7c7: two locks per Publish, linked-list handlers, one object per subscribe); V46 E2 additions; CT1 covered: queued in probe V46 E2 (events, against V43 E1); README/source read with the probe; MIT, pushed 2025-02-17 |
 
-| Z844 | annulusgames/Alchemy | https://github.com/annulusgames/Alchemy | todo | CT1 covered: queued in probe V49 S2 (serialization part only); MIT, pushed 2026-11-20 |
+| Z844 | annulusgames/Alchemy | https://github.com/annulusgames/Alchemy | done | Z841-F05 (source read 0643efa7, serialization part: JSON per field via Unity.Serialization; 6.6 native Dictionary as third S2 candidate); CT1 covered: queued in probe V49 S2 (serialization part only); MIT, pushed 2026-11-20 |
 
-| Z845 | annulusgames/EntitiesEvents | https://github.com/annulusgames/EntitiesEvents | todo | CT1 (a) perf: inter-system events for Unity ECS (Burst); probe approved (Mark 2026-12-22, batch V51): against singleton DynamicBuffer queue and ECB event entities, 1k/100k events per frame, Entities 6.7 compile check; Unity 2022.3+, MIT, pushed 2023-11-27 |
+| Z845 | annulusgames/EntitiesEvents | https://github.com/annulusgames/EntitiesEvents | done | Z841-F06, Z841-F07 (source read 646b25b9: managed SystemBase per type, parallel write races, EnsureCapacity infinite loop, recursive iterator, uint wrap); V51 EE correctness checks; CT1 (a) perf: inter-system events for Unity ECS (Burst); probe approved (Mark 2026-12-22, batch V51): against singleton DynamicBuffer queue and ECB event entities, 1k/100k events per frame, Entities 6.7 compile check; Unity 2022.3+, MIT, pushed 2023-11-27 |
 
-| Z846 | annulusgames/ComponentCacheGenerator | https://github.com/annulusgames/ComponentCacheGenerator | todo | CT1 (a) perf: source generator for GetComponent caches of [RequireComponent] types; no probe, read generated code; Unity 2022.2+, MIT, pushed 2024-02-23 |
+| Z846 | annulusgames/ComponentCacheGenerator | https://github.com/annulusgames/ComponentCacheGenerator | done | Z841-F08 (source read f25fb268: same cache as hand Awake; generated Awake hides base Awake; no probe); CT1 (a) perf: source generator for GetComponent caches of [RequireComponent] types; no probe, read generated code; Unity 2022.2+, MIT, pushed 2024-02-23 |
 
-| Z847 | annulusgames/Arch.Unity | https://github.com/annulusgames/Arch.Unity | todo | CT1 (a) perf: Arch ECS integration incl. Arch queries in C# jobs; probe: add to V47 A2 as the Unity route; Unity 2022.2+, Burst 1.6+, MIT, pushed 2025-09-10 |
+| Z847 | annulusgames/Arch.Unity | https://github.com/annulusgames/Arch.Unity | done | Z841-F09 (source read e32b48d9: per-chunk per-component scheduling work, safety handle per GetNativeArray never released); V47 A2 addition; CT1 (a) perf: Arch ECS integration incl. Arch queries in C# jobs; probe: add to V47 A2 as the Unity route; Unity 2022.2+, Burst 1.6+, MIT, pushed 2025-09-10 |
 
-| Z848 | annulusgames/LucidAudio | https://github.com/annulusgames/LucidAudio | todo | CT1 (a) perf: simple audio player; probe (small): against PlayOneShot and a hand AudioSource pool, ns and B per play; Unity 2019.4+, MIT, pushed 2024-02-08 |
+| Z848 | annulusgames/LucidAudio | https://github.com/annulusgames/LucidAudio | done | Z841-F10 (source read 97baab11: AudioPlayer per play, per-frame AudioSource writes per sound); V50 AU1 addition; CT1 (a) perf: simple audio player; probe (small): against PlayOneShot and a hand AudioSource pool, ns and B per play; Unity 2019.4+, MIT, pushed 2024-02-08 |
 
-| Z849 | annulusgames/UnityPhysics2DPlugin | https://github.com/annulusgames/UnityPhysics2DPlugin | todo | CT1 (a) perf: pseudo-2D constraints for Unity Physics (DOTS), 0.1.0; Ph1/Ph2 candidate is a question for Mark; Unity 2022.3+, MIT, pushed 2023-10-22 |
+| Z849 | annulusgames/UnityPhysics2DPlugin | https://github.com/annulusgames/UnityPhysics2DPlugin | done | Z841-F11 (source read c41f0c3e: 3D physics world 10 with flatten jobs, two sync points per step; circle/box/capsule only); V50 Ph3; CT1 (a) perf: pseudo-2D constraints for Unity Physics (DOTS), 0.1.0; Ph1/Ph2 candidate is a question for Mark; Unity 2022.3+, MIT, pushed 2023-10-22 |
 
-| Z850 | annulusgames/TweenPlayables | https://github.com/annulusgames/TweenPlayables | todo | CT1 (a) use: tween tracks and clips for Timeline; no probe; Unity 2020.1+, MIT, pushed 2024-03-28 |
+| Z850 | annulusgames/TweenPlayables | https://github.com/annulusgames/TweenPlayables | done | Z841-F13 (source read c7e219e8: mixer evaluates every clip per frame); CT1 (a) use: tween tracks and clips for Timeline; no probe; Unity 2020.1+, MIT, pushed 2024-03-28 |
 
-| Z851 | annulusgames/DebugUI | https://github.com/annulusgames/DebugUI | todo | CT1 (a) use: framework for debugging tools on UI Toolkit; no probe; Unity 2022.1+, MIT, pushed 2024-08-17 |
+| Z851 | annulusgames/DebugUI | https://github.com/annulusgames/DebugUI | done | Z841-F12 (source read eadce6b0: pollers keep running after window detach, ships in release); CT1 (a) use: framework for debugging tools on UI Toolkit; no probe; Unity 2022.1+, MIT, pushed 2024-08-17 |
 
-| Z852 | annulusgames/EnhancedOnScreenStick | https://github.com/annulusgames/EnhancedOnScreenStick | todo | CT1 (a) use: virtual joystick for Input System and uGUI; no probe; Unity 2020.1+, MIT, pushed 2024-03-31 |
+| Z852 | annulusgames/EnhancedOnScreenStick | https://github.com/annulusgames/EnhancedOnScreenStick | done | Z841-F14 (source read 46bf30ea: event-driven, no Update); CT1 (a) use: virtual joystick for Input System and uGUI; no probe; Unity 2020.1+, MIT, pushed 2024-03-31 |
 
-| Z853 | annulusgames/UnityProgressBar | https://github.com/annulusgames/UnityProgressBar | todo | CT1 (a) use: uGUI progress bars; no probe; Unity 2019.1+, MIT, pushed 2024-04-06 |
+| Z853 | annulusgames/UnityProgressBar | https://github.com/annulusgames/UnityProgressBar | done | Z841-F14 (source read 3c194003: setter without change check); CT1 (a) use: uGUI progress bars; no probe; Unity 2019.1+, MIT, pushed 2024-04-06 |
 
-| Z854 | annulusgames/UnityEditorIcons | https://github.com/annulusgames/UnityEditorIcons | todo | CT1 (a) use: Editor, built-in icons as properties; no probe; Unity 2019.4+, MIT, pushed 2023-01-08 |
+| Z854 | annulusgames/UnityEditorIcons | https://github.com/annulusgames/UnityEditorIcons | done | Z841-F14 (source read 214bbe66: Editor only, no performance behaviour); CT1 (a) use: Editor, built-in icons as properties; no probe; Unity 2019.4+, MIT, pushed 2023-01-08 |
 
-| Z855 | annulusgames/CsprojLangVersionProcessor | https://github.com/annulusgames/CsprojLangVersionProcessor | todo | CT1 (a) use: Editor, sets LangVersion in generated .csproj (same job as Z496 CsprojModifier; J06-F28); no probe; Unity 2022.2+, MIT, pushed 2024-03-26 |
+| Z855 | annulusgames/CsprojLangVersionProcessor | https://github.com/annulusgames/CsprojLangVersionProcessor | done | Z841-F14 (source read 587d33cb: IDE-only LangVersion rewrite); CT1 (a) use: Editor, sets LangVersion in generated .csproj (same job as Z496 CsprojModifier; J06-F28); no probe; Unity 2022.2+, MIT, pushed 2024-03-26 |
 
-| Z856 | annulusgames/ChainingAssertion-Unity | https://github.com/annulusgames/ChainingAssertion-Unity | todo | CT1 (a) use: assertions for the Unity Test Framework (README: AsDynamic fails on IL2CPP); no probe; Unity 2019.2+, MIT, pushed 2024-01-08 |
+| Z856 | annulusgames/ChainingAssertion-Unity | https://github.com/annulusgames/ChainingAssertion-Unity | done | Z841-F14 (source read 233a62d4: AsDynamic not on IL2CPP); CT1 (a) use: assertions for the Unity Test Framework (README: AsDynamic fails on IL2CPP); no probe; Unity 2019.2+, MIT, pushed 2024-01-08 |
 
-| Z857 | annulusgames/TypeScriptImporter | https://github.com/annulusgames/TypeScriptImporter | todo | CT1 (a) use: Editor importer, .ts to JavaScript or Lua (needs TypeScript, TypeScriptToLua); near V47 L2; no probe; Unity 2021.3+, MIT, pushed 2025-01-11 |
+| Z857 | annulusgames/TypeScriptImporter | https://github.com/annulusgames/TypeScriptImporter | done | Z841-F13 (source read 615db493: GetAllAssetPaths per import, whole-project npx tsc per .ts, blocking); CT1 (a) use: Editor importer, .ts to JavaScript or Lua (needs TypeScript, TypeScriptToLua); near V47 L2; no probe; Unity 2021.3+, MIT, pushed 2025-01-11 |
 
-| Z858 | annulusgames/unity-script-templates | https://github.com/annulusgames/unity-script-templates | todo | CT1 (a) use: script templates; no probe; MIT, pushed 2023-11-17 |
+| Z858 | annulusgames/unity-script-templates | https://github.com/annulusgames/unity-script-templates | done | Z841-F14 (source read a7c14ff7: empty Update in template, [BurstCompile] on SystemBase has no effect); CT1 (a) use: script templates; no probe; MIT, pushed 2023-11-17 |
 
 | Z859 | annulusgames, other repositories | https://github.com/orgs/annulusgames/repositories | skipped | CT1: TweenPerformance (covered: S01-F01 README read, V43 T1 measured). ECS-Breakout-Sample and UGUIAnimationSamples re-triaged 2026-12-22 (Z923, Z924). Archived, excluded: LucidInput, LucidRandom, LucidEditor, UnityCodeGen, SceneSystem, MagicTween, NavStack |
 
-| Z860 | bartofzo/NativeTrees | https://github.com/bartofzo/NativeTrees | todo | CT1 covered: queued in probe V46 N2; Unity 2021.3+, MIT, pushed 2024-04-02 |
+| Z860 | bartofzo/NativeTrees | https://github.com/bartofzo/NativeTrees | done | Z841-F17 (source read c5a6a15f: two hash maps, no remove/update, single-threaded insert, AABB per overlapped leaf); V46 N2 additions; CT1 covered: queued in probe V46 N2; Unity 2021.3+, MIT, pushed 2024-04-02 |
 
-| Z861 | bartofzo/BlobHashMaps | https://github.com/bartofzo/BlobHashMaps | todo | CT1 (a) perf: read-only (multi)hash maps in BlobAssets, README claims 20-30% faster than NativeHashMap; probe approved (Mark 2026-12-22, batch V51): lookups in a Burst job against NativeHashMap and NativeParallelMultiHashMap, build cost, Entities 6.7 compile check; MIT, pushed 2023-01-09 |
+| Z861 | bartofzo/BlobHashMaps | https://github.com/bartofzo/BlobHashMaps | done | Z841-F18 (source read 2f25967b: old NativeHashMap layout in BlobArrays, load factor <= 1/2, Entities 0.51); V51 BH additions; CT1 (a) perf: read-only (multi)hash maps in BlobAssets, README claims 20-30% faster than NativeHashMap; probe approved (Mark 2026-12-22, batch V51): lookups in a Burst job against NativeHashMap and NativeParallelMultiHashMap, build cost, Entities 6.7 compile check; MIT, pushed 2023-01-09 |
 
 | Z862 | Dreaming381/Latios-Framework | https://github.com/Dreaming381/Latios-Framework | todo | CT1 covered in part: Psyshock and Kinemation queued in probe V49 L3; Mark 2026-12-22: QVVS Transforms, Myri, Calligraphics join V49 L3, Core RNG joins the RNG item, Calci, LifeFX, Unika source reads only; same row: Latios-Framework-Source-Generators, HarfbuzzUnity; 0.16.8, Unity 6000.3+, Entities 1.4.8, Unity Companion License, pushed 2026-12-13 |
 
@@ -2202,9 +2202,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z922 | nuskey8, other repositories | https://github.com/nuskey8 | skipped | CT1: Tacos (salsa-style incremental computation, net10.0+, no game, Editor or Unity use stated), McpToolkit (MCP framework, net8.0+, would run as an external process, Unity use not stated), gitignore-cli (generic CLI); 42 repos in other languages or plumbing (list in CT1.md). Re-triaged 2026-12-22: UnityPhysicsCollisionEventsExample (Z942), CoreCLR-player-only libraries (Z943-Z946). 28 forks, 2 archived excluded |
 
-| Z923 | annulusgames/ECS-Breakout-Sample | https://github.com/annulusgames/ECS-Breakout-Sample | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): breakout sample game in Unity ECS; reading only; MIT, pushed 2023-10-14 |
+| Z923 | annulusgames/ECS-Breakout-Sample | https://github.com/annulusgames/ECS-Breakout-Sample | done | Z841-F15 (source read 32333d6c: immediate Complete plus Playback per events system); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): breakout sample game in Unity ECS; reading only; MIT, pushed 2023-10-14 |
 
-| Z924 | annulusgames/UGUIAnimationSamples | https://github.com/annulusgames/UGUIAnimationSamples | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): uGUI animation examples with LitMotion and UniTask; reading only; Unlicense, pushed 2024-02-09 |
+| Z924 | annulusgames/UGUIAnimationSamples | https://github.com/annulusgames/UGUIAnimationSamples | done | Z841-F15 (source read 343c8110: LitMotion usage; BindToText rents ArrayPool per frame); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): uGUI animation examples with LitMotion and UniTask; reading only; Unlicense, pushed 2024-02-09 |
 
 | Z925 | Dreaming381/ATAR | https://github.com/Dreaming381/ATAR | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Latios open project #2 (game); Latios 0.6, Unity 2020.3.30f1, outdated APIs; reading only; MIT, pushed 2022-09-27 |
 
