@@ -16,6 +16,8 @@
 - Mitchell, "Volumetric Light Scattering as a Post-Process", GPU Gems 3 ch. 13: https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process (retrieved 2026-12-22; revision online edition; licence not stated (book free online); status done)
 - Jump flooding algorithm: https://en.wikipedia.org/wiki/Jump_flooding_algorithm and Rong and Tan project page https://www.comp.nus.edu.sg/~tants/jfa.html (retrieved 2026-12-22; licence CC BY-SA (Wikipedia), "(c) NUS" (project page); status done)
 - Unity HDRP 17.7 distortion and URP opaque texture downsampling: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.RenderGraph.cs`, `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
+- McGuire and Mara, "Efficient GPU Screen-Space Ray Tracing", JCGT 3(4) 2014: https://jcgt.org/published/0003/04/04/paper.pdf (retrieved 2026-12-22 as PDF into a scratchpad folder, text extracted, nothing executed; revision as published; licence CC BY-ND 3.0; status done)
+- Unity URP 17.7 decals and fog include: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/DecalRendererFeature.cs`, `ShaderLibrary/Fog.hlsl` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
 
 ## Findings
 
@@ -239,6 +241,78 @@
 - Evidence: E4 (source).
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.RenderGraph.cs:296-323`, `:2229-2238`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs:207-218`, `:452`.
 - Overlaps: urp-tile-vrs-depth-fetch.md (opaque texture forces a store on Tile-Only) agrees.
+
+### DMR-F19: Screen-space ray marching: a perspective-correct 2D DDA visits each pixel once; cost is linear in iterations until hit or max distance
+- Topics: screen-space
+- Claim: McGuire and Mara 2014 march the reflected ray as a thin line rasterized in screen space (perspective-correct interpolation of depth), so samples land on unique adjacent pixels instead of clumping near the camera or skipping far pixels as uniform 3D steps do. Quality levers: stride (skip pixels; recommended above 1 only for rough surfaces), jitter (hides stride banding), maxSteps (worst-case bound), maxDistance (camera-space), thickness. Measured at 1920x1080, a diagonal ray for 25 loop iterations at every pixel: 1.2 ms on GeForce Titan, 6.4 ms on GeForce 650M (laptop); reflections in ripply water 2 ms at 1080p on 650M. 25 rays per pixel for AO/GI cost about 30 ms: one ray per pixel is the real-time budget.
+- Mechanism: each iteration is one dependent depth fetch, so cost = pixels x iterations; Hi-Z traversal (DMR-F06, F07) reduces iterations on long rays at the price of building a depth pyramid.
+- Conditions: limit tracing to pixels that need it (smoothness threshold, DMR-F06) and run at half resolution; short maxDistance and maxSteps bound the worst case but cut long reflections (fade them, DMR-F07). Thickness too small misses thin objects, too large gives false hits.
+- Applies to: all pipelines; all GPUs; all APIs (paper code GLSL).
+- Unity 6.7: URP SSR Linear marching and HDRP SSR are built in; the DDA variant is custom.
+- Verify: GPU time vs Max Ray Steps and resolution; image diff at grazing angles.
+- Evidence: E2 (paper measurements; 2014 hardware, driver not stated).
+- Sources: McGuire and Mara 2014, sections 2-4 (algorithm, listing parameters) and section 5 (results, timings).
+- Overlaps: urp-ao-ssr.md (fewer steps, lower resolution presets) agrees.
+
+### DMR-F20: Screen space decals: URP picks DBuffer on desktop and console, Screen Space on mobile and GL; normal reconstruction costs 1, 5 or 9 depth taps
+- Topics: screen-space, unity-compat, mobile
+- Claim: URP Decal renderer feature with Technique Automatic chooses: OpenGL/GLES -> Screen Space (Forward) or GBuffer (Deferred); non-mobile shader API and not WebGL -> DBuffer; else Screen Space or GBuffer. DBuffer needs 4 MRTs and is invalid on OpenGL; it renders decals into extra targets after the depth-normals prepass that lit shaders then read. Screen Space draws decals after opaques reconstructing position from depth; its Normal Blend Low/Medium/High reconstructs normals from 1/5/9 depth samples (default Low).
+- Mechanism: DBuffer adds a prepass and 3-4 full-screen targets (bandwidth) but decals modify material inputs before lighting; Screen Space blends on the lit colour with no extra targets, cheaper on tile-based GPUs.
+- Conditions: DBuffer forces the depth-normals prepass and costs bandwidth on mobile; Screen Space cannot change lighting inputs fully (normals blend only approximately). Higher Normal Blend multiplies depth taps per decal pixel; overlapping decals multiply overdraw.
+- Applies to: URP; desktop vs mobile; all APIs except DBuffer on OpenGL.
+- Unity 6.7: built in (Decal renderer feature: Technique, Normal Blend; Decal Projector).
+- Verify: Frame Debugger for DBuffer render pass and target count; GPU time vs Normal Blend.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/DecalRendererFeature.cs:31-67`, `:226-251`, `:300-350`, `:362-373`.
+- Overlaps: authoring/shaders-urp-features (if it lists decals) to be checked by the coordinator.
+
+### DMR-F21: Temporal accumulation lets screen-space effects take 1/4 to 1/16 of the samples per frame; its costs are a history target, motion vectors and ghosting
+- Topics: temporal, screen-space
+- Claim: Unity 6.7's screen-space effects pair sparse per-frame sampling with a history: URP GTAO rotates directions over 6 angles and 4 offsets and accumulates in "GTAO Temporal" (motion vectors required; history length and ghost rejection exposed), URP SSR has "SSR - Temporal Filtering" with a colour history, URP Volumetric Fog uses reprojection by default, FidelityFX SSSR spends more rays only where temporal variance is high, XeGTAO relies on the engine's TAA. Each adds a persistent history target per camera (per eye in XR multipass), a reprojection pass and a dependency on correct motion vectors.
+- Mechanism: noise averages over N frames, so 1 sample per frame approximates N samples once converged; history rejection (neighbourhood clamp, depth or normal test) trades ghosting for noise.
+- Conditions: helps steady cameras and 60+ fps; hurts after cuts and disocclusion (noisy for a few frames), on fast-moving thin objects (ghost trails) and at low frame rates (slow convergence visible). Without motion vectors for an object, its AO or reflection smears; animated textures need a reactive mask or lower history weight.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in per effect (URP SSAO Temporal Filter, URP SSR temporal pass, URP fog Denoising Mode, HDRP AO/SSR/volumetric temporal options).
+- Verify: toggle the temporal option and compare sample counts needed for equal noise; capture a disocclusion with RenderDoc or frame stepping.
+- Evidence: E4 (Unity source as cited in F07, F12, F15) and E1 (vendor docs F05, F06).
+- Sources: see DMR-F05, F06, F07, F12, F15.
+- Overlaps: TMP domain (TAA history and clamping) holds the general rules; this finding is the per-effect view.
+
+### DMR-F22: Half- or quarter-resolution screen-space effects need an edge-aware upsample; bilinear is cheaper but leaks across depth edges
+- Topics: downsampling, screen-space, filtering
+- Claim: Unity 6.7 exposes the trade per effect: URP SSR Upscaling Method Bilinear ("cheaper, more blurry") vs Bilateral ("more expensive, sharper"), presets Fastest/Balanced use bilinear at quarter/half; URP SSAO Downsample (half on both axes, on for Low and Medium) followed by bilateral blurs; CACAO's downsampled mode adds a bilateral upsample; FidelityFX DoF bilaterally downsamples by CoC and renormalises validity on upsample; URP Volumetric Fog runs at 12.5% XY and dilates a max-Z mask.
+- Mechanism: cost of the effect drops with pixel count (4x half, 16x quarter, theory); a bilateral upsample reads 4 low-res depth and colour taps plus the full-res depth and weights by depth similarity, so it costs a fraction of the effect but not zero.
+- Conditions: low-frequency effects (AO, fog, rough reflections, far DoF) tolerate reduced resolution; sharp ones (mirror SSR, contact shadows, near DoF edges) show halos or stair-steps at depth edges. With upscalers (STP, FSR) the effect already runs at render resolution, so a further halving compounds.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in where named; custom effects need their own bilateral upsample.
+- Verify: image diff at silhouettes; GPU time of effect plus upsample vs full-res effect.
+- Evidence: E4 (Unity source F07, F12, F15) and E1 (F03, F08).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/ScreenSpaceReflectionVolumeSettings.cs:28-38`; see DMR-F03, F07, F08, F12, F15.
+- Overlaps: FLT domain (bilateral upsampling filter details) should hold the filter math; urp-ao-ssr.md downsample statement partly contradicted (F12).
+
+### DMR-F23: Radial, zoom and directional blur are fixed-tap gathers along a per-pixel direction; they need no motion vectors and no tiles
+- Topics: motion-blur, bloom-blur
+- Claim (theory): a directional blur samples N taps along one constant screen vector; zoom (radial) blur samples toward or away from a centre with length proportional to distance from it; spin blur samples along the tangent. Cost is N taps x pixels in every case; the direction is ALU, not a texture read, so they are cheaper than per-object motion blur (no velocity fetch, no motion-vector pass) but identical in bandwidth for equal N.
+- Mechanism: taps along a short vector stay in cache; long vectors (strong zoom at the screen edge) scatter reads across cache lines and cost more per tap. Running at half resolution and blending by a mask (zoom strength rises with distance from centre) cuts cost by about 4 where the centre stays sharp.
+- Conditions: use for speed-boost, hit or transition effects; skip the pass when strength is 0 (no Unity gate does it for custom passes, UDC-F03). Low N bands along the blur direction: add per-pixel jitter (interleaved gradient noise) and let TAA resolve, or use a two-pass approach (N taps, then N taps at N-times spacing) for N^2 effective taps. Not a replacement for per-object motion blur (no depth separation).
+- Applies to: all pipelines; all GPUs incl. mobile; all APIs.
+- Unity 6.7: custom implementation needed (no radial, zoom or directional blur effect in URP or HDRP; URP Motion Blur Camera Only derives blur from camera motion only, URS-F13).
+- Verify: GPU time vs N and resolution; image diff for banding.
+- Evidence: E0 (theory; no measured source found).
+- Sources: none beyond the general gather analysis in DMR-F09 and URS-F13.
+- Overlaps: FLT domain (stochastic and multi-pass blur); UDC-F03 (Full Screen Pass has no activity gate) agrees.
+
+### DMR-F24: Fog in URP is in-shader per fragment (keywords or dynamic branch); a screen-space fog pass trades overdraw-scaled ALU for one depth-texture pass
+- Topics: screen-space, uber
+- Claim: URP applies Linear, Exp or Exp2 fog inside each lit and unlit shader (`multi_compile_fog`, or `dynamic_branch` when the URP config sets USE_DYNAMIC_BRANCH_FOG_KEYWORD). A post-process fog needs the camera depth texture and one full-screen pass that reconstructs view distance (and height for height fog) per pixel, then blends.
+- Mechanism (theory): in-shader fog costs a few ALU ops per shaded fragment, so its total scales with overdraw and is free of bandwidth; a full-screen pass costs one depth read plus one colour read and write per pixel, and on tile-based GPUs the depth texture copy and the extra pass force stores.
+- Conditions: in-shader fog suits mobile and forward rendering with low overdraw; a post fog suits deferred or when fog needs data the materials lack (height, noise, light scattering), and it can be folded into an existing full-screen pass (uber) to avoid a separate read-write. Transparents rendered after a post fog are unfogged unless their shaders fog themselves.
+- Applies to: URP (in-shader) and all pipelines (post); all GPUs; all APIs.
+- Unity 6.7: built in (Lighting window Fog, in-shader); URP Volumetric Fog feature for analytic and volumetric (F15); a plain screen-space fog pass is custom.
+- Verify: GPU time with fog on vs off in a high-overdraw scene; Frame Debugger for a depth copy.
+- Evidence: E4 for the URP keyword wiring (source); E0 for the cost comparison.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:5-9`; `.../ShaderLibrary/Fog.deprecated.hlsl:45`, `:213-219`.
+- Overlaps: URS-F03 (UberPost composition) for folding; ARC domain for tile stores.
 
 ## Rejected
 
