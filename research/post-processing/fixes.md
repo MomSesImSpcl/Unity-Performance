@@ -1,0 +1,13 @@
+# Fix candidates for existing topics
+
+Lines in existing knowledge that findings contradict or leave unconditioned. Applied by the coordinator (hash
+locks in evals/content-preservation.json updated only for lines deliberately changed).
+
+| File | Line (claim) | Finding | Fix | State |
+| :--- | :----------- | :------ | :-- | :---- |
+| rendering-engine/post-processing.md | Kawase "uses the least memory and is fastest at low resolution" | URR (Kawase about 25% less memory, writes about 2.3x the pixels of Gaussian at default iterations), URS-F09 | condition it: memory saving small, cost grows with iterations at constant resolution | open |
+| rendering-engine/post-processing.md | "Film Grain and Panini Projection cost more" | URS (Film Grain is 1 tap inside UberPost) | keep as Unity's statement or correct after PP1 measures it | open (PP1) |
+| rendering-engine/render-graph-principles.md | "Reuse URP's Copy Color" | URR (Copy Color is always the opaque texture from AfterRenderingSkybox) | add: only when opaque-only color is wanted | open |
+| rendering-engine/urp-settings-checklist.md | "Fast sRGB/Linear conversion: On" | CLR-F15 (crushes darks up to about 5 codes with Dithering or a user LUT) | add condition | open |
+| rendering-engine/urp-settings-checklist.md | "Grading Mode: Low Dynamic Range" | CLR-F03, F04, F10 (ACES/AgX run per pixel in LDR; coarse darks; HDR output forces HDR grading) | add condition | open |
+| authoring/post-processing-grading.md | "Volumes blend LUTs only if sizes match" | CLR-F05 (LUT textures never blend; a size mismatch switches the LUT off) | correct | open |
