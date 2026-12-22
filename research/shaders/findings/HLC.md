@@ -177,7 +177,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Sources: https://docs.unity3d.com/6000.7/Documentation/Manual/SL-PragmaDirectives.html , https://microsoft.github.io/hlsl-specs/proposals/0009-math-modes/
 - Overlaps: none found; NUM covers special values.
 
-### HLC-F11: DXC-to-SPIR-V optimization is one spirv-opt `-O` recipe; FXC optimization levels map to Unity's Optimization Level
+### HLC-F11: DXC-to-SPIR-V optimization is one spirv-opt `-O` recipe at every level above zero
 - Topics: compilation-variants
 - Claim: DXC's SPIR-V back end delegates legalization, optimization and validation to SPIRV-Tools; all optimization levels above zero run the same `spirv-opt -O` recipe (constant propagation, dead-branch and aggressive dead-code elimination, local store elimination, SSA rewrite, scalar replacement, redundancy elimination, if-conversion, loop unroll of attributed loops, vector DCE and more); `-Oconfig=` runs a custom pass list. Legalization exists because HLSL allows local copies of resources that must resolve to unique globals.
 - Mechanism: classic scalar optimizations are done before the driver sees the code; the driver compiler then repeats its own.
@@ -306,15 +306,15 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 ### HLC-F20: Dynamically indexed local arrays become indexable temporaries
 - Topics: memory-layout, arithmetic
 - Claim: in DXBC, local arrays indexed with a runtime value are declared as indexable temporary arrays (`x#[n]`), separate from plain registers (`r#`), within a 4096-element budget; constant indices let the compiler keep elements in ordinary registers.
-- Mechanism: GPUs cannot index the register file freely on every architecture; drivers place such arrays in slower indexable storage or scratch memory (vendor detail; DSK, LLVM AMDGPU private/scratch segment).
+- Mechanism: GPUs cannot index the register file freely on every architecture; LLVM AMDGPU documents private memory as hardware scratch (per-wave memory, interleaved per lane), with allocas promoted into VGPRs only when the backend can; other vendors: DSK/MOB.
 - Conditions: loops over small local arrays (kernels, light lists, sorting networks) with a non-unrolled index.
 - Applies to: all; DXBC stated, DXIL/SPIR-V similar via private arrays; all stages
 - Unity 6.7: available as is
 - Implementation: unroll the loop so indices become constants (`UNITY_UNROLL`), or switch to `static const` tables in constant memory, or groupshared in compute.
 - Correctness: out-of-bounds index into such an array is undefined (F19).
 - Verify: look for `dcl_indexableTemp` in DXBC (Compile and show code) or scratch usage in RGA.
-- Evidence: E1 (D3D11.3 functional spec §7.3 Temporary Storage); E0 for the cost claim
-- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Evidence: E1 (D3D11.3 functional spec §7.3 Temporary Storage; LLVM AMDGPUUsage, private address space and VGPR address space); E0 for the cost on non-AMD GPUs
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm , https://llvm.org/docs/AMDGPUUsage.html
 - Overlaps: none found.
 
 ### HLC-F21: `mad` is the float multiply-add (fused or not); `fma` is double-only
