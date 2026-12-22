@@ -61,7 +61,8 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | URR | done, 40 findings | 66ed3a6 |
 | CLR | done, 25 findings | 213863c |
 | DMR | done, 28 findings (Jimenez 2014, Abadie, Frostbite SSR, Sousa decks unread) | 4152df0 |
-| ARC, FLT, TMP, CPU, PRF | running (started 22:11Z) | - |
+| ARC | done, 29 findings | c0046ce |
+| FLT, TMP, CPU, PRF | running (started 22:11Z) | - |
 
 ## How to resume
 
