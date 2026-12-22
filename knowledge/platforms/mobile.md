@@ -30,4 +30,4 @@ Capture steps and native tools: [mobile profiling](mobile-profiling.md).
 
 ### Particles
 
-- VFX Graph needs compute shaders, which many mobile GPUs lack; use the Particle System there ([particles](../vfx/particles-vfx.md)). In URP, VFX Graph doesn't support gamma color space.
+- VFX Graph needs compute shaders and compute buffers in the vertex stage (`SystemInfo.maxComputeBufferInputsVertex` > 0) and does not support OpenGL ES; where those are missing, use the Particle System ([particles](../vfx/particles-vfx.md)). In URP, VFX Graph doesn't support gamma color space.
