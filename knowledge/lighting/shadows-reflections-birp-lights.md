@@ -1,6 +1,6 @@
 ## Shadow, reflection probe and Built-In light costs
 
-URP shadow settings: [Cameras, lights and shadows](cameras-lights-shadows.md).
+URP shadow settings: [URP shadow cost](urp-shadows.md). Cameras and casters: [Cameras, lights and shadows](cameras-lights-shadows.md).
 
 - **Realtime shadows** render every possible caster into the shadow map, then the receivers. Soft shadows cost more than hard shadows, but only on the GPU, with little extra CPU work.
 - **Expensive casters**: if realtime shadows from complex geometry cost too much, cast them from low-LOD meshes or primitives.
@@ -15,4 +15,4 @@ URP shadow settings: [Cameras, lights and shadows](cameras-lights-shadows.md).
 - **[Built-In RP]** Combined meshes lit by different per-pixel lights pay for every light on every part. Custom shader Pass tag `OnlyDirectional` excludes per-vertex and SH lights.
 - **[Built-In RP]** Forward lets only the brightest directional light cast shadows in some shaders; for more shadow-casting lights use Deferred Shading, or the `fullforwardshadows` surface shader directive in your own shaders.
 
-Sources: https://docs.unity.com/en-us/engine/6000.6/manual/lighting-overview/shadows/shadow-performance, https://docs.unity.com/en-us/engine/6000.6/manual/lighting-overview/reflections/ref-probe-performance, https://docs.unity.com/en-us/engine/6000.6/manual/lighting-overview/lighting-optimize-builtin
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/shadows/shadow-performance, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/reflections/ref-probe-performance, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting-optimize-builtin

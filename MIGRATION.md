@@ -26,6 +26,13 @@
   `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
   `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
   backends.
+- 2.17.3: lighting, VFX and lighting and shader authoring topics updated for Unity 6.7 (Enlighten and
+  Progressive GPU deprecated, Mixed light cost, URP light caps on Web and OpenGL Core, Shadowmask and
+  Rendering Layer limits, runtime light probes, ambient occlusion as a Volume override, Shader Graph
+  stencil overrides, terrain and Particle System cost levers). New topics `lighting/surface-cache-gi.md`
+  and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
+  `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
+  `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 

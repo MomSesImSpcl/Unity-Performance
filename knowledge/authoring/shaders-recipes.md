@@ -26,6 +26,7 @@ Graph basics: [Shader Graph basics](shaders-shader-graph.md). Water, refraction,
 2. Edge glow: Step(`n`, `Cutoff` + `EdgeWidth`) − Step(`n`, `Cutoff`), × `EdgeColor` (HDR) → Emission.
 3. Animate `Cutoff` 0 → 1 from code or Timeline. Shadows clip with it.
 - Alpha clip disables early depth rejection on tile-based mobile GPUs: swap the dissolve material in only while dissolving.
+- Leave Alpha Clipping off on graphs whose Alpha and Alpha Clip Threshold are constant: Unity's URP graph reference warns of artifacts and needless MSAA cost.
 
 **Vertex animation** (wind, flags, bobbing; vfx p118)
 - Vertex Position = Position + offset, offset = Sine(Time × `Speed` + Position.x × `Frequency`) × `Amplitude` × mask. Mask from vertex color or UV.y keeps roots still.

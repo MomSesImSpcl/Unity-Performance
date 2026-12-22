@@ -21,7 +21,7 @@ Costs and limits: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [
 1. Mark static geometry **Contribute GI** (Static dropdown). Thin or small props: leave off, light them with probes.
 2. Lightmap UVs: each mesh needs non-overlapping UVs in `Mesh.uv2` (UV1). Tick **Generate Lightmap UVs** in the model's import settings or author them in the DCC tool.
 3. Lights to Baked or Mixed; choose Lighting Mode.
-4. Lightmapper **Progressive GPU** (much faster; Unity 6 LightBaker needs 2 GB VRAM; Auto mode still uses the old backend).
+4. Baker: **Unity Compute Light Baker** in URP and HDRP; Progressive GPU in the Built-In RP. Unity 6.7 marks Progressive CPU and GPU deprecated: [bake backends](lighting-bake-backends.md).
 5. Iterate with low **Lightmap Resolution** (texels per unit) and few Direct/Indirect/Environment Samples; raise both only for the final bake.
 6. Noise: use the denoiser; if filtering leaves gaps where objects meet, use **A-Trous** filtering.
 7. **Scale In Lightmap** (Mesh Renderer > Lightmapping) lower for distant objects.
