@@ -9,6 +9,12 @@
   OpenXR Spatial Entities and the Figma connector; drops Oculus XR and WebGL Publisher. The module list
   is split in three: new `knowledge/packages/modules-web-xr.md`. `guides/netcode-choice.md` and
   `networking/ngo.md` cover Netcode for GameObjects 3.x and Netcode for Entities 7.x.
+- 2.17.2: `knowledge/rendering-engine/` and `authoring/cameras-stacking-capture.md` corrected for Unity 6.7
+  (dynamic batching advice removed, static batching off in new projects, Renderer Shader User Value,
+  baked occlusion culling deprecated, URP Scaling Mode and Upscaler Priority, GTAO, URP SSR, render
+  graph pass types, Tile-Only Deferred, `RenderMeshInstanced` structs, `backgroundLoadingPriority`,
+  texture streaming budget, PVRTC fallback dropped). New topics `gpu-resident-drawer-analysis.md`,
+  `urp-upscaling.md`, `urp-ao-ssr.md`, `shader-build-settings.md` and `asset-bundles-content.md`.
 
 ## Twenty-sixth follow-up: Unity 6.7 target
 
