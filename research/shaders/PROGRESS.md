@@ -30,7 +30,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | 3 | Extracted techniques | research/shaders/findings/*.md, techniques list in audit.md | todo |
 | 4 | Rejected techniques | research/shaders/rejected.md | todo |
 | 5 | Unity 6.7 compatibility matrix | research/shaders/compatibility.md and knowledge topic | todo |
-| 6 | Shader knowledge category | knowledge/shaders/ | todo |
+| 6 | Shader knowledge category | knowledge/shaders/ | writing: W1 (compatibility, render state, Shader Graph, desktop, tile-based); W2/W3 after ALG, PRF, NUM |
 | 7-15 | Rules: HLSL, ShaderLab, compute, architecture, platforms, Shader Graph, algorithms, correctness, profiling | knowledge/shaders/*.md | todo |
 | 16 | Indexes and routing | knowledge/INDEX.md, hooks/authoring-areas.cjs, skills | todo |
 | 17 | Validation results | PR body, this file | todo |
