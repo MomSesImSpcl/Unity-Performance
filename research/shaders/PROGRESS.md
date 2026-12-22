@@ -85,3 +85,10 @@ origin/main is still 83f1886. Dry-run merges (`git merge-tree`) against origin/k
 origin/helper-index-xml-docs conflict only in the three manifests and MIGRATION.md (version lines and the
 top section); knowledge, evals and README auto-merge. When either lands on main: merge origin/main, keep
 2.17.13 and both MIGRATION sections (ours on top), rerun both validators.
+
+## Bug repros (Mark, 2026-12-22, via the probes session)
+
+GPUSort (PRB-F08) and the GRD WebGPU barriers (PRB-F09) each get an isolated repro project in
+`C:\Unity Projects\Bug Repros\S1-...`/`S2-...` and an entry in `research/shaders/bug-reports.md` (format of
+`research/bug-reports.md`, which stays untouched). Brief: `REPRO_BRIEF.md`. Waiting for a Unity slot; the
+probes session messages when one frees. Then add the slot line and start agent REP.
