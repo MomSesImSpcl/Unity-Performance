@@ -8,7 +8,6 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 ## Sources reviewed
 - URP 17.7.0 runtime: `Runtime/URPProfilingSamplers.cs`, `Runtime/PostProcess.cs`, `Runtime/Passes/PostProcess/*.cs`, `Runtime/UniversalRenderer.cs`, `Runtime/UniversalRendererRenderGraph.cs`, `Runtime/UniversalRenderPipeline.cs`, `Runtime/Passes/{CopyColorPass,DrawObjectsPass,ColorGradingLutPass}.cs`, `Runtime/TemporalAA.cs`, `Runtime/Overrides/*.cs`, `Runtime/ValidationHandler.cs`, `Runtime/RendererFeatures/OnTilePostProcess{Feature,Pass}.cs`, `Runtime/Debug/UniversalRenderPipelineDebugDisplayStats.cs`, `ShaderLibrary/Debug/DebugViewEnums.cs` (retrieved 2026-12-22; revision URP 17.7.0 sha1 247aa70; licence Unity Companion License; status done for the parts cited)
 - Core 17.7.0: `Runtime/Debugging/ProfilingScope.cs`, `Runtime/Debugging/DebugDisplayStats.cs`, `Runtime/Debugging/FrameTiming/FrameTimeBottleneck.cs`, `Runtime/RenderGraph/Compiler/{NativePassCompiler,PassesData}.cs`, `Runtime/RenderGraph/{RenderGraph,RenderGraphBuilders,RenderGraphPass}.cs`, `Runtime/RenderGraph/Debug/RenderGraphDebugParams.cs`, `Runtime/STP/STP.cs`, `Editor/BuildProcessors/CoreBuildData.cs` (retrieved 2026-12-22; revision core 17.7.0 sha1 a871c69; licence Unity Companion License; status done for the parts cited)
-
 - Arm libGPUCounters Mali-G1 counter reference: https://arm-software.github.io/libGPUCounters/mali_g1_counter_reference.html (retrieved 2026-12-22; revision not shown; licence not shown on page (repository MIT, not checked); status partial: first 100k characters)
 - Arm Learning Path, Frame Advisor render graph: https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/analyze_a_frame_with_frame_advisor/analyze_render_graph/ (retrieved 2026-12-22; revision not stated; licence not stated; done)
 - Android AGI memory efficiency and render passes, Android Performance Analyzer frame times: https://developer.android.com/agi/sys-trace/memory-efficiency , https://developer.android.com/agi/frame-trace/renderpasses , https://developer.android.com/android-performance-analyzer/analyze/frame-times (retrieved 2026-12-22; licence CC BY 4.0 site default, not checked per page; done)
@@ -20,6 +19,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Snapdragon Profiler tool page: https://docs.qualcomm.com/bundle/publicresource/80-80022-19/topics/graphics_developer_tools.md (retrieved 2026-12-22; published 2026-05-13; licence not stated; partial: app notes did not render, used search summaries)
 - Unity 6000.7 scripting API: ExternalGPUProfiler, AsyncGPUReadback (https://docs.unity.com/en-us/engine/6000.7/script-reference/...; retrieved 2026-12-22; Unity documentation terms; done)
 - Arm Mali-G615 counter guide 107775 and Performance Advisor tutorial 102478 (support.arm.com): status not usable (JavaScript-only pages)
+
 ## Findings
 
 ### PRF-F01: URP 17.7 post-processing pass names and GPU markers, and which ones carry GPU time
