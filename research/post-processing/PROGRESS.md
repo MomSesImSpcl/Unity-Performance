@@ -76,3 +76,5 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 
 Read README.md, this file, audit.md and open-questions.md; check `git log --oneline -- research/post-processing`
 for the last findings commits; continue from the first pending deliverable.
+| Reviewer A (10 topics: accuracy, provenance, arithmetic) | done; corrections: SSR preset is Fast, uber pass name UberPostProcess, LUT pass Blit Color LUT (PRF-F01 wrong), GTAO forces bilateral blur | afbee75 |
+| Reviewer B (10 topics) | running | - |
