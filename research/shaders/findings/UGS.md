@@ -11,6 +11,10 @@ as Unity's claims, not as measurements of ours.
 ## Sources reviewed
 - com.unity.render-pipelines.core 17.7.0, ShaderLibrary (Common, Macros, Packing, Color, BSDF, API/*.hlsl, Threading*.hlsl), Runtime/STP: `<Unity install>/.../BuiltInPackages/com.unity.render-pipelines.core` (retrieved 2026-12-22; revision 17.7.0 bundled with 6000.7.1f1, package sha1 file a871c69355689c5384d71a68433948df8e9b3558; licence Unity Companion License; status partial)
 - com.unity.render-pipelines.universal 17.7.0, ShaderLibrary (BRDF, Lighting, RealtimeLights, Clustering, Input, Core, ExposureFunctions, ShaderVariablesFunctions), Runtime/RenderingUtils.cs, Shaders/Lit.shader: `<Unity install>/.../BuiltInPackages/com.unity.render-pipelines.universal` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status partial)
+- URP Shadows.hlsl, Shaders/Utils/SurfaceType.hlsl, ShadowCasterPass.hlsl, DepthOnlyPass.hlsl, LitForwardPass.hlsl, GBufferInput.hlsl, DeclareDepthTexture.hlsl, Runtime/MipGen/Shaders/DepthPyramid.compute and ColorPyramid.compute (MiniEngine-derived, MIT header), Editor/ShaderGraph/Targets/UniversalTarget.cs (same package and licence; status done for the parts cited)
+- core Shadow/ShadowSamplingTent.hlsl, UnityDOTSInstancing.hlsl, SpaceTransforms.hlsl, Random.hlsl, Hashes.hlsl, Runtime/GPUDriven/Culling/*.hlsl, Runtime/RenderPipelineResources/GPUDriven/*.compute, Runtime/GPUDriven/Debug/DebugDisplayGPUResidentDrawer.cs, Runtime/UnifiedRayTracing/Compute/RadeonRays/kernels (AMD copyright, MIT licence text) (same package; status done for the parts cited)
+- com.unity.shadergraph 17.7.0: Editor/Data/Nodes/Utility/Logic/BranchNode.cs, SwitchNode.cs, KeywordNode.cs, CustomFunctionNode.cs, Data/Graphs/ShaderKeyword.cs, Data/Util/PrecisionUtil.cs, KeywordCollector.cs, Generation/Processors/Generator.cs and GenerationUtils.cs, Documentation~ (Branch-Node, Precision-Modes, Keywords-concepts, Keywords-reference, Custom-Interpolators, Shader-Graph-Asset, Sample-Texture-2D-Node): `<Unity install>/.../BuiltInPackages/com.unity.shadergraph` (retrieved 2026-12-22; revision 17.7.0, package sha1 file 1d84b66c6adcf7f5ff210498366a89c9ba2a847e; licence Unity Companion License; status partial)
+- Cross-check: Unity Graphics repository, branch master at commit 09e812d2cbd497aa507fe67c07319cd9e384388c (2026-11-25), package.json version 17.7.0; confirmed the Meta Quest path in URP BRDF.hlsl and `IsOcclusionVisibleOBB` exist there: https://github.com/Unity-Technologies/Graphics (retrieved 2026-12-22; licence Unity Companion License per package; status partial). No 6000.7 release branch was listed in the first 100 branches, so the bundled packages remain the version-matched source.
 
 ## Findings
 
@@ -378,10 +382,134 @@ as Unity's claims, not as measurements of ours.
 - Sources: as above
 - Overlaps: `knowledge/authoring/shaders-urp-hlsl.md` (add ShadowCaster and DepthOnly/DepthNormals passes) agrees.
 
+### UGS-F27: DOTS instancing reads per-instance data through one metadata word and branch-free addressing
+- Topics: memory-layout, unity-compat, shaderlab-state
+- Claim: each DOTS-instanced property has a 32-bit metadata value: the high bit marks per-instance data, the rest is a byte address. `ComputeDOTSInstanceDataAddress` sign-extends that bit into a mask and ANDs it with `instanceIndex * stride`, so material-wide and per-instance values share one code path without a branch. Data comes from a `ByteAddressBuffer`, or in `UNITY_DOTS_INSTANCING_UNIFORM_BUFFER` mode from a float4 cbuffer with precomputed select masks. Half-typed per-instance loads are commented out; float3 loads that straddle 16 bytes take a switch ("likely to be slow").
+- Mechanism: the stride is a literal, so the multiply becomes shifts; the mask avoids divergence when some properties are overridden.
+- Conditions: keep per-instance properties 4- or 16-byte aligned types (float, float4, float4x4); avoid packed float3 overrides.
+- Applies to: BatchRendererGroup, GPU Resident Drawer, Entities Graphics; vertex and fragment stages.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/UnityDOTSInstancing.hlsl ComputeDOTSInstanceDataAddress, DOTSInstanceData_Load3`).
+- Implementation: declare overrides with the `UNITY_DOTS_INSTANCED_PROP` macros inside the DOTS instancing cbuffer.
+- Correctness: the instancing cbuffer name must start with `UnityInstancing` and wrap a struct (platform string matching, per comments).
+- Verify: Frame Debugger shows the draw as a BRG/Hybrid batch; generated code for the load sequence.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/gpu-resident-drawer-conditions.md` ("shader must support DOTS instancing") agrees.
+
+### UGS-F28: Space transforms avoid a per-vertex matrix product and the inverse-transpose when allowed
+- Topics: arithmetic, shader-stages
+- Claim: `TransformObjectToHClip` multiplies the position by the object-to-world matrix and then by view-projection (two matrix-vector products), with a comment that this is cheaper than building M*VP per vertex. `TransformObjectToWorldNormal` uses the world-to-object matrix as inverse-transpose, or the plain direction transform when `UNITY_ASSUME_UNIFORM_SCALING` is defined, and normalizes with `SafeNormalize`.
+- Mechanism: a matrix-matrix product is 64 multiply-adds against 16 per extra matrix-vector product.
+- Conditions: define `UNITY_ASSUME_UNIFORM_SCALING` only when no renderer using the shader has non-uniform scale.
+- Applies to: all; vertex stage mostly.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/SpaceTransforms.hlsl`).
+- Implementation: `float3 ws = TransformObjectToWorld(p); float4 cs = TransformWorldToHClip(ws);` when world position is needed anyway.
+- Correctness: wrong normals under non-uniform scale with the uniform-scaling define.
+- Verify: compiled instruction count in the shader Inspector.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F29: Unity's hashes and noise are integer-based with stated op counts
+- Topics: arithmetic, algorithms, precision
+- Claim: `Random.hlsl` offers a multiply-xorshift `Hash(uint)`, Jenkins one-at-a-time `JenkinsHash` (uint to uint4 compounds), `ConstructFloat` (23 mantissa bits OR 1.0, minus 1, giving [0,1) without a divide), `GenerateHashedRandomFloat`, and Jimenez's interleaved gradient noise. `Hashes.hlsl` provides `Hash_Tchou_*` variants with comments such as "~6 alu (2 mul)" and `_float/_half` wrappers for Shader Graph. LOD cross-fade dithering uses `GenerateHashedRandomFloat` on screen position and deliberately does not vary with time because that confused TAA.
+- Mechanism: integer mul/xor/shift hashes avoid `sin`-based hashes, which lose precision on large inputs and vary by GPU.
+- Conditions: integer ops are full rate on most modern GPUs but not all (GPU-specific; DSK/MOB domains).
+- Applies to: SM 4+ targets with integer support; all stages.
+- Unity 6.7: available as is.
+- Implementation: `float r = GenerateHashedRandomFloat(uint2(positionSS.xy));`
+- Correctness: the `_half` hash wrappers compute in uint and float, only the output is half.
+- Verify: histogram test in a debug view.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl`, `Hashes.hlsl`, `Common.hlsl LODDitheringTransition`).
+- Sources: as above
+- Overlaps: `knowledge/authoring/shaders-raymarch-noise.md` not checked for hash advice.
+
+### UGS-F30: Framebuffer fetch macros fall back to texture loads per API
+- Topics: texture-sampling, platform, shader-stages, unity-compat
+- Claim: `FRAMEBUFFER_INPUT_FLOAT/HALF/INT/UINT(idx)` and `LOAD_FRAMEBUFFER_INPUT(idx, positionCS)` compile to Vulkan/Metal subpass inputs under DXC (dummy resources in non-fragment stages keep bindings aligned), to hlslcc framebuffer-fetch cbuffers elsewhere with native render passes, to a runtime `[branch]` between fetch and a bound copy texture on desktop Metal (Apple silicon vs Intel), and to a plain `Texture2D.Load` when native render passes are off. URP's deferred G-buffer reads (`GBufferInput.hlsl`, `GBUFFER_FBFETCH_AVAILABLE`) and `FetchSceneDepth` (`_DEPTH_AS_INPUT_ATTACHMENT`) use them.
+- Mechanism: on tile-based GPUs the attachment stays in tile memory, avoiding a store and a texture read from main memory.
+- Conditions: reads only the current pixel (no neighbours, no filtering); worthwhile only when the render graph actually merges the passes into one native render pass.
+- Applies to: tile-based GPUs with Vulkan or Metal; desktop runs the fallback; fragment stage only.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl FRAMEBUFFER_INPUT_*`).
+- Implementation: declare `FRAMEBUFFER_INPUT_HALF(0);` and read `LOAD_FRAMEBUFFER_INPUT(0, input.positionCS.xy)`; the render-graph pass must set the input attachment.
+- Correctness: half inputs are `half4` on fetch paths and float4 textures on the fallback.
+- Verify: Render Graph Viewer shows merged passes; Frame Debugger.
+- Evidence: E1.
+- Sources: also `com.unity.render-pipelines.universal/ShaderLibrary/GBufferInput.hlsl`, `DeclareDepthTexture.hlsl`
+- Overlaps: `knowledge/rendering-engine/urp-tile-vrs-depth-fetch.md` (depth input attachment, DX12 and Vulkan) agrees; the source also shows Metal paths for color inputs.
+
+### UGS-F31: Unity's shipped radix sort and scan use groupshared trees; their wave paths are not enabled
+- Topics: algorithms, compute, wave-ops
+- Claim: the Unified Ray Tracing compute BVH builder (RadeonRays kernels, AMD copyright, MIT licence text in the file headers) sorts with a 4-bit radix: `BitHistogram` (256 threads, 4 keys per thread, 16-bin LDS histogram with LDS `InterlockedAdd`, one global write per bin per group) and `BlockScanAdd` (Blelloch up-sweep/down-sweep in LDS). A wave-intrinsic version (`WavePrefixSum` per wave, then a scan of per-wave sums) sits behind `USE_WAVE_INTRINSICS`, which nothing in the 17.7.0 package defines. `block_scan` excludes WebGPU over its "extremely strict uniformity requirements".
+- Mechanism: per-group privatized histograms turn global atomics into LDS atomics plus 16 writes per group.
+- Conditions: LDS atomics contend when keys cluster in few bins; groupshared scans cost log2(256) barrier steps each way.
+- Applies to: compute-capable targets except WebGPU for these kernels.
+- Unity 6.7: available as is (internal kernels); pattern reusable in custom compute.
+- Implementation: privatize counters in groupshared, merge once per group.
+- Correctness: wave version assumes the group size is a multiple of the wave size and that one wave can scan all per-wave sums.
+- Verify: GPU capture of dispatch timings.
+- Evidence: E1 (`com.unity.render-pipelines.core/Runtime/UnifiedRayTracing/Compute/RadeonRays/kernels/bit_histogram.compute BitHistogram`, `block_scan.compute BlockScanAdd`).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F32: Out-of-bounds guards need `UNITY_OUT_OF_BOUNDS_BRANCH` on Metal and GL paths
+- Topics: correctness, control-flow, platform
+- Claim: API headers define `UNITY_OUT_OF_BOUNDS_BRANCH` as `[branch]`, with a comment (UUM-126860): Unity's compilers may flatten a correctly guarded buffer access so the out-of-bounds read happens anyway, which HLSL tolerates but MSL treats as undefined behaviour. The macro forces a real branch. `UNITY_BRANCH/FLATTEN/UNROLL/LOOP` map to HLSL attributes on all public APIs.
+- Mechanism: flattening evaluates both sides; bounds checks then no longer protect the load.
+- Conditions: put it on `if (i < count)` guards around buffer or texture reads; costs a real branch where the compiler would have used a select.
+- Applies to: Metal most of all; Vulkan, GLES3, GLCore headers define it too.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/API/Metal.hlsl`, `Vulkan.hlsl`, `GLES3.hlsl`).
+- Implementation: `UNITY_OUT_OF_BOUNDS_BRANCH if (idx < _Count) v = _Buf[idx];`
+- Correctness: this is a mandatory correctness rule candidate for guarded reads on Metal.
+- Verify: Metal shader validation; inspect compiled MSL for the branch.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F33: Error bounds Unity documents, and where it documents none
+- Topics: arithmetic, precision, correctness
+- Claim: documented: `FastATanPos` max abs error 1.3e-3; `V_SmithJointGGXApprox` exact at roughness 0 and 1 and at cos 0 or 1, worst-case relative error about 10%; commented-out `CosCriticalAngle` polynomials list max errors 0.0269, 0.0053, 0.0013 for IOR 1 to 4 (exact sqrt version is used); `SafePositivePow` gives sample deviations. Undocumented: `FastACos/FastASin` (only a reference), `FastSRGBToLinear` (marked "TODO: To verify and refit!"), `FastTonemap` (reversible by construction, no error needed), the Meta Quest LoH^2 approximation (exact above 0.1, clamped below).
+- Mechanism: n/a (inventory).
+- Conditions: prefer exact functions where error is undocumented and the result feeds colour output visible to users (sRGB).
+- Applies to: all.
+- Unity 6.7: available as is.
+- Implementation: before using an undocumented approximation, compare it against the exact function over the input range in a test shader.
+- Correctness: see each item.
+- Verify: NUM domain can measure the missing bounds.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`, `BSDF.hlsl GetSmithJointGGXPartLambdaVApprox, CosCriticalAngle`, `Color.hlsl FastSRGBToLinear`).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F34: Full-screen passes draw one triangle from `SV_VertexID`
+- Topics: shader-stages, algorithms
+- Claim: `GetFullScreenTriangleVertexPosition/TexCoord` build a single oversized triangle from the vertex ID (no vertex buffer), handling `UNITY_UV_STARTS_AT_TOP` and display pre-rotation; core `Blit.hlsl`, `BlitColorAndDepth.hlsl` and URP motion-vector, motion-blur and SMAA shaders use them.
+- Mechanism: one triangle has no diagonal seam, so no pixel quads are shaded twice along it, and no vertex fetch.
+- Conditions: always for full-screen work; a quad (`GetQuadVertexPosition`) only when a sub-rectangle is needed.
+- Applies to: all; vertex stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`).
+- Implementation: `output.positionCS = GetFullScreenTriangleVertexPosition(input.vertexID);` with `Blitter` on the C# side.
+- Correctness: pre-rotation is applied only with `UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION`.
+- Verify: Frame Debugger shows 3 vertices per blit.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none.
+
 ## Rejected
+- "Shader Graph's Switch node avoids evaluating unused cases because it emits `[branch]`": rejected, cases are computed before the call (UGS-F20).
+- "Unity ships wave-intrinsic reductions in its URP/core kernels by default": rejected for 17.7.0; STP's wave keyword is a TODO and RadeonRays' `USE_WAVE_INTRINSICS` is never defined (UGS-F03, F31).
+- Copying Meta Quest-only light math as a general rule: rejected; Unity marks it verified only on Quest, kept as a conditional principle (UGS-F10).
 
 ## Open questions
 - `OccluderDepthPyramidKernels.compute SubgroupMergeDepths` drops both `GroupMemoryBarrierWithGroupSync` calls under `SHADER_API_WEBGPU` (probably because WGSL rejects barriers inside the `if (n <= _MipCount)` blocks). Without them the groupshared exchange looks racy on WebGPU. Bug or intended? Needs a WebGPU capture or a Unity answer.
 - URP `ShaderVariablesFunctions.hlsl IsPerspectiveProjection` evaluates `if (META_QUEST_ORTHO_PROJ)` on a multi_compile keyword: does Unity 6.7 define declared keywords as 0/1 values (with `_KEYWORD_DECLARED`)? U67 should confirm from the manual.
+- Does the 6.7 manual page on GPU occlusion culling still say "bounding sphere"? The 17.7.0 default is the OBB test (UGS-F17).
+- Not covered in this pass: HDRP compute (histogram exposure, light-list build), VFX Graph sorting, GTAO.compute internals, light cookies, Shader Graph subgraph inlining and texture-sampling node codegen, EntityLighting/SH evaluation, GeometricTools. A follow-up UGS pass can take them.
+- Shader Graph keyword flag default: are keywords created by duplicating or by Sub Graphs also defaulted to Allow Definition Override on? Only the serialized default and the version-2 upgrade were read.
 
 ## Discovered sources
+- Lagarde, "Inverse trigonometric functions GPU optimization for AMD GCN architecture": https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/ (cited by FastACos; NUM can extract its error bounds)
+- "Optimizing PBR for Mobile", SIGGRAPH 2015 Moving Mobile Graphics course (cited by URP DirectBRDFSpecular; MOB/NUM)
+- Microsoft MiniEngine BlurCS: https://github.com/Microsoft/DirectX-Graphics-Samples (MIT; LDS layout source of ColorPyramid)
+- Jimenez 2014, "Next Generation Post Processing in Call of Duty: Advanced Warfare": http://advances.realtimerendering.com/s2014/index.html (interleaved gradient noise)
+- GPUOpen, optimized reversible tonemapper for resolve: http://gpuopen.com/optimized-reversible-tonemapper-for-resolve/ (FastTonemap)
+- Cigolle et al., "A Survey of Efficient Representations for Independent Unit Vectors": http://jcgt.org/published/0003/02/01/paper.pdf (octahedral encoding)
