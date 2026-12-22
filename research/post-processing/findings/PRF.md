@@ -70,3 +70,87 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Evidence: E4
 - Sources: URP `Runtime/Overrides/{Bloom,MotionBlur,PaniniProjection,Tonemapping,ColorCurves,DepthOfField}.cs` IsActive lines (Bloom 245, MotionBlur 172, PaniniProjection 114, Tonemapping 261, ColorCurves 168, DepthOfField 221-226); `Runtime/UniversalRenderPipeline.cs` 1690-1716; `Runtime/UniversalRenderer.cs` 786-845; `Runtime/UniversalRendererRenderGraph.cs` 1092-1095
 - Overlaps: UDC-F04 (template skips when inactive) agrees; the forced depth via Lens Flare and the DoF activity rule are new.
+
+### PRF-F06: Unexpected Copy Color: find the requester, then remove it or reuse the copy
+- Topics: render-graph, bandwidth, measurement
+- Claim: URP records `Copy Color` (or `Downsample Color` when Opaque Downsampling is not None) after the skybox when any active `ScriptableRenderPass` declared `ScriptableRenderPassInput.Color` via `ConfigureInput`, or the camera or URP Asset requests the Opaque Texture. Other copies have their own names: `Copy Color Raw History` and `Copy Color History Before Transparents` (only when camera history is requested, e.g. by VFX Graph), `Copy cameraColor for Upscalers` (temporal upscaler reactive mask).
+- Mechanism: the main opaque pass's color is then read as a texture, so the native pass breaks (`NextPassReadsTexture`), stores, and transparents reload it. The copy is not culled when no shader samples `_CameraOpaqueTexture`: the transparent `DrawObjectsPass` declares `UseAllGlobalTextures(true)`, which keeps every global producer alive.
+- Conditions: common requesters: Full Screen Pass Requirements Color or Fetch Color Buffer (UDC-F01), third-party features calling `ConfigureInput(Color)`, Opaque Texture left on for one refraction shader. Fix: turn off Opaque Texture on cameras that do not need it, request the copy once and reuse it, or use framebuffer fetch for per-pixel reads.
+- Applies to: URP; all; costliest on tile GPUs.
+- Unity 6.7: built in.
+- Verify: Render Graph Viewer: `Copy Color` present, pass break reason on the preceding pass; Profiler `CopyColor` GPU ms; Frame Debugger to find which feature's pass follows.
+- Evidence: E4
+- Sources: URP `Runtime/UniversalRenderer.cs` 758-784, 805, 438-441; `Runtime/UniversalRendererRenderGraph.cs` 1556-1563; `Runtime/Passes/CopyColorPass.cs` 184-200; `Runtime/Passes/DrawObjectsPass.cs` 250-252; `Runtime/PostProcess.cs` 148-152
+- Overlaps: render-graph-principles.md (reuse URP's Copy Color) agrees; the no-cull consequence and history copy names are new.
+
+### PRF-F07: Unexpected depth or depth-normals prepass: the five triggers in URP 17.7
+- Topics: render-graph, measurement, screen-space
+- Claim: `DepthPrepass` or `DrawDepthNormalPrepass` runs when (a) any pass requests normals (always a DepthNormals prepass in Forward: forward passes cannot write normals); (b) depth is requested by a pass scheduled before `AfterRenderingOpaques`, or Copy Depth Mode is Force Prepass; (c) depth is requested but depth cannot be copied (MSAA without resolve support; MSAA depth on GLES3); (d) a Rendering Debugger mode needs it; (e) depth priming is on. Depth requesters include active DoF, Motion Blur, Base-camera TAA, data-driven lens flares, SSAO (normals in Depth Normals source), Full Screen Pass Requirements Depth/Normal.
+- Mechanism: `RequirePrepassForTextures` plus `IsDepthPrimingEnabledRenderGraph`; the prepass draws all opaques in `prepassLayerMask` again, doubling opaque vertex work.
+- Conditions: in 17.7 Depth Priming Mode Auto on non-mobile platforms primes (and so draws a prepass) for every non-MSAA Forward Base camera, although the API doc says Auto primes only when a prepass is already needed. Default is Disabled. Fix: request depth at or after `AfterRenderingOpaques` so URP copies instead; avoid requesting normals unless needed; check priming mode.
+- Applies to: URP Forward and Forward+; all.
+- Unity 6.7: built in.
+- Verify: Frame Debugger or Viewer shows the prepass; temporarily remove one requester at a time; Display Stats `DepthPrepass`/`DrawDepthNormalPrepass` GPU ms.
+- Evidence: E4 (source); the Auto behaviour contradicts the enum's XML doc (flagged)
+- Sources: URP `Runtime/UniversalRendererRenderGraph.cs` 893-932, 1865-1876, 1885-1930; `Runtime/UniversalRenderer.cs` 26-36, 786-845, 945-960; `Runtime/UniversalRendererData.cs` 144; `Runtime/UniversalRenderPipeline.cs` 1690-1716
+- Overlaps: render-graph-principles.md (Full Screen Pass Requirements add passes) agrees; urp-settings.md not re-read for priming; see Open questions.
+
+### PRF-F08: Excessive intermediate textures: the full list of what forces URP off the backbuffer
+- Topics: render-graph, bandwidth, architecture
+- Claim: URP renders to an intermediate color texture (and later blits to the backbuffer) when: the Base camera has overlays; Deferred without Tile-Only; post-processing on; any pass needs the color texture; explicit MSAA resolve is needed (always in the Editor); non-default viewport; raw color history requested; Render Scale or upscaling; dynamic resolution scale not 1; HDR; non-2D target dimension; capture actions (`CameraCaptureBridge`, recorders); manual sRGB conversion.
+- Mechanism: `RequiresIntermediateColorTexture`; each reason adds at least one full-screen store and the final blit.
+- Conditions: on tile GPUs each also forces a store of camera color; on desktop it is one extra full-screen copy plus memory. Editor measurements always include the MSAA-resolve path, so verify on device.
+- Applies to: URP; all.
+- Unity 6.7: built in.
+- Verify: Viewer Resource List: `_CameraTargetAttachment*` and a final `BlitFinalToBackBuffer`; remove reasons one at a time.
+- Evidence: E4
+- Sources: URP `Runtime/UniversalRenderer.cs` 846-924
+- Overlaps: UDC-F16 and urp-tile-vrs-depth-fetch.md list store-forcing features: agree; capture actions, color history and sRGB conversion are new.
+
+### PRF-F09: Render pass merge failures: each Viewer break reason, its post-processing cause and fix
+- Topics: render-graph, bandwidth, measurement
+- Claim: Core 17.7 `PassBreakReason` values and typical post-processing causes: `NonRasterPass` (next is compute or unsafe, e.g. URP Bloom is an unsafe pass, STP is compute); `TargetSizeMismatch` (size or MSAA samples differ: half-res bloom/DoF, upscaled output); `NextPassReadsTexture` (next samples this pass's output: every texture-sampling post pass); `NextPassTargetsTexture`; `DifferentDepthTextures`; `AttachmentLimitReached` (more than `RenderGraph.kMaxMRTCount` colour attachments); `SubPassLimitReached` (more than 8 subpasses); `FRStateMismatch` (foveation differs); `DifferentShadingRateImages/States`; `MultisampledShaderResolveMustBeLastPass`; `ExtendedFeatureFlagsIncompatible`; `PassMergingDisabled`; `BackbufferInMultipleRenderTargetsNotSupported`; `MixedAllDepthSlicesAndSingleDepthSlice`; `EndOfGraph`; `Merged`.
+- Mechanism: the native pass compiler's `CanMerge` tests in order; a sampled texture written earlier in the same native pass breaks it unless its writer was culled.
+- Conditions: only per-pixel reads through `SetInputAttachment` can merge; neighbour-reading effects must break. Fix the avoidable ones: match sizes, use raster passes, replace sampling by input attachments, keep foveation and VRS state uniform across the chain.
+- Applies to: URP and any Render Graph SRP; all.
+- Unity 6.7: built in.
+- Verify: Viewer > Pass List > Native Render Pass Info and the break message text.
+- Evidence: E4
+- Sources: Core `Runtime/RenderGraph/Compiler/PassesData.cs` 600-660, 839-950, 1017-1087; `Runtime/RenderGraph/Compiler/NativePassCompiler.cs` 40, 688
+- Overlaps: UDC-F09 names "Pass break reasoning"; render-graph-principles.md ("Failed to merge") agrees; the reason-to-cause map is new.
+
+### PRF-F10: A/B the value of merging on the device: Rendering Debugger > Render Graph > Disable Pass Merging
+- Topics: render-graph, measurement, mobile
+- Claim: Core's Render Graph debug parameters expose Disable Pass Merging ("temporarily disable pass merging to diagnose issues or analyze performance") and Disable Pass Culling ("assess if a pass is culled"). With merging disabled every pass reports `PassMergingDisabled`.
+- Mechanism: the compiler skips `CanMerge` when `disablePassMerging` is set.
+- Conditions: use on the target tile GPU with fixed clocks to measure what merging saves (frame GPU time, bandwidth counters); desktop GPUs show little difference. Disable Pass Culling reveals passes that would run if something read their output (e.g. a forgotten feature). Both change the frame: never leave them on while timing the shipping path.
+- Applies to: Render Graph SRPs; all.
+- Unity 6.7: built in (Rendering Debugger, needs debug UI in the player).
+- Verify: Viewer shows `PassMergingDisabled`; compare GPU time and external-bandwidth counters.
+- Evidence: E4 (source); the size of the saving per device is unmeasured
+- Sources: Core `Runtime/RenderGraph/Debug/RenderGraphDebugParams.cs` 11-29; `Runtime/RenderGraph/Compiler/NativePassCompiler.cs` 110, 688
+- Overlaps: none found.
+
+### PRF-F11: Transient textures become memoryless only if created and released inside one merged pass and not global
+- Topics: render-graph, bandwidth, mobile, formats
+- Claim: when `SystemInfo.supportsMemorylessTextures`, the compiler marks a non-imported texture memoryless if it is first and last used within one native render pass (and used as a fragment attachment when the native pass has one subpass), unless the pass sets it as a global texture. Imported memoryless textures used across native passes fall back to normal store and load where the platform backs memoryless on demand.
+- Mechanism: `DetectMemoryLessResources`, `IsGlobalTextureInPass`, `HandleImportedMemorylessLifetimes`.
+- Conditions: `SetGlobalTextureAfterPass` on an intermediate costs its memoryless status; a single break in the chain (F09) costs it too. The Viewer's Memoryless column is the check.
+- Applies to: Render Graph SRPs; Metal, Vulkan (platforms with memoryless support).
+- Unity 6.7: built in.
+- Verify: Viewer Resource List Memoryless true; Xcode memory report (F2x) shows no backing store.
+- Evidence: E4
+- Sources: Core `Runtime/RenderGraph/Compiler/NativePassCompiler.cs` 50-54, 1262-1290, 1315-1375
+- Overlaps: shader topics on memoryless (shader branch) give the hardware side; xr-multiview-tiles.md agrees that only memoryless stays on tile.
+
+### PRF-F12: On-tile rendering silently falling back: two different silent paths
+- Topics: mobile, bandwidth, render-graph, measurement
+- Claim: (1) The On Tile Post Processing feature switches to texture sampling when Tile-Only Mode is off and names its pass `On Tile Post Processing (sampling fallback) ` (with trailing space) instead of `On Tile Post Processing`; it logs errors and skips itself when renderer Post-processing is on, the shader is unsupported, DrawProcedural is unsupported, or MSAA 8x is used. (2) With Tile-Only Mode on, the On-Tile Validation layer, which forbids `UseTexture` on camera color, depth, G-buffers or copies, exists only under `UNITY_ENABLE_CHECKS` (Editor, Debug or Checked managed code variants); Release and Instrumented players never validate, so an incompatible pass just stores to memory.
+- Mechanism: `m_UseTextureReadFallback = !useTileOnlyMode`; `ValidationHandler` methods are `[Conditional("UNITY_ENABLE_CHECKS")]`.
+- Conditions: validate in a Checked development player on the device, then profile Release. Check the pass name and load/store each time features change.
+- Applies to: URP; tile GPUs; APIs with native render passes.
+- Unity 6.7: built in.
+- Verify: Frame Debugger or Viewer pass name; Viewer Load/Store view: only the backbuffer stores; F icon on the on-tile pass; external bandwidth counter (F2x).
+- Evidence: E4
+- Sources: URP `Runtime/RendererFeatures/OnTilePostProcessPass.cs` 28-29, 85, 134-171; `Runtime/RendererFeatures/OnTilePostProcessFeature.cs` 25-50, 85-110; `Runtime/ValidationHandler.cs` 9-47; Core `Editor/BuildProcessors/CoreBuildData.cs` 37-51
+- Overlaps: UDC-F07/F08 and urp-tile-vrs-depth-fetch.md agree on the fallback and validation; the exact fallback pass name, the error cases and the managed-code-variant gate are new.
