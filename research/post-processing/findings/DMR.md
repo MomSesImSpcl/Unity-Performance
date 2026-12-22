@@ -269,7 +269,7 @@
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/DecalRendererFeature.cs:31-67`, `:226-251`, `:300-350`, `:362-373`.
 - Overlaps: authoring/shaders-urp-features (if it lists decals) to be checked by the coordinator.
 
-### DMR-F21: Temporal accumulation lets screen-space effects take 1/4 to 1/16 of the samples per frame; its costs are a history target, motion vectors and ghosting
+### DMR-F21: Temporal accumulation spreads an effect's samples over frames (URP GTAO cycles 6 rotations and 4 offsets); its costs are a history target, motion vectors and ghosting
 - Topics: temporal, screen-space
 - Claim: Unity 6.7's screen-space effects pair sparse per-frame sampling with a history: URP GTAO rotates directions over 6 angles and 4 offsets and accumulates in "GTAO Temporal" (motion vectors required; history length and ghost rejection exposed), URP SSR has "SSR - Temporal Filtering" with a colour history, URP Volumetric Fog uses reprojection by default, FidelityFX SSSR spends more rays only where temporal variance is high, XeGTAO relies on the engine's TAA. Each adds a persistent history target per camera (per eye in XR multipass), a reprojection pass and a dependency on correct motion vectors.
 - Mechanism: noise averages over N frames, so 1 sample per frame approximates N samples once converged; history rejection (neighbourhood clamp, depth or normal test) trades ghosting for noise.
