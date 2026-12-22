@@ -78,3 +78,10 @@ reading needs neither.
 5. DONE (0b94615, 2.17.13). README (optional categories 5 to 6, topic count, median), MIGRATION.md section, version bump to the next
    free patch (2.17.10-2.17.12 are claimed; check open PRs), both validators, content-preservation check.
 6. Open the PR (deliverables 17-19 in its body: validation, new/changed/preserved files, gaps).
+
+## Merge check (2026-12-22 ~19:15Z)
+
+origin/main is still 83f1886. Dry-run merges (`git merge-tree`) against origin/kn67-followup and
+origin/helper-index-xml-docs conflict only in the three manifests and MIGRATION.md (version lines and the
+top section); knowledge, evals and README auto-merge. When either lands on main: merge origin/main, keep
+2.17.13 and both MIGRATION sections (ours on top), rerun both validators.
