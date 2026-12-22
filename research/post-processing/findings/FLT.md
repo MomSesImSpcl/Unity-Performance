@@ -8,9 +8,14 @@
 - Intel, An Investigation of Fast Real-Time GPU-Based Image Blur Algorithms: https://www.intel.com/content/www/us/en/developer/articles/technical/an-investigation-of-fast-real-time-gpu-based-image-blur-algorithms.html (retrieved 2026-12-22; revision updated 2014-07-15; licence not stated; status done; figures are in images, only the text was read)
 - Alexander Christensen, LearnOpenGL Physically Based Bloom: https://learnopengl.com/Guest-Articles/2022/Phys.-Based-Bloom (retrieved 2026-12-22; revision 2022 guest article; licence not stated on page; status done)
 - Jorge Jimenez, Next Generation Post Processing in Call of Duty: Advanced Warfare, SIGGRAPH 2014 Advances course, deck v18: https://www.iryoku.com/downloads/Next-Generation-Post-Processing-in-Call-of-Duty-Advanced-Warfare-v18.pptx (retrieved 2026-12-22 by HTTP range reads of the slide and note XML only, 300 parts, into a new scratchpad folder; nothing executed; revision v18; licence not stated, © Jorge Jimenez / Activision; status done for bloom, fireflies, DoF half-res and temporal dithering)
+- Marius Bjørge (Arm), Bandwidth-Efficient Rendering, SIGGRAPH 2015 Moving Mobile Graphics course, notes and slides: https://community.arm.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-20-66/siggraph2015_2D00_mmg_2D00_marius_2D00_notes.pdf , ..._slides.pdf (retrieved 2026-12-22 into a new scratchpad folder, text via pdftotext; revision 2015; licence not stated, © ARM; status done)
+- Masaki Kawase, Frame Buffer Postprocessing Effects in DOUBLE-S.T.E.A.L (Wreckless), GDC 2003: http://www.daionet.gr.jp/~masa/archives/GDC2003_DSTEAL.ppt (retrieved 2026-12-22 from the author's site into a new scratchpad folder, slide text read from the binary by an original string extractor, nothing executed; revision last saved 2003-03-17; licence not stated; status partial: glare, streak and DoF slides, figures not seen)
+- Kopf, Cohen, Lischinski, Uyttendaele, Joint Bilateral Upsampling, SIGGRAPH 2007: https://johanneskopf.de/publications/jbu/paper/FinalPaper_0185.pdf (retrieved 2026-12-22; revision final paper; licence © ACM, author copy; status done)
+- Jansen and Bavoil, Fast rendering of opacity-mapped particles using DirectX 11 tessellation and mixed resolutions, NVIDIA whitepaper: https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/OpacityMappingSDKWhitePaper.pdf (retrieved 2026-12-22; revision February 2011; licence © NVIDIA, all rights reserved; status done)
+- Iain Cantlay, High-Speed, Off-Screen Particles, GPU Gems 3 ch. 23: https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-23-high-speed-screen-particles (retrieved 2026-12-22; revision online edition; licence not stated; status done)
 - D3D11.3 functional specification: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (retrieved 2026-12-22; revision archive; licence not stated; status partial: texture sampling precision, float formats)
 - Vulkan specification, limits chapter source: https://raw.githubusercontent.com/KhronosGroup/Vulkan-Docs/main/chapters/limits.adoc (retrieved 2026-12-22; revision main; licence CC BY 4.0; status partial: subTexelPrecisionBits)
-- URP 17.7.0 (sha1 247aa70): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/` Shaders/PostProcessing/Bloom.shader, Runtime/Passes/PostProcess/BloomPostProcessPass.cs, Runtime/MipGen/MipGenerator.cs, Runtime/MipGen/Shaders/ColorPyramidPS.hlsl, ColorPyramid.compute, ShaderLibrary/SSAO.hlsl, Runtime/RendererFeatures/Fog/Passes/ScreenSpaceMultipleScatteringPass.cs (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done for the parts cited)
+- URP 17.7.0 (sha1 247aa70): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/` Shaders/PostProcessing/Bloom.shader, Runtime/Passes/PostProcess/BloomPostProcessPass.cs, Runtime/MipGen/MipGenerator.cs, Runtime/MipGen/Shaders/ColorPyramidPS.hlsl, ColorPyramid.compute, ShaderLibrary/SSAO.hlsl, Runtime/RendererFeatures/Fog/Passes/ScreenSpaceMultipleScatteringPass.cs, ShaderLibrary/ComputeScreenSpaceReflection.hlsl, Shaders/Utils/GTAO.compute, Runtime/RendererFeatures/SurfaceCacheGIRendererFeature/ScreenResolveUpsampling.compute (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done for the parts cited)
 - Core RP 17.7.0 (sha1 a871c69): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Filtering.hlsl` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
 
 Web pages were read through a summarizing fetch tool; recheck exact figures before quoting. Theoretical traffic
@@ -175,6 +180,19 @@ compression: it is a lower bound labelled theory, not a measurement.
 - Sources: https://www.iryoku.com/downloads/Next-Generation-Post-Processing-in-Call-of-Duty-Advanced-Warfare-v18.pptx ; https://learnopengl.com/Guest-Articles/2022/Phys.-Based-Bloom ; URP 17.7.0 Shaders/PostProcessing/Bloom.shader
 - Overlaps: URS-F21 (NaN guards in bloom prefilter): consistent.
 
+### FLT-F13: Dual filtering: 5-tap downsample, 8-tap upsample, fixed half-texel distance; fastest bloom blur in Arm's Mali test
+- Topics: bloom-blur, downsampling, mobile, bandwidth
+- Claim: Bjørge derived the dual filter from Kawase: instead of ping-ponging equal-size textures it walks down and up a halving chain. Downsample: center x4 plus 4 diagonal half-pixel taps, /8; upsample: 4 diagonal taps x2 plus 4 axial taps at 2 half-pixels, /12; distance can be scaled. For a 97x97-equivalent blur on a Mali-T760 MP8 (1080p input; 720p in brackets): linear-sampled Gaussian 41.9 ms (19.2), box 21.4 (9.9), 5x5 Gaussian over 4 down/up levels 23.5 (7.0), Kawase from 1/16 resolution with 9 passes 4.5 (2.8), dual with 4 down and 4 up passes 2.8 (1.7). PSNR against the Gaussian: dual 49.78 dB, Kawase 50.02 dB. Bandwidth as share of the linear-sampling Gaussian: dual 5% reads and 2% writes, Kawase 12% and 4%; texture cache hit rate 71% dual, 63% Kawase, 2% wide Gaussian. Naive `glGenerateMipmap` blur was blocky and unstable.
+- Mechanism: each pass is small-footprint (cache-resident) and runs on a shrinking image, so total work and DRAM traffic are dominated by the first and last levels (F14); the 5-tap downsample covers all parent texels, which keeps it stable under sub-pixel motion.
+- Conditions: best fit for tile-based mobile and any bandwidth-bound target; quality is close to Kawase; the separable 5x5 per level lost because 16 render-target switches cost on Mali.
+- Applies to: all pipelines; measured on Mali (OpenGL ES); principle holds on other GPUs, timing unverified.
+- Unity 6.7: built in as Bloom Filter Dual (URS-F10; Unity's upsample distance is lerp(0.3, 1.3, Scatter)).
+- Implementation: as above; one Render Graph raster pass per level each way.
+- Verify: GPU time and bytes per level; flicker plot (F08).
+- Evidence: E2 (Arm SIGGRAPH 2015 course notes and slides, Mali-T760 MP8 measurements; resolution of the blur buffers and API version not stated beyond OpenGL ES extensions)
+- Sources: https://community.arm.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-20-66/siggraph2015_2D00_mmg_2D00_marius_2D00_notes.pdf ; ..._slides.pdf (same path)
+- Overlaps: rendering-engine/post-processing.md ("Dual is faster on mobile"): agrees, now with Arm's measurement.
+
 ### FLT-F14: Pyramid cost theory: the first level and the last upsample dominate; per-level fetches decide less than pass count
 - Topics: bloom-blur, bandwidth, downsampling
 - Claim (theory, derived): with levels shrinking 4x, total work over a pyramid is 4/3 of its largest level. Fetches per base-level pixel (base = first pyramid level, prefilter excluded, tap counts from URS-F08 to F10 and F09): Dual 5 down, 8 up: 5/3 + 32/3 ≈ 12.3; Jimenez 13 down, 9 up: 13/3 + 12 ≈ 16.3; URP Gaussian 9+5 down, 2 up (LQ): 14/3 + 8/3 ≈ 7.3, HQ (1+4 up) ≈ 11.3; Kawase P passes at base size: 4P to 5P. DRAM bytes per base pixel (b = bytes per texel): Dual ≈ 3.3b, URP Gaussian (two passes per level, upsample reads both levels) ≈ 5.3b, Kawase 2Pb.
@@ -200,6 +218,19 @@ compression: it is a lower bound labelled theory, not a measurement.
 - Evidence: E1 (D3D11.3 spec float formats) and E2 (Jimenez slides 118, 170; LearnOpenGL)
 - Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm ; Jimenez deck ; LearnOpenGL ; URP 17.7.0 BloomPostProcessPass.cs:450-480
 - Overlaps: shaders/texture-sampling.md and rendering-engine/urp-settings.md (HDR 32-bit vs 64-bit): agree.
+
+### FLT-F16: Kawase 2003: glare from a 1/16 buffer by repeated small blurs; streaks reach 4^n pixels in n passes
+- Topics: bloom-blur, filtering
+- Claim: DOUBLE-S.T.E.A.L (Xbox, ps.1.1, 4 texture stages) downsamples the frame buffer to 1/16 of its area, takes brightness as RGB x alpha (alpha written by materials as a fake-HDR channel), and builds bloom by repeatedly applying small blur filters. Light streaks take 4 taps per pass along one direction; pass n reads the previous result at spacing 4^(n-1) texels with weights a^(4^(n-1)·s), a ≈ 0.9 to 0.95, so n passes give a 4^n-pixel streak (n = 2 or 3 suffices), repeated for 4 directions.
+- Mechanism: chaining a k-tap filter whose spacing multiplies by k each pass reaches k^n texels in n·k fetches; the same idea underlies Kawase blur's growing distances (F06).
+- Conditions: cheap for long streaks and star filters at low resolution; the sparse taps alias unless the buffer is already low-pass (it is: 1/16 size).
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: custom (URP has no streak or star filter; screen-space lens flares are separate, URS-F29).
+- Implementation: per direction, 2 or 3 passes of 4 taps with spacing 1, 4, 16 texels and exponential weights.
+- Verify: impulse test (single bright texel) shows a straight streak of the expected length.
+- Evidence: E2 (Kawase GDC 2003 deck, slide text read from the .ppt binary)
+- Sources: http://www.daionet.gr.jp/~masa/archives/GDC2003_DSTEAL.ppt
+- Overlaps: none.
 
 ### FLT-F17: A 1-tap prefilter at Downscale Quarter skips three quarters of the source texels
 - Topics: downsampling, bloom-blur, temporal
@@ -279,7 +310,114 @@ compression: it is a lower bound labelled theory, not a measurement.
 - Sources: URP 17.7.0 Runtime/MipGen/*, Runtime/RendererFeatures/Fog/Passes/ScreenSpaceMultipleScatteringPass.cs
 - Overlaps: research/shaders UGS-F19 (LDS layout of the same compute shader): consistent.
 
+### FLT-F23: Moving-average and summed-area box blurs cost O(1) per pixel at any radius but carry a high fixed cost
+- Topics: compute, bloom-blur, filtering
+- Claim: Intel's compute moving average keeps a running sum along each row then each column, so cost does not grow with the kernel; 2 passes approximate a Gaussian, 3 look noticeably better. It became competitive only at about 127x127, mainly on Intel HD 4400; smaller kernels lose to its fixed cost; it needs GLES 3.1 compute; AMD and NVIDIA results were unreliable (driver barrier issue, dispatch sizes).
+- Mechanism (theory): one thread walks a whole row, so parallelism is only H (or W) threads per pass, which underfills large GPUs at low resolution. k repeated boxes of odd width w give σ² = k(w² - 1)/12. A summed-area table gives any box (also per-pixel variable size) in 4 fetches, but needs a prefix-sum build (log-step passes or compute scans) and precision: an HDR image summed over 2 Mpx exceeds FP32's 24-bit mantissa, so subtract a mean or use 32-bit integers.
+- Conditions: use for very large uniform radii on compute-capable desktop GPUs; prefer the pyramid filters (F13, F14) for bloom-sized blurs and on mobile.
+- Applies to: all pipelines with compute; desktop first.
+- Unity 6.7: custom; no SAT or moving-average helper in URP or Core 17.7.
+- Implementation: one thread per row, `sum += in[x + r] - in[x - r - 1]; out[x] = sum / (2r + 1);`, then columns.
+- Verify: A/B GPU time against Dual or Kawase at the radius you need; error of the SAT result vs a float64 reference.
+- Evidence: E2 (Intel article) and E0 (box variance, SAT precision)
+- Sources: https://www.intel.com/content/www/us/en/developer/articles/technical/an-investigation-of-fast-real-time-gpu-based-image-blur-algorithms.html
+- Overlaps: shaders/compute-dispatch.md (group sizing, occupancy): agrees.
+
+### FLT-F24: Wide single-pass kernels thrash small mobile texture caches; many small-footprint passes win there
+- Topics: mobile, bandwidth, bloom-blur
+- Claim: in Arm's test the linear-sampled wide Gaussian hit the texture cache 2% of the time and spent 98% of its bandwidth on reads; dual filtering hit 71% and needed 7% of its total bandwidth. Bjørge concludes that multiple passes with small kernels and cache locality are "a huge performance win" on mobile, where die-area limits make texture caches small.
+- Mechanism: when a kernel's footprint per warp exceeds the cache, neighbouring pixels stop sharing fetched lines, so each tap becomes a DRAM read; per-pass DRAM traffic then scales with taps, not with image size.
+- Conditions: holds when the kernel spans many texels at the working resolution; desktop caches are larger, so the crossover moves but the rule (shrink resolution first, keep footprints small) holds. The theory figures in F01 and F14 assume the opposite (perfect reuse) and are lower bounds.
+- Applies to: all pipelines; Mali measured, other tilers likely (unverified); OpenGL ES, Vulkan.
+- Unity 6.7: choose Bloom Filter Dual or Kawase on mobile; custom blurs should downsample before widening.
+- Implementation: no wide (over about 9 texel) kernels at full resolution on mobile.
+- Verify: texture cache hit rate and external read bytes in Arm Performance Studio (Streamline) or Snapdragon Profiler.
+- Evidence: E2 (Arm SIGGRAPH 2015 slides 31-33 and notes, Mali-T760 MP8)
+- Sources: Bjørge 2015 notes and slides (see F13)
+- Overlaps: shaders topics "post: fragment first" on Mali and Adreno: consistent.
+
+### FLT-F25: Variable-radius blur: blend fixed blurred images or pyramid levels by a per-pixel radius instead of scaling a gather kernel
+- Topics: dof, bloom-blur, downsampling
+- Claim: Kawase's DoF blends the frame buffer with two pre-blurred images (256x192 slightly, 160x120 strongly) by a per-pixel blurriness read from a 256-entry 1D table indexed by W depth, and says three images beat two. Jimenez's DoF scales the gather radius by the tile-maximum CoC (tile max and neighbourhood passes) and fights undersampling with a median and temporal dithering. URP Gaussian DoF scales 3 paired taps by the center CoC (URS-F11).
+- Mechanism: blending precomputed levels costs 2 or 3 fetches per pixel whatever the radius, at the price of a piecewise-linear blur profile (radius steps can show as halos or ghosting at level transitions); scaling a fixed-tap gather keeps cost constant but undersamples at large radii (banding, ringing). A Gaussian pyramid (F22) makes level blending smoother than a box mip chain.
+- Conditions: level blending suits smooth, depth-driven blur (DoF far field, UI backdrop strength); gather scaling suits small radius ranges; per-pixel exact radii need SAT (F23) or many taps.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: custom; URP's `MipGenerator` Gaussian pyramid is internal (F22); `SampleLevel` at a fractional LOD on a mip-chained texture blends two levels in hardware (trilinear).
+- Implementation: `SAMPLE_TEXTURE2D_LOD(pyramid, sampler_LinearClamp, uv, log2(radiusInTexels))` on a Gaussian (not box) pyramid.
+- Verify: radius ramp test image; look for steps and box shapes at level boundaries.
+- Evidence: E2 (Kawase GDC 2003 deck; Jimenez 2014 slides 98-119) and E4 (URP 17.7.0 MipGenerator)
+- Sources: http://www.daionet.gr.jp/~masa/archives/GDC2003_DSTEAL.ppt ; Jimenez deck ; URP 17.7.0 Runtime/MipGen/MipGenerator.cs
+- Overlaps: DMR domain owns DoF; this records only the filtering choice.
+
+### FLT-F26: Bilateral blur: weights depend on the guide, so separable H+V is an approximation and paired taps leak
+- Topics: filtering, screen-space
+- Claim: URP 17.7 SSAO "Bilateral" runs H and V passes of 5 taps at the bilinear-paired offsets 1.3846 and 3.2308 and multiplies each tap's Gaussian weight by a normal-similarity term read from the same RGBA8 texture (AO in R, packed normal in GBA), then a final 5-tap diagonal pass; GTAO has compute `BilateralBlurH`/`BilateralBlurV` kernels.
+- Mechanism (theory): a bilateral weight changes with the center pixel, so the 2D filter is not the product of two 1D filters: H+V leaks around corners and shows cross-shaped streaks along edges. A paired bilinear tap averages two texels' AO and normals before the weight is computed, so a tap straddling an edge passes half of the far side's AO with a blended normal: less edge preservation than discrete taps. Packing the guide with the signal halves fetches (one RGBA8 read per tap).
+- Conditions: fine for low-frequency signals (AO, SSR, fog) at half resolution; use discrete taps (no pairing) where edge leaks show; the guide (depth, normals) must exist (a depth or normals prepass if not already rendered).
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in for SSAO (Blur Quality High = Bilateral, Medium = Gaussian, Low = Kawase) and GTAO; custom elsewhere.
+- Implementation: `w_i = g_i * saturate(dot(n0, n_i))^k * exp(-abs(z0 - z_i) * s)`; normalize by the weight sum.
+- Verify: image diff at depth and normal edges against a brute-force 2D bilateral.
+- Evidence: E4 (URP 17.7.0 ShaderLibrary/SSAO.hlsl:451-534, Shaders/Utils/GTAO.compute:10-11, 98, 210-240) and E0 (leak argument)
+- Sources: URP 17.7.0 paths above
+- Overlaps: rendering-engine/urp-ao-ssr.md (AO presets): does not cover blur modes; DMR domain owns AO.
+
+### FLT-F27: Joint bilateral upsampling: cost follows the output size; Unity uses 2x2 normal-weighted versions
+- Topics: upsampling, screen-space, filtering
+- Claim: Kopf et al. upsample a low-resolution solution with a spatial Gaussian on the low-res grid and a range Gaussian on the full-resolution guide image; complexity O(N·r²) with N output pixels, "proportional to the output size and not to the upsampling factor"; they used a 5x5 domain kernel, σ_d 0.5, σ_r 0.1 for [0,1] colors (CPU, about 2 s per megapixel). URP 17.7 SSR's `BilateralUpscale` takes the 2x2 low-res texels of the bilinear footprint (4 Loads plus 4 normal samples), multiplies bilinear weights by smoothstep(0.8, 1, dot(n_ref, n_i)) with a 0.01 floor; the surface-cache GI upsample (compute, 8x8, LDS cache of low-res data) uses bilinear x normal x plane-distance weights plus 0.01 x bilinear.
+- Mechanism: the guide stops low-res values from crossing edges that the full-res image shows; the weight floor keeps a valid result when no neighbour matches.
+- Conditions: the upsample pass runs at full resolution, so its fetches (4 signal + 4 guide at least) can rival the saved low-res work for cheap effects; larger supports (Kopf's 5x5 = 25) are rarely affordable per frame. Thin features smaller than a low-res texel are still lost.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in for URP SSR and surface-cache GI; custom for other half-resolution effects.
+- Implementation: copy the 2x2 pattern; pack depth or normal with the low-res signal to save fetches.
+- Verify: image diff against full-resolution rendering at silhouettes.
+- Evidence: E2 (Kopf et al. 2007, CPU timings) and E4 (URP 17.7.0 ShaderLibrary/ComputeScreenSpaceReflection.hlsl:605-656; Runtime/RendererFeatures/SurfaceCacheGIRendererFeature/ScreenResolveUpsampling.compute:31-190)
+- Sources: https://johanneskopf.de/publications/jbu/paper/FinalPaper_0185.pdf ; URP 17.7.0 paths above
+- Overlaps: none in knowledge/.
+
+### FLT-F28: Nearest-depth upsampling: one Gather of 2x2 depths, bilinear where depths agree, nearest texel at edges
+- Topics: upsampling, screen-space, compute
+- Claim: NVIDIA's mixed-resolution particles fetch the 2x2 low-res depths in the bilinear footprint (one `GatherRed` in D3D11), compare them with the full-res depth, and return the color of the nearest-depth texel; where all four differences are under a threshold they use plain bilinear instead, to avoid blocks; plain point-filtered depth downsampling worked well with it; shipped in Batman: Arkham Asylum at quarter or half resolution. Cantlay (GPU Gems 3) found point-sampled depth downsampling gives halos and used the max of four as an "expedient hack"; his edge pass re-renders particles at full resolution under a stencil mask (GeForce 8800 GTX, 1600x1200: full res 25 FPS, mixed 4x4 scale 51 FPS, low res max-z 4x4 61 FPS). Jimenez picks the furthest depth of each 2x2 block for half-res DoF to reduce haloing.
+- Mechanism: choosing one sample instead of averaging cannot blend foreground into background; the threshold test doubles as edge detection.
+- Conditions: cheap (1 Gather + 1 or 2 color fetches per full-res pixel); blocky on non-edge pixels if the threshold is too tight; fails on features thinner than a low-res texel. Which depth to keep when downsampling (min, max, point, checkerboard) changes halos and must match the upsample.
+- Applies to: all pipelines; all GPUs; Gather needs D3D11-class hardware (`PLATFORM_SUPPORT_GATHER`), else 4 point fetches.
+- Unity 6.7: custom; URP's `PackedMipChainInfo` has a checkerboard mip option for depth (MipGenerator.cs:8-120), not used by an upsampler in 17.7 (unverified beyond grep).
+- Implementation: `float4 z = GATHER_RED_TEXTURE2D(_LowDepth, sampler_PointClamp, uv);` pick argmin |z - zFull|, or bilinear if max |z - zFull| < threshold.
+- Verify: image diff at particle and opaque intersections; GPU time vs full-res rendering.
+- Evidence: E2 (NVIDIA whitepaper 2011; GPU Gems 3 ch. 23 measurements; Jimenez slide 118)
+- Sources: https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/OpacityMappingSDKWhitePaper.pdf ; https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-23-high-speed-screen-particles ; Jimenez deck
+- Overlaps: shaders/texture-sampling.md (Gather for depth 2x2): agrees.
+
+### FLT-F29: Stochastic kernels plus temporal accumulation halve taps; without a temporal resolve they only add noise
+- Topics: temporal, filtering, bloom-blur
+- Claim: Jimenez rotates and offsets sample patterns per pixel with interleaved gradient noise; with temporal supersampling (SMAA T2x) he dithers the noise per frame (`frameTick.x * IGN(pos) + frameTick.y`, frameTick.x = 0.5, frameTick.y alternating 0 and 0.5) to double the effective sample count; his DoF upsample's 9-tap full-res filter runs with temporal dithering at 5 taps. At 60 fps, flipping patterns without blending ("flicker very fast") may be enough for some filters, but filter radii must be conservative.
+- Mechanism: each frame evaluates a different subset of the kernel; the temporal filter integrates the subsets, so per-frame cost falls while the converged kernel stays wide.
+- Conditions: needs a temporal resolve (TAA, STP or the effect's own history with reprojection) after the stochastic pass; ghosting and disocclusion noise follow the history's quality; without accumulation the result shimmers. Bloom and blur passes before TAA in URP's order see unresolved noise (pass order: URR domain).
+- Applies to: all pipelines with a temporal pass; all GPUs; all APIs.
+- Unity 6.7: custom; URP motion blur already uses interleaved gradient noise per pixel (URS-F13); Core has `InterleavedGradientNoise` in `Random.hlsl` (not re-checked here).
+- Implementation: offset or rotate taps by `IGN(pixel + frameIndex * 5.588238)`-style noise; halve the tap count; keep the radius.
+- Verify: still-frame vs moving-frame comparison with TAA on and off; temporal variance per pixel.
+- Evidence: E2 (Jimenez 2014 slides 119, 134)
+- Sources: https://www.iryoku.com/downloads/Next-Generation-Post-Processing-in-Call-of-Duty-Advanced-Warfare-v18.pptx
+- Overlaps: TMP domain owns TAA and history; consistent.
+
+### FLT-F30: What Unity 6.7 ships for filtering, and what a custom effect must bring
+- Topics: unity-compat, bloom-blur, downsampling
+- Claim: built in: URP Bloom filters Gaussian, Dual, Kawase with Downscale Half/Quarter, High Quality Filtering, Max Iterations, Clamp (URS-F08..F10; F10, F14, F17 here); SSAO and GTAO blurs (Bilateral, Gaussian, Kawase; F26); SSR and surface-cache GI 2x2 bilateral upsampling (F27); Opaque Texture downsampling (2x bilinear, 4x box, rendering-engine/urp-settings.md); Core `Filtering.hlsl` B-spline bicubic sampling (F11). Internal only: `MipGenerator` Gaussian color pyramid and depth pyramid (F22). Not shipped: a public blur or pyramid API, Karis average, 36-texel 13-tap downsample, SPD, single-pass compute blur, SAT, nearest-depth upsampling, streak filters.
+- Mechanism: URP's filters are fixed passes inside its post stack; a custom renderer feature has to add its own Render Graph raster or compute passes and shaders.
+- Conditions: prefer the built-in Bloom when its filter fits; write custom passes only for effects URP lacks (UI or background blur, custom bloom quality, depth-aware half-res effects).
+- Applies to: URP 17.7 (HDRP has its own compute post, URS-F30).
+- Unity 6.7: as listed.
+- Implementation: custom passes: `RenderGraph.AddRasterRenderPass` with `Blitter.BlitTexture` and a material per filter pass, or `AddComputePass`.
+- Verify: Render Graph Viewer pass list; Frame Debugger.
+- Evidence: E4 (URP and Core 17.7.0 sources cited in F02, F10, F11, F22, F26, F27; grep of both packages for blur, pyramid, bilateral, upsample)
+- Sources: URP 17.7.0 and Core RP 17.7.0 paths above
+- Overlaps: rendering-engine/post-processing.md and authoring/shaders-urp-features.md (Full Screen Pass, Render Graph skeleton): consistent.
+
 ## Rejected
+- "Kawase is the fastest blur" without conditions (implied by Unity's Bloom manual wording in rendering-engine/post-processing.md): Arm measured Dual ahead of Kawase on Mali (F13); Intel's 1.5-3x Kawase win is against a same-resolution separable Gaussian, not against a pyramid (F06). Keep only conditioned statements.
+- "SPD for bloom mips": SPD's 2x2-only reduce reproduces the box chain that pulsates (F19).
+- Jimenez's slides as a source of bloom timing per resolution: the 0.35 ms Xbox One figure has no stated resolution; keep it only as an order of magnitude with that caveat.
 
 ## Open questions
 - Does Unity 6.7's shader compiler keep `globallycoherent` on Vulkan (SPIR-V `Coherent`) and Metal (`coherent(device)`), as SPD and similar single-pass reductions require? Needs a compile check on the probe machine.
