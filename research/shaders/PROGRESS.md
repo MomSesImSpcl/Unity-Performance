@@ -11,6 +11,11 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 - Standing rules (research/unity-67 HANDOFF Decisions): conditions and trade-offs, never absolute
   rankings; figures only with proof (hardware, backend, API, version named); library advice names one
   measured pick per job and no notes on the losing libraries; no project-specific content.
+- 2026-12-22, Mark (scope questions): about 15 dense topics in `knowledge/shaders/`, not the task file's
+  37-file sketch; compile-only Unity probes (generated code, E4) for the claims a rule depends on, no GPU
+  timing; routing = one top-index line plus the new topics in the existing shader areas of
+  `hooks/authoring-areas.cjs`, the shader review as a checklist topic, no new skill, workflow file or
+  automated shader analysis.
 - Structure: a new optional knowledge category `knowledge/shaders/` (small topics, own INDEX) linked from
   the top index; existing topics are kept and cross-referenced rather than edited, since branch
   kn67-followup edits several of them (xr-shaders, shader-graph-compile-log, instancing-gpu-driven,
@@ -20,7 +25,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 
 | # | Deliverable | Where | State |
 | :- | :---------- | :---- | :---- |
-| 1 | Repository audit | research/shaders/audit.md | todo |
+| 1 | Repository audit | research/shaders/audit.md | running |
 | 2 | Research inventory | research/shaders/sources.md | todo |
 | 3 | Extracted techniques | research/shaders/findings/*.md, techniques list in audit.md | todo |
 | 4 | Rejected techniques | research/shaders/rejected.md | todo |
@@ -36,10 +41,10 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 
 | Domain | File | State |
 | :----- | :--- | :---- |
-| U67 | findings/U67.md | todo |
-| UGS | findings/UGS.md | todo |
-| HLC | findings/HLC.md | todo |
-| DSK | findings/DSK.md | todo |
+| U67 | findings/U67.md | running |
+| UGS | findings/UGS.md | running |
+| HLC | findings/HLC.md | running |
+| DSK | findings/DSK.md | running (Sonnet) |
 | MOB | findings/MOB.md | todo |
 | ALG | findings/ALG.md | todo |
 | PRF | findings/PRF.md | todo |
