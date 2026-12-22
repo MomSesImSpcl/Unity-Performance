@@ -1,0 +1,137 @@
+# CLR: color grading, tone mapping, exposure, HDR output, dithering
+
+Shader-level LUT facts already recorded by URS (URS-F05 2D strip sampling, URS-F06 HDR vs LDR grading, URS-F07
+LUT builder stack, URS-F24 dithering ALU, URS-F25 fast sRGB, URS-F26 half precision) are not repeated here; this
+file adds the C# rebuild behaviour, precision analysis, exposure, HDR output, external algorithms and literature.
+Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.md`). No code copied.
+
+## Sources reviewed
+- URP 17.7 ColorGradingLutPass, UberPostProcessPass, PostProcess, PostProcessUtils, ColorLookup, ExposurePass, ExposureVolume, URPExposureSettings, ForwardLights, ShaderBuildPreprocessor: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/...` (retrieved 2026-12-22; revision URP 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
+- URP 17.7 shaders LutBuilderLdr, LutBuilderHdr, UberPost, FinalPost, PostProcessing/Common.hlsl, ShaderLibrary/ExposureFunctions.hlsl: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/...` (retrieved 2026-12-22; URP 17.7.0; Unity Companion License; done)
+- Core 17.7 Color.hlsl, ACES.hlsl, HDROutput.hlsl, VolumeParameter.cs: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/...` (retrieved 2026-12-22; core 17.7.0 sha1 a871c69; Unity Companion License; done)
+- HDRP 17.7 HistogramExposure.compute, HistogramExposureCommon.hlsl, HDRenderPipeline.PostProcess.cs (exposure): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/...` (retrieved 2026-12-22; HDRP 17.7.0; Unity Companion License; done)
+
+## Findings
+
+### CLR-F01: URP rebuilds the internal grading LUT every frame for every camera with post-processing, with no dirty check
+- Topics: color, cpu, render-graph
+- Claim: `ColorGradingLutPass` is recorded whenever `cameraData.postProcessEnabled && renderer.postProcessEnabled`; it creates a transient Render Graph texture (`_InternalColorGradingLut`), sets `AllowPassCulling(false)`, reads all eight grading Volume components, sets about 16 vectors and 8 curve textures, and draws the full `N^2 x N` strip. Nothing caches the LUT between frames or skips it when parameters are unchanged. The only reuse is XR quad views (outer pass bakes, inner pass imports a persistent handle).
+- Mechanism: the LUT is cheap enough that Unity rebuilds it rather than hashing the Volume stack; Render Graph transient textures cannot persist across frames anyway.
+- Conditions: cost per camera per frame = N^3 fragment invocations of the full grading stack (16: 4,096; 32: 32,768; 64: 262,144; 65: 274,625; theory). Negligible at 1080p+ on desktop, measurable on low-end mobile only at large N. Every extra post-enabled camera (split screen, render-texture cameras, overlay cameras with post on) pays it again. Size 65 gives a 4,225-px-wide strip, above a 4,096 max-texture limit (theory: check `SystemInfo.maxTextureSize`).
+- Applies to: URP (Universal and 2D renderer, on-tile feature); all GPUs; all APIs.
+- Unity 6.7: built in; no API to freeze or reuse the LUT. Levers: LUT size (URP Asset), Post Processing off on cameras that do not need it.
+- Implementation: keep N at 32 or 16; disable post on secondary cameras; a custom renderer would need its own persistent RTHandle plus a hash of the grading parameters to skip rebuilds.
+- Verify: Frame Debugger / Render Graph Viewer: "Blit Color LUT" pass present every frame per camera; GPU marker `ColorGradingLUT`.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ColorGradingLutPass.cs:117-249`, `:252-317`; `.../Runtime/UniversalRendererRenderGraph.cs:1092-1096`; `.../Runtime/2D/Rendergraph/Renderer2DRendergraph.cs:1130-1136`; `.../Runtime/Data/UniversalRenderPipelineAsset.cs:611`, `:665-670`, `:1711-1714`.
+- Overlaps: audit.md "check when the LUT pass runs": answered (every frame). urp-settings-checklist "LUT size lowest acceptable" agrees; the reason is per-frame N^3 build plus a smaller texture in UberPost.
+
+### CLR-F02: In URP color grading cannot be switched off while post-processing is on
+- Topics: color, uber
+- Claim: UberPost applies `ApplyColorGrading` unconditionally ("always enabled when post-processing/uber is active"): post-exposure multiply, then LogC + 2 LUT taps (HDR grading) or tonemap + 2 LUT taps (LDR grading). A camera that only wants, say, Vignette still pays the LUT build (F01) and the LUT taps.
+- Mechanism: grading has no keyword; only tonemapping and HDR grading select variants.
+- Conditions: for an effect that needs no grading, a Full Screen Pass or custom pass with Post Processing off on the camera avoids both the LUT pass and UberPost (but then loses fusion with other built-in effects; URS-F03).
+- Applies to: URP; all; all.
+- Unity 6.7: built in (no toggle).
+- Implementation: none in URP; custom pass if grading is unwanted.
+- Verify: Frame Debugger: UberPost samples `_InternalLut` with no grading override in any Volume.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/UberPost.shader:272-275`; `.../Shaders/PostProcessing/Common.hlsl:122-177`.
+- Overlaps: rendering-engine/post-processing calls Color Grading "less intensive"; agrees, but it is not optional.
+
+### CLR-F03: LDR grading indexes the LUT with linear color and stores linear values in RGBA8, so darks get few LUT cells and coarse codes
+- Topics: color, formats, mobile
+- Claim: in LDR mode the builder derives the texel's input color linearly (`GetLutStripValue`) and writes linear output to an `R8G8B8A8_UNorm` target; UberPost samples it with the clamped linear color.
+- Mechanism (theory, E0 arithmetic): with N = 32 the first cell spans linear 0 to 1/31 (about sRGB 0 to 0.19, roughly the darkest 50 of 255 display codes), so any non-linear grade there (contrast, gamma, lift, curves) is reduced to one straight segment; and an 8-bit linear code step of 1/255 near linear 0.01 is about 3 sRGB codes. HDR mode avoids both with LogC input and FP16 storage.
+- Conditions: neutral or gentle grades look fine; strong shadow grades in LDR mode band or lose shape in darks, worst at N = 16. Raising N helps the cell issue, not the 8-bit storage.
+- Applies to: URP; all; all.
+- Unity 6.7: built in (Grading Mode LDR).
+- Implementation: on capable hardware prefer HDR grading for shadow-heavy looks; in LDR keep shadow adjustments subtle or do them in the user LUT (indexed in sRGB, F05).
+- Verify: grade a dark ramp with strong Lift/Gamma in LDR vs HDR mode; image diff and visual banding check.
+- Evidence: E4 (code path); E0 (visibility analysis).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/LutBuilderLdr.shader:41-128`; `.../Runtime/Passes/ColorGradingLutPass.cs:60`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:572-590`.
+- Overlaps: urp-settings-checklist "Grading Mode Low Dynamic Range" (performance) does not mention this quality cost; add the caveat.
+
+### CLR-F04: LDR grading with ACES or AgX moves the tonemapper from the LUT into every screen pixel
+- Topics: color, uber, mobile
+- Claim: HDR grading bakes the tonemapper into the LUT (paid N^3 per frame); LDR grading runs `ApplyTonemap` in UberPost per pixel. URP's ACES path is a fitted RRT+ODT (glow module with sigmoid, red modifier with an `atan2` hue, AP0 to AP1, desaturation, a rational curve, dim-surround gamma, three 3x3 matrices); Neutral is one rational per channel; AgX is two 3x3 matrices, a `pow` toe and a rational shoulder.
+- Mechanism: per-pixel ALU vs per-LUT-texel ALU; at 1080p there are about 63x more pixels than 32^3 texels.
+- Conditions: on ALU-bound mobile GPUs, LDR + ACES can cost more in UberPost than HDR grading's LogC (3 `log10`) + same 2 taps; LDR + None or Neutral stays cheap. HDR grading needs a float LUT format and HDR on the camera.
+- Applies to: URP; all; all.
+- Unity 6.7: built in (Grading Mode + Tonemapping Mode).
+- Implementation: on low-end LDR projects prefer Neutral or None; if ACES look is required, measure both grading modes.
+- Verify: RenderDoc / Mali Offline Compiler instruction count of UberPost with `_TONEMAP_ACES` vs `_HDR_GRADING`.
+- Evidence: E4 (source; cost unmeasured).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:103-116`, `:154-176`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:608-633`, `:708-786`, `:810-864`; `.../ShaderLibrary/ACES.hlsl:358-367`.
+- Overlaps: urp-settings-checklist recommends LDR for performance without this condition; flag. UDC-F23 assumed mode choice does not change uber cost: true only for HDR grading.
+
+### CLR-F05: Color Lookup textures snap between Volumes, must match the URP LUT size exactly, and add 2 taps plus an sRGB round trip
+- Topics: color, cpu, uber
+- Claim: `ColorLookup.texture` is a `TextureParameter`, which has no interpolation override: during Volume blending it switches to the incoming texture as soon as the weight is above 0, while `contribution` lerps. `IsActive` requires contribution > 0 and a texture whose height equals the URP Asset LUT size, width N^2, non-sRGB; otherwise the override is silently ignored. When active, UberPost encodes to sRGB, takes 2 more LUT taps, lerps by contribution and decodes (in HDR output it also rotates gamut and divides by paper white).
+- Mechanism: core `VolumeParameter<T>.Interp` default is "t > 0 ? to : from".
+- Conditions: crossfading two LUT Volumes pops at the start of the blend; parametric grading (Color Adjustments etc.) blends smoothly because its floats lerp and the internal LUT is rebuilt each frame (F01).
+- Applies to: URP; all; all.
+- Unity 6.7: built in.
+- Implementation: blend looks with parametric overrides, or fade one LUT's contribution to 0 before swapping the texture.
+- Verify: Volume weight scrub in Play mode; Frame Debugger `_UserLut` binding.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ColorLookup.cs:104-151`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Volume/VolumeParameter.cs:225-229`, `:1513-1560`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:135-169`.
+- Overlaps: authoring/post-processing-grading says "Volumes blend LUTs only if sizes match": partly contradicted. Textures never blend; a size mismatch disables the LUT entirely.
+
+### CLR-F06: URP HDR output bakes range reduction, gamut rotation and paper white into the LUT; per pixel only the OETF remains
+- Topics: color, platform
+- Claim: with HDR output active the HDR LUT builder (`HDR_COLORSPACE_CONVERSION`) applies the tonemapper's HDR form (ACES RRT + 1000/2000/4000-nit ODT, Neutral via BT.2390 EETF luma range reduction, or AgX retargeted to MaxNits/PaperWhite), rotates to the output gamut and scales by paper white, storing nits (OETF skipped). UberPost or FinalPost then applies the OETF per pixel: PQ through the Uchimura-Suzuki (Gran Turismo Sport) rational fit with one `pow` per channel, or scRGB as a divide by 80 (100 on Metal), plus optional UI composition from an offscreen UI texture.
+- Mechanism: expensive display mapping moves to N^3 texels; the remaining per-pixel work is a few ALU per channel.
+- Conditions: HDR output needs HDR grading (FP16 LUT; LogC input caps scene values near 58.9, so very bright highlights clip before the display mapping). LUT rebuilds also reflect display metadata changes for free (F01). PQ inverse (used when reading back) uses the exact curve.
+- Applies to: URP; HDR displays (D3D11/12, Vulkan, Metal, consoles); all.
+- Unity 6.7: built in (Player > HDR output, Tonemapping HDR settings).
+- Implementation: custom passes after post must do their own OETF (UDC-F24).
+- Verify: Frame Debugger keywords `HDR_COLORSPACE_CONVERSION` on LutBuilderHdr and `HDR_ENCODING` on UberPost/FinalPost.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/LutBuilderHdr.shader:4-12`, `:192-257`; `.../Shaders/PostProcessing/UberPost.shader:17-28`, `:306-333`; `.../Shaders/PostProcessing/FinalPost.shader:12-20`, `:121-136`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:440-530`, `:777-858`; `.../Runtime/Passes/ColorGradingLutPass.cs:227-240`.
+- Overlaps: UDC-F24 (where custom passes go) agrees; no existing topic on HDR output cost.
+
+### CLR-F07: URP "Use Exposure" is fixed pre-exposure only; its cost is a global keyword that promotes lit-shader light sums to float
+- Topics: exposure, color, mobile, unity-compat
+- Claim: URP 17.7 adds an Exposure Volume whose only mode is Fixed (EV, clamped ±126). With Graphics > URP > Lighting > Use Exposure on (default), an `ExposurePass` clears a 1x1 `R32G32_SFloat` texture to (2^-EV, 2^EV) and binds `_ExposureMultiplierTexture`; `ForwardLights` sets the global `_EXPOSURE` keyword. Under it Lit, SimpleLit, BakedLit, particles, terrain, SpeedTree, fog and the skybox read the 1x1 texture and accumulate light in `float` instead of `half` (`URP_LIGHT_ACCUM3`). When off, the build strips `_EXPOSURE` variants. There is no automatic or histogram exposure in URP 17.7.
+- Mechanism: pre-exposure keeps physical-unit light sums inside FP16 range; float accumulators cost ALU and registers on GPUs with fast half (mobile).
+- Conditions: helps only with physical light units or intensities far above 1; for SDR-intensity content it is pure cost (registers, one texture load, a doubled Lit variant set).
+- Applies to: URP; mobile and other fast-FP16 GPUs; all APIs.
+- Unity 6.7: built in (`URPExposureSettings.UseExposure`, Exposure Volume).
+- Implementation: turn Use Exposure off unless light units need it; auto exposure needs a custom pass (F08 pattern).
+- Verify: Frame Debugger keyword `_EXPOSURE`; Mali Offline Compiler register count of Lit with and without it; build variant count.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Settings/URPExposureSettings.cs:18-30`; `.../Runtime/Overrides/ExposureVolume.cs:17-45`; `.../Runtime/Passes/ExposurePass.cs:17-69`; `.../Runtime/ForwardLights.cs:618-619`; `.../ShaderLibrary/ExposureFunctions.hlsl:6-35`; `.../Shaders/Lit.shader:165`; `.../Editor/ShaderBuildPreprocessor.cs:385-388`.
+- Overlaps: rendering-engine/post-processing ("Use Exposure might reduce performance on lower-end platforms") agrees; this adds the mechanism and the "Fixed only" fact.
+
+### CLR-F08: HDRP auto exposure is compute: average mode downsamples to 1024^2 then reduces; histogram mode bins half-res samples into 128 LDS bins; result applies next frame
+- Topics: exposure, compute
+- Claim: Automatic (average) dispatches a preparation kernel writing log luminance to a 1024x1024 target (undoing the previous pre-exposure), then reductions 1024 to 32 and 32 to 1 with adaptation. Automatic Histogram samples every second pixel in x and y, bins luminance into 128 groupshared bins with `InterlockedAdd` (weights packed as uint x2048), merges into a global buffer, then one 128-thread group sums (wave intrinsics where available) and thread 0 walks the bins serially to drop the low/high percentiles, adapts and clamps. Both write a 1x1 RG texture (multiplier, EV100) that the next frame uses as pre-exposure; Fixed and Physical Camera skip all of it.
+- Mechanism: local LDS histograms avoid global atomic contention; 128 bins keep the final reduction to one group; one frame of latency lets lighting pre-expose without a GPU-to-CPU readback.
+- Conditions: cost is a fraction of a full-screen pass (quarter-pixel sampling) plus two tiny dispatches; exposure lags one frame, and on history reset HDRP uses a neutral texture for that frame. Needs compute (not GLES 3.0, WebGL 2).
+- Applies to: HDRP; desktop and console compute-capable; D3D11/12, Vulkan, Metal, consoles (`only_renderers` list).
+- Unity 6.7: built in (HDRP Exposure override); URP: custom implementation needed.
+- Implementation: URP custom: compute histogram at reduced resolution (or from a bloom mip), 1x1 result texture read by UberPost as a post-exposure multiplier, adapt over time in the reduce kernel.
+- Verify: HDRP Rendering Debugger exposure views; GPU markers for Dynamic Exposure.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/HistogramExposure.compute:10-62`, `:145-190`; `.../Shaders/HistogramExposureCommon.hlsl:3`, `:34-44`; `.../Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs:1480-1505`, `:1748-1800`.
+- Overlaps: shader topics on groupshared and wave intrinsics (origin/shader-gpu-knowledge) hold the general rules; not repeated.
+
+### CLR-F09: URP dithering cycles 32 blue-noise tiles with a random offset, triangular-shaped, at a fixed 1/255 sRGB amplitude, in whichever pass is last
+- Topics: color, uber, formats
+- Claim: each frame URP picks the next of 32 16x16 blue-noise textures (`blueNoise16LTex`) with a random tiling offset; the shader reshapes the uniform value into a triangular distribution on [-1, 1] and adds noise/255 in sRGB space (gamma color space: directly), then clamps to >= 0. With HDR output it divides by paper white, dithers in exact sRGB and multiplies back, still at 1/255. It runs in UberPost or, when FinalPost exists, there (URS-F19).
+- Mechanism: triangular noise of +-1 LSB removes the error-signal correlation that makes quantization bands visible; per-frame variation lets the eye or TAA average it.
+- Conditions: tuned for 8-bit UNorm output. On 10-bit swapchains or PQ output the 1/255 amplitude is larger than one output step (visible grain in flat darks, theory); on an FP16 intermediate that is quantized later it adds noise too early (theory). Camera Dithering is a per-camera flag.
+- Applies to: URP; all; all.
+- Unity 6.7: built in (Camera > Rendering > Dithering).
+- Implementation: custom: scale amplitude to the target's LSB (1/1023 for 10-bit).
+- Verify: zoom a dark gradient on device; histogram of output codes; RenderDoc `_DITHERING` keyword location.
+- Evidence: E4 (source); E0 (10-bit visibility).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcess.cs:107-122`; `.../Runtime/PostProcessUtils.cs:136-159`, `:215-226`; `.../Runtime/Data/PostProcessData.cs:234-238`; `.../Shaders/PostProcessing/Common.hlsl:206-222`; `.../Shaders/PostProcessing/UberPost.shader:297-304`.
+- Overlaps: URS-F24 (ALU cost) agrees; no existing topic on dither amplitude.
+
+## Rejected
+
+## Open questions
+
+## Discovered sources
