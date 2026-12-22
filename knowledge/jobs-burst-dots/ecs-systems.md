@@ -4,7 +4,7 @@ Open when writing Entities code. Adoption and hybrid mode: [ECS / DOTS](ecs-dots
 
 ### Structural changes
 
-- Entities with the same set of component types share an **archetype**; an archetype stores them in **16 KiB chunks of up to 128 entities**, one tightly packed array per component type. An entity of 127 bytes or less (the 8-byte `Entity` included) gets the full 128; above that, capacity falls roughly in inverse proportion to entity size.
+- Entities with the same set of component types share an **archetype**; an archetype stores them in **16 KiB chunks of up to 128 entities**, one tightly packed array per component type. An entity of 127 bytes or less (the 8-byte `Entity` and component padding included) gets the full 128; above that, capacity falls roughly in inverse proportion to entity size.
 - **Adding or removing a component moves the entity to another archetype**: its components are copied into a chunk there, and the last entity of the old chunk is moved into the gap. Destroying an entity does the same swap.
 - **[DEFAULT] Avoid adding/removing components on many entities every frame**: each change is a copy between chunks, except a tag (or shared value) changed on a whole query through the `EntityQuery` overloads, which relabels chunks in place. Adding a tag to 1,000,000 entities by query took 1.19-1.31 ms against 8.08-8.57 ms for a 4-byte component, and per-entity calls or ECB commands cost 0.32-0.47 µs each (Windows x64 Mono and IL2CPP Master players, 6000.6.11f1, Entities 6.6.0, Burst 2.0.0, i7-5930K; the Entities docs give lower figures in the same order, with one query figure of 3.5 ms).
 - A stable set of archetypes also keeps query matching cached and fast.
