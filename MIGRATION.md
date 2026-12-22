@@ -48,6 +48,14 @@
   and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
   `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
   `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
+- 2.17.6: C# rules, allocation, memory, Unity API and zero-GC topics retargeted to Unity 6.7. New topics
+  `zero-gc/library-selection-tweens.md` (LitMotion row moved there; PrimeTween pool capacity and callbacks,
+  DOTween per-start allocation, vendor benchmarks), `zero-gc/library-selection-di.md` (VContainer, Reflex,
+  Extenject: resolve costs, stripping, version floors), `span-simd-concurrency/async-method-costs.md`
+  (`ValueTask` and `Awaitable` lines moved there; forwarders, rethrow per await level) and
+  `unity-api/serialization-loading.md` (serialized dictionaries, TypeTrees); the generic interface cast
+  section moved from `gc-allocation/boxing.md` to `extension-methods-hot-paths.md`. New 6.7 projects start
+  with domain reload off and the statics analyzer reports warnings; CoreCLR player tags on GC and heap lines.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
