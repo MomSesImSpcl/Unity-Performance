@@ -82,8 +82,8 @@ Write small original shaders and one Render Graph renderer feature. Same timing 
    GC.GetAllocatedBytesForCurrentThread around one rendered frame with post on, Bloom and DoF active.
 7. MSAA 4x with Bloom or DoF on: in the Render Graph Viewer, are the MSAA color samples stored (Store) or only
    resolved (Resolve) before post (URR-F09 compiler logic)?
-8. Later (coordinator sends the list): compile every HLSL snippet from the new `knowledge/post-processing/` topics.
-A confirmed Unity bug gets an isolated repro project (coordinator decides; `C:\Unity Projects\Bug Repros\`).
+8. Compile every code snippet in `knowledge/post-processing/*.md` as it stands when you reach this item (fenced blocks and inline HLSL or C# expressions, e.g. the `TAP` macro in separable-gaussian.md, `SAMPLE_TEXTURE2D_LOD(...)` in blur-backgrounds-ui.md, `resetHistory` in temporal-aa-upscaling.md): wrap each in the smallest shader or script that includes the URP 17.7 headers it needs, compile for D3D12 (and Vulkan if the Editor has the module), and record file, snippet, result and any fix needed. Do not edit the topics.
+Bug candidates C1-C5 are listed in `research/post-processing/bug-reports.md`. A confirmed one gets an isolated repro project in `C:\Unity Projects\Bug Repros\` at the next free number (22 onward; only Assets, Packages, ProjectSettings; steps in `Assets/README.txt`), built from a fresh project, not from `pp\proj`. Write the draft report text into findings/PRB.md; the coordinator moves it to bug-reports.md.
 
 ## Output
 
