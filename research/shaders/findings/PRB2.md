@@ -4,7 +4,9 @@
 
 - Done: F01-F06 (A: runA2, P1b in the B Vulkan run), F08 (C). B Editor runs: D3D12, Vulkan done (`prb2\out\b`).
 - Done: F07 (B). The probe-9 harness ran 200 frames in both D3D12 players with zero mismatches (barriers present there).
-- In progress: D (9): WebGPU Web build (`Prb2Entry.BuildWebGpu`, started 21:39Z); built-in browser has `navigator.gpu`.
+- In progress: D (9): Web build done (21:51Z), run waiting for a build seat (Lock v2). F07 players were Mono; the
+  coordinator now requires IL2CPP: `Prb2Entry.BuildPlayer` is switched to IL2CPP (`build\dev_il2cpp`, `build\rel_il2cpp`),
+  rebuild and rerun pending.
 - Next: serve `prb2\build\web` on 127.0.0.1:8765, open in the built-in browser, read the `P9 DONE` console line.
 - Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `logs`).
 
@@ -208,6 +210,28 @@
 - Sources: `<Editor>/Data/PlaybackEngines/AndroidPlayer/Variations/il2cpp/{Release,Development}/Libs/arm64-v8a/libunity.so`,
   `Release/Symbols/arm64-v8a/libunity.sym.so`, `libunity.dbg.so`.
 - Overlaps: strengthens GAP-F13 ("the engine may set it automatically") with symbol names; runtime use stays open.
+
+### PRB2-F09: WebGPU depth-pyramid race: harness ready and checked on D3D12, WebGPU run not made yet (probe 9: inconclusive)
+- Topics: compute, correctness, platform
+- Claim: A copy of Core RP 17.7.0 `OccluderDepthPyramidKernels.compute` (kernel `OccluderDepthDownscale`, no keyword, so it
+  reads mip 0 from `_DstDepth`) runs on a 128x64 `RFloat` UAV with mip 0 (64x64) filled with seeded random depths each
+  frame and mips 1-4 at x = 64, 96, 112, 120; constants come from a raw 688-byte constant buffer
+  (`OccluderDepthPyramidConstants`, `_MipCount` 5); `AsyncGPUReadback` compares every texel of mips 1-4 with a CPU
+  reference (farthest of 2x2, `min` with reversed Z). On D3D12 (GTX 1080 Ti, Windows players) 200 frames gave 0 wrong
+  texels, so the harness matches the kernel where the barriers exist. A Web player with WebGPU as the only graphics API
+  built (`result=Succeeded`, 44.6 MB, 9 min 46 s) and the built-in browser reports `navigator.gpu` with an NVIDIA Pascal
+  adapter, but the page was not run within the 60-minute box (waits for a CPU seat under the shared lock rules).
+- Mechanism: PRB-F09: no `workgroupBarrier()` between the `s_farDepth` write and read on WebGPU; the cross-warp merges
+  (threads 32 and 0 at the last level) are where a wrong mip 4 value would show on a 32-wide GPU.
+- Conditions: a run with no difference would only mean "not observed in N runs".
+- Applies to: WebGPU; compute.
+- Unity 6.7: as shipped in Core RP 17.7.0.
+- Implementation: none.
+- Correctness: unverified on a WebGPU device.
+- Verify: serve `prb2\build\web`, open `index.html`, read the console line `P9 DONE` (2000 frames).
+- Evidence: E0 for the runtime effect (E4 for the missing barriers, PRB-F09).
+- Sources: Core RP 17.7.0 `Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute`.
+- Overlaps: PRB-F09.
 
 ## Rejected
 
