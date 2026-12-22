@@ -11,6 +11,17 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Core 17.7 Color.hlsl, ACES.hlsl, HDROutput.hlsl, VolumeParameter.cs: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/...` (retrieved 2026-12-22; core 17.7.0 sha1 a871c69; Unity Companion License; done)
 - HDRP 17.7 HistogramExposure.compute, HistogramExposureCommon.hlsl, HDRenderPipeline.PostProcess.cs (exposure): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/...` (retrieved 2026-12-22; HDRP 17.7.0; Unity Companion License; done)
 
+- HDRP 17.7 LutBuilder3D.compute, GlobalPostProcessSettings.cs, LUT hash in HDRenderPipeline.PostProcess.cs (retrieved 2026-12-22; HDRP 17.7.0; Unity Companion License; done)
+- Unity 6.7 manual: Color Lookup, URP Asset reference (Post-processing, Volumes, HDR Precision), HDR Output in URP: manual/post-processing-and-full-screen-effects/urp/effect-list/color-lookup, manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset, manual/materials-and-shaders/graphics-color/hdr/hdr-in-urp/hdr-output (retrieved 2026-12-22; 6000.7; Unity docs terms; done; Tonemapping and other grading override pages left to UDC, which covers them)
+- Catlike Coding, Custom SRP "Color Grading": https://catlikecoding.com/unity/tutorials/custom-srp/color-grading/ (retrieved 2026-12-22; Unity 2019.4 to 2022.3.5f1; licence on the site's licence page, not stated on the page; done)
+- Krzysztof Narkowicz, "ACES Filmic Tone Mapping Curve": https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/ (retrieved 2026-12-22; 2016 post with updates; code CC0 or MIT; done)
+- Stephen Hill ACES fit in MJP BakingLab: https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl (retrieved 2026-12-22; master; MIT; done)
+- ampas/aces-core: https://github.com/ampas/aces-core (retrieved 2026-12-22; main, ACES 2.x era; Apache-2.0; partial: README only) and ACES output transforms implementer notes https://docs.acescentral.com/system-components/output-transforms/implementer-notes/ (CC BY 4.0; done)
+- Google Filament `ColorGrading.cpp`: https://github.com/google/filament/blob/main/filament/src/details/ColorGrading.cpp (retrieved 2026-12-22; main; Apache-2.0; partial: page truncated before the per-texel function) and Filament documentation https://google.github.io/filament/main/filament.html (retrieved 2026-12-22; main; Apache-2.0 repository; partial: 5.2.6 read, 8.1 auto exposure not reached, 8.3 is a stub)
+- Mikkel Gjøl, "Banding in Games: A Noisy Rant", GDC 2016 deck with hindsight notes: http://loopit.dk/banding_in_games.pdf (retrieved 2026-12-22; PDF, text extracted in scratchpad, read only; licence not stated; done)
+- Bruno Opsenica, "Automatic Exposure Using a Luminance Histogram": https://bruop.github.io/exposure/ (retrieved 2026-12-22; 2021; licence not stated; done)
+- Microsoft, "Use DirectX with Advanced Color on high/standard dynamic range displays": https://learn.microsoft.com/windows/win32/direct3darticles/high-dynamic-range (retrieved 2026-12-22 via search summary; licence Microsoft docs terms; partial)
+
 ## Findings
 
 ### CLR-F01: URP rebuilds the internal grading LUT every frame for every camera with post-processing, with no dirty check
@@ -199,13 +210,13 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Topics: color, mobile
 - Claim: computed from the 17.7 formulas (offline, double precision, 8-bit codes): `FastSRGBToLinear` (cubic) is off by up to 4.97 codes (worst at code 12; relative linear error 80% at code 1); `FastLinearToSRGB` (pow without the linear toe) by up to 2.74 codes near black. On the LDR dithering path (`GetSRGBToLinear(GetLinearToSRGB(x) + noise)`) with the option on, code 2 becomes 0, 10 becomes about 5, 20 about 16; mid and high codes stay within 0.3. The user-LUT lookup uses the same round trip.
 - Mechanism: the cubic undershoots in the toe; the fast encode lacks the linear segment.
-- Conditions: visible as black crush and lost shadow detail in LDR linear projects with Dithering or a Color Lookup and Fast sRGB on; harmless where neither runs (then only the final encode, at most 2.7 codes in deep blacks). HDR-input dithering always uses the exact pair. Real half-precision GPU results add their own error (not computed).
+- Conditions: visible as black crush and lost shadow detail in LDR linear projects with Dithering or a Color Lookup and Fast sRGB on; harmless where neither runs (then only the final encode, at most 2.7 codes in deep blacks). HDR-input dithering always uses the exact pair, and FinalPost has no fast-sRGB keyword, so when FinalPost runs (FXAA, upscaling) its dithering and encode are exact; Bokeh DoF also honours the option. The option is off by default; when on, the build keeps only the fast variants (`ShaderKeywordFilter.SelectOrRemove`). Real half-precision GPU results add their own error (not computed).
 - Applies to: URP; all; all.
 - Unity 6.7: built in (URP Asset > Post-processing > Fast sRGB/Linear conversions).
 - Implementation: leave it off when dithering or a user LUT is active, or accept darker shadows.
 - Verify: render a 0-32 code ramp with Dithering on, option on vs off; compare output codes in RenderDoc.
 - Evidence: E4 (formulas and call sites); error figures are offline arithmetic (theory, not a GPU measurement).
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:77-165`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:51-85`, `:141-167`, `:206-222`; `.../Runtime/Passes/PostProcess/UberPostProcessPass.cs:278-279`.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:77-165`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:51-85`, `:141-167`, `:206-222`; `.../Runtime/Passes/PostProcess/UberPostProcessPass.cs:278-279`; `.../Shaders/PostProcessing/FinalPost.shader:4-14`, `:109-117`; `.../Runtime/Data/UniversalRenderPipelineAsset.cs:617-619`; `.../Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs:161`.
 - Overlaps: urp-settings-checklist recommends "Fast sRGB/Linear conversion: On" unconditionally: contradicted for projects that dither or use a user LUT. URS-F25 left the error unquantified; this fills it.
 
 ### CLR-F16: Dither right before each quantization, in the space being quantized, with triangular noise of +-1 LSB
@@ -312,6 +323,32 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ColorGradingLutPass.cs:7-8`; `.../Runtime/RendererFeatures/OnTilePostProcessFeature.cs:68`, `:101-107`; `.../Runtime/UniversalRenderer.cs:451`.
 - Overlaps: rendering-engine/post-processing (on-tile post lists color grading) agrees.
 
+### CLR-F24: Volume Update Mode "Via Scripting" saves Volume blending on the CPU but not the per-frame LUT build
+- Topics: color, cpu
+- Claim: the manual describes Via Scripting as updating Volumes only when a script asks; the LUT pass still reads the (now static) stack and redraws the LUT every frame (F01).
+- Mechanism: the two are independent: Volume update is CPU blending; the LUT pass is recorded by the renderer whenever post is on.
+- Conditions: combine Via Scripting (CPU) with a small LUT size (GPU); neither removes the other's cost.
+- Applies to: URP; all; all.
+- Unity 6.7: built in (URP Asset > Volumes > Volume Update Mode; camera override).
+- Implementation: call `VolumeManager.instance.Update` only on change when using Via Scripting.
+- Verify: Profiler CPU marker for Volume update vs GPU marker `ColorGradingLUT` on a static scene.
+- Evidence: E1 (manual) + E4 (LUT pass source).
+- Sources: manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset (Volumes); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ColorGradingLutPass.cs:127-136`, `:308`.
+- Overlaps: CPU domain owns Volume update cost; authoring/post-processing-grading (override caching) agrees.
+
+### CLR-F25: ACES in HDR grading silently becomes Neutral on GLES 3.0 Adreno 3xx; LDR grading still runs ACES per pixel
+- Topics: color, mobile, platform
+- Claim: `ColorGradingLutPass` disables ACES in the HDR LUT when the device is GLES3 with minimum GLES 3.0 and its name starts with "Adreno (TM) 3", enabling the Neutral keyword instead. The LDR path in UberPost has no such check.
+- Mechanism: device-name check in the pass constructor; the manual states only that ACES HDR tonemapping is unsupported on Adreno 300 series.
+- Conditions: the look differs on those devices (Neutral vs ACES) without a warning; if ACES matters there, test LDR grading or accept Neutral.
+- Applies to: URP; Adreno 3xx; OpenGL ES 3.0.
+- Unity 6.7: built in.
+- Implementation: none; test on device.
+- Verify: Frame Debugger keyword on LutBuilderHdr on such a device.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ColorGradingLutPass.cs:62-63`, `:215-218`.
+- Overlaps: UDC-F23 (manual statement) agrees; this adds the fallback behaviour.
+
 ## Rejected
 - Gaussian-PDF dither noise as an improvement over triangular: Gjøl found no benefit; triangular already removes noise modulation.
 - "Add film grain at the end of the frame to remove banding": works only if the signal is still high precision when grain is added (F17).
@@ -324,7 +361,6 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Does an overlay camera with Post Processing on record its own LUT pass inside a stack, or does only the base camera (F01)? Not traced.
 - Hardware trilinear filter weight precision per vendor vs the strip's float blue lerp (F22).
 - Visibility of URP's fixed 1/255 dither amplitude on 10-bit and PQ output (F09).
-- Does FinalPost also enable `_USE_FAST_SRGB_LINEAR_CONVERSION` on its dither and encode paths (F15)? Only UberPost was checked.
 - ACES 2.0 support in a later Unity release; Unity 6.7 ships ACES 1.x fits and RRT/ODT only (F13).
 
 ## Discovered sources
