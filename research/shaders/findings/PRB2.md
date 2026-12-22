@@ -220,7 +220,10 @@
   reference (farthest of 2x2, `min` with reversed Z). On D3D12 (GTX 1080 Ti, Windows players) 200 frames gave 0 wrong
   texels, so the harness matches the kernel where the barriers exist. A Web player with WebGPU as the only graphics API
   built (`result=Succeeded`, 44.6 MB, 9 min 46 s) and the built-in browser reports `navigator.gpu` with an NVIDIA Pascal
-  adapter, but the page was not run within the 60-minute box (waits for a CPU seat under the shared lock rules).
+  adapter. Run at 23:27Z (past the 60-minute box, after waiting for a build seat): the player started on WebGPU
+  (`Unity WebGPU: Version WebGPU 1.0`, `revZ=True`, adapter string `ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti ...)`) and
+  logged `P9 start`, but no frame followed: the Browser pane was hidden, `requestAnimationFrame` fired 0 times in 2 s, so
+  Unity's main loop never ran `Update` and no dispatch or readback happened.
 - Mechanism: PRB-F09: no `workgroupBarrier()` between the `s_farDepth` write and read on WebGPU; the cross-warp merges
   (threads 32 and 0 at the last level) are where a wrong mip 4 value would show on a 32-wide GPU.
 - Conditions: a run with no difference would only mean "not observed in N runs".
@@ -228,7 +231,9 @@
 - Unity 6.7: as shipped in Core RP 17.7.0.
 - Implementation: none.
 - Correctness: unverified on a WebGPU device.
-- Verify: serve `prb2\build\web`, open `index.html`, read the console line `P9 DONE` (2000 frames).
+- Verify: serve `prb2\build\web`, open `index.html` with the Browser pane visible (or rebuild with
+  `Application.targetFrameRate` set, which should move Unity's Web loop off `requestAnimationFrame`; unverified), read
+  `P9 DONE` (2000 frames).
 - Evidence: E0 for the runtime effect (E4 for the missing barriers, PRB-F09).
 - Sources: Core RP 17.7.0 `Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute`.
 - Overlaps: PRB-F09.
