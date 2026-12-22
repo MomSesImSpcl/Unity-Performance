@@ -1,6 +1,3 @@
-> Progress (REP, remove when done): started 2026-12-22 19:38Z. S1: done (verified 6000.7.1f1 19:49Z, 6000.6.11f1 19:57Z, project cleaned, committed). S2: not started.
-> Next: S2: `-createProject` `Bug Repros/S2-grd-depthpyramid-webgpu-barriers`, add Core RP 17.7.0, copy in REP scratchpad `rep/DepthPyramidBarrierRepro.cs` (to `Assets/Editor/`) and `rep/OccluderDepthPyramidKernelsUnguarded.compute` (to `Assets/`), run `-nographics -executeMethod DepthPyramidBarrierRepro.Run`.
-
 # Unity 6.7 shader bug report drafts
 
 Status: drafts for Mark's review. Nothing here has been posted or filed. Unity reports go through Mark's own Unity Bug Reporter sign-in. Each draft uses only facts from the cited findings (`research/shaders/findings/PRB.md`) and the verified repro projects; anything they leave open is written as open. The format follows `research/bug-reports.md`.
@@ -9,12 +6,12 @@ Shared environment unless a report says otherwise: Unity 6000.7.1f1 (d6f3d73be95
 
 Duplicate checks (2026-12-22, read-only, not signed in): Unity Issue Tracker search page (`https://issuetracker.unity.com/?q=...&include_unsupported_versions=true`, i.e. "Include issues from unsupported versions" on, default area filter "Unity Editor (all areas)", which lists the SRP, GPU Resident Drawer and WebGPU areas) in the built-in browser, with the cookie choice already set to reject non-essential cookies; GitHub with `gh search issues` and `gh search prs` on `Unity-Technologies/Graphics` (the repository has issues turned off, so only pull requests can match). The queries "GPUSort", "GPU sort", "bitonic", "OccluderDepthPyramid", "depth pyramid", "depth pyramid WebGPU", "occlusion culling WebGPU" and "workgroupBarrier" were run on both; each report lists the ones that concern it and every match.
 
-Repro projects: one isolated project per report, containing only what that bug needs, created with `Unity.exe -batchmode -nographics -createProject` in 6000.7.1f1, verified in batch mode with a graphics device where the bug needs one, under `Bug Repros/` (the folder of the earlier repro projects). `Library`, `Logs`, `UserSettings`, `Temp` and the generated `.sln`/`.csproj` are not in them (Unity regenerates them). The C# files use LF line endings. 6000.6.11f1 check: the project copied to a scratch folder, its manifest moved to the 6000.6.11f1 built-in package versions, `ProjectVersion.txt` set to 6000.6.11f1, opened in batch mode with the same command, copy deleted afterwards.
+Repro projects: one isolated project per report, containing only what that bug needs, created with `Unity.exe -batchmode -nographics -createProject` in 6000.7.1f1, verified in batch mode with a graphics device (S1 runs the sort on the GPU; S2 needs one for `ComputeShader.FindKernel`), under `Bug Repros/` (the folder of the earlier repro projects). `Library`, `Logs`, `UserSettings`, `Temp` and the generated `.sln`/`.csproj` are not in them (Unity regenerates them). The C# files use LF line endings. 6000.6.11f1 check: the project copied to a scratch folder, its manifest moved to the 6000.6.11f1 built-in package versions, `ProjectVersion.txt` set to 6000.6.11f1, opened in batch mode with the same command, copy deleted afterwards.
 
 | Report | File in | Project folder | Verified | Status |
 | --- | --- | --- | --- | --- |
 | S1 Core RP `GPUSort` mis-sorts non-power-of-two and odd counts | Unity Bug Reporter, SRP (Core RP) | `Bug Repros/S1-corerp-gpusort-npot` | yes (D3D12, GTX 1080 Ti) | ready for Mark |
-| S2 GRD depth-pyramid kernel has no workgroup barriers on WebGPU | Unity Bug Reporter, WebGPU / GPU Resident Drawer | `Bug Repros/S2-grd-depthpyramid-webgpu-barriers` | not started | not started |
+| S2 GRD depth-pyramid kernel has no workgroup barriers on WebGPU | Unity Bug Reporter, WebGPU / GPU Resident Drawer | `Bug Repros/S2-grd-depthpyramid-webgpu-barriers` | yes (compiled output; no WebGPU device run) | ready for Mark |
 
 ## S1. Core RP `GPUSort` returns a wrongly ordered result for non-power-of-two counts above 2048 and for odd counts
 
@@ -154,3 +151,211 @@ Pad the key and value buffers to the next power of two with key 0 (which sorts l
 
 - Other graphics APIs (Vulkan, Metal) and other GPUs not tested; on APIs without defined out-of-bounds buffer behaviour the last group may also read undefined data (#7954).
 - Only `maxDepth = uint.MaxValue` was run. `maxDepth = count`, the value the `Args.maxDepth` doc names for a full sort, and smaller values (partial sorts) were not tested.
+
+## S2. GPU Resident Drawer depth-pyramid kernel `OccluderDepthDownscale` has no workgroup barriers in its WebGPU output
+
+- Where to file: Unity Bug Reporter; suggested area: WebGPU or GPU Resident Drawer (both are areas in the Issue Tracker filter list; the Bug Reporter's own area list was not checked).
+- Title: Core RP `OccluderDepthPyramidKernels.compute` (`OccluderDepthDownscale`) compiles for WebGPU without any `workgroupBarrier()`, so the groupshared `s_farDepth` merge is a data race; with the barriers kept, the WGSL conversion rejects the no-keyword variant as non-uniform
+- Versions: Unity 6000.7.1f1, Core RP 17.7.0 (`Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute`).
+- Host: compile only, in the Windows Editor (batch mode; a graphics device is needed only for `ComputeShader.FindKernel`): WebGPU (`BuildTarget.WebGL`) compared with Direct3D 12, Vulkan (both `StandaloneWindows64`) and Metal (`StandaloneOSX`).
+- Findings: PRB-F09; repro project verified 2026-12-22.
+- Existing reports: Unity Issue Tracker "OccluderDepthPyramid", "depth pyramid WebGPU": 0 results; "depth pyramid": 1 result (URP GTAO compute shader "mismatching texture dimension" with Single Pass Instanced, Graphics XR, Open; unrelated); "occlusion culling WebGPU": 1 result, https://issuetracker.unity.com/issues/27528 "Objects are not rendered and OverflowException is thrown in InstanceCuller.CreateCullJobTree when GPU Resident Drawer and GPU Occlusion Culling are enabled" (WebGPU, Open; a CPU-side exception, not the depth-pyramid kernel; related area, not a duplicate); "workgroupBarrier": 1 result ("WebGPU Build fails when the Inference Engine package is installed", WebGPU, Closed; a different package). GitHub `Unity-Technologies/Graphics`: no issues (issues are off); pull requests "OccluderDepthPyramid", "depth pyramid WebGPU", "occlusion culling WebGPU", "workgroupBarrier": 0 results. Verdict: no duplicate found.
+- Also in 6000.6.11f1: reproduces, identical output (all eleven `[Barriers]` lines and the WGSL error the same); 6000.6.11f1 (34837772f4f8), Core RP 17.6.0 built in, whose `OccluderDepthPyramidKernels.compute` is identical to 17.7.0's; copy with Core RP set to 17.6.0, `packages-lock.json` removed and the three modules 6000.6.11f1 does not have (`localizationruntime`, `smartstrings`, `spritemask`) taken out of the manifest.
+
+### Repro project
+
+Folder `Bug Repros/S2-grd-depthpyramid-webgpu-barriers`.
+
+Files:
+
+- `Assets/Editor/DepthPyramidBarrierRepro.cs` (in an `Editor` folder, `Assembly-CSharp-Editor`; no asmdef). It calls the internal `ShaderUtil.CompileComputeShaderVariant` by reflection, the path PRB used, and counts barriers per API: `sync_g_t` in the D3D12 DXBC disassembly (Windows `D3DCompiler_47.dll`), `OpControlBarrier` (opcode 224) in the Vulkan SPIR-V, `threadgroup_barrier(` in the Metal source and `workgroupBarrier(` in the WGSL source; for WebGPU it also counts `var<workgroup>` declarations (the groupshared array).
+
+```csharp
+// Repro: Core RP OccluderDepthPyramidKernels.compute, kernel OccluderDepthDownscale, compiles to WebGPU without workgroup barriers.
+// Editor: menu Repro > Depth pyramid barriers. Batch (needs a graphics device for FindKernel): Unity.exe -batchmode -projectPath <project> -executeMethod DepthPyramidBarrierRepro.Run -logFile <log> -quit
+using System;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public static class DepthPyramidBarrierRepro
+{
+    const string Shipped = "Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute";
+    // Copy of the shipped file with only the two "#if !defined(SHADER_API_WEBGPU)" guards around the barriers removed.
+    const string Unguarded = "Assets/OccluderDepthPyramidKernelsUnguarded.compute";
+
+    static readonly (GraphicsDeviceType api, BuildTarget target)[] Targets =
+    {
+        (GraphicsDeviceType.Direct3D12, BuildTarget.StandaloneWindows64),
+        (GraphicsDeviceType.Vulkan, BuildTarget.StandaloneWindows64),
+        (GraphicsDeviceType.Metal, BuildTarget.StandaloneOSX),
+        (GraphicsDeviceType.WebGPU, BuildTarget.WebGL),
+    };
+
+    [MenuItem("Repro/Depth pyramid barriers")]
+    public static void Run()
+    {
+        Debug.Log($"[Barriers] Unity {Application.unityVersion}");
+        Report(Shipped, Targets);
+        Report(Unguarded, new[] { Targets[3] });
+    }
+
+    static void Report(string path, (GraphicsDeviceType api, BuildTarget target)[] targets)
+    {
+        var cs = AssetDatabase.LoadAssetAtPath<ComputeShader>(path);
+        int kernel = cs.FindKernel("OccluderDepthDownscale");
+        // Internal Editor API: compiles one compute kernel variant for a graphics API without a player build.
+        var compile = typeof(ShaderUtil).GetMethod("CompileComputeShaderVariant", BindingFlags.NonPublic | BindingFlags.Static);
+        foreach (var keywords in new[] { new string[0], new[] { "USE_SRC" } })
+        foreach (var (api, target) in targets)
+        {
+            var r = (ShaderData.VariantCompileInfo)compile.Invoke(null, new object[] { cs, kernel, keywords, api, target });
+            var data = r.ShaderData ?? new byte[0];
+            var (name, count) = CountBarriers(api, data);
+            var groupshared = api == GraphicsDeviceType.WebGPU ? $" var<workgroup>={Count(Encoding.ASCII.GetString(data), @"var<workgroup>")}" : "";
+            Debug.Log($"[Barriers] {cs.name} keywords=[{string.Join(",", keywords)}] {api}: success={r.Success} bytes={data.Length} {name}={count}{groupshared}");
+            foreach (var m in r.Messages ?? new ShaderMessage[0])
+                Debug.Log($"[Barriers]   {m.severity}: {m.message} {m.messageDetails}");
+        }
+    }
+
+    static (string, int) CountBarriers(GraphicsDeviceType api, byte[] data)
+    {
+        switch (api)
+        {
+            case GraphicsDeviceType.Direct3D12: return ("sync_g_t", Count(Disassemble(data), @"\bsync_g_t\b"));
+            case GraphicsDeviceType.Vulkan: return ("OpControlBarrier", CountSpirvOp(data, 224));
+            case GraphicsDeviceType.Metal: return ("threadgroup_barrier", Count(Encoding.ASCII.GetString(data), @"threadgroup_barrier\s*\("));
+            default: return ("workgroupBarrier", Count(Encoding.ASCII.GetString(data), @"workgroupBarrier\s*\("));
+        }
+    }
+
+    static int Count(string text, string pattern) => Regex.Matches(text, pattern).Count;
+
+    // SPIR-V: find the module header, then walk the instructions (word count in the high 16 bits, opcode in the low 16).
+    static int CountSpirvOp(byte[] d, int opcode)
+    {
+        int start = 0;
+        while (start + 4 <= d.Length && BitConverter.ToUInt32(d, start) != 0x07230203) start += 4;
+        int n = 0;
+        for (int i = start + 20; i + 4 <= d.Length;)
+        {
+            uint w = BitConverter.ToUInt32(d, i);
+            if (w >> 16 == 0) break;
+            if ((w & 0xFFFF) == opcode) n++;
+            i += (int)(w >> 16) * 4;
+        }
+        return n;
+    }
+
+    // DXBC (FXC) to text with the Windows D3DCompiler_47.dll.
+    [ComImport, Guid("8BA5FB08-5195-40e2-AC58-0D989C3A0102"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ID3DBlob { [PreserveSig] IntPtr GetBufferPointer(); [PreserveSig] UIntPtr GetBufferSize(); }
+
+    [DllImport("D3DCompiler_47.dll")]
+    static extern int D3DDisassemble(byte[] src, UIntPtr size, uint flags, [MarshalAs(UnmanagedType.LPStr)] string comments, out ID3DBlob text);
+
+    static string Disassemble(byte[] d)
+    {
+        int dxbc = Encoding.ASCII.GetString(d).IndexOf("DXBC", StringComparison.Ordinal);
+        if (dxbc < 0) return "";
+        var blob = new byte[BitConverter.ToUInt32(d, dxbc + 24)];
+        Array.Copy(d, dxbc, blob, 0, blob.Length);
+        if (D3DDisassemble(blob, (UIntPtr)blob.Length, 0, null, out var text) != 0) return "";
+        return Marshal.PtrToStringAnsi(text.GetBufferPointer(), (int)text.GetBufferSize().ToUInt64());
+    }
+}
+```
+
+- `Assets/OccluderDepthPyramidKernelsUnguarded.compute`: a copy of the shipped Core RP 17.7.0 `OccluderDepthPyramidKernels.compute` with only the two `#if !defined(SHADER_API_WEBGPU)` / `#endif` pairs around the barriers removed (four lines; the copy is needed because the change cannot be made in the built-in package). Diff against the shipped file:
+
+```
+75d74
+< #if !defined(SHADER_API_WEBGPU)
+77d75
+< #endif
+81d78
+< #if !defined(SHADER_API_WEBGPU)
+83d79
+< #endif
+```
+
+The shipped lines around them, in `SubgroupMergeDepths` (both barriers sit outside the thread-dependent `if`s):
+
+```hlsl
+    if (lowIndex == (1 << bitIndex))
+        s_farDepth[highIndex] = farDepth;
+#if !defined(SHADER_API_WEBGPU)
+    GroupMemoryBarrierWithGroupSync();
+#endif
+
+    if (lowIndex == 0)
+        farDepth = FarthestDepth(farDepth, s_farDepth[highIndex]);
+#if !defined(SHADER_API_WEBGPU)
+    GroupMemoryBarrierWithGroupSync();
+#endif
+```
+
+- The `.meta` files; `Packages/manifest.json`, `Packages/packages-lock.json` and `ProjectSettings/*` as `-createProject` and the first import wrote them.
+
+Packages: one added to the fresh manifest, `com.unity.render-pipelines.core` 17.7.0 (built in), which holds the shipped kernel and its includes. No render pipeline is set up; the repro only compiles.
+
+Settings changed from a fresh project: none.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.7.1f1 on Windows.
+2. Menu Repro > Depth pyramid barriers.
+3. The Console shows one `[Barriers]` line per kernel variant and API, as below, plus the WGSL conversion error for the unguarded copy's no-keyword variant.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+(added com.unity.render-pipelines.core 17.7.0 to Packages/manifest.json, Assets/Editor/DepthPyramidBarrierRepro.cs and Assets/OccluderDepthPyramidKernelsUnguarded.compute)
+Unity.exe -batchmode -projectPath <project> -executeMethod DepthPyramidBarrierRepro.Run -logFile <log> -quit   (exit 0, 0 compile errors)
+```
+
+(With `-nographics` the run stops at `ArgumentException: Kernel 'OccluderDepthDownscale' not found.`: `FindKernel` needs a graphics device.)
+
+Check (verified output, 2026-12-22 20:18Z):
+
+```
+[Barriers] Unity 6000.7.1f1
+[Barriers] OccluderDepthPyramidKernels keywords=[] Direct3D12: success=True bytes=3392 sync_g_t=11
+[Barriers] OccluderDepthPyramidKernels keywords=[] Vulkan: success=True bytes=17748 OpControlBarrier=11
+[Barriers] OccluderDepthPyramidKernels keywords=[] Metal: success=True bytes=9702 threadgroup_barrier=11
+[Barriers] OccluderDepthPyramidKernels keywords=[] WebGPU: success=True bytes=11262 workgroupBarrier=0 var<workgroup>=1
+[Barriers] OccluderDepthPyramidKernels keywords=[USE_SRC] Direct3D12: success=True bytes=6580 sync_g_t=11
+[Barriers] OccluderDepthPyramidKernels keywords=[USE_SRC] Vulkan: success=True bytes=29972 OpControlBarrier=11
+[Barriers] OccluderDepthPyramidKernels keywords=[USE_SRC] Metal: success=True bytes=17305 threadgroup_barrier=11
+[Barriers] OccluderDepthPyramidKernels keywords=[USE_SRC] WebGPU: success=True bytes=18371 workgroupBarrier=0 var<workgroup>=1
+[Barriers] OccluderDepthPyramidKernelsUnguarded keywords=[] WebGPU: success=False bytes=0 workgroupBarrier=0 var<workgroup>=0
+[Barriers]   Error: error: 'workgroupBarrier' must only be called from uniform control flow
+note: control flow depends on possibly non-uniform value
+note: builtin 'gl_LocalInvocationID' of 'main' may be non-uniform at kernel OccluderDepthDownscale
+[Barriers] OccluderDepthPyramidKernelsUnguarded keywords=[USE_SRC] WebGPU: success=True bytes=18640 workgroupBarrier=11 var<workgroup>=1
+```
+
+The compiler also wrote `error: failed to convert to WGSL: error: 'workgroupBarrier' must only be called from uniform control flow` with the same two notes to the Editor log for the unguarded no-keyword variant. 11 barriers per variant: six `SubgroupMergeDepths` calls with two barriers each, of which two adjacent ones are merged by the compiler (PRB-F09).
+
+### Expected vs actual
+
+- Expected: the WebGPU output of `OccluderDepthDownscale` orders the groupshared `s_farDepth` write in `SubgroupMergeDepths` (one thread) before the read (another thread) with a workgroup barrier, as the Direct3D 12, Vulkan and Metal outputs do (11 barriers each).
+- Actual: the WebGPU (WGSL) output of both variants the GPU Resident Drawer dispatches (`USE_SRC` for the first pass of each pyramid, no keyword for the following passes; `InstanceOcclusionCuller.cs`, `CreateFarDepthPyramid`) declares and uses the `var<workgroup>` array but contains no `workgroupBarrier()`. The write and the read of `s_farDepth` are unordered, so the merged depth can depend on scheduling.
+- With the two guards removed: the `USE_SRC` variant compiles for WebGPU with 11 `workgroupBarrier()` calls; the no-keyword variant fails in the WGSL conversion with "'workgroupBarrier' must only be called from uniform control flow" (notes above). This is the likely reason for the guard. In the HLSL source both barriers are outside every thread-dependent branch (only inside `if (N <= _MipCount)`, a constant-buffer value), so the non-uniform control flow appears in the translated code; the intermediate code before WGSL was not inspected.
+- No wrong result was observed on a WebGPU device; the race is shown in the generated code.
+
+### Workaround
+
+None in user code: the kernel ships in the Core RP package. Projects that need verified occlusion results on WebGPU can leave GPU occlusion culling off there (not tested).
+
+### Open
+
+- No WebGPU player run, so no wrong depth pyramid was shown; whether current WebGPU implementations happen to order these accesses is open.
+- Why the translated no-keyword variant is non-uniform for the WGSL uniformity analysis (which step moves the barriers under thread-dependent control flow) was not traced.
+- `SRC_IS_ARRAY` and `SRC_IS_MSAA` variants not compiled.
