@@ -9,6 +9,17 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - URP 17.7.0 runtime: `Runtime/URPProfilingSamplers.cs`, `Runtime/PostProcess.cs`, `Runtime/Passes/PostProcess/*.cs`, `Runtime/UniversalRenderer.cs`, `Runtime/UniversalRendererRenderGraph.cs`, `Runtime/UniversalRenderPipeline.cs`, `Runtime/Passes/{CopyColorPass,DrawObjectsPass,ColorGradingLutPass}.cs`, `Runtime/TemporalAA.cs`, `Runtime/Overrides/*.cs`, `Runtime/ValidationHandler.cs`, `Runtime/RendererFeatures/OnTilePostProcess{Feature,Pass}.cs`, `Runtime/Debug/UniversalRenderPipelineDebugDisplayStats.cs`, `ShaderLibrary/Debug/DebugViewEnums.cs` (retrieved 2026-12-22; revision URP 17.7.0 sha1 247aa70; licence Unity Companion License; status done for the parts cited)
 - Core 17.7.0: `Runtime/Debugging/ProfilingScope.cs`, `Runtime/Debugging/DebugDisplayStats.cs`, `Runtime/Debugging/FrameTiming/FrameTimeBottleneck.cs`, `Runtime/RenderGraph/Compiler/{NativePassCompiler,PassesData}.cs`, `Runtime/RenderGraph/{RenderGraph,RenderGraphBuilders,RenderGraphPass}.cs`, `Runtime/RenderGraph/Debug/RenderGraphDebugParams.cs`, `Runtime/STP/STP.cs`, `Editor/BuildProcessors/CoreBuildData.cs` (retrieved 2026-12-22; revision core 17.7.0 sha1 a871c69; licence Unity Companion License; status done for the parts cited)
 
+- Arm libGPUCounters Mali-G1 counter reference: https://arm-software.github.io/libGPUCounters/mali_g1_counter_reference.html (retrieved 2026-12-22; revision not shown; licence not shown on page (repository MIT, not checked); status partial: first 100k characters)
+- Arm Learning Path, Frame Advisor render graph: https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/analyze_a_frame_with_frame_advisor/analyze_render_graph/ (retrieved 2026-12-22; revision not stated; licence not stated; done)
+- Android AGI memory efficiency and render passes, Android Performance Analyzer frame times: https://developer.android.com/agi/sys-trace/memory-efficiency , https://developer.android.com/agi/frame-trace/renderpasses , https://developer.android.com/android-performance-analyzer/analyze/frame-times (retrieved 2026-12-22; licence CC BY 4.0 site default, not checked per page; done)
+- Apple Xcode docs: analyzing-resource-dependencies, measuring-the-gpus-use-of-memory-bandwidth, analyzing-apple-gpu-performance-using-counter-statistics, reducing-shader-bottlenecks (https://developer.apple.com/documentation/xcode/...; retrieved 2026-12-22; Apple terms of use; done)
+- RenderDoc 1.47 docs: https://renderdoc.org/docs/window/texture_viewer.html , https://renderdoc.org/docs/window/resource_inspector.html (retrieved 2026-12-22; licence not stated on page; done)
+- PIX timing captures: https://learn.microsoft.com/en-us/windows/win32/direct3dtools/pix/articles/timing-captures/pix-timing-captures (retrieved 2026-12-22; updated 2026-02-14; licence not stated; done)
+- Nsight Graphics 2026.4 GPU Trace UI reference: https://docs.nvidia.com/nsight-graphics/UserGuide/gpu-trace-ui.html (retrieved 2026-12-22; licence not stated; done)
+- RGP 2.7.1 manual index and overview windows: https://gpuopen.com/manuals/rgp_manual/rgp_manual-index/ , https://gpuopen.com/manuals/rgp_manual/overview_windows/ (retrieved 2026-12-22; licence not stated; done)
+- Snapdragon Profiler tool page: https://docs.qualcomm.com/bundle/publicresource/80-80022-19/topics/graphics_developer_tools.md (retrieved 2026-12-22; published 2026-05-13; licence not stated; partial: app notes did not render, used search summaries)
+- Unity 6000.7 scripting API: ExternalGPUProfiler, AsyncGPUReadback (https://docs.unity.com/en-us/engine/6000.7/script-reference/...; retrieved 2026-12-22; Unity documentation terms; done)
+- Arm Mali-G615 counter guide 107775 and Performance Advisor tutorial 102478 (support.arm.com): status not usable (JavaScript-only pages)
 ## Findings
 
 ### PRF-F01: URP 17.7 post-processing pass names and GPU markers, and which ones carry GPU time
@@ -92,7 +103,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Unity 6.7: built in.
 - Verify: Frame Debugger or Viewer shows the prepass; temporarily remove one requester at a time; Display Stats `DepthPrepass`/`DrawDepthNormalPrepass` GPU ms.
 - Evidence: E4 (source); the Auto behaviour contradicts the enum's XML doc (flagged)
-- Sources: URP `Runtime/UniversalRendererRenderGraph.cs` 893-932, 1865-1876, 1885-1930; `Runtime/UniversalRenderer.cs` 26-36, 786-845, 945-960; `Runtime/UniversalRendererData.cs` 144; `Runtime/UniversalRenderPipeline.cs` 1690-1716
+- Sources: URP `Runtime/UniversalRendererRenderGraph.cs` 893-932, 1865-1876, 1885-1930; `Runtime/UniversalRenderer.cs` 26-36, 786-845, 948-965; `Runtime/UniversalRendererData.cs` 144; `Runtime/UniversalRenderPipeline.cs` 1690-1716
 - Overlaps: render-graph-principles.md (Full Screen Pass Requirements add passes) agrees; urp-settings.md not re-read for priming; see Open questions.
 
 ### PRF-F08: Excessive intermediate textures: the full list of what forces URP off the backbuffer
@@ -104,7 +115,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Unity 6.7: built in.
 - Verify: Viewer Resource List: `_CameraTargetAttachment*` and a final `BlitFinalToBackBuffer`; remove reasons one at a time.
 - Evidence: E4
-- Sources: URP `Runtime/UniversalRenderer.cs` 846-924
+- Sources: URP `Runtime/UniversalRenderer.cs` 866-930
 - Overlaps: UDC-F16 and urp-tile-vrs-depth-fetch.md list store-forcing features: agree; capture actions, color history and sRGB conversion are new.
 
 ### PRF-F09: Render pass merge failures: each Viewer break reason, its post-processing cause and fix
@@ -138,7 +149,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Conditions: `SetGlobalTextureAfterPass` on an intermediate costs its memoryless status; a single break in the chain (F09) costs it too. The Viewer's Memoryless column is the check.
 - Applies to: Render Graph SRPs; Metal, Vulkan (platforms with memoryless support).
 - Unity 6.7: built in.
-- Verify: Viewer Resource List Memoryless true; Xcode memory report (F2x) shows no backing store.
+- Verify: Viewer Resource List Memoryless true; Xcode Dependencies viewer (F20) shows no store on it.
 - Evidence: E4
 - Sources: Core `Runtime/RenderGraph/Compiler/NativePassCompiler.cs` 50-54, 1262-1290, 1315-1375
 - Overlaps: shader topics on memoryless (shader branch) give the hardware side; xr-multiview-tiles.md agrees that only memoryless stays on tile.
@@ -150,7 +161,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Conditions: validate in a Checked development player on the device, then profile Release. Check the pass name and load/store each time features change.
 - Applies to: URP; tile GPUs; APIs with native render passes.
 - Unity 6.7: built in.
-- Verify: Frame Debugger or Viewer pass name; Viewer Load/Store view: only the backbuffer stores; F icon on the on-tile pass; external bandwidth counter (F2x).
+- Verify: Frame Debugger or Viewer pass name; Viewer Load/Store view: only the backbuffer stores; F icon on the on-tile pass; external bandwidth counters (F17, F18).
 - Evidence: E4
 - Sources: URP `Runtime/RendererFeatures/OnTilePostProcessPass.cs` 28-29, 85, 134-171; `Runtime/RendererFeatures/OnTilePostProcessFeature.cs` 25-50, 85-110; `Runtime/ValidationHandler.cs` 9-47; Core `Editor/BuildProcessors/CoreBuildData.cs` 37-51
 - Overlaps: UDC-F07/F08 and urp-tile-vrs-depth-fetch.md agree on the fallback and validation; the exact fallback pass name, the error cases and the managed-code-variant gate are new.
@@ -171,7 +182,7 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Topics: compute, render-graph, measurement
 - Claim: Render Graph inserts a graphics fence after a pass whenever a later reader of its output runs on the other queue (async compute vs graphics), and the waiting pass calls `WaitOnAsyncGraphicsFence` at `SynchronisationStageFlags.PixelProcessing`. An async compute pass whose resources needed a clear on the graphics queue also gets a fence first. The Viewer shows sync-from and sync-to pass indices (yellow resource-access bar, UDC-F09). URP 17.7 runtime itself enables async compute on no pass; fences come from custom passes using `EnableAsyncCompute(true)`.
 - Mechanism: `NativePassCompiler` sets `insertGraphicsFence` and `waitOnGraphicsFencePassId` per resource reader on the opposite queue.
-- Conditions: ping-pong between queues on every post step serializes them and adds waits; group async work so one fence covers several consumers, or keep short post kernels on the graphics queue. Compute passes also break native render passes (`NonRasterPass`, F09). PIX captures run async work serially (shader PRF-F16), so measure overlap in a live timing capture (F2x).
+- Conditions: ping-pong between queues on every post step serializes them and adds waits; group async work so one fence covers several consumers, or keep short post kernels on the graphics queue. Compute passes also break native render passes (`NonRasterPass`, F09). PIX captures run async work serially (shader PRF-F16), so measure overlap in a live timing capture (F23).
 - Applies to: Render Graph SRPs; platforms with async compute (D3D12, Vulkan, consoles).
 - Unity 6.7: built in (`IComputeRenderGraphBuilder.EnableAsyncCompute`).
 - Verify: Viewer sync indices; PIX or RGP queue timeline for gaps.
@@ -356,5 +367,27 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Unity 6.7: built in.
 - Verify: Memory Profiler render texture totals while scaling; Viewer per frame.
 - Evidence: E4 (pool rule and target names); memory consequence E0
-- Sources: Core `Runtime/RenderGraph/RenderGraphResourcePool.cs` 45, 197-225; URP `Runtime/UniversalRenderer.cs` 930-938; URP `Runtime/Passes/PostProcess/*PostProcessPass.cs` `k_TargetName` constants; `UberPostProcessPass.cs` 97
+- Sources: Core `Runtime/RenderGraph/RenderGraphResourcePool.cs` 45, 197-225; URP `Runtime/UniversalRenderer.cs` 931-946; URP `Runtime/Passes/PostProcess/*PostProcessPass.cs` `k_TargetName` constants; `UberPostProcessPass.cs` 97
 - Overlaps: frame-timing-manager.md (dynamic resolution keeps full-size targets) agrees; the pool lifetime is new.
+
+## Rejected
+- "Bloom sub-stage markers (BloomPrefilter, BloomDownsample, BloomUpsample) give per-stage GPU time": rejected, they are `VerbosityAdvanced` and get no `SampleGPU` (F01).
+- "Depth Priming Auto only primes when a prepass is already needed" (URP enum XML doc): contradicted by 17.7 `IsDepthPrimingEnabledRenderGraph` on non-mobile platforms (F07); kept as a flagged contradiction, not as a rule.
+- Unity marker names for synchronous readback stalls (`Gfx.ReadbackImage` and similar): not confirmed in any 6.7 source read; omitted (F28).
+- Per-effect bandwidth figures for Unity post passes: no measured source; only theory (E0) allowed.
+
+## Open questions
+- Does the 6.7 manual describe Depth Priming Mode Auto like the enum doc or like the code (F07)? Read the Universal Renderer asset page.
+- Does Unity name Vulkan render passes (`vkSetDebugUtilsObjectNameEXT`) so AGI/APA Render Pass Debug Names and Frame Advisor show URP pass names (F18, F19)?
+- On which platforms is `SystemInfo.supportsGpuRecorder` true, so that Display Stats GPU columns are populated (Vulkan Android, Metal)? Unity's Display Stats warns only about tile accuracy (F02).
+- Can a custom `ProfilingSampler` wrapping the TAA pass recover TAA GPU time, or does the native pass grouping prevent it (F01)?
+- Size of the saving from pass merging per device (F10) and per-pass cost of a Render Graph fence (F14): needs device runs.
+- Snapdragon Profiler Rendering Stages and Vulkan Adreno Layer details (F26) from Qualcomm's own pages.
+
+## Discovered sources
+- NVIDIA blog, GPU Trace advanced mode metrics: https://developer.nvidia.com/blog/optimizing-vk-vkr-and-dx12-dxr-applications-using-nsight-graphics-gpu-trace-advanced-mode-metrics (unit throughput triage with examples)
+- Arm "What are render graphs?" learning path: https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/render-graph-optimization/what-are-render-graphs/ (render graph optimization on Mali)
+- Qualcomm app notes "Avoid GMEM Loads", "Remove Unused Render Targets", "Downscale Render Targets" (developer.qualcomm.com/software/snapdragon-profiler/app-notes/..., now redirecting to docs.qualcomm.com)
+- PIX blog, critical path analysis in timing captures: https://devblogs.microsoft.com/pix/critical-path-analysis-in-timing-captures/ (CPU-GPU wait chains)
+- RGP events windows manual (Wavefront occupancy, Event timing): https://gpuopen.com/manuals/rgp_manual/ (not read)
+
