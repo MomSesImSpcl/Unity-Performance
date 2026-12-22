@@ -67,7 +67,8 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | PRF | done, 29 findings | 9d63361 |
 | TMP | done, 31 findings | 1fabaae |
 | Writer W4 | done: temporal-aa-upscaling, color-grading-tonemapping, postfx-platforms, postfx-diagnosis | 943a65e |
-| Writers W2, W3 | running (started ~22:40Z) | - |
+| Writer W3 | done: bloom, blur-backgrounds-ui, dof-motion-blur, per-pixel-effects, screen-space-effects (DMR2 not used yet) | 8866b3b |
+| Writer W2 | running (started ~22:40Z) | - |
 | Writer W1 | running | - |
 | DMR2 (decks: Jimenez 2014 DoF and motion blur, Abadie, Stachowiak SSR, Sousa 2013) | done, 23 findings (corrects DMR-F11: HDRP DoF also has Full resolution) | a92e3cc |
 
