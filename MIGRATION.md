@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-seventh follow-up: knowledge and helper search
+
+- 2.17.10: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional
+  [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server, which then searches the
+  knowledge topics by section without any setup. Without that server nothing changes. No knowledge file changes.
+  `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments (results still
+  show the summary only; the duplicate check still compares name, signature and summary). The index format is now
+  version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
+
 ## Unity 6.7 target
 
 - 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core
@@ -74,9 +83,6 @@
   `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
   and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
   batching rewritten from a 6.7 measurement: sprites still batch dynamically.
-- 2.17.10: `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments
-  (results still show the summary only; the duplicate check still compares name, signature and summary). The
-  index format is now version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
