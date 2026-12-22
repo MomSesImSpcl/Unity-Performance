@@ -69,7 +69,7 @@ reading needs neither.
 2. Write `knowledge/shaders/INDEX.md` (at most 2,560 B, one line per topic) and the top-index line under
    "Optional" in `knowledge/INDEX.md`. Routing is done (5a5050a: shader performance, compute shaders and
    Shader Graph performance areas in `hooks/authoring-areas.cjs`, plus a `.compute` validator check).
-3. PRB compile-only probes once a Unity slot is free (all 3 held by the probes session so far). Claims:
+3. PRB compile-only probes (brief: `PROBE_BRIEF.md`): the probes session gives the next free slot to PRB and messages the coordinator (V44 expected ~18:15-18:45Z). Claims:
    `half` on desktop vs Shader Precision Model Unified; Shader Graph Branch computing both inputs; keyword
    "Allow Definition Override" ternaries; `[branch]`/`[flatten]` under FXC vs DXC; `UNITY_OUT_OF_BOUNDS_BRANCH`
    on Metal; wave keywords forcing DXC variants; StructuredBuffer float3 layout D3D vs Vulkan; core RP
