@@ -2037,6 +2037,170 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | Z839 | Reflex benchmark scene and harness | https://github.com/gustavopsantos/Reflex/tree/main/Assets/Reflex.Benchmark | todo | source of README tables; re-run on 6.6 players with a sub-ms timer (found by Z802) |
 
 | Z840 | Preshing, LockCompetition.zip | http://preshing.com/files/LockCompetition.zip | todo | source of the 2011 benchmark behind Z798-F01; license not stated, not downloaded (found by Z798) |
+
+| Z841 | annulusgames/uPools | https://github.com/annulusgames/uPools | todo | CT1 (a) perf: GameObject, generic, UniTask-async and Addressables pools; probe: add to V46 P1 (rent/return ns and B); Unity 2019.4+, MIT, pushed 2024-07-06 |
+
+| Z842 | annulusgames/BurstLinq | https://github.com/annulusgames/BurstLinq | todo | CT1 (a) perf: Burst LINQ aggregates over arrays, List, NativeArray, Span (Unity analogue of SimdLinq, J02); probe: add to L1 against ZLinq, System.Linq, hand loop, Burst job, incl. first-call cost; Unity 2020.1+, MIT, pushed 2024-03-21 |
+
+| Z843 | annulusgames/ZeroMessenger | https://github.com/annulusgames/ZeroMessenger | todo | CT1 covered: queued in probe V46 E2 (events, against V43 E1); README/source read with the probe; MIT, pushed 2025-02-17 |
+
+| Z844 | annulusgames/Alchemy | https://github.com/annulusgames/Alchemy | todo | CT1 covered: queued in probe V49 S2 (serialization part only); MIT, pushed 2026-11-20 |
+
+| Z845 | annulusgames/EntitiesEvents | https://github.com/annulusgames/EntitiesEvents | todo | CT1 (a) perf: inter-system events for Unity ECS (Burst); probe (new, Mark to decide): against singleton DynamicBuffer queue and ECB event entities, 1k/100k events per frame, Entities 6.7 compile check; Unity 2022.3+, MIT, pushed 2023-11-27 |
+
+| Z846 | annulusgames/ComponentCacheGenerator | https://github.com/annulusgames/ComponentCacheGenerator | todo | CT1 (a) perf: source generator for GetComponent caches of [RequireComponent] types; no probe, read generated code; Unity 2022.2+, MIT, pushed 2024-02-23 |
+
+| Z847 | annulusgames/Arch.Unity | https://github.com/annulusgames/Arch.Unity | todo | CT1 (a) perf: Arch ECS integration incl. Arch queries in C# jobs; probe: add to V47 A2 as the Unity route; Unity 2022.2+, Burst 1.6+, MIT, pushed 2025-09-10 |
+
+| Z848 | annulusgames/LucidAudio | https://github.com/annulusgames/LucidAudio | todo | CT1 (a) perf: simple audio player; probe (small): against PlayOneShot and a hand AudioSource pool, ns and B per play; Unity 2019.4+, MIT, pushed 2024-02-08 |
+
+| Z849 | annulusgames/UnityPhysics2DPlugin | https://github.com/annulusgames/UnityPhysics2DPlugin | todo | CT1 (a) perf: pseudo-2D constraints for Unity Physics (DOTS), 0.1.0; Ph1/Ph2 candidate is a question for Mark; Unity 2022.3+, MIT, pushed 2023-10-22 |
+
+| Z850 | annulusgames/TweenPlayables | https://github.com/annulusgames/TweenPlayables | todo | CT1 (a) use: tween tracks and clips for Timeline; no probe; Unity 2020.1+, MIT, pushed 2024-03-28 |
+
+| Z851 | annulusgames/DebugUI | https://github.com/annulusgames/DebugUI | todo | CT1 (a) use: framework for debugging tools on UI Toolkit; no probe; Unity 2022.1+, MIT, pushed 2024-08-17 |
+
+| Z852 | annulusgames/EnhancedOnScreenStick | https://github.com/annulusgames/EnhancedOnScreenStick | todo | CT1 (a) use: virtual joystick for Input System and uGUI; no probe; Unity 2020.1+, MIT, pushed 2024-03-31 |
+
+| Z853 | annulusgames/UnityProgressBar | https://github.com/annulusgames/UnityProgressBar | todo | CT1 (a) use: uGUI progress bars; no probe; Unity 2019.1+, MIT, pushed 2024-04-06 |
+
+| Z854 | annulusgames/UnityEditorIcons | https://github.com/annulusgames/UnityEditorIcons | todo | CT1 (a) use: Editor, built-in icons as properties; no probe; Unity 2019.4+, MIT, pushed 2023-01-08 |
+
+| Z855 | annulusgames/CsprojLangVersionProcessor | https://github.com/annulusgames/CsprojLangVersionProcessor | todo | CT1 (a) use: Editor, sets LangVersion in generated .csproj (same job as Z496 CsprojModifier; J06-F28); no probe; Unity 2022.2+, MIT, pushed 2024-03-26 |
+
+| Z856 | annulusgames/ChainingAssertion-Unity | https://github.com/annulusgames/ChainingAssertion-Unity | todo | CT1 (a) use: assertions for the Unity Test Framework (README: AsDynamic fails on IL2CPP); no probe; Unity 2019.2+, MIT, pushed 2024-01-08 |
+
+| Z857 | annulusgames/TypeScriptImporter | https://github.com/annulusgames/TypeScriptImporter | todo | CT1 (a) use: Editor importer, .ts to JavaScript or Lua (needs TypeScript, TypeScriptToLua); near V47 L2; no probe; Unity 2021.3+, MIT, pushed 2025-01-11 |
+
+| Z858 | annulusgames/unity-script-templates | https://github.com/annulusgames/unity-script-templates | todo | CT1 (a) use: script templates; no probe; MIT, pushed 2023-11-17 |
+
+| Z859 | annulusgames, other repositories | https://github.com/orgs/annulusgames/repositories | skipped | CT1: ECS-Breakout-Sample, UGUIAnimationSamples (demo-only); TweenPerformance (covered: S01-F01 README read, V43 T1 measured). Archived, excluded: LucidInput, LucidRandom, LucidEditor, UnityCodeGen, SceneSystem, MagicTween, NavStack |
+
+| Z860 | bartofzo/NativeTrees | https://github.com/bartofzo/NativeTrees | todo | CT1 covered: queued in probe V46 N2; Unity 2021.3+, MIT, pushed 2024-04-02 |
+
+| Z861 | bartofzo/BlobHashMaps | https://github.com/bartofzo/BlobHashMaps | todo | CT1 (a) perf: read-only (multi)hash maps in BlobAssets, README claims 20-30% faster than NativeHashMap; probe (new, Mark to decide): lookups in a Burst job against NativeHashMap and NativeParallelMultiHashMap, build cost, Entities 6.7 compile check; MIT, pushed 2023-01-09 |
+
+| Z862 | Dreaming381/Latios-Framework | https://github.com/Dreaming381/Latios-Framework | todo | CT1 covered in part: Psyshock and Kinemation queued in probe V49 L3; other modules a question for Mark; same row: Latios-Framework-Source-Generators, HarfbuzzUnity; 0.16.8, Unity 6000.3+, Entities 1.4.8, Unity Companion License, pushed 2026-12-13 |
+
+| Z863 | Dreaming381/Latios-Framework-Documentation | https://github.com/Dreaming381/Latios-Framework-Documentation | todo | CT1 (a) perf: Optimization Adventures parts 1-19, Tech Adventures 1-12, Performance Tips: Vectorization (Burst, DOD, spatial algorithms case studies); reading, no probe; no licence file, pushed 2026-12-21 |
+
+| Z864 | Dreaming381/LatiosFrameworkMiniDemos | https://github.com/Dreaming381/LatiosFrameworkMiniDemos | todo | CT1 (a) perf: demos incl. a vanilla Unity against Latios comparison pair (transforms, rendering); reuse as V49 L3 harness; MIT, pushed 2026-01-12 |
+
+| Z865 | Dreaming381/AclUnity | https://github.com/Dreaming381/AclUnity | todo | CT1 (a) perf: Animation Compression Library native plugin callable from Burst, written for Latios; part of V49 L3 (clip memory, sampling cost); MIT, pushed 2026-11-11 |
+
+| Z866 | Dreaming381/Latios-Framework-Add-Ons | https://github.com/Dreaming381/Latios-Framework-Add-Ons | todo | CT1 (a) use: extra Latios modules (FlowFieldNavigation, MecanimV1/V2, Shuriken, Terrainy, Waitress and others); no probe; NOASSERTION, pushed 2026-11-22 |
+
+| Z867 | Dreaming381, other repositories | https://github.com/Dreaming381 | skipped | CT1: .github, Dreaming381.github.io; demo-only or development copies: ATAR, Free-Parking, Hack-Labs, Construction-Site, LFC, lsss-wip, HeartPromoDOTS, Kinemation-Skinning-Prototype, BurstGenericsTest. Forks and archived excluded (see CT1.md) |
+
+| Z868 | mackysoft/Moira | https://github.com/mackysoft/Moira | todo | CT1 covered: queued in probe V46 W1; MIT, pushed 2026-09-08 |
+
+| Z869 | mackysoft/XPool | https://github.com/mackysoft/XPool | todo | CT1 covered: queued in probe V46 P1; MIT, pushed 2023-08-20 |
+
+| Z870 | mackysoft/Vision | https://github.com/mackysoft/Vision | todo | CT1 (a) perf: CullingGroup API wrapper; probe (new): against raw CullingGroup, Renderer.isVisible polling, OnBecameVisible, 1k/10k targets, ns per frame and B (knowledge unity-api/update-architecture.md); Unity 2019.4+, MIT, pushed 2022-05-04 |
+
+| Z871 | mackysoft/Yggdrasil | https://github.com/mackysoft/Yggdrasil | todo | CT1 (a) perf: behavior trees (netstandard2.1), shared definitions and per-agent runners; no knowledge topic, question for Mark; MIT, created 2026-09-25, pushed 2026-12-22 |
+
+| Z872 | mackysoft/Modiferty | https://github.com/mackysoft/Modiferty | todo | CT1 (a) use: property modification; no probe; Unity 2019.4+, MIT, pushed 2024-09-03 |
+
+| Z873 | mackysoft/Navigathena | https://github.com/mackysoft/Navigathena | todo | CT1 (a) use: screen navigation (uGUI, UI Toolkit, Addressables, VContainer adapters); no probe; Unity 2021.3+, MIT, pushed 2026-10-23 |
+
+| Z874 | mackysoft/MasterTools | https://github.com/mackysoft/MasterTools | todo | CT1 (a) use: import tool, spreadsheet tables into a MasterMemory database; no probe; Unity 2021.3+, MIT, pushed 2024-08-16 |
+
+| Z875 | mackysoft/MessagePack-AsyncReactivePropertyExtensions | https://github.com/mackysoft/MessagePack-AsyncReactivePropertyExtensions | todo | CT1 (a) use: MessagePack formatters for UniTask AsyncReactiveProperty; no probe; Apache-2.0, pushed 2023-09-16 |
+
+| Z876 | mackysoft/ucli | https://github.com/mackysoft/ucli | todo | CT1 (a) use: CLI for Unity automation (checks, tests, builds in CI; preview); no probe; MIT, pushed 2026-08-14 |
+
+| Z877 | mackysoft/Unity-SerializeReferenceExtensions | https://github.com/mackysoft/Unity-SerializeReferenceExtensions | todo | CT1 (a) use: Editor type popup for [SerializeReference]; no probe; Unity 2021.3+, MIT, pushed 2026-10-21 |
+
+| Z878 | mackysoft, other repositories | https://github.com/mackysoft | skipped | CT1: profile, articles, GitHub Actions, AI-agent tooling (net8.0), dotnet-foundations (no Unity use stated), GUID-Generator (WPF); demo-only examples and tutorials (Unity-DOTS-Examples, 4 Unity-GitHubActions repos, Unity-InputSystem-Examples, VContainer-Examples); UniVRM-UTS2Extensions (no licence). Choice archived (still in V46 W1) |
+
+| Z879 | hadashiA/VitalRouter | https://github.com/hadashiA/VitalRouter | todo | CT1 covered: queued in probe V46 E2; MIT, pushed 2026-12-15 |
+
+| Z880 | hadashiA/VYaml | https://github.com/hadashiA/VYaml | todo | CT1 covered: queued in probe V47 Y1; MIT, pushed 2026-12-16 |
+
+| Z881 | hadashiA/ChibiRuby | https://github.com/hadashiA/ChibiRuby | todo | CT1 (a) perf: mruby VM in pure C#, Unity package 1.7.0; V47 L2 candidate is a question for Mark (different script language); Unity 2021.3+, MIT, pushed 2026-12-14 |
+
+| Z882 | hadashiA/DryDB | https://github.com/hadashiA/DryDB | todo | CT1 (a) perf: read-only embedded B+Tree key/value DB, pure C#, IL2CPP stated; README 17 ns lookup vs SQLite 552 ns (.NET 10); probe (master data, group 12): against MasterMemory 4.0.0, Dictionary, CsSqlite; Unity 2022.2+, MIT, pushed 2026-12-10 |
+
+| Z883 | hadashiA/NoJsonSchema | https://github.com/hadashiA/NoJsonSchema | todo | CT1 (a) perf: JSON Schema to C# types plus zero-dependency UTF-8 parser/emitter (Unity and IL2CPP named); probe: add to J1 (JsonUtility, STJ generated); netstandard2.0/2.1, MIT, pushed 2026-06-09 |
+
+| Z884 | hadashiA/Unio | https://github.com/hadashiA/Unio | todo | CT1 (a) perf: I/O utilities on native memory (0.0.1); probe (new): against File.ReadAllBytes and AsyncReadManager, 1 MB/64 MB, ms and managed B; Unity 2021.3+, MIT, pushed 2026-12-05 |
+
+| Z885 | hadashiA, other repositories | https://github.com/hadashiA | skipped | CT1: Unity repos without licence or demo-only (LiquidUI, Mrs.Driller, Triller, unigeo, SampleDelaunayTriangulation, SampleIL2CPP, UnityURP-ScreenSpaceFluid); 36 non-Unity repos (Ruby, JavaScript, Swift, Emacs Lisp, others; list in CT1.md). 85 forks and UniTaskPubSub (archived) excluded |
+
+| Z886 | mob-sakai/ParticleEffectForUGUI | https://github.com/mob-sakai/ParticleEffectForUGUI | todo | CT1 covered: queued in probe V48 U2; MIT, pushed 2026-12-02 |
+
+| Z887 | mob-sakai/UIEffect | https://github.com/mob-sakai/UIEffect | todo | CT1 covered: queued in probe V49 U3; MIT, pushed 2026-12-11 |
+
+| Z888 | mob-sakai/CompositeCanvasRenderer | https://github.com/mob-sakai/CompositeCanvasRenderer | todo | CT1 (a) perf: bakes uGUI graphics into one RenderTexture (README: fewer draw calls); probe (new, uGUI only): batches, rebuild ms, GPU ms, RT memory against normal drawing; Unity 2022.3+, MIT, pushed 2026-07-04 |
+
+| Z889 | mob-sakai/SoftMaskForUGUI | https://github.com/mob-sakai/SoftMaskForUGUI | todo | CT1 (a) perf: soft masking for uGUI; probe (new, uGUI only): against Mask and RectMask2D softness, batches, rebuild, GPU ms, buffer memory (knowledge ui/ui-gpu-cost.md); Unity 2019.4+, MIT, pushed 2026-12-02 |
+
+| Z890 | mob-sakai/UnmaskForUGUI | https://github.com/mob-sakai/UnmaskForUGUI | todo | CT1 (a) perf: reverse masking for uGUI; probe: add to the masking probe (Z889); Unity 2017.1+, MIT, pushed 2025-01-31 |
+
+| Z891 | mob-sakai/UIMaterialPropertyInjector | https://github.com/mob-sakai/UIMaterialPropertyInjector | todo | CT1 (a) perf: material property changes and animation on uGUI graphics; probe (new): against per-element material instances, B per change, batches; Unity 2019.4+, MIT, pushed 2026-07-02 |
+
+| Z892 | mob-sakai/UIDynamicSampler | https://github.com/mob-sakai/UIDynamicSampler | todo | CT1 (a) perf: anti-jaggies for scaled uGUI through a cached dynamic texture; optional probe: GPU ms and texture memory against none; Unity 2020.3+, MIT, pushed 2026-06-12 |
+
+| Z893 | mob-sakai/Coffee.Internal | https://github.com/mob-sakai/Coffee.Internal | todo | CT1 (a) use: package-development tools incl. NanoMonitor (README: zero-allocation stats monitor); no probe; MIT, pushed 2026-12-02 |
+
+| Z894 | mob-sakai/OpenSesame | https://github.com/mob-sakai/OpenSesame | todo | CT1 (a) use: custom Roslyn compiler with access to internals of other assemblies; no probe; Unity 2018.3+, NOASSERTION, pushed 2021-11-19 |
+
+| Z895 | mob-sakai/SimpleBuildInterface | https://github.com/mob-sakai/SimpleBuildInterface | todo | CT1 (a) use: build CLI without -executeMethod; no probe; Unity 2018.1+, MIT, pushed 2024-01-06 |
+
+| Z896 | mob-sakai/SubAssetEditor | https://github.com/mob-sakai/SubAssetEditor | todo | CT1 (a) use: Editor for sub-assets; no probe; MIT, pushed 2025-10-24 |
+
+| Z897 | mob-sakai/UpmGitExtension | https://github.com/mob-sakai/UpmGitExtension | todo | CT1 (a) use: Package Manager UI for git packages; no probe; Unity 2020.1+, MIT, pushed 2025-10-15 |
+
+| Z898 | mob-sakai/UnityBuiltinShaders | https://github.com/mob-sakai/UnityBuiltinShaders | todo | CT1 (a) use: Unity built-in shader source per Editor version (README lists 6000.1.6f1); reference, no probe; no licence file, pushed 2026-06-17 |
+
+| Z899 | mob-sakai/unity-changeset | https://github.com/mob-sakai/unity-changeset | todo | CT1 (a) use: TypeScript tool for Unity Editor changesets; same row: unity-changeset-action, unity-list-action (GitHub Actions for Unity CI); no probe; MIT, pushed 2026-12-17 |
+
+| Z900 | mob-sakai, other repositories | https://github.com/mob-sakai | skipped | CT1: playground (demo-only), github-unicoder and google-spreadsheet-favorite-bar (browser extensions), profile, site. 8 forks and 38 archived excluded (list in CT1.md) |
+
+| Z901 | nuskey8/Lua-CSharp | https://github.com/nuskey8/Lua-CSharp | todo | CT1 covered: queued in probe V47 L2; MIT, pushed 2026-11-12 |
+
+| Z902 | nuskey8/NuLua | https://github.com/nuskey8/NuLua | todo | CT1 (a) perf: native Lua 5.1-5.5, LuaJIT, Luau bindings, minimal C# heap allocations (README); probe: add to V47 L2 beside xLua; netstandard2.1, MIT, pushed 2026-10-30 |
+
+| Z903 | nuskey8/Barrage | https://github.com/nuskey8/Barrage | todo | CT1 (a) perf: ECS for .NET and Unity with a source generator; probe: add to V47 A2 beside Arch; netstandard2.1, MIT, pushed 2025-09-10 |
+
+| Z904 | nuskey8/CsSqlite | https://github.com/nuskey8/CsSqlite | todo | CT1 (a) perf: SQLite bindings (README: Span/Unsafe, zero allocation), Unity package 1.2.0; probe: master-data probe with Z882; netstandard2.1, MIT, pushed 2026-10-01 |
+
+| Z905 | nuskey8/Redb.NET | https://github.com/nuskey8/Redb.NET | todo | CT1 (a) perf: bindings for redb (embedded key/value DB in Rust), Unity packages 0.0.3; optional in the master-data probe; netstandard2.1, MIT, pushed 2026-07-24 |
+
+| Z906 | nuskey8/Csv-CSharp | https://github.com/nuskey8/Csv-CSharp | todo | CT1 (a) perf: CSV/TSV serializer over UTF-8 with a source generator; no knowledge topic, question for Mark; netstandard2.1, MIT, pushed 2026-05-09 |
+
+| Z907 | nuskey8/NRandom | https://github.com/nuskey8/NRandom | todo | CT1 (a) perf: struct RNGs (xoshiro, splitmix, PCG) and weighted collections, Unity package 2.0.2; probe: weighted collections into V46 W1; RNG against Unity.Mathematics.Random, System.Random, UnityEngine.Random; netstandard2.1, MIT, pushed 2026-03-19 |
+
+| Z908 | nuskey8/QuicHttpHandler | https://github.com/nuskey8/QuicHttpHandler | todo | CT1 (a) perf: HTTP/3 for .NET Standard and Unity (0.1.0); probe: HTTP/3 option in the optional HTTP item (group 12); Unity 2021.3+, MIT, pushed 2026-09-18 |
+
+| Z909 | nuskey8/SpriteAfterimage | https://github.com/nuskey8/SpriteAfterimage | todo | CT1 (a) perf: 2D afterimages via Graphics.RenderSpriteInstanced (Unity 6.5+), no GameObject per afterimage; probe (new): against pooled SpriteRenderers, 100-10k, CPU ms and batches; Unity 6000.5+, MIT, pushed 2026-08-26 |
+
+| Z910 | nuskey8/Zmij.NET | https://github.com/nuskey8/Zmij.NET | todo | CT1 (a) perf: Zmij double-to-string port (string or Span<byte>); probe: add to S1 or a float-format item against double.TryFormat, Utf8Formatter (J06-F35), ZString, ns and B; netstandard2.1, MIT, pushed 2026-05-24 |
+
+| Z911 | nuskey8/ValueResult | https://github.com/nuskey8/ValueResult | todo | CT1 (a) perf: zero-allocation readonly struct result type; no probe, source read; netstandard2.1, MIT, pushed 2026-05-13 |
+
+| Z912 | nuskey8/ReactiveInputSystem | https://github.com/nuskey8/ReactiveInputSystem | todo | CT1 (a) use: R3 extensions for the Input System; no probe; Unity 2021.3+, MIT, pushed 2026-05-10 |
+
+| Z913 | nuskey8/SemVer2 | https://github.com/nuskey8/SemVer2 | todo | CT1 (a) use: span-based Semantic Versioning 2.0; no probe; netstandard2.1, MIT, pushed 2025-03-30 |
+
+| Z914 | nuskey8/Expect | https://github.com/nuskey8/Expect | todo | CT1 (a) use: expression-based assertions (Unity use not stated); no probe; netstandard2.0, MIT, pushed 2025-01-24 |
+
+| Z915 | nuskey8/Gyazo.NET | https://github.com/nuskey8/Gyazo.NET | todo | CT1 (a) use: Gyazo API client for .NET and Unity; same row: Imgur.NET; no probe; netstandard2.1, MIT, pushed 2024-06-24 |
+
+| Z916 | nuskey8/RomajiHelper | https://github.com/nuskey8/RomajiHelper | todo | CT1 (a) use: romaji parser for typing games; no probe; netstandard2.1, MIT, pushed 2026-05-09 |
+
+| Z917 | nuskey8/FluentVisualElement | https://github.com/nuskey8/FluentVisualElement | todo | CT1 (a) use: fluent extension methods for UI Toolkit; no probe; Unity 6000.0+, MIT, pushed 2026-02-13 |
+
+| Z918 | nuskey8/UnityAgentClient | https://github.com/nuskey8/UnityAgentClient | todo | CT1 (a) use: Editor integration of AI agents; same row: acp-csharp (its ACP SDK); no probe; Unity 2021.3+, MIT, pushed 2025-11-05 |
+
+| Z919 | nuskey8/UnityZedEditor | https://github.com/nuskey8/UnityZedEditor | todo | CT1 (a) use: Zed code-editor integration; no probe; Unity 2021.3+, MIT, pushed 2026-08-15 |
+
+| Z920 | nuskey8/URPInvert | https://github.com/nuskey8/URPInvert | todo | CT1 (a) use: URP invert-colour post effect; no probe; Unity 6000.0+, MIT, pushed 2026-02-08 |
+
+| Z921 | nuskey8/DotnetAgentIde | https://github.com/nuskey8/DotnetAgentIde | todo | CT1 (a) use: CLI for AI agents to navigate C# code (net10.0); Unity .csproj support not stated; no probe; MIT, pushed 2026-12-22 |
+
+| Z922 | nuskey8, other repositories | https://github.com/nuskey8 | skipped | CT1: C# libraries without a netstandard target (SmolStr, DotWasm, Tacos, McpToolkit, AsyncConsoleReader, BlasSharp, gitignore-cli); UnityPhysicsCollisionEventsExample (demo-only); 42 repos in other languages or plumbing (list in CT1.md). 28 forks, 2 archived excluded |
 | V01 | Verify probe batch V01: managed player (Mono and IL2CPP Windows x64), allocation-gc ALLOC-03 to ALLOC-44 | <session scratchpad>/v01 | done | V01.md (15 findings): 15 of 15 entries probed; ALLOC-28 IL2CPP allocates, ALLOC-09 IL2CPP declaration order, ALLOC-20 2019 numbers not reproduced, ALLOC-06 incremental contrast not visible, ALLOC-03 formula 77-85% |
 | V02 | Verify probe batch V02: managed player (Mono and IL2CPP Windows x64), strings-serialization STR-06 to STR-36 plus ALLOC-06, ALLOC-28, ALLOC-42 extras | <session scratchpad>/v02 | done | V02.md (20 findings): STR-06 to STR-36 managed-player probes (16 entries plus the STR-28 decimal extension), fixes.md serialization gap and scriptableobjects-runtime L29, ALLOC-06/28/42 extras; not probed (downloads): STR-31, STR-08 Editor part, COMPAT-26 |
 | V03 | Verify probe batch V03: managed player (Mono and IL2CPP Windows x64), algorithms-collections ALGO-04 to ALGO-40 plus ALGO-11 | <session scratchpad>/v03 | done | V03.md (17 findings): ALGO-04 to ALGO-33 probed on Mono and IL2CPP Master players (ALGO-13 also IL2CPP Release, Burst parts in player jobs), ALGO-11 class E run in four editors (hashes stable except HashCode/ValueTuple); errors: ALGO-09 Ordinal 1.85x, ALGO-13 1.5-3x, ALGO-28 prefilter thresholds, ALGO-29 Mono-only numbers, ALGO-33 player reads, ALGO-07 Mono at 1M; ALGO-40 not started (approved, no download yet); done: ALGO-40 ran in V04 (V04-F04) |
