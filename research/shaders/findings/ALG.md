@@ -253,7 +253,7 @@ conditions. Unity facts reused from U67, UGS, HLC and DSK are cited by finding i
 - Mechanism: the scan gives each item a unique, ordered slot; aggregated atomics give unique slots in arbitrary group order.
 - Conditions: use the aggregated append when order does not matter (draw lists sorted later, sets); use the scan when order must be stable or reproducible.
 - Applies to: all compute GPUs; compute.
-- Unity 6.7: groupshared form everywhere; wave form via `Threading::Wave` (`CountBits`, `IsFirstLane`, prefix sums; UGS-F04) or DXC keywords; HDRP's `StageWorkQueue.compute` counts active bins with `wave.CountBits` plus one atomic per wave.
+- Unity 6.7: groupshared form everywhere; wave form via `Threading::Wave` (`CountBits`, `IsFirstLane`, prefix sums; UGS-F04) or DXC keywords; HDRP's `StageWorkQueue.compute` counts active bins with `wave.CountBits` plus one atomic per wave. Without wave ops the emulation splits the group into virtual waves of `THREADING_WAVE_SIZE` lanes (default 32, consecutive group indices), so the same code issues one atomic per 32 threads (`ThreadingEmuImpl.hlsl`).
 - Implementation: `uint n = WaveActiveCountBits(keep); uint base; if (WaveIsFirstLane()) InterlockedAdd(_Count[0], n, base); base = WaveReadLaneFirst(base); slot = base + WavePrefixCountBits(keep);`
 - Correctness: wave ops must run in uniform control flow (HLC-F17); the fallback needs a group barrier, so every thread must reach it.
 - Verify: CPU reference of the kept set (sorted, if the GPU order is unordered).
@@ -412,7 +412,6 @@ conditions. Unity facts reused from U67, UGS, HLC and DSK are cited by finding i
 ## Open questions
 - `GPUSort` with counts that are not a power of two: the source suggests wrong results (F07); needs a Unity probe.
 - Does Unity's HLSLcc (Vulkan, GLES) or Metal backend honour `globallycoherent` and device-scope ordering of `DeviceMemoryBarrier`? Unity's own kernels assume not on Metal (F11); HLC left it open.
-- `Threading.hlsl` emulation: what `Wave.IsFirstLane` and `CountBits` mean when no wave ops exist (whole group as one wave?); HDRP relies on it in `StageWorkQueue`.
 - Why GPUPrefixSums derives the lane count from a ballot on Vulkan instead of `WaveGetLaneCount()`.
 - Append and counter buffers on Metal and Vulkan: does Unity's hidden-counter emulation clamp or wrap like D3D?
 - Groupshared budget: D3D11 guarantees 32 KB per group; Unity documents none (U67-F17); Unity's GPUSort uses 16 KB and GPUSorting 16 KB, which may be too much for some mobile GPUs (MOB).
