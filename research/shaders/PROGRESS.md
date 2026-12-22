@@ -75,6 +75,6 @@ reading needs neither.
    on Metal; wave keywords forcing DXC variants; StructuredBuffer float3 layout D3D vs Vulkan; core RP
    `GPUSort` with non-power-of-two counts; GRD depth-pyramid barriers on WebGPU.
 4. RUNNING since ~18:10Z (validators passed before it: validate-skills errors [], plugin validate --strict passed, 425 topics, a5e0805). Fresh reviewer agent over `knowledge/shaders/` against `WRITER_BRIEF.md` rules; fix what it finds.
-5. README (optional categories 5 to 6, topic count, median), MIGRATION.md section, version bump to the next
+5. DONE (0b94615, 2.17.13). README (optional categories 5 to 6, topic count, median), MIGRATION.md section, version bump to the next
    free patch (2.17.10-2.17.12 are claimed; check open PRs), both validators, content-preservation check.
 6. Open the PR (deliverables 17-19 in its body: validation, new/changed/preserved files, gaps).
