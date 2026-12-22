@@ -24,6 +24,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - DXC `docs/SPIR-V.rst`: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst (sparse clone, commit 9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956, 2026-12-18; NCSA; partial: optimization, types, layout, control flow, barriers, wave, options, unsupported features)
 - HLSL specs site and proposals index: https://microsoft.github.io/hlsl-specs/ , https://microsoft.github.io/hlsl-specs/proposals/ (2026-12-22; no date on page; licence CC BY 4.0 per repo (not stated on page); done for status list)
 - HLSL proposal 0009 Math Modes: https://microsoft.github.io/hlsl-specs/proposals/0009-math-modes/ (2026-12-22; status Under Review; done)
+- Microsoft Learn Scalar data types: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-scalar (retrieved 2026-12-22; updated 2023-09-12; CC BY 4.0; done)
 - Microsoft Learn if statement, for statement, Variable syntax: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-if (updated 2023-08-18), .../dx-graphics-hlsl-for (2021-06-30), .../dx-graphics-hlsl-variable-syntax (2025-04-15) (retrieved 2026-12-22; CC BY 4.0; done)
 - D3D11.3 Functional Specification: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (downloaded 2026-12-22 to scratchpad, archive copy, no revision stamp; licence CC BY 4.0 per DirectX-Specs repo (not stated in file); partial: §3.1 floating point, §7.3, §7.14, §11, §22.4, §22.10, §22.12)
 - Vulkan Guide, Shader Memory Layout, Subgroups, HLSL in Vulkan: https://docs.vulkan.org/guide/latest/shader_memory_layout.html , .../subgroups.html , .../hlsl.html (retrieved 2026-12-22; "latest", no revision on page; licence CC BY 4.0 (Vulkan Guide repo; not stated on page); done)
@@ -322,7 +323,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Mechanism: one mad/FMA instruction replaces two ALU ops; rounding differs between fused and unfused.
 - Conditions: writing `x * a + b` in that shape (instead of `(x + b/a) * a`) lets the compiler fuse; manual `mad` is useful mainly inside precise code. `fma` on float forces double math: expensive or unsupported on many GPUs.
 - Applies to: all; D3D/DXIL documented; all stages
-- Unity 6.7: available as is (`mad`); `fma` needs `#pragma require` doubles support (unverified per platform)
+- Unity 6.7: available as is (`mad`); the 6.7 `#pragma require` list has no double-precision value, so `fma` (double-only) support per platform is unverified; avoid it
 - Implementation: arrange constants so expressions are `value * scale + bias` (e.g. pass `scale` and `bias` instead of `min` and `range`).
 - Correctness: fused versus unfused rounding can break bit-exact comparisons across passes (F15).
 - Verify: count `mad`/`fma` in DXBC or vendor ISA.
@@ -538,6 +539,5 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 ## Discovered sources
 - DXC SPIR-V.rst "Appendix A. Matrix Representation" and Packing section: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst (matrix transposition rationale)
 - D3D11.3 spec §22.17.7 `sync` instruction (barrier scopes) in the same document as F18
-- Microsoft Learn Scalar data types: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-scalar (half maps to float on D3D10+; read, used in F02/F03)
 - DXC SPIR-V Cookbook: https://github.com/Microsoft/DirectXShaderCompiler/tree/main/docs/SPIRV-Cookbook.rst (resource legalization patterns)
 - HLSL proposal 0050 Formalized Memory and Execution Model (Under Consideration): https://microsoft.github.io/hlsl-specs/proposals/ (no formal HLSL memory model yet)
