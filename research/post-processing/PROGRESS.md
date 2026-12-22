@@ -69,7 +69,7 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | Writer W4 | done: temporal-aa-upscaling, color-grading-tonemapping, postfx-platforms, postfx-diagnosis | 943a65e |
 | Writer W3 | done: bloom, blur-backgrounds-ui, dof-motion-blur, per-pixel-effects, screen-space-effects (DMR2 not used yet) | 8866b3b |
 | Writer W2 | done: bandwidth-math, intermediate-formats, separable-gaussian, downsample-upsample-filters, bilateral-upsampling, postfx-compute | 290cb74 |
-| Writer W1 | running | - |
+| Writer W1 | done: postfx-architecture, urp-post-pipeline, custom-postfx-render-graph, postfx-cpu-side, postfx-review-checklist | f127a1e |
 | DMR2 (decks: Jimenez 2014 DoF and motion blur, Abadie, Stachowiak SSR, Sousa 2013) | done, 23 findings (corrects DMR-F11: HDRP DoF also has Full resolution) | a92e3cc |
 
 ## How to resume

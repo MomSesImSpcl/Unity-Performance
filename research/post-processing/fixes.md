@@ -20,3 +20,4 @@ locks in evals/content-preservation.json updated only for lines deliberately cha
 | platforms/web-graphics.md L12 | Strip Unused Post Processing Variants, no condition | CPU-F23 (drops effects enabled only at runtime) | add condition after PR #103 merges (it edits this file) | open |
 | rendering-engine/post-processing.md | "Disable Bloom High Quality Filtering" | URS-F08, FLT (HQ adds 13-tap prefilter and bicubic upsample; without it Quarter flickers) | condition it, after PP1 | open (PP1) |
 | rendering-engine/urp-ao-ssr.md | SSR preset "Fast" | DMR-F07 (17.7 source: Fastest; Best Quality at full resolution missing) | rename and add | open |
+| authoring/shaders-urp-features.md | "Full-screen effect, no code" steps | UDC-F01 (Fetch Color Buffer on by default adds a copy pass and an intermediate) | add the condition | open |
