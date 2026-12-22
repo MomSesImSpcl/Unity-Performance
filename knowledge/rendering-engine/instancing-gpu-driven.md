@@ -2,11 +2,14 @@
 
 Priority order and the SRP Batcher: [DrawCalls and batching](drawcalls-batching.md).
 
-- **Dynamic batching**: enable only with many tiny meshes (≤ 300 vertices and ≤ 900 vertex attributes each); otherwise it wastes CPU searching for candidates.
+- **Dynamic batching** is gone (removed in Unity 6.6 for Built-In and URP): every switch for it, such as `PlayerSettings.SetDynamicBatchingForPlatform` and URP `supportsDynamicBatching`, is obsolete as an error. Cut draw calls with the methods in [DrawCalls and batching](drawcalls-batching.md).
 - **Runtime static batching**: for levels built at runtime from non-moving parts, call `StaticBatchingUtility.Combine` once after building.
 - **GPU Resident Drawer** needs compute shaders: **[mobile]** unavailable on OpenGL ES-only Android devices (Vulkan/Metal only).
 - **Rarely animated skinned meshes**: freeze the pose with `SkinnedMeshRenderer.BakeMesh` and swap to a plain MeshRenderer while idle.
 - **[PC]**/**[console]** Graphics Jobs Mode Split (Player > Other Settings; DX12 on Windows, Vulkan) spreads render command work over cores; gains scale with draw call count. Use it instead of the legacy and native modes.
 - **GPU Resident Drawer prerequisites**: BatchRendererGroup Variants Keep All compiles extra shader variants, so build times grow. Using the `BatchRendererGroup` API directly also needs unsafe code allowed in Player settings.
 - **Procedural instancing**: Unity's grass sample (62,500 blades, M2 MacBook Air) ran at about 20–30 fps as GameObjects under the SRP Batcher, ~50 fps with GPU instancing and 377 fps with `Graphics.RenderMeshPrimitives` (one draw call). Keep per-instance data (e.g. positions) in a `ComputeBuffer` set on the material, and add `#pragma instancing_options procedural:<function>` to the shader (in Shader Graph via a Custom Function node) to read it by `unity_InstanceID`.
+- **`Graphics.RenderMeshInstanced`** takes one `Matrix4x4` per instance or a custom struct; rendering reads only `objectToWorld` (`Matrix4x4`, required), `renderingLayerMask` (`uint`) and `prevObjectToWorld` (`Matrix4x4`, motion vectors), matched by name and type in any order, and ignores other members. Unity's limit: 1023 instances at once, 511 by default because each instance also carries a `worldToObject` matrix (`#pragma instancing_options assumeuniformscaling` drops it). It throws `InvalidOperationException` unless the material has `enableInstancing` on and the platform supports instancing. Its draws bypass the SRP Batcher ([Draw-call method choice](draw-call-method-choice.md)).
 - **Compute dispatch**: read the kernel's thread group size with `ComputeShader.GetKernelThreadGroupSizes` and dispatch `Mathf.CeilToInt(count / (float)threadsX)` groups; the last group can overrun, so the kernel must ignore indices `>= count`. Bind one GPU buffer to both the compute shader and the material (`SetBuffer`) and draw from it, with no CPU readback.
+
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/choose-a-render-pipeline/feature-comparison, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Graphics.RenderMeshInstanced.html

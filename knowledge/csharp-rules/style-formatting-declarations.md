@@ -19,7 +19,7 @@ Source: Unity's C# style guide e-book (Unity 6). It is a team starting point; th
 - Avoid special characters (backslashes, symbols, Unicode) in identifiers, although C# allows them: some Unity command-line tools break. No jokes or puns in names.
 
 ### Properties
-- A read-only value that returns a backing field is an expression-bodied property (`public int MaxHealth => _maxHealth;`); otherwise use `{ get; set; }` with a private setter where writes must stay inside.
+- A read-only value that returns a backing field is an expression-bodied property (`public int MaxHealth => _maxHealth;`); otherwise use `{ get; set; }` with a private setter where writes must stay inside. A computed `=>` body (`FullName => First + " " + Last`) is a getter that re-runs on every read and here allocates a string each time: if its inputs never change after construction, assign it once to a `{ get; }` property in the constructor; with mutable inputs, cache with explicit invalidation or keep it off per-frame reads.
 - A simple get or set is a property; complex logic or computation is a method (see also [data and types](write-data-types.md)).
 
 Sources: https://unity.com/resources/c-sharp-style-guide-unity-6 (p11, p13-16, p24-25, p27-34)

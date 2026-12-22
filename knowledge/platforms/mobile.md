@@ -12,12 +12,12 @@ Open only when the project ships on phones or tablets. General rules live in the
 
 - Disable **Accelerometer Frequency** in Player settings when the game does not read the accelerometer (otherwise lower it).
 - Use **Forward** as the default URP rendering path on mobile; Forward+ (lights culled spatially, not per object) when the frame needs many more lights; it is also required by the GPU Resident Drawer in URP.
-- **GPU Resident Drawer** needs compute shader support and does not run on OpenGL ES; on GLES-only devices plan for SRP Batcher and the other options in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md).
+- **GPU Resident Drawer** needs compute shader support and does not run on OpenGL ES; on GLES-only devices plan for SRP Batcher and the other options in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md). GPU occlusion culling needs it too; baked occlusion culling, the only occlusion option left there, is deprecated in 6.7 ([baked occlusion culling](../rendering-engine/baked-occlusion-culling.md)).
 - Each enabled camera adds CPU cost, which matters most on low-end mobile (measure it per device): keep only the cameras that render something.
 
 ### Assets
 
-- Textures: ASTC (see [assets and memory](../rendering-engine/assets-memory.md)). Fallbacks only for old targets: **PVRTC** for iOS A7 and older (iPhone 5/5S), **ETC2** for Android devices from before 2016. PVRTC and ETC need **power-of-two** dimensions. If neither looks good enough and ASTC is unavailable, try 16-bit instead of 32-bit textures.
+- Textures: ASTC (see [assets and memory](../rendering-engine/assets-memory.md)). Every iOS device Unity 6.7 supports (A9 or newer, iOS 16+) decodes ASTC, so iOS needs no PVRTC fallback. Fallback only for old Android targets: **ETC2** for devices from before 2016. ETC needs **power-of-two** dimensions. If neither looks good enough and ASTC is unavailable, try 16-bit instead of 32-bit textures.
 - Audio sample rate: **22,050 Hz at most** for sound effects (Optimize or Override Sample Rate, PCM and ADPCM clips only); 44.1 kHz only sparingly, 48 kHz is waste.
 
 ### Thermal adaptation

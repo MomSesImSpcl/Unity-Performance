@@ -11,10 +11,11 @@ to one platform are tagged and live in their own topics, so a PC project never
 loads mobile budgets and a mobile project gets thermal throttling, IL2CPP
 constraints and memory budgets on low-end hardware.
 
-**Unity version:** the rules describe Unity 6000.6 (Unity 6.6, C# 9), named in
-`plugin.config.json` under `unity`. The target moves to a newer Unity version only
-after its rules are rechecked against the sources in `research/sources.md`, by
-the owner's decision, not automatically with each Unity release. At session start
+**Unity version:** the rules describe Unity 6000.7 (Unity 6.7, C# 9.0), named in
+`plugin.config.json` under `unity`; v2.16.0 is the last release for Unity 6.6.
+The target moves to a newer Unity version only after its rules are rechecked
+against the sources in `research/sources.md`, by the owner's decision, not
+automatically with each Unity release. At session start
 the plugin gives Claude a one-line project profile: the project's Unity version,
 the scripting backend set per platform, whether Burst and Entities are installed,
 and a warning when the project is on a Unity version the rules do not target.

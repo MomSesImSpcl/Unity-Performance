@@ -1,0 +1,13 @@
+# UI Toolkit filters, custom materials and custom geometry
+
+Batching basics and atlases: [UI Toolkit performance](ui-toolkit.md), [atlas, hints, profiling](ui-toolkit-runtime-atlas-profiling.md).
+
+- **Custom materials** (`-unity-material`): every switch between the default and a custom material breaks the batch. Neighbours batch only with the same material asset and no per-element property values; two assets never batch even with one shader, and an element that sets values (`MaterialDefinition.SetFloat`) never batches. Share one asset, keep its users adjacent in draw order, or use one material with a dynamic branch.
+- **Filters**: the element and its subtree render to a texture drawn back as one quad (View Change break); `backdrop-filter` halts the render pass (Immediate Command) and does not work in World Space. In 6.7 the same filter pass of many elements draws in one batch; Panel Settings **Filter Texture Budget** trades GPU memory for fewer filter draws (Automatic chooses; keep it small on low-memory devices).
+- **Shadows**: `box-shadow` (6.7; follows the rectangle, drawn even on a transparent element) is cheaper than the `drop-shadow` filter, which needs extra textures and draws.
+- **Custom filter passes**: turn on GPU instancing on the pass material, with an instancing variant in the shader, so many elements share one draw. Set values through parameter bindings or `writeParametersCallback` with `FilterParameterWriter` (batchable), not `applySettingsCallback` with a `MaterialPropertyBlock` (one element at a time); `GetOrAddMatrixRef` and its siblings write in place.
+- **World Space**: each root Panel Renderer starts a new batch, like a uGUI Canvas: nest Panel Renderers under a shared root. Overlay panels draw all their elements in one pass.
+- The Profiler module does not report filter draws: use the Frame Debugger and the `UIR.DrawInstancedQuads` marker.
+- **Extra Vertex Channels** (Panel Settings) add 16 bytes per channel to every vertex of the panel: leave `None` unless a shader reads them, and set them in the asset (a change after rendering starts rebuilds the panel's render chain).
+- **Custom geometry**: tessellate large `generateVisualContent` meshes in a job: `AllocateTempMesh` and `DrawMesh` on the main thread, then `AddMeshGenerationJob(handle)`; or a `MeshGenerationNode` with `TempMeshAllocator` inside the job. Slices must stay valid until the repaint ends. Small shapes: main thread or `Painter2D`.
+- **New USS** (6.7): `linear-gradient()`/`radial-gradient()` backgrounds (up to four stops) instead of gradient images; `gap` instead of per-child margins; `z-index` reorders drawing and picking without layout (batching effect undocumented). Grid layout and `-unity-curvature` are experimental.

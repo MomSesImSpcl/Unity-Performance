@@ -23,6 +23,7 @@ internal static class PlayModeBootScene
 
 - An entity never destroys itself inside a trigger or collision callback. It reports what happened (an event, or a callback it got from its owner when it was spawned), and the owner (spawner, pool, wave system) releases or destroys it. Return a callback instead of setting a flag someone polls.
 - This keeps pools, registries and counters correct, matching the lifecycle rule that managers unregister what they track ([lifecycle rules](../csharp-rules/write-lifecycle.md)).
+- Disabling or destroying a collider (or its GameObject) inside a trigger sends no `OnTriggerExit`, so a pooled object deactivated there leaves stale occupancy counts; a disabled script still gets trigger events (a deactivated GameObject does not). Where exits matter, record overlaps of the colliders that matter on entry, check them each physics step, and clear the record in the trigger's `OnDisable`.
 
 ## Clean shutdown
 

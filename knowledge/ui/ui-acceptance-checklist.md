@@ -1,6 +1,6 @@
 ## 7. Acceptance checklist (walk through it during a UI-specific review)
 
-1. `Canvas.SendWillRenderCanvases` < 1 ms in the Profiler (mobile)
+1. uGUI rebuild (`CanvasUpdate.Layout`, `CanvasUpdate.PostLayout`, `Graphic.OnPopulateMesh`) < 1 ms in the Profiler (mobile)
 2. Dynamic elements and the static frame live on different Canvases
 3. Project-wide, the number of checked Raycast Targets equals the number of genuinely interactive elements
 4. No enabled Layout Group / ContentSizeFitter at runtime
