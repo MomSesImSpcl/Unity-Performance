@@ -15,7 +15,7 @@ Content and editor how-to, opened by area (request words or edited asset type). 
 - [Editor windows, gizmos](editor-tooling-windows-gizmos.md): EditorWindow, Handles
 - [Inspectors](editor-tooling.md): attributes, Inspectors, drawers
 - [Game feel](game-feel.md): juice, shake, easing
-- [Input System](input-system.md): actions, maps, PlayerInput, rebinding
+- [Input](input-system.md), [timing](input-timing.md): actions, rebinds
 - [Level design process](level-design-process.md): blockout, playtests
 - [Level tools](level-tools.md): ProBuilder, Polybrush, Splines
 - [Terrain](level-terrain.md): sculpting, cost levers

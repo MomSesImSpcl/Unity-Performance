@@ -62,6 +62,12 @@
   `unity-api/serialization-loading.md` (serialized dictionaries, TypeTrees); the generic interface cast
   section moved from `gc-allocation/boxing.md` to `extension-methods-hot-paths.md`. New 6.7 projects start
   with domain reload off and the statics analyzer reports warnings; CoreCLR player tags on GC and heap lines.
+- 2.17.8: UI, audio and Input System topics retargeted to Unity 6.7 (hidden-canvas costs and rebuild markers, layout-pending
+  waits, `textWrappingMode` and static text scale, Panel Renderer presenter, built-in Localization and Smart Strings,
+  Sample Rate Setting on Vorbis). New topics: `ui/localization.md` (Localization section moved from
+  `ui-toolkit-text-localization.md`), `ui/ui-toolkit-binding-cost.md` (Binding cost section moved from
+  `ui-toolkit-binding.md`), `ui/ui-toolkit-filters-materials.md`, `ui/ui-toolkit-lists-picking.md`,
+  `audio/audio-runtime-costs.md`, `audio/video-playback.md` and `authoring/input-timing.md`.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
