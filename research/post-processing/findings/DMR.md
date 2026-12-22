@@ -9,6 +9,9 @@
 - Unity URP 17.7 SSR renderer feature: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/`, `ShaderLibrary/ComputeScreenSpaceReflection.hlsl`, `ShaderLibrary/GlobalIllumination.hlsl` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
 - Unity HDRP 17.7 motion blur and depth of field: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/MotionBlur*.compute`, `DoF*.compute`, `Runtime/PostProcessing/Components/DepthOfField.cs`, `Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
 - Unity URP 17.7 SSAO/GTAO: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs`, `Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
+- Bend Studio, "Inside Bend: Screen Space Shadows": https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/ (retrieved 2026-12-22; revision page as of retrieval; licence not stated on page; status done, high-level only)
+- Bend Studio screen space shadow GPU header `bend_sss_gpu.h`, read from the copy in ezEngine: https://github.com/ezEngine/ezEngine/blob/dev/Data/Base/Shaders/Pipeline/bend_sss/bend_sss_gpu.h (retrieved 2026-12-22 via GitHub API; revision as vendored there, header "Copyright 2023 Sony Interactive Entertainment"; licence Apache-2.0; status done)
+- Unity HDRP 17.7 contact shadows: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/Shadow/ContactShadows.compute`, `ContactShadows.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
 
 ## Findings
 
@@ -160,6 +163,30 @@
 - Evidence: E4 (source).
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:44-60`, `:452-486`, `:530-580`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:32`, `:76`, `:641`, `:721-1011`.
 - Overlaps: urp-ao-ssr.md says "Low turns on Downsample"; source shows Medium (the default quality) also downsamples: partial contradiction, flag for the coordinator. GTAO always running the depth-normals prepass is consistent with Medium and High depth source DepthNormals; Low uses Depth.
+
+### DMR-F13: Bend screen space shadows: one 64-thread wave marches 60 samples per pixel through a shared depth strip, with per-wave early-out
+- Topics: screen-space, compute
+- Claim: the Bend Studio technique (Days Gone, PS4, first used for sun shadows; Apache-2.0 sample) projects the light into screen space and dispatches waves (WAVE_SIZE 64, numthreads 64x1) along lines radiating from the light's screen position. Each wave loads its strip of depth into groupshared memory once: texture reads per thread = (SAMPLE_COUNT / WAVE_SIZE + 2) x 2, so SAMPLE_COUNT 60 (recommended start) costs 4 reads per thread, 64 costs 6. HARD_SHADOW_SAMPLES (4) give hard contact near the caster, FADE_OUT_SAMPLES (8) fade the far end. Parameters: SurfaceThickness 0.005 (non-linear depth fraction), BilinearThreshold 0.02 for depth-edge point filtering. Optional early-out against light depth bounds (e.g. skip sky) uses wave intrinsics, so DX11 needs edits.
+- Mechanism: neighbouring pixels along a light ray share almost all their samples; loading once into LDS turns 60 texture reads per pixel into about 4.
+- Conditions: helps fine contact detail that shadow maps miss (distance, small props); screen-space only, so off-screen and back-facing casters are lost and thin objects need the thickness guess. Not tested with wave sizes other than 64.
+- Applies to: all pipelines; desktop, console (PS5, DX12 DXC); compute with wave intrinsics for early-out.
+- Unity 6.7: custom implementation needed (URP has no contact or screen-space ray-marched shadows; HDRP Contact Shadows use a per-pixel march, DMR-F14).
+- Verify: GPU time vs SAMPLE_COUNT; RGP/Nsight LDS usage; image diff of contact areas vs shadow-map only.
+- Evidence: E2 (production source with stated read counts; no timings published on the blog).
+- Sources: `bend_sss_gpu.h` lines 3-15 (licence), 25-54 (macros, read count), 80-130 (parameters, early-out), 231-235 (groupshared), 309, 394-424; https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/.
+- Overlaps: shader topic compute-groupshared (shader-gpu-knowledge branch) for the LDS pattern; nothing in rendering-engine/.
+
+### DMR-F14: HDRP Contact Shadows: one 8x8 compute pass marching 10 samples (4-64) per pixel per light; URP 6.7 has none
+- Topics: screen-space, compute, unity-compat
+- Claim: HDRP Contact Shadows run one compute kernel on 8x8 tiles that, per pixel, marches `_SampleCount` steps (Volume default 10, range 4-64) along each light's direction over Length (default 0.15 m, optionally scaled by distance) up to Max Distance (default 50 m), looping over directional and punctual lights that have contact shadows on, and writes a packed contact shadow texture. Each step is a depth fetch at the target resolution; there is no shared-memory reuse.
+- Mechanism: cost is pixels x lights with contact shadows x samples; short rays keep fetches cache-local.
+- Conditions: limit the number of lights with contact shadows and the sample count; lower Max Distance skips far pixels. Thin geometry and off-screen casters fail as in every screen-space shadow.
+- Applies to: HDRP; desktop, console; compute.
+- Unity 6.7: built in for HDRP (Contact Shadows override plus per-light toggle); URP 6.7 runtime has no contact shadow code (grep of `Runtime/` finds none): custom implementation needed.
+- Verify: HDRP profiler marker for contact shadows vs sample count and lights enabled.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/Shadow/ContactShadows.compute:36`, `:90-109`, `:180-304`; `.../ContactShadows.cs:28-43`, `:69-87`.
+- Overlaps: none in knowledge/.
 
 ## Rejected
 
