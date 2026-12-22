@@ -380,7 +380,7 @@ compression: it is a lower bound labelled theory, not a measurement.
 - Claim: NVIDIA's mixed-resolution particles fetch the 2x2 low-res depths in the bilinear footprint (one `GatherRed` in D3D11), compare them with the full-res depth, and return the color of the nearest-depth texel; where all four differences are under a threshold they use plain bilinear instead, to avoid blocks; plain point-filtered depth downsampling worked well with it; shipped in Batman: Arkham Asylum at quarter or half resolution. Cantlay (GPU Gems 3) found point-sampled depth downsampling gives halos and used the max of four as an "expedient hack"; his edge pass re-renders particles at full resolution under a stencil mask (GeForce 8800 GTX, 1600x1200: full res 25 FPS, mixed 4x4 scale 51 FPS, low res max-z 4x4 61 FPS). Jimenez picks the furthest depth of each 2x2 block for half-res DoF to reduce haloing.
 - Mechanism: choosing one sample instead of averaging cannot blend foreground into background; the threshold test doubles as edge detection.
 - Conditions: cheap (1 Gather + 1 or 2 color fetches per full-res pixel); blocky on non-edge pixels if the threshold is too tight; fails on features thinner than a low-res texel. Which depth to keep when downsampling (min, max, point, checkerboard) changes halos and must match the upsample.
-- Applies to: all pipelines; all GPUs; Gather needs D3D11-class hardware (`PLATFORM_SUPPORT_GATHER`), else 4 point fetches.
+- Applies to: all pipelines; all GPUs; Gather needs `PLATFORM_SUPPORT_GATHER` (Core API headers: D3D11, GLCore, GLES3 among others; `GATHER_RED_TEXTURE2D` in API/D3D11.hlsl:161), else 4 point fetches.
 - Unity 6.7: custom; URP's `PackedMipChainInfo` has a checkerboard mip option for depth (MipGenerator.cs:8-120), not used by an upsampler in 17.7 (unverified beyond grep).
 - Implementation: `float4 z = GATHER_RED_TEXTURE2D(_LowDepth, sampler_PointClamp, uv);` pick argmin |z - zFull|, or bilinear if max |z - zFull| < threshold.
 - Verify: image diff at particle and opaque intersections; GPU time vs full-res rendering.
@@ -394,7 +394,7 @@ compression: it is a lower bound labelled theory, not a measurement.
 - Mechanism: each frame evaluates a different subset of the kernel; the temporal filter integrates the subsets, so per-frame cost falls while the converged kernel stays wide.
 - Conditions: needs a temporal resolve (TAA, STP or the effect's own history with reprojection) after the stochastic pass; ghosting and disocclusion noise follow the history's quality; without accumulation the result shimmers. Bloom and blur passes before TAA in URP's order see unresolved noise (pass order: URR domain).
 - Applies to: all pipelines with a temporal pass; all GPUs; all APIs.
-- Unity 6.7: custom; URP motion blur already uses interleaved gradient noise per pixel (URS-F13); Core has `InterleavedGradientNoise` in `Random.hlsl` (not re-checked here).
+- Unity 6.7: custom; URP motion blur already uses interleaved gradient noise per pixel (URS-F13); Core has `InterleavedGradientNoise(float2 pixCoord, int frameCount)` in `ShaderLibrary/Random.hlsl:93`, which already varies per frame.
 - Implementation: offset or rotate taps by `IGN(pixel + frameIndex * 5.588238)`-style noise; halve the tap count; keep the radius.
 - Verify: still-frame vs moving-frame comparison with TAA on and off; temporal variance per pixel.
 - Evidence: E2 (Jimenez 2014 slides 119, 134)
