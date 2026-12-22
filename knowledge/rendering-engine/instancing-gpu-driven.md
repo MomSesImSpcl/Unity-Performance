@@ -2,7 +2,7 @@
 
 Priority order and the SRP Batcher: [DrawCalls and batching](drawcalls-batching.md).
 
-- **Dynamic batching** is gone (removed in Unity 6.6 for Built-In and URP): every switch for it, such as `PlayerSettings.SetDynamicBatchingForPlatform` and URP `supportsDynamicBatching`, is obsolete as an error. Cut draw calls with the methods in [DrawCalls and batching](drawcalls-batching.md).
+- **Dynamic batching** of meshes is gone in Built-In and URP (a 24-vertex mesh was never batched): every switch for it, such as `PlayerSettings.SetDynamicBatchingForPlatform` and URP `supportsDynamicBatching`, is obsolete as an error. Sprites still batch dynamically ([2D rendering](../2d/2d-rendering.md)). Cut draw calls with the methods in [DrawCalls and batching](drawcalls-batching.md).
 - **Runtime static batching**: for levels built at runtime from non-moving parts, call `StaticBatchingUtility.Combine` once after building.
 - **GPU Resident Drawer** needs compute shaders: **[mobile]** unavailable on OpenGL ES-only Android devices (Vulkan/Metal only).
 - **Rarely animated skinned meshes**: freeze the pose with `SkinnedMeshRenderer.BakeMesh` and swap to a plain MeshRenderer while idle.

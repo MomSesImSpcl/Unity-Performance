@@ -13,6 +13,7 @@ Split from [Rendering and GPU profiling tools](rendering-profiler-gpu-tools.md) 
 - **URP Asset Debug Level** (Show Additional Properties) adds Frame Debugger detail but costs performance: turn it off when not debugging.
 
 ## GPU Resident Drawer (GRD) analysis (URP)
+Conditions, exclusion reasons and the full analysis workflow: [GPU Resident Drawer analysis](../rendering-engine/gpu-resident-drawer-analysis.md).
 - **Rendering Profiler module**: per frame a GRD coverage bar (GRD against Excluded renderers, count per exclusion reason), culling, LOD distribution and pipeline CPU time; chart modes GRD Pipeline, Coverage, Instances and Batches. Its counters (Profiler category GPU Resident Drawer, readable with `ProfilerRecorder`) exist only in the Editor and development players. GRD Instances counts camera culling only, per camera.
 - **Frame Debugger**: a GRD Exclusion Cause per SRP Batch or draw call.
 - **Rendering Debugger > Rendering > Batching Type** (Editor only, GRD enabled): green GRD, blue SRP Batcher, orange no batching, grey untracked (skinned meshes, terrain, also transparent objects); blue and orange are predicted from the exclusion reason, not read from the draw.
