@@ -64,9 +64,9 @@ reading needs neither.
 
 ## Next steps (coordinator, 2026-12-22 ~17:50Z)
 
-1. Wait for writers W3 (hlsl-precision, hlsl-arithmetic, hlsl-control-flow, shader-correctness) and W4
+1. W4 DONE (918bfab, 5 files incl. gpu-sorting.md). Wait for writer W3 (hlsl-precision, hlsl-arithmetic, hlsl-control-flow, shader-correctness) and W4
    (compute-dispatch, compute-sync-atomics, wave-intrinsics, gpu-parallel-algorithms, maybe gpu-sorting).
-2. Write `knowledge/shaders/INDEX.md` (at most 2,560 B, one line per topic) and the top-index line under
+2. DONE (74696a5; add W3 split files if any). Write `knowledge/shaders/INDEX.md` (at most 2,560 B, one line per topic) and the top-index line under
    "Optional" in `knowledge/INDEX.md`. Routing is done (5a5050a: shader performance, compute shaders and
    Shader Graph performance areas in `hooks/authoring-areas.cjs`, plus a `.compute` validator check).
 3. PRB compile-only probes (brief: `PROBE_BRIEF.md`): the probes session gives the next free slot to PRB and messages the coordinator (V44 expected ~18:15-18:45Z). Claims:
