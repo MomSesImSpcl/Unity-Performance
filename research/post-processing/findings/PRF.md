@@ -183,12 +183,12 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Topics: temporal, antialiasing, measurement
 - Claim: URP TAA requires motion vectors (asserts when missing) and exposes Base Blend Factor (history weight, default 0.9; higher means more ghosting), Variance Clamp Scale (default 0.9; lower reduces ghosting, more flicker), Jitter Scale, Mip Bias, CAS. Rendering Debugger > Map Overlays has "Motion Vector (100x, normalized)" and an STP view.
 - Mechanism: ghosting appears where history is reused with wrong or missing motion (object without a `MotionVectors` pass, transparent or particle surfaces, UV-scrolling materials) or when the clamp is too wide.
-- Conditions: procedure: (1) overlay motion vectors and check the ghosting object has non-zero vectors when it moves; (2) Frame Debugger: is it drawn in `DrawMotionVectors`? Custom shaders need a MotionVectors pass; transparents never write; (3) only then lower Base Blend Factor or Variance Clamp Scale. Camera cuts need a history reset (`resetHistoryFrames`, internal; exposed on the camera's TAA settings). Algorithms: TMP domain.
+- Conditions: procedure: (1) overlay motion vectors and check the ghosting object has non-zero vectors when it moves; (2) Frame Debugger: is it drawn in `DrawMotionVectors`? Custom shaders need a MotionVectors pass; transparents never write; (3) only then lower Base Blend Factor or Variance Clamp Scale. Camera cuts need a history reset: set `UniversalAdditionalCameraData.resetHistory = true` (also resets persistent motion data). Algorithms: TMP domain.
 - Applies to: URP TAA and STP; all.
 - Unity 6.7: built in.
 - Verify: frame-stepped capture of a moving object; image diff with Variance Clamp Scale A/B.
 - Evidence: E4 (defaults, docs in source, overlay names); procedure E0
-- Sources: URP `Runtime/TemporalAA.cs` 96-178, 425; `Runtime/Passes/PostProcess/TemporalAntiAliasingPostProcessPass.cs` 58; `ShaderLibrary/Debug/DebugViewEnums.cs` DebugFullScreenMode; `Runtime/Passes/MotionVectorRenderPass.cs` 14
+- Sources: URP `Runtime/TemporalAA.cs` 96-178, 425; `Runtime/UniversalAdditionalCameraData.cs` 890-900; `Runtime/Passes/PostProcess/TemporalAntiAliasingPostProcessPass.cs` 58; `ShaderLibrary/Debug/DebugViewEnums.cs` DebugFullScreenMode; `Runtime/Passes/MotionVectorRenderPass.cs` 14
 - Overlaps: TMP findings own the algorithm; urp-upscaling.md not re-read.
 
 ### PRF-F16: Rendering Debugger A/B toggles change the frame: use them to locate cost, never for final timings
@@ -250,3 +250,111 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Evidence: E1
 - Sources: https://developer.apple.com/documentation/xcode/analyzing-resource-dependencies ; https://developer.apple.com/documentation/xcode/measuring-the-gpus-use-of-memory-bandwidth ; https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-counter-statistics ; https://developer.apple.com/documentation/xcode/reducing-shader-bottlenecks
 - Overlaps: shader PRF-F19 (Xcode per-pass and per-line cost) agrees; Dependencies viewer and limiter list are new.
+
+### PRF-F21: Capture exactly the frame you changed: ExternalGPUProfiler.BeginGPUCapture/EndGPUCapture
+- Topics: measurement, unity-compat
+- Claim: `UnityEngine.Experimental.Rendering.ExternalGPUProfiler` has `BeginGPUCapture`, `EndGPUCapture` and `IsAttached` (true when a development build was launched by an external GPU profiler). Supported: PIX on Windows with D3D12 only; RenderDoc on Windows and Linux with D3D11, D3D12, Vulkan. Works in the Editor (PIX captures the whole Editor, RenderDoc the Game view) and in development players.
+- Mechanism: the engine asks the attached tool to start and stop a frame capture.
+- Conditions: pair with a scripted post toggle (Volume weight, keyword, quality tier) to capture A and B frames back to back; Xcode and mobile tools are not covered by this API. Development players differ from Release (shader PRF-F01 markers, F12 validation).
+- Applies to: all pipelines; listed tools and APIs.
+- Unity 6.7: built in (experimental namespace).
+- Verify: the capture contains the toggled frame (markers from F01).
+- Evidence: E1 (6.7 scripting API)
+- Sources: https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/experimental/rendering/externalgpuprofiler
+- Overlaps: rendering-profiler-gpu-tools.md covers manual RenderDoc capture only.
+
+### PRF-F22: RenderDoc for post chains: who reads this intermediate, NaN overlay, pixel history
+- Topics: measurement, temporal, formats
+- Claim: Resource Inspector lists every texture with "Usage in Frame" (EID ranges and usage type) and "Related Resources"; the texture viewer shows name, size, mips, MSAA and format, a "NaN/Inf/-ve display" overlay, "Clear before Pass" to isolate one pass's contribution, Pixel History of a pixel up to the current event, and HDR range control with a histogram. RenderDoc 1.47 docs.
+- Mechanism: replay-based inspection of one captured frame.
+- Conditions: unexpected copy: open the intermediate, read Usage in Frame to find its readers (often only one feature); NaN sources: overlay on each post input instead of enabling Stop NaNs (UDC-F17); ghosting: Pixel History on a ghost pixel through the TAA history texture. Timings rank events only (shader PRF-F15).
+- Applies to: D3D11, D3D12, Vulkan, OpenGL; any pipeline.
+- Unity 6.7: external tool; Unity integration in rendering-profiler-gpu-tools.md.
+- Verify: same capture before and after the fix.
+- Evidence: E1
+- Sources: https://renderdoc.org/docs/window/texture_viewer.html ; https://renderdoc.org/docs/window/resource_inspector.html
+- Overlaps: shader PRF-F15 (counters) agrees; these views are new.
+
+### PRF-F23: PIX timing captures for queue overlap, residency and VRAM pressure at high resolution
+- Topics: measurement, compute, platform
+- Claim: PIX timing captures (D3D12) with "GPU timings" show a lane per API queue with GPU Executions, GPU Work and PIX events; "GPU resources" tracks D3D objects, residency, demoted allocations and allocation migrations, which Microsoft calls expensive because they suspend the GPU; SysMon counters add MsUntilRenderComplete and per-engine GPU utilization. GPU captures do not overlap queues, so overlap of async compute is read only in timing captures.
+- Mechanism: ETW-based live capture with low overhead.
+- Conditions: 4K post cost that jumps beyond the pixel ratio together with demoted allocations or migrations means VRAM overcommit from intermediates (check F29); idle gaps between graphics and compute lanes around a fence (F14) mean serialization.
+- Applies to: D3D12 on Windows (and Xbox).
+- Unity 6.7: external tool; D3D12 player.
+- Verify: Range Details > Residence Operations, Demoted Allocations; queue lanes.
+- Evidence: E1 (page updated 2026-02-14)
+- Sources: https://learn.microsoft.com/en-us/windows/win32/direct3dtools/pix/articles/timing-captures/pix-timing-captures
+- Overlaps: shader PRF-F16 covers PIX GPU captures; timing-capture residency is new.
+
+### PRF-F24: Nsight GPU Trace: wait/signal pairing, barrier overlay, trace compare for post A/B
+- Topics: measurement, compute
+- Claim: GPU Trace (Nsight Graphics 2026.4; D3D12, Vulkan) has a Queue Synchronization Objects row pairing Wait and Signal, Resource Barriers and Subchannel Switch overlays, per-shader warp occupancy, a Unit Throughput Summary Table, Trace Compare (two frames aligned by matching markers with metric deltas and ratios) and, on Windows with Multi-Pass Metrics, an Analysis view ranking ranges by projected frame gain.
+- Mechanism: hardware throughput counters per unit and timestamps.
+- Conditions: post A/B: capture before and after, Trace Compare aligned on the URP pass markers (F01); a post pass whose top unit is VRAM or L2 is bandwidth-bound (shader PRF-F21 thresholds), one dominated by barriers or waits is a sync problem (F14).
+- Applies to: NVIDIA; D3D12, Vulkan.
+- Unity 6.7: external tool.
+- Verify: delta of the pass range in Trace Compare.
+- Evidence: E1
+- Sources: https://docs.nvidia.com/nsight-graphics/UserGuide/gpu-trace-ui.html
+- Overlaps: shader PRF-F17/F21 (Nsight units, PPP) agree; sync rows and compare are new.
+
+### PRF-F25: RGP: Barriers pane and Render/depth targets pane audit a post chain on AMD
+- Topics: measurement, compute, bandwidth, formats
+- Claim: RGP 2.7.1 (D3D12, Vulkan; RX 5000 and newer, Ryzen with Radeon graphics) Barriers pane reports barrier cost as the non-overlapped share of frame time, barriers per draw/dispatch, and per barrier: Duration, Drain time, Stalls, Layout transitions (Depth/Stencil Decompress, HiZ Range Resummarize, DCC Decompress, FMask Decompress, Fast Clear Eliminate, Init Mask RAM), Invalidated and Flushed caches, Barrier type (application or driver), Reason. Render/depth targets lists Name, Format, Width, Height, Draw calls, Compression, Sample count, Duration per target; Most expensive events gives a duration histogram.
+- Mechanism: a post pass that samples a target just written needs a barrier; compressed targets may need a decompress when read as textures.
+- Conditions: many DCC Decompress or Fast Clear Eliminate transitions between post passes mean each pass's output is read as a texture right away; large Drain time means serialization. The targets pane is the quickest 4K inventory of intermediate formats and sizes.
+- Applies to: AMD RDNA; D3D12, Vulkan (not D3D11).
+- Unity 6.7: external tool.
+- Verify: barrier share before and after merging or reordering passes.
+- Evidence: E1
+- Sources: https://gpuopen.com/manuals/rgp_manual/rgp_manual-index/ ; https://gpuopen.com/manuals/rgp_manual/overview_windows/
+- Overlaps: shader PRF-F18 (RGP availability) agrees; pane detail is new.
+
+### PRF-F26: Snapdragon Profiler: Rendering Stages and GMEM load tracks in Trace mode
+- Topics: mobile, bandwidth, measurement
+- Claim: Snapdragon Profiler offers Realtime and Trace modes (OpenGL ES, Vulkan, OpenCL) and Snapshot mode (OpenGL ES, Vulkan). Per search summaries of Qualcomm app notes: Trace mode's Rendering Stages metric puts GMEM loads on their own track with their share of render time, shows per-surface rendering mode and tile count, helps confirm Vulkan subpass merging, and the Vulkan Adreno Layer flags subpasses that failed to merge.
+- Mechanism: Adreno GMEM binning; each extra stored render target adds per-tile stores.
+- Conditions: use as the Adreno counterpart to AGI (F18); details unverified because Qualcomm's pages did not render for fetching.
+- Applies to: Adreno; Vulkan, GLES.
+- Unity 6.7: external tool.
+- Verify: GMEM load share before and after.
+- Evidence: E1 for modes (Qualcomm doc, published 2026-05-13); the rest from search summaries only
+- Sources: https://docs.qualcomm.com/bundle/publicresource/80-80022-19/topics/graphics_developer_tools.md ; app notes "Avoid GMEM Loads", "Remove Unused Render Targets" (developer.qualcomm.com, now redirecting)
+- Overlaps: shader PRF-F12 (Adreno Offline Compiler) only.
+
+### PRF-F27: Post cost growing sharply at 4K: check which passes run at output resolution
+- Topics: upscaling, bandwidth, measurement
+- Claim: in URP 17.7 the post order is Stop NaN, SMAA, DoF, temporal upscaler or TAA, Motion Blur, Panini, Bloom (plus flares), uber, then final post (FXAA, FSR/spatial upscaler, RCAS). After a temporal upscaler (STP) the camera resolution is updated to the output size, so Motion Blur, Panini, Bloom, Screen Space Lens Flare and uber run at output (4K) resolution even with Render Scale 0.5; with spatial upscaling or none, they run at render resolution and only FinalPost runs at output.
+- Mechanism: `PostProcess.RenderPostProcessing` ordering; `UpscalerPostProcessPass` sets the post-upscale resolution.
+- Conditions: procedure: record per-marker GPU ms at 1080p and 4K output; a marker scaling about 4x is pixel-bound as expected; one scaling more points to cache or VRAM pressure (F23, F29); one not scaling is fixed-size (LUT pass, bloom mips limited by Max Iterations). Fixes: Bloom Downscale Quarter, fewer full-res effects after STP, spatial upscaler where acceptable (UDC-F15).
+- Applies to: URP; desktop and console GPUs mostly.
+- Unity 6.7: built in behaviour.
+- Verify: Viewer Resource List sizes of `_BloomMipDown0`, `CameraColorUpscaled*`, `_CameraColorAfterPostProcessing`.
+- Evidence: E4 (order and resize); scaling interpretation E0
+- Sources: URP `Runtime/PostProcess.cs` 133-239, 243-330; `Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs` 105, 246-280
+- Overlaps: UDC-F15 (upscaler position decides resolution) agrees.
+
+### PRF-F28: GPU stalls from readbacks and waits in post code
+- Topics: measurement, cpu, compute
+- Claim: URP 17.7 runtime post-processing performs no CPU readback (no `AsyncGPUReadback`, `GetData` or `ReadPixels` in `Runtime/`); stalls in a post chain come from project code or packages. Unity documents `AsyncGPUReadback` as copying GPU data to the CPU without a GPU or CPU stall but with a few frames of latency; `AsyncGPUReadback.WaitAllRequests` blocks until every request completes. Synchronous reads (`Texture2D.ReadPixels`, `ComputeBuffer.GetData`) flush and wait (community reports; Unity markers for it unverified).
+- Mechanism: the CPU waits for all queued GPU work, so the GPU then idles while the CPU records the next frame.
+- Conditions: symptom: main or render thread time near a readback call grows with GPU load, GPU idle gaps in PIX or GPU Trace; auto-exposure, histogram or picking features built on readbacks are usual causes. Fix: `AsyncGPUReadback.Request` and consume results 2-3 frames later, or keep the value on the GPU.
+- Applies to: all pipelines; check `SystemInfo.supportsAsyncGPUReadback`.
+- Unity 6.7: built in API.
+- Verify: Timeline view around the call; PIX timing capture queue gaps.
+- Evidence: E4 (absence in URP runtime by grep), E1 (AsyncGPUReadback page), community claims E0
+- Sources: https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/rendering/asyncgpureadback ; URP and core `Runtime/` grep for AsyncGPUReadback (only core GPU-driven and debug code)
+- Overlaps: cpu-vs-gpu-bound.md (wait markers) agrees.
+
+### PRF-F29: Excessive intermediate textures: inventory with the Viewer, and the 10-frame pool lifetime
+- Topics: render-graph, bandwidth, formats, measurement
+- Claim: Render Graph pools textures by descriptor and frees a pooled texture only after it went unused for more than 10 frames (`kStaleResourceLifetime = 10`), to avoid churn with off-screen cameras rendered in separate calls.
+- Mechanism: pooled RTs keyed by descriptor hash; any change of size, format or MSAA creates a new allocation while old ones age out.
+- Conditions: resolution changing per frame through Render Scale (not ScalableBufferManager, which aliases memory) or toggling effects can hold several sets of full-screen targets alive for 10 frames: watch VRAM, not only pass count. Inventory per frame: Viewer Resource List (Size, Format, Memoryless), RGP Render/depth targets (F25), RenderDoc texture list (F22). Typical post intermediates: `_CameraTargetAttachment*`, `_BloomMipDown*/Up*`, `CameraColor<Effect>` targets (e.g. `CameraColorMotionBlur`, `CameraColorTemporalAA`), `_CameraColorAfterPostProcessing`.
+- Applies to: Render Graph SRPs; all.
+- Unity 6.7: built in.
+- Verify: Memory Profiler render texture totals while scaling; Viewer per frame.
+- Evidence: E4 (pool rule and target names); memory consequence E0
+- Sources: Core `Runtime/RenderGraph/RenderGraphResourcePool.cs` 45, 197-225; URP `Runtime/UniversalRenderer.cs` 930-938; URP `Runtime/Passes/PostProcess/*PostProcessPass.cs` `k_TargetName` constants; `UberPostProcessPass.cs` 97
+- Overlaps: frame-timing-manager.md (dynamic resolution keeps full-size targets) agrees; the pool lifetime is new.
