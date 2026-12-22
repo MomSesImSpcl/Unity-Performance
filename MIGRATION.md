@@ -68,6 +68,12 @@
   `ui-toolkit-text-localization.md`), `ui/ui-toolkit-binding-cost.md` (Binding cost section moved from
   `ui-toolkit-binding.md`), `ui/ui-toolkit-filters-materials.md`, `ui/ui-toolkit-lists-picking.md`,
   `audio/audio-runtime-costs.md`, `audio/video-playback.md` and `authoring/input-timing.md`.
+- 2.17.9: physics, 2D and animation topics retargeted to Unity 6.7. New topics `physics/physics-core-2d.md`
+  (Physics Core 2D: definitions, batches, job-safe body and shape creation, world settings, callbacks),
+  `physics/physics-2d-bodies.md` (Rigidbody 2D cost, tilemap collider regeneration, 2D Profiler counters),
+  `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
+  and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
+  batching rewritten from a 6.7 measurement: sprites still batch dynamically.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 

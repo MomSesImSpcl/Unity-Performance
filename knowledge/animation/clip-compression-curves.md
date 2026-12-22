@@ -11,6 +11,7 @@ Scale curves, constant curves, culling: [Animator cost](animator-cost.md).
 - Error values show only for Keyframe Reduction or Optimal. A rotation key is removed when its angle error is below Rotation Error (degrees). Position and Scale Error are percentages of the original value, so large absolute values (animation far from the origin) lose more keys: at 1011.2 with 10% the margin is about 101.
 - **Resample Curves** (default on, only shown when the file has Euler curves): converts Euler to Quaternion with a key on every frame, which adds keys. Turn it off only if resampled animation shows interpolation problems.
 - Extrapolation: only Constant is supported; other modes convert to Constant.
+- **Mask** (clip import settings): masked curves are removed from the build, so file size and memory drop and less data is blended at runtime; an Animator layer mask applies only at runtime. An import mask fixes the clip for every user: use a layer mask when the same clip needs different masks.
 
 ## Check curves in the Animator Inspector
 
@@ -24,4 +25,4 @@ Scale curves, constant curves, culling: [Animator cost](animator-cost.md).
 - With no Controller assigned the Animator does no processing.
 - A single clip with no blending can cost more in the Animator than in the legacy Animation component, because the Animator samples into temporary blend buffers and copies the curve data.
 
-Sources: https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/asset-types/models/importing/class-animation-clip, https://docs.unity.com/en-us/engine/6000.6/manual/animation-section/animation-mecanim/class-animator, https://docs.unity.com/en-us/engine/6000.6/manual/animation-section/animation-mecanim/mecanim-peformanceand-optimization
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/asset-types/models/importing/class-animation-clip, https://docs.unity.com/en-us/engine/6000.7/manual/animation-section/animation-mecanim/class-animator, https://docs.unity.com/en-us/engine/6000.7/manual/animation-section/animation-mecanim/mecanim-peformanceand-optimization, https://docs.unity.com/en-us/engine/6000.7/manual/animation-section/animation-mecanim/animation-clips/animation-mask-on-imported-clips
