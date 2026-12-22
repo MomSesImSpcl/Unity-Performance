@@ -260,6 +260,84 @@ motion vectors) and vendor upscaler rules.
 - Sources: https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_super-resolution-temporal/ (performance and memory tables, resource list).
 - Overlaps: gpu-load.md (resolution is the biggest lever) agrees in spirit; new: upscaler cost floor.
 
+### TMP-F20: Measured 2012 reference: FXAA 0.62 ms, SMAA 1x 1.02 ms, SMAA T2x 1.32 ms, MSAA 4x 2.3 ms overhead at 1080p on a GTX 470
+- Topics: antialiasing, measurement
+- Claim: SMAA paper Table 1 (1080p, GeForce GTX 470, D3D10-era renderer): FXAA 3.11 0.62 ms (preset 12) and 0.83 ms (preset 39); SMAA 1x 1.02 ms (2 extra full-size targets), T2x 1.32 ms (4 extra targets), S2x 2.04 ms, 4x 2.34 ms (S2x and 4x need 2x multisampled scene, average 1.57 ms extra); Jimenez MLAA 0.98 ms. MSAA overhead over no AA in the same forward scenes: 2x 1.57 ms, 4x 2.3 ms, 8x 4.3 ms; MSAA 8x averaged 5.4 ms (7.7 ms in bandwidth-heavy games) with up to 126 MB (forward) and 316 MB (deferred). Sub-features: local contrast adaptation 0.08 ms, diagonals 0.12 ms, temporal supersampling 0.3 ms.
+- Mechanism: post AA costs are fixed per output pixel; MSAA overhead grows with scene complexity and sample count, and deferred multiplies G-buffer memory.
+- Conditions: 14-year-old desktop GPU: use only for relative order on similar desktop hardware; tile GPUs change MSAA economics (TMP-F01). Diagonal and corner detection (URP SMAA High) are a small fraction of SMAA cost; the pass count dominates.
+- Applies to: any pipeline; desktop D3D10/11-class GPUs as measured.
+- Unity 6.7: built in (FXAA, SMAA Low/Medium/High, MSAA); SMAA T2x, S2x and 4x are not shipped in URP.
+- Implementation: none.
+- Verify: re-measure on target hardware with the Profiler GPU module or RenderDoc timings.
+- Evidence: E2 (paper measurements, GPU and resolution stated).
+- Sources: Jimenez, Echevarria, Sousa, Gutierrez, "SMAA: Enhanced Subpixel Morphological Antialiasing", Computer Graphics Forum 31(2), Eurographics 2012, https://www.iryoku.com/smaa/downloads/SMAA-Enhanced-Subpixel-Morphological-Antialiasing.pdf, sec. 1, 6 and supplementary Table 1.
+- Overlaps: UDC-F18 (SMAA preset cost difference "fairly small"): agrees (sub-features cost 0.01 to 0.12 ms here). URS-F18 (URP SMAA three passes).
+
+### TMP-F21: FXAA wants perceptual luma of the final LDR image; precomputed luma in alpha saves work, green-as-luma is the cheap fallback
+- Topics: antialiasing, color, uber
+- Claim: FXAA runs after grading and tonemapping on LDR color and detects edges on gamma-space luma (about sqrt of linear luminance). Luma can be written to alpha by the grading pass, so every FXAA tap reads one channel; when alpha must be kept, green is the cheaper, lower-quality proxy. Pixels whose local luma range is below max(fixed threshold, relative threshold x local max) exit early (Catlike defaults 0.0833 and 0.166; URP uses 0.03 and 0.15 per URS-F17). Search presets trade step count for quality (Catlike Low 3 extra steps, High 10 extra steps, last-step guess 8).
+- Mechanism: flat regions cost the detection taps only; edge pixels pay a dependent search chain. On HDR linear input, thresholds misfire and highlights alias.
+- Conditions: FXAA blurs texture detail and does not fix temporal shimmer; with render scale below 1 it runs at render size before the upscale (URS-F20 ScalingSetup). URP computes luma per tap with a dot product (no luma-in-alpha prepass), so alpha stays free for camera stacking.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in (Camera FXAA, fixed preset); luma-in-alpha requires a custom FXAA.
+- Implementation: a custom FXAA in a final pass can write luma to alpha in the grading or uber pass and read `.a` per tap.
+- Verify: RenderDoc FinalPost or ScalingSetup instruction count; edge-pixel heat map.
+- Evidence: E2 (tutorial, algorithmic reference, Unity 2022.3 custom SRP); E4 for URP behaviour via URS-F17.
+- Sources: https://catlikecoding.com/unity/tutorials/custom-srp/fxaa/ (retrieved 2026-12-22; code MIT-0, text CC BY-NC-SA 4.0); SMAA paper Table 1 (FXAA presets 12 and 39).
+- Overlaps: URS-F17 agrees (computed luma, preset 12); urp-settings.md (FXAA for mobile) agrees.
+
+### TMP-F22: TAA is a firewall: data used after it must be unjittered, and wide spatial filters before it cause flicker
+- Topics: temporal, architecture, dof, bloom-blur
+- Claim: Karis (UE4): any non-color value used after TAA (depth, for example) still carries jitter and aliases; a spatial filter before TAA that spreads an aliased signal wider than the 3x3 clamp window flickers, because clamping sees the change as new content (DoF was the example; UE4 ran a TAA-filtered DoF setup at half resolution). Translucency is a poor fit (one history, one velocity); UE4's "Responsive AA" material flag writes stencil so TAA uses minimal feedback on small particles. Side effect: TAA denoises stochastic effects (SSR with 16 ray-march steps, SSAO) for free.
+- Mechanism: rectification assumes the neighbourhood represents the pixel; a wide pre-filter of aliased input breaks that assumption every frame.
+- Conditions: custom effects inserted before TAA should be low-pass at most 3x3 or be temporally stable themselves; effects that read depth after TAA (fog, outlines) see jittered depth and may shimmer at edges.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: URP fixed order (TAA after DoF per UDC-F15, which matches the risk Karis describes for DoF); HDRP has a material exclude-from-TAA flag (TMP-F13); URP has no responsive stencil for TAA (only for STP via the reactive mask).
+- Implementation: inject edge or depth-based custom effects after post where possible, or sample depth with a 2x2 min to reduce jitter shimmer.
+- Verify: static camera, look for edge shimmer in custom depth effects with TAA on versus off.
+- Evidence: E2 (UE4 talk).
+- Sources: Karis, "High Quality Temporal Supersampling", SIGGRAPH 2014 Advances in Real-Time Rendering, https://advances.realtimerendering.com/s2014/epic/TemporalAA.pptx, slides 37-41, 48-49 and notes (retrieved 2026-12-22; licence (c) Epic Games, read only).
+- Overlaps: none in existing knowledge: new.
+
+### TMP-F23: Clamp shape and anti-flicker: average the 3x3 and plus-shaped boxes, clip instead of clamp, and lower the blend factor when history is near the box edge
+- Topics: temporal, antialiasing
+- Claim: Karis: a plain 3x3 min/max clamp looks like low-resolution nearest filtering and collects colors in box corners; averaging the min/max of the 3x3 with that of the 5-tap plus shape rounds the box, clipping the history-to-mean segment avoids corner clustering, and a YCoCg box fits luma-dominated contrast. Flicker comes from sub-pixel features clamped out in some frames (saw-tooth); UE4 lowers the blend factor when history is near clamping, with no extra storage. Velocity is dilated with the nearest of 5 samples in an X pattern, by 2 pixels because of the wide Blackman-Harris reconstruction filter (weights computed on the CPU since every pixel shares the jitter). UE4 used 8 to 16 samples and called it fast enough for NVIDIA's K1 tablet.
+- Mechanism: a few ALU and no extra fetches beyond the 3x3 for shaping and anti-flicker.
+- Conditions: anti-flicker that stores variance in alpha caused ghosting and blur in UE4's first attempt; near-clamp damping is cheaper but not complete. URP Very High computes Blackman-Harris-like Gaussian weights on the CPU in the same way (`exp(-0.5/0.22 * d^2)`).
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: URP partial (YCoCg, clip at Very High, CPU filter weights; no shaped box or near-clamp damping per URS-F15); HDRP has an Anti-Flicker setting (`taaAntiFlicker`, default 0.5; higher may ghost).
+- Implementation: custom TAA: `k = lerp(kMin, kMax, saturate(distToBoxEdge / boxSize))` to damp the history weight change.
+- Verify: static camera on thin wires or fences; frame-to-frame luma variance.
+- Evidence: E2 (UE4 talk); E4 (URP weights, HDRP setting).
+- Sources: Karis 2014 slides 22-25, 30-36, 42-46 and notes; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/TemporalAA.cs:264-296`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/Camera/HDAdditionalCameraData.cs:336-338`.
+- Overlaps: URS-F15 agrees on URP's clamp variants.
+
+### TMP-F24: INSIDE (Unity, MIT): luminance-difference feedback 0.88 to 0.97, center-clipped rounded 3x3, 16 Halton samples, motion-blur fallback above 2 px/frame
+- Topics: temporal, antialiasing, motion-blur, unity-compat
+- Claim: Pedersen (Playdead, shipped in Unity): depth rejection and velocity weighting were too fragile with many transparent layers, so INSIDE relies on neighbourhood clipping toward the AABB center of a rounded 3x3 (cheaper than a true line-box clip); velocity from the closest-depth fragment in 3x3; 16 Halton(2,3) samples with feedback about 0.9; the open-source version lerps feedback between 0.88 and 0.97 by the squared unbiased luminance difference between history and current (anti-flicker). A motion-blur fallback blends the output (not the history) toward motion-blurred input from 2 px to 15 px of motion to hide trails. History is two ping-ponged ARGB32 targets (LDR).
+- Mechanism: luminance-difference feedback keeps more history where colors agree (stable) and less where they diverge (responsive); the motion-blur output hides the trail without corrupting history.
+- Conditions: 8-bit LDR history suits a post-tonemap TAA; HDR pipelines need the perceptual weighting of TMP-F07 instead. The motion-blur fallback is a cheap alternative to rejection for fast motion when a motion blur look is acceptable.
+- Applies to: Built-in pipeline originally (Unity 5); idea portable to URP custom passes.
+- Unity 6.7: custom implementation needed; algorithm reference only (Built-in era code).
+- Implementation: `k = lerp(0.88, 0.97, w*w)` with `w = 1 - abs(l0-l1)/max(l0, l1, 0.2)`.
+- Verify: image diff in a scene with fast character motion; frame variance on static thin geometry.
+- Evidence: E3 (shipped in an older Unity version; talk and source).
+- Sources: Pedersen, "Temporal Reprojection Anti-Aliasing in INSIDE", GDC 2016, https://github.com/playdeadgames/temporal/blob/4795aa0007d464371abe60b7b28a1cf893a4e349/GDC2016_Temporal_Reprojection_AA_INSIDE.pdf; `Assets/Shaders/TemporalReprojection.shader:305-319` and `Assets/Scripts/TemporalReprojection.cs:44-45`, `:90-92` at the same commit (MIT).
+- Overlaps: none: new.
+
+### TMP-F25: Variance clipping details: gamma 1, clamp the variance box to the min/max box, and pre-filter moments for wide windows on noisy input
+- Topics: temporal, antialiasing, filtering
+- Claim: Salvi: build the box from the first two raw moments (mean ± gamma*sigma), gamma = 1 for good results (larger is more stable but ghosts, smaller loses integration); intersect it with the min/max box so it never grows past it. Flicker that variance clipping produces is a symptom of excessive spatial aliasing: fix the input (pre-filtering, more samples). For pixels mixing velocities, use the longest motion vector in the 3x3 to track the fastest feature. For stochastic input (stochastic alpha at 25 percent), a 3x3 window is too small; a 7x7 window reconstructs the distribution but ghosts more; moments can be pre-filtered with a separate blur pass, like variance shadow maps.
+- Mechanism: moments are linear, so they can be blurred or mip-filtered once and read with one fetch per moment.
+- Conditions: pre-filtered moments cost one extra pass and two moment textures but make wide windows cheap; useful for temporal denoising of SSAO, SSR or stochastic transparency, not for plain TAA. With MSAA, TAA before resolve is best quality; after resolve it needs the longest motion vector per pixel.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: URP and HDRP built in (variance box intersected with min/max, URS-F15); pre-filtered moments are custom.
+- Implementation: custom denoiser: render m1 and m2 at half resolution, blur 5x5, then clip history to `m1 ± g*sqrt(m2 - m1^2)` at full resolution.
+- Verify: noise and ghosting comparison on a stochastic effect between 3x3 and pre-filtered windows.
+- Evidence: E2 (NVIDIA research talk).
+- Sources: Salvi, "An Excursion in Temporal Supersampling", GDC 2016, https://developer.download.nvidia.com/gameworks/events/GDC2016/msalvi_temporal_supersampling.pdf, slides 21-25, 39-53 notes (retrieved 2026-12-22; licence (c) NVIDIA, read only).
+- Overlaps: URS-F15 agrees (URP intersects variance and min/max boxes).
+
 ## Rejected
 
 ## Open questions
