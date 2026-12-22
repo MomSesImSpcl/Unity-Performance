@@ -23,11 +23,11 @@ if (volume.profile.TryGet(out Vignette vignette))
 **LUT color grading**
 1. URP Asset > Post-processing: Grading Mode, **LUT Size** 32 (1024x32 strip) or 16 (256x16). Use one size project-wide: Volumes blend LUTs only if sizes match.
 2. Screenshot the scene, grade it in Photoshop, Krita or similar using only global color adjustment layers (curves, levels, gradient map, hue/saturation); blur or local edits cannot live in a LUT.
-3. Copy those adjustment layers onto the neutral LUT image of the same size (Photoshop: Duplicate Layer, destination the LUT document); save as PNG.
+3. Copy those adjustment layers onto the neutral LUT image of the same size (Photoshop: Duplicate Layer); save as PNG.
 4. Import: **sRGB (Color Texture) off**, Compression None, no mipmaps.
 5. Volume > Add Override > **Color Lookup**: Lookup Texture, **Contribution** (0-1). A neutral LUT must show no change: use it to verify the setup.
 
-**Ambient occlusion** needs the renderer feature (Add Renderer Feature > Screen Space Ambient Occlusion; no settings) and a Volume override **Lighting > Screen Space Ambient Occlusion** with Intensity above 0. Mode **GTAO** (default, more accurate) or **SSAO** (faster, noisier; kept on upgrade). Depth Source and Blur Quality are SSAO-only. Costs: performance page.
+**Ambient occlusion** needs the renderer feature (Screen Space Ambient Occlusion, no settings) and a Volume override **Lighting > Screen Space Ambient Occlusion** with Intensity above 0; an inactive override still runs GTAO. Mode **GTAO** (default, more accurate) or **SSAO** (faster, noisier; kept on upgrade). Depth Source and Blur Quality are SSAO-only. Costs: performance page.
 
 **Lens flares**
 - Per light: Create > Rendering > **Lens Flare (SRP)** data asset (elements: Circle, Polygon or Image; Tint, Intensity), then Add Component > Rendering > Lens Flare (SRP) on the light and assign it. Package Manager samples ship presets. Elements can use the light's color, so one asset serves many lights.

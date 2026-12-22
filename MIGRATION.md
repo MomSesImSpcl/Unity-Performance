@@ -84,11 +84,15 @@
   `TransformHandle` (no faster, never in jobs), MeshCollider cooking options and `BakeMesh` in a job, Delaunay
   tilemap colliders and tile edits, Friction Type, `Rigidbody.Move`, Physics Core 2D against Physics 2D, light
   probe tetrahedralization, paused and started audio sources, streamed seeks, Smart Strings, the Input System
-  update, `RenderMeshInstanced` instances per batch (454, not 511). New topics
+  update, `RenderMeshInstanced` instances per batch (454, not 511), Physics GameObject SDK None build sizes, Fast
+  Build's GPU cost, GTAO against SSAO, inactive AO overrides that keep running, Surface Cache GI GPU, memory and
+  toggling costs, Web Code Optimization CPU kernels and `Task.Delay`; audio, light probe, 2D physics and Smart
+  Strings figures re-timed under the High performance power plan. New topics
   `algorithms/weighted-random-picks.md` (weighted random picks moved from `data-structure-costs.md`, plus prefix
   array against alias table), `compiler-runtime/coreclr-player-costs.md` (measuring section moved from
   `coreclr-player.md`), `jobs-burst-dots/job-transforms.md`, `lighting/light-probe-updates.md` (moved from
-  `cameras-lights-shadows.md`) and `audio/audio-main-thread.md` (moved from `audio-runtime-costs.md`).
+  `cameras-lights-shadows.md`), `audio/audio-main-thread.md` (moved from `audio-runtime-costs.md`) and
+  `lighting/surface-cache-gi-tuning.md` (costs, tuning and runtime changes moved from `surface-cache-gi.md`).
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
