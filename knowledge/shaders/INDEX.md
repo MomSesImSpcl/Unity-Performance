@@ -6,10 +6,13 @@ ShaderLab, HLSL, compute and GPU execution for Unity 6.7. Confirm the frame is G
 - [Shader review checklist](shader-review-checklist.md): ten review steps, topic per step
 - [Compile path and pragmas](unity-shader-compatibility.md): FXC, DXC, HLSLcc per API, `#pragma require`, keywords
 - [Shader feature support](unity-shader-features.md): wave ops, 16-bit, async compute, indirect, stages
-- [Correctness](shader-correctness.md): out-of-bounds, races, NaN, layout, derivatives
+- [Correctness](shader-correctness.md): out-of-bounds, races, layout, derivatives
+- [Numerics](shader-numerics.md): NaN, Inf, zero division, precision loss
 - [ShaderLab render state](shaderlab-render-state.md): passes, depth, early-Z, blending, queues
 - [Precision](hlsl-precision.md): half, min16float, native 16-bit, ranges
-- [Arithmetic](hlsl-arithmetic.md): compiler folding, approximations, hashes, packing
+- [Arithmetic](hlsl-arithmetic.md): compiler folding, division, transcendentals, packing
+- [Approximations](hlsl-approximations.md): fast functions, error bounds, special values
+- [Procedural math](hlsl-procedural-math.md): hashes, coordinates, time, smooth min
 - [Control flow](hlsl-control-flow.md): branch kinds, hints, loops, specialization
 - [Memory layout](gpu-memory-layout.md): cbuffer packing, buffer layouts, C# structs, access patterns
 - [Texture sampling](texture-sampling.md): Sample, Load, Gather, mips, LUT vs math
