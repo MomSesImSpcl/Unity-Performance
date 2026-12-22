@@ -7,7 +7,14 @@ No benchmark was run. Vendor figures keep their GPU and conditions. Traffic figu
 - M. Bjørge, "Bandwidth-efficient rendering", SIGGRAPH 2015 Moving Mobile Graphics, speaker notes PDF: https://developer.arm.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-20-66/siggraph2015_2D00_mmg_2D00_marius_2D00_notes.pdf (retrieved 2026-12-22; 36 pages; licence not stated, Arm hosted; status done for text; chart values exist only as images and were not read)
 - Arm GPU Best Practices Developer Guide, 101897_0304_10_en, issue 10 (2025-02-07): https://documentation-service.arm.com/static/67a62b17091bfc3e0a947695 (retrieved 2026-12-22; licence Arm proprietary, non-confidential, facts only; status partial: 7.10, 8.8-8.10, 9.1; rest already in MOB)
 - Qualcomm, Adreno GPU on Mobile: Best Practices, 80-78185-2: https://docs.qualcomm.com/bundle/publicresource/80-78185-2/topics/mobile_best_practices.md (retrieved 2026-12-22; revision not shown; licence Qualcomm proprietary; status done, all 170k characters)
-- `<pkg>/com.unity.render-pipelines.universal` 17.7.0 (Unity Companion License; targeted reads, lines per finding)
+- Apple Metal docs: "Optimizing texture data", "Setting load and store actions", "Choosing a resource storage mode for Apple GPUs": https://developer.apple.com/tutorials/data/documentation/metal/optimizing-texture-data.json, .../setting-load-and-store-actions.json, .../choosing-a-resource-storage-mode-for-apple-gpus.json (retrieved 2026-12-22; undated, copyright 2026; licence Apple proprietary; status done)
+- Apple WWDC20 10602 "Harness Apple GPUs with Metal" and 10603 "Optimize Metal apps and games with GPU counters": https://developer.apple.com/videos/play/wwdc2020/10602/, https://developer.apple.com/videos/play/wwdc2020/10603/ (retrieved 2026-12-22; transcripts; licence Apple proprietary; status done)
+- PowerVR SDK docs, "Render Pass Optimisations": https://docs.imgtec.com/sdk-documentation/html/framework/renderpass-pls-strategies.html (retrieved 2026-12-22; undated; licence Imagination copyright; status done)
+- Imagination blog, "Reducing memory bandwidth with PVRIC" (R. Britton, 2018-07-02): https://blog.imaginationtech.com/reducing-bandwidth-pvric/ (retrieved 2026-12-22; licence not stated; status done)
+- AMD RDNA Performance Guide (2023-03-22): https://gpuopen.com/learn/rdna-performance-guide/ (retrieved 2026-12-22; licence not stated; status done for compression, full-screen, clears)
+- AMD GPUOpen, "Getting the Most Out of Delta Color Compression" (C. Brennan, 2016-03-14, RDNA update): https://gpuopen.com/dcc-overview/ (retrieved 2026-12-22; licence not stated; status done)
+- Meta blog, "Loads, Stores, Passes, and Advanced GPU Pipelines" (R. Palandri, 2020-09-25): https://developers.meta.com/horizon/blog/loads-stores-passes-and-advanced-gpu-pipelines/ (retrieved 2026-12-22; licence not stated; status done)
+- `<pkg>/com.unity.render-pipelines.universal` and `.core` 17.7.0 (Unity Companion License; targeted reads, lines per finding)
 
 ## Findings
 
@@ -119,10 +126,83 @@ No benchmark was run. Vendor figures keep their GPU and conditions. Traffic figu
 - Sources: Qualcomm 80-78185-2 (resolution, blits, binning).
 - Overlaps: urp-upscaling.md not contradicted.
 
+### ARC-F10: Every full-screen write must say "all pixels": otherwise Render Graph loads or clears it
+- Topics: render-graph, bandwidth, architecture, unity-compat
+- Claim: Render Graph picks `Load` for a written attachment that existed before the native pass, `Clear` for a graph-created one used first, and `DontCare` only when the access includes `Discard` (`AccessFlags.WriteAll`). Apple: load is "significantly slower" than clear or don't-care, clear costs a write per pixel, don't-care is free. PowerVR: Preserve (load) is "an entire round-trip to main memory"; clear and don't-care practically equal. AMD: skip a clear when every pixel is written; use Discard / `LOAD_OP_DONT_CARE`.
+- Mechanism: a tiler loads the whole target into tile memory before shading; a desktop GPU reads or fast-clears metadata.
+- Conditions: only valid when the pass writes every pixel of the viewport (full-screen triangle, no `clip`, no subrect viewport, all channels). A partial write after don't-care shows garbage on tilers only.
+- Applies to: all GPUs; largest effect on tilers (Load into an imported backbuffer on every post pass).
+- Unity 6.7: `builder.SetRenderAttachment(dst, 0, AccessFlags.WriteAll)`; logic in `<pkg>/com.unity.render-pipelines.core/Runtime/RenderGraph/Compiler/NativePassCompiler.cs:1554-1632`, flag in `RenderGraph.cs:42-45`. URP Uber and Final Blit pick `WriteAll` only for a default viewport without alpha output (`UberPostProcessPass.cs:126-141`, `FinalBlitPass.cs:167`); Final Post, FSR1, Motion Blur, Panini, SMAA and the Full Screen Pass feature (`FullScreenPassRendererFeature.cs:252`) use `Write` (URR should check whether that costs a clear or load in practice).
+- Verify: Render Graph Viewer load audit ("FullyRewritten" vs "LoadPreviouslyWritten"/"ClearCreated").
+- Evidence: E4 (core source) for Unity; E1 vendors.
+- Sources: NativePassCompiler.cs above; Apple "Setting load and store actions"; PowerVR "Render Pass Optimisations"; AMD RDNA guide (clears).
+- Overlaps: MOB-F02 and gpu-tile-based.md ("Load and store only what is used") agree; the per-pass URP list is new.
+
+### ARC-F11: Apple lossless compression: automatic for render targets, lost with shaderWrite or pixelFormatView
+- Topics: formats, bandwidth, compute, mobile
+- Claim: from `MTLGPUFamily.apple5` (A12), Metal attempts lossless compression for textures that are not block-compressed, not buffer-backed, and whose usage excludes `unknown`, `shaderWrite` and `pixelFormatView`; private or render-target textures are GPU-optimised by default. Apple's counters talk: lossless compression for run-time textures has "a big impact" on bandwidth.
+- Mechanism: compression metadata kept with the texture; reads and writes move fewer bytes, footprint grows slightly.
+- Conditions: a post target written by compute (`shaderWrite`) or viewed in another format (sRGB/linear views) is not compressed. CPU read-back of a GPU-optimised target can be slower.
+- Applies to: Apple A12+ and M-series; Metal.
+- Unity 6.7: `enableRandomWrite` (STP output, F05) presumably sets `shaderWrite`; whether Unity sets `pixelFormatView` for sRGB render textures is unverified (open question).
+- Verify: Xcode Metal debugger texture properties (compression shown per texture: unverified UI label); memory bandwidth counter A/B.
+- Evidence: E1.
+- Sources: Apple "Optimizing texture data"; WWDC20 10603.
+- Overlaps: not covered; parallels F05 (Mali, Adreno).
+
+### ARC-F12: Apple: no VRAM, post is often texture-sampler bound, and the bandwidth counter can exceed DRAM rate
+- Topics: measurement, formats, mobile
+- Claim: Apple GPUs have no video memory (unified memory, shared with the CPU); in Apple's demo the post-processing passes were texture-sampler limited; 128-bit formats such as RGBA32Float sample at quarter rate and are often used for post noise textures and LUTs; the Memory Bandwidth counter can show bursts above real DRAM throughput because of the system level cache.
+- Mechanism: texture unit rate per format; SLC hits counted as transfers.
+- Conditions: use RGBA8/RGBA16F or packed formats for post LUTs and noise; read bandwidth counters over a whole pass, not peaks.
+- Applies to: Apple GPUs; Metal.
+- Unity 6.7: format choice for user LUTs, noise and custom intermediates (`GraphicsFormat`); URP's internal LUT format belongs to CLR.
+- Verify: Xcode GPU counters: Texture Sample limiter, Memory Bandwidth.
+- Evidence: E1 (Apple talk; demo E2 without bandwidth figures).
+- Sources: WWDC20 10602, 10603.
+- Overlaps: MOB-F22 (Mali texture rates) is the Mali counterpart; agrees.
+
+### ARC-F13: Framebuffer compression pays most on render-to-texture post chains (PVRIC data)
+- Topics: bandwidth, formats, mobile
+- Claim: PVRIC is lossless, typically about 2:1, applied to intermediate render targets (post, separable blurs, SSAO, DoF, tone mapping, resolution scaling) and optionally the display. On a PowerVR GE8310 (Synaptics BG5CT, Android), Angry Birds 2, which renders to an intermediate target and blits, saved 43% system-wide bandwidth and up to 18% memory power (5 s clip); Minecraft, with few uncompressed images, 2.4%.
+- Mechanism: intermediates are written and read back once per frame, so halving them halves that traffic.
+- Conditions: no gain on block-compressed textures or non-image traffic; gain depends on content entropy (noise, grain compress poorly: inference E0).
+- Applies to: PowerVR Series8XE and later with PVRIC; the same logic for AFBC, UBWC, Apple, DCC.
+- Unity 6.7: no control; keep intermediates in formats and usages the hardware compresses (F05, F06, F11).
+- Verify: vendor bandwidth counters with and without the intermediate.
+- Evidence: E2 (Imagination measurement, not Unity).
+- Sources: Imagination PVRIC blog.
+- Overlaps: not covered.
+
+### ARC-F14: Desktop compression (AMD DCC): shader-readable and UAV flags cost ratio; partial writes decompress
+- Topics: formats, bandwidth, compute
+- Claim: AMD DCC (GCN 1.2+, RDNA): shaders read compressed data directly, render-target-to-texture transitions are no-ops; targets flagged shader-readable compress less; a writable UAV flag disabled compression in the 2016 article, while the 2023 RDNA guide says storage usage blocks colour compression only before GCN 3; partial (masked) writes need read-decompress-write; write all channels; clear to 0/1 values; skip clears when every pixel is written; mipmapped render target arrays get no compression.
+- Mechanism: block delta encoding in the colour block.
+- Conditions: post targets are always shader-readable (sampled later), so they compress less than pure attachments; `ColorMask RGB` on an RGBA post target is a partial write. Check current behaviour in RGP (the article says so).
+- Applies to: AMD GCN 1.2+, RDNA; D3D12, Vulkan.
+- Unity 6.7: `ColorMask`, `enableRandomWrite`, clear values (Render Graph texture `clearColor`); no direct DCC control.
+- Verify: RGP resource/barrier view (DCC decompress events).
+- Evidence: E1.
+- Sources: https://gpuopen.com/dcc-overview/; AMD RDNA guide.
+- Overlaps: gpu-desktop-architectures.md does not cover compression; DSK-F26 agrees on UAV costs. Two AMD sources disagree on UAV + DCC by generation (2016 vs 2023): coordinator should state the 2023 rule and say "verify in RGP".
+
+### ARC-F15: Adreno and Quest: a lone full-screen pass often runs in direct mode; loads and stores are visible as ms
+- Topics: architecture, xr, mobile, measurement
+- Claim: Meta (Quest/Quest 2, Snapdragon 835/XR2, 1 MB tile memory): full-screen quads without depth or MSAA run in direct mode, bypassing tiling and fixed foveated rendering; an extra full-screen pass costs a fixed store and load set by resolution and bandwidth, not draw count. Example capture (1216x1344, 2x MSAA, 28 bins, 10.62 ms total): LoadColor 0.71 ms, StoreColor 1.525 ms, LoadDepthStencil 0.828 ms, StoreDepthStencil 0.871 ms; about 1.5 ms of loads were avoidable. Subpasses suit tonemapping and vignette, not bloom or DoF; an intermediate subpass that resolves MSAA forces a store and reload.
+- Mechanism: FlexRender picks direct mode for few draws (Qualcomm); direct mode writes system memory like an immediate-mode GPU.
+- Conditions: GLES path (foveation by compositor) differs from Vulkan (fragment density map on any pass). Numbers are one capture, not a benchmark.
+- Applies to: Adreno 540/650 class (Quest, Quest 2), likely later Adreno XR.
+- Unity 6.7: Vulkan + URP Render Graph merging; on-tile post (F04); foveation of post passes: xr-resolution-foveation.md.
+- Verify: `ovrgpuprofiler` trace or GPU systrace: bins, LoadColor/StoreColor stages.
+- Evidence: E2 (Meta capture outside Unity's current versions) and E1 (Qualcomm).
+- Sources: Meta blog; Qualcomm 80-78185-2 (FlexRender).
+- Overlaps: xr-multiview-tiles.md (on-tile rendering) agrees; MOB-F34 (FlexRender) agrees.
+
 ## Rejected
 
 ## Open questions
 - Does Unity create Vulkan images with `ALIAS_BIT` or `MUTABLE_FORMAT_BIT` for Render Graph pooled textures or sRGB/linear views? Either would disable UBWC (Qualcomm) and, for alias, AFBC (Arm) on every intermediate post texture.
 - Does `enableRandomWrite` map to `VK_IMAGE_USAGE_STORAGE_BIT` in Unity's Vulkan back end (native code, not in packages)?
+- Does Unity's Metal back end set `MTLTextureUsagePixelFormatView` on sRGB render textures (would disable Apple lossless compression, F11)?
 
 ## Discovered sources
