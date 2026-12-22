@@ -7,6 +7,8 @@
 - AMD FidelityFX SSSR 1.5 technical design: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/stochastic-screen-space-reflections/ (retrieved 2026-12-22; revision SSSR 1.5; licence not stated on page (SDK MIT); status partial, traversal and denoiser sections truncated)
 - McGuire, Hennessy, Bukowski, Osman, "A Reconstruction Filter for Plausible Motion Blur", I3D 2012: https://casual-effects.com/research/McGuire2012Blur/McGuire12Blur.pdf (retrieved 2026-12-22 as PDF into a scratchpad folder, text extracted, nothing executed; revision as published; licence author-hosted copy, copyright ACM/authors; status done)
 - Unity URP 17.7 SSR renderer feature: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/`, `ShaderLibrary/ComputeScreenSpaceReflection.hlsl`, `ShaderLibrary/GlobalIllumination.hlsl` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
+- Unity HDRP 17.7 motion blur and depth of field: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/MotionBlur*.compute`, `DoF*.compute`, `Runtime/PostProcessing/Components/DepthOfField.cs`, `Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
+- Unity URP 17.7 SSAO/GTAO: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs`, `Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
 
 ## Findings
 
@@ -121,6 +123,43 @@
 - Evidence: E2 (paper measurements, 2012 hardware, driver not stated).
 - Sources: McGuire12Blur.pdf, section 3 (algorithm, listing 1) and section 5 (timings).
 - Overlaps: URS-F13 and URS-F30 agree; post-processing.md motion blur bullet (lower Quality) unaffected.
+
+### DMR-F10: HDRP motion blur: 32-px tiles (16 with scattering), neighbourhood max, wave-uniform early-out and a fast path
+- Topics: motion-blur, compute, unity-compat
+- Claim: HDRP builds motion-vector tiles (TILE_SIZE 32, or 16 with the SCATTERING keyword), merges and dilates them over the neighbourhood, then in the gather kernel: early-out when the neighbourhood max is at or below `_MinMotionVecThreshold`; a fast path (plain point taps both ways along the vector, no depth weighting) when the max is under a third of the screen magnitude and the min/max ratio shows uniform motion; otherwise the full depth-aware slow path. On platforms with wave intrinsics both decisions are made uniform per wave with `WaveActiveAllTrue`.
+- Mechanism: per-wave uniform branches avoid divergence; uniform-motion tiles (pure camera pans) skip the expensive depth classification.
+- Conditions: early-out pays on static or slow views; a camera spin puts every tile on the fast path; mixed object motion forces the slow path. Very wide blurs fall back to slow path on purpose (gathered min vs scattered max mismatch).
+- Applies to: HDRP; desktop, console; compute with wave intrinsics where supported.
+- Unity 6.7: built in (HDRP Motion Blur; Minimum Velocity drives the early-out threshold per UDC-F29). URP lacks it (URS-F13).
+- Implementation: in a URP custom pass, an 8x8 group can read its tile's neighbourhood max and `return` uniformly before any color fetch.
+- Verify: HDRP debug define `DEBUG_EXECUTION` modes (force slow or fast path) in a local package copy; GPU time vs camera motion.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/MotionBlurTileCommon.hlsl:5-8`; `.../MotionBlur.compute:137-145`, `:225-249`, `:283-288`; `.../MotionBlurNeighborhoodTilePass.compute:2-8`.
+- Overlaps: URS-F30 agrees; post-processing.md HDRP bullet (raise Minimum Velocity) consistent.
+
+### DMR-F11: HDRP physically based DoF: min/max CoC tiles dilated by ceil(maxCoC / tile), slow tiles blurred separately, half or quarter resolution
+- Topics: dof, compute, unity-compat
+- Claim: HDRP DoF computes min/max CoC tiles, dilates them in ceil(CoC limit / tile size) iterations, builds the aperture shape buffer, and runs a separate "ComputeSlowTiles" kernel (8x8 groups) only for tiles mixing in-focus and defocused pixels, so bilinear upsampling at tile borders reads blurred data. Resolution is Quarter or Half (enum `DepthOfFieldResolution`); near and far ring counts and an adaptive sampling weight come from the quality level. Physically Based mode adds a second TAA pass (UDC-F29).
+- Mechanism: dilation iterations grow with the maximum CoC, so a large CoC limit costs extra passes; slow-tile separation keeps the common case (uniform tiles) on a cheap path.
+- Conditions: lowering the max CoC radius cuts dilation passes and gather radius; Quarter resolution suits 4K output, softens fine bokeh.
+- Applies to: HDRP; desktop, console (shader `only_renderers` list excludes GLES and WebGPU); compute.
+- Unity 6.7: built in (HDRP Depth of Field, Physically Based, Resolution, Near/Far Sample Count).
+- Verify: HDRP profiler markers DepthOfFieldComputeSlowTiles and the dilation dispatch count vs CoC limit.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/DoFComputeSlowTiles.compute:1-30`; `.../Runtime/PostProcessing/Components/DepthOfField.cs:34-46`, `:238-273`; `.../Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs:3540-3610`.
+- Overlaps: URS-F30 agrees; UDC-F29 (sample counts, second TAA pass) agrees.
+
+### DMR-F12: URP 6.7 AO presets: GTAO directions x steps 1x2 / 2x4 / 4x6, compute passes with optional temporal filter; Medium also downsamples
+- Topics: screen-space, compute, temporal, unity-compat
+- Claim: the SSAO Volume Override quality presets map Low/Medium/High to GTAO direction count 1/2/4 and step count 2/4/6, SSAO sample count 4/8/12, blur Low/Medium/High, depth source Depth/DepthNormals/DepthNormals, and Downsample true/true/false. The GTAO path is compute: "GTAO Depth Prefilter" (downsample 2 when Downsample is on), "GTAO Compute", bilateral blur H and V kernels, "GTAO Temporal" (needs motion vectors; 4 temporal offsets and 6 rotations cycled) and "GTAO FinalBlit"; After Opaque uses a raster blit. A fragment GTAO fallback exists (2/8/16 iterations per the enum comment). The override is active only when Intensity, Radius and Falloff Distance are all above 0.
+- Mechanism: per-frame rotation and offset spread few directions over time, the temporal pass accumulates them; downsample quarters the pixel count before the bilateral upsample.
+- Conditions: temporal filtering needs motion vectors (adds the motion-vector pass if nothing else requested it) and ghosts on disocclusion; Downsample blurs thin contact shadows.
+- Applies to: URP; compute-capable GPUs for the GTAO compute path; all URP APIs otherwise.
+- Unity 6.7: built in (SSAO renderer feature + Screen Space Ambient Occlusion Volume Override).
+- Verify: Render Graph Viewer pass list; GPU time per preset at the target resolution.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:44-60`, `:452-486`, `:530-580`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:32`, `:76`, `:641`, `:721-1011`.
+- Overlaps: urp-ao-ssr.md says "Low turns on Downsample"; source shows Medium (the default quality) also downsamples: partial contradiction, flag for the coordinator. GTAO always running the depth-normals prepass is consistent with Medium and High depth source DepthNormals; Low uses Depth.
 
 ## Rejected
 
