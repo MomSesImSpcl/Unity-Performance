@@ -1,0 +1,42 @@
+# Progress: post-processing optimization knowledge
+
+Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, made from origin/main 6c4b177
+(2.17.10). Never merged by an agent; one PR opens only when every deliverable below is on the branch.
+
+## Decisions
+
+- 2026-12-22, Mark (via the probes session's brief): one branch, pushed after each commit group, never merged;
+  version at PR time is the next free one after `main` (shader PR #103 takes 2.17.11, #102 merges last).
+- Standing rules (research/unity-67 HANDOFF Decisions, shader PROGRESS): conditions and trade-offs, never
+  absolute rankings; figures only with proof (hardware, API, resolution, version named); one measured pick per
+  job, other options only as stated conditions, no notes on losing libraries; project-agnostic content;
+  unknowns become questions for Mark (AskUserQuestion), and his answers are recorded here.
+- Probes: Release or Development players on the i7-5930K + GTX 1080 Ti (Windows, High performance plan) only;
+  at most 3 Unity agents across sessions (slots file in the probes session scratchpad); slots are granted by
+  the probes session; CPU lock released after each build or timed block, 20 s before retaking it.
+- Bugs: a Unity bug gets an isolated repro project in `C:\Unity Projects\Bug Repros\` (next free number, only
+  Assets, Packages, ProjectSettings) and a draft in `bug-reports.md`; a library bug is confirmed by a probe
+  first and drafted as upstream issue text. Nothing is filed by an agent.
+
+## Deliverables
+
+| # | Deliverable | Where | State |
+| :- | :---------- | :---- | :---- |
+| 1 | Repository audit | audit.md | done |
+| 2 | Research inventory | sources.md | pending |
+| 3 | Findings per domain | findings/*.md | pending |
+| 4 | Probes (GPU timings, compile checks) | findings/PRB*.md | pending (needs a Unity slot) |
+| 5 | Knowledge topics, INDEX, routing | knowledge/post-processing/, knowledge/INDEX.md, hooks/authoring-areas.cjs, scripts/validate-skills.cjs | pending |
+| 6 | Fixes to existing topics | knowledge/rendering-engine/*, knowledge/authoring/* | pending |
+| 7 | Validation | both validators | pending |
+| 8 | Version, MIGRATION, PR | plugin.config.json, .claude-plugin, .codex-plugin, MIGRATION.md | pending |
+
+## Research agents
+
+| Domain | State | Commit |
+| :----- | :---- | :----- |
+
+## How to resume
+
+Read README.md, this file, audit.md and open-questions.md; check `git log --oneline -- research/post-processing`
+for the last findings commits; continue from the first pending deliverable.
