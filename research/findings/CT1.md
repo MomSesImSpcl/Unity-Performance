@@ -1,18 +1,21 @@
 # CT1: creator repository triage (annulusgames, hadashiA, mackysoft, Dreaming381, mob-sakai, bartofzo, nuskey8)
 
-Triage file, done the way J01 triaged Cysharp (J15.md, Z483.md). Rows: Z841 to Z922 in research/sources.md.
+Triage file, done the way J01 triaged Cysharp (J15.md, Z483.md). Rows: Z841 to Z922 (stage 1) and Z923 to Z954 (stage 2) in research/sources.md; stage 2 also changed Z496 and Z571 to `todo`.
 
 - URL: https://github.com/orgs/annulusgames/repositories ; https://github.com/hadashiA ; https://github.com/mackysoft ; https://github.com/Dreaming381 ; https://github.com/mob-sakai ; https://github.com/bartofzo ; https://github.com/nuskey8
 - Retrieved: 2026-12-22; GitHub REST API repository listings (public metadata: fork, archived, language, licence, last push, stars), then READMEs and package manifests (`package.json` `unity` field, `.csproj` `TargetFramework(s)`) at each default-branch head. No clone, no download, no source read in depth, no probe.
 - License: per repository (GitHub licence API), in the tables below. `-` means GitHub found no licence file.
-- Status: done (triage only)
+- Status: done (triage only; stage 2 re-triage 2026-12-22 after Mark's CT1 answers)
 
-Task: Mark, 2026-12-22 (HANDOFF.md Decisions, "creator repos"). Skip rule: Mark, 2026-12-22, later the same day: "If those repos can be usefull while coding in unity, we should not skip them. Unity can aslo be build into a headless server." So a repository is kept when it can be useful while coding in Unity: runtime libraries, libraries usable in a Unity headless or dedicated server build, shared client/server code, and Editor or build tooling that helps Unity work (code generators, analyzers, profiling or test tools). A repository is skipped only when it has no use in Unity (non-Unity platform, another language with no Unity use, personal site, empty, demo-only, or no licence).
+Task: Mark, 2026-12-22 (HANDOFF.md Decisions, "creator repos"). Skip rule: Mark, 2026-12-22, later the same day: "If those repos can be usefull while coding in unity, we should not skip them. Unity can aslo be build into a headless server." So a repository is kept when it can be useful while coding in Unity: runtime libraries, libraries usable in a Unity headless or dedicated server build, shared client/server code, and Editor or build tooling that helps Unity work (code generators, analyzers, profiling or test tools). A repository is skipped only when it has no use in Unity (non-Unity platform, another language with no Unity use, personal site, empty, or a repository that shows no technique useful in Unity).
+
+Stage 2 (Mark, 2026-12-22, HANDOFF.md Decisions "CT1 questions"; stage 1 had skipped demos and repositories without a licence file, which was not Mark's wording): demos, examples and samples that show a technique useful in Unity are kept; a missing licence file is a note, never a skip reason (we read, we do not copy code); .NET 8+-only libraries are kept when useful on the CoreCLR player (.NET 10) and marked "CoreCLR player only".
 
 Classes used below:
 
 - **(a) perf**: kept; a runtime library or technique with a performance angle (allocation, CPU, GPU, memory, load time, build size). Row status `todo`; probe item proposed where it overlaps a job the knowledge covers.
 - **(a) use**: kept; useful while coding in Unity, but no performance job (workflow, Editor, build, test tooling or a feature component). Row status `todo`: README and source read for performance-relevant behaviour only (allocations, Editor or build cost); no probe proposed.
+- **CoreCLR player only**: kept library with no netstandard target; it cannot load on Mono or IL2CPP players, only on the CoreCLR player.
 - **covered**: already measured or queued in probe batches V43 to V49 (brief `v46-v47-brief.md`, overlap-audit.md).
 - **skipped**: no use in Unity, with the reason. As in J01 (J15.md "Cysharp triage, not listed"), the skips of one account share one grouped `skipped` row.
 
@@ -46,10 +49,12 @@ Covered: LitMotion (S01 row; V43 T1 measured), ZeroMessenger (V46 E2, row Z843),
 | Z856 | ChainingAssertion-Unity | (a) use | Assertion library for the Unity Test Framework (README: `AsDynamic()` fails on IL2CPP) | Test tooling | 2019.2 | MIT | 2024-01-08 | None |
 | Z857 | TypeScriptImporter | (a) use | Editor importer: `.ts` to JavaScript, or to Lua with TypeScriptImporter.Lua (needs TypeScript, TypeScriptToLua installed) | Scripting tooling, near V47 L2 | 2021.3 | MIT | 2025-01-11 | None |
 | Z858 | unity-script-templates | (a) use | Script templates | Editor tooling | - | MIT | 2023-11-17 | None |
+| Z923 | ECS-Breakout-Sample | (a) use | Breakout sample game in Unity ECS (stage 2) | Entities usage | not stated | MIT | 2023-10-14 | None (reading) |
+| Z924 | UGUIAnimationSamples | (a) use | uGUI animation examples with LitMotion and UniTask (stage 2) | Tweening (T1) usage | not stated | Unlicense | 2024-02-09 | None (reading) |
 
-Skipped (grouped row Z859): ECS-Breakout-Sample (demo-only sample game), UGUIAnimationSamples (demo-only LitMotion and uGUI samples), TweenPerformance (covered: S01-F01 read its README and treats its 17-library IL2CPP figures as vendor claims; V43 T1 measured tweens with own harness).
+Skipped (grouped row Z859): TweenPerformance (covered: S01-F01 read its README and treats its 17-library IL2CPP figures as vendor claims; V43 T1 measured tweens with own harness).
 
-Counts: 7 excluded, 19 kept (3 covered, 7 (a) perf, 9 (a) use), 3 skipped.
+Counts: 7 excluded, 21 kept (3 covered, 7 (a) perf, 11 (a) use), 1 skipped (covered).
 
 ## bartofzo
 
@@ -73,10 +78,17 @@ Counts: 0 excluded, 2 kept (1 covered, 1 (a) perf), 0 skipped.
 | Z864 | LatiosFrameworkMiniDemos | (a) perf | Demos incl. a vanilla Unity against Latios comparison pair for transforms and rendering (README) | Harness for V49 L3 | 6000.0.23f1 and 6000.3.3f1 projects | MIT | 2026-01-12 | Reuse the comparison pair for V49 L3 |
 | Z865 | AclUnity | (a) perf | Native plugin for the Animation Compression Library, callable from Burst; README: written for the Latios Framework | V49 L3 (Kinemation) | not stated | MIT | 2026-11-11 | Part of V49 L3: clip memory and sampling cost against Unity's animation compression |
 | Z866 | Latios-Framework-Add-Ons | (a) use | Extra modules: Anna, Cyline, FlowFieldNavigation, KAG50, LatiosNavigator, Mash, MecanimV1, MecanimV2, Peekaboo, Ribbons, Shuriken, Smoothie, Terrainy, Waitress (net10.0 projects); README: some need prerelease framework versions | Latios | Latios versions | NOASSERTION | 2026-11-22 | None |
+| Z925 | ATAR | (a) use | Latios open project #2, a game (stage 2) | Latios usage, outdated APIs | 2020.3.30f1, Latios 0.6 | MIT | 2022-09-27 | None (reading) |
+| Z926 | Free-Parking | (a) use | Latios open project #3, framework exploration (stage 2) | Latios usage | 6000.0.23f1, Latios 0.12 preview | - | 2025-02-26 | None (reading) |
+| Z927 | LFC | (a) perf | Latios community project with Psyshock CollisionWorld and unique-mesh test scenes (stage 2) | V49 L3 | Latios project | NOASSERTION | 2025-09-28 | Reuse its CollisionWorld scenes in V49 L3 |
+| Z928 | lsss-wip | (a) use | Latios Space Shooter Sample, open DOTS game (stage 2) | Latios usage; candidate scene for V49 L3 | 6000.3.18f1, Latios 0.16 preview | MIT | 2026-12-07 | Candidate scene for V49 L3 |
+| Z929 | HeartPromoDOTS | (a) perf | Teaching repo: jobs and Burst in GameObject projects (stage 2) | `jobs-burst-dots` | not stated | MIT | 2021-05-07 | None (reading) |
+| Z930 | BurstGenericsTest | (a) perf | Generic jobs with Burst behind a fluent API (2020, Burst 1.x era; stage 2) | `jobs-burst-dots` (Burst generics) | not stated | MIT | 2020-10-08 | None (reading) |
+| Z931 | Kinemation-Skinning-Prototype | (a) perf | Custom skinned-mesh rendering prototype; README lists CPU against GPU trade-offs (stage 2) | Context for V49 L3 Kinemation | 2020.3.30f1, DOTS 0.50 | - | 2022-07-03 | None (reading) |
 
-Skipped (grouped row Z867): .github (contribution guidelines), Dreaming381.github.io (personal site), ATAR and Free-Parking (Latios open projects, game and sandbox, demo-only), Hack-Labs and Construction-Site (contributor and in-progress development copies of the framework), LFC (community project), lsss-wip (sample game), HeartPromoDOTS (2021 teaching demo for jobs and Burst), Kinemation-Skinning-Prototype (2022 prototype on DOTS 0.50, superseded by Kinemation), BurstGenericsTest (2020 demo of generic jobs with Burst).
+Skipped (grouped row Z867): .github (contribution guidelines), Dreaming381.github.io (personal site), Hack-Labs (development repository for contributors only) and Construction-Site (in-progress breaking refactors): development copies of Latios-Framework (Z862), no Unity use beyond the main repository.
 
-Counts: 6 excluded, 7 kept (Latios-Framework covered in part with 2 repos in its row, 3 (a) perf, 1 (a) use), 11 skipped.
+Counts: 6 excluded, 14 kept (Latios-Framework covered in part with 2 repos in its row, 7 (a) perf, 4 (a) use), 4 skipped.
 
 ## mackysoft
 
@@ -94,10 +106,15 @@ Counts: 6 excluded, 7 kept (Latios-Framework covered in part with 2 repos in its
 | Z875 | MessagePack-AsyncReactivePropertyExtensions | (a) use | MessagePack-CSharp formatters for UniTask `AsyncReactiveProperty` | Serialization add-on | 2018.4 (MessagePack) | Apache-2.0 | 2023-09-16 | None |
 | Z876 | ucli | (a) use | CLI for Unity automation: Unity-backed checks, tests and builds for CI (preview) | Build and test tooling | not stated | MIT | 2026-08-14 | None |
 | Z877 | Unity-SerializeReferenceExtensions | (a) use | Editor: type popup for `[SerializeReference]` fields | Editor tooling | 2021.3 | MIT | 2026-10-21 | None |
+| Z932 | Unity-DOTS-Examples | (a) perf | ECS, Job and Burst example project (2021, pre-1.0 Entities era; stage 2) | `jobs-burst-dots` | not stated | - | 2021-08-04 | None (reading) |
+| Z933 | Unity-GitHubActions-Tutorials | (a) use | CI tutorials for Unity with GitHub Actions; same row: Unity-GitHubActions-AutomaticTest-Example, -Build-Example, -ExportPackage-Example (stage 2) | CI tooling | not stated | MIT | 2021-04-19 | None |
+| Z934 | Unity-InputSystem-Examples | (a) use | Input System usage examples (stage 2) | Input | not stated | MIT | 2021-11-07 | None |
+| Z935 | VContainer-Examples | (a) use | VContainer integration examples (UniRx, MessagePipe) (stage 2) | DI (D1) usage | not stated | MIT | 2021-11-05 | None |
+| Z936 | UniVRM-UTS2Extensions | (a) use | UniVRM export and import of the UTS2 shader (stage 2) | Avatars, shaders | 2019.4 (UniVRM 0.95.1) | - | 2022-02-21 | None |
 
-Skipped (grouped row Z878): .github, mackysoft (profile), mackysoft-zenn-contents (articles repo), actions (reusable GitHub Actions, shell), agent-bundle and agent-distribution (AI-agent skill tooling, net8.0), dotnet-foundations (general .NET infrastructure: file-system path snapshots, JSON canonicalization, JSON Schema generation; netstandard2.1 builds exist but no Unity use stated), GUID-Generator (WPF app), Unity-DOTS-Examples, Unity-GitHubActions-AutomaticTest-Example, -Build-Example, -ExportPackage-Example, Unity-GitHubActions-Tutorials, Unity-InputSystem-Examples, VContainer-Examples (2021 example and tutorial projects, demo-only), UniVRM-UTS2Extensions (no licence file, 2022).
+Skipped (grouped row Z878): .github, mackysoft (profile), mackysoft-zenn-contents (articles repo), actions (reusable GitHub Actions, shell), agent-bundle and agent-distribution (AI-agent skill tooling, net8.0), dotnet-foundations (general .NET infrastructure: file-system path snapshots, JSON canonicalization, JSON Schema generation; netstandard2.1 builds exist but no Unity use stated), GUID-Generator (WPF app).
 
-Counts: 10 excluded, 10 kept (2 covered, 2 (a) perf, 6 (a) use), 16 skipped.
+Counts: 10 excluded, 18 kept (2 covered, 3 (a) perf, 13 (a) use), 8 skipped.
 
 ## hadashiA
 
@@ -113,10 +130,15 @@ Covered: VContainer (S01 row; V43 D1), VitalRouter (V46 E2, row Z879), VYaml (V4
 | Z882 | DryDB | (a) perf | Read-only embedded B+Tree key/value database, pure C#, Unity package 1.2.1 (IL2CPP stated); README: 17 ns point lookup against SQLite 552 ns (.NET 10, Apple M) | Master data: group 12, `zero-gc/library-selection-more.md:10` (MasterMemory against SQLite) | 2022.2 | MIT | 2026-12-10 | New, master-data group: DryDB against MasterMemory 4.0.0, `Dictionary` and CsSqlite (Z904): point-lookup ns and B, open or load time, memory, Mono and IL2CPP |
 | Z883 | NoJsonSchema | (a) perf | Generates C# types plus a zero-dependency UTF-8 JSON parser and emitter from JSON Schema (netstandard2.0/2.1; Unity and IL2CPP named) | JSON: group 8 (J1) | netstandard2.0 | MIT | 2026-06-09 | Add to J1 (`JsonUtility`, STJ generated contexts): ns and B per call |
 | Z884 | Unio | (a) perf | I/O utilities on native memory areas; README: keeps buffers off the managed GC heap (version 0.0.1) | Load time; `AsyncReadManager` mentions in `rendering-engine/mesh-compression-async-upload.md` | 2021.3 | MIT | 2026-12-05 | New: Unio against `File.ReadAllBytes` and `AsyncReadManager.Read`, 1 MB and 64 MB: ms and managed B |
+| Z937 | LiquidUI | (a) use | Soft shapes on Unity UI with Catmull-Rom splines (stage 2) | uGUI mesh technique | not stated | - | 2019-02-14 | None (reading) |
+| Z938 | SampleDelaunayTriangulation | (a) use | Delaunay triangulation demo in Unity (stage 2) | Reference for V49 G2 | not stated | - | 2018-10-11 | None (reading) |
+| Z939 | SampleIL2CPP | (a) perf | 2017 IL2CPP samples: `TooMuchAllocating`, `SampleGCHandle`, `TooMuchReferences`, a build command (no README; stage 2) | Allocation, GC handles; likely outdated | not stated | - | 2017-04-12 | None (reading) |
+| Z940 | UnityURP-ScreenSpaceFluid | (a) use | Custom URP pass drawing pseudo-fluid, book sample (stage 2) | URP render passes | not stated | MIT | 2021-12-02 | None (reading) |
+| Z941 | unigeo | (a) use | Rust geometry (splines) called from Unity through native bindings, work in progress (stage 2) | Native plug-ins, near Z567 csbindgen | not stated | - | 2019-09-10 | None (reading) |
 
-Skipped (grouped row Z885): LiquidUI (2019 uGUI soft shapes, no licence file), Mrs.Driller (2016 game clone, no licence), Triller (2017, no README, no licence), unigeo (2019 work-in-progress, 627 KB, no README), SampleDelaunayTriangulation (2018 demo, no licence), SampleIL2CPP (2017, no README), UnityURP-ScreenSpaceFluid (2021 URP book sample, demo-only); non-Unity: 1234567, chef-repo, docker-compose-redis-cluster, docs (MDX, no description), dotfiles, elasticsearch-flavor, evelnote-for-evernote, fmushi, graph_path, hadashiA.github.io, helm-rubygems-local, Hepi, imagemagick-sylinderize, kunshika, LiquidShape, node-sass-brunch, node-wakati, onetime_token, pewpew, ppswf, psd2spine, rakugakijs, ray-tracing-iow, RippleLayer, sample-redis-cluster, sample-rx-mvvm, ScrollViewModoki, sexpression, sometuke, suzuri-actionscript-client, testkick, text2png, tyomecon, uturn, yasuri, yen (Ruby, JavaScript, CoffeeScript, Swift, Objective-C, Emacs Lisp, Java, Python, Rust, C++, ActionScript, shell; 2011-2019 except dotfiles).
+Skipped (grouped row Z885): Mrs.Driller (2016 game clone) and Triller (2017 dig game project, no README): game projects that name no technique, library or framework; non-Unity: 1234567, chef-repo, docker-compose-redis-cluster, docs (MDX, no description), dotfiles, elasticsearch-flavor, evelnote-for-evernote, fmushi, graph_path, hadashiA.github.io, helm-rubygems-local, Hepi, imagemagick-sylinderize, kunshika, LiquidShape, node-sass-brunch, node-wakati, onetime_token, pewpew, ppswf, psd2spine, rakugakijs, ray-tracing-iow, RippleLayer, sample-redis-cluster, sample-rx-mvvm, ScrollViewModoki, sexpression, sometuke, suzuri-actionscript-client, testkick, text2png, tyomecon, uturn, yasuri, yen (Ruby, JavaScript, CoffeeScript, Swift, Objective-C, Emacs Lisp, Java, Python, Rust, C++, ActionScript, shell; 2011-2019 except dotfiles).
 
-Counts: 86 excluded, 7 kept (3 covered, 4 (a) perf), 43 skipped.
+Counts: 86 excluded, 12 kept (3 covered, 5 (a) perf, 4 (a) use), 38 skipped.
 
 ## mob-sakai
 
@@ -141,7 +163,7 @@ All uGUI probe items below compare within uGUI only (uGUI against UI Toolkit sta
 | Z898 | UnityBuiltinShaders | (a) use | Unity built-in shader source per Editor version (README lists 6000.1.6f1) | Shader reference | - | - | 2026-06-17 | None |
 | Z899 | unity-changeset | (a) use | TypeScript tool that gets and lists Unity Editor changesets; same row: unity-changeset-action and unity-list-action (GitHub Actions for Unity CI) | CI tooling | - | MIT | 2026-12-17 | None |
 
-Skipped (grouped row Z900): playground (experimental package, demo-only), github-unicoder and google-spreadsheet-favorite-bar (browser extensions, TypeScript/JavaScript), mob-sakai (profile), mob-sakai.github.io (site).
+Skipped (grouped row Z900): playground (scratch repo with one `RotateMe` script, the package of the archived RotateMe), github-unicoder and google-spreadsheet-favorite-bar (browser extensions, TypeScript/JavaScript), mob-sakai (profile), mob-sakai.github.io (site).
 
 Counts: 46 excluded, 16 repos kept in 14 rows (2 covered, 5 (a) perf, 9 (a) use), 5 skipped.
 
@@ -174,26 +196,41 @@ Covered: Lua-CSharp (V47 L2, row Z901).
 | Z919 | UnityZedEditor | (a) use | Zed code-editor integration | Editor tooling | 2021.3 | MIT | 2026-08-15 | None |
 | Z920 | URPInvert | (a) use | URP post-processing effect that inverts colours | Rendering sample-sized package | 6000.0 | MIT | 2026-02-08 | None |
 | Z921 | DotnetAgentIde | (a) use | CLI for AI agents to navigate C# code (net10.0); whether it reads Unity-generated `.csproj` files is not stated | Agent tooling | not stated | MIT | 2026-12-22 | None |
+| Z942 | UnityPhysicsCollisionEventsExample | (a) use | Unity Physics (DOTS) collision-event sample (stage 2) | DOTS physics usage | not stated | Unlicense | 2026-06-18 | None (reading) |
+| Z943 | SmolStr | (a) perf, CoreCLR player only | Small-string optimized string type (net8.0/net10.0; stage 2) | Strings | CoreCLR player | NOASSERTION | 2026-03-13 | CoreCLR player only: SmolStr against `string` for short keys (create, compare, hash, `Dictionary` lookup, B) |
+| Z944 | DotWasm | (a) perf, CoreCLR player only | Experimental pure C# WebAssembly runtime, Wasm 3.0 proposals incl. Wasm GC (net10.0+; stage 2) | Embedded scripting (V47 L2) | CoreCLR player | MIT | 2026-05-27 | Optional V47 L2 candidate on the CoreCLR player |
+| Z945 | AsyncConsoleReader | (a) use, CoreCLR player only | Cancelable non-blocking console reads (net8.0+; stage 2): console commands in headless server builds | Headless server tooling | CoreCLR player | MIT | 2025-10-19 | None |
+| Z946 | BlasSharp | (a) perf, CoreCLR player only | BLAS/LAPACK bindings: OpenBLAS, MKL, Apple Accelerate (net8.0/net9.0, native libraries per platform; Unity use not stated; stage 2) | Large dense linear algebra; no knowledge topic | CoreCLR player | MIT | 2025-07-19 | None |
 
-Skipped (grouped row Z922): C# libraries with no netstandard target, so they cannot load in Mono or IL2CPP players: SmolStr (net8.0/net10.0), DotWasm (net10.0+), Tacos (net10.0+), McpToolkit (net8.0+), AsyncConsoleReader (net8.0+), BlasSharp (net8.0/net9.0), gitignore-cli (CLI); UnityPhysicsCollisionEventsExample (demo-only); other languages with no Unity use: apple-translation-cli, ase2ttf, astroscrap, beatd, c.mbt, codemirror-lang-glsl, docs-rs-mcp, draw-tokyo-3, fastosc, gitaccount, github-devcard, go-cliapp, godot-docs-mcp, kill9-game, lazydsh, lisp.mbt, lkv, lualift, moon-bindgen, moonbit-brainfuck, myedit, NativeFileDialog.js, obsidian-zenn-theme, oneshot.mbt, osc-wasm, osc2ws, p5run, raylib.mbt, react-keyboard-visualizer, red-green-tree-example, rmquickjs, shader_minifier.mbt, simd-base64, tiptap-code-block-gpu-lexer, zerocbor, zerompk (Rust, TypeScript, JavaScript, MoonBit, Go, Swift, GLSL, CSS, WebAssembly); fonts and repo plumbing: ase2ttf-font, TinyBlack-Font, github-actions-sandbox, homebrew-tap, nuskey8 (profile), openblas-build-actions.
+Skipped (grouped row Z922): Tacos (incremental computation framework inspired by salsa, net10.0+; no game, Editor or Unity use stated), McpToolkit (MCP framework, net8.0+; it would run as an external process, Unity use not stated), gitignore-cli (generic `.gitignore` CLI, net8.0/net9.0; not among the six re-triaged); other languages with no Unity use: apple-translation-cli, ase2ttf, astroscrap, beatd, c.mbt, codemirror-lang-glsl, docs-rs-mcp, draw-tokyo-3, fastosc, gitaccount, github-devcard, go-cliapp, godot-docs-mcp, kill9-game, lazydsh, lisp.mbt, lkv, lualift, moon-bindgen, moonbit-brainfuck, myedit, NativeFileDialog.js, obsidian-zenn-theme, oneshot.mbt, osc-wasm, osc2ws, p5run, raylib.mbt, react-keyboard-visualizer, red-green-tree-example, rmquickjs, shader_minifier.mbt, simd-base64, tiptap-code-block-gpu-lexer, zerocbor, zerompk (Rust, TypeScript, JavaScript, MoonBit, Go, Swift, GLSL, CSS, WebAssembly); fonts and repo plumbing: ase2ttf-font, TinyBlack-Font, github-actions-sandbox, homebrew-tap, nuskey8 (profile), openblas-build-actions.
 
-Counts: 30 excluded, 23 repos kept in 21 rows (1 covered, 10 (a) perf, 12 (a) use), 50 skipped.
+Counts: 30 excluded, 28 repos kept in 26 rows (1 covered, 13 (a) perf, 14 (a) use; 4 of them CoreCLR player only), 45 skipped.
 
 ## Earlier Cysharp skips under the new rule
 
-Rows not changed (Mark's rule asks only for this list). Descriptions from the GitHub API, 2026-12-22.
+Descriptions from the GitHub API, 2026-12-22. Stage 2 applied the coordinator's instruction (Mark's skip rule) to research/sources.md:
 
-- Would keep: Z496 CsprojModifier (Editor tool for generated `.csproj` files), Z571 RuntimeUnitTestToolkit (CLI/GUI front end of the Unity Test Runner on any platform).
-- Would keep, from J15.md "Cysharp triage, not listed" (no rows yet): SlnMerge (merges solution files when Unity generates them), DFrame ("Distributed load testing framework for .NET and Unity"), RandomFixtureKit (random and edge-case values for unit tests, ".NET Standard and Unity"), GrpcWebSocketBridge (gRPC over WebSocket; README: Unity 6.3 or later, Unity WebGL client sample).
-- Unknown, needs a check: Z563 MagicOnion server side, LogicLooper (server loop-action library; README names Unity only as an analogy) and Multicaster (invokes multiple instances or clients): kept if they load in a Unity headless player, which nobody has checked; ConsoleAppFramework and ProcessX: .NET CLI and shell-scripting tools, kept only if tools outside Unity that help Unity work count.
-- Still skipped: Kokuban (terminal string styling), AIApiTracer (reverse proxy for AI API calls), Preferis (browser switcher), RingController (phone ring settings), DocfxTemplate (docs template), Actions (no description), HttpClientTestServer (test server for YetAnotherHttpHandler), MagicOnion.Template.Unity (template project, demo-only). Z483, Z487 and Z628 stay skipped as covered by other findings.
+- Changed to `todo` (note "re-triaged 2026-12-22, Mark's skip rule"): Z496 CsprojModifier (Editor tool for generated `.csproj` files), Z571 RuntimeUnitTestToolkit (CLI/GUI front end of the Unity Test Runner on any platform).
+- New `todo` rows, from J15.md "Cysharp triage, not listed": Z947 SlnMerge (merges solution files when Unity generates them; NOASSERTION), Z948 DFrame ("Distributed load testing framework for .NET and Unity"), Z949 RandomFixtureKit (random and edge-case values for unit tests, ".NET Standard and Unity"), Z950 GrpcWebSocketBridge (gRPC over WebSocket; README: Unity 6.3 or later, Unity WebGL client sample).
+- New `todo` rows with the note "keep if it loads in a Unity headless player (probe V51 HL1)": Z951 MagicOnion server side (client side done in Z563), Z952 LogicLooper (server loop-action library; README names Unity only as an analogy), Z953 Multicaster (invokes multiple instances or clients).
+- Skipped by the "useful from Unity" test (no rows, as in J15.md):
+  - ConsoleAppFramework: it builds standalone .NET console applications (`ConsoleAppFramework.Abstractions` targets net8.0 and net10.0), and its README does not mention Unity. Unity Editor and build scripts run inside the Editor (menu items or `-executeMethod`), not as console applications, so there is no use from Unity code. An external build tool written with it would not be Unity-specific.
+  - ProcessX: it targets net11.0 only (`src/ProcessX/ProcessX.csproj`), so it cannot load in the Unity Editor (Mono), in Mono or IL2CPP players, or in the .NET 10 CoreCLR player. Editor or build scripts therefore cannot call it.
+- New `todo` row: Z954 MagicOnion.Template.Unity (template of the MagicOnion "Quick Start with Unity and .NET Server", based on Unity 6000.0.36f1's Universal 3D template; an example of the client/server setup).
+- Still skipped: Kokuban (terminal string styling), AIApiTracer (reverse proxy for AI API calls), Preferis (browser switcher), RingController (phone ring settings), DocfxTemplate (docs template), Actions (no description), HttpClientTestServer (test server for YetAnotherHttpHandler). Z483, Z487 and Z628 stay skipped as covered by other findings.
 
-## Questions for Mark
+## Mark's answers (2026-12-22, HANDOFF.md Decisions "CT1 questions") and open questions
 
-1. Latios Framework: V49 L3 covers Psyshock and Kinemation only. Should any other module be probed (Core structural-change APIs, QVVS Transforms against Unity Transforms, Calci RNG and algorithms, Myri audio, Calligraphics text, LifeFX, Unika scripting)?
-2. Embedded scripting: should ChibiRuby (Ruby) and NuLua (native Lua) join V47 L2 beside Lua-CSharp, MoonSharp and xLua, or does a different script language make it a separate job?
-3. New jobs without a knowledge topic: should CSV parsing (Csv-CSharp), behavior trees (Yggdrasil, created 2026-09, 0 stars), events inside ECS (EntitiesEvents) and BlobAsset hash maps (BlobHashMaps) get probe items?
-4. Physics: should UnityPhysics2DPlugin (0.1.0, last push 2023-10) be a candidate in Ph1 or Ph2?
-5. Master data: should the proposed DryDB, MasterMemory, `Dictionary`, CsSqlite (and Redb.NET) probe go into the next batch?
-6. Unity 6.7 CoreCLR: the skipped net8.0+-only C# libraries (SmolStr, DotWasm, Tacos, McpToolkit, AsyncConsoleReader, BlasSharp) may load on a CoreCLR player. Should they be re-triaged when that player is in scope?
-7. Earlier Cysharp skips: should the "would keep" ones above get rows (CsprojModifier and RuntimeUnitTestToolkit changed to `todo`, new rows for SlnMerge, DFrame, RandomFixtureKit, GrpcWebSocketBridge), and should someone check whether MagicOnion server, LogicLooper and Multicaster load in a Unity headless player?
+Answered, reflected in the rows:
+
+- Latios: "Probe all that you think are worthy/could be usefull to us". Coordinator's pick: QVVS Transforms, Myri, Calligraphics and AclUnity join V49 L3 beside Psyshock and Kinemation; Core's RNG joins the new RNG item; Calci, LifeFX and Unika get source reads only (Z862, Z865).
+- The four jobs with no knowledge topic all get probe items in batch V51: Csv-CSharp (Z906), Yggdrasil (Z871), EntitiesEvents (Z845), BlobHashMaps (Z861).
+- ChibiRuby joins V47's scripting probe; embedded scripting is one job (Z881).
+- The .NET 8+-only libraries are re-triaged for the CoreCLR player: SmolStr, DotWasm, AsyncConsoleReader and BlasSharp kept as CoreCLR player only (Z943-Z946); Tacos and McpToolkit stay skipped (Z922).
+- Demos, examples, samples and repositories without a licence file are re-triaged (stage 2 rows above).
+
+Open:
+
+1. Physics: should UnityPhysics2DPlugin (Z849; 0.1.0, last push 2023-10) be a candidate in Ph1 or Ph2?
+2. Master data: should the proposed DryDB, MasterMemory, `Dictionary`, CsSqlite (and Redb.NET) probe go into a batch?
+3. Should DotWasm (Z944) join V47 L2 as a CoreCLR-player-only candidate?

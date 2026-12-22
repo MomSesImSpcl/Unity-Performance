@@ -1348,7 +1348,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z495 | Microsoft.Bcl.TimeProvider | https://www.nuget.org/packages/Microsoft.Bcl.TimeProvider | done | Z484-F07 |
 
-| Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | skipped | Editor tool that edits the IDE `.csproj` files Unity generates (no runtime effect); the language-version requirement it works around is J06-F28. GitHu |
+| Z496 | Cysharp/CsprojModifier | https://github.com/Cysharp/CsprojModifier | todo | re-triaged 2026-12-22, Mark's skip rule (CT1); was skipped: Editor tool that edits the IDE `.csproj` files Unity generates (no runtime effect); the language-version requirement it works around is J06-F28. GitHu |
 
 | Z497 | dotnet/runtime issue 48492 CancellationTokenSource reuse | https://github.com/dotnet/runtime/issues/48492 | skipped | J06-F06 (no `TryReset` in Unity; `TimeoutController`), Z084-F05 (Unity's CTS design). The issue is the .NET 6 `TryReset` API proposal (approved, close |
 
@@ -1498,7 +1498,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z570 | Cysharp/Utf8StreamReader | https://github.com/Cysharp/Utf8StreamReader | done | Z483-F11 |
 
-| Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | skipped | server or tooling only, no game-code consequence: a test-run tool (builds a player scene that runs PlayMode tests, CLI or GUI). One measurement fact f |
+| Z571 | Cysharp/RuntimeUnitTestToolkit | https://github.com/Cysharp/RuntimeUnitTestToolkit | todo | re-triaged 2026-12-22, Mark's skip rule (CT1); was skipped: server or tooling only, no game-code consequence: a test-run tool (builds a player scene that runs PlayMode tests, CLI or GUI). One measurement fact f |
 
 | Z572 | NetFabric/LinqBenchmarks | https://github.com/NetFabric/LinqBenchmarks | done | F06 |
 
@@ -2046,7 +2046,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z844 | annulusgames/Alchemy | https://github.com/annulusgames/Alchemy | todo | CT1 covered: queued in probe V49 S2 (serialization part only); MIT, pushed 2026-11-20 |
 
-| Z845 | annulusgames/EntitiesEvents | https://github.com/annulusgames/EntitiesEvents | todo | CT1 (a) perf: inter-system events for Unity ECS (Burst); probe (new, Mark to decide): against singleton DynamicBuffer queue and ECB event entities, 1k/100k events per frame, Entities 6.7 compile check; Unity 2022.3+, MIT, pushed 2023-11-27 |
+| Z845 | annulusgames/EntitiesEvents | https://github.com/annulusgames/EntitiesEvents | todo | CT1 (a) perf: inter-system events for Unity ECS (Burst); probe approved (Mark 2026-12-22, batch V51): against singleton DynamicBuffer queue and ECB event entities, 1k/100k events per frame, Entities 6.7 compile check; Unity 2022.3+, MIT, pushed 2023-11-27 |
 
 | Z846 | annulusgames/ComponentCacheGenerator | https://github.com/annulusgames/ComponentCacheGenerator | todo | CT1 (a) perf: source generator for GetComponent caches of [RequireComponent] types; no probe, read generated code; Unity 2022.2+, MIT, pushed 2024-02-23 |
 
@@ -2074,23 +2074,23 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z858 | annulusgames/unity-script-templates | https://github.com/annulusgames/unity-script-templates | todo | CT1 (a) use: script templates; no probe; MIT, pushed 2023-11-17 |
 
-| Z859 | annulusgames, other repositories | https://github.com/orgs/annulusgames/repositories | skipped | CT1: ECS-Breakout-Sample, UGUIAnimationSamples (demo-only); TweenPerformance (covered: S01-F01 README read, V43 T1 measured). Archived, excluded: LucidInput, LucidRandom, LucidEditor, UnityCodeGen, SceneSystem, MagicTween, NavStack |
+| Z859 | annulusgames, other repositories | https://github.com/orgs/annulusgames/repositories | skipped | CT1: TweenPerformance (covered: S01-F01 README read, V43 T1 measured). ECS-Breakout-Sample and UGUIAnimationSamples re-triaged 2026-12-22 (Z923, Z924). Archived, excluded: LucidInput, LucidRandom, LucidEditor, UnityCodeGen, SceneSystem, MagicTween, NavStack |
 
 | Z860 | bartofzo/NativeTrees | https://github.com/bartofzo/NativeTrees | todo | CT1 covered: queued in probe V46 N2; Unity 2021.3+, MIT, pushed 2024-04-02 |
 
-| Z861 | bartofzo/BlobHashMaps | https://github.com/bartofzo/BlobHashMaps | todo | CT1 (a) perf: read-only (multi)hash maps in BlobAssets, README claims 20-30% faster than NativeHashMap; probe (new, Mark to decide): lookups in a Burst job against NativeHashMap and NativeParallelMultiHashMap, build cost, Entities 6.7 compile check; MIT, pushed 2023-01-09 |
+| Z861 | bartofzo/BlobHashMaps | https://github.com/bartofzo/BlobHashMaps | todo | CT1 (a) perf: read-only (multi)hash maps in BlobAssets, README claims 20-30% faster than NativeHashMap; probe approved (Mark 2026-12-22, batch V51): lookups in a Burst job against NativeHashMap and NativeParallelMultiHashMap, build cost, Entities 6.7 compile check; MIT, pushed 2023-01-09 |
 
-| Z862 | Dreaming381/Latios-Framework | https://github.com/Dreaming381/Latios-Framework | todo | CT1 covered in part: Psyshock and Kinemation queued in probe V49 L3; other modules a question for Mark; same row: Latios-Framework-Source-Generators, HarfbuzzUnity; 0.16.8, Unity 6000.3+, Entities 1.4.8, Unity Companion License, pushed 2026-12-13 |
+| Z862 | Dreaming381/Latios-Framework | https://github.com/Dreaming381/Latios-Framework | todo | CT1 covered in part: Psyshock and Kinemation queued in probe V49 L3; Mark 2026-12-22: QVVS Transforms, Myri, Calligraphics join V49 L3, Core RNG joins the RNG item, Calci, LifeFX, Unika source reads only; same row: Latios-Framework-Source-Generators, HarfbuzzUnity; 0.16.8, Unity 6000.3+, Entities 1.4.8, Unity Companion License, pushed 2026-12-13 |
 
 | Z863 | Dreaming381/Latios-Framework-Documentation | https://github.com/Dreaming381/Latios-Framework-Documentation | todo | CT1 (a) perf: Optimization Adventures parts 1-19, Tech Adventures 1-12, Performance Tips: Vectorization (Burst, DOD, spatial algorithms case studies); reading, no probe; no licence file, pushed 2026-12-21 |
 
 | Z864 | Dreaming381/LatiosFrameworkMiniDemos | https://github.com/Dreaming381/LatiosFrameworkMiniDemos | todo | CT1 (a) perf: demos incl. a vanilla Unity against Latios comparison pair (transforms, rendering); reuse as V49 L3 harness; MIT, pushed 2026-01-12 |
 
-| Z865 | Dreaming381/AclUnity | https://github.com/Dreaming381/AclUnity | todo | CT1 (a) perf: Animation Compression Library native plugin callable from Burst, written for Latios; part of V49 L3 (clip memory, sampling cost); MIT, pushed 2026-11-11 |
+| Z865 | Dreaming381/AclUnity | https://github.com/Dreaming381/AclUnity | todo | CT1 (a) perf: Animation Compression Library native plugin callable from Burst, written for Latios; joins V49 L3 (Mark 2026-12-22; clip memory, sampling cost); MIT, pushed 2026-11-11 |
 
 | Z866 | Dreaming381/Latios-Framework-Add-Ons | https://github.com/Dreaming381/Latios-Framework-Add-Ons | todo | CT1 (a) use: extra Latios modules (FlowFieldNavigation, MecanimV1/V2, Shuriken, Terrainy, Waitress and others); no probe; NOASSERTION, pushed 2026-11-22 |
 
-| Z867 | Dreaming381, other repositories | https://github.com/Dreaming381 | skipped | CT1: .github, Dreaming381.github.io; demo-only or development copies: ATAR, Free-Parking, Hack-Labs, Construction-Site, LFC, lsss-wip, HeartPromoDOTS, Kinemation-Skinning-Prototype, BurstGenericsTest. Forks and archived excluded (see CT1.md) |
+| Z867 | Dreaming381, other repositories | https://github.com/Dreaming381 | skipped | CT1: .github, Dreaming381.github.io; Hack-Labs and Construction-Site (contributor and in-progress development copies of Latios-Framework, Z862). Demos re-triaged 2026-12-22 (Z925-Z931). Forks and archived excluded (see CT1.md) |
 
 | Z868 | mackysoft/Moira | https://github.com/mackysoft/Moira | todo | CT1 covered: queued in probe V46 W1; MIT, pushed 2026-09-08 |
 
@@ -2098,7 +2098,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z870 | mackysoft/Vision | https://github.com/mackysoft/Vision | todo | CT1 (a) perf: CullingGroup API wrapper; probe (new): against raw CullingGroup, Renderer.isVisible polling, OnBecameVisible, 1k/10k targets, ns per frame and B (knowledge unity-api/update-architecture.md); Unity 2019.4+, MIT, pushed 2022-05-04 |
 
-| Z871 | mackysoft/Yggdrasil | https://github.com/mackysoft/Yggdrasil | todo | CT1 (a) perf: behavior trees (netstandard2.1), shared definitions and per-agent runners; no knowledge topic, question for Mark; MIT, created 2026-09-25, pushed 2026-12-22 |
+| Z871 | mackysoft/Yggdrasil | https://github.com/mackysoft/Yggdrasil | todo | CT1 (a) perf: behavior trees (netstandard2.1), shared definitions and per-agent runners; no knowledge topic; probe approved (Mark 2026-12-22, batch V51); MIT, created 2026-09-25, pushed 2026-12-22 |
 
 | Z872 | mackysoft/Modiferty | https://github.com/mackysoft/Modiferty | todo | CT1 (a) use: property modification; no probe; Unity 2019.4+, MIT, pushed 2024-09-03 |
 
@@ -2112,13 +2112,13 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z877 | mackysoft/Unity-SerializeReferenceExtensions | https://github.com/mackysoft/Unity-SerializeReferenceExtensions | todo | CT1 (a) use: Editor type popup for [SerializeReference]; no probe; Unity 2021.3+, MIT, pushed 2026-10-21 |
 
-| Z878 | mackysoft, other repositories | https://github.com/mackysoft | skipped | CT1: profile, articles, GitHub Actions, AI-agent tooling (net8.0), dotnet-foundations (no Unity use stated), GUID-Generator (WPF); demo-only examples and tutorials (Unity-DOTS-Examples, 4 Unity-GitHubActions repos, Unity-InputSystem-Examples, VContainer-Examples); UniVRM-UTS2Extensions (no licence). Choice archived (still in V46 W1) |
+| Z878 | mackysoft, other repositories | https://github.com/mackysoft | skipped | CT1: profile, articles, GitHub Actions (shell), AI-agent tooling (net8.0), dotnet-foundations (no Unity use stated), GUID-Generator (WPF). Examples, tutorials and UniVRM-UTS2Extensions re-triaged 2026-12-22 (Z932-Z936). Choice archived (still in V46 W1) |
 
 | Z879 | hadashiA/VitalRouter | https://github.com/hadashiA/VitalRouter | todo | CT1 covered: queued in probe V46 E2; MIT, pushed 2026-12-15 |
 
 | Z880 | hadashiA/VYaml | https://github.com/hadashiA/VYaml | todo | CT1 covered: queued in probe V47 Y1; MIT, pushed 2026-12-16 |
 
-| Z881 | hadashiA/ChibiRuby | https://github.com/hadashiA/ChibiRuby | todo | CT1 (a) perf: mruby VM in pure C#, Unity package 1.7.0; V47 L2 candidate is a question for Mark (different script language); Unity 2021.3+, MIT, pushed 2026-12-14 |
+| Z881 | hadashiA/ChibiRuby | https://github.com/hadashiA/ChibiRuby | todo | CT1 (a) perf: mruby VM in pure C#, Unity package 1.7.0; joins V47 L2 (Mark 2026-12-22: embedded scripting is one job); Unity 2021.3+, MIT, pushed 2026-12-14 |
 
 | Z882 | hadashiA/DryDB | https://github.com/hadashiA/DryDB | todo | CT1 (a) perf: read-only embedded B+Tree key/value DB, pure C#, IL2CPP stated; README 17 ns lookup vs SQLite 552 ns (.NET 10); probe (master data, group 12): against MasterMemory 4.0.0, Dictionary, CsSqlite; Unity 2022.2+, MIT, pushed 2026-12-10 |
 
@@ -2126,7 +2126,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z884 | hadashiA/Unio | https://github.com/hadashiA/Unio | todo | CT1 (a) perf: I/O utilities on native memory (0.0.1); probe (new): against File.ReadAllBytes and AsyncReadManager, 1 MB/64 MB, ms and managed B; Unity 2021.3+, MIT, pushed 2026-12-05 |
 
-| Z885 | hadashiA, other repositories | https://github.com/hadashiA | skipped | CT1: Unity repos without licence or demo-only (LiquidUI, Mrs.Driller, Triller, unigeo, SampleDelaunayTriangulation, SampleIL2CPP, UnityURP-ScreenSpaceFluid); 36 non-Unity repos (Ruby, JavaScript, Swift, Emacs Lisp, others; list in CT1.md). 85 forks and UniTaskPubSub (archived) excluded |
+| Z885 | hadashiA, other repositories | https://github.com/hadashiA | skipped | CT1: Mrs.Driller and Triller (2016-2017 game projects, no technique, library or framework named); 36 non-Unity repos (Ruby, JavaScript, Swift, Emacs Lisp, others; list in CT1.md). Samples and no-licence repos re-triaged 2026-12-22 (Z937-Z941). 85 forks and UniTaskPubSub (archived) excluded |
 
 | Z886 | mob-sakai/ParticleEffectForUGUI | https://github.com/mob-sakai/ParticleEffectForUGUI | todo | CT1 covered: queued in probe V48 U2; MIT, pushed 2026-12-02 |
 
@@ -2156,7 +2156,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z899 | mob-sakai/unity-changeset | https://github.com/mob-sakai/unity-changeset | todo | CT1 (a) use: TypeScript tool for Unity Editor changesets; same row: unity-changeset-action, unity-list-action (GitHub Actions for Unity CI); no probe; MIT, pushed 2026-12-17 |
 
-| Z900 | mob-sakai, other repositories | https://github.com/mob-sakai | skipped | CT1: playground (demo-only), github-unicoder and google-spreadsheet-favorite-bar (browser extensions), profile, site. 8 forks and 38 archived excluded (list in CT1.md) |
+| Z900 | mob-sakai, other repositories | https://github.com/mob-sakai | skipped | CT1: playground (scratch repo with one RotateMe script), github-unicoder and google-spreadsheet-favorite-bar (browser extensions), profile, site. 8 forks and 38 archived excluded (list in CT1.md) |
 
 | Z901 | nuskey8/Lua-CSharp | https://github.com/nuskey8/Lua-CSharp | todo | CT1 covered: queued in probe V47 L2; MIT, pushed 2026-11-12 |
 
@@ -2168,7 +2168,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z905 | nuskey8/Redb.NET | https://github.com/nuskey8/Redb.NET | todo | CT1 (a) perf: bindings for redb (embedded key/value DB in Rust), Unity packages 0.0.3; optional in the master-data probe; netstandard2.1, MIT, pushed 2026-07-24 |
 
-| Z906 | nuskey8/Csv-CSharp | https://github.com/nuskey8/Csv-CSharp | todo | CT1 (a) perf: CSV/TSV serializer over UTF-8 with a source generator; no knowledge topic, question for Mark; netstandard2.1, MIT, pushed 2026-05-09 |
+| Z906 | nuskey8/Csv-CSharp | https://github.com/nuskey8/Csv-CSharp | todo | CT1 (a) perf: CSV/TSV serializer over UTF-8 with a source generator; no knowledge topic; probe approved (Mark 2026-12-22, batch V51); netstandard2.1, MIT, pushed 2026-05-09 |
 
 | Z907 | nuskey8/NRandom | https://github.com/nuskey8/NRandom | todo | CT1 (a) perf: struct RNGs (xoshiro, splitmix, PCG) and weighted collections, Unity package 2.0.2; probe: weighted collections into V46 W1; RNG against Unity.Mathematics.Random, System.Random, UnityEngine.Random; netstandard2.1, MIT, pushed 2026-03-19 |
 
@@ -2200,7 +2200,71 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z921 | nuskey8/DotnetAgentIde | https://github.com/nuskey8/DotnetAgentIde | todo | CT1 (a) use: CLI for AI agents to navigate C# code (net10.0); Unity .csproj support not stated; no probe; MIT, pushed 2026-12-22 |
 
-| Z922 | nuskey8, other repositories | https://github.com/nuskey8 | skipped | CT1: C# libraries without a netstandard target (SmolStr, DotWasm, Tacos, McpToolkit, AsyncConsoleReader, BlasSharp, gitignore-cli); UnityPhysicsCollisionEventsExample (demo-only); 42 repos in other languages or plumbing (list in CT1.md). 28 forks, 2 archived excluded |
+| Z922 | nuskey8, other repositories | https://github.com/nuskey8 | skipped | CT1: Tacos (salsa-style incremental computation, net10.0+, no game, Editor or Unity use stated), McpToolkit (MCP framework, net8.0+, would run as an external process, Unity use not stated), gitignore-cli (generic CLI); 42 repos in other languages or plumbing (list in CT1.md). Re-triaged 2026-12-22: UnityPhysicsCollisionEventsExample (Z942), CoreCLR-player-only libraries (Z943-Z946). 28 forks, 2 archived excluded |
+
+| Z923 | annulusgames/ECS-Breakout-Sample | https://github.com/annulusgames/ECS-Breakout-Sample | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): breakout sample game in Unity ECS; reading only; MIT, pushed 2023-10-14 |
+
+| Z924 | annulusgames/UGUIAnimationSamples | https://github.com/annulusgames/UGUIAnimationSamples | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): uGUI animation examples with LitMotion and UniTask; reading only; Unlicense, pushed 2024-02-09 |
+
+| Z925 | Dreaming381/ATAR | https://github.com/Dreaming381/ATAR | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Latios open project #2 (game); Latios 0.6, Unity 2020.3.30f1, outdated APIs; reading only; MIT, pushed 2022-09-27 |
+
+| Z926 | Dreaming381/Free-Parking | https://github.com/Dreaming381/Free-Parking | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Latios open project #3 (explore the framework); Latios 0.12 preview, Unity 6000.0.23f1; reading only; no licence file, pushed 2025-02-26 |
+
+| Z927 | Dreaming381/LFC | https://github.com/Dreaming381/LFC | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Latios community project with Psyshock CollisionWorld and unique-mesh test scenes; scenes reusable for V49 L3; NOASSERTION, pushed 2025-09-28 |
+
+| Z928 | Dreaming381/lsss-wip | https://github.com/Dreaming381/lsss-wip | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Latios Space Shooter Sample, open DOTS game; Latios 0.16 preview, Unity 6000.3.18f1; candidate scene for V49 L3; MIT, pushed 2026-12-07 |
+
+| Z929 | Dreaming381/HeartPromoDOTS | https://github.com/Dreaming381/HeartPromoDOTS | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): teaching repo, jobs and Burst in GameObject projects; reading only (knowledge jobs-burst-dots); MIT, pushed 2021-05-07 |
+
+| Z930 | Dreaming381/BurstGenericsTest | https://github.com/Dreaming381/BurstGenericsTest | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): experiments on generic jobs with Burst behind a fluent API (2020, Burst 1.x era); reading only; MIT, pushed 2020-10-08 |
+
+| Z931 | Dreaming381/Kinemation-Skinning-Prototype | https://github.com/Dreaming381/Kinemation-Skinning-Prototype | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): custom skinned-mesh rendering prototype, README lists CPU/GPU trade-offs; DOTS 0.50, Unity 2020.3.30f1; context for V49 L3 Kinemation; no licence file, pushed 2022-07-03 |
+
+| Z932 | mackysoft/Unity-DOTS-Examples | https://github.com/mackysoft/Unity-DOTS-Examples | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): ECS, Job and Burst example project (2021, pre-1.0 Entities era); reading only; no licence file, pushed 2021-08-04 |
+
+| Z933 | mackysoft/Unity-GitHubActions-Tutorials | https://github.com/mackysoft/Unity-GitHubActions-Tutorials | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): CI tutorials for Unity with GitHub Actions; same row: Unity-GitHubActions-AutomaticTest-Example, -Build-Example, -ExportPackage-Example; reading only; MIT, pushed 2021-04-19 |
+
+| Z934 | mackysoft/Unity-InputSystem-Examples | https://github.com/mackysoft/Unity-InputSystem-Examples | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Input System usage examples; reading only; MIT, pushed 2021-11-07 |
+
+| Z935 | mackysoft/VContainer-Examples | https://github.com/mackysoft/VContainer-Examples | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): VContainer integration examples (UniRx, MessagePipe); reading only; MIT, pushed 2021-11-05 |
+
+| Z936 | mackysoft/UniVRM-UTS2Extensions | https://github.com/mackysoft/UniVRM-UTS2Extensions | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): UniVRM export/import of UTS2 shader (UniVRM 0.95.1, Unity 2019.4); no probe; no licence file (note only), pushed 2022-02-21 |
+
+| Z937 | hadashiA/LiquidUI | https://github.com/hadashiA/LiquidUI | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): soft shapes on Unity UI with Catmull-Rom splines; reading only; no licence file, pushed 2019-02-14 |
+
+| Z938 | hadashiA/SampleDelaunayTriangulation | https://github.com/hadashiA/SampleDelaunayTriangulation | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Delaunay triangulation demo in Unity; reference for V49 G2; no licence file, pushed 2018-10-11 |
+
+| Z939 | hadashiA/SampleIL2CPP | https://github.com/hadashiA/SampleIL2CPP | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): 2017 IL2CPP samples (TooMuchAllocating, SampleGCHandle, TooMuchReferences, build command); reading only, likely outdated; no README, no licence file, pushed 2017-04-12 |
+
+| Z940 | hadashiA/UnityURP-ScreenSpaceFluid | https://github.com/hadashiA/UnityURP-ScreenSpaceFluid | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): custom URP pass drawing pseudo-fluid (book sample); reading only; MIT, pushed 2021-12-02 |
+
+| Z941 | hadashiA/unigeo | https://github.com/hadashiA/unigeo | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Rust geometry (splines) called from Unity through native bindings (work in progress); reading only (near Z567 csbindgen); no licence file, pushed 2019-09-10 |
+
+| Z942 | nuskey8/UnityPhysicsCollisionEventsExample | https://github.com/nuskey8/UnityPhysicsCollisionEventsExample | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Unity Physics (DOTS) collision-event sample; reading only; Unlicense, pushed 2026-06-18 |
+
+| Z943 | nuskey8/SmolStr | https://github.com/nuskey8/SmolStr | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): small-string optimized string type (net8.0/net10.0); probe (CoreCLR player only): SmolStr against string for short keys, create, compare, hash, Dictionary lookup, B; NOASSERTION, pushed 2026-03-13 |
+
+| Z944 | nuskey8/DotWasm | https://github.com/nuskey8/DotWasm | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): experimental pure C# WebAssembly runtime (net10.0+); optional V47 L2 candidate on the CoreCLR player; MIT, pushed 2026-05-27 |
+
+| Z945 | nuskey8/AsyncConsoleReader | https://github.com/nuskey8/AsyncConsoleReader | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): cancelable non-blocking console reads (net8.0+), for console commands in headless server builds; no probe; MIT, pushed 2025-10-19 |
+
+| Z946 | nuskey8/BlasSharp | https://github.com/nuskey8/BlasSharp | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): BLAS/LAPACK bindings (OpenBLAS, MKL, Apple Accelerate; net8.0/net9.0, native libraries per platform); Unity use not stated; no probe; MIT, pushed 2025-07-19 |
+
+| Z947 | Cysharp/SlnMerge | https://github.com/Cysharp/SlnMerge | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Editor tool, merges solution files when Unity generates them; no probe; NOASSERTION, pushed 2026-10-06 |
+
+| Z948 | Cysharp/DFrame | https://github.com/Cysharp/DFrame | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): distributed load-testing framework for .NET and Unity; test tooling, no probe; MIT, pushed 2026-10-07 |
+
+| Z949 | Cysharp/RandomFixtureKit | https://github.com/Cysharp/RandomFixtureKit | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): random and edge-case values for unit tests, .NET Standard and Unity; test tooling, no probe; MIT, pushed 2026-10-06 |
+
+| Z950 | Cysharp/GrpcWebSocketBridge | https://github.com/Cysharp/GrpcWebSocketBridge | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): gRPC over WebSocket (HTTP/1); README: Unity 6.3+, Unity WebGL client sample; netcode transport for WebGL; MIT, pushed 2026-10-07 |
+
+| Z951 | Cysharp/MagicOnion (server side) | https://github.com/Cysharp/MagicOnion | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): keep if it loads in a Unity headless player (probe V51 HL1); client side done in Z563; MIT, pushed 2026-12-18 |
+
+| Z952 | Cysharp/LogicLooper | https://github.com/Cysharp/LogicLooper | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): server loop-action programming model on .NET; keep if it loads in a Unity headless player (probe V51 HL1); MIT, pushed 2026-10-09 |
+
+| Z953 | Cysharp/Multicaster | https://github.com/Cysharp/Multicaster | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): invokes multiple instances or clients transparently; keep if it loads in a Unity headless player (probe V51 HL1); MIT, pushed 2026-12-04 |
+
+| Z954 | Cysharp/MagicOnion.Template.Unity | https://github.com/Cysharp/MagicOnion.Template.Unity | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): template of the MagicOnion Unity and .NET server quick start (Unity 6000.0.36f1, Universal 3D template); example of the client/server setup, reading only; no licence file, pushed 2025-02-13 |
 | V01 | Verify probe batch V01: managed player (Mono and IL2CPP Windows x64), allocation-gc ALLOC-03 to ALLOC-44 | <session scratchpad>/v01 | done | V01.md (15 findings): 15 of 15 entries probed; ALLOC-28 IL2CPP allocates, ALLOC-09 IL2CPP declaration order, ALLOC-20 2019 numbers not reproduced, ALLOC-06 incremental contrast not visible, ALLOC-03 formula 77-85% |
 | V02 | Verify probe batch V02: managed player (Mono and IL2CPP Windows x64), strings-serialization STR-06 to STR-36 plus ALLOC-06, ALLOC-28, ALLOC-42 extras | <session scratchpad>/v02 | done | V02.md (20 findings): STR-06 to STR-36 managed-player probes (16 entries plus the STR-28 decimal extension), fixes.md serialization gap and scriptableobjects-runtime L29, ALLOC-06/28/42 extras; not probed (downloads): STR-31, STR-08 Editor part, COMPAT-26 |
 | V03 | Verify probe batch V03: managed player (Mono and IL2CPP Windows x64), algorithms-collections ALGO-04 to ALGO-40 plus ALGO-11 | <session scratchpad>/v03 | done | V03.md (17 findings): ALGO-04 to ALGO-33 probed on Mono and IL2CPP Master players (ALGO-13 also IL2CPP Release, Burst parts in player jobs), ALGO-11 class E run in four editors (hashes stable except HashCode/ValueTuple); errors: ALGO-09 Ordinal 1.85x, ALGO-13 1.5-3x, ALGO-28 prefilter thresholds, ALGO-29 Mono-only numbers, ALGO-33 player reads, ALGO-07 Mono at 1M; ALGO-40 not started (approved, no download yet); done: ALGO-40 ran in V04 (V04-F04) |
