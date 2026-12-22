@@ -10,6 +10,18 @@ motion vectors) and vendor upscaler rules.
 - URP 17.7 TAA C#: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/TemporalAA.cs` and callers (`UniversalAdditionalCameraData.cs`, `UniversalRenderPipeline.cs`, `ScriptableRenderer.cs`, `ShaderLibrary/Core.hlsl`, `Passes/MotionVectorRenderPass.cs`) (retrieved 2026-12-22; revision URP 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
 - Core 17.7 STP and upscaler framework: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STP.cs`, `STP/STPIUpscaler.cs`, `Upscaling/IUpscaler.cs`, `Utilities/FSRUtils.cs`, `Common/DynamicResolutionHandler.cs`, URP `Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs` (retrieved 2026-12-22; revision core 17.7.0 sha1 a871c69; licence Unity Companion License; status done)
 - HDRP 17.7 TAA settings and shader: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/Camera/HDAdditionalCameraData.cs`, `Runtime/RenderPipeline/Camera/HDCamera.cs`, `Runtime/PostProcessing/Shaders/TemporalAntiAliasing.shader`, `Runtime/RenderPipeline/HDStencilUsage.cs` (retrieved 2026-12-22; revision HDRP 17.7.0; licence Unity Companion License; status partial: settings and keywords only)
+- AMD FSR 2 manual (GPUOpen, FidelityFX SDK): https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_super-resolution-temporal/ (retrieved 2026-12-22; revision as served; licence SDK MIT, doc text AMD; status done)
+- AMD FSR SDK repo docs `Kits/FidelityFX/docs/techniques/super-resolution-upscaler.md` (FSR 3.1.6): https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK (retrieved 2026-12-22; revision 7539ae8, SDK 2.4.0; licence MIT; status partial: placement, reactivity, tunables)
+- AMD FidelityFX CAS manual: https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_contrast-adaptive-sharpening/ (retrieved 2026-12-22; licence not stated on page; status done, thin)
+- NVIDIA DLSS Programming Guide: https://github.com/NVIDIA/DLSS/blob/9981c6350dc58c0ce21f024fd65e31e851c31689/doc/DLSS_Programming_Guide_Release.pdf (retrieved 2026-12-22; revision dated 31 March 2026, commit 9981c63; licence NVIDIA proprietary, read only; status partial: sec. 2.2, 3.1, 3.5-3.7, 3.13, 3.15; execution-time table not extractable from the text layer)
+- Apple MetalFX documentation: https://developer.apple.com/documentation/metalfx and the MTLFXTemporalScaler, MTLFXTemporalScalerDescriptor, MTLFXSpatialScaler pages (retrieved 2026-12-22; licence Apple, all rights reserved; status done)
+- Core 17.7 vendor upscalers: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Upscaling/{DLSSIUpscaler,MetalFXTemporalUpscaler,MetalFXSpatialUpscaler,IUpscalerOptions}.cs`, `Upscaling/FSR/{FSR2,FSR3,FSR4}IUpscaler.cs`; URP `Runtime/PostProcess.cs`, `Runtime/UniversalRendererRenderGraph.cs`, `Runtime/History/*.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
+- Jimenez, Echevarria, Sousa, Gutierrez, "SMAA: Enhanced Subpixel Morphological Antialiasing", CGF 31(2) 2012: https://www.iryoku.com/smaa/downloads/SMAA-Enhanced-Subpixel-Morphological-Antialiasing.pdf (retrieved 2026-12-22; licence paper (c) the authors, EG and Blackwell; reference code https://github.com/iryoku/smaa at 71c806a is MIT-style; status done)
+- Catlike Coding, Custom SRP "FXAA": https://catlikecoding.com/unity/tutorials/custom-srp/fxaa/ (retrieved 2026-12-22; revision Unity 2022.3.5f1 update; licence code MIT-0, text CC BY-NC-SA 4.0; status done, algorithmic reference)
+- Karis, "High Quality Temporal Supersampling", SIGGRAPH 2014 Advances: https://advances.realtimerendering.com/s2014/epic/TemporalAA.pptx (retrieved 2026-12-22; licence (c) Epic Games, read only; status done)
+- Pedersen, "Temporal Reprojection Anti-Aliasing in INSIDE", GDC 2016, and source: https://github.com/playdeadgames/temporal (retrieved 2026-12-22; revision 4795aa0; licence MIT; status done)
+- Salvi, "An Excursion in Temporal Supersampling", GDC 2016: https://developer.download.nvidia.com/gameworks/events/GDC2016/msalvi_temporal_supersampling.pdf (retrieved 2026-12-22; licence (c) NVIDIA, read only; status done)
+- Unity 6.7 manual, STP and motion vectors: https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/change-resolution-scale-urp/stp-upscaler, .../stp-debug-views, https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/motion-vectors and its pages motion-vectors, shader-support, render-pass, troubleshooting (retrieved 2026-12-22; revision 6000.7 online manual; licence Unity documentation terms; status done)
 
 ## Findings
 
@@ -173,13 +185,13 @@ motion vectors) and vendor upscaler rules.
 - Topics: temporal, upscaling, unity-compat, bandwidth
 - Claim: for upscalers that ask for one (STP, FSR 2 and 3, MetalFX Temporal), URP renders "Upscaler Reactive Mask" by comparing the Opaque Texture (before transparents) with the color before post: an R8 texture for color-mask upscalers, or a depth-stencil target with bit 0x1 for STP. Options: scale, threshold, binary value, component max; HDR input is tonemapped first. It is skipped with a warning when Opaque Texture is off or Opaque Downsampling is not None. HDRP instead marks materials with "Exclude from Temporal Upscalers and Anti-aliasing" (stencil bit 1<<1), which its TAA reads.
 - Mechanism: pixels changed by transparents are where motion vectors are wrong, so the mask tells the upscaler to trust the current frame there.
-- Conditions: costs the Opaque Texture copy (if not already needed) plus one render-size pass reading two textures; worth it when particles, glass or VFX ghost. The old `StpPostProcessPass` path left the stencil unsupported; it is obsolete since 6000.3.
+- Conditions: costs the Opaque Texture copy (if not already needed), a "Copy cameraColor for Upscalers" full-screen copy at the start of post (a new texture of the camera color format), plus one render-size pass reading two textures; worth it when particles, glass or VFX ghost. The old `StpPostProcessPass` path left the stencil unsupported; it is obsolete since 6000.3.
 - Applies to: URP, HDRP; all GPUs; APIs supported by each upscaler.
 - Unity 6.7: built in (URP Asset Reactive Mask with Opaque Texture on; HDRP material option).
 - Implementation: enable Opaque Texture and set Opaque Downsampling None only on tiers using a temporal upscaler with Reactive Mask.
 - Verify: Render Graph Viewer "Upscaler Reactive Mask" pass and its R8 or stencil target; image diff on particles in motion.
 - Evidence: E4 (source).
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:226-262`, `:317-400`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STPIUpscaler.cs:96`, `:160-168`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/StpPostProcessPass.cs:7`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDStencilUsage.cs:27`.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcess.cs:146-152`; `.../Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:226-262`, `:317-400`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STPIUpscaler.cs:96`, `:160-168`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/StpPostProcessPass.cs:7`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDStencilUsage.cs:27`.
 - Overlaps: urp-upscaling.md (Reactive Mask needs Opaque Texture and Opaque Downsampling None): agrees. New: how the mask is built and its cost.
 
 ### TMP-F14: Dynamic resolution: URP TAA refuses it; STP keeps history only under hardware DRS; any software Render Scale change resets history
@@ -292,11 +304,11 @@ motion vectors) and vendor upscaler rules.
 - Mechanism: rectification assumes the neighbourhood represents the pixel; a wide pre-filter of aliased input breaks that assumption every frame.
 - Conditions: custom effects inserted before TAA should be low-pass at most 3x3 or be temporally stable themselves; effects that read depth after TAA (fog, outlines) see jittered depth and may shimmer at edges.
 - Applies to: all pipelines; all GPUs; all APIs.
-- Unity 6.7: URP fixed order (TAA after DoF per UDC-F15, which matches the risk Karis describes for DoF); HDRP has a material exclude-from-TAA flag (TMP-F13); URP has no responsive stencil for TAA (only for STP via the reactive mask).
+- Unity 6.7: URP fixed order Stop NaN, SMAA, DoF, temporal upscaler or TAA, motion blur, Panini, bloom, uber: DoF runs before TAA, the case Karis warns flickers (URP's Bokeh DoF is half resolution, URS-F12); HDRP has a material exclude-from-TAA flag (TMP-F13); URP has no responsive stencil for TAA (only for STP via the reactive mask).
 - Implementation: inject edge or depth-based custom effects after post where possible, or sample depth with a 2x2 min to reduce jitter shimmer.
 - Verify: static camera, look for edge shimmer in custom depth effects with TAA on versus off.
 - Evidence: E2 (UE4 talk).
-- Sources: Karis, "High Quality Temporal Supersampling", SIGGRAPH 2014 Advances in Real-Time Rendering, https://advances.realtimerendering.com/s2014/epic/TemporalAA.pptx, slides 37-41, 48-49 and notes (retrieved 2026-12-22; licence (c) Epic Games, read only).
+- Sources: Karis, "High Quality Temporal Supersampling", SIGGRAPH 2014 Advances in Real-Time Rendering, https://advances.realtimerendering.com/s2014/epic/TemporalAA.pptx, slides 37-41, 48-49 and notes (retrieved 2026-12-22; licence (c) Epic Games, read only); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcess.cs:154-189`.
 - Overlaps: none in existing knowledge: new.
 
 ### TMP-F23: Clamp shape and anti-flicker: average the 3x3 and plus-shaped boxes, clip instead of clamp, and lower the blend factor when history is near the box edge
@@ -338,8 +350,101 @@ motion vectors) and vendor upscaler rules.
 - Sources: Salvi, "An Excursion in Temporal Supersampling", GDC 2016, https://developer.download.nvidia.com/gameworks/events/GDC2016/msalvi_temporal_supersampling.pdf, slides 21-25, 39-53 notes (retrieved 2026-12-22; licence (c) NVIDIA, read only).
 - Overlaps: URS-F15 agrees (URP intersects variance and min/max boxes).
 
+### TMP-F26: URP motion-vector cost and correctness rules: camera pass is fixed cost, object draws scale with movers, ForceNoMotion and Shader Graph motion modes draw every frame
+- Topics: temporal, motion-blur, cpu, unity-compat
+- Claim: Unity manual: the MotionVectors pass runs only when TAA, motion blur or a custom pass requests it, at `BeforeRenderingPostProcessing`. Camera motion is one full-screen pass from depth and the two camera matrices (fixed cost). An object gets a draw when its shader has a MotionVectors pass and it is skinned, or its model matrix changed, or the material enables the pass (Alembic Motion Vectors, Shader Graph Additional Motion Vectors Time-Based or Custom), or it is `ForceNoMotion` (a draw every frame to write zeros). Time-Based and Custom draw every frame even when stationary, unless the renderer is Camera Motion Only. Only opaque and alpha-clipped materials are supported. An object moving with a camera that follows it (a car) needs Per Object Motion, or camera motion vectors make it smear. Vectors are UV offsets; URP's upscaler input declares NDC, previous-to-current, unjittered.
+- Mechanism: each object draw re-transforms the mesh with current and previous matrices (and skinning data), so many movers add draw calls and vertex work.
+- Conditions: use ForceNoMotion only where needed (it is not free); keep Time-Based motion for actually animated vertices; transparents and particles need a reactive mask instead.
+- Applies to: URP; all GPUs; all APIs.
+- Unity 6.7: built in (Renderer Motion Vectors property, `RenderParams.motionVectorMode`, Shader Graph Additional Motion Vectors, `ScriptableRenderPassInput.Motion`).
+- Implementation: custom passes that need vectors call `ConfigureInput(ScriptableRenderPassInput.Motion)` (or the Render Graph equivalent) instead of rendering their own.
+- Verify: Frame Debugger MotionVectors pass draw count; Rendering Debugger motion vector view; STP Shaped Absolute Input Motion view.
+- Evidence: E1 (Unity 6.7 manual); E4 (URP pass queue range and upscaler IO).
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/motion-vectors/motion-vectors, .../motion-vectors/shader-support, .../motion-vectors/render-pass, .../motion-vectors/troubleshooting (retrieved 2026-12-22); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:100-102`.
+- Overlaps: TMP-F12 (source view) agrees; gpu-load.md (TAA needs motion vectors): agrees. New: cost rules.
+
+### TMP-F27: Sharpening after TAA: URP's TAA "Contrast Adaptive Sharpening" is RCAS in FinalPost and can add a full-screen pass; HDRP offers in-TAA, post and CAS modes
+- Topics: temporal, antialiasing, upscaling, uber
+- Claim: rectification and resampling soften TAA output; renderers add a sharpening pass (Laplacian, or adaptive sharpening that avoids out-of-gamut colors). URP: TAA Contrast Adaptive Sharpening > 0 runs FSR 1 RCAS (5 loads, cross) in FinalPost; it is skipped when the active upscaler sharpens itself (FSR 2/3 sharpness setting; STP sharpens internally), and it is one of the triggers that make FinalPost run (with FXAA and non-linear upscale filters). HDRP: `taaSharpenMode` LowQuality (inside TAA), PostSharpen (separate pass) or ContrastAdaptiveSharpening (separate CAS pass), plus history sharpening (default 0.35) and Ringing Reduction, which "will incur a small additional cost" when not 0. AMD CAS: low-overhead adaptive sharpening with optional upsampling, expects linear input or a declared color-space conversion (no cost figures published).
+- Mechanism: in URP, if FinalPost would not otherwise run, enabling TAA sharpening adds one full-screen read and write at output size.
+- Conditions: on bandwidth-bound mobile, prefer no sharpening or fold it into an existing final pass; sharpening amplifies TAA flicker and ringing on high-contrast edges.
+- Applies to: URP, HDRP; all GPUs; all APIs.
+- Unity 6.7: built in (URP camera TAA Contrast Adaptive Sharpening; HDRP camera TAA Sharpen Mode).
+- Implementation: none.
+- Verify: Frame Debugger: a FinalPost draw appears when sharpening goes from 0 to above 0 with no FXAA.
+- Evidence: E4 (URP and HDRP source); E2 (survey sec. 6.1.2); E1 (AMD CAS page).
+- Sources: survey sec. 6.1.2; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcess.cs:268-280`; `.../Runtime/UniversalRendererRenderGraph.cs:1664-1672`; `.../Runtime/Passes/PostProcess/FinalPostProcessPass.cs:162`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/Camera/HDAdditionalCameraData.cs:284-334`; https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_contrast-adaptive-sharpening/.
+- Overlaps: UDC-F18 (CAS overridden by FSR or STP): agrees; URS-F19 (RCAS in FinalPost): agrees. New: the extra pass trigger.
+
+### TMP-F28: STP configures itself per platform; its six debug views are documented, but the 6.7 IUpscaler path passes no debug target
+- Topics: upscaling, temporal, measurement, mobile, unity-compat
+- Claim: Unity manual: STP uses higher-quality filtering and extra deringing on PCs and consoles, cheaper filtering on mobile, with no per-platform setting; it needs Shader Model 5.0 compute and not OpenGL ES, and enables TAA implicitly. Debug views (Rendering Debugger > Rendering > Map Overlays > STP): Clipped Input Color, Log Input Depth, Reversible Tonemapped Input Color, Shaped Absolute Input Motion (motion vector errors), Motion Reprojection (ghosting and flicker), Sensitivity (green: motion STP cannot predict, red: pixels excluded from TAA). In the 17.7 source, `STPIUpscaler` sets `config.debugView = nullHandle` with a TODO, and the old `StpPostProcessPass` that wired the debug index is obsolete and not constructed.
+- Mechanism: the mobile path is `STP_TAA_Q 0` and 16-bit math (URS-F16).
+- Conditions: if the views show nothing in a 6.7 player or editor, diagnose with Frame Debugger and the Rendering Debugger motion vector view instead.
+- Applies to: URP; compute-capable GPUs; not GLES.
+- Unity 6.7: built in (STP); debug views possibly non-functional (unverified at runtime).
+- Implementation: none.
+- Verify: enable an STP debug view in a 6.7 project with STP active and check whether the overlay changes (probe candidate).
+- Evidence: E1 (manual); E4 (source shows no debug target).
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/change-resolution-scale-urp/stp-upscaler, https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/change-resolution-scale-urp/stp-debug-views (retrieved 2026-12-22); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STPIUpscaler.cs:170-172`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/StpPostProcessPass.cs:7-15`; `.../Runtime/StpUtils.cs:134`; `.../Runtime/Debug/DebugDisplaySettingsRendering.cs:240-246`.
+- Overlaps: post-processing.md (STP needs SM 5.0, not GLES): agrees.
+
+### TMP-F29: Spatial versus temporal upscaling: spatial needs anti-aliased input and keeps all post at render size; temporal needs motion vectors, jitter and history but is the AA
+- Topics: upscaling, temporal, antialiasing, bandwidth
+- Claim: spatial upscalers (bilinear, FSR 1 EASU plus RCAS, MetalFX Spatial) have no history, no motion vectors and no jitter; they run at the end of post, so every effect works on render-size pixels; their input must already be anti-aliased (URP runs FXAA in ScalingSetup before EASU) and perceptual. Temporal upscalers (STP, FSR 2 to 4, DLSS, MetalFX Temporal) reconstruct detail from jittered frames and replace TAA, but cost a display-size pass, history memory (TMP-F10, F19), correct motion vectors for every opaque object, a reactive mask for transparents, and push later post effects to display size. In URP, only spatial upscalers coexist with hardware dynamic resolution, MSAA and camera stacking.
+- Mechanism: temporal reconstruction gains samples over time; spatial reconstruction only sharpens edges it can see.
+- Conditions: pick spatial on low-end mobile or GLES, with MSAA forward rendering, camera stacks, or when motion vectors are unreliable; pick temporal when texture and geometry detail at low render scale matters and the frame can absorb the upscaler's fixed display-size cost.
+- Applies to: URP (HDRP similar); all GPUs; temporal ones need compute.
+- Unity 6.7: built in (Upscaler Priority list).
+- Implementation: choose per quality tier; keep the spatial fallback in the priority list (urp-upscaling).
+- Verify: Render Graph Viewer pass list and sizes per upscaler; GPU time at the same output resolution.
+- Evidence: E1 (AMD, Apple); E2 (survey sec. 5 and 7); E4 (URP gates, TMP-F14, URS-F20).
+- Sources: survey sec. 5, 7; FidelityFX SDK `super-resolution-upscaler.md` at 7539ae8; Apple MetalFX overview; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/FrameData/UniversalCameraData.cs:477-490`; `.../Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:50-66`.
+- Overlaps: urp-upscaling.md and UDC-F15: agree. New: decision conditions in one place.
+
+### TMP-F30: Ghosting and flicker triage in URP: map the symptom to the input before touching TAA settings
+- Topics: temporal, antialiasing, measurement
+- Claim: from the sources above: ghost trail behind a moving object over detailed background (false negative): enable dilation (Quality Low or above), lower Base Blend Factor or Variance Clamp Scale, or use an upscaler with rejection; smear on a specific object: missing or wrong motion vectors (check MotionVectors pass membership, Per Object Motion for camera-attached objects, Time-Based or Custom motion for vertex animation); trails on particles and glass: reactive mask (temporal upscalers) or HDRP exclude flag, none for URP TAA; flicker on thin static geometry (false positive): raise Variance Clamp Scale, lower Jitter Scale, prefilter specular or geometry, avoid negative mip bias on high-frequency textures; ghost after a cut: `resetHistory`; blur in motion: High or Very High (bicubic history) or sharpening; aliasing pops when resolution changes: stop changing Render Scale often.
+- Mechanism: false negatives come from bad motion data or too-wide boxes; false positives from aliasing the 3x3 box cannot represent (survey sec. 6.3).
+- Conditions: every knob trades ghosting against flicker; fix inputs (motion vectors, masks, pre-filtered content) first because they cost nothing in the TAA pass.
+- Applies to: URP primarily; HDRP equivalents named.
+- Unity 6.7: built in knobs as named.
+- Implementation: none.
+- Verify: STP debug views where available; frame-by-frame capture; Rendering Debugger motion vectors.
+- Evidence: E2 and E4 (synthesis of TMP-F02 to F14, F22 to F26; no new measurement).
+- Sources: as in the findings named.
+- Overlaps: gpu-load.md (TAA may ghost): agrees and extends.
+
+### TMP-F31: Custom temporal effects in URP can request camera history through `UniversalCameraData.historyManager` instead of managing their own buffers
+- Topics: temporal, render-graph, unity-compat
+- Claim: URP exposes `UniversalCameraData.historyManager` (`UniversalCameraHistory`) with `RequestAccess<T>()`, `GetHistoryForRead<T>()` and `GetHistoryForWrite<T>()`; `CameraHistoryItem` subclasses own per-camera RTHandles; built-in `RawColorHistory` (pre-post linear color, MSAA resolved, XR supported) and `RawDepthHistory` are already used by URP's screen space reflections. History follows the camera lifetime and is released when no pass requests it.
+- Mechanism: one shared history avoids each feature copying color into its own persistent texture.
+- Conditions: requesting RawColorHistory makes URP keep and copy a full-resolution color history every frame: pay it only when a feature reads it; a custom item should double buffer to avoid a copy pass (TMP-F10). Use the TAA frame index and `resetHistory` signals so custom history resets with TAA.
+- Applies to: URP; all GPUs; all APIs.
+- Unity 6.7: built in (public API); custom item types are custom code.
+- Implementation: in a renderer feature, `cameraData.historyManager.RequestAccess<RawColorHistory>()` during setup, read the previous frame texture in the pass.
+- Verify: Render Graph Viewer imported history textures; Memory Profiler for the extra full-size targets.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/FrameData/UniversalCameraData.cs:172`; `.../Runtime/History/RawColorHistory.cs:6-14`; `.../Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/ScreenSpaceReflectionPass.cs:339-340`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Camera/CameraHistory.cs:10-103`.
+- Overlaps: none in existing knowledge: new (URR domain may hold the runtime detail).
+
 ## Rejected
+- "TAA is always more expensive than SMAA" or the reverse: no source supports a fixed order; UE4 TAA at 1080p (0.14 ms, RTX 2080 Ti) and SMAA 1x (1.02 ms, GTX 470) are on different GPUs and eras (TMP-F01, F20).
+- "Spatial upscalers can replace AA": they need anti-aliased input (Apple, URP ScalingSetup; TMP-F18, F29).
+- DLSS per-preset execution times from the programming guide: the PDF text layer scrambles the table, so no figure is kept.
+- Depth-based disocclusion as a robust fix for ghosting: the survey and INSIDE both report it brittle (misses shading changes, threshold itself ghosts); kept only as one input (TMP-F06, F24).
 
 ## Open questions
+- STP debug views in 6.7: does the Rendering Debugger STP overlay show anything with the IUpscaler path, given `config.debugView = nullHandle` (TMP-F28)? Probe candidate; possible doc or bug report.
+- Unity's default IUpscaler and STP mip bias is `log2(render/display)` while DLSS, FSR 2 to 4 use an extra -1 (TMP-F16): intended STP tuning or an oversight? Image and GPU-time A/B at Render Scale 0.5 would settle it.
+- Unity's DLSS jitter gives 8 phases at DLAA (ratio 1), below the DLSS guide summary's "at least 16" (TMP-F16): visible effect unknown.
+- Unity's reactive mask binary value default 1.0 versus AMD's recommended maximum of about 0.9 (TMP-F15): does it matter in threshold mode?
+- Cost of URP TAA's Copy History pass versus a ping-pong history on tile GPUs (TMP-F10): measurable in the planned GPU probes.
+- GPU cost of URP TAA per Quality level, STP, FSR 1 and SMAA on the probe GPU at 1080p and 4K (no Unity 6.7 measurement exists yet; E5 gap).
 
 ## Discovered sources
+- Yang, Nehab, Sander, Sitthi-amorn, Lawrence, Hoppe, "Amortized Supersampling", SIGGRAPH Asia 2009: https://hhoppe.com/supersample.pdf (resampling blur analysis, adaptive alpha bounds; survey reference YNS09).
+- Lottes, "FXAA" whitepaper (NVIDIA, 2009) and FXAA 3.11 header notes: https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/FXAA_WhitePaper.pdf (preset definitions, luma-in-alpha guidance; URS covers the 3.11 code).
+- Jimenez, "Filmic SMAA: Sharp Morphological and Temporal Antialiasing", SIGGRAPH 2016 Advances: https://advances.realtimerendering.com/s2016/ (5-tap Catmull-Rom history used by URP, flicker contrast tracking).
+- Xu, "Temporal Antialiasing in Uncharted 4", SIGGRAPH 2016 Advances: https://advances.realtimerendering.com/s2016/ (dilated stencil masks for ghost-prone materials).
+- Unity HDRP 17.7 manual, TAA and DLSS/FSR pages (HDRP exclude-from-TAA material option, anti-ghosting settings) for a later HDRP pass.
