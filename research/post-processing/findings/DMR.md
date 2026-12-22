@@ -18,6 +18,9 @@
 - Unity HDRP 17.7 distortion and URP opaque texture downsampling: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.RenderGraph.cs`, `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
 - McGuire and Mara, "Efficient GPU Screen-Space Ray Tracing", JCGT 3(4) 2014: https://jcgt.org/published/0003/04/04/paper.pdf (retrieved 2026-12-22 as PDF into a scratchpad folder, text extracted, nothing executed; revision as published; licence CC BY-ND 3.0; status done)
 - Unity URP 17.7 decals and fog include: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/DecalRendererFeature.cs`, `ShaderLibrary/Fog.hlsl` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
+- NVIDIA nvpro-samples gl_ssao (HBAO classic vs cache-aware deinterleaved): https://github.com/nvpro-samples/gl_ssao (retrieved 2026-12-22; revision default branch README; licence Apache-2.0; status done)
+- Unity URP 17.7 AO shaders and HDRP 17.7 SSR: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/Utils/GTAO.compute`, `ShaderLibrary/SSAOCommon.hlsl`, `ShaderLibrary/SSAO.hlsl`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/ScreenSpaceLighting/ScreenSpaceReflections.compute` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
+- NVIDIA GraphicsSamples (task source): https://github.com/NVIDIAGameWorks/GraphicsSamples (retrieved 2026-12-22; HTTP 404, repository no longer public; status not available)
 
 ## Findings
 
@@ -314,8 +317,73 @@
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl:5-9`; `.../ShaderLibrary/Fog.deprecated.hlsl:45`, `:213-219`.
 - Overlaps: URS-F03 (UberPost composition) for folding; ARC domain for tile stores.
 
+### DMR-F25: Deinterleaved AO halved the HBAO pass at 1080p on a Quadro M6000 (2434 to 1264 us); the gain grows with radius and resolution
+- Topics: screen-space, bandwidth, downsampling
+- Claim: NVIDIA's gl_ssao sample (Apache-2.0) stores linear depth in 16 quarter-resolution layers, one per direction of the 4x4 jitter pattern, runs HBAO per layer, then reinterleaves. GL timer queries at 1920x1080, no MSAA, Quadro M6000: classic total 2434 us (AO calc 2177, blur 198) vs cache-aware 1264 us (deinterleave 93, view normals 76, AO calc 762, reinterleave 100, blur 167). The sample states the technique pays off on larger AO radii or higher resolutions; at its 720p default the difference is smaller. HBAO+ uses the same interleaved idea without a random texture.
+- Mechanism: a random-rotation kernel makes neighbouring threads fetch far-apart texels (cache thrash); within one layer all threads share one rotation, so fetches are coherent. The extra deinterleave and reinterleave passes are cheap full-screen copies.
+- Conditions: helps large-radius, sample-heavy AO on desktop GPUs; small radii or low resolution may not repay the two extra passes; on tile-based GPUs each extra pass is a store and reload (ARC domain).
+- Applies to: all pipelines; desktop (measured on NVIDIA workstation GPU); OpenGL (sample), any API in principle.
+- Unity 6.7: custom implementation needed (URP and HDRP AO do not deinterleave; F08 for CACAO).
+- Verify: GPU time of the AO pass with and without deinterleaving at the target radius and resolution; cache hit rate counters.
+- Evidence: E2 (vendor sample measurements; driver not stated).
+- Sources: https://github.com/nvpro-samples/gl_ssao (README, performance table).
+- Overlaps: shader topic texture-sampling (shader-gpu-knowledge branch) on cache locality; none in rendering-engine/.
+
+### DMR-F26: Cheapest work is skipped work: sky, distance, stencil and depth-bounds early-outs in Unity's screen-space passes
+- Topics: screen-space, compute, unity-compat
+- Claim: URP GTAO and SSAO skip a pixel (write no occlusion) when its depth is the far plane or sky, or its eye depth exceeds Falloff Distance, and ignore sky samples; the bilateral blur kernels return early outside the downsampled size. HDRP SSR tests a per-pixel stencil bit marking surfaces that receive SSR and skips the rest (a coarse per-tile HTILE stencil path exists but is compiled off, `USE_COARSE_STENCIL 0`). Bend SSS culls pixels outside the light's depth bounds per wave; HDRP motion blur early-outs per wave (F10); FidelityFX DoF copies in-focus tiles (F02).
+- Mechanism: per-pixel branches save ALU and fetches but not the wave's slot unless the whole wave agrees; tile-level or wave-uniform decisions (WaveActiveAllTrue, tile lists plus indirect dispatch) turn skipped pixels into skipped waves.
+- Conditions: early-outs pay most where large coherent regions qualify (sky, distant terrain, matte floors); scattered qualifying pixels give divergence and little gain. Lowering URP AO Falloff Distance therefore cuts cost in open scenes with distant geometry.
+- Applies to: URP, HDRP; all GPUs; wave intrinsics where noted.
+- Unity 6.7: built in as listed; custom passes should add sky and distance tests themselves.
+- Verify: GPU time with the camera facing the sky vs a wall; RGP or Nsight wave occupancy.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/ShaderLibrary/SSAOCommon.hlsl:208-211`; `.../Shaders/Utils/GTAO.compute:8-15`, `:155-190`, `:213-217`; `.../ShaderLibrary/SSAO.hlsl:365-368`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/ScreenSpaceLighting/ScreenSpaceReflections.compute:96-109`, `:324-353`.
+- Overlaps: urp-ao-ssr.md (lower Radius and Falloff Distance) agrees and gains the reason.
+
+### DMR-F27: HDRP SSR: stencil-gated 8x8 trace on a Hi-Z mip chain, hit colour from the previous frame's colour pyramid, approximate or accumulated (PBR) mode
+- Topics: screen-space, temporal, unity-compat
+- Claim: HDRP SSR traces in an 8x8 compute kernel only where the SSR stencil bit is set, samples hits from last frame's colour pyramid at a mip chosen by roughness (reprojected UV), and has two modes: `SSR_APPROX` (single sample, roughness via mip blur) and PBR accumulation (reprojection plus accumulation kernels with world-speed rejection variants: none, hard threshold, smooth).
+- Mechanism: reusing the previous frame's colour pyramid avoids a separate blur of the current frame; accumulation converges stochastic rays over frames.
+- Conditions: accumulation ghosts on moving reflectors (speed rejection trades ghosting for noise); approximation is cheaper and stable but less accurate for rough surfaces. Reflections of the current frame's changes lag one frame.
+- Applies to: HDRP; desktop, console; compute.
+- Unity 6.7: built in (HDRP Screen Space Reflection override: Tracing mode, Minimum Smoothness, Max Ray Steps, accumulation settings).
+- Verify: HDRP profiler markers for SSR tracing, reprojection and accumulation; image diff of moving reflectors per rejection mode.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/ScreenSpaceLighting/ScreenSpaceReflections.compute:8-32`, `:269-276`, `:324-353`.
+- Overlaps: post-processing.md HDRP SSR bullet (Minimum Smoothness, Max Ray Steps) agrees.
+
+### DMR-F28: When to skip a screen-space effect entirely (per-effect gates)
+- Topics: screen-space, dof, motion-blur, cpu
+- Claim (synthesis of the findings above): DoF: skip when the CoC limit is under half a pixel everywhere (F01-F02) or no focus change is wanted; near-only or far-only via the CoC limit. Motion blur: skip when camera and object velocities stay below 0.5 px (F09-F10), and on cuts. AO: Intensity, Radius or Falloff Distance 0 makes the URP override inactive (F12); skip on unlit or baked-AO-heavy views. SSR: skip when no visible material is above Minimum Smoothness (F06-F07); reflection probes cover the rest. Contact or screen-space shadows: skip lights whose screen footprint is tiny; skip at low quality tiers. Light shafts: skip when the light is off screen or behind the camera (F16). Distortion: skip when no distortion renderer is visible (F18). Outlines: skip when nothing is selected (F17).
+- Mechanism: a skipped pass removes its targets, copies and prepasses (depth-normals, motion vectors, opaque copy) as well as its ALU; Render Graph culls passes whose outputs nobody reads.
+- Conditions: gates need hysteresis to avoid popping (fade intensity before disabling); custom URP passes are not gated automatically (UDC-F03, UDC-F04).
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built-in gates where named (Volume IsActive, Render Graph culling); custom checks otherwise.
+- Verify: Render Graph Viewer shows the pass and its prepass gone; GPU frame time.
+- Evidence: E0 (synthesis), built on E1-E4 findings cited.
+- Sources: DMR-F01 to F18; UDC-F03, UDC-F04.
+- Overlaps: post-processing.md ("use as few effects as possible") agrees and gains concrete gates.
+
 ## Rejected
+- NVIDIA GraphicsSamples as a source: repository returns HTTP 404 (also NVIDIAGameWorks/D3DSamples); replaced by nvpro-samples gl_ssao (F25).
+- Golus, "The Quest for Very Wide Outlines" figure "10 px brute-force outline about 2.7 ms at 1080p on an RTX 2080 Super": seen only in a search-engine summary; the article (bgolus.medium.com) returned HTTP 403, so the figure is not recorded as a finding.
+- "Low turns on SSAO Downsample" (urp-ao-ssr.md) as a complete statement: source shows Medium also downsamples (F12).
 
 ## Open questions
+- URP AO: does the shipped Medium preset (Downsample on) match the 6.7 manual's preset table? UDC should check; if the manual says only Low, one of them is wrong (candidate for bug-reports.md).
+- URP SSR Hierarchical vs Linear at equal steps: at which resolution and ray length does the per-frame depth pyramid pay off? Needs a PRB probe (GTX 1080 Ti, D3D12) at Balanced vs High Quality.
+- URP Volumetric Fog cost per froxel setting (12.5% x 64 slices vs 25% x 128) and with Directional Only: PRB probe candidate.
+- Does URP GTAO "Low" depth source Depth (no DepthNormals) really avoid the depth-normals prepass in GTAO mode? The existing topic says GTAO always runs it; verify in GTAOPass.cs renderer input requirements or the Render Graph Viewer.
+- HDRP SSR `USE_COARSE_STENCIL 0`: why is the per-tile HTILE path off (correctness or platform)? Not documented.
+- Jimenez 2014 DoF and motion blur specifics (scatter-as-you-gather, tile sizes, timings on console) remain unread: the only hosted file is a 407.8 MB PPTX.
 
 ## Discovered sources
+- Jimenez, "Next Generation Post Processing in Call of Duty: Advanced Warfare", SIGGRAPH 2014: https://www.iryoku.com/downloads/Next-Generation-Post-Processing-in-Call-of-Duty-Advanced-Warfare-v18.pptx (407.8 MB PPTX, not fetched because of size; awaiting coordinator approval; DoF and motion blur scatter-as-you-gather, transparency handling)
+- Guertin, McGuire, Nowrouzezahrai, "A Fast and Stable Feature-Aware Motion Blur Filter", HPG 2014 (follow-up to F09; not fetched; URL not verified)
+- Abadie, "A Life of a Bokeh", SIGGRAPH 2018 Advances (cited by FidelityFX DoF for the far-field ring gather; deck not fetched; URL not verified)
+- Stachowiak, "Stochastic Screen-Space Reflections", SIGGRAPH 2015 Advances (Frostbite; basis of SSSR; deck not fetched; URL not verified)
+- Sousa, "CryEngine 3 Graphics Gems", SIGGRAPH 2013 (DoF and motion blur; deck not fetched; also listed by URS)
+- Uludag, "Hi-Z Screen-Space Cone-Traced Reflections", GPU Pro 5 (book chapter, not freely hosted)
+- Intel ASSAO article: https://www.intel.com/content/www/us/en/developer/articles/technical/adaptive-screen-space-ambient-occlusion.html (basis of CACAO; not fetched)
+- NVIDIA Deinterleaved Texturing sample page: https://docs.nvidia.com/gameworks/content/gameworkslibrary/graphicssamples/d3d_samples/deinterleavedtexturingsample.htm (whitepaper link; not fetched)
