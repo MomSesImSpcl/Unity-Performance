@@ -280,6 +280,104 @@ as Unity's claims, not as measurements of ours.
 - Sources: as above; MiniEngine: https://github.com/Microsoft/DirectX-Graphics-Samples (MIT)
 - Overlaps: none.
 
+### UGS-F20: Shader Graph Branch and Switch nodes compute every input; they only select
+- Topics: shader-graph, control-flow
+- Claim: the Branch node generates a function whose body is `Out = Predicate ? True : False;`, and the 17.7.0 docs state both sides are evaluated. The Switch node emits `[branch] if / else if` chains, but its case values arrive as function arguments that the caller has already computed. Upstream node code is emitted in order before the call, so no logic node skips work. Branch On Input Connection is different: it resolves at compile time in Sub Graphs.
+- Mechanism: generated node code is straight-line; the branch sits inside a helper after all inputs exist. The HLSL compiler may still sink or remove code, but nothing guarantees it.
+- Conditions: to skip expensive work per pixel, put both the condition and the costly code inside one Custom Function with an `if`, or use a keyword (variant) instead.
+- Applies to: all targets; all stages.
+- Unity 6.7: available as is (com.unity.shadergraph 17.7.0).
+- Implementation: Custom Function body `if (mask > 0) { result = Expensive(uv); } else { result = 0; }`.
+- Correctness: a dynamic `if` around texture sampling with implicit derivatives needs uniform control flow or `SAMPLE_TEXTURE2D_LOD/GRAD`.
+- Verify: View Generated Shader on the asset; GPU profiler.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Data/Nodes/Utility/Logic/BranchNode.cs Unity_Branch`, `SwitchNode.cs`; `Documentation~/Branch-Node.md`, `Branch-On-Input-Connection-Node.md`).
+- Sources: as above
+- Overlaps: `knowledge/authoring/shaders-shader-graph.md` ("Prefer a float plus Lerp unless the branch skips real work") is compatible but should say the Branch node never skips work.
+
+### UGS-F21: New Shader Graph keywords generate `if`, not `#if`, so both sides are emitted
+- Topics: shader-graph, compilation-variants
+- Claim: a keyword's "Allow Definition Override" flag (`IsShaderBuildSettingsCompatible`) defaults to true for keywords created in current graphs; graphs serialized before keyword version 2 are upgraded with it false. When true (or when the definition is Dynamic Branch), the keyword is not permutable: the Keyword node emits `x = KW ? on : off` (enum: `if/else if`), and the nodes feeding every entry are generated for every variant. When false, the node emits `#if defined(KW)` and the generator wraps each upstream node in `#if` for the permutations that use it.
+- Mechanism: with a variant definition the keyword is a compile-time constant and the compiler drops the dead side; with Dynamic Branch (or a Shader Build Settings override to it) both sides stay in one program.
+- Conditions: harmless for pure math under variants; a dynamic-branch override keeps both subgraphs' cost and registers. Turn the flag off for keywords that guard heavy or side-effecting nodes (UAV writes, discard in Custom Functions) and must never be overridden.
+- Applies to: all; all stages.
+- Unity 6.7: available as is (Blackboard keyword > Allow Definition Override).
+- Implementation: check the generated code for `#if defined(KW)` vs `KW ?`.
+- Correctness: stripped variants still turn pink at runtime (docs).
+- Verify: View Generated Shader; build log variant counts.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Data/Graphs/ShaderKeyword.cs m_IsShaderBuildSettingsCompatible, IsPermutable`; `Data/Nodes/Utility/KeywordNode.cs GenerateNodeCode`; `Generation/Processors/GenerationUtils.cs GetPermutationsForNodes`; `Documentation~/Keywords-reference.md`).
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/shader-build-settings.md` (Keyword Declaration Overrides) agrees and lacks this codegen detail; `knowledge/authoring/shaders-shader-graph.md` (each Boolean keyword doubles variants) is true only for variant definitions.
+
+### UGS-F22: Shader Graph precision is a text token; "Half" is float on desktop
+- Topics: shader-graph, precision
+- Claim: each node's code is generated with a `$precision` token replaced by `float` or `half` from the node's resolved precision (inherit rules: any Single input wins; Switchable beats Half; nodes without inputs take the graph precision). The output is plain HLSL `half`, so the platform rules of UGS-F01 apply: half only on mobile, Switch or the Unified precision model, float elsewhere. Library helpers exist in `_float`/`_half` pairs for this token (`SafePositivePow_float/_half`, `Eps_half`).
+- Mechanism: text substitution at generation; no per-node precision exists at runtime beyond what the compiler does with `half`/`min16float`.
+- Conditions: setting graph precision to Half pays only on FP16 hardware; keep position, UV and depth nodes Single.
+- Applies to: all; all stages.
+- Unity 6.7: available as is (Graph Settings > Precision; Node Settings; Color Mode > Precision to visualize).
+- Implementation: Graph precision Half, then force Single on world-position and large-UV nodes.
+- Correctness: switching a Sub Graph to Switchable lets the caller decide.
+- Verify: View Generated Shader (look for half/float in node functions); banding check on a mobile device.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Data/Util/PrecisionUtil.cs`, `Generation/Processors/GenerationUtils.cs GenerateDescriptionForNode`; `Documentation~/Precision-Modes.md`; core `Common.hlsl` `_float/_half` helpers).
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/shader-graph-compile-log.md` agrees.
+
+### UGS-F23: Custom Function nodes call `Name_$precision`; files are included, strings are wrapped
+- Topics: shader-graph, unity-compat
+- Claim: the generated call is `FunctionName_float(...)` or `FunctionName_half(...)` depending on the node's precision; outputs are declared as locals first and passed as `out`. File mode adds an include (with pragmas by default) once per graph; String mode generates the function body inline between `// unity-custom-func-begin/end` markers so analytic-derivative codegen skips it. Bare texture and sampler slots pass `.tex` and `.samplerstate`.
+- Mechanism: the suffix lets one HLSL file provide both precisions; a missing `_half` variant fails only when a node resolves to Half.
+- Conditions: always provide both `_float` and `_half` (or a `$precision`-agnostic macro) in shared files.
+- Applies to: all.
+- Unity 6.7: available as is.
+- Implementation: `void Fresnel_float(float3 n, float3 v, out float f) {...}` plus a `_half` twin.
+- Correctness: use `#ifdef SHADERGRAPH_PREVIEW` fallbacks for preview-only gaps (existing knowledge).
+- Verify: switch the node to Half and recompile.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Data/Nodes/Utility/CustomFunctionNode.cs hlslFunctionName, GenerateNodeCode, GenerateNodeFunction`).
+- Sources: as above
+- Overlaps: `knowledge/authoring/shaders-shader-graph.md` (Name_float / Name_half) agrees.
+
+### UGS-F24: Shader Graph prunes nodes per pass; depth and shadow passes compute only alpha and vertex blocks
+- Topics: shader-graph, shader-stages, compilation-variants
+- Claim: for each pass the generator collects only nodes upstream of that pass's valid and active blocks (depth-first from each block). URP's masks give ShadowCaster and DepthOnly passes only Alpha and AlphaClipThreshold in the fragment stage plus Position, Normal and Tangent in the vertex stage, so color, normal-map and emission nodes never reach them. Nodes are not shared across passes or stages: a node feeding both a vertex and a fragment block is generated in both functions, and identical nodes are not merged by the generator.
+- Mechanism: block masks per pass (`CoreBlockMasks.FragmentAlphaOnly`, `Vertex`) drive `NodeUtils.DepthFirstCollectNodesFromNode`.
+- Conditions: keep alpha computation cheap (it runs in every depth and shadow pass when alpha clip is on); reuse one node output instead of duplicating nodes.
+- Applies to: all URP targets.
+- Unity 6.7: available as is.
+- Implementation: drive Alpha from one texture channel, not from the full color chain.
+- Correctness: none.
+- Verify: View Generated Shader, compare the ShadowCaster pass's surface function with the forward one.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Generation/Processors/Generator.cs ProcessStackForPass`; `com.unity.render-pipelines.universal/Editor/ShaderGraph/Targets/UniversalTarget.cs CoreBlockMasks`).
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/shader-graph-compile-log.md` ("graph not connected to the master node is removed") agrees.
+
+### UGS-F25: Shader Graph packs varyings into float vectors, losing half interpolators
+- Topics: shader-graph, shader-stages, precision, memory-layout
+- Claim: the generated `PackedVaryings` struct groups fields by interpolation modifier and bin-packs them first-fit by size into `float4` slots (splitting across slots if needed); every packed field is declared `float{n}` whatever its precision. Fields with system semantics, instancing or fragment-only preprocessor guards are left unpacked. Hand-written URP Lit keeps `half4 tangentWS`, `half fogFactor`, `half3 viewDirTS` in its Varyings. Custom interpolators are capped at 32 channels with project-set warning and error thresholds.
+- Mechanism: varyings cost per-vertex output storage and fragment input bandwidth; on tile-based GPUs that storage is a known cost (MOB domain).
+- Conditions: matters for vertex-heavy mobile content; moving math to the vertex stage via custom interpolators trades ALU for more varyings.
+- Applies to: all Shader Graph targets; vertex and fragment stages.
+- Unity 6.7: available as is; half varyings need hand-written HLSL.
+- Implementation: inspect `PackedVaryings` in generated code; prefer fewer custom interpolators.
+- Correctness: packing never splits a field across interpolation modifiers.
+- Verify: generated code; vendor profiler varying counts.
+- Evidence: E1 (`com.unity.shadergraph/Editor/Generation/Processors/GenerationUtils.cs GeneratePackingLayout`; `com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl Varyings`; `Documentation~/Custom-Interpolators.md`).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F26: URP depth and shadow passes carry the minimum: no color, UV only with alpha test
+- Topics: shaderlab-state, shader-stages
+- Claim: Lit's ShadowCaster pass uses `ColorMask 0`, `ZWrite On`, `ZTest LEqual`; its Varyings hold `positionCS` and a UV only under `_ALPHATEST_ON`; normal bias is applied in the vertex shader; directional shadows clamp z to the near plane ("pancaking", `ApplyShadowClamping`) to keep casters behind the near plane. DepthOnly uses `ColorMask R` and returns `positionCS.z`; DepthNormals and MotionVectors (`ColorMask RG`) are separate passes. Alpha clip runs through `AlphaClip`, which with alpha-to-coverage still clips zero-alpha pixels early.
+- Mechanism: no colour writes and no texture fetch for opaque casters keep these passes vertex- and depth-bound.
+- Conditions: custom shaders that add these passes should copy the minimal pattern; an alpha-tested caster adds a texture fetch and loses early depth benefits from `clip`.
+- Applies to: all URP targets.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/Shaders/Lit.shader`, `ShadowCasterPass.hlsl`, `DepthOnlyPass.hlsl`; `ShaderLibrary/Shadows.hlsl ApplyShadowClamping`; `ShaderVariablesFunctions.hlsl AlphaClip`).
+- Implementation: `UsePass` or include URP's pass files rather than writing new ones.
+- Correctness: every pass must declare the same `UnityPerMaterial` cbuffer for SRP Batcher compatibility (existing knowledge).
+- Verify: Frame Debugger per pass.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: `knowledge/authoring/shaders-urp-hlsl.md` (add ShadowCaster and DepthOnly/DepthNormals passes) agrees.
+
 ## Rejected
 
 ## Open questions
