@@ -74,6 +74,13 @@
   `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
   and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
   batching rewritten from a 6.7 measurement: sprites still batch dynamically.
+- 2.17.10: one measured pick per job: tweens PrimeTween plus a hand easing loop for hot paths
+  (`zero-gc/library-selection-tweens.md`), DI VContainer with its source generator (`zero-gc/library-selection-di.md`,
+  re-timed on 6.7), 2D physics Physics Core 2D. 6000.7.1f1 re-timings for copies and clears, Mono math calls, weak
+  lookups, Burst hash maps, `List<T>` predicate methods, `fixed` loops, await-chain rethrows, analyzer loading, UI
+  Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
+  batch; the remaining Manual links point to 6000.7. New topic `algorithms/weighted-random-picks.md` (weighted
+  random picks moved from `data-structure-costs.md`, plus prefix array against alias table).
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
