@@ -1,5 +1,16 @@
 # Skill structure migration
 
+## Twenty-sixth follow-up: Unity 6.7 target
+
+- 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
+  Unity 6.6 release. `compiler-runtime/unity66-baseline.md` is renamed `unity-baseline.md` (the file names
+  the version) and adds the iOS .NET Preview level. New topics `compiler-runtime/coreclr-player.md` (the
+  experimental CoreCLR desktop player: compile surface, GC, pinning, backend `#if` chains, profiling) and
+  `compiler-runtime/managed-stripping.md` (stripping moved out of `il2cpp-compile-time.md`, plus the 6.7
+  `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
+  `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
+  backends.
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the
