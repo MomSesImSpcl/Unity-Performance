@@ -12,6 +12,10 @@
 - Bend Studio, "Inside Bend: Screen Space Shadows": https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/ (retrieved 2026-12-22; revision page as of retrieval; licence not stated on page; status done, high-level only)
 - Bend Studio screen space shadow GPU header `bend_sss_gpu.h`, read from the copy in ezEngine: https://github.com/ezEngine/ezEngine/blob/dev/Data/Base/Shaders/Pipeline/bend_sss/bend_sss_gpu.h (retrieved 2026-12-22 via GitHub API; revision as vendored there, header "Copyright 2023 Sony Interactive Entertainment"; licence Apache-2.0; status done)
 - Unity HDRP 17.7 contact shadows: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/Shadow/ContactShadows.compute`, `ContactShadows.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
+- Unity URP 17.7 volumetric fog renderer feature: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/Fog/` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
+- Mitchell, "Volumetric Light Scattering as a Post-Process", GPU Gems 3 ch. 13: https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process (retrieved 2026-12-22; revision online edition; licence not stated (book free online); status done)
+- Jump flooding algorithm: https://en.wikipedia.org/wiki/Jump_flooding_algorithm and Rong and Tan project page https://www.comp.nus.edu.sg/~tants/jfa.html (retrieved 2026-12-22; licence CC BY-SA (Wikipedia), "(c) NUS" (project page); status done)
+- Unity HDRP 17.7 distortion and URP opaque texture downsampling: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.RenderGraph.cs`, `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status done)
 
 ## Findings
 
@@ -187,6 +191,54 @@
 - Evidence: E4 (source).
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/Lighting/Shadow/ContactShadows.compute:36`, `:90-109`, `:180-304`; `.../ContactShadows.cs:28-43`, `:69-87`.
 - Overlaps: none in knowledge/.
+
+### DMR-F15: URP 6.7 ships froxel volumetric fog: V-buffer at 12.5% of screen x 64 slices to 64 m, analytic fog beyond, reprojection denoise
+- Topics: screen-space, compute, temporal, unity-compat
+- Claim: the URP Volumetric Fog renderer feature voxelizes fog volumes into a V-buffer (RGBA16F), lights it in compute, filters it and applies it with an R8 opacity target. Volume defaults: Screen Resolution Percentage 12.5 (range 6.25-50), Volume Slice Count 64 (1-512), Cutoff Distance 64 m (past it, analytic height fog), Slice Distribution Uniformity 0.75, Denoising Mode Reprojection (None, Reprojection, Gaussian, Both), Light Filter All Lights (Directional Only strips point and spot lights by keyword), Enable Light Cookies on, Volumetric Lighting Density Cutoff 0 (skips the light loop for near-empty voxels), Multiple Scattering Intensity 0 (above 0 samples a Gaussian colour pyramid). A max-Z mask pass (R32F, downsample, mask, dilate) bounds the work behind opaque geometry.
+- Mechanism: cost scales with froxel count (XY percentage squared x slices) x lights per voxel, not with screen pixels; temporal reprojection lets a coarse grid look smooth.
+- Conditions: lower the percentage and slices first; Directional Only and a density cutoff help sparse or sun-only fog; reprojection ghosts behind fast movers; low XY resolution shows blocky light shafts at sharp shadow edges.
+- Applies to: URP; compute-capable GPUs; compute APIs.
+- Unity 6.7: built in (Volumetric Fog renderer feature plus Fog Volume override); HDRP has its own volumetric fog.
+- Verify: Render Graph Viewer passes for the fog feature; GPU time vs percentage and slice count.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/Fog/FogVolumeComponent.cs:17-121`, `:293-303`; `.../Fog/Shaders/GenerateMaxZ.compute:1-3`; `.../Fog/Passes/ApplyVolumetricFogPass.cs:62`; `.../Fog/Passes/GenerateMaxZMaskPass.cs:122-142`; `.../Fog/Passes/VolumeVoxelizationPass.cs:98`.
+- Overlaps: none in knowledge/ (new 6.7 feature; UDC should confirm the manual page).
+
+### DMR-F16: Radial-blur light shafts: N taps toward the light's screen position on a downsampled occlusion buffer; skip when the light is off screen or behind
+- Topics: screen-space, bloom-blur, downsampling
+- Claim: GPU Gems 3 ch. 13 marches each pixel toward the light's screen position, summing samples of an occlusion image (occluders drawn black) with weight, exponential decay, density (spacing) and exposure; the source image may be downsampled to save bandwidth. Limits: shafts from the background can draw over near foreground; occluders crossing the screen edge flicker; when facing away the light position tends to infinity and must be clamped or faded.
+- Mechanism: cost = taps x pixels of the shaft buffer; downsampling the occlusion and shaft buffers to half or quarter divides it by 4 or 16 (theory, pixel count); taps converge on one point so cache hit rate is high near the light.
+- Conditions: cheap single-light approximation; wrong for lights behind the camera, multiple lights or volumes; low tap counts streak (masked by per-pixel jitter plus a blur, or by TAA). Skip the passes entirely when the light's screen position plus shaft length is off screen or the dot product with the view is below zero. A froxel fog (DMR-F15) handles any number of lights and occlusion in depth at higher fixed cost.
+- Applies to: all pipelines; all GPUs incl. mobile; all APIs.
+- Unity 6.7: custom implementation needed (no radial light-shaft effect in URP or HDRP; URP Volumetric Fog and HDRP volumetrics are the built-in ray-marched alternative).
+- Verify: GPU time at full vs quarter resolution; image diff for streaking at the chosen tap count.
+- Evidence: E1 (book chapter; no timings).
+- Sources: https://developer.nvidia.com/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process (sections 13.4-13.6).
+- Overlaps: FLT domain (radial blur as a filter); none in knowledge/.
+
+### DMR-F17: Outlines: cost of a sampled disc grows with width squared; jump flood costs log2(width) passes of 9 taps, independent of width
+- Topics: screen-space, filtering
+- Claim: a brute-force outline tests every texel within radius r (about pi r^2 taps per pixel); a separable or dilating approach cuts it to about 2r per pass but changes the shape. The jump flood algorithm runs log2(N) passes with steps N/2 ... 1, each reading 9 positions, producing an approximate nearest-seed (distance) field; JFA+1 (one extra step-1 pass) reduces its rare errors. For an outline of width W only steps from the next power of two above W down to 1 are needed: ceil(log2 W) passes (derived, theory). Edge detection for toon or post outlines (Sobel or Roberts cross on depth and normals) reads 9 or 4 taps per buffer at one pass.
+- Mechanism: JFA trades per-pixel taps for passes; each pass is a full-screen read-write of an RG16 seed-coordinate target, so it is bandwidth bound.
+- Conditions: thin outlines (1-3 px): a single Sobel or 4-tap cross pass is cheaper than any multi-pass method. Wide outlines (tens of pixels): JFA wins in theory; restrict the passes to the selected objects' screen bounds. Depth/normal edge detection needs the depth and normals textures: in URP a Normal requirement adds the DepthNormals prepass, a geometry pass whose cost scales with scene draw calls, not pixels.
+- Applies to: all pipelines; all GPUs (JFA's many passes hurt tile-based GPUs, each pass a store and reload); all APIs.
+- Unity 6.7: custom implementation needed (no outline or edge-detection effect in URP or HDRP; Full Screen Pass Renderer Feature or a Render Graph pass hosts it).
+- Verify: GPU time vs outline width for both methods; Frame Debugger pass count.
+- Evidence: E1 (algorithm reference) and E0 (cost formulas are theory).
+- Sources: https://en.wikipedia.org/wiki/Jump_flooding_algorithm; https://www.comp.nus.edu.sg/~tants/jfa.html.
+- Overlaps: UDC-F02 (Full Screen Pass requirements trigger URP prepasses) agrees.
+
+### DMR-F18: Distortion and heat haze: draw offsets into a buffer, then one refraction pass; URP reads the downsampled opaque texture
+- Topics: screen-space, downsampling, unity-compat
+- Claim: HDRP draws distortion renderers into a full-size distortion buffer ("Accumulate Distortion", cleared, depth-tested read-only), builds a pre-refraction colour pyramid for rough (blurred) distortion and applies the offsets in one full-screen pass. URP has no distortion pass: heat haze shaders sample `_CameraOpaqueTexture`, made by a copy after opaques whose Opaque Downsampling default is 2x Bilinear (None, 2x Bilinear, 4x Box, 4x Bilinear).
+- Mechanism: offsets are rendered only where distortion objects cover the screen, then a single dependent-read pass applies them; the opaque copy is a full-screen read and write paid once whoever samples it.
+- Conditions: a low-resolution offset buffer (half or quarter) is enough for smooth haze and cuts its fill (theory); shimmering on edges appears if offsets pull foreground colour into background. Transparent objects behind the haze are not in the opaque texture. On tile-based GPUs the opaque copy forces a store and reload; skip the effect when no distortion object is visible.
+- Applies to: HDRP built in; URP via custom shader or Shader Graph Scene Color node; all GPUs.
+- Unity 6.7: HDRP Distortion built in; URP needs a custom shader plus Opaque Texture on.
+- Verify: Frame Debugger "Accumulate Distortion" (HDRP) or "Copy Color" (URP) pass cost; image diff at edges.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.RenderGraph.cs:296-323`, `:2229-2238`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs:207-218`, `:452`.
+- Overlaps: urp-tile-vrs-depth-fetch.md (opaque texture forces a store on Tile-Only) agrees.
 
 ## Rejected
 
