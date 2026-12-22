@@ -27,6 +27,17 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Post-processing effect availability reference: manual/post-processing-and-full-screen-effects/effect-availability-reference (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
 - Bloom override: manual/post-processing-and-full-screen-effects/urp/effect-list/bloom (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
 - Depth of Field landing: manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp (retrieved 2026-12-22; 6000.7; Unity docs terms; done: links only)
+- Depth of Field Volume Override and reference: manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp/volume-override, .../volume-override-reference (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Motion Blur, Film Grain, Panini Projection, Lens Distortion, Chromatic Aberration, Tonemapping, Color Adjustments overrides: manual/post-processing-and-full-screen-effects/urp/effect-list/{motion-blur,film-grain,panini-projection,lens-distortion,chromatic-aberration,tonemapping,color-adjustments} (retrieved 2026-12-22; 6000.7; Unity docs terms; done: Film Grain, Panini, Lens Distortion, CA and Color Adjustments state no cost)
+- Tone mapping modes in URP: manual/post-processing-and-full-screen-effects/urp/tonemapping-modes (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Screen Space Lens Flare override and reference: manual/visual-effects/lens-flares/lens-flare/post-processing-screen-space, .../reference-screen-space (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Lens flare type comparison and Lens Flare (SRP) reference: manual/visual-effects/lens-flares/lens-flare/choose-a-lens-flare-type, .../srp-reference (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- URP anti-aliasing: manual/render-pipelines/universal-render-pipeline/anti-aliasing (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Camera component reference (URP): manual/cameras/urp/camera-components-reference/camera-component-reference (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Camera render order: manual/cameras/urp/advanced; Apply different post-processing to cameras: manual/cameras/urp/multiple/apply-different-post-proc-to (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Volumes: manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/{volumes,volumes-troubleshooting,volume-component-reference} (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- Tile-based rendering in XR: manual/xr/graphics/on-tile-rendering (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
+- HDR output in URP, custom pass troubleshooting, custom overlay: manual/materials-and-shaders/graphics-color/hdr/hdr-in-urp/{hdr-output,troubleshoot-hdr-custom-pass,hdr-output-implement-custom-overlay} (retrieved 2026-12-22; 6000.7; Unity docs terms; done)
 - URP post-process Volume script templates: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt`, `NewPostProcessVolumeComponent.cs.txt` (read 2026-12-22; URP 17.7.0 sha1 247aa70; Unity Companion License; done)
 - Full Screen Pass feature source: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/FullScreenPassRendererFeature.cs`, `Runtime/RenderingUtils.cs` (read 2026-12-22; URP 17.7.0; Unity Companion License; done for the lines cited)
 
@@ -199,11 +210,148 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Sources: manual/cameras/urp/change-resolution-scale-urp/upscaling-introduction
 - Overlaps: urp-upscaling.md (temporal upscalers replace TAA, Alpha Processing cost): agrees. The chain position and resolution consequence are new.
 
+### UDC-F16: Any pass that forces an intermediate texture adds a final blit and leaves the tile
+- Topics: architecture, bandwidth, mobile, xr
+- Claim: Unity's XR on-tile page: features that create non-memoryless intermediate textures "result in an additional final blit pass" and cannot stay on tile; only memoryless intermediates (Vulkan or Metal, `RenderTexture.memorylessMode`) stay on tile. Its avoid list: intermediate textures, depth and opaque textures, upscalers, URP built-in post-processing, and features needing intermediates (Decal, Full Screen Pass with Fetch Color Buffer, SSAO). The goal graph renders one merged pass straight to the eye texture, with on-tile post reading `cameraTargetAttachment` through framebuffer fetch.
+- Mechanism: the backbuffer cannot be sampled, so URP renders to its own color target and copies it out at the end; that target lives in memory unless memoryless.
+- Conditions: custom passes that set `requiresIntermediateTexture` (UDC-F05) or Fetch Color Buffer (UDC-F01) pay this on every platform; on desktop the blit is one full-screen copy, on tile GPUs also a store and reload. Worth it when the effect needs neighbour reads.
+- Applies to: URP; tile GPUs and XR most; all APIs. Unity 6.7: built in (behaviour).
+- Verify: Render Graph Viewer: a final blit pass to the backbuffer, red Store on `_CameraTargetAttachment`, Memoryless column False.
+- Evidence: E1.
+- Sources: manual/xr/graphics/on-tile-rendering
+- Overlaps: xr-multiview-tiles.md (only memoryless stays on tile, intermediates add a final blit, avoid FullScreenPass with FetchColorBuffer): agrees. New: the rule is not XR-specific; it explains UDC-F01 and F05 costs.
+
+### UDC-F17: Camera Stop NaNs is costly; Unity says enable it only for NaNs you cannot fix
+- Topics: architecture, cpu, unity-compat
+- Claim: Camera > Rendering > Stop NaNs "is a resource-intensive process" with a "negative performance impact"; enable it only for NaN issues you cannot fix. It needs Post Processing on and exists on Base cameras only. It runs first in the post chain (upscaling page order: Stop NaNs, SMAA, DoF, then the temporal upscaler).
+- Mechanism: inference (URR to confirm): an extra full-screen pass that replaces NaN and Inf pixels before any blur spreads them.
+- Conditions: a NaN source (division by zero, negative pow in a custom shader) should be fixed at its shader; Stop NaNs is a fallback, not a default. Without it, Bloom and TAA spread one NaN pixel into black blocks.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: Render Graph Viewer or Frame Debugger: Stop NaNs pass present only when the camera flag is set.
+- Evidence: E1.
+- Sources: manual/cameras/urp/camera-components-reference/camera-component-reference; manual/cameras/urp/change-resolution-scale-urp/upscaling-introduction
+- Overlaps: none in existing knowledge: new.
+
+### UDC-F18: Camera anti-aliasing settings with stated cost and trade-offs
+- Topics: antialiasing, temporal, mobile, unity-compat
+- Claim: FXAA is a full-screen pass and the least resource-intensive AA in URP; Unity recommends it for mobile. SMAA quality Low, Medium, High: "the difference in resource intensity is fairly small between Low and High". TAA Quality Very Low to Very High; Mip Bias lower has "a negative impact on performance"; Base Blend Factor higher means more history and more ghosting; Variance Clamp Scale lower cuts ghosting but flickers more; Jitter Scale lower cuts flicker but weakens AA; Contrast Adaptive Sharpening is overridden when FSR or STP upscaling is on. TAA does not work with MSAA, camera stacking or dynamic resolution. MSAA is cheaper than the other methods only on a tiled GPU with no post-process AA and no custom renderer features; otherwise more costly on most hardware.
+- Mechanism: inference (URS to confirm): SMAA presets change search work, not the pass count; a negative TAA mip bias selects finer mips, so texture fetches touch more memory.
+- Conditions: on SMAA, lowering the preset saves little; switching method or resolution saves more. MSAA's tile advantage disappears with any feature that resolves or samples the target.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: GPU time per AA pass (Frame Debugger marker, GPU profiler) at each setting.
+- Evidence: E1.
+- Sources: manual/render-pipelines/universal-render-pipeline/anti-aliasing; manual/cameras/urp/camera-components-reference/camera-component-reference
+- Overlaps: urp-settings.md (FXAA mobile, MSAA on tile, StoreAndResolve) and gpu-load.md (no fixed AA ranking) agree. New: SMAA preset cost is small, TAA Mip Bias cost, TAA incompatibilities, CAS override.
+
+### UDC-F19: Camera stacks repeat work in full; post-processing runs once on the last camera
+- Topics: architecture, cpu, bandwidth
+- Claim: An Overlay camera used in several stacks (or twice in one) is culled and rendered again each time: Unity "does not reuse any element of the culling or rendering operation". Each camera in a stack that writes the same target draws its pixels again; overlapping base cameras redraw the overlap. Apply post-processing only on the last camera in the stack; URP then renders post once for the stack. Base cameras always clear depth; Background Type Uninitialized skips the color clear but only when the camera draws every pixel (contents undefined on TBDR GPUs). Stacks cannot mix 2D and Universal renderers.
+- Mechanism: no culling or render-state sharing across cameras; each overlay is a full render loop.
+- Conditions: prefer one camera plus Render Objects for weapon layers (existing topic); keep overlays disabled while empty.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: Frame Debugger per camera; Render Graph Viewer camera dropdown; overdraw view.
+- Evidence: E1.
+- Sources: manual/cameras/urp/multiple/camera-stacking-concepts; manual/cameras/urp/advanced; manual/cameras/urp/camera-components-reference/camera-component-reference
+- Overlaps: cameras-stacking-capture.md (post on last camera, disable idle overlays, Render Objects alternative): agrees. New: repeated overlays are not deduplicated; Uninitialized background on TBDR. The "advanced" page says Overlay cameras do nothing with the 2D Renderer, while the concepts page only forbids mixing: see Open questions.
+
+### UDC-F20: Volume framework cost and the default-profile cache
+- Topics: cpu, unity-compat
+- Claim: URP visits every enabled Volume on active GameObjects and interpolates values from all Volumes with non-zero contribution. Default volumes (Graphics settings, URP Asset profile) are computed once at scene load or quality change and cached. Script edits to a Default or Quality Volume Profile have no effect until `VolumeManager.instance.OnVolumeProfileChanged(profile)` recaches it, which "adds extra workload" and can decrease interpolation performance: use only when necessary; for runtime changes use a scene Global Volume (not cached). Camera > Environment > Update Mode: Every Frame, Via Scripting, or Use Pipeline Settings. In the Editor outside Play mode Volumes update every frame regardless.
+- Mechanism: per-camera stack evaluation walks all Volumes; the default stack is precomputed.
+- Conditions: many always-on Volumes cost every frame per camera; static grading belongs in the default profile; animated values in one scene Global Volume.
+- Applies to: URP; CPU. Unity 6.7: built in.
+- Verify: Profiler CPU marker for the Volume update per camera; compare Every Frame and Via Scripting.
+- Evidence: E1.
+- Sources: manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes; .../volumes-troubleshooting; manual/cameras/urp/camera-components-reference/camera-component-reference; manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset
+- Overlaps: post-processing.md (default volumes cheap, Via Scripting plus `UpdateVolumeStack`) agrees. New: `OnVolumeProfileChanged` and its cost, per-camera Update Mode, Editor always updates.
+
+### UDC-F21: Screen Space Lens Flare reuses Bloom's buffer; Samples and streak resolution set its cost
+- Topics: bloom-blur, uber, unity-compat
+- Claim: SSLF fetches bright areas from the same buffer as Bloom, so a Bloom override present with Intensity 0 hides the flares. Intensity 0 (default): nothing computed or rendered; each of Regular, Reversed, Warped and Streaks multipliers at 0 skips that flare type. Samples (1-3) "has a big impact on performance". Streak Resolution Half, Quarter or Eighth: lower renders faster. Bloom Mip Bias (0-5, default 1) picks a smaller Bloom mip (smaller, blurrier flares). GPU cost only; some flares need HDR for full intensity. The URP Asset Screen Space Lens Flare toggle must be on (UDC-F13).
+- Mechanism: reads an existing Bloom mip instead of its own bright-pass chain; inference: each extra sample adds flare work per pixel.
+- Conditions: cheapest when Bloom already runs; keep Samples 1, streaks at Quarter or Eighth on mobile, unused flare types at 0.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: Render Graph Viewer: SSLF pass size and count with each multiplier at 0.
+- Evidence: E1.
+- Sources: manual/visual-effects/lens-flares/lens-flare/post-processing-screen-space; manual/visual-effects/lens-flares/lens-flare/reference-screen-space
+- Overlaps: post-processing-grading.md (setup, Intensity above 0): agrees. Cost levers are new.
+
+### UDC-F22: Lens Flare (SRP) costs CPU and GPU; occlusion samples run on the CPU per the manual
+- Topics: cpu, bloom-blur, unity-compat
+- Claim: Unity's comparison: Lens Flare (SRP) uses CPU and GPU; Screen Space Lens Flare uses GPU only. SRP flares occlude from the depth buffer; occlusion Sample Count is "the number of random samples the CPU uses"; Allow Off Screen lets off-screen lights contribute; occlusion may fail at screen edges. Distance attenuation and scale curves exist per component. The URP Asset Data Driven Lens Flare toggle allocates its variants and memory.
+- Mechanism: per-light occlusion and element setup each frame, then per-element draws.
+- Conditions: few placed lights (sun, key lamps): SRP flares; many bright spots: SSLF. Keep occlusion Sample Count low and Allow Off Screen off unless needed.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: Profiler CPU marker for lens flares; GPU pass time.
+- Evidence: E1 (the CPU-sampling claim is the manual's wording; CPU domain should confirm in core 17.7 LensFlareCommonSRP).
+- Sources: manual/visual-effects/lens-flares/lens-flare/choose-a-lens-flare-type; manual/visual-effects/lens-flares/lens-flare/srp-reference
+- Overlaps: post-processing-grading.md (setup, one asset for many lights): agrees. Cost split is new.
+
+### UDC-F23: Tonemapping needs HDR; four modes, AgX new, one Adreno limit
+- Topics: color, platform, unity-compat
+- Claim: Tonemapping requires HDR on the URP Asset. Modes: None, Neutral, ACES, AgX (Contrast, Mid Grey; no saturation control). All modes work with both Grading Modes (HDR grades before tonemapping, LDR after). ACES HDR tone mapping is not supported on Android Adreno 300 series GPUs. No mode has a stated cost.
+- Mechanism: in URP the tonemapper is part of the grading LUT pass (to confirm in URR/CLR); mode choice should not change the uber pass cost.
+- Conditions: low-end LDR projects (HDR off) get no tonemapping at all; on-tile post (UDC-F07) lists tonemapping under Tile-Only Mode, which excludes HDR: see Open questions.
+- Applies to: URP; all; Adreno 3xx limit. Unity 6.7: built in.
+- Verify: Frame Debugger LUT builder pass and its keywords per mode.
+- Evidence: E1.
+- Sources: manual/post-processing-and-full-screen-effects/urp/effect-list/tonemapping; manual/post-processing-and-full-screen-effects/urp/tonemapping-modes
+- Overlaps: no existing topic names AgX or the Adreno limit: new.
+
+### UDC-F24: HDR output: inject custom passes before post-processing to avoid manual conversion
+- Topics: color, architecture, unity-compat
+- Claim: HDR output runs tonemapping, then the transfer function; linear color space only. Passes at or after After Rendering Post Processing (and overlays such as UI or other cameras' output) must tonemap and convert color space themselves when HDR output and post-processing are both on (`SetupHDROutput` pattern: `cameraData.isHDROutputActive`, `hdrDisplayInformation`, `HDROutputUtils.GetColorSpaceForGamut`, keyword `HDROutputUtils.ShaderKeywords.HDR_INPUT`, disabled otherwise "to reduce resource usage"). Passes at or before Before Rendering Post Processing need nothing. Offscreen cameras get no HDR output processing. Per-camera SDR forbids passes after post, upscaling, FXAA and HDR debug views; with the 2D Renderer post must be off. Platforms: Windows D3D11 (Player only), D3D12, Vulkan; macOS Metal; iOS 16+; consoles; HDR XR; Android Vulkan and GLES.
+- Mechanism: after the final grading the image is in display gamut and nits, not scene-linear.
+- Conditions: choose Before Rendering Post Processing for effects that do not need graded color; it keeps the shader variant count and math lower.
+- Applies to: URP; HDR displays. Unity 6.7: built in.
+- Verify: HDR Debug Views; keyword state in Frame Debugger.
+- Evidence: E1.
+- Sources: manual/materials-and-shaders/graphics-color/hdr/hdr-in-urp/hdr-output; .../troubleshoot-hdr-custom-pass
+- Overlaps: none on HDR output in existing knowledge: new.
+
+### UDC-F25: The HDR custom-overlay sample copies camera color for manual blending
+- Topics: architecture, bandwidth, color
+- Claim: Unity's HDR overlay sample adds two raster passes at After Rendering Post Processing: "Copy Camera" (full-size color copy, no depth, into `_CustomCameraColorCopy`) and "Blit Overlay" with `Blend Off`, blending in the fragment shader. It gates the feature on `cameraType == CameraType.Game` and `resolveFinalTarget` (last camera of the stack), re-allocates the overlay `RTHandle` only when the texture changes, sets a local `TONEMAPPING` keyword with `CoreUtils.SetKeyword`, and destroys its material in `Dispose`.
+- Mechanism: manual blending needs the destination as a texture, hence the copy.
+- Conditions: inference (E0): fixed-function alpha blending (`Blend SrcAlpha OneMinusSrcAlpha` on the overlay draw, tonemapping the overlay in the shader) gives the same over-composite without the copy pass and its bandwidth. Keep the sample's gating and handle reuse.
+- Applies to: URP; all. Unity 6.7: built in (sample pattern).
+- Verify: Render Graph Viewer pass count; image diff against the sample.
+- Evidence: E1 (sample code); E0 (copy-free alternative).
+- Sources: manual/materials-and-shaders/graphics-color/hdr/hdr-in-urp/hdr-output-implement-custom-overlay
+- Overlaps: none: new.
+
+### UDC-F26: Effect-level levers the manual states (Bloom, DoF, Motion Blur, Chromatic Aberration)
+- Topics: bloom-blur, dof, motion-blur, mobile
+- Claim: Bloom: Intensity default 0 (off); High Quality Filtering swaps bilinear for bicubic sampling ("more resource-intensive"); Max Iterations default 6, lower helps high-DPI mobile; Downscale Quarter cuts the initial cost; a lower-resolution Lens Dirt texture uses less memory. DoF: Gaussian blurs only the far field with a limited radius, "the fastest", for lower-end platforms; Bokeh does near and far plus hot-spot bokeh, slower, for console and desktop; Gaussian High Quality Sampling "can cause some performance cost"; Gaussian Max Radius above 1 (default) under-samples (noise). Motion Blur: higher Intensity "can cause lower performance, depending on the Clamp"; lower Clamp is cheaper; Camera Only skips motion vectors. Chromatic Aberration Intensity 0 disables it.
+- Mechanism: blur cost follows pass resolution, iteration count and taps per pixel.
+- Conditions: Max Radius above 1 is a quality trap, not a speed lever.
+- Applies to: URP; all. Unity 6.7: built in.
+- Verify: GPU pass time per setting; Render Graph Viewer Bloom mip sizes.
+- Evidence: E1.
+- Sources: manual/post-processing-and-full-screen-effects/urp/effect-list/bloom; .../depth-of-field-urp/volume-override; .../depth-of-field-urp/volume-override-reference; .../motion-blur; .../chromatic-aberration; manual/post-processing-and-full-screen-effects/urp/integration-with-post-processing
+- Overlaps: post-processing.md and gpu-load.md hold the Bloom filter, Downscale, Max Iterations, DoF mode and motion blur levers: agree. New: HQ filtering is bicubic, Lens Dirt memory, Max Radius above 1, Intensity-Clamp coupling. The Motion Blur page also says "URP only blurs camera motions", which contradicts its own Camera and Objects mode.
+
+### UDC-F27: Availability, compatibility and comfort statements across pipelines
+- Topics: unity-compat, xr, mobile
+- Claim: URP is not compatible with Post Processing Stack v2 and has no post-processing on OpenGL ES 2.0. URP lacks Auto Exposure and post-process Fog (HDRP and PPv2 have them); URP implements SSR as a lighting feature. The availability table lists URP AA as FXAA and SMAA only (stale: URP also has TAA and STP). Unity's "mobile-friendly" default set: Bloom without High Quality Filtering, Chromatic Aberration, Color Grading, Lens Distortion, Vignette. For VR comfort: Vignette is fine; avoid Lens Distortion, Chromatic Aberration and Motion Blur. Lens Distortion at high values breaks border pixels (they need off-screen data); Scale zooms to hide them. Panini Projection targets very wide FOV; no cost stated.
+- Mechanism: n/a (policy and support statements).
+- Conditions: VR advice is comfort, not cost; it also removes three passes' worth of uber work.
+- Applies to: URP, HDRP, Built-in. Unity 6.7: built in.
+- Verify: n/a.
+- Evidence: E1.
+- Sources: manual/post-processing-and-full-screen-effects/urp/integration-with-post-processing; manual/post-processing-and-full-screen-effects/effect-availability-reference; .../effect-list/lens-distortion; .../effect-list/panini-projection
+- Overlaps: post-processing.md lists the same cheap set: agrees. New: VR avoid list, URP has no auto exposure, the stale AA column.
+
 ## Rejected
 
 ## Open questions
 - Full Screen Pass with Fetch Color Buffer on: does the "Copy Color Full Screen" blit merge with anything, and is a cheaper path (swap like the template) planned? URR to confirm in RecordRenderGraph context.
 - Template bug candidate: `NewPostProcessRendererFeature.cs.txt` `Dispose` calls `m_FullScreenPass.Dispose()` without a null check, while `Create()` leaves `m_FullScreenPass` null when no material is assigned (lines 36-37, 68-72): likely NullReferenceException on dispose. Needs a probe before a bug draft.
 - Store Actions (URP Asset) under Render Graph: does the setting still apply, or does the graph compute store actions? The manual text reads like the Compatibility Mode behaviour.
+- On-tile post-processing lists tonemapping, yet Tile-Only Mode forbids HDR and the Tonemapping page requires HDR on the URP Asset. What does on-tile tonemapping operate on (LDR input, or HDR kept on tile)? URR to check OnTilePostProcess source.
+- 2D Renderer and camera stacks: manual/cameras/urp/advanced says Overlay cameras do nothing with the 2D Renderer; camera-stacking-concepts only forbids mixing 2D and 3D renderers. Which is current in 17.7?
+- With a temporal upscaler, do Bloom, Motion Blur and the uber pass run at display resolution (UDC-F15)? URR to confirm from the post pass order and target sizes.
+- Is Bloom (and its passes) skipped entirely at Intensity 0, and Chromatic Aberration's uber branch removed by keyword at 0? URR/URS.
+- Lens Flare (SRP) occlusion: the manual says the CPU takes the random samples; core 17.7 may sample depth on the GPU. CPU domain to confirm.
 
 ## Discovered sources
