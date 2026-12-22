@@ -45,7 +45,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | UGS | findings/UGS.md | done, 34 findings (cbc9fd1) |
 | HLC | findings/HLC.md | done, 34 findings (9312af5) |
 | DSK | findings/DSK.md | done, 32 findings (7baf997; web figures via summarizing fetch: recheck before quoting) |
-| MOB | findings/MOB.md | running (Sonnet) |
+| MOB | findings/MOB.md | done, 39 findings (82e8a2d; some PowerVR and Unity text via WebFetch summaries) |
 | ALG | findings/ALG.md | running |
 | PRF | findings/PRF.md | running (Sonnet, narrow) |
 | NUM | findings/NUM.md | running |

@@ -35,3 +35,10 @@ Collected from the domain reports; each findings file has its own open-questions
 - Not covered by UGS: HDRP compute (exposure histogram, light lists), VFX Graph sorting, GTAO internals,
   light cookies, Sub Graph and texture-node code generation, SH lighting. FastACos and FastSRGBToLinear
   have no documented error bounds (NUM).
+- `authoring/shaders-recipes.md`: "alpha clip disables early depth rejection" is too strong (MOB); the
+  audit also flags it as unsourced.
+- `rendering-engine/urp-tile-vrs-depth-fetch.md`: "MSAA forces a store" is a Tile-Only restriction, not a
+  property of tilers (MOB).
+- Depth priming Auto/Forced advice in `gpu-resident-drawer-conditions.md` fits non-mobile only (MOB, audit).
+- MOB gaps: unified memory; whether Unity keeps half literals in half; ASTC decode mode; GLES framebuffer
+  fetch behaviour; Arm, Adreno and PowerVR PDFs only partly read.
