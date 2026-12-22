@@ -26,9 +26,9 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | # | Deliverable | Where | State |
 | :- | :---------- | :---- | :---- |
 | 1 | Repository audit | research/shaders/audit.md | done (73449e3) |
-| 2 | Research inventory | research/shaders/sources.md | todo |
-| 3 | Extracted techniques | research/shaders/findings/*.md, techniques list in audit.md | todo |
-| 4 | Rejected techniques | research/shaders/rejected.md | todo |
+| 2 | Research inventory | research/shaders/sources.md | done, 95 sources (34ddfce) |
+| 3 | Extracted techniques | research/shaders/findings/*.md, research/shaders/techniques.md | done, 260 findings mapped (34ddfce) |
+| 4 | Rejected techniques | research/shaders/rejected.md | done, 54 claims (34ddfce) |
 | 5 | Unity 6.7 compatibility matrix | research/shaders/compatibility.md and knowledge topic | todo |
 | 6 | Shader knowledge category | knowledge/shaders/ | W1 done (3ac5a53), W2 done (7a0b136), W3 (precision, arithmetic, control flow, correctness) and W4 (compute) running |
 | 7-15 | Rules: HLSL, ShaderLab, compute, architecture, platforms, Shader Graph, algorithms, correctness, profiling | knowledge/shaders/*.md | todo |
