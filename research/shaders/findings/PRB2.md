@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Done: F02-F06 (A, runA2), F08 (C).
-- In progress: F01 (WaveSize; follow-up 1b with SM 6.6 queued with the B D3D12 Editor run), B (7).
+- Done: F01-F06 (A: runA2, P1b in the B Vulkan run), F08 (C). B Editor runs: D3D12, Vulkan done (`prb2\out\b`).
+- In progress: B (7): D3D11 Editor run, then dev and release D3D12 players (scene also runs the probe-9 kernel as a harness check).
 - Next: B Editor runs per API (`Prb2Entry.DeviceProbe`), Windows dev/release players (`Prb2Entry.BuildPlayer`), then D (9).
 - Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `logs`).
 
@@ -16,6 +16,31 @@
   reflection for compute kernels; DXIL disassembled with the Editor's `Tools/dxcompiler.dll`, DXBC with D3DCompiler_47.
 
 ## Findings
+
+### PRB2-F01: `[WaveSize(32)]` needs SM 6.6, which `#pragma use_dxc` alone does not give; with `#pragma require int64bufferatomics` it compiles on D3D12 with wave-size metadata and is dropped on Vulkan (probe 1)
+- Topics: wave-ops, compilation-variants, unity-compat
+- Claim: Compute kernels with `[WaveSize(32)]`, `#pragma use_dxc`, keyword sets none, `UNITY_DEVICE_SUPPORTS_WAVE_ANY` and
+  `UNITY_DEVICE_SUPPORTS_WAVE_32`. Every DXC compile (D3D12, Vulkan Windows/Android, Metal macOS/iOS) fails with
+  `attribute wavesize requires shader model 6.6 or greater`; Unity's DXC profile is cs_6_0 (DXIL `!{!"cs", i32 6, i32 0}`
+  in the other DXC kernels), wave keywords included. D3D11 (FXC) and WebGPU (HLSLcc) compile the no-keyword variant with
+  the warning `unknown attribute WaveSize ... valid attributes are: numthreads, RootSignature` and return no wave-keyword
+  variant. Adding `#pragma require int64bufferatomics` raises the profile to cs_6_6: D3D12 then compiles all variants with
+  `; WaveSize=32` and entry property tag 11 = 32 (`!{i32 0, i64 524304, i32 4, !{i32 64, i32 1, i32 1}, i32 11, !{i32 32}}`),
+  and the wave kernel uses `dx.op.waveGetLaneCount` and `waveActiveOp`; Vulkan compiles (SPIR-V 1.3, GroupNonUniform
+  capabilities) with only `LocalSize 64 1 1` and no subgroup-size information; Metal, D3D11 and WebGPU get no variant.
+- Mechanism: DXC takes the profile Unity passes; only `#pragma require` features that need SM 6.6 lift it (the
+  `int64bufferatomics` side effect, PRB2-F04). SPIR-V has no wave-size execution mode for Vulkan 1.1; a fixed subgroup size
+  would need `VK_EXT_subgroup_size_control` at pipeline creation, which Unity does not expose.
+- Conditions: the workaround also filters the kernel to devices with 64-bit buffer atomics.
+- Applies to: D3D12 (works with the workaround), Vulkan (attribute ignored); compute; DXC.
+- Unity 6.7: unavailable as a documented feature; `#pragma require int64bufferatomics` makes it compile on D3D12.
+- Implementation: do not rely on `[WaveSize]`; write code that works for any `WaveGetLaneCount()` or branch on it.
+- Correctness: on Vulkan the kernel runs with whatever subgroup size the driver picks.
+- Verify: DXIL disassembly `; WaveSize=` line and profile; SPIR-V execution modes.
+- Evidence: E4 (`P1WaveSize.compute` and `P1bWaveSize66.compute`, 2 kernels x 3 keyword sets x 7 API/target pairs, internal
+  `ShaderUtil.CompileComputeShaderVariant`; DXIL via the Editor's `dxcompiler.dll`).
+- Sources: compiled output only; profile strings `cs_6_0` to `cs_6_8` in `UnityShaderCompiler.exe` (GAP-F03).
+- Overlaps: answers GAP-F04's probe.
 
 ### PRB2-F02: DXC Vulkan uses DX layout (`-fvk-use-dx-layout`) for cbuffers and structured buffers, and runs HLSL 2018 (probe 2: confirmed)
 - Topics: memory-layout, compilation-variants, platform
