@@ -118,7 +118,7 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Topics: mobile, bandwidth, architecture, xr, unity-compat
 - Claim: The On Tile Post Processing renderer feature applies color grading, vignette, tonemapping, dithering and film grain per tile before the tile is stored, so only the processed tile reaches memory. Needs Unity 6.5+ (untethered XR: 6.3+), URP renderer Post-processing off, Tile-Only Mode on, then the feature; effects still need their Volume overrides. With Tile-Only Mode off it falls back to texture sampling: same image, no bandwidth saving.
 - Mechanism: per-pixel effects need only the current pixel, so they can read the color through framebuffer fetch inside the merged pass.
-- Conditions: helps on tile-based GPUs when the effect set fits the five; Bloom, DoF, motion blur and other neighbour-reading effects are not offered. Tile-Only Mode excludes HDR, so on-tile grading runs on LDR color.
+- Conditions: helps on tile-based GPUs when the effect set fits the five; Bloom, DoF, motion blur and other neighbour-reading effects are not offered. Inference (open question): Tile-Only Mode excludes HDR, so on-tile grading likely runs on LDR color.
 - Applies to: URP; tile-based GPUs (Mali, Adreno, Apple, PowerVR, XR headsets); APIs with native render passes, not WebGL. Unity 6.7: built in.
 - Verify: Render Graph Viewer on the device: framebuffer input (F) on the post pass, one merged pass; no texture-sampling fallback.
 - Evidence: E1.
@@ -173,7 +173,7 @@ package source: Unity Companion License (`com.unity.render-pipelines.universal/L
 - Topics: formats, bandwidth, color, cpu, unity-compat
 - Claim: HDR off skips HDR calculations for better performance on lower-end hardware. HDR Precision 64 bit avoids banding but "requires higher bandwidth and might make sampling slower"; 32 bit has no alpha, so Alpha Processing with HDR needs 64 bit. LUT Size (default 32): higher sizes have a potential performance and memory cost. Fast sRGB/Linear Conversions: faster, less accurate approximations. Grading Mode HDR grades before tonemapping; LDR applies a limited grade after tonemapping. Store Actions: Auto uses Discard but falls back to Store when injected passes are detected; Store "significantly increases" bandwidth on mobile and tile GPUs. Debug Level Profiling adds Frame Debugger tags.
 - Mechanism: 64-bit color doubles bytes per pixel of every full-screen read and write; store actions decide main-memory writes.
-- Conditions: Alpha Processing (UDC-F15) silently forces the 64-bit cost when HDR is on.
+- Conditions: Alpha Processing (UDC-F15) with HDR on needs HDR Precision 64 bit, so it brings the 64-bit bandwidth cost with it.
 - Applies to: URP; all. Unity 6.7: built in.
 - Verify: Render Graph Viewer Format column for `_CameraColorAttachment`; Load/Store view.
 - Evidence: E1.
