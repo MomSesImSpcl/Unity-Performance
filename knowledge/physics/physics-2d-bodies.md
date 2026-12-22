@@ -1,6 +1,6 @@
 ## Rigidbody 2D cost, tilemap collider regeneration and 2D counters
 
-Standard 2D physics (Rigidbody 2D, Collider 2D). Queries and tilemap colliders: [Physics colliders and 2D](physics-colliders-2d.md). The separate Box2D v3 world API: [Physics Core 2D](physics-core-2d.md).
+Standard 2D physics (Rigidbody 2D, Collider 2D). Queries and tilemap colliders: [Physics colliders and 2D](physics-colliders-2d.md). The separate Box2D v3 world API, [Physics Core 2D](physics-core-2d.md), is the 2D physics pick: it stepped a 5,000-box pile and ran 1,000 raycasts far faster than Rigidbody 2D with Box Collider 2D on GameObjects (IL2CPP player, 6000.7.1f1, i7-5930K). Its bodies need no GameObject (mirroring them to Transforms adds a write pass), and porting is an API rewrite.
 
 - **[2D]** **Body type cost**: Dynamic costs most (collides with every type), Kinematic less (no forces or gravity; collides only with Dynamic unless Use Full Kinematic Contacts is on), Static least. Changing Body Type recomputes mass and re-evaluates every contact of the attached colliders at the next FixedUpdate, so its cost grows with contacts and colliders: avoid frequent flips (grab, ragdoll toggles).
 - **[2D]** Continuous collision detection costs more CPU than Discrete; avoid Sleeping Mode Never Sleep.

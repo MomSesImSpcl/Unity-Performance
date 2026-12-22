@@ -4,7 +4,7 @@ Core picks (UniTask, ZString, ZLinq, MemoryPack, R3): [library selection](librar
 
 | Library | Replaces | Gain (README) | Unity setup and limits |
 |----|----|----|----|
-| **MessagePipe** | C# events, event aggregators | 0 B per publish but slower than a C# event; analyzer against subscription leaks | UPM git; needs UniTask and a DI container (VContainer, Zenject or its built-in one); no open generics on IL2CPP, register every type by hand |
+| **MessagePipe** | C# events, event aggregators | 0 B per publish but slower than a C# event; analyzer against subscription leaks | UPM git; needs UniTask and a DI container ([VContainer](library-selection-di.md) or its built-in one); no open generics on IL2CPP, register every type by hand |
 | **ObservableCollections** | `ObservableCollection<T>`, hand-synced lists | Generic change events with `readonly ref struct` args; views built once, useful to map items to prefabs; every member locks: UI binding, not per-frame data | NuGetForUnity |
 | **ZLogger** | string-built file or structured logs | UTF-8 logging (Utf8StringInterpolation); not 0 B on Unity | 2022.2+ (source generator 2022.3.12f1+); `csc.rsp` `-langVersion:10`, NuGetForUnity, CsprojModifier; the Unity sink still writes through Unity's debug log, so hot-path dev logs stay stripped in non-development players only ([string system](string-system.md)) |
 | **MasterMemory** | SQLite or hand-built lookup tables for master data | Read-only typed in-memory DB; 0 B per query, dictionary-like lookups; 1900x faster than SQLite (.NET) | 4.0.0 on MessagePack v4, 2022.3.12f1+; IL2CPP: no resolver setup; install, limits: [details](library-selection-more-costs.md) |

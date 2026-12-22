@@ -15,4 +15,4 @@ Conditions behind each "0 B": [costs and limits](library-selection-costs.md).
 
 More Cysharp replacements (events, logging, master data, IDs, compression, SoA, HTTP/2): [more libraries](library-selection-more.md).
 
-Tween libraries (LitMotion, PrimeTween, DOTween): [tween libraries](library-selection-tweens.md). DI containers (VContainer, Reflex, Extenject): [DI containers](library-selection-di.md).
+Tweens (PrimeTween; a hand easing loop on hot paths): [tweens](library-selection-tweens.md). DI (VContainer with its source generator): [DI](library-selection-di.md).
