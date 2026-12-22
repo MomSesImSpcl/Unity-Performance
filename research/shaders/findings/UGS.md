@@ -210,8 +210,80 @@ as Unity's claims, not as measurements of ours.
 - Sources: as above
 - Overlaps: `knowledge/rendering-engine/textures-meshes.md` not checked for normal encodings.
 
+### UGS-F15: Soft shadows use bilinear-PCF tent filters: 4, 9 or 16 hardware compares
+- Topics: texture-sampling, algorithms
+- Claim: URP soft shadows Low take 4 hardware comparison samples at fixed offsets; Medium (5x5 tent) and High (7x7 tent) move 9 and 16 bilinear PCF fetches so each 2x2 footprint carries the summed tent weight of its texels (`ShadowSamplingTent.hlsl`). A runtime-quality path builds separable per-axis weights once (`SampleShadow_TentAxis`) and accumulates rows in half. `ComputeCascadeIndex` picks the cascade branch-free from four squared distances and a dot product.
+- Mechanism: a comparison sampler with linear filtering returns the weighted result of 4 depth tests per fetch, so an NxN tent needs about (N/2+1)^2 fetches instead of N^2.
+- Conditions: helps when shadow filtering is texture-bound; High costs 4x Low in fetches. Needs a comparison sampler (`SAMPLER_CMP`) with bilinear filtering.
+- Applies to: all URP targets; fragment stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl SampleShadowmapFiltered*`; `com.unity.render-pipelines.core/ShaderLibrary/Shadow/ShadowSamplingTent.hlsl SampleShadow_ComputeSamples_Tent_5x5/7x7`).
+- Implementation: reuse `SampleShadowmap` from custom lit shaders instead of hand-written PCF loops.
+- Correctness: `BEYOND_SHADOW_FAR` returns 1 outside [0,1] depth; a TODO notes a branch there could save work on some platforms.
+- Verify: GPU time per soft-shadow quality in a profiler.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none found.
+
+### UGS-F16: URP shader code is written to work as variants or as dynamic branches from one source
+- Topics: compilation-variants, control-flow, unity-compat
+- Claim: URP 17.7.0 headers test `<KEYWORD>_KEYWORD_DECLARED & KEYWORD_TYPE_FLAG_RUNTIME_BRANCHING` or `KEYWORD_TYPE_FLAG_SPECIALIZED_VARIANTS` (Shadows, Lightmaps, SurfaceType, ClearCoat, DetailMap and other Utils headers). Undeclared keywords become `static const bool` 0, so plain `if (_KEYWORD)` compiles to nothing. For soft shadows in runtime-branching mode, all qualities share one variant and one loop-based filter (`SHADOWS_SOFT_DYNAMIC_BRANCH`); in variant mode, each quality gets its own unrolled filter.
+- Mechanism: a keyword's declaration type decides whether `if (KW)` is a compile-time constant (dead code removed) or a uniform branch; Unity exposes the type to the preprocessor.
+- Conditions: dynamic mode cuts variants and build time but keeps all code in one program (registers sized for the worst branch); variant mode is leaner per draw.
+- Applies to: all; all stages.
+- Unity 6.7: available as is in URP headers; how a keyword's type is chosen or overridden is a U67 (manual) question.
+- Implementation: write `if (_MYFEATURE)` on keywords instead of `#ifdef`, so either declaration type works.
+- Correctness: interpolators gated on `KEYWORD_TYPE_FLAG_SPECIALIZED_VARIANTS` only (e.g. `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`).
+- Verify: compiled code for both declaration types; variant count in the build log.
+- Evidence: E1 (`com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl` top, `Shaders/Utils/SurfaceType.hlsl`; `Macros.hlsl DEFINED_NONZERO`).
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/shader-build-settings.md` should be checked for keyword-type text.
+
+### UGS-F17: GPU occlusion culling is two-pass, tests oriented boxes by default, and uses one Gather per test
+- Topics: algorithms, compute, texture-sampling
+- Claim: `CullInstances` (64 threads) tests each instance against the occluder depth pyramid. Pass one uses last frame's pyramid and appends failures with `InterlockedAdd` to a second list; `ResetDrawArgs` turns that count into indirect dispatch arguments for pass two, which tests against the current frame's pyramid. In 17.7.0 the default test projects the instance's oriented bounding box (8 corners, closest depth pulled 1/256 toward the camera so flat quads do not cull themselves); the bounding-sphere test is now a Rendering Debugger option labelled "legacy". The mip comes from `frexp` of the screen radius; one `GATHER_TEXTURE2D` reads a 2x2 footprint and the farthest of the four decides.
+- Mechanism: conservative Hi-Z test with a bounded footprint: 1 fetch per view per instance.
+- Conditions: pays with many occluded, small-on-screen instances; costs a pyramid build plus two dispatches every frame.
+- Applies to: compute-capable targets (`only_renderers` list excludes GLES3 and GLCore for the pyramid kernel); compute stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/Runtime/RenderPipelineResources/GPUDriven/InstanceOcclusionCullingKernels.compute CullInstances`; `Runtime/GPUDriven/Culling/OcclusionCullingCommon.hlsl IsOcclusionVisibleOBB, IsOcclusionVisibleAtMip`).
+- Implementation: for custom GPU culling, copy the idea: mip = exponent of the radius in pixels, one gather, compare with the farthest depth.
+- Correctness: visible instances do one `InterlockedAdd` per draw-args slot; a TODO notes debug counters are not wave-aggregated.
+- Verify: Rendering Debugger GPU Resident Drawer occlusion stats; compare sphere vs OBB toggle.
+- Evidence: E1.
+- Sources: also `Runtime/GPUDriven/Debug/DebugDisplayGPUResidentDrawer.cs` (tooltip naming the sphere test legacy)
+- Overlaps: `knowledge/rendering-engine/gpu-resident-drawer-conditions.md` says each object "is tested as a bounding sphere": contradicted by the 17.7.0 source default (OBB). Check the 6.7 manual wording before changing it.
+
+### UGS-F18: Depth pyramids build four mips per dispatch with a swizzled 8x8 tile and groupshared merges
+- Topics: compute, algorithms, memory-layout
+- Claim: `DepthDownsample` (URP) and `OccluderDepthDownscale` (GPU Resident Drawer) run 64 threads per 8x8 output tile; each thread reads a 2x2 source block, reduces it with `Min3/Max3`, writes mip N+1, then merges through a 32-entry groupshared array in pairs of steps to write mips N+2, N+3 and N+4 from threads whose low bits are zero. Thread-to-pixel mapping interleaves x and y bits (`CoordInTileByIndex`) so each 4- and 16-thread subgroup covers a square. Reads clamp to the source size; writes are bounds-checked.
+- Mechanism: one dispatch per four mips instead of one per mip; source data stays in registers and LDS.
+- Conditions: needs compute; for checkerboard depth URP also tracks the max depth.
+- Applies to: compute-capable targets; compute stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/Runtime/MipGen/Shaders/DepthPyramid.compute DepthDownsample`; `com.unity.render-pipelines.core/Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute OccluderDepthDownscale`).
+- Implementation: `uint2 xy = uint2((i & 1) | ((i >> 2) & 6), ((i >> 1) & 3) | ((i >> 3) & 4));` for a 64-thread 8x8 tile.
+- Correctness: the occluder kernel omits its group barriers on WebGPU (see Open questions); the URP kernel keeps them.
+- Verify: GPU capture of the dispatch count and time.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F19: The color pyramid blur stores fp16-packed channels in separate LDS arrays to cut bank conflicts
+- Topics: compute, memory-layout, precision
+- Claim: URP's `ColorPyramid.compute` (adapted from Microsoft MiniEngine's BlurCS, MIT licence) loads a 16x16 region for an 8x8 output, stores two pixels per uint per channel with `f32tof16` in four separate groupshared arrays (R, G, B, A), blurs horizontally two pixels at a time to halve LDS reads, then vertically with a 9-tap binomial kernel. Source comment: separating channels reduces bank conflicts because a large stride makes more threads hit the same bank. Variants per target format (`TARGET_UNORM/HALF/FLOAT`).
+- Mechanism: structure-of-arrays LDS layout gives unit-stride accesses; fp16 packing halves LDS footprint.
+- Conditions: fits HDR color whose precision fp16 already bounds; not for float32 data that needs full precision.
+- Applies to: compute-capable targets including GLES3; compute stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/Runtime/MipGen/Shaders/ColorPyramid.compute`).
+- Implementation: `gs_r[i] = f32tof16(a.r) | (f32tof16(b.r) << 16);` per channel array.
+- Correctness: fp16 range clamps values above 65504.
+- Verify: GPU profiler LDS bank-conflict counters where the vendor exposes them.
+- Evidence: E1 (source comment; MiniEngine origin).
+- Sources: as above; MiniEngine: https://github.com/Microsoft/DirectX-Graphics-Samples (MIT)
+- Overlaps: none.
+
 ## Rejected
 
 ## Open questions
+- `OccluderDepthPyramidKernels.compute SubgroupMergeDepths` drops both `GroupMemoryBarrierWithGroupSync` calls under `SHADER_API_WEBGPU` (probably because WGSL rejects barriers inside the `if (n <= _MipCount)` blocks). Without them the groupshared exchange looks racy on WebGPU. Bug or intended? Needs a WebGPU capture or a Unity answer.
+- URP `ShaderVariablesFunctions.hlsl IsPerspectiveProjection` evaluates `if (META_QUEST_ORTHO_PROJ)` on a multi_compile keyword: does Unity 6.7 define declared keywords as 0/1 values (with `_KEYWORD_DECLARED`)? U67 should confirm from the manual.
 
 ## Discovered sources
