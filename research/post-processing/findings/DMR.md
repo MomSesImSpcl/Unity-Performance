@@ -3,6 +3,10 @@
 ## Sources reviewed
 - AMD FidelityFX Depth of Field 1.1 technical design: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/depth-of-field/ (retrieved 2026-12-22; revision DoF 1.1; licence not stated on page, SDK is MIT per its License page link; status done)
 - Intel XeGTAO README: https://github.com/GameTechDev/XeGTAO (retrieved 2026-12-22; revision archived 2024-04-22, 29 commits; licence MIT; status done)
+- AMD FidelityFX CACAO 1.4 technical design: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/combined-adaptive-compute-ambient-occlusion/ (retrieved 2026-12-22; revision CACAO 1.4; licence not stated on page (SDK MIT); status partial, last 10% of page and timings not read)
+- AMD FidelityFX SSSR 1.5 technical design: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/stochastic-screen-space-reflections/ (retrieved 2026-12-22; revision SSSR 1.5; licence not stated on page (SDK MIT); status partial, traversal and denoiser sections truncated)
+- McGuire, Hennessy, Bukowski, Osman, "A Reconstruction Filter for Plausible Motion Blur", I3D 2012: https://casual-effects.com/research/McGuire2012Blur/McGuire12Blur.pdf (retrieved 2026-12-22 as PDF into a scratchpad folder, text extracted, nothing executed; revision as published; licence author-hosted copy, copyright ACM/authors; status done)
+- Unity URP 17.7 SSR renderer feature: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/`, `ShaderLibrary/ComputeScreenSpaceReflection.hlsl`, `ShaderLibrary/GlobalIllumination.hlsl` (retrieved 2026-12-22; revision 17.7.0 sha1 247aa70; licence Unity Companion License; status done)
 
 ## Findings
 
@@ -69,6 +73,54 @@
 - Evidence: E2 (vendor sample README timings; drivers not stated).
 - Sources: https://github.com/GameTechDev/XeGTAO (README: presets, timings, FAQ).
 - Overlaps: urp-ao-ssr.md (GTAO 1.8-1.9x SSAO, GTX 1080 Ti) agrees in direction: GTAO is affordable but not free.
+
+### DMR-F06: SSSR traces only where it pays: roughness threshold, per-quad ray budget, variance-guided extra rays, environment fallback
+- Topics: screen-space, temporal, compute
+- Claim: FidelityFX SSSR classifies tiles before tracing: pixels rougher than `roughnessThreshold` skip the trace and take the prefiltered environment map (with a BRDF LUT); `samplesPerQuad` sets the minimum rays per 2x2 quad, and with temporal variance guidance a quad traces up to four rays when last frame's luminance variance exceeded `varianceThreshold`. Rays and denoise tiles are appended to lists (R32_UINT) with a counter for indirect dispatch. Traversal walks a 7-level R32_FLOAT Hi-Z pyramid built in one pass (SPD); the step rate falls from full for mirrors to quarter for glossy surfaces. Rays that miss also fall back to the environment map. Radiance is RGBA16F; variance history R16F.
+- Mechanism: ray cost is per traced pixel, so culling rough pixels and sharing rays across a quad cuts work in proportion; indirect dispatch avoids idle threads. The denoiser (temporal plus spatial) recovers quality from sparse rays.
+- Conditions: helps scenes with few glossy surfaces; a wet, mirror-like floor covering the screen pays nearly full cost. Sparse rays plus temporal denoise ghost on disocclusion and need good motion vectors.
+- Applies to: all pipelines; desktop and console; D3D12 CS 6.2+, Vulkan.
+- Unity 6.7: HDRP SSR (PBR accumulation mode) is built in; URP SSR has a Minimum Smoothness cut but no ray lists (DMR-F07); SSSR itself is custom.
+- Verify: ray counter readback or GPU time vs the share of glossy pixels; image diff at roughness threshold edges.
+- Evidence: E1 (vendor technique documentation; no timings in the read part).
+- Sources: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/stochastic-screen-space-reflections/ (classification, hierarchical depth, resources).
+- Overlaps: urp-ao-ssr.md (higher Minimum Smoothness so fewer materials trace) agrees.
+
+### DMR-F07: URP 6.7 SSR: raster main pass on a min-depth pyramid, optional temporal filter, and a coverage alpha that skips probe sampling
+- Topics: screen-space, temporal, formats, unity-compat
+- Claim: presets Fastest (quarter res, bilinear upscale, Linear, 16 steps, 3 refinement steps), Balanced (half, bilinear, Linear, 32), High Quality (half, bilateral upscale, Hierarchical, 64) and Best Quality (full res, bilateral, Hierarchical, 64). Hierarchical builds a min-depth pyramid every frame ("SSR - Depth Pyramid", depth copy R16 or R32 float by depth bits). The main pass is a raster pass; an "SSR - Temporal Filtering" pass uses SSR colour history. When not After Opaque, rays sample last frame's colour (raw or before-transparents history), reprojected with motion vectors. Box Blur roughness uses auto-generated mips; Gaussian builds a blur pyramid. Colour is RGBA16F for HDR, else RGBA8. The result alpha is a fade (view-cone toward camera, ray length unless Hi-Z, screen-edge fade, strength); the lit shader lerps SSR over the probe and skips probe sampling where SSR covers the pixel fully.
+- Mechanism: confidence in alpha lets a cheap probe fill misses; the pyramid lets Hi-Z rays skip empty space at the cost of a pyramid build per frame.
+- Conditions: Hi-Z pays when rays are long and step counts high; for short rays at low resolution Linear with 16-32 steps can be cheaper because it skips the pyramid (Fastest/Balanced presets do so). Edge fade hides screen-border misses; no off-screen data exists.
+- Applies to: URP; all; all URP graphics APIs.
+- Unity 6.7: built in (Screen Space Reflection renderer feature and Volume Override).
+- Verify: Frame Debugger or Render Graph Viewer passes "SSR - Depth Pyramid", "SSR - Main Pass", "SSR - Temporal Filtering"; GPU time per preset.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/ScreenSpaceReflectionVolumeSettings.cs:95-150`; `.../ScreenSpaceReflectionPass.cs:251-260`, `:324-345`, `:484`, `:538`, `:692-725`, `:768-774`; `.../ShaderLibrary/ComputeScreenSpaceReflection.hlsl:519-556`; `.../ShaderLibrary/GlobalIllumination.hlsl:550-556`.
+- Overlaps: urp-ao-ssr.md (presets, Gaussian slowest, Hierarchical builds a pyramid) agrees; Best Quality (full res) and the temporal filter and probe skip are new.
+
+### DMR-F08: CACAO: deinterleaved quarter-size depth, adaptive importance-driven samples, edge-aware blur, optional downsampled mode
+- Topics: screen-space, compute, formats, downsampling
+- Claim: FidelityFX CACAO (an optimised port of Intel ASSAO) has five presets, LOWEST to HIGHEST, with HIGHEST adaptive. Prepare splits depth and normals into four half-resolution deinterleaved buffers (LOWEST keeps two, discarding half the input); MEDIUM and up build a depth MIP chain with SPD. A base pass writes obscurance (R) and 2-bit-per-direction edges (G) to RG8; on HIGHEST an importance map adds samples up to `AdaptiveSampleCountLimit`. An edge-aware blur runs 4 passes (2 at LOWEST). Depth is R16F, normals RGBA8 SNORM. It runs at native or downsampled resolution, the latter with a bilateral upsample.
+- Mechanism: deinterleaving makes each sub-image's random taps cache-coherent (neighbouring threads read neighbouring texels of a smaller texture); adaptive sampling spends taps only where the base result has high variance.
+- Conditions: deinterleaving helps large AO radii that thrash the texture cache; for tiny radii the extra prepare pass may not pay. LOWEST's 50% input drop shows as aliasing on thin geometry.
+- Applies to: all pipelines; desktop, console; D3D12, Vulkan compute.
+- Unity 6.7: custom implementation needed (URP SSAO and GTAO do not deinterleave; see DMR-F12).
+- Verify: L1/texture cache hit rate in Nsight or RGP for the AO pass with and without deinterleaving.
+- Evidence: E1 (vendor documentation; timings not in the read part).
+- Sources: https://gpuopen.com/manuals/fidelityfx_sdk/techniques/combined-adaptive-compute-ambient-occlusion/ (quality presets, prepare, adaptive pass, resources).
+- Overlaps: none in knowledge/.
+
+### DMR-F09: Tile-max / neighbour-max motion blur gathers along the dominant local velocity and returns early where it is below half a pixel
+- Topics: motion-blur, filtering, downsampling
+- Claim: McGuire et al. 2012: pass 1 TileMax takes the largest velocity per k x k tile (k = max blur radius in pixels); pass 2 NeighborMax takes the largest of the 3x3 neighbouring tiles; pass 3, at full resolution, returns the pixel unchanged if the neighbourhood max is under 0.5 pixel, else takes S taps along that dominant vector, weighting each by depth order and velocity spread (foreground blurs over background, background seen through blurry foreground, mutual blur), order-independent. Reported: 3 ms at 1280x720 on GeForce 480 with camera motion blurring every pixel; 6.2 ms at k = 31, 3.0 at 15, 2.8 at 7, 2.7 at 5; Xbox 360 1.5 ms at k = 5; S = 15 at 720p.
+- Mechanism: a bounded scatter becomes a gather over a known direction and length, so cost is S taps per blurred pixel plus two tiny tile passes; the early-out makes static regions nearly free.
+- Conditions: a single dominant direction per neighbourhood misblurs crossing motions (rotating wheels over a panning background); too-low S shows banding, masked with per-pixel jitter.
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: HDRP Motion Blur uses tile max and neighbourhood tiles (DMR-F10); URP Motion Blur has no tiles and no early-out (URS-F13): custom implementation needed in URP.
+- Verify: GPU time with a static camera vs a fast pan; the early-out should drop static frames to the tile passes.
+- Evidence: E2 (paper measurements, 2012 hardware, driver not stated).
+- Sources: McGuire12Blur.pdf, section 3 (algorithm, listing 1) and section 5 (timings).
+- Overlaps: URS-F13 and URS-F30 agree; post-processing.md motion blur bullet (lower Quality) unaffected.
 
 ## Rejected
 
