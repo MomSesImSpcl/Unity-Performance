@@ -14,6 +14,12 @@ conditions. Unity facts reused from U67, UGS, HLC and DSK are cited by finding i
 - b0nes164 GPUPrefixSums: https://github.com/b0nes164/GPUPrefixSums/tree/98d93a4e9ed2f3c8353119515bf9be90a2e137ad (retrieved 2026-12-22; revision 98d93a4; licence MIT; status done for README and `GPUPrefixSumsUnity`)
 - b0nes164 GPUSorting: https://github.com/b0nes164/GPUSorting/tree/09a6081d964b682bbb58838b83ab75aebe7f4e05 (retrieved 2026-12-22; revision 09a6081; licence MIT; status done for README and `GPUSortingUnity` shaders; benchmark charts are images and were not read)
 - AMD FidelityFX SDK Parallel Sort: https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/tree/c6efa6bf7f2027b3ec94f28578bb5965eabb9e55/sdk/include/FidelityFX/gpu/parallelsort (retrieved 2026-12-22; revision v1.1.4, c6efa6b, clone shared with DSK; licence MIT; status partial: constants, indirect setup, host scheduling)
+- Meister, Yoshimura, Kao, GPU Programming Primitives for Computer Graphics, SIGGRAPH Asia 2023 course notes: https://gpuopen.com/download/publications/GPU_Programming_Primitives_for_Computer_Graphics.pdf (retrieved 2026-12-22; revision 2023, doi 10.1145/3610538.3614632; licence © the authors, ACM personal and classroom use; status partial: atomics, ballot scans, output offsets, tree counters, waterfall, persistent threads, linear probing)
+- GPU Gems 2 ch. 46, Improved GPU Sorting: https://developer.nvidia.com/gpugems/gpugems2/part-vi-simulation-and-numerical-algorithms/chapter-46-improved-gpu-sorting (retrieved 2026-12-22; revision 2005 book; licence © 2005 NVIDIA, all rights reserved; status done)
+- HDRP 17.7.0 line rendering work queue: `<Unity install>/.../com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/LineRendering/Kernels/StageWorkQueue.compute` (retrieved 2026-12-22; licence Unity Companion License; status done)
+- Vello compute stages (portability only): https://github.com/linebender/vello/tree/b14c41d4efb5aa1127c8509366185559cbd08720/research/vello_shaders/shader (retrieved 2026-12-22; revision b14c41d; licence Apache-2.0 OR MIT OR Unlicense; status partial: stage list, `shared/bump.wgsl`, `path_count_setup.wgsl`)
+- NVIDIA CCCL CUB `block_load.cuh` (concepts only): https://github.com/NVIDIA/cccl/blob/88352debe9e15ef71628bf2006661a01b882f61f/cub/cub/block/block_load.cuh (retrieved 2026-12-22; revision 88352de; licence per-component Apache-2.0 / BSD-style per repository LICENSE; status partial: load algorithm notes)
+- Crossref metadata for Sorensen et al. OOPSLA 2021 and Smith, Levien, Owens SPAA 2025 (retrieved 2026-12-22; status metadata and abstract only, see Discovered sources)
 
 ## Findings
 
@@ -241,8 +247,180 @@ conditions. Unity facts reused from U67, UGS, HLC and DSK are cited by finding i
 - Sources: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ComputeShader.DispatchIndirect.html
 - Overlaps: U67-F26 and `rendering-engine/instancing-gpu-driven.md` (dispatch sizing, ignore `>= count`) agree.
 
+### ALG-F17: Stream compaction: scan-and-scatter keeps order, atomic append does not
+- Topics: algorithms, compute, correctness
+- Claim: compaction (culling lists, alive particles) scans a 0/1 predicate and scatters kept items to their scanned offsets: stable, ~3n with reduce-then-scan, ~2n single-pass (which can even compact in place, because every predecessor has read its input). The cheap alternative takes one offset per wave or group (count kept items with a ballot or groupshared scan, one `InterlockedAdd`, then local offsets): unordered between groups, one atomic per wave instead of per item. A naive `InterlockedAdd` per kept item serializes on one address.
+- Mechanism: the scan gives each item a unique, ordered slot; aggregated atomics give unique slots in arbitrary group order.
+- Conditions: use the aggregated append when order does not matter (draw lists sorted later, sets); use the scan when order must be stable or reproducible.
+- Applies to: all compute GPUs; compute.
+- Unity 6.7: groupshared form everywhere; wave form via `Threading::Wave` (`CountBits`, `IsFirstLane`, prefix sums; UGS-F04) or DXC keywords; HDRP's `StageWorkQueue.compute` counts active bins with `wave.CountBits` plus one atomic per wave.
+- Implementation: `uint n = WaveActiveCountBits(keep); uint base; if (WaveIsFirstLane()) InterlockedAdd(_Count[0], n, base); base = WaveReadLaneFirst(base); slot = base + WavePrefixCountBits(keep);`
+- Correctness: wave ops must run in uniform control flow (HLC-F17); the fallback needs a group barrier, so every thread must reach it.
+- Verify: CPU reference of the kept set (sorted, if the GPU order is unordered).
+- Evidence: E2 (Merrill and Garland §4.4 in-place compaction; CUB select_if results, 32M inputs, several NVIDIA GPUs); E1 (GPUOpen course slides on warp-wise offsets; HDRP 17.7.0 `StageWorkQueue.compute`).
+- Sources: https://gpuopen.com/download/publications/GPU_Programming_Primitives_for_Computer_Graphics.pdf
+- Overlaps: HLC-F25, DSK-F10 agree.
+
+### ALG-F18: Histograms: privatize per wave or group, merge once; contention follows the data
+- Topics: algorithms, compute
+- Claim: GPU histograms count into private copies first: RadeonRays in Unity keeps a 16-bin LDS histogram per 256-thread group and writes 16 values per group (UGS-F31); GPUSorting keeps one 256-bin histogram per wave in LDS (4096 uints of groupshared), with packed 16-bit halves when waves are narrower than 16 lanes; FidelityFX packs four 8-bit counters in a uint for its local 2-bit sort (DSK-F17). GPUSorting ranks keys by matching digits across the wave with one ballot per digit bit, so the lowest lane of each equal-digit set does a single LDS add for all of them.
+- Mechanism: LDS atomics are cheaper than global ones, and per-wave copies avoid inter-wave conflicts; matching turns k same-bin atomics into one.
+- Conditions: skewed data (many items in few bins: sky depth, cleared values) makes shared-bin atomics serialize; more private copies cost LDS and occupancy (DSK-F05).
+- Applies to: all compute GPUs; ballot matching needs wave ops.
+- Unity 6.7: groupshared `InterlockedAdd` everywhere; ballot matching via `#pragma require waveballot` on DXC (U67-F05).
+- Implementation: zero LDS bins, barrier, `InterlockedAdd(gs_Bins[b], 1)`, barrier, one global `InterlockedAdd` per non-zero bin.
+- Correctness: clear bins every dispatch; 8-bit packed counters cap a group at 255 items per bin.
+- Verify: CPU histogram; GPU time on uniform versus constant input (worst-case contention).
+- Evidence: E1 (Unity 17.7.0 `bit_histogram.compute`; GPUSorting `SortCommon.hlsl` `WarpLevelMultiSplitWGE16`, `D_TOTAL_SMEM 4096`).
+- Sources: https://github.com/b0nes164/GPUSorting/tree/09a6081d964b682bbb58838b83ab75aebe7f4e05 (MIT)
+- Overlaps: UGS-F31, DSK-F17 agree.
+
+### ALG-F19: Uniform grids and spatial hashing: counting sort by cell, or a linear-probing table
+- Topics: algorithms, compute
+- Claim: a GPU uniform grid is a counting sort: (1) each item computes its cell (or a hash of it modulo table size) and does `InterlockedAdd(count[cell], 1, rank)`; (2) an exclusive scan of the counts gives cell starts; (3) each item writes itself to `start[cell] + rank`. Neighbour queries then read contiguous ranges. A sparse key set can instead use an open-addressing table: hash to a home slot, claim it with compare-and-swap, step to the next slot on collision.
+- Mechanism: two passes over items plus one scan over cells; no linked lists, so reads are contiguous.
+- Conditions: counting sort fits bounded cell counts (cells comparable to items); very sparse or unbounded domains need hashing or a radix sort of cell keys. Atomic ranks make the order inside a cell nondeterministic.
+- Applies to: all compute GPUs; compute.
+- Unity 6.7: available as is (`InterlockedAdd`, `InterlockedCompareExchange`, F01 or F06 for the scan); 64-bit keys need `#pragma require int64bufferatomics` (HLC-F33), so pack keys into 32 bits where possible.
+- Implementation: reserve an empty sentinel (`0xFFFFFFFF`); `InterlockedCompareExchange(_Keys[s], EMPTY, key, prev); if (prev == EMPTY || prev == key) done; else s = (s + 1) & mask;`
+- Correctness: the table must never fill (keep load well below 1 and cap probe loops); no deletion without tombstones.
+- Verify: CPU-built grid comparison per cell (as sets).
+- Evidence: E1 (GPUOpen course: linear probing with atomic CAS, counter-based tree reduction); E0 for the assembled grid pipeline (composed from F01 and F18, not measured).
+- Sources: https://gpuopen.com/download/publications/GPU_Programming_Primitives_for_Computer_Graphics.pdf
+- Overlaps: `algorithms/data-structure-costs.md` (CPU: counting-sort grid beat linked lists and multi-hash maps in Burst) agrees in principle; GPU figures not covered there.
+
+### ALG-F20: Work queues in Unity: multi-pass with GPU-written args; no persistent threads
+- Topics: compute, algorithms, unity-compat
+- Claim: portable GPU work queues run as a chain of dispatches: a producer appends items (aggregated atomics, F17), a 1-thread kernel turns the count into dispatch args (F16), the consumer runs by `DispatchIndirect`. HDRP's line renderer does exactly this (`WorkQueueBuildArgs`, `BuildFineRasterArgs` with `max(1, n)` groups); Vello has a `*_setup` kernel before each variable-size stage. Iterative loops queue a fixed maximum of indirect dispatches that become no-ops at zero (D3D11.3 §18.6.13). Persistent threads (launch exactly the resident group count, then spin on a global queue or barrier) need an occupancy query and forward progress; Unity exposes neither.
+- Mechanism: separate dispatches are an implicit global barrier; Unity inserts the resource barriers (DSK-F28).
+- Conditions: each stage costs a dispatch and barrier; merge stages only where no cross-group dependency exists.
+- Applies to: all compute APIs.
+- Unity 6.7: available as is (indirect dispatch, append and counter buffers); persistent threads unsupported.
+- Implementation: queue buffer sized for the worst case plus a counter; args kernel clamps; consumer bounds-checks against the counter.
+- Correctness: a fused kernel with a global barrier deadlocks when not all groups are resident (GPUOpen course).
+- Verify: GPU capture of the dispatch chain and args.
+- Evidence: E1 (HDRP 17.7.0 `LineRendering/Kernels/StageWorkQueue.compute`; GPUOpen course slides on persistent threads; D3D11.3 §18.6.13).
+- Sources: https://gpuopen.com/download/publications/GPU_Programming_Primitives_for_Computer_Graphics.pdf
+- Overlaps: none.
+
+### ALG-F21: Fixed-capacity GPU allocation: record overflow on the GPU, skip downstream, grow next frame
+- Topics: compute, correctness, algorithms
+- Claim: Vello's bump allocators keep one atomic per pool plus a `failed` bitmask with one bit per stage; each setup kernel writes zero dispatch args when any earlier stage failed, so later stages do no out-of-bounds work, and the host reads the mask back asynchronously and enlarges buffers for later frames.
+- Mechanism: GPU work sizes are unknown when commands are recorded; the failure flag turns overflow into a skipped frame part instead of corruption.
+- Conditions: suits variable-output pipelines (tiling, binning, culling lists); costs one readback per frame of a few bytes, frames late.
+- Applies to: all compute APIs.
+- Unity 6.7: available as is (atomics, args kernels, `AsyncGPUReadback.Request` on the flag buffer, U67-F12).
+- Implementation: `uint i; InterlockedAdd(_Bump[POOL], n, i); if (i + n > _Capacity) InterlockedOr(_Bump[FAILED], STAGE_BIT);`
+- Correctness: consumers must also bound-check, because items past capacity were never written.
+- Verify: force tiny capacities and check that frames degrade, not corrupt.
+- Evidence: E1 (Vello `research/vello_shaders/shader/shared/bump.wgsl`, `path_count_setup.wgsl` at b14c41d).
+- Sources: https://github.com/linebender/vello/tree/b14c41d4efb5aa1127c8509366185559cbd08720/research/vello_shaders/shader (Apache-2.0 OR MIT OR Unlicense)
+- Overlaps: none.
+
+### ALG-F22: Sorting networks: bitonic sorts fast but cannot be split across frames; odd-even merge can
+- Topics: algorithms, compute
+- Claim: bitonic and odd-even merge sort are data-independent networks with O(n log² n) compares and a fixed pass count (a million keys took 210 passes in the chapter's odd-even setup). Bitonic was faster on the chapter's GPU, but its intermediate stages keep no global order; odd-even merge sort leaves the array nearly sorted between passes, so passes can be spread over frames, at log n extra passes. On a GeForce 6800 Ultra (16-bit keys, fragment shaders) against `std::sort` on a 3.0 GHz Pentium 4, the GPU won only at 256² keys.
+- Mechanism: fixed comparison pattern means no divergence and no atomics, but every pass touches every key.
+- Conditions: small n or keys already in LDS favour networks; amortized sorting suits particles whose order changes slowly; large n favours radix (F09).
+- Applies to: all GPUs; compute today (the chapter used pixel shaders).
+- Unity 6.7: available as is (F07, F08 are Unity's own networks).
+- Implementation: run k passes per frame of a fixed schedule; draw with whatever order the buffer holds.
+- Correctness: amortized order is approximate; transparency artifacts until the schedule completes.
+- Verify: count inversions against a CPU sort per frame.
+- Evidence: E2 (GPU Gems 2 ch. 46; 2005 hardware: keep the principle, not the figures).
+- Sources: https://developer.nvidia.com/gpugems/gpugems2/part-vi-simulation-and-numerical-algorithms/chapter-46-improved-gpu-sorting
+- Overlaps: none.
+
+### ALG-F23: Segmented work: batch many small sorts or scans in one dispatch, one segment per group or slice
+- Topics: algorithms, compute
+- Claim: VFX Graph sorts every effect instance in one dispatch, each instance in its own `SV_GroupID.z` slice with its own count and offset; segments that fit in LDS (up to 4096 elements) never leave the group. Merrill and Garland's parallel look-back uses a segmented reduction (head flags mark tiles with an inclusive prefix). GPUSorting's experimental SplitSort is a radix-merge hybrid for segmented sort (proof of concept, author's benchmarks on Ubuntu).
+- Mechanism: one dispatch amortizes launch and barrier cost over many small problems; head flags make one scan serve many segments.
+- Conditions: helps many small segments; one huge segment needs the device-wide algorithms instead; unequal segment sizes leave groups idle.
+- Applies to: all compute GPUs; compute.
+- Unity 6.7: available as is (3D dispatch, groupshared).
+- Implementation: segmented scan op on pairs `(flag, value)`: `(fa | fb, fb ? vb : va + vb)`.
+- Correctness: the segmented operator is associative but not commutative; keep operand order.
+- Verify: CPU per-segment reference.
+- Evidence: E1 (VFX Graph 17.7.0 `Sort.compute` instancing macros); E2 (paper §4.4).
+- Sources: `<Unity install>/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.visualeffectgraph/Shaders/Sort.compute`
+- Overlaps: none.
+
+### ALG-F24: Memory-bound primitives need coalesced, vectorized loads; transpose through LDS when a thread owns a run
+- Topics: memory-layout, algorithms, compute
+- Claim: CUB names the arrangements: blocked (each thread owns consecutive items) coalesces worse as items per thread grow; striped (item i of thread t at t + i·threads) coalesces at any count; vectorized loads keep blocked data coalesced until the stride grows, and fall back when the base is not aligned to the vector width; transposing through shared memory gives coalesced global access plus blocked registers at the cost of LDS and latency. GPUPrefixSums loads `uint4` per lane in a wave-striped pattern (3 per thread, 3,072 values per 256-thread tile). GPU Gems 3: float4 loads with eight elements per thread more than doubled its scan.
+- Mechanism: a wave's addresses should fall in as few cache lines as possible (DSK-F14).
+- Conditions: helps bandwidth-bound passes (scan, sort scatter, copy); irrelevant when ALU-bound.
+- Applies to: all GPUs; compute.
+- Unity 6.7: `StructuredBuffer<uint4>`, `ByteAddressBuffer.Load4` (16-byte aligned offsets); buffer-type speed differs by vendor (DSK-F29).
+- Implementation: load striped, scan per thread in registers after an LDS transpose, store striped.
+- Correctness: element count must be padded or tail-guarded to the vector width.
+- Verify: GPU capture memory throughput versus a plain copy.
+- Evidence: E1 (CCCL `cub/block/block_load.cuh` at 88352de; GPUPrefixSums `ScanCommon.hlsl`); E2 (GPU Gems 3, GeForce 8800).
+- Sources: https://github.com/NVIDIA/cccl/blob/88352debe9e15ef71628bf2006661a01b882f61f/cub/cub/block/block_load.cuh
+- Overlaps: DSK-F14 agrees.
+
+### ALG-F25: Where Unity's shipped algorithm kernels run, and what that says about reuse
+- Topics: unity-compat, platform, compute
+- Claim: `GPUSort`, `GPUPrefixSum` and HDRP `StageWorkQueue` compile only for `d3d11 playstation xboxone xboxseries vulkan metal switch switch2` (no GLES3, GLCore, WebGPU); VFX Graph `Sort.compute` adds glcore, gles3 and webgpu; RadeonRays histogram, scan and BVH kernels exclude WebGPU for its "extremely strict uniformity requirements"; the GPUPrefixSums and GPUSorting Unity ports require `#pragma use_dxc`. HDRP notes that an explicit `uint` cast is needed for the non-DXC path to compute a modulo correctly.
+- Mechanism: WebGPU requires barriers in uniform control flow (U67-F18); FXC lacks signed integer divide (HLC-F14); `use_dxc` is production only on D3D12 (U67-F02).
+- Conditions: before reusing or porting a kernel, check its renderer list against the project's targets.
+- Applies to: Unity 6.7 targets.
+- Unity 6.7: as listed; `ComputeShader.IsSupported(kernel)` reports per-device support (GPUSorting's ports check it).
+- Implementation: keep barriers outside data-dependent branches; use `uint` for index math.
+- Correctness: a kernel missing on a platform fails at dispatch time, not build time, unless checked.
+- Verify: build for each target; check `IsSupported` at startup.
+- Evidence: E1 (Unity 17.7.0 sources named in F06-F08, F11; HDRP `StageWorkQueue.compute` comment).
+- Sources: `<Unity install>/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/LineRendering/Kernels/StageWorkQueue.compute`
+- Overlaps: UGS-F31 (WebGPU exclusion) agrees.
+
+### ALG-F26: Determinism: atomics, append buffers and float reductions change order between runs
+- Topics: correctness, algorithms
+- Claim: atomic ranks, aggregated appends and D3D append buffers (which may reorder records) produce different orders each run; float sums change with group count and wave width. Reproducible pipelines use scan-based compaction (F17), sorts with a unique tie-breaker (VFX Graph breaks key ties by value), or integer accumulation in fixed point.
+- Mechanism: group scheduling order is not defined by any API.
+- Conditions: matters for lockstep simulation, replays, tests that compare buffers, and visible flicker when draw order of equal-depth items swaps.
+- Applies to: all GPUs and APIs.
+- Unity 6.7: available as is.
+- Implementation: fixed point for sums: `InterlockedAdd(_Sum[0], (int)round(v * 1024.0))` with a range check.
+- Correctness: fixed point overflows silently; choose the scale from the worst case.
+- Verify: run the same input twice and compare buffers bitwise.
+- Evidence: E1 (D3D11.3 §5.3.10; VFX Graph 17.7.0 `Sort.compute` `CompareKVP`).
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none.
+
+### ALG-F27: GPU or Burst: decide by where the data lives and when the result is needed
+- Topics: algorithms, measurement, platform
+- Claim: GPU primitives pay off when input and consumer are both on the GPU (culling feeding indirect draws, particle sorts feeding rendering). When the CPU needs the result, AsyncGPUReadback adds frames of latency and `GetData` stalls both processors (U67-F12); when the input starts on the CPU, upload and dispatch overhead dominate small n. Old data point only: GPU Gems 2's GPU bitonic sort lost to `std::sort` from 512² keys up on 2005 hardware, which shows the crossover is hardware-specific and must be measured.
+- Mechanism: transfer and synchronization cost, not compute rate, decides small and CPU-consumed workloads.
+- Conditions: keep gameplay queries, small sorts and anything needed this frame on the CPU (Burst jobs, `algorithms/` rules); move to GPU when n is large and the output stays on the GPU.
+- Applies to: all platforms; worst where readback is async-only (WebGPU) or bandwidth is shared (mobile).
+- Unity 6.7: AsyncGPUReadback, indirect args (F16).
+- Implementation: prototype both, time with the Profiler (CPU) and GPU capture (GPU) on the weakest target.
+- Correctness: CPU logic acting on read-back GPU data acts on a frame-old state.
+- Verify: Profiler markers for readback waits; frame time on target devices.
+- Evidence: E1 (U67-F12 readback semantics); E2 (GPU Gems 2 ch. 46 table, 2005 hardware); E0 for the decision rule.
+- Sources: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Rendering.AsyncGPUReadback.html
+- Overlaps: `algorithms/` category (CPU rules) is complementary; not repeated here.
+
 ## Rejected
+- Persistent threads with spin queues or a fused global barrier for Unity: no occupancy query in Unity and no cross-API forward-progress guarantee (F04, F20).
+- OneSweep or decoupled look-back as the default scan or sort for cross-platform Unity: fails or hangs on Apple and Arm per the cited tests; keep for D3D12-only paths with a reduce-then-scan fallback.
+- Levien's "about 1.5x faster than tree reduction": no hardware or size stated; kept only qualitatively.
+- GPU Gems 2 and 3 timings as current guidance: GeForce 6 and 8 era hardware and APIs; principles kept, figures not.
+- b0nes164 benchmark charts (GPUSorting vs CUB and FidelityFX): images not read; no figures taken.
+- Decoupled Fallback paper claims (near memcpy on Apple M1 Max and M3 under Dawn): seen only through a search-result summary; not used until the paper is read.
 
 ## Open questions
+- `GPUSort` with counts that are not a power of two: the source suggests wrong results (F07); needs a Unity probe.
+- Does Unity's HLSLcc (Vulkan, GLES) or Metal backend honour `globallycoherent` and device-scope ordering of `DeviceMemoryBarrier`? Unity's own kernels assume not on Metal (F11); HLC left it open.
+- `Threading.hlsl` emulation: what `Wave.IsFirstLane` and `CountBits` mean when no wave ops exist (whole group as one wave?); HDRP relies on it in `StageWorkQueue`.
+- Why GPUPrefixSums derives the lane count from a ballot on Vulkan instead of `WaveGetLaneCount()`.
+- Append and counter buffers on Metal and Vulkan: does Unity's hidden-counter emulation clamp or wrap like D3D?
+- Groupshared budget: D3D11 guarantees 32 KB per group; Unity documents none (U67-F17); Unity's GPUSort uses 16 KB and GPUSorting 16 KB, which may be too much for some mobile GPUs (MOB).
 
 ## Discovered sources
+- Smith, Levien, Owens, "Decoupled Fallback: A Portable Single-Pass GPU Scan", SPAA 2025: https://doi.org/10.1145/3694906.3743326 (portable single-pass scan; abstract not yet read)
+- Sorensen et al., "Specifying and testing GPU workgroup progress models", OOPSLA 2021: https://doi.org/10.1145/3485508 (483 progress litmus tests, 8 GPUs, 5 vendors; Apple and Arm do not support the linear occupancy-bound model)
+- Sorensen, Evrard, Donaldson, "GPU Schedulers: How Fair Is Fair Enough?", CONCUR 2018: https://www.doc.ic.ac.uk/~afd/papers/2017/CONCUR.pdf (scheduler fairness models behind look-back safety)
+- Adinets and Merrill, "Onesweep: A Faster Least Significant Digit Radix Sort for GPUs": https://arxiv.org/abs/2206.01784 (OneSweep design)
+- Green, McColl, Bader, "GPU merge path", ICS 2012: https://doi.org/10.1145/2304576.2304621 (merge by co-rank search, as in VFX Graph's merge pass)
+- Raph Levien, "Prefix sum on Vulkan" (2020): https://raphlinus.github.io/ (earlier measurements of look-back on Vulkan)
