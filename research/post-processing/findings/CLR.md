@@ -130,6 +130,71 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcess.cs:107-122`; `.../Runtime/PostProcessUtils.cs:136-159`, `:215-226`; `.../Runtime/Data/PostProcessData.cs:234-238`; `.../Shaders/PostProcessing/Common.hlsl:206-222`; `.../Shaders/PostProcessing/UberPost.shader:297-304`.
 - Overlaps: URS-F24 (ALU cost) agrees; no existing topic on dither amplitude.
 
+### CLR-F10: URP forces the grading mode: HDR off means LDR grading, HDR output means HDR grading
+- Topics: color, unity-compat
+- Claim: `CreatePostProcessingData` uses the asset's Grading Mode only if the URP Asset supports HDR; otherwise LDR. If the last camera of the stack outputs to an HDR display, grading becomes HDR regardless of the asset setting.
+- Mechanism: an LDR camera target cannot carry values above 1 into a LogC LUT; HDR output needs the tonemapper and display mapping baked into the HDR LUT (F06).
+- Conditions: a project that sets LDR grading for low-end cost (F03, F04) silently runs HDR grading on HDR-output devices; per-tier URP Assets are where the choice really lives.
+- Applies to: URP; all; all.
+- Unity 6.7: built in.
+- Implementation: set Grading Mode per quality-tier URP Asset; test both paths.
+- Verify: Frame Debugger: `_HDR_GRADING` on UberPost with HDR output active.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs:2438-2451`.
+- Overlaps: urp-settings-checklist (Grading Mode LDR) does not mention the override; add.
+
+### CLR-F11: HDRP caches its 3D grading LUT behind a hash of the grading components; any overridden Curves defeats the cache
+- Topics: color, cpu, compute
+- Claim: HDRP keeps one persistent 3D LUT (`RTHandles.Alloc` Tex3D, random write, size 16-65, default 32, format R11G11B10 / RGBA16F default / RGBA32F) built by a compute kernel (4x4x4 threads, LogC input). Each frame it hashes the state of Tonemapping, White Balance, Color Adjustments, Channel Mixer, Split Toning, Lift Gamma Gain, Shadows Midtones Highlights, Curves (state only) and frame settings / HDR output; if the hash matches and no Curves property is overridden, the build is skipped. UberPost samples it with one hardware trilinear tap.
+- Mechanism: curve textures are not hashed (the comment says hashing them would cost more than the pass), so any overridden curve rebuilds every frame. There is one hash per pipeline, so cameras with different grading invalidate each other (E0 inference from the single `m_LutHash`).
+- Conditions: the URP equivalent would need a persistent RTHandle per camera and a parameter hash (F01); worth it only where N^3 is large or the GPU very weak.
+- Applies to: HDRP; compute-capable GPUs; D3D11/12, Vulkan, Metal, consoles.
+- Unity 6.7: built in (HDRP); URP: custom implementation needed.
+- Implementation: in HDRP avoid overriding Color Curves unless needed; keep one grading setup across cameras.
+- Verify: HDRP GPU marker `ColorGradingLUTBuilder` absent on static frames.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs:68-69`, `:262-268`, `:431-454`, `:5458-5472`; `.../Runtime/PostProcessing/GlobalPostProcessSettings.cs:11-26`, `:56-97`; `.../Runtime/PostProcessing/Shaders/LutBuilder3D.compute:1-12`, `:323-356`.
+- Overlaps: none.
+
+### CLR-F12: Filament bakes its grading LUT on the CPU once per grading object, and uses a 1D LUT when no 3D operation is needed
+- Topics: color, mobile, formats
+- Claim: Filament's `ColorGrading` generates the LUT on the CPU when the immutable grading object is built (NEON paths, job-parallel only above 32^3). Size 16-64, default 32. Formats: integer quality RGB10_A2 with the output transfer function baked in (values quantized to 1/1023 after encoding), float quality RGBA16F (RGB16F not universally supported). Quality presets: low 16 integer, medium 32 integer, high 32 float, ultra 64 float. With no grading adjustments, no custom LUT and a per-channel tonemapper, it builds a 512-entry R16F 1D LUT instead. Input is LogC-encoded. A source comment reports a 64^3 LUT build on a Pixel 8 dropping from about 112 ms to 40 ms with jobs.
+- Mechanism: grading changes rarely, so cost moves to load or change time; storing display-encoded output makes 10-bit integer storage sufficient; a 1D LUT is one small cache-resident fetch per channel.
+- Conditions: CPU baking suits static looks; animated grading would re-bake on the CPU each change (tens of ms at 64^3 on mobile per the comment). Display-encoded LUT output is only valid when the LUT is the last color step.
+- Applies to: Filament (not Unity); mobile and desktop; GLES, Vulkan, Metal.
+- Unity 6.7: unavailable as such; URP rebuilds on the GPU each frame (F01).
+- Implementation: custom URP pass could bake a persistent LUT only on change; storing sRGB-encoded output in RGB10A2 or RGBA8 is the cheap-format route (F03).
+- Verify: n/a in Unity; image diff integer vs float LUT.
+- Evidence: E2 (Filament source and its comment; Pixel 8 figure is a single-device code comment, conditions otherwise unstated).
+- Sources: https://github.com/google/filament/blob/main/filament/src/details/ColorGrading.cpp (Apache-2.0).
+- Overlaps: none.
+
+### CLR-F13: Fitted ACES curves trade accuracy for ALU; once tonemapping lives in a LUT, the fit's cost no longer matters
+- Topics: color
+- Claim: Narkowicz's fit is a single per-channel rational with a clamp, pre-exposed (input 1 maps to about 0.8; scale input by 0.6 for the original curve), maximum fit error 0.0138 tuned for shadows, and over-saturates bright values (CC0 or MIT). Hill's fit (BakingLab, MIT) adds an input and an output 3x3 matrix around a per-channel rational RRT+ODT fit. URP's fit starts from Hill's rational and adds the RRT glow module, red modifier (an `atan2` hue), desaturation and dim-surround gamma (F04); `TONEMAPPING_USE_FULL_ACES` and HDRP's ACES Full evaluate the reference RRT and ODT. ACES 2.0 (aces-core, Apache-2.0, a CAM-based output transform) is not in Unity 6.7; ACES guidance prefers porting the core algorithm over baked preset LUTs.
+- Mechanism: per-channel curves shift hue and saturation on bright saturated colors; matrices and hue terms reduce that at more ALU.
+- Conditions: per-pixel (LDR grading, custom uber shaders, on-tile post without a LUT): the cheapest fit that meets the look. In a LUT: use the most accurate transform, since cost is N^3 per rebuild.
+- Applies to: all pipelines; all; all.
+- Unity 6.7: built in (ACES approximation in URP; HDRP ACES Approximation / Full); ACES 2.0 custom implementation needed.
+- Implementation: custom full-screen shaders that tonemap per pixel can use a Narkowicz-style rational; keep the result clamped to [0,1].
+- Verify: image diff against URP ACES on a saturated HDR ramp.
+- Evidence: E1 (author statements, docs); E4 (Unity source).
+- Sources: https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/; https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl; https://github.com/ampas/aces-core; https://docs.acescentral.com/system-components/output-transforms/implementer-notes/ (CC BY 4.0); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:698-786`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/PostProcessing/Shaders/LutBuilder3D.compute:3-10`.
+- Overlaps: none.
+
+### CLR-F14: LogC LUT input pays off only for HDR input with tonemapping; for clamped [0,1] input it wastes about half the cells
+- Topics: color, formats
+- Claim: Catlike Coding's custom-SRP grading (Unity 2019.4 to 2022.3) uses a strip LUT of 16, 32 or 64, the default HDR render-texture format and bilinear filtering, bakes everything including post exposure, and enables LogC input only when HDR and tonemapping are both on, because LogC spends nearly half its range above 1. It reports that bilinear LUT interpolation shows linear banding in extreme HDR gradients, reduced at 64, separate from 8-bit framebuffer banding, which dithering addresses. The LUT is rebuilt every camera render, as in URP and HDRP; caching was judged complicated by per-camera settings and blending.
+- Mechanism: in LogC (El 1000) mid-grey 0.18 sits near code 0.39, so about 60% of the cells cover values above mid-grey up to about 58.9 (arithmetic from the LogC constants, theory).
+- Conditions: LDR projects should index linearly or in sRGB (better darks, F03); HDR projects need LogC or a similar log shaper; size 64 only where interpolation banding is visible.
+- Applies to: custom SRP, URP, HDRP; all; all.
+- Unity 6.7: URP picks the encoding by Grading Mode (built in); custom SRPs choose.
+- Implementation: choose the LUT shaper by input range: none for [0,1], sRGB-style for LDR, log for HDR.
+- Verify: point-sample the LUT temporarily to expose cell boundaries on an HDR ramp.
+- Evidence: E3 (demonstrated in Unity 2022.3 custom SRP; banding observation visual, not measured).
+- Sources: https://catlikecoding.com/unity/tutorials/custom-srp/color-grading/ (licence page linked from the site, terms not on the page); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:410-455`.
+- Overlaps: authoring/post-processing-grading (LUT size 32 or 16) agrees.
+
 ## Rejected
 
 ## Open questions
