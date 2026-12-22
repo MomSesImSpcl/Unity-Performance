@@ -9,6 +9,9 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - core 17.7 utilities: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Utilities/{CoreUtils,TextureCurve,HashFNV1A32}.cs` (retrieved 2026-12-22; core 17.7.0; Unity Companion License; status done for the cited methods)
 - core 17.7 Render Graph (pass registration and compilation cache only): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/RenderGraph/{RenderGraph,RenderGraphPass,RenderGraphCompilationCache,RenderGraphGlobalSettings}.cs` (retrieved 2026-12-22; core 17.7.0; Unity Companion License; status partial)
 - URP 17.7 lifecycle and volume plumbing: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/{ScriptableRendererFeature,ScriptableRenderer,UniversalRenderPipeline,UniversalAdditionalCameraData,UniversalRenderer,UniversalRendererRenderGraph}.cs`, `Runtime/Passes/{ScriptableRenderPass,ColorGradingLutPass}.cs`, `Runtime/Passes/PostProcess/UberPostProcessPass.cs`, `Runtime/RendererFeatures/{FullScreenPassRendererFeature,ScreenSpaceAmbientOcclusion}.cs`, `Runtime/Overrides/{ScreenSpaceAmbientOcclusionVolumeOverride,ColorLookup}.cs`, `Editor/BuildProcessors/URPPreprocessBuild.cs` (retrieved 2026-12-22; URP 17.7.0 sha1 247aa70; Unity Companion License; status done for the cited parts)
+- URP 17.7 post-process script template and build/stripping code: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Editor/RendererFeatures/{NewPostProcessRendererFeature,NewPostProcessVolumeComponent}.cs.txt`, `Editor/{ShaderBuildPreprocessor,ShaderScriptableStripper}.cs`, `Runtime/Settings/URPShaderStrippingSetting.cs`, `Runtime/{ScriptableRendererData,Data/UniversalRenderPipelineAsset}.cs` (retrieved 2026-12-22; URP 17.7.0; Unity Companion License; status done for the cited parts)
+- Unity 6.7 manual: Volumes, Volumes troubleshooting, Custom post-processing with Volume support, Quality settings through code, Shader loading, PSO trace, PSO warm-up, Other warm-up methods, Toggle shader keywords in a script, Declare shader keywords, How Unity compiles branching shaders (https://docs.unity.com/en-us/engine/6000.7/manual/..., URLs in findings; retrieved 2026-12-22; revision 6000.7 docs; licence Unity documentation terms, not stated per page; status done)
+- Unity 6.7 scripting API: GraphicsStateCollection, LocalKeyword, Material.SetKeyword, Shader.PropertyToID (https://docs.unity.com/en-us/engine/6000.7/script-reference/...; retrieved 2026-12-22; licence not stated; status done)
 - HDRP 17.7 LUT caching (comparison only): `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs` (retrieved 2026-12-22; HDRP 17.7.0; Unity Companion License; status partial)
 
 ## Findings
@@ -76,7 +79,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Verify: count `UpdateVolumeFramework` samples per frame in the Profiler hierarchy (one per camera per XR pass).
 - Evidence: E4 (source)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs:743-760`, `:1357`, `:1387`, `:1489`, `:1640-1688`
-- Overlaps: `knowledge/authoring/cameras-stacking-capture.md` not checked for this detail; no existing claim found about per-overlay Volume cost.
+- Overlaps: `knowledge/authoring/cameras-stacking-capture.md` (overlay setup steps): no Volume-cost claim there; nothing contradicts.
 
 ### CPU-F06: Via Scripting gives each camera its own VolumeStack, evaluated once on creation and then only on UpdateVolumeStack
 - Topics: cpu
@@ -180,7 +183,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Verify: Frame Debugger or Render Graph Viewer with the effect at intensity 0: no extra Copy Depth, DepthNormals prepass or intermediate color texture.
 - Evidence: E4 (source)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderer.cs:627-640`, `:758-783`; `.../Runtime/UniversalRendererRenderGraph.cs:375`, `:894`, `:1676`; `.../Runtime/RendererFeatures/ScreenSpaceAmbientOcclusion.cs:233-290`
-- Overlaps: `knowledge/rendering-engine/render-graph-principles.md` (pass culling) to check; render graph culls unused passes but does not undo prepasses requested through inputs.
+- Overlaps: `knowledge/rendering-engine/render-graph-principles.md` line 7 (unused passes are culled at compile): agrees; culling does not undo prepasses or intermediate textures requested through pass inputs, so gating must happen before EnqueuePass.
 
 ### CPU-F14: Default parameter values decide whether an effect runs with no Volume at all; URP's SSAO override defaults to active
 - Topics: cpu
@@ -258,7 +261,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Verify: compile.
 - Evidence: E4 (source and CHANGELOG grep: only the historical entry mentions SetupRenderPasses)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/ScriptableRendererFeature.cs:50-122`; `.../Runtime/Passes/ScriptableRenderPass.cs:207-315`; `.../CHANGELOG.md:874`
-- Overlaps: `knowledge/rendering-engine/render-graph-principles.md`: to cross-check wording on Compatibility Mode.
+- Overlaps: `knowledge/rendering-engine/render-graph-principles.md`: no Compatibility Mode or SetupRenderPasses claim; nothing contradicts.
 
 ### CPU-F20: Render Graph reuses PassData and caches compilation by graph hash; use static render-function lambdas
 - Topics: cpu, render-graph
@@ -271,7 +274,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Verify: Profiler GC Alloc under the pass's recording marker is 0 B; `ComputeHashRenderGraph` marker present, compile marker absent on steady frames.
 - Evidence: E4 (source; delegate allocation behaviour is C# language behaviour, E1)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/RenderGraph/RenderGraph.cs:449-461`, `:1256`, `:1517`, `:1636-1646`; `.../Runtime/RenderGraph/RenderGraphPass.cs:453-520`, `:623-653`; `.../Runtime/RenderGraph/RenderGraphCompilationCache.cs:31-93`; `.../Runtime/RenderGraph/RenderGraphGlobalSettings.cs:52-68`; `.../Runtime/Utilities/HashFNV1A32.cs:158-185`; `.../Runtime/RenderGraph/IRenderGraphPassData.cs:5-30`
-- Overlaps: `knowledge/rendering-engine/render-graph-principles.md`: check whether it mentions compilation caching; no contradiction expected.
+- Overlaps: `knowledge/rendering-engine/render-graph-principles.md` line 7 (compile step, culling): agrees; it does not mention compilation caching, PassData pooling or delegate allocation.
 
 ### CPU-F21: URP rebuilds the color-grading LUT every frame for every post-processing camera; HDRP skips the rebuild when a grading state hash is unchanged
 - Topics: cpu, color
@@ -323,7 +326,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Verify: Profiler frame of the switch: `VolumeManager.Initialize`, renderer creation, `Shader.CreateGPUProgram`.
 - Evidence: E4 (source); E1 (manual statement)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs:823-847`, `:849-899`; `.../Runtime/UniversalRenderPipeline.cs:440-441`, `:539-579`, `:1658-1668`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Volume/VolumeManager.cs:260-315`; manual https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/urp-quality-settings/quality-settings-through-code
-- Overlaps: `knowledge/rendering-engine/quality-tiers.md` to cross-check; no contradiction known.
+- Overlaps: `knowledge/rendering-engine/quality-tiers.md` line 3 (SetQualityLevel with a tier table): agrees; it does not mention the rebuild cost or loading-screen timing.
 
 ### CPU-F25: Toggle a renderer feature at runtime with SetActive (a per-frame flag), not by editing the renderer data, which rebuilds the renderer
 - Topics: cpu
@@ -404,8 +407,22 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Overlaps: none found.
 
 ## Rejected
+- "Override `SetupRenderPasses` to set up render targets for a post effect" (task prompt and older tutorials): the method does not exist in URP 17.7 (CPU-F19).
+- "Changing parameters is cheaper than animating Volume weight" (and the reverse): both cost the same per frame because the stack is fully re-blended every frame anyway (CPU-F02); the real difference is that weight on a dedicated Volume avoids cloning a profile (CPU-F09).
+- "Default volumes are evaluated at scene load" (6.7 manual wording): source shows evaluation at pipeline construction and on explicit Set*/OnVolumeProfileChanged calls, not on scene load as such (CPU-F07); kept as a wording flag, not a contradiction of the cost advice.
+- "Blend Distance costs extra per frame": rejected; the per-frame cost comes from the collider query that runs for every local Volume in the mask, whatever the Blend Distance (CPU-F03).
 
 ## Open questions
+- Does a Player release variants and PSOs of a post shader when its HideAndDontSave material is destroyed during a quality switch, causing a second first-use stall afterwards? The manual says variants unload when no object references them; not measured.
+- Real per-camera cost of `VolumeManager.Update` with N local Volumes on mobile CPUs: no measurement available (needs E5 probe: Volumes x cameras x colliders).
+- Per-frame CPU cost of URP's string-keyword reset in UberPost versus a cached-LocalKeyword path: unmeasured.
 - `VolumeManager.OnVolumeComponentChanged` builds its default-profile list as `{ globalDefaultProfile, globalDefaultProfile }` (core 17.7 `VolumeManager.cs:375`), so edits to a component of the quality default profile in the Editor do not trigger `EvaluateVolumeDefaultState` through this path (the profile-level `OnVolumeProfileChanged` still checks the quality profile). Editor-only; candidate bug report, unverified in the Editor.
 
+- The 6.7 URP post-process template's `Dispose(bool)` calls `m_FullScreenPass.Dispose()` without a null check although `Create` leaves the pass null when no material is set (`NewPostProcessRendererFeature.cs.txt:36-37`, `:68-72`); `ScriptableRenderer.Dispose` catches and logs the exception. Candidate bug report together with the template's active-by-default intensity (CPU-F14).
+- Manual page "Custom post-processing with Volume support" (6.7) shows an inverted snippet (`if (myVolume == null || !myVolume.IsActive()) s_SharedPropertyBlock.SetFloat(...)`), which dereferences null; the generated template has the correct early return. Candidate docs report.
+
 ## Discovered sources
+- Manual, Introduction to PSO tracing and warming: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-introduction (not read; PRF or a later pass)
+- Manual, PSO tracing and warming example: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-example (not read)
+- Manual, Change URP Asset settings at runtime (6.7 section of urp-quality-settings): which asset properties are cheap to change (not read)
+- Unity Discussions, GraphicsStateCollection tracing and warmup in Unity 6: https://discussions.unity.com/t/prevent-shader-compilation-stutters-with-pso-tracing-in-unity-6/951031 (community; not read)
