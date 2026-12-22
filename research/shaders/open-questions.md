@@ -28,3 +28,10 @@ Collected from the domain reports; each findings file has its own open-questions
   check what that means for code written against it.
 - No source quantifies dependent texture chains or live ranges (HLC).
 - `shader-build-settings.md` DXC bullet omits that Vulkan, Metal and GL go through FXC plus HLSLcc (HLC).
+- `gpu-resident-drawer-conditions.md` says GPU occlusion tests a bounding sphere; 17.7.0 defaults to an
+  oriented bounding box (sphere is a "legacy" Rendering Debugger option) (UGS F17). Check the 6.7 manual.
+- Possible Unity bug: the GPU Resident Drawer depth-pyramid kernel drops its groupshared barriers on
+  WebGPU (UGS open questions). Confirm by a probe before any bug report.
+- Not covered by UGS: HDRP compute (exposure histogram, light lists), VFX Graph sorting, GTAO internals,
+  light cookies, Sub Graph and texture-node code generation, SH lighting. FastACos and FastSRGBToLinear
+  have no documented error bounds (NUM).
