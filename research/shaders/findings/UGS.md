@@ -1,0 +1,217 @@
+# UGS: Unity Graphics source at the 6.7 revision
+
+Version-matched source: the graphics packages bundled with Editor 6000.7.1f1 under
+`<Unity install>/Editor/Data/Resources/PackageManager/BuiltInPackages/`, all at 17.7.0. Paths below are
+relative to that folder. Licence of every package read: Unity Companion License ("for Unity-dependent
+projects", per each package's LICENSE.md); no code is copied here, examples are original and tiny.
+Evidence: reading 6.7 source shows what Unity ships and where; nothing was compiled or measured, so source
+findings are E1 unless stated. Unity's own cost comments (VALU counts, "verified on Meta Quest") are quoted
+as Unity's claims, not as measurements of ours.
+
+## Sources reviewed
+- com.unity.render-pipelines.core 17.7.0, ShaderLibrary (Common, Macros, Packing, Color, BSDF, API/*.hlsl, Threading*.hlsl), Runtime/STP: `<Unity install>/.../BuiltInPackages/com.unity.render-pipelines.core` (retrieved 2026-12-22; revision 17.7.0 bundled with 6000.7.1f1, package sha1 file a871c69355689c5384d71a68433948df8e9b3558; licence Unity Companion License; status partial)
+- com.unity.render-pipelines.universal 17.7.0, ShaderLibrary (BRDF, Lighting, RealtimeLights, Clustering, Input, Core, ExposureFunctions, ShaderVariablesFunctions), Runtime/RenderingUtils.cs, Shaders/Lit.shader: `<Unity install>/.../BuiltInPackages/com.unity.render-pipelines.universal` (retrieved 2026-12-22; revision 17.7.0; licence Unity Companion License; status partial)
+
+## Findings
+
+### UGS-F01: `real` resolves to half only on mobile, Switch or the Unified precision model
+- Topics: precision, platform, unity-compat
+- Claim: Core `Common.hlsl` sets `HAS_HALF` only when `SHADER_API_MOBILE`, `SHADER_API_SWITCH` or `UNITY_UNIFIED_SHADER_PRECISION_MODEL` is defined; with `PREFER_HALF` (default 1) `real` becomes `half`, and `half` is redefined to `min16float`. Everywhere else `real` is `float`. Switch 2 is excluded on purpose (a comment says `REAL_MIN` in `DV_SmithJointGGX` broke specular there).
+- Mechanism: `min16float` is a minimum-precision hint; the driver may run it at 16 or 32 bits. Desktop targets without the Unified model never see half arithmetic from `real`.
+- Conditions: helps ALU and register pressure only on GPUs with fast FP16; costs nothing elsewhere. Define `PREFER_HALF 0` before including Common.hlsl to force float in one shader.
+- Applies to: all GPUs; all APIs; all stages; FXC and DXC.
+- Unity 6.7: available as is (`real`, `REAL_IS_HALF`, `PREFER_HALF`, `HALF_IS_FLOAT`).
+- Implementation: write library-style helpers in `real`; keep positions, depth and UV math for large textures in `float`.
+- Correctness: `REAL_MIN/MAX/EPS` switch to `HALF_*` with `real`; code that divides by `REAL_MIN` can overflow in half.
+- Verify: compiled code view per platform (half vs float types), banding test on a 16-bit device.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` lines defining HAS_HALF, REAL_IS_HALF).
+- Sources: `com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl`, `ShaderLibrary/Macros.hlsl` (HALF_MIN 2^-14, HALF_EPS 2^-11, HALF_MAX 65504)
+- Overlaps: `knowledge/rendering-engine/shader-graph-compile-log.md` (half is float on non-mobile unless Unified) agrees.
+
+### UGS-F02: Native 16-bit is a per-device variant, not a global switch
+- Topics: precision, compilation-variants, compute, unity-compat
+- Claim: STP compute kernels (`StpSetup`, `StpPreTaa`, `StpTaa`) declare `#pragma multi_compile _ UNITY_DEVICE_SUPPORTS_NATIVE_16BIT`; `StpCommon.hlsl` then picks a true 16-bit path (`STP_16BIT`) or a 32-bit one, and a medium-precision path when `REAL_IS_HALF` or native 16-bit. HDRP's Shader Graph target declares the same keyword as a global multi_compile. With the keyword off, `HALF_IS_FLOAT` is true.
+- Mechanism: Unity enables the keyword at runtime only on devices that report native 16-bit support, so one build carries both code paths.
+- Conditions: worth it for ALU-heavy kernels (upscalers, TAA) on FP16-capable GPUs; doubles the kernel's variants and compile time.
+- Applies to: FP16-capable GPUs; DXC targets (SM 6.2 16-bit types) and consoles; compute and fragment.
+- Unity 6.7: available as is (keyword `UNITY_DEVICE_SUPPORTS_NATIVE_16BIT`); rules for enabling it belong to the U67 manual pages.
+- Implementation: `#pragma multi_compile _ UNITY_DEVICE_SUPPORTS_NATIVE_16BIT` plus `#if` around the 16-bit typedefs.
+- Correctness: STP also defines `STP_BUG_SAT_INF` on Vulkan, Metal, Switch, PlayStation and WebGPU because "no guaranteed INF/NaN arithmetic" (fast math) there.
+- Verify: Frame Debugger keyword list for the dispatch; compare variant count in the build log.
+- Evidence: E1 (`com.unity.render-pipelines.core/Runtime/STP/StpCommon.hlsl`, `StpTaa.compute`; `com.unity.render-pipelines.high-definition/Editor/Material/ShaderGraph/HDTarget.cs Native16Bit`).
+- Sources: as above
+- Overlaps: none found.
+
+### UGS-F03: Wave intrinsics are compute-only in the ShaderLibrary and gated by `UNITY_HW_SUPPORTS_WAVE`
+- Topics: wave-ops, platform, unity-compat, compute
+- Claim: Common.hlsl enables wave support only under `SHADER_STAGE_COMPUTE`: either the platform declares `UNITY_PLATFORM_SUPPORTS_WAVE_32/64` and the compiler is DXC (or PSSL), or a device keyword `UNITY_DEVICE_SUPPORTS_WAVE_ANY/8/16/32/64/128` is set. It then defines `UNITY_HW_SUPPORTS_WAVE` and `UNITY_HW_WAVE_SIZE`. Without wave support and without DXC, calling `WaveActiveSum` and similar becomes a compile error via `ERROR_ON_UNSUPPORTED_FUNCTION`.
+- Mechanism: wave ops need SM 6.0 (DXC) or console compilers; limiting them to compute widens hardware reach (Unity's comment).
+- Conditions: use only behind `#if defined(UNITY_HW_SUPPORTS_WAVE)` with a groupshared fallback; STP's wave-reduction keyword is commented out as a TODO in 17.7.0, so even Unity ships its own kernels on the groupshared path by default.
+- Applies to: DXC targets and consoles; compute stage only (per this library).
+- Unity 6.7: available as is (macros above); pixel-stage wave use is outside the library's contract.
+- Implementation: `#if defined(UNITY_HW_SUPPORTS_WAVE) ... WaveActiveSum(x) ... #else groupshared tree #endif`.
+- Correctness: never assume a wave size; check `UNITY_HW_WAVE_SIZE` or use `WaveGetLaneCount()`.
+- Verify: compile the kernel for each target in the Inspector and confirm which branch is taken.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl` top block; `Runtime/STP/StpSetup.compute` lines 9 and 73).
+- Sources: as above
+- Overlaps: none found in existing knowledge.
+
+### UGS-F04: `Threading.hlsl` gives portable wave and group ops with a groupshared fallback
+- Topics: wave-ops, compute, algorithms, correctness
+- Claim: `Threading::Wave` and `Threading::Group` (Sum, Min, Max, PrefixSum, Ballot, ReadLaneAt, CountBits) resolve to SM6 intrinsics when `UNITY_HW_SUPPORTS_WAVE` holds and, if `THREADING_WAVE_SIZE` is set, the hardware wave size matches; otherwise they run a groupshared tree reduction (log2 steps, a barrier each). `THREADING_BLOCK_SIZE` is required; `THREADING_FORCE_WAVE_EMULATION` forces the fallback for testing. Group-level ops always use groupshared, even on the SM6 path.
+- Mechanism: emulation stores each lane's value to LDS, then halves the active range per step with `GroupMemoryBarrierWithGroupSync`.
+- Conditions: emulation costs about 2 log2(N) barriers per call; batch several reductions into one pass where possible.
+- Applies to: all compute-capable targets; compute stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.core/ShaderLibrary/Threading.hlsl`); used by STP, Surface Cache defrag and HDRP line rendering.
+- Implementation: `#define THREADING_BLOCK_SIZE 64` then include; `Threading::Group g` from `SV_GroupIndex` etc.
+- Correctness: the emulation ignores the execution mask (wrong results with divergent lanes) and every call contains group barriers, so all threads of the group must reach it.
+- Verify: run once with `THREADING_FORCE_WAVE_EMULATION` and compare outputs.
+- Evidence: E1 (`ShaderLibrary/Threading.hlsl`, `ThreadingEmuImpl.hlsl`, `ThreadingSM6Impl.hlsl`).
+- Sources: as above
+- Overlaps: none found.
+
+### UGS-F05: Intrinsic hooks fall back to plain HLSL on PC and mobile
+- Topics: arithmetic, platform, wave-ops
+- Claim: Common.hlsl defines portable versions of `BitFieldExtract`, `BitFieldExtractSignExtend`, `BitFieldInsert`, `Min3/Max3`, `Mul24/Mad24`, `WaveReadLaneFirst`, `CubeMapFaceID` and quad reads unless an API header defines `INTRINSIC_*`. None of the public API headers (D3D11, Vulkan, Metal, GLES3, GLCore, WebGPU, Switch) define them in 17.7.0; console headers live in separate platform packages. The fallback `WaveReadLaneFirst` returns its input unchanged; the fallback `QuadReadAcrossX/Y` uses `ddx_fine/ddy_fine`.
+- Mechanism: native 3-operand min/max or bitfield ops exist on some ISAs; elsewhere the compiler may still fuse the plain form.
+- Conditions: calling `Max3` costs nothing extra and may win where an intrinsic exists; the quad-read fallback works only in pixel shaders with fine derivatives.
+- Applies to: all; quad reads pixel stage only.
+- Unity 6.7: available as is.
+- Implementation: prefer `Max3(a,b,c)` and `BitFieldExtract` over hand-rolled code so platform overrides apply.
+- Correctness: fallback `WaveReadLaneFirst` is only correct when the value is already wave-uniform (Unity's warning).
+- Verify: platform compiled code view.
+- Evidence: E1 (`ShaderLibrary/Common.hlsl` INTRINSIC_ blocks; grep of `API/*.hlsl` finds no INTRINSIC_ defines).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F06: Unity's fast inverse trig has stated costs, but only FastATan has a stated error bound
+- Topics: arithmetic, precision, correctness
+- Claim: `FastACosPos` (input [0,1]) is a degree-2 polynomial times `sqrt(1-x)`, commented "9 VALU"; `FastACos` adds a range fold, "12 VALU", citing Lagarde's GCN article. `FastASin` is `HALF_PI - FastACos`. `FastATanPos` is Eberly's degree-5 odd polynomial with a stated max absolute error of 1.3e-3; `FastAtan2` builds on `FastATan(y/x)`. No error bound is written for FastACos/FastASin in the source.
+- Mechanism: replaces multi-instruction library `acos/atan` with a few MADs plus one `sqrt` or `rcp` (one transcendental each).
+- Conditions: helps ALU- or SFU-bound shaders using many inverse trig calls; little gain when texture- or bandwidth-bound. VALU counts are GCN figures from the comments, not other architectures.
+- Applies to: all GPUs; all APIs; all stages.
+- Unity 6.7: available as is (`real` versions, so half on mobile).
+- Implementation: `real a = FastACos(saturate(dot(n, l)));`
+- Correctness: `FastAtan2(0,0)` divides 0/0 and returns NaN; `FastAtan2` also does no `x == 0` handling beyond IEEE inf. In half, the 1.3e-3 bound is near half's own ulp at 1.0 (about 1e-3).
+- Verify: compare against `acos`/`atan2` over the input range in a test shader; measure with a GPU profiler.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl FastACosPos, FastACos, FastASin, FastATanPos, FastATan, FastAtan2`).
+- Sources: as above; the cited article is a NUM-domain source.
+- Overlaps: none.
+
+### UGS-F07: NaN and Inf tests are bit tests because `isnan` needs /Gic on FXC
+- Topics: correctness, precision, platform
+- Claim: Common.hlsl implements `IsNaN`, `IsInf`, `IsFinite`, `IsPositiveFinite`, `SanitizeFinite` with `asuint` masks, noting that intrinsic `isnan` requires FXC's /Gic flag, which Unity cannot set. STP notes Vulkan, Metal, Switch, PlayStation and WebGPU compile with fast math, without guaranteed INF/NaN arithmetic.
+- Mechanism: under fast math the compiler may assume no NaN and fold `x != x` to false; integer bit tests survive.
+- Conditions: use at boundaries (history buffers, reprojection, user data), not in every pixel of hot code.
+- Applies to: all; matters most on fast-math APIs.
+- Unity 6.7: available as is.
+- Implementation: `color = AnyIsNaN(color) ? 0 : color;` before writing to a temporal history.
+- Correctness: `IsPositiveFinite` also rejects negatives (single unsigned compare).
+- Verify: inject a NaN in a test and confirm it is caught on Vulkan or Metal.
+- Evidence: E1 (`ShaderLibrary/Common.hlsl IsNaN`, `Runtime/STP/StpCommon.hlsl STP_BUG_SAT_INF`).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F08: Safe math helpers guard the usual GPU hazards at low cost
+- Topics: correctness, precision, arithmetic
+- Claim: `SafeNormalize` multiplies by `rsqrt(max(dot(v,v), FLT_MIN or HALF_MIN))` (one rsqrt, no division, zero vector gives zero); `SafeSqrt` clamps to 0; `SafeDiv` returns 1 for 0/0 and inf/inf; `PositivePow` adds `abs` to silence the negative-base warning; `SafePositivePow` clamps the base to EPS so `pow(0,0)` is 1, not NaN (the comment documents its deviation from `pow(0,y)=0` for small y); `ClampToFloat16Max` caps values at 65504.
+- Mechanism: `pow` is usually `exp2(log2(x)*y)`, so `pow(0,0)` is `exp2(-inf*0)` = NaN; normalize of zero is 0*inf.
+- Conditions: use where inputs can be degenerate; plain `normalize` is fine for vectors known non-zero.
+- Applies to: all.
+- Unity 6.7: available as is.
+- Implementation: `half3 h = SafeNormalize(l + v);`
+- Correctness: SafePositivePow(0, 0.1) is about 0.19, not 0 (Unity's own example values).
+- Verify: unit test shader with edge inputs.
+- Evidence: E1 (`ShaderLibrary/Common.hlsl SafeNormalize, SafeDiv, SafeSqrt, SafePositivePow, ClampToFloat16Max`).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F09: URP's specular term is a mobile-shaped Cook-Torrance with float where half would cancel
+- Topics: arithmetic, precision, algorithms
+- Claim: `DirectBRDFSpecular` uses the "minimalist Cook-Torrance" (GGX D times a combined V*F of 1/(LoH^2 (r+0.5))), citing the SIGGRAPH 2015 "Optimizing PBR for Mobile" talk. Light-invariant terms are precomputed per pixel in `BRDFData` (`normalizationTerm = roughness*4+2` to fit one MAD, `roughness2MinusOne`). The `d` term and the half vector are float; roughness is clamped to `HALF_MIN_SQRT` and roughness^2 to `HALF_MIN`. When `REAL_IS_HALF`, the result is clamped to 1000 to stop FP16 overflow, after subtracting `HALF_MIN` because the DX compiler dropped the `max(0,..)` of a clamp it proved non-negative.
+- Mechanism: `NoH^2 (r^2-1) + 1` cancels catastrophically near NoH=1 at low roughness; half cannot hold it.
+- Conditions: hoisting light-invariant terms helps with many lights per pixel; the clamp costs two ops.
+- Applies to: all; the clamp only on half targets.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl DirectBRDFSpecular`, `InitializeBRDFDataDirect`).
+- Implementation: in custom lighting, compute per-material terms once outside the light loop and keep cancellation-prone sums in float.
+- Correctness: the 1000 cap is derived in a comment from HALF_MAX / (32 lights * 2).
+- Verify: compare highlights on a half device vs desktop; Frame Debugger.
+- Evidence: E1 (source and comments; no figures).
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F10: Meta Quest gets a separate, cheaper URP light path
+- Topics: arithmetic, platform, control-flow, compilation-variants
+- Claim: under `UNITY_PLATFORM_META_QUEST`, URP 17.7.0 derives NoH^2 and LoH^2 from three scalar dot products instead of normalizing the half vector (saving an rsqrt), reuses `rsqrt(distanceSqr)` squared for 1/d^2 attenuation (saving an rcp), branches on `NdotL > 0` and on zero attenuation to skip lights, forces the main-light shadow coordinate outside the map for back-facing pixels, uses half for the environment surface reduction, and swaps the `unity_OrthoParams` read for a `META_QUEST_ORTHO_PROJ` keyword. A `META_QUEST_LIGHTUNROLL` keyword, set from C# when the asset allows one additional light, adds `[unroll(1)]` to the light loop. Comments say "performance verified on Meta Quest only".
+- Mechanism: fewer transcendental (EFU) ops per light; uniform keyword replaces a uniform load and branch.
+- Conditions: transferable principle: derive what you can from dot products already computed; it trades exactness (the LoH^2 clamp at 0.1 is approximated) for fewer special-function ops.
+- Applies to: Quest (Adreno, Vulkan/GLES); fragment stage.
+- Unity 6.7: available as is on Meta Quest builds; on other platforms needs equivalent hand-written code.
+- Implementation: see `com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl DirectBRDFSpecular` and `RealtimeLights.hlsl DistanceAttenuation`.
+- Correctness: sum `NdotL + NdotV` is clamped, not each term, to avoid a zero denominator with normal maps at grazing angles (source comment).
+- Verify: GPU profiler counters on device; compare against the default path.
+- Evidence: E1 (source; Unity claims device verification without figures).
+- Sources: also `Lighting.hlsl`, `ShaderVariablesFunctions.hlsl IsPerspectiveProjection`, `Runtime/ForwardLights.cs`, `Shaders/Lit.shader`
+- Overlaps: `knowledge/platforms/xr-shaders.md` not checked for Quest specifics; flag for the coordinator.
+
+### UGS-F11: Light accumulation precision is chosen by the feature, not the platform
+- Topics: precision, compilation-variants
+- Claim: URP defines `URP_LIGHT_ACCUM3/4` as float only when `_EXPOSURE` (pre-exposure) is on, else half; the comment says content without pre-exposure pays no extra cost. On half targets without exposure the final lit color is clamped to `HALF_MAX` to turn +inf into a finite value.
+- Mechanism: a bright HDR sum can exceed 65504 before exposure brings it back into range.
+- Conditions: keep accumulators float only when values can exceed half range before a later scale.
+- Applies to: all; matters on half targets.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/ShaderLibrary/ExposureFunctions.hlsl`, `Lighting.hlsl UniversalFragmentPBR`).
+- Implementation: `#if defined(_EXPOSURE) float3 acc; #else half3 acc; #endif`.
+- Correctness: inf in a render target spreads through bloom and TAA; clamp before output.
+- Verify: very bright light test on a half device with and without exposure.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none.
+
+### UGS-F12: Forward+ iterates per-tile and per-depth-bin light bitmasks with `firstbitlow`
+- Topics: algorithms, memory-layout, control-flow
+- Claim: with `_CLUSTER_LIGHT_LOOP`, `ClusterInit` maps the pixel to a screen tile and a Z bin (log2 of view depth for perspective, linear for ortho), clamps both indices, and ANDs the tile word with the Z-bin word; `ClusterNext` pops lights with `firstbitlow` and XOR in a `[loop]`. With at most 32 lights per tile and no probe atlas the whole mask is one word read once. Directional lights are stored first in the light buffer and never binned.
+- Mechanism: bitmask intersection gives per-pixel light lists without per-pixel culling; zero-bit words are skipped.
+- Conditions: wins with many local lights spread over the screen; with few lights the plain loop is as cheap. Loop trip count differs per pixel, so divergence costs at light-cluster borders.
+- Applies to: all URP targets; fragment stage.
+- Unity 6.7: available as is (`com.unity.render-pipelines.universal/ShaderLibrary/Clustering.hlsl ClusterInit, ClusterNext`; `RealtimeLights.hlsl LIGHT_LOOP_BEGIN`).
+- Implementation: custom lit shaders should use `LIGHT_LOOP_BEGIN/END` rather than their own loop.
+- Correctness: index clamps prevent out-of-bounds reads at the far plane and screen edge.
+- Verify: Rendering Debugger light-count overlay; GPU time with many lights.
+- Evidence: E1.
+- Sources: as above
+- Overlaps: none found.
+
+### UGS-F13: GLES3, GLCore and Switch read light data from constant buffers, with branch-free component select
+- Topics: memory-layout, platform
+- Claim: on those APIs (`API_PREFERS_UBO_OVER_SSBO`), Forward+ Z-bins and tiles live in `float4` cbuffer arrays (1024 or 4096 vec4) and a word is fetched with `Select4(asuint(arr[i/4]), i%4)`, a mask-and-or select that avoids dynamic indexing into a vector. The C# side (`RenderingUtils.useStructuredBuffer`) explains SSBOs can be slower than UBOs on GLES3 and Switch "even when the data access is non-uniform", and are absent on WebGL and GL below 4.3. DOTS instancing has a matching UBO mode with precomputed select masks.
+- Mechanism: dynamic vector-component indexing may compile to local-memory arrays; masks keep it in registers.
+- Conditions: UBO arrays are capped in size (Adreno `GL_MAX_FRAGMENT_UNIFORM_VECTORS` is small, per a GLES3.hlsl comment); SSBO is the default elsewhere.
+- Applies to: GLES3, WebGL, GLCore, Switch; all stages.
+- Unity 6.7: available as is (`Select4` in `com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.hlsl`; `com.unity.render-pipelines.core/ShaderLibrary/UnityDOTSInstancing.hlsl SetupDOTSInstanceSelectMasks`).
+- Implementation: store uint data as `float4` arrays and pick lanes with masks, not `v[i % 4]`.
+- Correctness: the DOTS mask code was rewritten "to avoid codegen correctness issues on GLES".
+- Verify: compiled GLSL output; device profiler.
+- Evidence: E1.
+- Sources: also `com.unity.render-pipelines.core/ShaderLibrary/API/GLES3.hlsl`, `com.unity.render-pipelines.universal/Runtime/RenderingUtils.cs`
+- Overlaps: none.
+
+### UGS-F14: Normal and data packing helpers with known encodings
+- Topics: memory-layout, precision, texture-sampling
+- Claim: Packing.hlsl offers octahedral normal encoding (`PackNormalOctQuadEncode`, `PackNormalOctRectEncode`, hemi-oct), a note that tetrahedral 10:10+2 is similar to oct 11:11 so oct is preferred, `PackToR11G11B10f` via `f32tof16`, 10:10:10:2 and 8:8 packers, float+int packing, and normal-map unpack variants: BC5/DXT5nm (`UnpackNormalMapRGorAG`, z from sqrt), RGB, and ASTC (`UNITY_ASTC_NORMALMAP_ENCODING`, AG). The oct decoder avoids `abs()` because it miscompiled (UUM-62216, UUM-70600).
+- Mechanism: two channels per normal halves storage and bandwidth; z rebuilt with one sqrt.
+- Conditions: G-buffers, normal textures, compact buffers; oct encode is cheaper than tetra (Unity's comment).
+- Applies to: all.
+- Unity 6.7: available as is.
+- Implementation: `UnpackNormalScale(SAMPLE_TEXTURE2D(...), scale)` respects the platform encoding define.
+- Correctness: encoders assume unit input; `UnpackNormalAG` does not renormalize after scaling (comment).
+- Verify: compare reconstructed normals visually and in a G-buffer debug view.
+- Evidence: E1 (`com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl`).
+- Sources: as above
+- Overlaps: `knowledge/rendering-engine/textures-meshes.md` not checked for normal encodings.
+
+## Rejected
+
+## Open questions
+
+## Discovered sources
