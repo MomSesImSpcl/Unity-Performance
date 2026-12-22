@@ -1,7 +1,53 @@
 # Skill structure migration
 
+## Unity 6.7 target
+
+- 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core
+  packages 6.7 and 17.7, Addressables 4.2, Netcode for Entities 7.2 as a registry package, Netcode for
+  GameObjects 3.2, Project Auditor rules 3.2, XR Plug-in Management 6.0) and links 6000.7 docs; adds the
+  Localization Runtime, Smart Strings, Metal FX, Sprite Mask and Sprite Atlas modules, 2D Physics Core,
+  OpenXR Spatial Entities and the Figma connector; drops Oculus XR and WebGL Publisher. The module list
+  is split in three: new `knowledge/packages/modules-web-xr.md`. `guides/netcode-choice.md` and
+  `networking/ngo.md` cover Netcode for GameObjects 3.x and Netcode for Entities 7.x.
+- 2.17.2: `knowledge/rendering-engine/` and `authoring/cameras-stacking-capture.md` corrected for Unity 6.7
+  (dynamic batching advice removed, static batching off in new projects, Renderer Shader User Value,
+  baked occlusion culling deprecated, URP Scaling Mode and Upscaler Priority, GTAO, URP SSR, render
+  graph pass types, Tile-Only Deferred, `RenderMeshInstanced` structs, `backgroundLoadingPriority`,
+  texture streaming budget, PVRTC fallback dropped). New topics `gpu-resident-drawer-analysis.md`,
+  `urp-upscaling.md`, `urp-ao-ssr.md`, `shader-build-settings.md` and `asset-bundles-content.md`.
+- 2.17.4: `knowledge/measurement/` corrected for Unity 6.7 (Project Auditor with bundled rules 3.2.0,
+  Critical severity, suppressed rule IDs, code reload issues, Upgrade and Migrate to CoreCLR analyses;
+  Rendering Profiler draw-call chart and per-path release counters; Rendering Debugger and render graph
+  markers need the Debug or Checked managed code variant; New Timeline job view; Memory Profiler Roots &
+  Impact and automated snapshots; native allocator settings and the 6.7 memory counters; Performance
+  Testing 6.7.0 and Test Framework 1.9.0; headless Docker Editor; `UnityScriptingBackend`; dynamic
+  resolution limits; Profiler buffer default confirmed). New topics `project-auditor-analyses.md`,
+  `profiler-modules.md` and `rendering-debug-tools.md`.
+- 2.17.5: `knowledge/platforms/`, `authoring/build-profiles.md` and `authoring/asset-pipeline-prefabs.md`
+  corrected for Unity 6.7 (Web Code Optimization measured per level, WebAssembly 2023 off deprecated,
+  PVRTC fallback dropped, Android core clusters and start records, Vulkan hardware profiles, URP XR
+  rendering path, foveation skip and support list, D3D12 filters, DirectStorage, `/MD` runtime, Dedicated
+  Server stripping, cached build callbacks, out-of-process import). New topics `build-size-modules.md`,
+  `web-graphics.md` and `xr-urp-support-tps.md`; `android-startup-jni.md` (startup section from
+  `android-runtime.md`).
+
 ## Twenty-sixth follow-up: Unity 6.7 target
 
+- 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
+  Unity 6.6 release. `compiler-runtime/unity66-baseline.md` is renamed `unity-baseline.md` (the file names
+  the version) and adds the iOS .NET Preview level. New topics `compiler-runtime/coreclr-player.md` (the
+  experimental CoreCLR desktop player: compile surface, GC, pinning, backend `#if` chains, profiling) and
+  `compiler-runtime/managed-stripping.md` (stripping moved out of `il2cpp-compile-time.md`, plus the 6.7
+  `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
+  `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
+  backends.
+- 2.17.3: lighting, VFX and lighting and shader authoring topics updated for Unity 6.7 (Enlighten and
+  Progressive GPU deprecated, Mixed light cost, URP light caps on Web and OpenGL Core, Shadowmask and
+  Rendering Layer limits, runtime light probes, ambient occlusion as a Volume override, Shader Graph
+  stencil overrides, terrain and Particle System cost levers). New topics `lighting/surface-cache-gi.md`
+  and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
+  `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
+  `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
 - 2.17.6: C# rules, allocation, memory, Unity API and zero-GC topics retargeted to Unity 6.7. New topics
   `zero-gc/library-selection-tweens.md` (LitMotion row moved there; PrimeTween pool capacity and callbacks,
   DOTween per-start allocation, vendor benchmarks), `zero-gc/library-selection-di.md` (VContainer, Reflex,
