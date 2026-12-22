@@ -11,6 +11,9 @@ namespace Game.Utilities
         public static float SqrDistanceTo(this Vector3 a, in Vector3 b) => (a - b).sqrMagnitude;
 
         /// <summary>Returns the vector with its y component set to zero.<br/></summary>
+        /// <remarks>Use it to project a direction onto the ground plane.</remarks>
+        /// <param name="v">The vector to flatten.</param>
+        /// <returns>The vector with <c>y</c> = 0.</returns>
         public static Vector3 Flatten(this Vector3 v)
         {
             v.y = 0f;

@@ -74,6 +74,9 @@
   `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
   and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
   batching rewritten from a 6.7 measurement: sprites still batch dynamically.
+- 2.17.10: `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments
+  (results still show the summary only; the duplicate check still compares name, signature and summary). The
+  index format is now version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
 
 ## Twenty-fifth follow-up: Unity target and project profile
 

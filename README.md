@@ -241,8 +241,9 @@ It indexes every type, method, property and field (private and protected ones
 marked `private`; `include_private: false` leaves them out) in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
 and Unity's `~` folders skipped), with its signature, `<summary>` text and
-`file:line`, and ranks them by BM25 keyword search over name, signature and
-summary. Claude then confirms a match with LSP hover (if a C# language server,
+`file:line`, and ranks them by BM25 keyword search over name, signature,
+summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
+(searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,
 such as a code-intel plugin, is installed) and reads the file.
 
 - **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
@@ -252,6 +253,7 @@ such as a code-intel plugin, is installed) and reads the file.
 - **Duplicate warning:** once the index exists, the `.cs` hook updates the edited
   file's entries and names any added method whose signature and summary closely
   match an existing method ("Probable duplicate helper: ... closely matches ...").
+  It compares name, signature and summary only, the text its threshold was measured on.
 - **Project root:** the server looks for `Assets/` and `ProjectSettings/` at or
   above its working directory, else one folder below it. Without a Unity project,
   `find_helper` says so and Claude falls back to grep.
@@ -259,7 +261,9 @@ such as a code-intel plugin, is installed) and reads the file.
   entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
-  with an index and 0.16 s without.
+  with an index and 0.16 s without. Indexing `<remarks>`, `<param>` and
+  `<returns>` made the index 11% larger on another project (5,328 files, 20.4 to
+  22.7 MB) and left the build time unchanged (about 21 s).
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
   `find_helper` is in Claude's tool list from the start instead of behind tool
   search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
