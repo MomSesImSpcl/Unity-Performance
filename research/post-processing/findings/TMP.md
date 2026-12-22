@@ -176,7 +176,7 @@ motion vectors) and vendor upscaler rules.
 - Applies to: URP; all GPUs; all APIs.
 - Unity 6.7: built in for the listed shaders; custom shaders and Shader Graph need their motion vector pass (UDC or URR domain to confirm Shader Graph settings).
 - Implementation: for transparents and particles use a reactive mask (TMP-F13) or HDRP's exclude-from-TAA flag.
-- Verify: Rendering Debugger motion vector view; Frame Debugger MotionVectors draws list.
+- Verify: Frame Debugger MotionVectors draws list; RenderDoc view of `_MotionVectorTexture`.
 - Evidence: E4 (source); E2 (survey sec. 6.2).
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/MotionVectorRenderPass.cs:14-29`, `:57-92`; `.../Shaders/Lit.shader:528`, `:554`; `.../Shaders/Particles/ParticlesLit.shader` (no MotionVectors pass); survey sec. 6.2.
 - Overlaps: gpu-load.md (TAA needs motion vectors, may ghost): agrees.
@@ -358,7 +358,7 @@ motion vectors) and vendor upscaler rules.
 - Applies to: URP; all GPUs; all APIs.
 - Unity 6.7: built in (Renderer Motion Vectors property, `RenderParams.motionVectorMode`, Shader Graph Additional Motion Vectors, `ScriptableRenderPassInput.Motion`).
 - Implementation: custom passes that need vectors call `ConfigureInput(ScriptableRenderPassInput.Motion)` (or the Render Graph equivalent) instead of rendering their own.
-- Verify: Frame Debugger MotionVectors pass draw count; Rendering Debugger motion vector view; STP Shaped Absolute Input Motion view.
+- Verify: Frame Debugger MotionVectors pass draw count; RenderDoc view of `_MotionVectorTexture`; STP Shaped Absolute Input Motion view.
 - Evidence: E1 (Unity 6.7 manual); E4 (URP pass queue range and upscaler IO).
 - Sources: https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/motion-vectors/motion-vectors, .../motion-vectors/shader-support, .../motion-vectors/render-pass, .../motion-vectors/troubleshooting (retrieved 2026-12-22); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:100-102`.
 - Overlaps: TMP-F12 (source view) agrees; gpu-load.md (TAA needs motion vectors): agrees. New: cost rules.
@@ -380,7 +380,7 @@ motion vectors) and vendor upscaler rules.
 - Topics: upscaling, temporal, measurement, mobile, unity-compat
 - Claim: Unity manual: STP uses higher-quality filtering and extra deringing on PCs and consoles, cheaper filtering on mobile, with no per-platform setting; it needs Shader Model 5.0 compute and not OpenGL ES, and enables TAA implicitly. Debug views (Rendering Debugger > Rendering > Map Overlays > STP): Clipped Input Color, Log Input Depth, Reversible Tonemapped Input Color, Shaped Absolute Input Motion (motion vector errors), Motion Reprojection (ghosting and flicker), Sensitivity (green: motion STP cannot predict, red: pixels excluded from TAA). In the 17.7 source, `STPIUpscaler` sets `config.debugView = nullHandle` with a TODO, and the old `StpPostProcessPass` that wired the debug index is obsolete and not constructed.
 - Mechanism: the mobile path is `STP_TAA_Q 0` and 16-bit math (URS-F16).
-- Conditions: if the views show nothing in a 6.7 player or editor, diagnose with Frame Debugger and the Rendering Debugger motion vector view instead.
+- Conditions: if the views show nothing in a 6.7 player or editor, diagnose with Frame Debugger and a RenderDoc capture of `_MotionVectorTexture` instead.
 - Applies to: URP; compute-capable GPUs; not GLES.
 - Unity 6.7: built in (STP); debug views possibly non-functional (unverified at runtime).
 - Implementation: none.
@@ -410,7 +410,7 @@ motion vectors) and vendor upscaler rules.
 - Applies to: URP primarily; HDRP equivalents named.
 - Unity 6.7: built in knobs as named.
 - Implementation: none.
-- Verify: STP debug views where available; frame-by-frame capture; Rendering Debugger motion vectors.
+- Verify: STP debug views where available; frame-by-frame capture; RenderDoc capture of `_MotionVectorTexture`.
 - Evidence: E2 and E4 (synthesis of TMP-F02 to F14, F22 to F26; no new measurement).
 - Sources: as in the findings named.
 - Overlaps: gpu-load.md (TAA may ghost): agrees and extends.
