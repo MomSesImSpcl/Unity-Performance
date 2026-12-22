@@ -61,7 +61,7 @@ function projectProfile(root, plugin) {
   const version = /m_EditorVersion:\s*(\S+)/.exec(read('ProjectSettings/ProjectVersion.txt'))?.[1] ?? 'unknown';
   // ProjectSettings.asset lists only the platforms whose backend was set: "    Android: 1" lines under "  scriptingBackend:".
   const block = /^ {2}scriptingBackend:\r?\n((?: {4}\S+: \d+\r?\n)*)/m.exec(read('ProjectSettings/ProjectSettings.asset'))?.[1] ?? '';
-  const names = { 0: 'Mono', 1: 'IL2CPP' };
+  const names = { 0: 'Mono', 1: 'IL2CPP', 3: 'CoreCLR' };
   const backends = [...block.matchAll(/(\S+): (\d+)/g)].map(([, p, v]) => `${p}: ${names[v] ?? `value ${v}`}`);
   const packages = read('Packages/packages-lock.json') + read('Packages/manifest.json');
   const installed = ['burst', 'entities'].filter(p => packages.includes(`"com.unity.${p}"`)).map(p => p[0].toUpperCase() + p.slice(1));
