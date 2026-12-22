@@ -92,3 +92,11 @@ GPUSort (PRB-F08) and the GRD WebGPU barriers (PRB-F09) each get an isolated rep
 `C:\Unity Projects\Bug Repros\S1-...`/`S2-...` and an entry in `research/shaders/bug-reports.md` (format of
 `research/bug-reports.md`, which stays untouched). Brief: `REPRO_BRIEF.md`. Waiting for a Unity slot; the
 probes session messages when one frees. Then add the slot line and start agent REP. STARTED 19:35Z (slot line "shader session: REP bug repros"; remove it if the agent dies; tell the probes session when REP ends so WT1 resumes).
+
+## Round-2 probes (owner request 2026-12-22, after PR #103 opened)
+
+Brief: `PROBE2_BRIEF.md` (agent PR2, findings in `findings/PRB2.md`): `[WaveSize]`, DXC Vulkan layout,
+`WaveReadLaneFirst` overload, 64-bit atomics, `UNITY_OUT_OF_BOUNDS_BRANCH` on Vulkan, half literals,
+per-API `computeSubGroupSize`/GPU Recorder, ASTC decode strings, a time-boxed WebGPU run of the depth-pyramid
+race. Waiting for a Unity slot from the probes session. After PR2: fold results into topics, validators,
+push, update the PR body's gaps section.
