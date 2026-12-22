@@ -100,3 +100,7 @@ Brief: `PROBE2_BRIEF.md` (agent PR2, findings in `findings/PRB2.md`): `[WaveSize
 per-API `computeSubGroupSize`/GPU Recorder, ASTC decode strings, a time-boxed WebGPU run of the depth-pyramid
 race. Waiting for a Unity slot from the probes session. After PR2: fold results into topics, validators,
 push, update the PR body's gaps section.
+Merge order (Mark in this session, 2026-12-22): "Wait for probes, then merge". #103 stays open until PR2's
+results are folded in; then renumber to the next version after origin/main at that time (manifests, MIGRATION),
+merge origin/main if moved, both validators, push, wait for the validate check, `gh pr merge 103 --squash`,
+delete the branch only after it shows MERGED, tell the probes session the merge commit and version.
