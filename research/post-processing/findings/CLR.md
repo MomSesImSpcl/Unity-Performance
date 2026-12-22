@@ -195,8 +195,141 @@ Package source: Unity Companion License (`com.unity.render-pipelines.*/LICENSE.m
 - Sources: https://catlikecoding.com/unity/tutorials/custom-srp/color-grading/ (licence page linked from the site, terms not on the page); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:410-455`.
 - Overlaps: authoring/post-processing-grading (LUT size 32 or 16) agrees.
 
+### CLR-F15: URP's fast sRGB pair crushes darks by up to about 5 display codes on the dithering and user-LUT round trips
+- Topics: color, mobile
+- Claim: computed from the 17.7 formulas (offline, double precision, 8-bit codes): `FastSRGBToLinear` (cubic) is off by up to 4.97 codes (worst at code 12; relative linear error 80% at code 1); `FastLinearToSRGB` (pow without the linear toe) by up to 2.74 codes near black. On the LDR dithering path (`GetSRGBToLinear(GetLinearToSRGB(x) + noise)`) with the option on, code 2 becomes 0, 10 becomes about 5, 20 about 16; mid and high codes stay within 0.3. The user-LUT lookup uses the same round trip.
+- Mechanism: the cubic undershoots in the toe; the fast encode lacks the linear segment.
+- Conditions: visible as black crush and lost shadow detail in LDR linear projects with Dithering or a Color Lookup and Fast sRGB on; harmless where neither runs (then only the final encode, at most 2.7 codes in deep blacks). HDR-input dithering always uses the exact pair. Real half-precision GPU results add their own error (not computed).
+- Applies to: URP; all; all.
+- Unity 6.7: built in (URP Asset > Post-processing > Fast sRGB/Linear conversions).
+- Implementation: leave it off when dithering or a user LUT is active, or accept darker shadows.
+- Verify: render a 0-32 code ramp with Dithering on, option on vs off; compare output codes in RenderDoc.
+- Evidence: E4 (formulas and call sites); error figures are offline arithmetic (theory, not a GPU measurement).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:77-165`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:51-85`, `:141-167`, `:206-222`; `.../Runtime/Passes/PostProcess/UberPostProcessPass.cs:278-279`.
+- Overlaps: urp-settings-checklist recommends "Fast sRGB/Linear conversion: On" unconditionally: contradicted for projects that dither or use a user LUT. URS-F25 left the error unquantified; this fills it.
+
+### CLR-F16: Dither right before each quantization, in the space being quantized, with triangular noise of +-1 LSB
+- Topics: color, formats
+- Claim: Gjøl (INSIDE, GDC 2016, with later hindsight notes): truncation biases 0.5 LSB darker; uniform noise removes bias but its visible strength varies with the signal (noise modulation); triangular noise does not, Gaussian brings nothing over it. GPUs round, so the triangular range is [-1, 1) LSB. Dither in the quantized space (encode to sRGB, add noise, decode for an auto-converting sRGB target), per channel, varying per frame; high-pass (blue) noise is less visible. Near 0 and 1, clamping breaks the symmetry, so blend to 1 LSB uniform noise at the ends. Blending multiplies LSB size, so dither each translucent layer with a different seed.
+- Mechanism: triangular PDF makes the error's mean and variance independent of the signal.
+- Conditions: needed for every 8-bit store of a smooth signal (backbuffer, RGBA8 intermediates, LDR LUT output); on FP16 intermediates it is wasted. URP matches the core rules (F09) but clamps at 0 without the end blend: pure black gets +1-code sparkle and a bias of about 1/6 LSB (theory).
+- Applies to: all pipelines; all; all.
+- Unity 6.7: built in for the final output (Camera Dithering); custom for intermediates and transparent layers.
+- Implementation: custom RGBA8 passes: add `(n.x + n.y - 1) / 255` from a blue-noise texture after encoding, before output.
+- Verify: zoomed gradient on device; output-code histogram.
+- Evidence: E2 (talk demonstrations, no timings).
+- Sources: Mikkel Gjøl, "Banding in Games: A Noisy Rant", GDC 2016, http://loopit.dk/banding_in_games.pdf (licence not stated); https://computergraphics.stackexchange.com/questions/5904/whats-a-proper-way-toclamp-dither-noise/5952#5952.
+- Overlaps: none on dithering theory.
+
+### CLR-F17: Output dithering or film grain cannot remove bands made upstream by low-precision targets
+- Topics: color, formats, bandwidth
+- Claim: Gjøl: grain added at the end only hides banding if the signal is still high precision (fine at tonemapping time in HDR, useless on an already banded LDR image). URP sources of upstream bands: HDR Precision 32 bit (B10G11R11, no alpha; the manual says 64 bit avoids banding at more bandwidth and slower sampling), the RGBA8 LDR LUT (F03), the B10G11R11 or RGBA8 HDR-LUT fallbacks, and RGBA8 intermediates in custom passes.
+- Mechanism (format facts, E1): B10G11R11 floats have 6-bit (R, G) and 5-bit (B) mantissas, about 1.6% and 3.1% relative steps; one 8-bit sRGB code is about 1.7% at code 128 and 1% near white, so R and G roughly match the display step and B is coarser above about code 65; contrast or exposure gain in grading amplifies the steps (theory). Smooth skies can band and shift hue before grading.
+- Conditions: 64-bit camera color doubles color-target bandwidth (8 vs 4 B/px, theory): use it where skies and fog gradients band, not by default on mobile. URP's grain and dithering run in UberPost on the float intermediate, the correct place.
+- Applies to: URP (HDR Precision), all pipelines in principle; all; all.
+- Unity 6.7: built in (URP Asset > Quality > HDR Precision).
+- Implementation: fix the band at its source format; dithering stays for the final 8-bit store.
+- Verify: Frame Debugger target formats; capture the camera color before UberPost and inspect a gradient.
+- Evidence: E1 (manual, format definition); E2 (talk).
+- Sources: manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset (Quality > HDR Precision); http://loopit.dk/banding_in_games.pdf.
+- Overlaps: urp-settings-checklist "HDR Off, or HDR Precision 32 Bit": agrees for cost, should note the banding trade.
+
+### CLR-F18: Histogram exposure: LDS-atomic binning per tile plus one small reduction group; prefer it over a mip-chain average
+- Topics: exposure, compute
+- Claim: Opsenica's sample builds a 256-bin log2-luminance histogram (bin 0 for near-black) with 16x16 groups, one thread per pixel, shared-memory atomics, then a global merge; a 256-thread tree reduction gives the weighted average, blended with the previous value for adaptation. A histogram allows outlier rejection and percentiles, which a downsampled geometric mean cannot. HDRP does the same at half resolution with 128 bins and percentile clipping (F08).
+- Mechanism: per-group LDS atomics avoid global contention; the result stays on the GPU as a 1x1 texture.
+- Conditions: cost scales with sampled pixels: sample at half or quarter resolution, or from an existing low mip (bloom prefilter), since exposure needs no detail. Needs compute; on GLES 3.0 or WebGL 2 fall back to a log-luminance mip reduction. Adaptation makes the latency intentional; reset on camera cuts.
+- Applies to: custom SRP, URP custom, HDRP (built in); compute-capable GPUs; D3D11+, Vulkan, Metal.
+- Unity 6.7: URP: custom implementation needed (F07); HDRP: built in.
+- Implementation: two compute dispatches into a 1x1 RG texture; UberPost or a custom pass reads it as a post-exposure multiplier.
+- Verify: GPU markers for both dispatches; exposure value stability over a static scene.
+- Evidence: E2 (sample on DX11 via bgfx; no timings stated).
+- Sources: Bruno Opsenica, "Automatic Exposure Using a Luminance Histogram", https://bruop.github.io/exposure/ (2021; licence not stated).
+- Overlaps: shader topics on groupshared and compute dispatch (origin/shader-gpu-knowledge).
+
+### CLR-F19: Pre-exposing each light keeps shading in half; URP instead widens its light sums to float
+- Topics: exposure, mobile
+- Claim: Filament multiplies every light's intensity by the camera exposure (directional lights and IBL on the CPU, punctual lights and emissive on the GPU) so all shading can run in fp16 while only intensity and exposure stay float. URP 17.7 `_EXPOSURE` keeps light inputs unexposed and promotes the accumulator to float until the exposure multiply (F07).
+- Mechanism: physical light values (sunlight illuminance) overflow fp16 unless scaled before shading.
+- Conditions: the Filament way costs nothing per pixel; URP's costs float registers in lit shaders on fast-half GPUs. Only matters for physical light units; with conventional intensities neither is needed.
+- Applies to: Filament (pattern); URP (current behaviour); mobile GPUs.
+- Unity 6.7: URP behaviour built in; per-light pre-exposure would be a custom pipeline change.
+- Implementation: in URP keep Use Exposure off unless light units demand it.
+- Verify: compare register counts as in F07.
+- Evidence: E1 (Filament documentation 5.2.6); E4 (URP source).
+- Sources: https://google.github.io/filament/main/filament.html section 5.2.6 (Apache-2.0 repository); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/ShaderLibrary/ExposureFunctions.hlsl:24-35`.
+- Overlaps: rendering-engine/post-processing (Use Exposure) agrees.
+
+### CLR-F20: HDR swapchains: FP16 scRGB is linear and costs twice the bytes of 10-bit PQ; Unity supports both encodings
+- Topics: color, bandwidth, platform
+- Claim: Windows composes HDR in FP16 scRGB (Microsoft); a 10-bit PQ backbuffer (R10G10B10A2) is 4 B/px, FP16 scRGB 8 B/px (theory). Unity's OETF handles `HDRENCODING_LINEAR` (scRGB: divide nits by 80, 100 on Metal) and `HDRENCODING_PQ` (fitted PQ), plus gamma 2.2 and sRGB encodings; `PlayerSettings.hdrBitDepth` selects 10 or 16 bit where the platform allows.
+- Mechanism: scRGB needs no PQ math per pixel but doubles final-pass write and scan-out traffic; PQ spends a `pow` per channel (F06) to halve it.
+- Conditions: bandwidth-bound or high-resolution targets favor 10-bit PQ; FP16 avoids PQ quantization and suits heavy overlay blending. Vendor-specific driver conversions reported in forums are unverified.
+- Applies to: URP, HDRP; HDR displays; D3D11/12, Vulkan, Metal.
+- Unity 6.7: built in (Player Settings HDR bit depth; HDROutputSettings).
+- Implementation: none; choose bit depth per platform and measure.
+- Verify: GPU capture of backbuffer format; final pass time 10 vs 16 bit.
+- Evidence: E1 (Microsoft docs); E4 (Unity encodings); bandwidth figures theory.
+- Sources: https://learn.microsoft.com/windows/win32/direct3darticles/high-dynamic-range; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/HDROutput.hlsl:450-505`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs:449`.
+- Overlaps: UDC-F24 (platform list) agrees.
+
+### CLR-F21: Only position-independent, per-pixel color functions fold into a LUT
+- Topics: color, uber
+- Claim: anything that maps one RGB value to another the same way for every pixel can be baked: white balance, contrast, color filter, channel mixer, split toning, shadows/midtones/highlights, lift/gamma/gain, hue and saturation curves, tonemapping, HDR display mapping, gamut rotation, a static exposure offset. Not foldable: effects depending on position or neighbors (vignette, grain, dithering, bloom, chromatic aberration, distortion), per-frame-varying exposure if the LUT should not rebuild, and anything that must see the scene value beyond the LUT's input range. URP keeps post exposure outside the LUT (one multiply per pixel) and applies the Color Lookup texture as a second LUT (2 more taps) instead of folding it into the internal LUT.
+- Mechanism: a 3D LUT is a sampled function of RGB only.
+- Conditions: folding the user LUT into the internal builder (sample the user LUT per texel at the right point of the chain) would save 2 taps and an sRGB round trip per pixel (E0 proposal; needs matching input encodings and costs nothing extra while URP rebuilds every frame anyway).
+- Applies to: all pipelines; all; all.
+- Unity 6.7: built in folding of the parametric overrides; user-LUT folding is custom.
+- Implementation: for custom grading, compose all color-only steps in one builder; keep spatial ones in the uber pass.
+- Verify: image diff folded vs separate; RenderDoc tap count.
+- Evidence: E4 (URP structure); E0 (folding proposal).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Shaders/PostProcessing/Common.hlsl:122-177`; `.../Shaders/PostProcessing/LutBuilderHdr.shader:192-257`.
+- Overlaps: authoring/post-processing-grading ("blur or local edits cannot live in a LUT") agrees.
+
+### CLR-F22: 2D strip vs 3D LUT: two taps and a shader lerp vs one trilinear tap; same memory; the choice is about write support
+- Topics: color, formats, filtering
+- Claim: URP's strip needs 2 bilinear taps plus a float lerp over blue and can be written by any raster pass; HDRP's 3D LUT needs one hardware trilinear tap but a writable 3D texture (compute UAV in HDRP). Both hold N^3 texels: N 16 / 32 / 64 = 4,096 / 32,768 / 262,144 texels, i.e. 32 KiB / 256 KiB / 2 MiB in RGBA16F, half that in RGBA8 or RGB10A2 (theory).
+- Mechanism: the strip emulates the third axis in ALU; strip neighbors in blue are N texels apart in x, so the 2 taps touch two separated cache regions.
+- Conditions: strip suits GLES and raster-only paths; 3D suits compute pipelines. Hardware filter weights have limited fixed-point precision on many GPUs while the strip's blue lerp is float (open question: not verified per vendor). Size beyond 32 mainly reduces interpolation error for strong grades (F14) at 8x the build work.
+- Applies to: URP (strip), HDRP (3D), custom; all; all.
+- Unity 6.7: built in; core has both `ApplyLut2D` and `ApplyLut3D`.
+- Implementation: custom passes reuse core `ApplyLut2D` / `ApplyLut3D`.
+- Verify: RenderDoc tap count and texture cache hit rate where the tool exposes it.
+- Evidence: E4 (source); memory figures theory.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl:547-570`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/HDRenderPipeline.PostProcess.cs:262-268`.
+- Overlaps: URS-F05 (strip sampling) agrees; shader topic on texture sampling holds general cache rules.
+
+### CLR-F23: With on-tile post the LUT is baked before the frame, as its own small pass
+- Topics: color, mobile, architecture
+- Claim: the On Tile Post Processing feature enqueues `ColorGradingLutPass` at Before Rendering Prepasses; the pass's own comment says it cannot run alongside post because on-tile grading needs the LUT in advance. The default renderer uses the same event.
+- Mechanism: on-tile uber post reads the LUT as a normal texture while the camera color stays in tile memory (URS-F27).
+- Conditions: the LUT pass is a separate render pass with its own load/store of an N^2 x N target (tiny next to the screen); nothing to optimize except N.
+- Applies to: URP; tile-based GPUs; Vulkan, Metal.
+- Unity 6.7: built in.
+- Implementation: none.
+- Verify: Render Graph Viewer: LUT pass before the opaque pass, not merged.
+- Evidence: E4 (source).
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/ColorGradingLutPass.cs:7-8`; `.../Runtime/RendererFeatures/OnTilePostProcessFeature.cs:68`, `:101-107`; `.../Runtime/UniversalRenderer.cs:451`.
+- Overlaps: rendering-engine/post-processing (on-tile post lists color grading) agrees.
+
 ## Rejected
+- Gaussian-PDF dither noise as an improvement over triangular: Gjøl found no benefit; triangular already removes noise modulation.
+- "Add film grain at the end of the frame to remove banding": works only if the signal is still high precision when grain is added (F17).
+- scRGB "costs a couple of percent more GPU" and NVIDIA "double conversion" with HDR10: forum anecdotes without hardware or method.
+- Narkowicz fit as a drop-in for URP's ACES: different look (over-saturated brights) and no gain where tonemapping is in the LUT.
 
 ## Open questions
+- Measured cost of the URP LUT pass at N = 16, 32, 64 on a low-end Mali or Adreno device (F01): a probe candidate.
+- Measured UberPost cost of LDR + ACES vs HDR grading (F04) on a mobile GPU.
+- Does an overlay camera with Post Processing on record its own LUT pass inside a stack, or does only the base camera (F01)? Not traced.
+- Hardware trilinear filter weight precision per vendor vs the strip's float blue lerp (F22).
+- Visibility of URP's fixed 1/255 dither amplitude on 10-bit and PQ output (F09).
+- Does FinalPost also enable `_USE_FAST_SRGB_LINEAR_CONVERSION` on its dither and encode paths (F15)? Only UberPost was checked.
+- ACES 2.0 support in a later Unity release; Unity 6.7 ships ACES 1.x fits and RRT/ODT only (F13).
 
 ## Discovered sources
+- Lipshitz, Wannamaker, Vanderkooy, "Quantization and Dither: A Theoretical Survey" (1992), cited by Gjøl: theory behind triangular PDF dither.
+- Bart Wronski's dithering posts (cited by Gjøl): blue noise and noise shaping for games.
+- ACES Central, ACES 2.0 implementation and optimization threads: https://community.acescentral.com/t/aces-2-0-implementation-optimization-meeting-march-12th-2025/5739 (shader vs LUT accuracy of ACES output transforms).
+- OpenColorIO 2.4 release notes: https://opencolorio.readthedocs.io/en/latest/releases/ocio_2_4.html (GPU fixed-function ACES 2.0 output transform).
+- Filament ColorGrading API docs and `ColorGrading.h` (quality levels, LUT formats) in https://github.com/google/filament.
