@@ -64,7 +64,7 @@ reading needs neither.
 
 ## Next steps (coordinator, 2026-12-22 ~17:50Z)
 
-1. W4 DONE (918bfab, 5 files incl. gpu-sorting.md). Wait for writer W3 (hlsl-precision, hlsl-arithmetic, hlsl-control-flow, shader-correctness) and W4
+1. W3 DONE (417ae81, 7 files: precision, arithmetic, approximations, procedural math, control flow, correctness, numerics). W4 DONE (918bfab, 5 files incl. gpu-sorting.md). Was: wait for writer W3 (hlsl-precision, hlsl-arithmetic, hlsl-control-flow, shader-correctness) and W4
    (compute-dispatch, compute-sync-atomics, wave-intrinsics, gpu-parallel-algorithms, maybe gpu-sorting).
 2. DONE (74696a5; add W3 split files if any). Write `knowledge/shaders/INDEX.md` (at most 2,560 B, one line per topic) and the top-index line under
    "Optional" in `knowledge/INDEX.md`. Routing is done (5a5050a: shader performance, compute shaders and
@@ -74,7 +74,7 @@ reading needs neither.
    "Allow Definition Override" ternaries; `[branch]`/`[flatten]` under FXC vs DXC; `UNITY_OUT_OF_BOUNDS_BRANCH`
    on Metal; wave keywords forcing DXC variants; StructuredBuffer float3 layout D3D vs Vulkan; core RP
    `GPUSort` with non-power-of-two counts; GRD depth-pyramid barriers on WebGPU.
-4. Fresh reviewer agent over `knowledge/shaders/` against `WRITER_BRIEF.md` rules; fix what it finds.
+4. RUNNING since ~18:10Z (validators passed before it: validate-skills errors [], plugin validate --strict passed, 425 topics, a5e0805). Fresh reviewer agent over `knowledge/shaders/` against `WRITER_BRIEF.md` rules; fix what it finds.
 5. README (optional categories 5 to 6, topic count, median), MIGRATION.md section, version bump to the next
    free patch (2.17.10-2.17.12 are claimed; check open PRs), both validators, content-preservation check.
 6. Open the PR (deliverables 17-19 in its body: validation, new/changed/preserved files, gaps).
