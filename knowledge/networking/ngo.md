@@ -1,6 +1,6 @@
 ## Netcode for GameObjects (NGO) **[NGO]**
 
-Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs.
+Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs. NGO 3.x (Unity 6.7) renames assemblies and moves `NetworkTime` and `NetworkTimeSystem` to `Unity.Netcode.GameObjects.Timing`.
 
 ### Spawning and roles
 
