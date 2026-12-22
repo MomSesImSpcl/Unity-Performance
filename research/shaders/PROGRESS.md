@@ -25,7 +25,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 
 | # | Deliverable | Where | State |
 | :- | :---------- | :---- | :---- |
-| 1 | Repository audit | research/shaders/audit.md | running |
+| 1 | Repository audit | research/shaders/audit.md | done (73449e3) |
 | 2 | Research inventory | research/shaders/sources.md | todo |
 | 3 | Extracted techniques | research/shaders/findings/*.md, techniques list in audit.md | todo |
 | 4 | Rejected techniques | research/shaders/rejected.md | todo |
