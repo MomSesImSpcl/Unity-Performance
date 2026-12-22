@@ -1,0 +1,12 @@
+## CoreCLR player: measuring and measured costs
+
+Part of [CoreCLR player](coreclr-player.md). Figures: 6000.7.1f1 Windows x64 release players, CoreCLR with stripping Disabled against Mono and IL2CPP Master, i7-5930K; single-method micro-loops, so they move with code shape.
+
+- **Measure in a player**: the Editor embeds Mono, so Play mode runs on Mono with its limits and domain reloads, and Editor profiling never shows CoreCLR behaviour. For a slow CoreCLR player the Manual says: compare like-for-like build types, measure start-up apart from steady state, separate first runs (JIT warm-up) from warmed-up runs, and leave Deep Profiling off. Windows CoreCLR players ship `UnityClrProfiler.dll` for Profiler support; Memory Profiler snapshots show CoreCLR VM native allocations as Untracked.
+- **Calls**: sealed-typed and exact-type receivers cost a direct call (0.52-0.58 ns against 1.6-2.1 ns on Mono and IL2CPP; inlining and devirtualization not separated); an interface call with one implementation 0.64 ns (Mono 1.80, IL2CPP 3.00). `DynamicMethod` and `Expression.Compile` emit real code: a compiled expression delegate cost 1.78 ns (IL2CPP interprets it: 577 ns).
+- **`Vector<T>`**: hardware-accelerated (AVX2 here, 8 floats): a float sum took 0.13 ns per element against 0.44 with four scalar accumulators and 0.91 with one. Mono and IL2CPP: [SIMD](../span-simd-concurrency/simd.md).
+- **Contended `lock`**: `Monitor` spins before it blocks: 23, 40, 65 and 53 ns per operation at 1, 2, 6 and 12 threads, against 64-267 ns on Mono and 99-345 ns on IL2CPP; .NET's `SpinLock` lost to `lock` from 6 threads (86 and 164 ns). Mono and IL2CPP: [locks](../span-simd-concurrency/concurrency-locks.md).
+- **Strings**: `string.GetHashCode` is randomized per process (never persist or send it), but `new Dictionary<string,T>()` starts on the non-randomized ordinal comparer: a string-key hit cost 16.6 ns (Mono 85.2, IL2CPP 29.9) and an `int`-key hit 4.1 ns (14.7, 15.2).
+- **GC**: generational: a gen-0 collection took 0.02 ms with 1,000,000 live objects, where every Boehm collection took 17-20 ms; a full collection 22.7 ms. Allocating 12,000 small objects per frame for 300 frames cost 0.20 ms per frame (Boehm incremental 0.87-0.88 ms), with 18 gen-0 collections pausing 1.9-3.0 ms in total.
+
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/scripting-backends/coreclr

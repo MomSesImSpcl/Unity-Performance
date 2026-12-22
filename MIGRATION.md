@@ -76,8 +76,12 @@
   re-timed on 6.7), 2D physics Physics Core 2D. 6000.7.1f1 re-timings for copies and clears, Mono math calls, weak
   lookups, Burst hash maps, `List<T>` predicate methods, `fixed` loops, await-chain rethrows, analyzer loading, UI
   Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
-  batch; the remaining Manual links point to 6000.7. New topic `algorithms/weighted-random-picks.md` (weighted
-  random picks moved from `data-structure-costs.md`, plus prefix array against alias table).
+  batch; the remaining Manual links point to 6000.7. CoreCLR player measured: `ENABLE_CORECLR`, `IL1009` for
+  unresolved plugin references, the `GCMode` setter throws, pin, call, `Vector<T>`, `lock`, string hash and GC
+  costs, PrimeTween's capacity hitch, VContainer and ObservableCollections costs. New topics
+  `algorithms/weighted-random-picks.md` (weighted random picks moved from `data-structure-costs.md`, plus prefix
+  array against alias table) and `compiler-runtime/coreclr-player-costs.md` (measuring section moved from
+  `coreclr-player.md`).
 
 ## Twenty-fifth follow-up: Unity target and project profile
 
