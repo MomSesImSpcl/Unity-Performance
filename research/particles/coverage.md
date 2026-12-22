@@ -1,6 +1,6 @@
 # Particle authoring coverage and validation
 
-Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion implemented and structurally validated; visual/platform verification remains open. This report does not imply every source in the large brief has been exhausted.
+Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion structurally validated, basic Editor probe passed and three blockouts visually inspected; full recipe/platform verification remains open. The entire recursive research catalog is not exhausted.
 
 ## Deliverable map
 
@@ -20,9 +20,10 @@ Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion implemented and 
 ## Validation status
 
 - Baseline repository validator: passed before changes.
-- Unity 6000.7.1f1 batch invocation: attempted, **blocked by missing editor license** (`No valid Unity Editor license found`; log reports exit 198 despite launcher returning 0). No probe completion file or screenshots were produced.
-- Therefore **zero effects visually verified**, zero Unity playback tests passed. Do not equate an installed editor or compiler success with playback validation.
-- API compilation: **passed** with C# 9 against installed **6000.7.1f1** assemblies, including the exact runtime-generation fragment and a module/texture/prefab API harness. Also passed against **6000.6.11f1** references as a compatibility comparison. No native engine calls ran. [Machine-readable check record](api-checks.json).
+- Initial sandbox invocation failed licensing (log exit 198). **Resolved by running Unity under the normal Windows account outside the sandbox**, using the existing license. No activation/credential/ACL changes were needed.
+- Unity **6000.7.1f1 Editor probe passed, exit 0**: exact documented setup, 12-particle emission, seeded replay, manual particle drain, prefab save, module API setup and three offscreen renders. [Probe details and inspected images](editor-probe.md). This is Editor simulation, not a full gameplay/Player suite.
+- **Three simplified blockouts visually inspected** (campfire, explosion, healing motes); **zero complete recipes visually validated**. Disc textures demonstrate basic layering/motion, not finished realistic/stylized art. Runtime pool completion and trails remain untested.
+- API compilation: **passed** with C# 9 against **6000.7.1f1** assemblies and also **6000.6.11f1** references as a compatibility comparison. Those compile-only checks did not execute engine calls; the separate 6.7 Editor probe did. [Machine-readable check record](api-checks.json).
 - Repository validator: **459 topics, 1380 preserved lines, 10 dropped navigation lines, no errors**. Existing budgets and preservation records unchanged.
 - Helper CI checks: `npm ci --ignore-scripts`, `npm run build`, unchanged `dist/` check, and **7/7 Node tests passed**. esbuild needed execution outside the sandbox because an ancestor directory was inaccessible; no repository workaround or dependency change was added.
 - Retrieval: 24 positive creation prompts (covering every recipe family), 5 unrelated programming prompts, once-per-session announcement, asset routing and required recipe identity/conventions/source fields pass through the existing validator. This checks discoverability/structure, not artistic quality or semantic search recall.
@@ -34,7 +35,7 @@ Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion implemented and 
 - Existing knowledge navigation improved in four indexes/entry points; two existing technical topics corrected for 17.7 camera-buffer integration. `unity-authoring`, hooks, README, migration notes and three version manifests updated (2.18.0).
 - 212 inventory URL entries: 85 relevant sections inspected, 10 fetched-only, 2 partial, 1 tree-only, 3 failed obsolete/guessed paths, 111 catalog entries not inspected. 86 additional/version-specific locators discovered beyond the brief; 75 of those inspected. Counts include version comparisons and source files, not unique complete projects.
 - Three sample/source projects partially inspected: ParticleFeatures (prefab/material/texture GUID chain), BonFire VFX graph (labels/version/license), ParticleEffectForUGUI (Canvas bridge implementation). BasicFire tree only. Details and pinned revisions: [sources](sources.md).
-- Techniques run in Unity: **0**. Effects visually verified: **0**. All recipe-family appearance claims remain suggestions pending visual review.
+- Unity verification: setup/burst/replay/manual-drain/prefab/module API checks passed; three blockouts rendered and inspected. Complete recipe visual acceptance: **0**. Appearance settings remain suggestions pending full visual review.
 
 ## Representative creation review
 
@@ -60,6 +61,6 @@ Each row has an implementation/layer/asset/configuration route. Shared conventio
 
 ## Remaining verification
 
-Licensed Unity playback/screenshots for all representative tasks; URP/HDRP/VFX 17.7 graph execution and supported target Players; 2D Renderer and Canvas adapter integration; Android/XR/mobile profiling; generated prefab rerun/Undo behavior; scaling, offscreen pause, delayed sub-emitters and trail drain in actual gameplay; style review with project-owned art.
+Full Unity playback/screenshots for all representative recipes; URP/HDRP/VFX 17.7 graph execution and supported target Players; 2D Renderer and Canvas adapter integration; Android/XR/mobile profiling; prefab rerun/Undo behavior; scaling, offscreen pause, delayed sub-emitters and trail drain in actual gameplay; style review with project-owned art.
 
 Older samples and tutorial settings are reference evidence, not imported Unity 6.7 presets. Video-only tutorials, paid courses and inaccessible pages supply no invented settings. Optional source/sample follow-up remains explicit in the inventory. No measured performance numbers or production-quality visual claims are made for the suggested recipe configurations.

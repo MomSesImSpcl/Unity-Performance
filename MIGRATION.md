@@ -14,8 +14,8 @@ programming terms stay silent; assets still use the existing VFX entry point.
 representative creation prompts, ambiguous programming prompts, replayed routing
 and recipe metadata; existing preservation checks are unchanged.
 
-Source revisions, sample inspection, API compilation, the blocked Unity playback
-attempt and remaining visual/platform gaps are in the [coverage report](research/particles/coverage.md).
+Source revisions, sample inspection, API compilation, the Unity 6.7 Editor probe,
+three inspected blockouts and remaining visual/platform gaps are in the [coverage report](research/particles/coverage.md).
 
 ## Unity 6.7 target
 

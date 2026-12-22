@@ -46,4 +46,4 @@ Revision `c23cc5ba43a5f1c80228d1bd5246400423ce3038`: repository tree inspected; 
 
 ## Verification classification
 
-Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. **Visually verified production presets: zero**. See [coverage and checks](coverage.md) and [API check record](api-checks.json).
+Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. Three original simplified blockouts were rendered/inspected; **visually verified production presets: zero**. See [coverage and checks](coverage.md), [Editor probe](editor-probe.md) and [API check record](api-checks.json).

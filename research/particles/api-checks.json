@@ -19,10 +19,20 @@
       "runtimeExecuted": false
     }
   ],
-  "editorAttempt": {
+  "sandboxAttempt": {
     "version": "6000.7.1f1",
     "status": "blocked",
     "reason": "No valid Unity Editor license found; log reports exit 198. No completion file/screenshots."
   },
-  "visuallyVerifiedEffects": 0
+  "editorRun": {
+    "version": "6000.7.1f1",
+    "accountContext": "normal Windows user, outside Codex sandbox",
+    "exitCode": 0,
+    "status": "passed",
+    "checks": ["documented setup", "12-particle burst", "seeded replay", "manual particle drain", "prefab save", "module API setup", "three offscreen renders"],
+    "evidence": "evidence/results.json",
+    "runtimePoolCompletionTested": false
+  },
+  "visuallyInspectedBlockouts": 3,
+  "fullyVisuallyVerifiedRecipes": 0
 }
