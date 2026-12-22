@@ -60,9 +60,9 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Implementation: use `half` for colours, normals and unit vectors; `float` for positions, UVs on large textures, depth, time and accumulators.
 - Correctness: precision artefacts appear only on devices that honour 16 bits, so desktop testing hides them. The manual: Unity ignores `h` literal suffixes (`2.0h` is `2.0f`); a `half` in a buffer has 32-bit size and alignment by default.
 - Verify: run on a 16-bit-capable mobile GPU; inspect the generated GLSL (`mediump`) or SPIR-V (`RelaxedPrecision`).
-- Evidence: E1 (6000.7.1f1 `HLSLSupport.cginc` lines 219-295, Core RP 17.7.0 `Common.hlsl` lines 116-189, 6.7 manual Use 16-bit precision)
+- Evidence: E1 (6000.7.1f1 `HLSLSupport.cginc` lines 219-295, Core RP 17.7.0 `Common.hlsl` lines 116-189, 6.7 manual Use 16-bit precision; Microsoft Learn Scalar data types: D3D10+ targets map `half` to `float`)
 - Sources: https://docs.unity3d.com/6000.7/Documentation/Manual/SL-Use16BitPrecisionInShaders.html
-- Overlaps: knowledge/platforms/mobile.md may state half guidance; check wording "half is faster" against this (it is only faster where honoured).
+- Overlaps: knowledge/rendering-engine/gpu-load.md (Shader Graph bullet: desktop runs half as float unless Shader Precision Model is Unified) agrees; refinement: even with Uniform, `min16float` is only a hint that desktop drivers may run at 32 bits. The same bullet's "blend results instead of branching" is a conditional choice, not a rule (F16).
 
 ### HLC-F03: Minimum precision is a lower bound, not a type size
 - Topics: precision, correctness
@@ -72,9 +72,9 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Applies to: D3D11.1+ (Windows 8+), Vulkan (RelaxedPrecision), GL ES (mediump); all stages
 - Unity 6.7: available as is through `half` (F02)
 - Implementation: keep a whole computation chain in one precision; convert once at the boundary.
-- Correctness: never use min precision for values that need more than about 3 significant decimal digits or exceed 65504.
+- Correctness: never use min precision for values that need more than about 3 significant decimal digits or exceed 65504; Microsoft also advises against relying on clamping or wrapping that depends on the underlying precision.
 - Verify: compare output with `half` replaced by `float`; inspect conversion instructions in vendor disassembly.
-- Evidence: E1 (Microsoft Learn minimum-precision page; DXC SPIR-V.rst "Minimal precision scalar types" table)
+- Evidence: E1 (Microsoft Learn minimum-precision and Scalar data types pages; DXC SPIR-V.rst "Minimal precision scalar types" table)
 - Sources: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/using-hlsl-minimum-precision , https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst
 - Overlaps: none found in knowledge/authoring/shaders-*.md.
 
@@ -110,7 +110,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Topics: memory-layout, correctness
 - Claim: HLSL packs cbuffer members with 4-byte alignment but never lets a member straddle a 16-byte row; each struct starts a new row and its size rounds up to 16 bytes; every array element starts a new row, so `float2 a[32]` takes 32 rows (512 bytes), not 16. Tight packing is possible by declaring `float4 p[16]` and reading through a cast, at the cost of address math.
 - Mechanism: legacy constant-buffer addressing is in float4 registers.
-- Conditions: always applies to `cbuffer`/`CBUFFER_START` blocks and `$Globals` on D3D; Vulkan via DXC uses relaxed std140 (F07), via HLSLcc the DXBC offsets.
+- Conditions: always applies to `cbuffer`/`CBUFFER_START` blocks and `$Globals` on D3D; Vulkan via DXC uses relaxed std140 (F07); what HLSLcc emits for Vulkan/GL uniform blocks is unverified.
 - Applies to: all; D3D11/12, and the cbuffer layout Unity mirrors on other APIs; all stages
 - Unity 6.7: available as is; SRP Core `Common.hlsl` header comment: always use `float4` arrays in cbuffers to avoid packing issues between compute and pixel shaders, and avoid `SetGlobalFloatArray`/`SetComputeFloatParams`.
 - Implementation: order members float4, then float3+float, then float2+float2; pack scalar arrays as `float4 arr[N/4]`.
@@ -513,12 +513,31 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Overlaps: none found.
 
 ## Rejected
+- "Write `mad()` by hand for speed": compilers contract `a*b+c` under the default fast mode (DXIL fast flags); manual `mad` matters only inside `precise` code (F21).
+- "Hoist loop invariants, fold constants and remove common subexpressions in shader source for speed": FXC/DXC, spirv-opt and driver compilers (Mesa NIR: LICM, CSE, GCM, constant folding) already do it; source changes help only where the compiler cannot prove the transformation (F11, F23).
+- "`half` is faster": only where the driver honours min precision or native 16-bit is on; desktop D3D maps `half` to `float` (F02, F03).
+- "`[unroll]` is always faster": drivers apply their own cost limits; forced unrolling of long loops raises register pressure (F16, F24).
+- "Branchless / `[flatten]` is always faster": depends on branch coherence and side lengths; if-conversion also turns guarded reads into real ones (F09, F16).
+- "Omit group barriers when the group fits in one wave": Microsoft discourages it as non-portable with minor gain (F18).
+- "Replace `x / y` with `x * rcp(y)` for speed": under fast math DXIL already permits the reciprocal form, and `rcp` has a lax 2^-21 tolerance; no source shows a consistent gain; keep only as a measured, compiler-specific choice (F13).
+- "Use `precise` everywhere to be safe": it blocks fusion and reordering for the marked chains only and costs instructions; use it for invariance needs (F15).
+- Long vectors, Linear Algebra Matrix, cooperative vectors/matrix, work graphs, `ResourceDescriptorHeap`: not exposed by Unity 6.7 (proposal or D3D12-only features without a Unity API); kept only as status reference (F34).
 
 ## Open questions
 - Which `-fvk-*` layout flag (default relaxed std430, `-fvk-use-dx-layout`, scalar) does Unity 6.7 pass to DXC for Vulkan, and does HLSLcc convert DXBC structured-buffer offsets to std430 or emit scalar/explicit offsets?
 - How do Unity's Optimization Level values map to FXC `/O0`-`/O3`, `/Gfp`/`/Gfa`, `/Gis` and DXC flags?
 - DXC wiki says `QuadReadLaneAt` index need not be uniform; Microsoft Learn says the quad lane ID must be uniform across the quad. Which holds for portable code?
 
+- Core RP `Common.hlsl` defines `WaveReadLaneFirst` as an identity function when `INTRINSIC_WAVEREADFIRSTLANE` is not defined, and no public PC/mobile API header defines it. With DXC and wave keywords on, does DXC resolve calls to Unity's function (losing the scalarization hint) or to the native intrinsic?
+- Which shader model does Unity's DXC integration target, and do the `UNITY_DEVICE_SUPPORTS_WAVE_<n>` variants carry `[WaveSize]`?
+- On Metal with DXC (experimental), does Unity go DXC to SPIR-V to SPIRV-Cross, or through Metal Shader Converter, and which HLSL semantics (precise, globallycoherent, fence-only barriers) survive?
+- How far does Unity's shipping HLSLcc differ from the public 2020 snapshot (precise on Metal, barrier mapping, structured-buffer layout)?
+- Does `#pragma warning (default : 3206)` in a Unity shader re-enable the warnings that `HLSLSupport.cginc` disables?
+- Dependent texture fetch chains and live ranges across loops: no compiler-side source read here quantifies them; left to DSK/MOB vendor guides.
+
 ## Discovered sources
+- DXC SPIR-V.rst "Appendix A. Matrix Representation" and Packing section: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst (matrix transposition rationale)
+- D3D11.3 spec §22.17.7 `sync` instruction (barrier scopes) in the same document as F18
+- Microsoft Learn Scalar data types: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-scalar (half maps to float on D3D10+; read, used in F02/F03)
 - DXC SPIR-V Cookbook: https://github.com/Microsoft/DirectXShaderCompiler/tree/main/docs/SPIRV-Cookbook.rst (resource legalization patterns)
 - HLSL proposal 0050 Formalized Memory and Execution Model (Under Consideration): https://microsoft.github.io/hlsl-specs/proposals/ (no formal HLSL memory model yet)
