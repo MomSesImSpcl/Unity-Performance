@@ -163,15 +163,15 @@
 
 ### DMR-F12: URP 6.7 AO presets: GTAO directions x steps 1x2 / 2x4 / 4x6, compute passes with optional temporal filter; Medium also downsamples
 - Topics: screen-space, compute, temporal, unity-compat
-- Claim: the SSAO Volume Override quality presets map Low/Medium/High to GTAO direction count 1/2/4 and step count 2/4/6, SSAO sample count 4/8/12, blur Low/Medium/High, depth source Depth/DepthNormals/DepthNormals, and Downsample true/true/false. The GTAO path is compute: "GTAO Depth Prefilter" (downsample 2 when Downsample is on), "GTAO Compute", bilateral blur H and V kernels, "GTAO Temporal" (needs motion vectors; 4 temporal offsets and 6 rotations cycled) and "GTAO FinalBlit"; After Opaque uses a raster blit. A fragment GTAO fallback exists (2/8/16 iterations per the enum comment). The override is active only when Intensity, Radius and Falloff Distance are all above 0.
+- Claim: the SSAO Volume Override quality presets map Low/Medium/High to GTAO direction count 1/2/4 and step count 2/4/6, SSAO sample count 4/8/12, blur Low/Medium/High, depth source Depth/DepthNormals/DepthNormals (SSAO mode), and Downsample true/true/false. GTAO mode ignores the depth-source and blur presets: it forces DepthNormals, High blur and High normal samples. The GTAO path is compute: "GTAO Depth Prefilter" (downsample 2 when Downsample is on), "GTAO Compute", bilateral blur H and V kernels, "GTAO Temporal" (needs motion vectors; 4 temporal offsets and 6 rotations cycled) and "GTAO FinalBlit"; After Opaque uses a raster blit. A fragment GTAO fallback exists (2/8/16 iterations per the enum comment). The override is active only when Intensity, Radius and Falloff Distance are all above 0.
 - Mechanism: per-frame rotation and offset spread few directions over time, the temporal pass accumulates them; downsample quarters the pixel count before the bilateral upsample.
 - Conditions: temporal filtering needs motion vectors (adds the motion-vector pass if nothing else requested it) and ghosts on disocclusion; Downsample blurs thin contact shadows.
 - Applies to: URP; compute-capable GPUs for the GTAO compute path; all URP APIs otherwise.
 - Unity 6.7: built in (SSAO renderer feature + Screen Space Ambient Occlusion Volume Override).
 - Verify: Render Graph Viewer pass list; GPU time per preset at the target resolution.
 - Evidence: E4 (source).
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:44-60`, `:452-486`, `:530-580`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:32`, `:76`, `:641`, `:721-1011`.
-- Overlaps: urp-ao-ssr.md says "Low turns on Downsample"; source shows Medium (the default quality) also downsamples: partial contradiction, flag for the coordinator. GTAO always running the depth-normals prepass is consistent with Medium and High depth source DepthNormals; Low uses Depth.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:44-60`, `:452-486`, `:530-580`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:32`, `:76`, `:350-354`, `:641`, `:721-1011`.
+- Overlaps: urp-ao-ssr.md says "Low turns on Downsample"; source shows Medium (the default quality) also downsamples: partial contradiction, flag for the coordinator. "GTAO always runs the depth-normals prepass" agrees (forced at GTAOPass.cs:352).
 
 ### DMR-F13: Bend screen space shadows: one 64-thread wave marches 60 samples per pixel through a shared depth strip, with per-wave early-out
 - Topics: screen-space, compute
@@ -374,7 +374,6 @@
 - URP AO: does the shipped Medium preset (Downsample on) match the 6.7 manual's preset table? UDC should check; if the manual says only Low, one of them is wrong (candidate for bug-reports.md).
 - URP SSR Hierarchical vs Linear at equal steps: at which resolution and ray length does the per-frame depth pyramid pay off? Needs a PRB probe (GTX 1080 Ti, D3D12) at Balanced vs High Quality.
 - URP Volumetric Fog cost per froxel setting (12.5% x 64 slices vs 25% x 128) and with Directional Only: PRB probe candidate.
-- Does URP GTAO "Low" depth source Depth (no DepthNormals) really avoid the depth-normals prepass in GTAO mode? The existing topic says GTAO always runs it; verify in GTAOPass.cs renderer input requirements or the Render Graph Viewer.
 - HDRP SSR `USE_COARSE_STENCIL 0`: why is the per-tile HTILE path off (correctness or platform)? Not documented.
 - Jimenez 2014 DoF and motion blur specifics (scatter-as-you-gather, tile sizes, timings on console) remain unread: the only hosted file is a 407.8 MB PPTX.
 
