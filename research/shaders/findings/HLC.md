@@ -20,9 +20,12 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - DXC wiki, 16 Bit Scalar Types: https://github.com/microsoft/DirectXShaderCompiler/wiki/16-Bit-Scalar-Types (2026-12-22; last edited 2024-10-10; DXC repo licence (University of Illinois/NCSA with LLVM exceptions); done)
 - DXC wiki, Wave Intrinsics: https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics (2026-12-22; last edited 2026-06-22; NCSA; done)
 - DXC wiki, Porting shaders from FXC to DXC: https://github.com/microsoft/DirectXShaderCompiler/wiki/Porting-shaders-from-FXC-to-DXC (2026-12-22; last edited 2021-01-30; NCSA; done)
+- DXC `docs/DXIL.rst`: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/DXIL.rst (same clone and commit; NCSA; partial: precise, denorm mode, FMad/Fma, Exp, Rsqrt)
 - DXC `docs/SPIR-V.rst`: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst (sparse clone, commit 9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956, 2026-12-18; NCSA; partial: optimization, types, layout, control flow, barriers, wave, options, unsupported features)
 - HLSL specs site and proposals index: https://microsoft.github.io/hlsl-specs/ , https://microsoft.github.io/hlsl-specs/proposals/ (2026-12-22; no date on page; licence CC BY 4.0 per repo (not stated on page); done for status list)
 - HLSL proposal 0009 Math Modes: https://microsoft.github.io/hlsl-specs/proposals/0009-math-modes/ (2026-12-22; status Under Review; done)
+- Microsoft Learn if statement, for statement, Variable syntax: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-if (updated 2023-08-18), .../dx-graphics-hlsl-for (2021-06-30), .../dx-graphics-hlsl-variable-syntax (2025-04-15) (retrieved 2026-12-22; CC BY 4.0; done)
+- D3D11.3 Functional Specification: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (downloaded 2026-12-22 to scratchpad, archive copy, no revision stamp; licence CC BY 4.0 per DirectX-Specs repo (not stated in file); partial: §3.1 floating point, §7.3, §7.14, §11, §22.4, §22.10, §22.12)
 
 ## Findings
 
@@ -193,6 +196,132 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Evidence: E1 (DXC SPIR-V.rst "Synchronization intrinsics", "Loops", "Switch statement", "Arithmetic operators")
 - Sources: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/SPIR-V.rst
 - Overlaps: none found.
+
+### HLC-F13: D3D floating-point contract: FP32 denormals flush, rcp/rsq/exp/log are 2^-21 relative, sincos is 0.0008 absolute
+- Topics: arithmetic, precision, correctness
+- Claim: D3D11.3 functional spec (base for SM5 and the D3D12 FP32 rules): FP32 math flushes denormals to sign-preserved zero on input and output (moves, conditional moves and `ld` keep them; `x*1.0` flushes); add, sub, mul are 0.5 ULP; divide may be `x * rcp(y)`; `sqrt` 1 ULP; the `rcp` and `rsq` instructions allow 2^-21 maximum relative error (lax by design); `exp` 2^-21 relative; `log` 2^-21 absolute on [0.5, 2] and relative elsewhere; `sincos` 0.0008 maximum absolute error, only on [-100 pi, 100 pi]; `mad`/`dp` may be fused or not but must be at least as accurate as the worst unfused order; `min(x, NaN)` and `max(x, NaN)` return x; comparisons with NaN are false except `!=`. FP16 (D3D11.1 min precision / SM6.2): denormals preserved. DXIL (DXIL 1.2+) carries a per-function `fp32-denorm-mode` of `any`, `preserve` or `ftz`, and marks every float op 'fast' unless precise (DXC `docs/DXIL.rst`).
+- Mechanism: hardware transcendental units are approximate; the spec sets the floor every vendor meets.
+- Conditions: `sin(_Time.y * k)` and similar large arguments leave the specified range after long sessions; wrap the argument (`frac` of the phase) first. `rcp` is not a correctly rounded divide.
+- Applies to: all D3D GPUs; other APIs have their own (often looser) bounds; all stages
+- Unity 6.7: available as is (HLSL intrinsics); bounds on Vulkan/Metal/GL are not given by this spec
+- Implementation: `sin(frac(t * f) * 6.2831853)` instead of `sin(t * 6.2831853 * f)` for long-running time.
+- Correctness: do not rely on denormals in FP32 or on `max(x, 0)` to remove NaN on non-D3D targets (F10).
+- Verify: plot `sin` of large arguments in a test shader; compare against CPU.
+- Evidence: E1 (D3D11.3 functional spec §3.1 floating point rules, §22.10.6, 22.10.8, 22.10.18-20; DXC `docs/DXIL.rst` DXIL 1.2 changes and function attributes)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: NUM domain (approximations); knowledge/authoring/shaders-raymarch-noise.md may use `sin`-based hashes; check whether it warns about large-argument precision.
+
+### HLC-F14: Integer division: SM5 has only unsigned divide; divide by zero is defined on D3D, `%` sign rules are not
+- Topics: arithmetic, correctness
+- Claim: the SM5 integer instruction set has `udiv` (quotient and remainder at once, divide by zero gives 0xFFFFFFFF for both) and no signed divide, so signed `int` `/` and `%` compile to extra sign handling around `udiv`. HLSL defines `%` only when both operands have the same sign; DXC lowers it to remainder (sign of the dividend) (F12).
+- Mechanism: GPUs generally lack a single-cycle integer divider; division is a multi-instruction sequence (vendor detail: DSK).
+- Conditions: hot loops that index with `i / w` and `i % w` for non-constant `w`; constant power-of-two divisors on `uint` become shifts and masks (standard strength reduction; on `int` the compiler must correct for negative values).
+- Applies to: all; D3D bytecode stated, other back ends similar in principle; all stages
+- Unity 6.7: available as is
+- Implementation: use `uint` for indices; pass `1.0/w` or precomputed divisors from C#; for power-of-two sizes use `i >> s` and `i & (w - 1)`.
+- Correctness: divide by zero is defined on D3D only; never rely on it elsewhere.
+- Verify: count instructions in DXBC/DXIL with `int` versus `uint`.
+- Evidence: E1 (D3D11.3 functional spec §22.12 integer instruction list, §22.12.9 udiv); E0 for the exact expansion size
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none found.
+
+### HLC-F15: `precise` stops fusion, reordering and IEEE-unsafe folds only for the expressions feeding the marked variable
+- Topics: arithmetic, correctness
+- Claim: Microsoft: `precise` keeps operations separate (no mul+add into mad), keeps the written order, and respects NaN/Inf rules, but only for the computations that produce the value assigned to the precise variable, not for later uses; mark shader outputs (e.g. `out precise float4 pos : SV_Position`) for invariance, such as matching depth across passes or watertight tessellation seams. DXIL: all float ops are 'fast' by default; precise ops lose the fast flags and carry `dx.precise` metadata that forbids IEEE-unsafe driver optimizations; `/Gis` makes everything precise; precise may not touch min-precision values (validator rule `INSTR.MINPRECISIONNOTPRECISE`). HLSL proposal 0009 calls `precise` bug-prone and proposes replacing it with math-mode attributes (Under Review).
+- Mechanism: fast-math is the default; contraction to mad/fma changes rounding, so two shaders computing the same position can produce different depth.
+- Conditions: needed for multi-pass depth equality (depth prepass versus forward pass with different code paths) and for seams; costs a few instructions; pointless elsewhere.
+- Applies to: all; D3D documented; SPIR-V maps to NoContraction (unverified in docs read); vertex and tessellation outputs
+- Unity 6.7: unverified whether HLSLcc preserves `precise` into GLSL `precise`/`invariant` and MSL; Unity normally relies on identical code paths (same `TransformObjectToHClip`) for depth equality
+- Implementation: share one position function across passes; add `precise` on the position output where passes differ.
+- Correctness: z-fighting between a depth prepass and the colour pass is the typical symptom.
+- Verify: depth-equal test with ZTest Equal; RenderDoc pixel history.
+- Evidence: E1 (Microsoft Learn Variable syntax, precise row; DXC `docs/DXIL.rst` "Precise qualifier" and validation rules; hlsl-specs 0009)
+- Sources: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-variable-syntax , https://microsoft.github.io/hlsl-specs/proposals/0009-math-modes/
+- Overlaps: none found.
+
+### HLC-F16: `[branch]`, `[flatten]`, `[unroll]`, `[loop]` are compiler requests; the driver has the last word
+- Topics: control-flow, compilation-variants
+- Claim: `[branch]` asks to evaluate one side only and may fail to compile when a side uses a gradient operation (implicit-LOD sampling); `[flatten]` evaluates both sides and selects, and may fail with side effects. Without attributes the compiler first tries a rolled loop and unrolls if that fails or helps; `[unroll(n)]` unrolls, `[loop]` keeps a real loop, `[fastopt]` skips loop simulation for compile time. DXC errors on `[unroll]` when the trip count is unknown or too large (FXC warns). In SPIR-V the attributes become loop-control hints (`Unroll`, `DontUnroll`) that the driver may ignore. Unity's `UNITY_BRANCH`, `UNITY_FLATTEN`, `UNITY_UNROLL`, `UNITY_UNROLLX(n)`, `UNITY_LOOP` map 1:1 to these on every Core RP API header.
+- Mechanism: FXC/DXC decide the bytecode shape; the vendor compiler re-optimizes the bytecode and can re-flatten or re-loop.
+- Conditions: `[branch]` pays off when one side is long and the condition is coherent across a wave; `[flatten]` when both sides are short or the condition is divergent; `[unroll]` on short constant loops, not on long ones (code size, register pressure).
+- Applies to: all; all APIs; all stages
+- Unity 6.7: available as is (`UNITY_BRANCH` etc. in Core RP `API/*.hlsl`; plain attributes also work)
+- Implementation: `UNITY_BRANCH if (ndotl > 0) { ...costly lighting... }`; `UNITY_UNROLL for (int i = 0; i < 4; i++)`.
+- Correctness: an implicit-LOD sample inside a `[branch]` with divergent condition has undefined derivatives (F17); use `SampleLevel`/`SampleGrad` or move the sample out.
+- Verify: check the vendor disassembly (RGA, Mali Offline Compiler, Xcode) not only DXBC.
+- Evidence: E1 (Microsoft Learn if and for statement pages; DXC wiki porting page; DXC SPIR-V.rst "Loops"; Core RP 17.7.0 `API/D3D11.hlsl` lines 32-36)
+- Sources: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-if , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for
+- Overlaps: knowledge/rendering-engine/shader-build-settings.md (dynamic_branch: GPU may execute both sides) agrees.
+
+### HLC-F17: Wave ops and derivatives under divergence and helper lanes
+- Topics: wave-ops, correctness, control-flow
+- Claim: wave results cover only active lanes; broadcast or shuffle results for inactive or helper lanes are undefined; `WaveReadLaneAt` on an inactive lane is undefined; `WaveIsFirstLane` is false on helper lanes; most wave ops and all UAV writes are disabled on helper lanes, while quad ops read helper lanes in a defined way and assume the whole quad is active and control flow is uniform across the quad. In compute, SM6.0-6.5 quad layout is implementation-defined; SM6.6 defines it from the group shape. SM6.7 adds `[WaveOpsIncludeHelperLanes]`, which DXC maps to SPIR-V maximal reconvergence and quad control.
+- Mechanism: derivatives are computed by quad differencing; a quad with a lane missing has no valid neighbour.
+- Conditions: any wave op inside non-uniform `if`/loop; any implicit-LOD sample, `ddx`/`ddy` or `fwidth` after a `discard` or in divergent flow.
+- Applies to: all; D3D12 SM6.x, Vulkan subgroups, Metal SIMD-groups; pixel and compute
+- Unity 6.7: wave ops via DXC keywords only (F05); derivative rules apply on every API
+- Implementation: compute derivatives or sample before the branch; use `SampleLevel` inside divergent loops (raymarching); do wave reductions in uniform flow.
+- Correctness: mandatory: undefined results otherwise, often only on some vendors.
+- Verify: test on two vendors; D3D12 debug layer / GPU-based validation.
+- Evidence: E1 (DXC wiki Wave Intrinsics; Microsoft Learn SM6.0 page; DXC SPIR-V.rst "Helper Lane Support")
+- Sources: https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/hlsl-shader-model-6-0-features-for-direct3d-12
+- Overlaps: knowledge/authoring/shaders-raymarch-noise.md: check that raymarch loops sample with explicit LOD.
+
+### HLC-F18: D3D memory model: weak ordering, `globallycoherent` for cross-group loads, groupshared atomics are not atomic against plain stores
+- Topics: compute, correctness
+- Claim: D3D11.3 spec §7.14: the shader memory model is weak; atomics are serialized in undefined order and imply no fence; atomicity is per 32 bits. On groupshared memory, atomics are atomic against other atomics and loads but not against plain stores to the same address without a barrier between them (undefined result). A compute thread that loads data written by another thread group (non-atomically) must use a UAV declared `globallycoherent` plus barriers, otherwise results are undefined; atomics are always globally coherent. Microsoft discourages omitting group barriers on the assumption that a group fits in one wave (non-portable, small gain). HLSL proposal 0050 (formal memory and execution model) is still Under Consideration.
+- Mechanism: per-group L1 caches are not snooped; `globallycoherent` makes loads bypass them.
+- Conditions: needed for single-pass reductions/scans with cross-group handoff (decoupled look-back) and persistent-thread designs; unnecessary for atomics-only histograms. `globallycoherent` costs cache hits, so use it only on the UAV that needs it.
+- Applies to: all; D3D documented; Vulkan equivalent is `Coherent`/memory-model semantics; compute and pixel
+- Unity 6.7: `globallycoherent` HLSL keyword; unverified through HLSLcc on Vulkan/Metal/GL
+- Implementation: `globallycoherent RWStructuredBuffer<uint> _Flags;` plus `DeviceMemoryBarrier()` between data write and flag write.
+- Correctness: cross-group spin-waits can deadlock: no forward-progress guarantee across groups (ALG).
+- Verify: stress test with many groups; compare with a two-pass version.
+- Evidence: E1 (D3D11.3 functional spec §7.14.2-7.14.4; Microsoft Learn Variable syntax, groupshared note; hlsl-specs proposals index)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-variable-syntax
+- Overlaps: none found; ALG covers scans.
+
+### HLC-F19: Out-of-bounds and uninitialized access: what D3D defines and what it does not
+- Topics: correctness, memory-layout
+- Claim: D3D11.3 spec: out-of-bounds reads from buffer SRVs/UAVs return 0 per 32-bit component; out-of-bounds UAV writes by element index are dropped, but an out-of-bounds byte offset inside a struct makes the whole UAV undefined; out-of-bounds groupshared reads are undefined and out-of-bounds groupshared writes make all shared memory undefined; out-of-bounds constant-buffer reads return 0; reads of unwritten temporaries are undefined; out-of-bounds indexing of local (indexable temp) arrays is undefined. Metal and Vulkan without robust buffer access give no such guarantees (F09).
+- Mechanism: D3D views carry bounds; groupshared and registers do not.
+- Conditions: tail threads of a dispatch whose size is not a multiple of the group size; neighbour reads at tile edges in groupshared.
+- Applies to: all; D3D defined, other APIs undefined; all stages
+- Unity 6.7: available as is; `ZERO_INITIALIZE` macro in Core RP API headers for structs
+- Implementation: `if (id.x >= _Count) return;` early, before any groupshared write that others rely on (keep barriers uniform, see ALG); clamp groupshared indices.
+- Correctness: mandatory on non-D3D targets; relying on D3D zero reads is a portability bug.
+- Verify: D3D12 GPU-based validation; Metal shader validation; odd dispatch sizes in tests.
+- Evidence: E1 (D3D11.3 functional spec §7.3, §7.5 constant buffers, §11 device memory writes, §22.4.10-11 ld_raw/store_raw)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none found.
+
+### HLC-F20: Dynamically indexed local arrays become indexable temporaries
+- Topics: memory-layout, arithmetic
+- Claim: in DXBC, local arrays indexed with a runtime value are declared as indexable temporary arrays (`x#[n]`), separate from plain registers (`r#`), within a 4096-element budget; constant indices let the compiler keep elements in ordinary registers.
+- Mechanism: GPUs cannot index the register file freely on every architecture; drivers place such arrays in slower indexable storage or scratch memory (vendor detail; DSK, LLVM AMDGPU private/scratch segment).
+- Conditions: loops over small local arrays (kernels, light lists, sorting networks) with a non-unrolled index.
+- Applies to: all; DXBC stated, DXIL/SPIR-V similar via private arrays; all stages
+- Unity 6.7: available as is
+- Implementation: unroll the loop so indices become constants (`UNITY_UNROLL`), or switch to `static const` tables in constant memory, or groupshared in compute.
+- Correctness: out-of-bounds index into such an array is undefined (F19).
+- Verify: look for `dcl_indexableTemp` in DXBC (Compile and show code) or scratch usage in RGA.
+- Evidence: E1 (D3D11.3 functional spec §7.3 Temporary Storage); E0 for the cost claim
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none found.
+
+### HLC-F21: `mad` is the float multiply-add (fused or not); `fma` is double-only
+- Topics: arithmetic, precision
+- Claim: DXIL `FMad` computes `a*b+c` and is not fused for precise operations; DXIL `Fma` (HLSL `fma`) is defined only for double precision. The D3D spec lets `mad` be fused or unfused as long as it is at least as accurate as the worst unfused order. Compilers already contract `a*b+c` into mad under the default fast mode, so writing `mad()` by hand rarely changes code; it matters under `precise`, where Microsoft says to call `mad` explicitly to get the fused form.
+- Mechanism: one mad/FMA instruction replaces two ALU ops; rounding differs between fused and unfused.
+- Conditions: writing `x * a + b` in that shape (instead of `(x + b/a) * a`) lets the compiler fuse; manual `mad` is useful mainly inside precise code. `fma` on float forces double math: expensive or unsupported on many GPUs.
+- Applies to: all; D3D/DXIL documented; all stages
+- Unity 6.7: available as is (`mad`); `fma` needs `#pragma require` doubles support (unverified per platform)
+- Implementation: arrange constants so expressions are `value * scale + bias` (e.g. pass `scale` and `bias` instead of `min` and `range`).
+- Correctness: fused versus unfused rounding can break bit-exact comparisons across passes (F15).
+- Verify: count `mad`/`fma` in DXBC or vendor ISA.
+- Evidence: E1 (DXC `docs/DXIL.rst` FMad and Fma; D3D11.3 functional spec §3.1.3.2; Microsoft Learn Variable syntax precise row)
+- Sources: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/DXIL.rst , https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: NUM (approximations, Horner form).
 
 ## Rejected
 
