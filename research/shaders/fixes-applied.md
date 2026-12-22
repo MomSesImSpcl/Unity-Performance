@@ -41,3 +41,32 @@ One line per fix candidate from open-questions.md and audit.md section 4. Line n
 - gpu-load.md L13 "Unified" vs manual "Uniform": left, the 6.7 Player settings page says Unified (reviewer, 4274c75).
 
 Content preservation: three hash-locked gpu-load.md lines changed (L3, L4, L5); evals/content-preservation.json updated 7d8092e9b7b85788 to b2db13adc10bcd5d, 264303ef8e21ce89 to e9690220a076daa3, ce226a7e050a2549 to 28a4252426e6250f.
+
+## Probe and gap fold
+
+One line per edit from findings/PRB.md (E4, Unity 6000.7.1f1) and findings/GAP.md. Line numbers are those before the edit. No hash-locked line changed; evals/content-preservation.json untouched.
+
+- shaders/shader-graph-performance.md L7 Branch node: compiled D3D11 and GLES3 keep both fetches (PRB-F02).
+- shader-graph-performance.md L8 Allow Definition Override: under Shader Feature or Multi Compile the keyword becomes a constant and FXC/HLSLcc drop the dead side, only compile time grows; turn it off to block Dynamic Branch overrides or for side-effecting nodes (PRB-F03). L5 link labels, L7 example, L11, L12 reworded to fit; no fact dropped.
+- authoring/shaders-shader-graph.md L18: left, agrees (PRB-F02, PRB-F03).
+- shaders/hlsl-precision.md L7: `half` mapped only by Core RP `Common.hlsl` or `HLSLSupport.cginc` (bare `HLSLPROGRAM` stays 32-bit), WebGPU `f32` under both models, D3D12 on FXC by default; WebGPU removed from the `min16float` list (PRB-F01). 16-bit manual URL replaced by the docs.unity3d.com form of the same page; L3, L5, L10 reworded to fit.
+- shaders/gpu-desktop-architectures.md L14: Unified needs the Core RP include, never on WebGPU; D3D12 compiles with FXC by default (PRB-F01).
+- shaders/gpu-tile-based-shaders.md L11: mobile `min16float` only via Core RP or HLSLSupport; bare `HLSLPROGRAM` and WebGPU 32-bit (PRB-F01).
+- shaders/unity-shader-features.md Min precision row: via Core RP, all but WebGPU (PRB-F01); Wave ops bullet: a fragment wave variant was not sent to DXC (PRB-F06). Header links, Open when, wave row reworded to fit.
+- rendering-engine/shader-graph-compile-log.md L10: WebGPU stays 32-bit under either model (PRB-F01).
+- rendering-engine/gpu-load.md L13: left, Shader Graph includes Core RP, so the desktop statement holds (PRB-F01).
+- shaders/hlsl-control-flow.md L8: FXC obeys `[branch]`/`[flatten]` (`[flatten]` gives `movc`), HLSLcc targets inherit it; DXC keeps the branch and passes `dx.controlflow.hints` (PRB-F04); replaces the "public HLSLcc source" attribution. L7, L9, L11, L13 reworded to fit.
+- shaders/shader-correctness.md L7: `UNITY_OUT_OF_BOUNDS_BRANCH` keeps the read guarded on Metal and GLES3, Vulkan unverified (PRB-F05). L5 link labels shortened.
+- shaders/wave-intrinsics.md L7: a fragment wave variant was not sent to DXC (PRB-F06). L3, L9, L12, Sources reworded to fit.
+- shaders/unity-shader-compatibility.md L11: no on-variant on D3D11 or WebGPU; wave keywords reach DXC in compute only (PRB-F06). L5 link labels shortened.
+- shaders/gpu-memory-layout.md L8: default HLSLcc path reads D3D offsets; `use_dxc` on GLES3 emits plain std430, `{float; float3}` takes 32 bytes (compiled only, no GPU read) (PRB-F07). L12 groupshared-bank clause moved to compute-groupshared.md; L3, L5 reworded.
+- shaders/gpu-sorting.md L10 "pad, or test first": replaced by the confirmed condition (odd counts, non-power-of-two counts above 2048; GTX 1080 Ti, D3D12) and padding with key 0 plus the padded count (PRB-F08). L5, L11, L14 reworded.
+- platforms/web-graphics.md: new bullet, known 6.7 issue: the GPU occlusion depth-pyramid kernel has no `workgroupBarrier()` in its WGSL; no workaround, compare against D3D12 (PRB-F09). Source added.
+- shaders/compute-sync-atomics.md: split for room; groupshared and bank-conflict bullets moved to the new shaders/compute-groupshared.md (links both ways). `globallycoherent`: HLSLcc's Metal output has no coherence qualifier (GAP-F09); 64-bit atomics need DXC and `#pragma require`, none on WebGPU (GAP-F07). HLSLcc source added.
+- shaders/compute-groupshared.md (new): groupshared limits per API (D3D 32 KB; Vulkan, WebGPU, A9/A10 16 KB; A8 16,352 B), no Unity query, 512 threads on A8 to A10 (GAP-F05).
+- shaders/INDEX.md: compute-groupshared line added, sync line updated; five descriptions shortened to stay within 2,560 B.
+- shaders/gpu-desktop-architectures.md L13: LDS link now points to compute-groupshared.md (split).
+- shaders/shader-verification.md L9: OpenGL needs Player > OpenGL: Profiler GPU Recorders (GAP-F15). L5 labels, L9, L11, recorder URL (docs.unity3d.com form) shortened.
+- measurement/frame-timing-manager.md L6: the OpenGL recorder setting turns off the GPU Profiler module (GAP-F15).
+- shaders/wave-intrinsics.md L8 `computeSubGroupSize`: left, agrees (GAP-F06). compute-dispatch.md: left, no line states a PRB or GAP fact.
+- Not edited (outside this commit's scope): README.md "425 topic files" (now 426) and MIGRATION.md "27 topics" (now 28) after the split; hooks/authoring-areas.cjs compute area does not list compute-groupshared.md.
