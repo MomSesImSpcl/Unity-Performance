@@ -104,3 +104,6 @@ Merge order (Mark in this session, 2026-12-22): "Wait for probes, then merge". #
 results are folded in; then renumber to the next version after origin/main at that time (manifests, MIGRATION),
 merge origin/main if moved, both validators, push, wait for the validate check, `gh pr merge 103 --squash`,
 delete the branch only after it shows MERGED, tell the probes session the merge commit and version.
+Main merged in (41c52ff, Auto-fix conflict event): #104 (kn67-followup, 2.17.10) landed; branch renumbered to
+2.17.11 ("Twenty-seventh follow-up" MIGRATION heading), `shader-build-settings.md` keeps #104's Fast Build
+figure plus our per-API DXC link (trimmed to 3,581 B); README 433 topics, median 2.93 KB; both validators pass.
