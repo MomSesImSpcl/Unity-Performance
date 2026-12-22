@@ -2114,17 +2114,17 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z878 | mackysoft, other repositories | https://github.com/mackysoft | skipped | CT1: profile, articles, GitHub Actions (shell), AI-agent tooling (net8.0), dotnet-foundations (no Unity use stated), GUID-Generator (WPF). Examples, tutorials and UniVRM-UTS2Extensions re-triaged 2026-12-22 (Z932-Z936). Choice archived (still in V46 W1) |
 
-| Z879 | hadashiA/VitalRouter | https://github.com/hadashiA/VitalRouter | todo | CT1 covered: queued in probe V46 E2; MIT, pushed 2026-12-15 |
+| Z879 | hadashiA/VitalRouter | https://github.com/hadashiA/VitalRouter | done | Z879-F01 (publish walks all subscribers; one box per filtered publish), Z879-F02 (ordering filters); CT1 covered: queued in probe V46 E2; MIT, pushed 2026-12-15 |
 
-| Z880 | hadashiA/VYaml | https://github.com/hadashiA/VYaml | todo | CT1 covered: queued in probe V47 Y1; MIT, pushed 2026-12-16 |
+| Z880 | hadashiA/VYaml | https://github.com/hadashiA/VYaml | done | Z879-F03 (pooled parser; Serialize(T) allocates a 64 KB buffer per call; module-initializer registration); CT1 covered: queued in probe V47 Y1; MIT, pushed 2026-12-16 |
 
-| Z881 | hadashiA/ChibiRuby | https://github.com/hadashiA/ChibiRuby | todo | CT1 (a) perf: mruby VM in pure C#, Unity package 1.7.0; joins V47 L2 (Mark 2026-12-22: embedded scripting is one job); Unity 2021.3+, MIT, pushed 2026-12-14 |
+| Z881 | hadashiA/ChibiRuby | https://github.com/hadashiA/ChibiRuby | done | Z879-F04 (VM design, native compiler only for source), Z879-F05 (Unity 6000.5 linker removes PreserveAttribute-derived attribute instances, issue #199); CT1 (a) perf: mruby VM in pure C#, Unity package 1.7.0; joins V47 L2 (Mark 2026-12-22: embedded scripting is one job); Unity 2021.3+, MIT, pushed 2026-12-14 |
 
-| Z882 | hadashiA/DryDB | https://github.com/hadashiA/DryDB | todo | CT1 (a) perf: read-only embedded B+Tree key/value DB, pure C#, IL2CPP stated; README 17 ns lookup vs SQLite 552 ns (.NET 10); probe (master data, group 12): against MasterMemory 4.0.0, Dictionary, CsSqlite; Unity 2022.2+, MIT, pushed 2026-12-10 |
+| Z882 | hadashiA/DryDB | https://github.com/hadashiA/DryDB | done | Z879-F06 (S3-FIFO zero-copy reads; netstandard file path throws, Unity loader leaks a ReadCommand array per async page miss); CT1 (a) perf: read-only embedded B+Tree key/value DB, pure C#, IL2CPP stated; README 17 ns lookup vs SQLite 552 ns (.NET 10); probe (master data, group 12): against MasterMemory 4.0.0, Dictionary, CsSqlite; Unity 2022.2+, MIT, pushed 2026-12-10 |
 
-| Z883 | hadashiA/NoJsonSchema | https://github.com/hadashiA/NoJsonSchema | todo | CT1 (a) perf: JSON Schema to C# types plus zero-dependency UTF-8 parser/emitter (Unity and IL2CPP named); probe: add to J1 (JsonUtility, STJ generated); netstandard2.0/2.1, MIT, pushed 2026-06-09 |
+| Z883 | hadashiA/NoJsonSchema | https://github.com/hadashiA/NoJsonSchema | done | Z879-F07 (generated code needs C# 10; Mono/IL2CPP take the span path); CT1 (a) perf: JSON Schema to C# types plus zero-dependency UTF-8 parser/emitter (Unity and IL2CPP named); probe: add to J1 (JsonUtility, STJ generated); netstandard2.0/2.1, MIT, pushed 2026-06-09 |
 
-| Z884 | hadashiA/Unio | https://github.com/hadashiA/Unio | todo | CT1 (a) perf: I/O utilities on native memory (0.0.1); probe (new): against File.ReadAllBytes and AsyncReadManager, 1 MB/64 MB, ms and managed B; Unity 2021.3+, MIT, pushed 2026-12-05 |
+| Z884 | hadashiA/Unio | https://github.com/hadashiA/Unio | done | Z879-F08 (one Malloc block and one ReadCommand per file; sync GetFileInfo; default async parks a pool thread); CT1 (a) perf: I/O utilities on native memory (0.0.1); probe (new): against File.ReadAllBytes and AsyncReadManager, 1 MB/64 MB, ms and managed B; Unity 2021.3+, MIT, pushed 2026-12-05 |
 
 | Z885 | hadashiA, other repositories | https://github.com/hadashiA | skipped | CT1: Mrs.Driller and Triller (2016-2017 game projects, no technique, library or framework named); 36 non-Unity repos (Ruby, JavaScript, Swift, Emacs Lisp, others; list in CT1.md). Samples and no-licence repos re-triaged 2026-12-22 (Z937-Z941). 85 forks and UniTaskPubSub (archived) excluded |
 
@@ -2230,15 +2230,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z936 | mackysoft/UniVRM-UTS2Extensions | https://github.com/mackysoft/UniVRM-UTS2Extensions | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): UniVRM export/import of UTS2 shader (UniVRM 0.95.1, Unity 2019.4); no probe; no licence file (note only), pushed 2022-02-21 |
 
-| Z937 | hadashiA/LiquidUI | https://github.com/hadashiA/LiquidUI | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): soft shapes on Unity UI with Catmull-Rom splines; reading only; no licence file, pushed 2019-02-14 |
+| Z937 | hadashiA/LiquidUI | https://github.com/hadashiA/LiquidUI | done | Z879-F09; CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): soft shapes on Unity UI with Catmull-Rom splines; reading only; no licence file, pushed 2019-02-14 |
 
-| Z938 | hadashiA/SampleDelaunayTriangulation | https://github.com/hadashiA/SampleDelaunayTriangulation | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Delaunay triangulation demo in Unity; reference for V49 G2; no licence file, pushed 2018-10-11 |
+| Z938 | hadashiA/SampleDelaunayTriangulation | https://github.com/hadashiA/SampleDelaunayTriangulation | done | Z879-F09 (not a V49 G2 candidate); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Delaunay triangulation demo in Unity; reference for V49 G2; no licence file, pushed 2018-10-11 |
 
-| Z939 | hadashiA/SampleIL2CPP | https://github.com/hadashiA/SampleIL2CPP | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): 2017 IL2CPP samples (TooMuchAllocating, SampleGCHandle, TooMuchReferences, build command); reading only, likely outdated; no README, no licence file, pushed 2017-04-12 |
+| Z939 | hadashiA/SampleIL2CPP | https://github.com/hadashiA/SampleIL2CPP | done | no finding: Unity 5.5 talk samples, all points already in the knowledge or A08 (Z879.md Triage); CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): 2017 IL2CPP samples (TooMuchAllocating, SampleGCHandle, TooMuchReferences, build command); reading only, likely outdated; no README, no licence file, pushed 2017-04-12 |
 
-| Z940 | hadashiA/UnityURP-ScreenSpaceFluid | https://github.com/hadashiA/UnityURP-ScreenSpaceFluid | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): custom URP pass drawing pseudo-fluid (book sample); reading only; MIT, pushed 2021-12-02 |
+| Z940 | hadashiA/UnityURP-ScreenSpaceFluid | https://github.com/hadashiA/UnityURP-ScreenSpaceFluid | done | Z879-F11 (URP 10 pre-Render-Graph pass); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): custom URP pass drawing pseudo-fluid (book sample); reading only; MIT, pushed 2021-12-02 |
 
-| Z941 | hadashiA/unigeo | https://github.com/hadashiA/unigeo | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Rust geometry (splines) called from Unity through native bindings (work in progress); reading only (near Z567 csbindgen); no licence file, pushed 2019-09-10 |
+| Z941 | hadashiA/unigeo | https://github.com/hadashiA/unigeo | done | Z879-F10 (interop anti-patterns example); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Rust geometry (splines) called from Unity through native bindings (work in progress); reading only (near Z567 csbindgen); no licence file, pushed 2019-09-10 |
 
 | Z942 | nuskey8/UnityPhysicsCollisionEventsExample | https://github.com/nuskey8/UnityPhysicsCollisionEventsExample | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Unity Physics (DOTS) collision-event sample; reading only; Unlicense, pushed 2026-06-18 |
 
