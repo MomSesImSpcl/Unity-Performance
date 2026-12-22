@@ -45,10 +45,11 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | UGS | findings/UGS.md | done, 34 findings (cbc9fd1) |
 | HLC | findings/HLC.md | done, 34 findings (9312af5) |
 | DSK | findings/DSK.md | done, 32 findings (7baf997; web figures via summarizing fetch: recheck before quoting) |
-| MOB | findings/MOB.md | todo |
-| ALG | findings/ALG.md | todo |
-| PRF | findings/PRF.md | todo |
-| NUM | findings/NUM.md | todo |
+| MOB | findings/MOB.md | running (Sonnet) |
+| ALG | findings/ALG.md | running |
+| PRF | findings/PRF.md | running (Sonnet, narrow) |
+| NUM | findings/NUM.md | running |
+| PRB | findings/PRB.md | waiting: compile-only Unity probes need a free slot (all 3 held by the probes session at 17:12Z) |
 
 ## How to resume
 
