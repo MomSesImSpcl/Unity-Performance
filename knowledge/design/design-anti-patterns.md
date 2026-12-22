@@ -2,7 +2,7 @@
 
 | Anti-pattern | Symptom | Fix |
 |--------|------|-----|
-| **Singleton plague** | `XxxManager.Instance` everywhere; untestable, initialization-order hell, hidden dependencies | Dependency injection / uniform assembly at a composition root; genuinely global things (logging, clock) are funneled down to a small number and injected as interfaces so tests can substitute them |
+| **Singleton plague** | `XxxManager.Instance` everywhere; untestable, initialization-order hell, hidden dependencies | Dependency injection ([DI containers](../zero-gc/library-selection-di.md)) / uniform assembly at a composition root; genuinely global things (logging, clock) are funneled down to a small number and injected as interfaces so tests can substitute them |
 | **God class** | A several-thousand-line `GameManager` that handles everything | Componentize per [refactoring moves against coupling](decoupling-moves.md) item 4 |
 | **Anemic model + Util everywhere** | Data classes are bare public fields, and the logic that manipulates them is scattered across Util classes | Pull logic that only operates on that data back into the type itself; cross-type flows stay in a Service/System |
 | **Over-abstraction** | An interface with one implementation, a wrapper layer that only forwards, extension points "we might need someday" | YAGNI: delete it and abstract on the day the second implementation appears. "How many implementations does this interface have right now?" is a legitimate review question |
