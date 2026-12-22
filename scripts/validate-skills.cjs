@@ -235,13 +235,13 @@ if (!start.includes('find_helper') || start.includes('com.example')) errors.push
 for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
 // Project profile: backends set per platform, packages, and a warning when the Unity version is not the rules' target.
 if (!start.includes('Unity unknown; scripting backend at each platform default; no Burst or Entities')) errors.push('session-start: wrong profile for an empty project');
-fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.7.1f1\n');
+fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.11f1\n');
 fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectSettings.asset'), 'PlayerSettings:\n  scriptingBackend:\n    Android: 1\n    Standalone: 0\n  il2cppCompilerConfiguration: {}\n');
 fs.writeFileSync(path.join(promoProject, 'Packages', 'packages-lock.json'), '{ "dependencies": { "com.unity.burst": {} } }');
-/** The session-start message for a 6.7 project with backends set and Burst. */
+/** The session-start message for a 6.6 project (not the target) with backends set and Burst. */
 const profiled = runStart(promoProject);
-if (!profiled.includes('Unity 6000.7.1f1; scripting backend set for Android: IL2CPP, Standalone: Mono') || !profiled.includes('Burst installed') || !profiled.includes('not verified')) errors.push('session-start: wrong profile for a 6.7 project');
-fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), `m_EditorVersion: ${manifests['plugin.config.json'].unity.version}.11f1\n`);
+if (!profiled.includes('Unity 6000.6.11f1; scripting backend set for Android: IL2CPP, Standalone: Mono') || !profiled.includes('Burst installed') || !profiled.includes('not verified')) errors.push('session-start: wrong profile for a 6.6 project');
+fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), `m_EditorVersion: ${manifests['plugin.config.json'].unity.version}.1f1\n`);
 if (runStart(promoProject).includes('not verified')) errors.push('session-start: version warning on the target version');
 fs.rmSync(path.join(promoProject, 'Packages', 'packages-lock.json'));
 if (!runStart(promoProject, userOn).includes('com.example.utilities is not installed in this project')) errors.push('session-start: no setup suggestion for a missing package');
