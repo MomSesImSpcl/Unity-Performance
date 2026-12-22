@@ -14,3 +14,5 @@ locks in evals/content-preservation.json updated only for lines deliberately cha
 | rendering-engine/urp-ao-ssr.md | "Low turns on Downsample" | DMR-F12 (17.7 source: Medium, the default, downsamples too) | correct to Low and Medium | open |
 | rendering-engine/post-processing.md | "Downscale Quarter ... cut more" | FLT-F (Quarter with HQ off takes 1 tap: 12 of 16 texels skipped, small highlights flicker) | add the flicker condition | open |
 | rendering-engine/post-processing.md | Kawase "fastest at low resolution" | FLT (Arm: Dual 2.8 ms vs Kawase 4.5 ms at 1080p, Mali-T760 MP8) | condition it | open |
+| rendering-engine/startup-scene-transitions.md L20 | `ShaderVariantCollection.WarmUp` advice | CPU (6.7 manual advises against it on Vulkan, D3D12, Metal; use GraphicsStateCollection) | condition per API | open |
+| rendering-engine/post-processing.md L5 | default volumes evaluated "at scene load" | CPU-F (pipeline creation or explicit Set / `OnVolumeProfileChanged`) | reword | open |

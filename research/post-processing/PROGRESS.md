@@ -63,7 +63,10 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | DMR | done, 28 findings (Jimenez 2014, Abadie, Frostbite SSR, Sousa decks unread) | 4152df0 |
 | ARC | done, 29 findings | c0046ce |
 | FLT | done, 30 findings | 004ba4b |
-| TMP, CPU, PRF | running (started 22:11Z) | - |
+| CPU | done, 30 findings | a051808 |
+| TMP, PRF | running (started 22:11Z) | - |
+| Writers W2, W3 | running (started ~22:40Z) | - |
+| Writer W1 | running | - |
 | DMR2 (decks: Jimenez 2014 DoF and motion blur, Abadie, Stachowiak SSR, Sousa 2013) | running | - |
 
 ## How to resume
