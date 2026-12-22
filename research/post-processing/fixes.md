@@ -16,3 +16,4 @@ locks in evals/content-preservation.json updated only for lines deliberately cha
 | rendering-engine/post-processing.md | Kawase "fastest at low resolution" | FLT (Arm: Dual 2.8 ms vs Kawase 4.5 ms at 1080p, Mali-T760 MP8) | condition it | open |
 | rendering-engine/startup-scene-transitions.md L20 | `ShaderVariantCollection.WarmUp` advice | CPU (6.7 manual advises against it on Vulkan, D3D12, Metal; use GraphicsStateCollection) | condition per API | open |
 | rendering-engine/post-processing.md L5 | default volumes evaluated "at scene load" | CPU-F (pipeline creation or explicit Set / `OnVolumeProfileChanged`) | reword | open |
+| measurement/profiling-tools.md | post-processing runs once for a stack | PRF (each camera with Post Processing ticked runs its own LUT, Bloom and Uber) | correct after PR #103 merges (it edits this file) | open |

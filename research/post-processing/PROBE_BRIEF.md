@@ -30,7 +30,9 @@ You measure GPU costs of post-processing for the Unity-Performance plugin. Mark 
   time per render marker with `ProfilerRecorder` and `ProfilerRecorderOptions.GpuRecorder` (check
   `SystemInfo.supportsGpuRecorder`). Find the URP 17.7 post pass marker names in the local source
   (`...\BuiltInPackages\com.unity.render-pipelines.universal`, `ProfilingSampler` / `URPProfileId` / pass names).
-  Log GPU name, driver (`SystemInfo.graphicsDeviceVersion`), API, resolution, Render Scale, HDR precision, load
+  PRF-F01: the TAA marker and the Bloom/DoF sub-stage markers are VerbosityAdvanced and record no GPU time:
+  time Bloom and DoF by their top markers, and TAA (and anything without a GPU marker) by the FrameTimingManager
+  difference against the same process's baseline. Log GPU name, driver (`SystemInfo.graphicsDeviceVersion`), API, resolution, Render Scale, HDR precision, load
   before each block, exceptions. Variants switch by script (Volume overrides, URP Asset copies, camera settings) in
   one process where possible; keep a no-post baseline in every process.
 - Resolutions: 1920x1080, 2560x1440 and 3840x2160 internal pixels. If the monitor cannot hold the window, use a
