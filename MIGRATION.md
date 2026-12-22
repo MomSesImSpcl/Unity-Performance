@@ -73,7 +73,12 @@
   batching rewritten from a 6.7 measurement: sprites still batch dynamically.
 - 2.17.10: one measured pick per job: tweens PrimeTween plus a hand easing loop for hot paths
   (`zero-gc/library-selection-tweens.md`), DI VContainer with its source generator (`zero-gc/library-selection-di.md`,
-  re-timed on 6.7), 2D physics Physics Core 2D. 6000.7.1f1 re-timings for copies and clears, Mono math calls, weak
+  re-timed on 6.7), 2D physics Physics Core 2D, async UniTask (`Awaitable` only where idle cost or allocation
+  decides), TMP text through `SetText` or a hand span writer, LINQ LinqGen, events a cached `Action` or interface
+  list with R3 as the library (new `zero-gc/event-costs.md`), binary MemoryPack behind a hand writer, JSON
+  System.Text.Json 10.0.8 (moved to `serialization-packets-libraries.md`), compression NativeCompressions;
+  `library-adoption.md` rule 1 puts the measured pick before the official API; MessagePipe, ZLinq and `Awaitable`
+  leave the selection tables. 6000.7.1f1 re-timings for copies and clears, Mono math calls, weak
   lookups, Burst hash maps, `List<T>` predicate methods, `fixed` loops, await-chain rethrows, analyzer loading, UI
   Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
   batch; the remaining Manual links point to 6000.7. CoreCLR player measured: `ENABLE_CORECLR`, `IL1009` for
