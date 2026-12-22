@@ -217,7 +217,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Verify: plot `sin` of large arguments in a test shader; compare against CPU.
 - Evidence: E1 (D3D11.3 functional spec §3.1 floating point rules, §22.10.6, 22.10.8, 22.10.18-20; DXC `docs/DXIL.rst` DXIL 1.2 changes and function attributes)
 - Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
-- Overlaps: NUM domain (approximations); knowledge/authoring/shaders-raymarch-noise.md may use `sin`-based hashes; check whether it warns about large-argument precision.
+- Overlaps: NUM domain (approximations); knowledge/authoring/shaders-raymarch-noise.md has no `sin`-based hash, so no conflict; no existing topic covers transcendental error bounds.
 
 ### HLC-F14: Integer division: SM5 has only unsigned divide; divide by zero is defined on D3D, `%` sign rules are not
 - Topics: arithmetic, correctness
@@ -273,7 +273,7 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Verify: test on two vendors; D3D12 debug layer / GPU-based validation.
 - Evidence: E1 (DXC wiki Wave Intrinsics; Microsoft Learn SM6.0 page; DXC SPIR-V.rst "Helper Lane Support")
 - Sources: https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/hlsl-shader-model-6-0-features-for-direct3d-12
-- Overlaps: knowledge/authoring/shaders-raymarch-noise.md: check that raymarch loops sample with explicit LOD.
+- Overlaps: knowledge/authoring/shaders-raymarch-noise.md samples a 3D texture with implicit-LOD `SAMPLE_TEXTURE3D` inside a material-uniform loop: valid as written; it would need `SAMPLE_TEXTURE3D_LOD` if a per-pixel early exit were added. No contradiction.
 
 ### HLC-F18: D3D memory model: weak ordering, `globallycoherent` for cross-group loads, groupshared atomics are not atomic against plain stores
 - Topics: compute, correctness
