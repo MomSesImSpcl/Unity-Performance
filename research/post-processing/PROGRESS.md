@@ -45,7 +45,9 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
 
 | Domain | State | Commit |
 | :----- | :---- | :----- |
-| URR, URS, UDC | running (started 21:58Z) | - |
+| URS | done, 31 findings | ce875ff |
+| UDC | done, 31 findings | dc1f42a |
+| URR | running (started 21:58Z) | - |
 | ARC, FLT, DMR, TMP, CLR, CPU, PRF | running (started 22:11Z) | - |
 
 ## How to resume
