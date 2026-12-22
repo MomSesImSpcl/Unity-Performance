@@ -3,8 +3,9 @@
 ## Progress
 
 - Done: F01-F06 (A: runA2, P1b in the B Vulkan run), F08 (C). B Editor runs: D3D12, Vulkan done (`prb2\out\b`).
-- In progress: B (7): D3D11 Editor run, then dev and release D3D12 players (scene also runs the probe-9 kernel as a harness check).
-- Next: B Editor runs per API (`Prb2Entry.DeviceProbe`), Windows dev/release players (`Prb2Entry.BuildPlayer`), then D (9).
+- Done: F07 (B). The probe-9 harness ran 200 frames in both D3D12 players with zero mismatches (barriers present there).
+- In progress: D (9): WebGPU Web build (`Prb2Entry.BuildWebGpu`, started 21:39Z); built-in browser has `navigator.gpu`.
+- Next: serve `prb2\build\web` on 127.0.0.1:8765, open in the built-in browser, read the `P9 DONE` console line.
 - Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `logs`).
 
 ## Method
@@ -155,6 +156,34 @@
 - Evidence: E4 (`P6HalfLit.shader`, 3 variants x 4 targets).
 - Sources: compiled output only.
 - Overlaps: extends PRB-F01; answers the MOB half-literal question in GAP.
+
+### PRB2-F07: GTX 1080 Ti reports `computeSubGroupSize` 32 on D3D11, D3D12 and Vulkan; GPU `Recorder` times in a development player and returns zero in a release player (probe 7)
+- Topics: measurement, wave-ops, platform
+- Claim: Unity 6000.7.1f1 Editor in batch mode with a device (`-force-d3d11`, `-force-d3d12`, `-force-vulkan`), NVIDIA
+  GeForce GTX 1080 Ti (driver Vulkan version string 576.160.0):
+  D3D11 (feature level 11.1): `computeSubGroupSize` 32, `supportsGpuRecorder` True, `supportsAsyncCompute` False,
+  `supportsComputeShaders` True, `maxComputeWorkGroupSize` 1024; the kernel with `#pragma multi_compile _
+  UNITY_DEVICE_SUPPORTS_WAVE_ANY` ran its off variant (no wave ops; readback 0xFFFFFFFF).
+  D3D12 (12.1): 32, True, True, True, 1024; on variant ran, `WaveGetLaneCount()` = 32 in every lane.
+  Vulkan 1.1.0: 32, True, False, True, 1536; on variant ran, `WaveGetLaneCount()` = 32.
+  Windows D3D12 players (Mono, windowed): development player `supportsGpuRecorder` True, a `CustomSampler.Create(name,
+  collectGpuData: true)` recorder around a 4096-group dispatch (`CommandBuffer.BeginSample`/`EndSample`) returned
+  `gpuElapsedNanoseconds` 44,800-54,272 with `gpuSampleBlockCount` 1, non-zero in 236 of 240 frames (the first frames
+  are zero while results lag). Release player: `supportsGpuRecorder` True and `Recorder.isValid` True, but
+  `gpuElapsedNanoseconds`, `elapsedNanoseconds` and both sample counts stayed 0 for all 240 frames.
+- Mechanism: `computeSubGroupSize` reports the hardware warp width even where the API has no wave ops (D3D11); the device
+  keyword picks the variant at runtime. Samplers are compiled out of release players, so the recorder exists but never
+  receives samples; `supportsGpuRecorder` reports the device, not the build type.
+- Conditions: one GPU and driver; values on AMD (64 or 32), Intel, mobile and Metal not measured.
+- Applies to: NVIDIA Pascal; D3D11, D3D12, Vulkan (Windows); compute.
+- Unity 6.7: available as is (`SystemInfo`, `CustomSampler`, `Recorder`).
+- Implementation: gate GPU-timing code on `Debug.isDebugBuild` as well as `SystemInfo.supportsGpuRecorder`; use
+  `FrameTimingManager` for release builds (GAP-F15).
+- Correctness: do not use `computeSubGroupSize` to decide whether wave intrinsics exist (D3D11 reports 32 with none).
+- Verify: the probe's `Prb2Runtime` log (`out\b\editor_*.txt`, `player_dev.txt`, `player_rel.txt`).
+- Evidence: E4 (runtime values read on this machine; GPU time values are recorder readings, not a benchmark).
+- Sources: runtime output only.
+- Overlaps: GAP-F06 and GAP-F15 (E1) now have measured values; agrees that release players give no recorder data.
 
 ### PRB2-F08: The 6.7 Android player carries ASTC decode-mode code for both Vulkan and GLES (probe 8: strings present; runtime use not shown)
 - Topics: texture-sampling, platform
