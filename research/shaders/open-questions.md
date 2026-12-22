@@ -1,0 +1,24 @@
+# Open questions and contradictions
+
+Collected from the domain reports; each findings file has its own open-questions section with detail.
+
+## Contradictions with existing knowledge (fix candidates; files may be edited on kn67-followup)
+
+- `knowledge/platforms/console.md` L30: raise occupancy for "memory or compute" stalls. AMD (DSK) says
+  occupancy hides latency only; it does not help ALU-bound work and can hurt cache-bound work.
+- `knowledge/rendering-engine/startup-scene-transitions.md`: PSO marker named `GraphicsPipelineImpl`; the
+  6.7 manual names `CreateGraphicsGraphicsPipelineImpl` (U67).
+- `knowledge/rendering-engine/gpu-load.md`: async compute tagged [console] only; D3D12 on PC supports it
+  too (U67).
+- Audit problem lines (research/shaders/audit.md section 4): gpu-load.md L3-5 absolute rankings
+  ("biggest lever", "number-one GPU killer", unconditional "prefer shader_feature over multi_compile"),
+  xr-shaders.md L7 vs shaders-urp-hlsl.md porting step, gpu-resident-drawer-conditions.md L7 Depth Priming.
+
+## Gaps (from reports)
+
+- Unity 6.7 `[WaveSize]` support; wave ops outside D3D12 (DXC experimental on Vulkan and Metal) (DSK, U67).
+- WebGPU shader compile path undocumented (U67).
+- No documented groupshared memory limit; meaning of `SystemInfo.computeSubGroupSize` unclear (U67).
+- int64 and 64-bit atomics per API unknown; mesh shaders and bindless absent from the 6.7 docs (U67).
+- No current Xe2, RDNA4 or RTX 50 game optimization guide found (DSK).
+- DSK web figures came through a summarizing fetch tool: recheck any figure before it enters knowledge.

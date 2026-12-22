@@ -41,7 +41,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 
 | Domain | File | State |
 | :----- | :--- | :---- |
-| U67 | findings/U67.md | running |
+| U67 | findings/U67.md | done, 28 findings + matrix draft (219426a) |
 | UGS | findings/UGS.md | running |
 | HLC | findings/HLC.md | running |
 | DSK | findings/DSK.md | done, 32 findings (7baf997; web figures via summarizing fetch: recheck before quoting) |
