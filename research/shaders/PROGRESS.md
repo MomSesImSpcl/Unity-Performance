@@ -1,6 +1,6 @@
 # Progress: shader, HLSL and GPU knowledge
 
-Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from origin/main 83f1886
+Status: done (2026-12-22). Branch `shader-gpu-knowledge`, made from origin/main 83f1886
 (2.17.9). Never merged by an agent; the PR opens only when every deliverable below is on the branch.
 
 ## Decisions
@@ -29,13 +29,13 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | 2 | Research inventory | research/shaders/sources.md | done, 95 sources (34ddfce) |
 | 3 | Extracted techniques | research/shaders/findings/*.md, research/shaders/techniques.md | done, 260 findings mapped (34ddfce) |
 | 4 | Rejected techniques | research/shaders/rejected.md | done, 54 claims (34ddfce) |
-| 5 | Unity 6.7 compatibility matrix | research/shaders/compatibility.md and knowledge topic | todo |
-| 6 | Shader knowledge category | knowledge/shaders/ | W1 done (3ac5a53), W2 done (7a0b136), W3 (precision, arithmetic, control flow, correctness) and W4 (compute) running |
-| 7-15 | Rules: HLSL, ShaderLab, compute, architecture, platforms, Shader Graph, algorithms, correctness, profiling | knowledge/shaders/*.md | todo |
-| 16 | Indexes and routing | knowledge/INDEX.md, hooks/authoring-areas.cjs, skills | todo |
-| 17 | Validation results | PR body, this file | todo |
-| 18 | New, changed, preserved files | PR body, MIGRATION.md | todo |
-| 19 | Gaps and open questions | research/shaders/open-questions.md | todo |
+| 5 | Unity 6.7 compatibility matrix | research/shaders/compatibility.md and knowledge/shaders/unity-shader-compatibility.md | done, 41 rows; PRB and GAP results folded in |
+| 6 | Shader knowledge category | knowledge/shaders/ | done: 27 topics and INDEX (W1-W4, review 4274c75, probe/gap fold b1fc415) |
+| 7-15 | Rules: HLSL, ShaderLab, compute, architecture, platforms, Shader Graph, algorithms, correctness, profiling | knowledge/shaders/*.md | done; existing topics corrected in a84714f (research/shaders/fixes-applied.md) |
+| 16 | Indexes and routing | knowledge/INDEX.md, hooks/authoring-areas.cjs, scripts/validate-skills.cjs | done (5a5050a, 74696a5) |
+| 17 | Validation results | PR body, this file | done: validate-skills errors [] (426 topics, 1380 preserved lines), plugin validate --strict passed |
+| 18 | New, changed, preserved files | PR body, MIGRATION.md | done (2.17.13) |
+| 19 | Gaps and open questions | research/shaders/open-questions.md, findings/GAP.md, findings/PRB.md, bug-reports.md | done; two bug drafts with repro projects for Mark |
 
 ## Research agents
 
