@@ -17,6 +17,11 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
 - Bugs: a Unity bug gets an isolated repro project in `C:\Unity Projects\Bug Repros\` (next free number, only
   Assets, Packages, ProjectSettings) and a draft in `bug-reports.md`; a library bug is confirmed by a probe
   first and drafted as upstream issue text. Nothing is filed by an agent.
+- 2026-12-22 ~22:00Z, Mark (scope questions): a new on-demand category `knowledge/post-processing/` (own INDEX, one
+  top-index line, like `shaders/`), existing topics kept and linked; about 15-20 topics; agents may fetch any freely
+  hosted PDF, PPT or PPTX of a relevant paper or talk (no sign-in, a new empty scratchpad folder each, untrusted, read
+  only); both GPU probe batches run: URP built-in effect costs and custom-technique A/B (GTX 1080 Ti, Development
+  player, D3D12).
 
 ## Deliverables
 

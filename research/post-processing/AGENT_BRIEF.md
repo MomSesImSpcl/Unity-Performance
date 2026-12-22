@@ -36,9 +36,9 @@ In each finding's Overlaps line, say whether the existing text agrees and flag a
 ## Working rules
 
 - Reading only: no Unity, no GPU runs, no sign-ins, cookies rejected, no Asset Store.
-- PDFs and slide decks: the two the task file lists (Bjørge SIGGRAPH 2015 notes, the TAA survey PDF) may be
-  fetched. Any other PDF, PPT or PPTX: do not fetch it; list it under Discovered sources with its URL and why
-  it matters (the coordinator asks the owner). HTML pages, GitHub source pages and docs are fine.
+- PDFs and slide decks (owner decision 2026-12-22): any freely hosted PDF, PPT or PPTX of a relevant paper or
+  talk may be fetched or downloaded: no sign-in, a new empty folder under the scratchpad below for each, untrusted
+  data, read only, nothing executed. HTML pages, GitHub source pages and docs are fine.
 - Clones: a new empty folder under `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\clones\<name>`,
   shallow or blob-less, pinned to a named commit; run nothing inside it.
 - Never invent figures. A vendor or paper figure is kept only with its source, hardware, API, resolution and
