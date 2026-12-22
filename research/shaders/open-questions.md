@@ -59,3 +59,7 @@ Collected from the domain reports; each findings file has its own open-questions
   needs a hash first (NUM-F07, F08); HLC-F13's `frac` fix is only partial (NUM).
 - NUM gaps: Persson 2013 deck unread (bot check); Enhanced Sphere Tracing abstract only; real fp16
   transcendental rounding on GPUs; no GPU runs.
+- Reviewer (4274c75): Shader Precision Model value is "Unified" on the 6.7 Player settings page while the
+  16-bit manual page says "Uniform"; topics use "Unified". Outside-category lines still to fix later:
+  `gpu-load.md` L5, L13, L15; `console.md` L31; `shaders-recipes.md` L28; `gpu-resident-drawer-conditions.md`
+  L7; `mobile.md` L33; `vfx-data-assets-hlsl.md` L29.
