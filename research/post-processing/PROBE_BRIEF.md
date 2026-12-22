@@ -74,7 +74,13 @@ Write small original shaders and one Render Graph renderer feature. Same timing 
    disposing the feature (domain reload, renderer data change, player quit) throw a NullReferenceException?
 4. Full Screen Pass Renderer Feature with Fetch Color Buffer on: in the Render Graph Viewer, does "Copy Color Full
    Screen" merge with the full-screen pass, and how many passes and textures does it add?
-5. Later (coordinator sends the list): compile every HLSL snippet from the new `knowledge/post-processing/` topics.
+5. Bokeh DoF rebuilds its kernel only when a GetHashCode-based key changes (URR-F39): change blade count and
+   curvature at runtime; does the image follow?
+6. Does setting shaderKeywords = null on post materials every frame allocate managed memory (URR)? Read
+   GC.GetAllocatedBytesForCurrentThread around one rendered frame with post on, Bloom and DoF active.
+7. MSAA 4x with Bloom or DoF on: in the Render Graph Viewer, are the MSAA color samples stored (Store) or only
+   resolved (Resolve) before post (URR-F09 compiler logic)?
+8. Later (coordinator sends the list): compile every HLSL snippet from the new `knowledge/post-processing/` topics.
 A confirmed Unity bug gets an isolated repro project (coordinator decides; `C:\Unity Projects\Bug Repros\`).
 
 ## Output

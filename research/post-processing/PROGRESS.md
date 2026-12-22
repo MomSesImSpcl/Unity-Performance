@@ -58,7 +58,7 @@ The coordinator writes the INDEX, the top-index line, routing, links and fixes i
 | :----- | :---- | :----- |
 | URS | done, 31 findings | ce875ff |
 | UDC | done, 31 findings | dc1f42a |
-| URR | running (started 21:58Z) | - |
+| URR | done, 40 findings | 66ed3a6 |
 | ARC, FLT, DMR, TMP, CLR, CPU, PRF | running (started 22:11Z) | - |
 
 ## How to resume
