@@ -154,3 +154,99 @@ offline compilers, A/B method, recorder warm-up) are in `origin/shader-gpu-knowl
 - Evidence: E4
 - Sources: URP `Runtime/RendererFeatures/OnTilePostProcessPass.cs` 28-29, 85, 134-171; `Runtime/RendererFeatures/OnTilePostProcessFeature.cs` 25-50, 85-110; `Runtime/ValidationHandler.cs` 9-47; Core `Editor/BuildProcessors/CoreBuildData.cs` 37-51
 - Overlaps: UDC-F07/F08 and urp-tile-vrs-depth-fetch.md agree on the fallback and validation; the exact fallback pass name, the error cases and the managed-code-variant gate are new.
+
+### PRF-F13: Expensive camera stacking: count post runs, LUT passes and stack copies per frame
+- Topics: architecture, measurement, bandwidth
+- Claim: in URP 17.7 every camera whose Post Processing is ticked runs its own post chain (`applyPostProcessing = cameraData.postProcessEnabled && renderer.postProcessEnabled`), including the LUT pass, the uber pass and Bloom; inside a stack, non-final cameras write post output into persistent A/B camera attachments that are cleared on first use. Any custom pass at `AfterRenderingPostProcessing`, FXAA, a spatial upscaler, TAA sharpening (CAS > 0) or capture actions add a separate final pass instead of uber writing the backbuffer.
+- Mechanism: `UniversalRendererRenderGraph.cs` decides post per camera; `stackAnyPostProcessingEnabled` only drives shared setup, not deduplication.
+- Conditions: symptom: several `UberPostProcess` and `ColorGradingLUT` markers per frame, or `RenderCameraStack` dominating. Fix: Post Processing only on the last camera of the stack (manual's rule, UDC-F19), one camera plus Render Objects where possible, disable idle overlays.
+- Applies to: URP; all; cost doubles on tile GPUs (each camera boundary stores).
+- Unity 6.7: built in behaviour.
+- Verify: Frame Debugger per-camera grouping; Profiler marker counts per frame; Viewer camera dropdown.
+- Evidence: E4
+- Sources: URP `Runtime/UniversalRendererRenderGraph.cs` 889, 1655-1760; `Runtime/UniversalRenderPipeline.cs` 1283-1343, 1438, 1491-1494; `Runtime/URPProfilingSamplers.cs` 29
+- Overlaps: UDC-F19 and cameras-stacking-capture.md agree; that each ticked camera runs its own LUT and uber pass is now confirmed in source.
+
+### PRF-F14: Excessive compute synchronization in Render Graph: where fences come from and how to see them
+- Topics: compute, render-graph, measurement
+- Claim: Render Graph inserts a graphics fence after a pass whenever a later reader of its output runs on the other queue (async compute vs graphics), and the waiting pass calls `WaitOnAsyncGraphicsFence` at `SynchronisationStageFlags.PixelProcessing`. An async compute pass whose resources needed a clear on the graphics queue also gets a fence first. The Viewer shows sync-from and sync-to pass indices (yellow resource-access bar, UDC-F09). URP 17.7 runtime itself enables async compute on no pass; fences come from custom passes using `EnableAsyncCompute(true)`.
+- Mechanism: `NativePassCompiler` sets `insertGraphicsFence` and `waitOnGraphicsFencePassId` per resource reader on the opposite queue.
+- Conditions: ping-pong between queues on every post step serializes them and adds waits; group async work so one fence covers several consumers, or keep short post kernels on the graphics queue. Compute passes also break native render passes (`NonRasterPass`, F09). PIX captures run async work serially (shader PRF-F16), so measure overlap in a live timing capture (F2x).
+- Applies to: Render Graph SRPs; platforms with async compute (D3D12, Vulkan, consoles).
+- Unity 6.7: built in (`IComputeRenderGraphBuilder.EnableAsyncCompute`).
+- Verify: Viewer sync indices; PIX or RGP queue timeline for gaps.
+- Evidence: E4 (source); the cost of a fence per GPU unmeasured
+- Sources: Core `Runtime/RenderGraph/Compiler/NativePassCompiler.cs` 1043-1060, 2255-2290, 2343; `Runtime/RenderGraph/Compiler/NativePassCompiler.Debug.cs` 292-293; URP grep: no `EnableAsyncCompute` in `Runtime/`
+- Overlaps: UDC-F09 (fence colours) agrees; the trigger rule is new.
+
+### PRF-F15: Temporal ghosting: diagnose with motion vectors before touching TAA settings
+- Topics: temporal, antialiasing, measurement
+- Claim: URP TAA requires motion vectors (asserts when missing) and exposes Base Blend Factor (history weight, default 0.9; higher means more ghosting), Variance Clamp Scale (default 0.9; lower reduces ghosting, more flicker), Jitter Scale, Mip Bias, CAS. Rendering Debugger > Map Overlays has "Motion Vector (100x, normalized)" and an STP view.
+- Mechanism: ghosting appears where history is reused with wrong or missing motion (object without a `MotionVectors` pass, transparent or particle surfaces, UV-scrolling materials) or when the clamp is too wide.
+- Conditions: procedure: (1) overlay motion vectors and check the ghosting object has non-zero vectors when it moves; (2) Frame Debugger: is it drawn in `DrawMotionVectors`? Custom shaders need a MotionVectors pass; transparents never write; (3) only then lower Base Blend Factor or Variance Clamp Scale. Camera cuts need a history reset (`resetHistoryFrames`, internal; exposed on the camera's TAA settings). Algorithms: TMP domain.
+- Applies to: URP TAA and STP; all.
+- Unity 6.7: built in.
+- Verify: frame-stepped capture of a moving object; image diff with Variance Clamp Scale A/B.
+- Evidence: E4 (defaults, docs in source, overlay names); procedure E0
+- Sources: URP `Runtime/TemporalAA.cs` 96-178, 425; `Runtime/Passes/PostProcess/TemporalAntiAliasingPostProcessPass.cs` 58; `ShaderLibrary/Debug/DebugViewEnums.cs` DebugFullScreenMode; `Runtime/Passes/MotionVectorRenderPass.cs` 14
+- Overlaps: TMP findings own the algorithm; urp-upscaling.md not re-read.
+
+### PRF-F16: Rendering Debugger A/B toggles change the frame: use them to locate cost, never for final timings
+- Topics: measurement, unity-compat
+- Claim: when any Rendering Debugger setting is active, URP can force MSAA to 1, HDR off (and the camera format with it) and post-processing off per camera (Rendering > Post-processing Disabled/Auto/Enabled), and a debug handler pass is injected before post. Map overlays and material or lighting debug modes also disable post-processing.
+- Mechanism: `UniversalRenderPipeline.cs` 2750-2768 rewrites camera data; `DebugDisplaySettingsRendering.IsPostProcessingAllowed`.
+- Conditions: quick device triage: toggle post off and compare GPU frame time to bound the whole post chain; toggle HDR to see the 64-bit or HDR intermediate cost. Then restore Auto and measure in a Release player.
+- Applies to: URP; players with the Debug or Checked managed code variant.
+- Unity 6.7: built in.
+- Verify: Display Stats GPU frame time before and after.
+- Evidence: E4
+- Sources: URP `Runtime/UniversalRenderPipeline.cs` 2750-2768; `Runtime/Debug/DebugDisplaySettingsRendering.cs` 191, 705-716; `Runtime/PostProcess.cs` 124-130
+- Overlaps: rendering-debug-tools.md (Debug or Checked variant) agrees.
+
+### PRF-F17: Mali bandwidth bottleneck: read external bytes per frame, stall rates and killed tiles
+- Topics: mobile, bandwidth, measurement
+- Claim: Arm's counter reference (libGPUCounters, e.g. Mali-G1) defines external bus read/write bytes (`MaliExtBusRdBy`, `MaliExtBusWrBy`, from beats times bus width), bandwidth (`MaliExtBusRdBPS`/`WrBPS`), read and write stall rates (stall cycles per L2 slice per active cycle), a read-latency histogram, tiles (`MaliFragTile`, normally 32x32), tiles killed by transaction elimination (`MaliFragTileKill`), overdraw and core utilization. Arm: a small number of stalls is expected; sustained stall rates above 10% suggest more traffic than memory can take; the counters see only the GPU boundary, not system cache or DRAM. AGI's guide starts Mali analysis with "Output External Read/Write bytes" over one frame.
+- Mechanism: every post pass that samples full-screen input and stores output adds roughly width x height x bytes per pixel per read and per write (theory, E0); external DRAM access is energy-expensive.
+- Conditions: procedure: select one frame in Streamline or the Android system profiler, note external read+write bytes per frame, toggle post (F16) or single effects, and compute the delta per effect; compare with the theoretical full-screen traffic. Write stalls high: smaller or fewer render targets; read stalls high: smaller textures or formats. Killed tiles high on a post output means unchanged content (static UI) is being redrawn.
+- Applies to: URP and any engine; Mali/Immortalis; Vulkan and GLES.
+- Unity 6.7: external tool.
+- Verify: counter delta per toggle at fixed clocks (shader PRF-F25).
+- Evidence: E1 (vendor counter reference and Android guide); per-effect traffic E0
+- Sources: https://arm-software.github.io/libGPUCounters/mali_g1_counter_reference.html ; https://developer.android.com/agi/sys-trace/memory-efficiency
+- Overlaps: mobile-profiling and mobile.md name Streamline only; counter names and the 10% stall rule are new.
+
+### PRF-F18: Adreno and AGI: GMEM load/store slices per render pass expose post-processing stores directly
+- Topics: mobile, bandwidth, measurement, render-graph
+- Claim: AGI's frame profiler shows each render pass with Binning, Rendering and GMEM load/store segments on Adreno; it calls out a depth/stencil GMEM store that no later pass uses as removable; it advises fewer small passes (blur, luminance, post) because switching passes costs time. The Adreno system profile starts with Read Total and Write Total bytes per second over one frame, Texture Memory Read, and % Texture Fetch Stall / % Stall on System Memory, where above roughly 5% suggests poor locality. Android Performance Analyzer is now the recommended system profiler; its Render Pass Debug Names (Experimental) layer labels passes named through `vkSetDebugUtilsObjectNameEXT`.
+- Mechanism: a GMEM store per post pass is the mobile cost of a native pass break (F09).
+- Conditions: map AGI passes to Unity's Render Graph native passes by order and resolution; each Unity post pass that samples the camera color appears as its own pass with a GMEM store. Whether Unity names Vulkan render passes is unverified.
+- Applies to: Adreno (GMEM view), Mali (counter view); Vulkan, GLES via ANGLE.
+- Unity 6.7: external tool; Vulkan player.
+- Verify: count passes and GMEM stores before and after on-tile post or merging changes.
+- Evidence: E1
+- Sources: https://developer.android.com/agi/frame-trace/renderpasses ; https://developer.android.com/agi/sys-trace/memory-efficiency ; https://developer.android.com/android-performance-analyzer/analyze/frame-times
+- Overlaps: shader PRF-F19 names AGI only; the GMEM and threshold detail is new.
+
+### PRF-F19: Arm Frame Advisor render graph: unconsumed attachments and passes are removable work
+- Topics: mobile, render-graph, measurement
+- Claim: Frame Advisor draws the captured frame's render passes left to right with their attachments; it highlights output attachments no later pass reads and pass groups with no consumers, recommends clearing or invalidating unused attachments and removing consumer-less passes; clears and invalidates inside a pass show in the Frame Hierarchy view.
+- Mechanism: an attachment stored but never read is pure write bandwidth.
+- Conditions: on a Unity frame, a consumer-less pass usually means a feature writing a texture nobody reads (Render Graph would cull it unless culling is disabled or it uses an imported texture), and a stored-but-unread attachment matches a red Store with no reader in the Unity Viewer.
+- Applies to: Mali devices; Vulkan and GLES (API list not stated on the page read).
+- Unity 6.7: external tool.
+- Verify: cross-check with the Unity Viewer Load/Store view.
+- Evidence: E1 (Arm learning path)
+- Sources: https://learn.arm.com/learning-paths/mobile-graphics-and-gaming/analyze_a_frame_with_frame_advisor/analyze_render_graph/
+- Overlaps: none in knowledge/.
+
+### PRF-F20: Xcode: Dependencies viewer for load/store actions, serialized per-pass counters, limiter counters
+- Topics: platform, mobile, bandwidth, measurement
+- Claim: the Metal debugger's Dependencies viewer shows, per render pass attachment, load and store action icons (for MSAA: store vs multisample resolve), solid data-flow and dashed synchronization edges, unused resources, and an Insights popover with recommendations. Bandwidth counters (GB/s) exist in the Performance timeline and Instruments. Per-pass Performance counters (Apple GPUs only) are collected with passes running without overlap. Limiters include GPU memory read/write, Last level cache, Tile memory read/write, ALU, Texture sampling, Texture filtering, Texture read cache, Texture write, Buffer read/write, Fragment shader input interpolation.
+- Mechanism: Apple's guidance: load and store only the attachments a pass needs, set exact `MTLTextureUsage`; texture write limiter high: smaller formats or dimensions, fewer MSAA samples.
+- Conditions: serialized counters remove overlap, so pass totals differ from live frame time (shader PRF-F19: per-pass and per-line cost). For a Unity post chain: a Load icon on a full-screen post target that is fully overwritten means a missing `WriteAll`/don't-care; Store on a transient means a merge break.
+- Applies to: Metal; Apple GPUs for counters.
+- Unity 6.7: external tool (Xcode capture of an iOS or macOS player).
+- Verify: Dependencies viewer icons before and after; bandwidth counter delta.
+- Evidence: E1
+- Sources: https://developer.apple.com/documentation/xcode/analyzing-resource-dependencies ; https://developer.apple.com/documentation/xcode/measuring-the-gpus-use-of-memory-bandwidth ; https://developer.apple.com/documentation/xcode/analyzing-apple-gpu-performance-using-counter-statistics ; https://developer.apple.com/documentation/xcode/reducing-shader-bottlenecks
+- Overlaps: shader PRF-F19 (Xcode per-pass and per-line cost) agrees; Dependencies viewer and limiter list are new.
