@@ -61,3 +61,20 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 
 Unity or GPU work takes a slot in the shared slot list and the shared CPU lock (see the session brief);
 reading needs neither.
+
+## Next steps (coordinator, 2026-12-22 ~17:50Z)
+
+1. Wait for writers W3 (hlsl-precision, hlsl-arithmetic, hlsl-control-flow, shader-correctness) and W4
+   (compute-dispatch, compute-sync-atomics, wave-intrinsics, gpu-parallel-algorithms, maybe gpu-sorting).
+2. Write `knowledge/shaders/INDEX.md` (at most 2,560 B, one line per topic) and the top-index line under
+   "Optional" in `knowledge/INDEX.md`. Routing is done (5a5050a: shader performance, compute shaders and
+   Shader Graph performance areas in `hooks/authoring-areas.cjs`, plus a `.compute` validator check).
+3. PRB compile-only probes once a Unity slot is free (all 3 held by the probes session so far). Claims:
+   `half` on desktop vs Shader Precision Model Unified; Shader Graph Branch computing both inputs; keyword
+   "Allow Definition Override" ternaries; `[branch]`/`[flatten]` under FXC vs DXC; `UNITY_OUT_OF_BOUNDS_BRANCH`
+   on Metal; wave keywords forcing DXC variants; StructuredBuffer float3 layout D3D vs Vulkan; core RP
+   `GPUSort` with non-power-of-two counts; GRD depth-pyramid barriers on WebGPU.
+4. Fresh reviewer agent over `knowledge/shaders/` against `WRITER_BRIEF.md` rules; fix what it finds.
+5. README (optional categories 5 to 6, topic count, median), MIGRATION.md section, version bump to the next
+   free patch (2.17.10-2.17.12 are claimed; check open PRs), both validators, content-preservation check.
+6. Open the PR (deliverables 17-19 in its body: validation, new/changed/preserved files, gaps).
