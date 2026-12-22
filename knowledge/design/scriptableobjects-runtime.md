@@ -25,6 +25,6 @@ Several users sharing one asset that must each change its data: each user calls 
 ## Persistence and mods
 
 - SO data is read-only for persistence: runtime changes are lost in a build at the next launch. Saves, settings and mod data live in an external format (JSON, binary) and are loaded into SOs.
-- Load JSON into an SO with `JsonUtility.FromJsonOverwrite(json, so)`, on an existing asset or one from `CreateInstance`. `JsonUtility.FromJson<T>` can't create `UnityEngine.Object` types.
+- Load JSON into an SO with `JsonUtility.FromJsonOverwrite(json, so)`, on an existing asset or one from `CreateInstance`. `JsonUtility.FromJson<T>` can't create `UnityEngine.Object` types. Other JSON: System.Text.Json ([serialization libraries](../zero-gc/serialization-packets-libraries.md)).
 - Data authored as text (level layouts, mod packs shipped with the game): as a recommended default, convert it to SO assets at build time. Loading an SO asset avoids the temporary objects of text parsing, but deserialization still allocates the asset's managed arrays and strings, once per load: a `Resources.Load` of an SO holding 100 16-char ASCII strings and a `List<int>` of 1,000 allocated about 11.8 KB (28-38 µs) in Mono and IL2CPP Windows x64 players (Unity 6.6, i7-5930K), all at load (reading the fields afterwards added 0 B). An asset unloaded and loaded again is deserialized again.
 - Player-editable files are untrusted input: validate every value after loading; keep currency and account data on the server.

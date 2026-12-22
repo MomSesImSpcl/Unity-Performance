@@ -8,7 +8,7 @@ Low FPS / stutter → check the Profiler Timeline first: what is the main thread
 ├─ Render thread waits in Gfx.WaitForCommands → main-thread bound → look at the main thread's own work
 ├─ WaitForJobGroupID dominates → job sync point → schedule earlier / complete later, Burst, parallelize ([CPU-bound vs GPU-bound](cpu-vs-gpu-bound.md))
 ├─ User scripts dominate → CPU logic bound → algorithm dimension + hot-path dimension ([algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) as fallback)
-├─ Canvas.SendWillRenderCanvases/BuildBatch dominates → UI rebuild → UI dimension ([rebuild trigger inventory](../ui/rebuild-triggers.md) as fallback)
+├─ CanvasUpdate.Layout/PostLayout, Graphic.OnPopulateMesh or UGUI.Rendering.UpdateBatches dominates → UI rebuild → UI dimension ([rebuild trigger inventory](../ui/rebuild-triggers.md) as fallback)
 └─ Physics.Processing dominates → physics configuration
 Periodic spikes → check GC.Collect first (incremental GC, on by default, spreads a collection over several frames) → sort by GC Alloc to find the allocation source; other periodic causes: FixedUpdate catch-up, asset loads, shader compilation, UnloadUnusedAssets
 Stutter only during a specific action (opening a view / spawning enemies / loading) → burst cost → pooling / async loading / spreading across frames

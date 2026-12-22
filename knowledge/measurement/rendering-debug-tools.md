@@ -4,7 +4,7 @@ Split from [Rendering and GPU profiling tools](rendering-profiler-gpu-tools.md) 
 
 ## Stats overlay (Rendering Statistics)
 - **Stats overlay**: Global vs GPU Frametime, main vs render thread share (main includes Editor work), Draw Calls split into SRP Batcher, BRG/GRD, Non-SRP Compatible, Standard Instanced. Each Set Pass call binds a new shader, which might add CPU overhead.
-- **GPU Resident Drawer foldout**: Unique Materials, Unique Meshes and Single-Instance Batches (counted after CPU culling, before GPU occlusion culling). High unique counts mean few objects share a mesh and material, and a single-instance batch saves no draw call.
+- **GPU Resident Drawer foldout**: batching-quality counters ([how to read them](../rendering-engine/gpu-resident-drawer-analysis.md)).
 
 ## Rendering Debugger (URP)
 - **In a player** it runs only with the Debug or Checked managed code variant; all sections also need URP Global Settings > **Strip Runtime Debug Shaders** off, otherwise only Display Stats shows.
@@ -13,9 +13,7 @@ Split from [Rendering and GPU profiling tools](rendering-profiler-gpu-tools.md) 
 - **URP Asset Debug Level** (Show Additional Properties) adds Frame Debugger detail but costs performance: turn it off when not debugging.
 
 ## GPU Resident Drawer (GRD) analysis (URP)
-- **Rendering Profiler module**: per frame a GRD coverage bar (GRD against Excluded renderers, count per exclusion reason), culling, LOD distribution and pipeline CPU time; chart modes GRD Pipeline, Coverage, Instances and Batches. Its counters (Profiler category GPU Resident Drawer, readable with `ProfilerRecorder`) exist only in the Editor and development players. GRD Instances counts camera culling only, per camera.
-- **Frame Debugger**: a GRD Exclusion Cause per SRP Batch or draw call.
-- **Rendering Debugger > Rendering > Batching Type** (Editor only, GRD enabled): green GRD, blue SRP Batcher, orange no batching, grey untracked (skinned meshes, terrain, also transparent objects); blue and orange are predicted from the exclusion reason, not read from the draw.
+Profiler module coverage and charts, Frame Debugger exclusion causes, the Batching Type view and counter limits: [GPU Resident Drawer analysis](../rendering-engine/gpu-resident-drawer-analysis.md).
 
 ## Render graph markers
 - Render graph and per-pass profiler markers appear only with the Debug, Checked or Instrumented managed code variant: profile URP passes in such a build.

@@ -9,4 +9,4 @@ Physics CPU cost: stepping, colliders, rigidbodies, queries, 2D physics. Open on
 - [Collider choice](physics-collider-choice.md): shape cost, compound colliders, cooking trade-offs, broad phase, `PhysicsSceneLoadScope`, Friction Type, terrain collider
 - [Contacts and moves](physics-contacts-moves.md): contact modification, `ComputePenetration`, missing trigger exits, `Rigidbody.Move`, simulation threading
 - [Rigidbody 2D](physics-2d-bodies.md): body type cost, `simulated` vs toggling colliders, tilemap collider regeneration, 2D Profiler counters
-- [Physics Core 2D](physics-core-2d.md): Box2D v3 API and components: definitions, batches, jobs, world settings, capacity, callbacks, profiling
+- [Physics Core 2D](physics-core-2d.md): the 2D physics pick; Box2D v3 API and components: definitions, batches, jobs, world settings, capacity, callbacks, profiling

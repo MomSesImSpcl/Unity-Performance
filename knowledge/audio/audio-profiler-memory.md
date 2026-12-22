@@ -10,7 +10,7 @@ Import settings and codec choice: [Audio](audio.md).
 - **Streaming File / Decode Memory**: compressed read buffer and decoded buffer of Streaming clips.
 - **Counts**: total, playing and paused sources, clip count, and Audio Voices (FMOD channels in use).
 - **Detailed view**: `Virtual = YES`: Max Real Voice Count (Audio Project Settings, default 32) suspended it for sounds with higher audibility or priority. Audibility = source volume plus mixer attenuation. Plays helps debug logic errors where a clip is never used. OneShot = played by `PlayOneShot()`, Looped = played by `Play()`. 3D = distance attenuation and directional panning.
-- Paused and muted sources still get a per-frame main-thread update (`AudioSource.Update`), and muted ones also use audio-thread time: `Stop()` or disable idle sources ([runtime costs](audio-runtime-costs.md)). `Mute` on the AudioSource keeps the track playing, only inaudible.
+- Paused and muted sources still get a per-frame main-thread update (`AudioSource.Update`), and muted ones also use audio-thread time: `Stop()` or disable idle sources ([main-thread costs](audio-main-thread.md)). `Mute` on the AudioSource keeps the track playing, only inaudible.
 - The module omits main-thread audio work (clip loads, source starts): filter the CPU Usage Hierarchy for `audio`, `sound` or `fmod`, and switch its thread selector to the audio threads for mixer work.
 - Views: Simple view gives per-frame totals; Detailed > Groups shows the mixer bus hierarchy; Channels and Groups shows playing sounds beside it.
 

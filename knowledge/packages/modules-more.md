@@ -18,5 +18,5 @@ Open to check for built-in features.
 - [`com.unity.modules.timelinefoundation`](https://docs.unity3d.com/Packages/com.unity.timeline@7.0/manual/index.html): Foundation for Timeline: Timeline assets and instances for cutscenes and sequences.
 - [`com.unity.modules.ui`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UIModule.html): Canvas base for uGUI.
 - [`com.unity.modules.uielements`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UIElementsModule.html): UI Toolkit, UIDocument.
-- [`com.unity.modules.umbra`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UmbraModule.html): Occlusion culling, no public API.
+- [`com.unity.modules.umbra`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UmbraModule.html): Baked occlusion culling (deprecated), no public API.
 - [`com.unity.modules.unityanalytics`](https://docs.unity.com/en-us/analytics): Analytics: player behavior and game performance data.
