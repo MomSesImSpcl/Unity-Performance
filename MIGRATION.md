@@ -16,8 +16,11 @@
   `.shadersubgraph`), each with request words; the validator checks that a `.compute` edit names
   `compute-dispatch.md`.
 - Research behind it in `research/shaders/` (sources, findings per domain with evidence levels, rejected
-  techniques, the Unity 6.7 compatibility matrix, open questions). No existing topic changed; fix
-  candidates for existing topics are listed in `research/shaders/open-questions.md`.
+  techniques, the Unity 6.7 compatibility matrix, compile-only probes on 6000.7.1f1, open questions).
+- Existing topics corrected where the research or a probe contradicts them (absolute rankings, async compute
+  on D3D12, Shader Graph Branch and keyword cost, the DXC path, GPU Resident Drawer conditions, Intel GPA end
+  of life, `half` precision, a WebGPU depth-pyramid issue and more): one line per change, with its finding,
+  in `research/shaders/fixes-applied.md`; three `gpu-load.md` hash locks updated.
 
 ## Unity 6.7 target
 
