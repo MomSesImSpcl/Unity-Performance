@@ -1,6 +1,6 @@
 # Progress: shader, HLSL and GPU knowledge
 
-Status: done (2026-12-22). Branch `shader-gpu-knowledge`, made from origin/main 83f1886
+Status: done (2026-12-22), PR #103 open for review. Branch `shader-gpu-knowledge`, made from origin/main 83f1886
 (2.17.9). Never merged by an agent; the PR opens only when every deliverable below is on the branch.
 
 ## Decisions
