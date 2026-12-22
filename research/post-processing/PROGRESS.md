@@ -41,6 +41,17 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
 | 7 | Validation | both validators | pending |
 | 8 | Version, MIGRATION, PR | plugin.config.json, .claude-plugin, .codex-plugin, MIGRATION.md | pending |
 
+## Topic plan (knowledge/post-processing/, 20 topics)
+
+| Writer | Topics | Findings |
+| :----- | :----- | :------- |
+| W1 | postfx-review-checklist (hub), postfx-architecture, urp-post-pipeline, custom-postfx-render-graph, postfx-cpu-side | URR, URS, UDC, CPU, ARC |
+| W2 | bandwidth-math, intermediate-formats, separable-gaussian, downsample-upsample-filters, bilateral-upsampling, postfx-compute | ARC, FLT, URS, URR |
+| W3 | bloom, blur-backgrounds-ui, dof-motion-blur, per-pixel-effects, screen-space-effects | URR, URS, FLT, DMR, UDC |
+| W4 | temporal-aa-upscaling, color-grading-tonemapping, postfx-platforms, postfx-diagnosis | TMP, CLR, ARC, PRF, URR, URS, UDC |
+
+The coordinator writes the INDEX, the top-index line, routing, links and fixes in existing topics, and folds PRB results.
+
 ## Research agents
 
 | Domain | State | Commit |
