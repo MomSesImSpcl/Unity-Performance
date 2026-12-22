@@ -188,16 +188,80 @@ motion vectors) and vendor upscaler rules.
 - Mechanism: history in render-size pixels cannot be reused after the render size changes without resampling; hardware DRS keeps the allocation fixed and changes the viewport.
 - Conditions: changing Render Scale every few frames (a software dynamic-resolution loop) causes repeated history resets: aliasing pops and convergence restarts. Prefer stepping between a few fixed scales rarely, or hardware DRS on platforms that support it (see urp-upscaling).
 - Applies to: URP; all GPUs; hardware DRS on Metal, Vulkan (Android), D3D12.
-- Unity 6.7: built in (behaviour); no setting.
+- Unity 6.7: built in (behaviour); no setting. URP skips every temporal upscaler when the camera has Allow Dynamic Resolution (debug-build warning: only the scaled sub-rect would update), so STP's hardware-DRS history path is reachable only outside URP (HDRP).
 - Implementation: rate-limit Render Scale changes (for example at most once per second with hysteresis) when a temporal upscaler is active.
 - Verify: log `resetHistory` frames; visual pop at each scale change; Frame Debugger STP texture sizes.
 - Evidence: E4 (source).
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/TemporalAA.cs:342-390`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STP.cs:327-342`, `:379-397`; `.../Runtime/STP/STPIUpscaler.cs:150-189`.
-- Overlaps: urp-upscaling.md (temporal upscalers skipped with Allow Dynamic Resolution; hardware DRS pairs only with spatial upscalers) partly conflicts: STP code supports hardware DRS (useHwDrs) in the IUpscaler path. Open question whether URP ever passes `DynamicResolutionType.Hardware` to STP.
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/TemporalAA.cs:342-390`; `.../Runtime/FrameData/UniversalCameraData.cs:477-490`; `.../Runtime/Passes/PostProcess/UpscalerPostProcessPass.cs:50-66`, `:107-115`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/STP/STP.cs:327-342`, `:379-397`; `.../Runtime/STP/STPIUpscaler.cs:150-189`.
+- Overlaps: urp-upscaling.md (temporal upscalers skipped with Allow Dynamic Resolution; hardware DRS pairs only with spatial upscalers): agrees, and the source gives the reason. New: Render Scale changes reset history.
+
+### TMP-F15: FSR 2/3 masks: reactive lowers history weight, transparency-and-composition protects nothing; Unity feeds only the reactive mask
+- Topics: upscaling, temporal, unity-compat
+- Claim: AMD: the reactive mask (R8, render size, 0 to 1) tells FSR how much to trust current samples; write the blend alpha of alpha-blended objects and clamp to about 0.9 (values near 1 rarely look good). The transparency-and-composition (T&C) mask instead removes pixel locks and the luminance-instability factor (0 keeps the lock, 1 removes it), for reflections and animated textures. Auto-generation compares opaque-only with final color (FSR 2.2 starting values: threshold 0.05, scale 1.0, reactive scale 5.0, max 0.9); AMD recommends masks rendered from material data for best quality. Unity's FSR 2 and FSR 3 IUpscalers pass only the color-derived reactive mask (no T&C mask); URP defaults: pass off, scale 1.0, threshold 0.2 (off), binary value 1.0.
+- Mechanism: locks (3x3 luminance test, lifetime counted in jitter-sequence lengths) keep thin features through rectification; reactivity raises the current-frame weight.
+- Conditions: missing masks cause ghost trails on particles and VFX; over-reactive masks bring back aliasing and shimmer. Unity's binary value 1.0 (threshold mode) is above AMD's 0.9 guidance: start lower if particles shimmer.
+- Applies to: URP; D3D11, D3D12, Vulkan on Windows (FSR 2), D3D12 (FSR 3); any vendor GPU.
+- Unity 6.7: built in (Reactive Mask options in the URP Asset; needs Opaque Texture, TMP-F13); T&C mask unavailable.
+- Implementation: enable threshold mode with a binary value about 0.9 when particles ghost; validate against AMD guidance on target content.
+- Verify: FSR debug view (FSR SDK flag) or image diff on a particle burst during camera motion.
+- Evidence: E1 (AMD documentation); E4 (Unity source defaults).
+- Sources: https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_super-resolution-temporal/ (reactive, T&C, lock, auto-reactive sections); FidelityFX SDK `Kits/FidelityFX/docs/techniques/super-resolution-upscaler.md` at 7539ae8 (reactivity, tunables); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Upscaling/IUpscalerOptions.cs:92-112`; `.../Runtime/Upscaling/FSR/FSR2IUpscaler.cs:171`, `:277-303`.
+- Overlaps: urp-upscaling.md (Reactive Mask cuts ghosting on transparent and animated surfaces): agrees. New: T&C mask missing, value guidance.
+
+### TMP-F16: Vendor upscaler integration rules: jitter phases 8 x ratio^2, mip bias log2(r/d) - 1, reset on cuts, all opaque, alpha-tested and blended objects need motion vectors
+- Topics: upscaling, temporal, unity-compat
+- Claim: AMD FSR 2: Halton(2,3) jitter in unit pixels, `ceil(8*n^2)` phases (Quality 1.5x 18, Balanced 1.7x 23, Performance 2x 32, Ultra Performance 3x 72), never a zero vector; mip bias `log2(render/display) - 1` (-1.58, -1.76, -2.0, -2.58); motion vectors at render size, dilated internally from the 3x3 nearest depth, wanted for every opaque, alpha-tested and alpha-blended object including UV-scrolling effects; `reset` on the first frame after a cut (that frame is slightly slower). NVIDIA DLSS guide: Halton, phases `8 * (target/render)^2` with "at least 16 (32 or more preferred)" in the summary; mip bias `NativeBias + log2(render/display) - 1 + epsilon`, softer on high-frequency textures (LED screens) that flicker; motion vectors are the most common artifact cause; conservative raster of motion vectors only can help thin geometry; `InReset` on scene transitions. Unity 6.7 follows both formulas for DLSS, FSR 2, 3 and 4 (round-half-up phase count), but the default IUpscaler and STP use `log2(render/display)` without the -1.
+- Mechanism: phases must cover each output pixel about 8 times; the -1 bias samples textures at display density.
+- Conditions: at DLAA (ratio 1) Unity's formula gives 8 phases, below the guide summary's 16; impact unmeasured (open question). The bias costs texture bandwidth (TMP-F09).
+- Applies to: URP; Windows D3D11, D3D12, Vulkan (DLSS 4, FSR 2), D3D12 (FSR 3, 4).
+- Unity 6.7: built in (automatic when the vendor upscaler is active); jitter and bias are not user-tunable except Jitter Scale for TAA, STP and MetalFX.
+- Implementation: none; for HDRP or custom SRP integrations copy these formulas.
+- Verify: Frame Debugger `_GlobalMipBias` per upscaler; DLSS debug overlay jitter plot.
+- Evidence: E1 (AMD and NVIDIA docs); E4 (Unity source).
+- Sources: https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_super-resolution-temporal/ (camera jitter, mip bias, motion vectors, camera jump cuts); NVIDIA DLSS Programming Guide (github.com/NVIDIA/DLSS `doc/DLSS_Programming_Guide_Release.pdf` at 9981c63, dated 31 March 2026) sec. 2.2, 3.5, 3.5.1, 3.6, 3.6.4, 3.7.1.1, 3.13; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Upscaling/DLSSIUpscaler.cs:174-181`, `:220-234`; `.../Runtime/Utilities/FSRUtils.cs:244-273`; `.../Runtime/Upscaling/IUpscaler.cs:338-354`.
+- Overlaps: urp-upscaling.md (vendor upscalers, platforms): agrees. New: formulas and the STP bias difference.
+
+### TMP-F17: Temporal upscalers replace TAA and belong at the start of post; noise, grain and lens effects go after, at display size
+- Topics: upscaling, temporal, architecture, bloom-blur, dof, motion-blur
+- Claim: AMD: effects before the upscaler run at render size (SSR, SSAO, denoisers, optionally exposure); after it at display size (film grain, chromatic aberration, vignette, tonemapping, bloom, DoF, motion blur); a separate TAA pass is no longer needed; noise added before the upscaler gets amplified. NVIDIA: evaluate DLSS early in post, before tonemapping. Survey: a temporal upscaler doubles as AA, so effects after it must run at the upscaled size (Unreal Engine 4 TAAU).
+- Mechanism: effects after the upscaler see a stable, anti-aliased image but cost display-size pixels; effects before it are cheaper but their aliasing and noise get reconstructed or amplified.
+- Conditions: on a 4K output with Render Scale 0.5, bloom, motion blur and uber post stay 4K-cost (UDC-F15). Grain and dithering must follow the upscaler; URP applies them in FinalPost or UberPost after the upscaler (URS-F19).
+- Applies to: all pipelines; all GPUs; all APIs.
+- Unity 6.7: built in (URP order fixed; UDC-F15). Custom passes injected before post are upscaled with the scene.
+- Implementation: inject custom noise or grain at `AfterRenderingPostProcessing`; inject custom AO or SSR before post so the upscaler cleans them.
+- Verify: Render Graph Viewer texture sizes of passes before and after the upscaler.
+- Evidence: E1 (AMD, NVIDIA docs); E2 (survey sec. 7).
+- Sources: FidelityFX SDK `super-resolution-upscaler.md` at 7539ae8 (placement table, TAA note); DLSS Programming Guide sec. 3.1; survey sec. 7.
+- Overlaps: UDC-F15 (temporal upscalers after DoF, before bloom; spatial at the end): agrees and gives vendor reasons.
+
+### TMP-F18: MetalFX: temporal scaler takes color, depth, motion, jitter, reset and an optional reactive mask; the spatial scaler needs anti-aliased input; both cost initialization time
+- Topics: upscaling, temporal, platform, mobile
+- Claim: Apple: the temporal scaler inputs are color, depth (with `isDepthReversed`), motion (`motionVectorScaleX/Y`), jitter offset, `preExposure` or an exposure texture (auto exposure optional), `reset` to discard history, and an optional reactive mask texture; descriptors set input content min and max scale for dynamic input size, and the device reports supported min and max temporal scale. Scalers take time to initialize: create them at launch or when display resolution changes, then reuse every frame. The spatial scaler takes only color, with a color processing mode (perceptual, linear or HDR input). Unity: MetalFX Temporal uses the default framework jitter (zero jitter when unsupported), the color reactive mask where the device supports it, and clamps the scale to the device's reported range; MetalFX Spatial uses no jitter.
+- Mechanism: the spatial scaler cannot remove aliasing, so its input must already be anti-aliased (FXAA or SMAA before it); the temporal scaler is the AA.
+- Conditions: changing output size forces scaler re-creation (a hitch); render-scale values outside the device range are clamped.
+- Applies to: URP; Apple GPUs; Metal (macOS 13, iOS 16, tvOS 16 or later; spatial also visionOS per urp-upscaling).
+- Unity 6.7: built in (Upscaler Priority entries MetalFX Temporal and MetalFX Spatial).
+- Implementation: avoid resolution changes during gameplay on Metal when MetalFX is active.
+- Verify: Xcode GPU frame capture shows the MetalFX encode; check effective render scale against the device's supported range.
+- Evidence: E1 (Apple developer documentation); E4 (Unity source).
+- Sources: https://developer.apple.com/documentation/metalfx, https://developer.apple.com/documentation/metalfx/mtlfxtemporalscaler, https://developer.apple.com/documentation/metalfx/mtlfxtemporalscalerdescriptor, https://developer.apple.com/documentation/metalfx/mtlfxspatialscaler (retrieved 2026-12-22); `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Upscaling/MetalFXTemporalUpscaler.cs:123-158`, `:187-198`, `:208-248`; `.../Runtime/Upscaling/MetalFXSpatialUpscaler.cs:112-132`.
+- Overlaps: urp-upscaling.md (MetalFX OS floors): agrees. New: init cost, scale range, spatial needs AA input.
+
+### TMP-F19: FSR 2 cost and memory scale with output size: 0.1 to 5.4 ms and 84 to 448 MB on AMD's tested GPUs
+- Topics: upscaling, temporal, bandwidth, measurement
+- Claim: AMD's FSR 2 table (DX12, no extra sharpening): 3840x2160 Quality (1.5x) 0.7 ms RX 7900 XTX, 1.2 ms RX 6800 XT, 5.4 ms RX 590; Ultra Performance (3x) 0.5, 0.9, 3.7 ms. 1920x1080 Quality 0.2, 0.3, 1.3 ms. Memory (RX 6700 XT, working set / persistent / aliasable MB): 4K Quality 448 / 354 / 93, 1080p Quality 115 / 90 / 24. History: upscaled color RGBA16F double buffered at display size, lock status RG16F and new-lock mask R8 at display size, luma history RGBA8, previous depth R32, half-res luminance R16F with mips.
+- Mechanism: most work runs at display resolution, so a lower render scale saves little FSR time; older GPUs (RX 590) pay several ms at 4K.
+- Conditions: on low-end GPUs and mobile-class hardware the upscaler itself can eat the savings of rendering fewer pixels; compare (render-size frame + upscaler) against native with a cheaper AA. AMD figures say nothing about Unity overhead.
+- Applies to: any pipeline using FSR 2; AMD GPUs measured; DX12.
+- Unity 6.7: built in (FSR 2 IUpscaler, Windows).
+- Implementation: none.
+- Verify: Profiler GPU module or PIX marker of the FSR pass at each quality mode on the target GPU.
+- Evidence: E2 (AMD vendor measurements, GPUs, API, resolutions stated).
+- Sources: https://gpuopen.com/manuals/fidelityfx_sdk/fidelityfx_sdk-page_techniques_super-resolution-temporal/ (performance and memory tables, resource list).
+- Overlaps: gpu-load.md (resolution is the biggest lever) agrees in spirit; new: upscaler cost floor.
 
 ## Rejected
 
 ## Open questions
-- Does URP 17.7 ever set `io.dynamicResolution = Hardware` for STP, given URP TAA refuses Allow Dynamic Resolution (TMP-F14)? Needs URR source check or a probe.
 
 ## Discovered sources
