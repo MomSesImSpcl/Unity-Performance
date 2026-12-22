@@ -23,6 +23,13 @@
   Testing 6.7.0 and Test Framework 1.9.0; headless Docker Editor; `UnityScriptingBackend`; dynamic
   resolution limits; Profiler buffer default confirmed). New topics `project-auditor-analyses.md`,
   `profiler-modules.md` and `rendering-debug-tools.md`.
+- 2.17.5: `knowledge/platforms/`, `authoring/build-profiles.md` and `authoring/asset-pipeline-prefabs.md`
+  corrected for Unity 6.7 (Web Code Optimization measured per level, WebAssembly 2023 off deprecated,
+  PVRTC fallback dropped, Android core clusters and start records, Vulkan hardware profiles, URP XR
+  rendering path, foveation skip and support list, D3D12 filters, DirectStorage, `/MD` runtime, Dedicated
+  Server stripping, cached build callbacks, out-of-process import). New topics `build-size-modules.md`,
+  `web-graphics.md` and `xr-urp-support-tps.md`; `android-startup-jni.md` (startup section from
+  `android-runtime.md`).
 
 ## Twenty-sixth follow-up: Unity 6.7 target
 
