@@ -78,10 +78,15 @@
   Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
   batch; the remaining Manual links point to 6000.7. CoreCLR player measured: `ENABLE_CORECLR`, `IL1009` for
   unresolved plugin references, the `GCMode` setter throws, pin, call, `Vector<T>`, `lock`, string hash and GC
-  costs, PrimeTween's capacity hitch, VContainer and ObservableCollections costs. New topics
+  costs, PrimeTween's capacity hitch, VContainer and ObservableCollections costs. 6000.7.1f1 engine timings:
+  `TransformHandle` (no faster, never in jobs), MeshCollider cooking options and `BakeMesh` in a job, Delaunay
+  tilemap colliders and tile edits, Friction Type, `Rigidbody.Move`, Physics Core 2D against Physics 2D, light
+  probe tetrahedralization, paused and started audio sources, streamed seeks, Smart Strings, the Input System
+  update, `RenderMeshInstanced` instances per batch (454, not 511). New topics
   `algorithms/weighted-random-picks.md` (weighted random picks moved from `data-structure-costs.md`, plus prefix
-  array against alias table) and `compiler-runtime/coreclr-player-costs.md` (measuring section moved from
-  `coreclr-player.md`).
+  array against alias table), `compiler-runtime/coreclr-player-costs.md` (measuring section moved from
+  `coreclr-player.md`), `jobs-burst-dots/job-transforms.md`, `lighting/light-probe-updates.md` (moved from
+  `cameras-lights-shadows.md`) and `audio/audio-main-thread.md` (moved from `audio-runtime-costs.md`).
 
 ## Twenty-fifth follow-up: Unity target and project profile
 

@@ -1,12 +1,6 @@
 # Audio runtime costs: sources, mixer thread, custom DSP
 
-Import settings and load types: [Audio](audio.md).
-
-## Main thread
-
-- **Starting sounds**: `Play`, `Stop` and `PlayOneShot` take main-thread time (more when clip data is not loaded) and wait on the mixer thread. `AudioSource.PlayClipAtPoint` also creates a GameObject and AudioSource per call: pool AudioSources instead, one per GameObject (filters run per source). Queue starts to cap them per frame; merge sounds that always play together; for rapid-fire sounds cap concurrent instances by stopping the oldest emitter (cap by ear, per mix).
-- **Distance culling**: every playing source (real or virtual, paused and muted too) gets an `AudioSource.Update` each frame, and one past its Max Distance is still mixed if real voices are free. Use a Linear or custom rolloff that reaches 0 at the culling distance (Logarithmic never does), `Stop()` sources leaving range, restart them slightly inside it, never pause for culling, and check distance before starting a one-shot.
-- **Streaming seeks**: starting a Streaming clip at a non-zero position reads and decodes up to it, late in a long clip for more than a frame, on the main thread unless Load In Background is on (then playback starts late). Setting `time` on a stopped source seeks at `Play`. `Pause` holds a stream's position; avoid random start offsets in long streamed clips (use short in-memory clips).
+Import settings and load types: [Audio](audio.md). Starting, culling and seeking sources: [Audio main-thread costs](audio-main-thread.md).
 
 ## Mixer thread
 
