@@ -77,8 +77,10 @@
   lookups, Burst hash maps, `List<T>` predicate methods, `fixed` loops, await-chain rethrows, analyzer loading, UI
   Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
   batch; the remaining Manual links point to 6000.7. CoreCLR player measured: `ENABLE_CORECLR`, `IL1009` for
-  unresolved plugin references, the `GCMode` setter throws, pin, call, `Vector<T>`, `lock`, string hash and GC
-  costs, PrimeTween's capacity hitch, VContainer and ObservableCollections costs. 6000.7.1f1 engine timings:
+  unresolved plugin references, the `GCMode` setter throws, JIT warm-up and `AggressiveOptimization`, pin, call,
+  `Vector<T>`, `lock`, string hash and GC costs, Medium stripping dropping CoreLib's ReadyToRun code, PrimeTween's
+  capacity hitch, VContainer and ObservableCollections costs; the Balanced power plan's clock drops; IL2CPP pauses
+  with Incremental GC off. 6000.7.1f1 engine timings:
   `TransformHandle` (no faster, never in jobs), MeshCollider cooking options and `BakeMesh` in a job, Delaunay
   tilemap colliders and tile edits, Friction Type, `Rigidbody.Move`, Physics Core 2D against Physics 2D, light
   probe tetrahedralization, paused and started audio sources, streamed seeks, Smart Strings, the Input System
