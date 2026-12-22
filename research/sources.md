@@ -2158,47 +2158,47 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z900 | mob-sakai, other repositories | https://github.com/mob-sakai | skipped | CT1: playground (scratch repo with one RotateMe script), github-unicoder and google-spreadsheet-favorite-bar (browser extensions), profile, site. 8 forks and 38 archived excluded (list in CT1.md) |
 
-| Z901 | nuskey8/Lua-CSharp | https://github.com/nuskey8/Lua-CSharp | todo | CT1 covered: queued in probe V47 L2; MIT, pushed 2026-11-12 |
+| Z901 | nuskey8/Lua-CSharp | https://github.com/nuskey8/Lua-CSharp | done | Z901-F01 (source read CTR-C); CT1 covered: queued in probe V47 L2; MIT, pushed 2026-11-12 |
 
-| Z902 | nuskey8/NuLua | https://github.com/nuskey8/NuLua | todo | CT1 (a) perf: native Lua 5.1-5.5, LuaJIT, Luau bindings, minimal C# heap allocations (README); probe: add to V47 L2 beside xLua; netstandard2.1, MIT, pushed 2026-10-30 |
+| Z902 | nuskey8/NuLua | https://github.com/nuskey8/NuLua | done | Z901-F02 (source read CTR-C); CT1 (a) perf: native Lua 5.1-5.5, LuaJIT, Luau bindings, minimal C# heap allocations (README); probe: add to V47 L2 beside xLua; netstandard2.1, MIT, pushed 2026-10-30 |
 
-| Z903 | nuskey8/Barrage | https://github.com/nuskey8/Barrage | todo | CT1 (a) perf: ECS for .NET and Unity with a source generator; probe: add to V47 A2 beside Arch; netstandard2.1, MIT, pushed 2025-09-10 |
+| Z903 | nuskey8/Barrage | https://github.com/nuskey8/Barrage | done | Z901-F03 (source read CTR-C); CT1 (a) perf: ECS for .NET and Unity with a source generator; probe: add to V47 A2 beside Arch; netstandard2.1, MIT, pushed 2025-09-10 |
 
-| Z904 | nuskey8/CsSqlite | https://github.com/nuskey8/CsSqlite | todo | CT1 (a) perf: SQLite bindings (README: Span/Unsafe, zero allocation), Unity package 1.2.0; probe: master-data probe with Z882; netstandard2.1, MIT, pushed 2026-10-01 |
+| Z904 | nuskey8/CsSqlite | https://github.com/nuskey8/CsSqlite | done | Z901-F04 (source read CTR-C); CT1 (a) perf: SQLite bindings (README: Span/Unsafe, zero allocation), Unity package 1.2.0; probe: master-data probe with Z882; netstandard2.1, MIT, pushed 2026-10-01 |
 
-| Z905 | nuskey8/Redb.NET | https://github.com/nuskey8/Redb.NET | todo | CT1 (a) perf: bindings for redb (embedded key/value DB in Rust), Unity packages 0.0.3; optional in the master-data probe; netstandard2.1, MIT, pushed 2026-07-24 |
+| Z905 | nuskey8/Redb.NET | https://github.com/nuskey8/Redb.NET | done | Z901-F05 (source read CTR-C); CT1 (a) perf: bindings for redb (embedded key/value DB in Rust), Unity packages 0.0.3; optional in the master-data probe; netstandard2.1, MIT, pushed 2026-07-24 |
 
-| Z906 | nuskey8/Csv-CSharp | https://github.com/nuskey8/Csv-CSharp | todo | CT1 (a) perf: CSV/TSV serializer over UTF-8 with a source generator; no knowledge topic; probe approved (Mark 2026-12-22, batch V51); netstandard2.1, MIT, pushed 2026-05-09 |
+| Z906 | nuskey8/Csv-CSharp | https://github.com/nuskey8/Csv-CSharp | done | Z901-F06 (source read CTR-C); CT1 (a) perf: CSV/TSV serializer over UTF-8 with a source generator; no knowledge topic; probe approved (Mark 2026-12-22, batch V51); netstandard2.1, MIT, pushed 2026-05-09 |
 
-| Z907 | nuskey8/NRandom | https://github.com/nuskey8/NRandom | todo | CT1 (a) perf: struct RNGs (xoshiro, splitmix, PCG) and weighted collections, Unity package 2.0.2; probe: weighted collections into V46 W1; RNG against Unity.Mathematics.Random, System.Random, UnityEngine.Random; netstandard2.1, MIT, pushed 2026-03-19 |
+| Z907 | nuskey8/NRandom | https://github.com/nuskey8/NRandom | done | Z901-F07 (source read CTR-C); CT1 (a) perf: struct RNGs (xoshiro, splitmix, PCG) and weighted collections, Unity package 2.0.2; probe: weighted collections into V46 W1; RNG against Unity.Mathematics.Random, System.Random, UnityEngine.Random; netstandard2.1, MIT, pushed 2026-03-19 |
 
-| Z908 | nuskey8/QuicHttpHandler | https://github.com/nuskey8/QuicHttpHandler | todo | CT1 (a) perf: HTTP/3 for .NET Standard and Unity (0.1.0); probe: HTTP/3 option in the optional HTTP item (group 12); Unity 2021.3+, MIT, pushed 2026-09-18 |
+| Z908 | nuskey8/QuicHttpHandler | https://github.com/nuskey8/QuicHttpHandler | done | Z901-F08 (source read CTR-C); CT1 (a) perf: HTTP/3 for .NET Standard and Unity (0.1.0); probe: HTTP/3 option in the optional HTTP item (group 12); Unity 2021.3+, MIT, pushed 2026-09-18 |
 
-| Z909 | nuskey8/SpriteAfterimage | https://github.com/nuskey8/SpriteAfterimage | todo | CT1 (a) perf: 2D afterimages via Graphics.RenderSpriteInstanced (Unity 6.5+), no GameObject per afterimage; probe (new): against pooled SpriteRenderers, 100-10k, CPU ms and batches; Unity 6000.5+, MIT, pushed 2026-08-26 |
+| Z909 | nuskey8/SpriteAfterimage | https://github.com/nuskey8/SpriteAfterimage | done | Z901-F09 (source read CTR-C); CT1 (a) perf: 2D afterimages via Graphics.RenderSpriteInstanced (Unity 6.5+), no GameObject per afterimage; probe (new): against pooled SpriteRenderers, 100-10k, CPU ms and batches; Unity 6000.5+, MIT, pushed 2026-08-26 |
 
-| Z910 | nuskey8/Zmij.NET | https://github.com/nuskey8/Zmij.NET | todo | CT1 (a) perf: Zmij double-to-string port (string or Span<byte>); probe: add to S1 or a float-format item against double.TryFormat, Utf8Formatter (J06-F35), ZString, ns and B; netstandard2.1, MIT, pushed 2026-05-24 |
+| Z910 | nuskey8/Zmij.NET | https://github.com/nuskey8/Zmij.NET | done | Z901-F10 (source read CTR-C); CT1 (a) perf: Zmij double-to-string port (string or Span<byte>); probe: add to S1 or a float-format item against double.TryFormat, Utf8Formatter (J06-F35), ZString, ns and B; netstandard2.1, MIT, pushed 2026-05-24 |
 
-| Z911 | nuskey8/ValueResult | https://github.com/nuskey8/ValueResult | todo | CT1 (a) perf: zero-allocation readonly struct result type; no probe, source read; netstandard2.1, MIT, pushed 2026-05-13 |
+| Z911 | nuskey8/ValueResult | https://github.com/nuskey8/ValueResult | done | Z901-F11 (source read CTR-C); CT1 (a) perf: zero-allocation readonly struct result type; no probe, source read; netstandard2.1, MIT, pushed 2026-05-13 |
 
-| Z912 | nuskey8/ReactiveInputSystem | https://github.com/nuskey8/ReactiveInputSystem | todo | CT1 (a) use: R3 extensions for the Input System; no probe; Unity 2021.3+, MIT, pushed 2026-05-10 |
+| Z912 | nuskey8/ReactiveInputSystem | https://github.com/nuskey8/ReactiveInputSystem | done | Z901-F12 (source read CTR-C); CT1 (a) use: R3 extensions for the Input System; no probe; Unity 2021.3+, MIT, pushed 2026-05-10 |
 
-| Z913 | nuskey8/SemVer2 | https://github.com/nuskey8/SemVer2 | todo | CT1 (a) use: span-based Semantic Versioning 2.0; no probe; netstandard2.1, MIT, pushed 2025-03-30 |
+| Z913 | nuskey8/SemVer2 | https://github.com/nuskey8/SemVer2 | done | Z901-F13 (source read CTR-C); CT1 (a) use: span-based Semantic Versioning 2.0; no probe; netstandard2.1, MIT, pushed 2025-03-30 |
 
-| Z914 | nuskey8/Expect | https://github.com/nuskey8/Expect | todo | CT1 (a) use: expression-based assertions (Unity use not stated); no probe; netstandard2.0, MIT, pushed 2025-01-24 |
+| Z914 | nuskey8/Expect | https://github.com/nuskey8/Expect | done | Z901-F14 (source read CTR-C); CT1 (a) use: expression-based assertions (Unity use not stated); no probe; netstandard2.0, MIT, pushed 2025-01-24 |
 
-| Z915 | nuskey8/Gyazo.NET | https://github.com/nuskey8/Gyazo.NET | todo | CT1 (a) use: Gyazo API client for .NET and Unity; same row: Imgur.NET; no probe; netstandard2.1, MIT, pushed 2024-06-24 |
+| Z915 | nuskey8/Gyazo.NET | https://github.com/nuskey8/Gyazo.NET | done | Z901-F15 (source read CTR-C); CT1 (a) use: Gyazo API client for .NET and Unity; same row: Imgur.NET; no probe; netstandard2.1, MIT, pushed 2024-06-24 |
 
-| Z916 | nuskey8/RomajiHelper | https://github.com/nuskey8/RomajiHelper | todo | CT1 (a) use: romaji parser for typing games; no probe; netstandard2.1, MIT, pushed 2026-05-09 |
+| Z916 | nuskey8/RomajiHelper | https://github.com/nuskey8/RomajiHelper | done | Z901-F16 (source read CTR-C); CT1 (a) use: romaji parser for typing games; no probe; netstandard2.1, MIT, pushed 2026-05-09 |
 
-| Z917 | nuskey8/FluentVisualElement | https://github.com/nuskey8/FluentVisualElement | todo | CT1 (a) use: fluent extension methods for UI Toolkit; no probe; Unity 6000.0+, MIT, pushed 2026-02-13 |
+| Z917 | nuskey8/FluentVisualElement | https://github.com/nuskey8/FluentVisualElement | done | Z901-F17 (source read CTR-C); CT1 (a) use: fluent extension methods for UI Toolkit; no probe; Unity 6000.0+, MIT, pushed 2026-02-13 |
 
-| Z918 | nuskey8/UnityAgentClient | https://github.com/nuskey8/UnityAgentClient | todo | CT1 (a) use: Editor integration of AI agents; same row: acp-csharp (its ACP SDK); no probe; Unity 2021.3+, MIT, pushed 2025-11-05 |
+| Z918 | nuskey8/UnityAgentClient | https://github.com/nuskey8/UnityAgentClient | done | Z901-F18 (source read CTR-C); CT1 (a) use: Editor integration of AI agents; same row: acp-csharp (its ACP SDK); no probe; Unity 2021.3+, MIT, pushed 2025-11-05 |
 
-| Z919 | nuskey8/UnityZedEditor | https://github.com/nuskey8/UnityZedEditor | todo | CT1 (a) use: Zed code-editor integration; no probe; Unity 2021.3+, MIT, pushed 2026-08-15 |
+| Z919 | nuskey8/UnityZedEditor | https://github.com/nuskey8/UnityZedEditor | done | Z901-F19 (source read CTR-C); CT1 (a) use: Zed code-editor integration; no probe; Unity 2021.3+, MIT, pushed 2026-08-15 |
 
-| Z920 | nuskey8/URPInvert | https://github.com/nuskey8/URPInvert | todo | CT1 (a) use: URP invert-colour post effect; no probe; Unity 6000.0+, MIT, pushed 2026-02-08 |
+| Z920 | nuskey8/URPInvert | https://github.com/nuskey8/URPInvert | done | Z901-F20 (source read CTR-C); CT1 (a) use: URP invert-colour post effect; no probe; Unity 6000.0+, MIT, pushed 2026-02-08 |
 
-| Z921 | nuskey8/DotnetAgentIde | https://github.com/nuskey8/DotnetAgentIde | todo | CT1 (a) use: CLI for AI agents to navigate C# code (net10.0); Unity .csproj support not stated; no probe; MIT, pushed 2026-12-22 |
+| Z921 | nuskey8/DotnetAgentIde | https://github.com/nuskey8/DotnetAgentIde | done | Z901-F21 (source read CTR-C); CT1 (a) use: CLI for AI agents to navigate C# code (net10.0); Unity .csproj support not stated; no probe; MIT, pushed 2026-12-22 |
 
 | Z922 | nuskey8, other repositories | https://github.com/nuskey8 | skipped | CT1: Tacos (salsa-style incremental computation, net10.0+, no game, Editor or Unity use stated), McpToolkit (MCP framework, net8.0+, would run as an external process, Unity use not stated), gitignore-cli (generic CLI); 42 repos in other languages or plumbing (list in CT1.md). Re-triaged 2026-12-22: UnityPhysicsCollisionEventsExample (Z942), CoreCLR-player-only libraries (Z943-Z946). 28 forks, 2 archived excluded |
 
@@ -2240,15 +2240,15 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z941 | hadashiA/unigeo | https://github.com/hadashiA/unigeo | done | Z879-F10 (interop anti-patterns example); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Rust geometry (splines) called from Unity through native bindings (work in progress); reading only (near Z567 csbindgen); no licence file, pushed 2019-09-10 |
 
-| Z942 | nuskey8/UnityPhysicsCollisionEventsExample | https://github.com/nuskey8/UnityPhysicsCollisionEventsExample | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Unity Physics (DOTS) collision-event sample; reading only; Unlicense, pushed 2026-06-18 |
+| Z942 | nuskey8/UnityPhysicsCollisionEventsExample | https://github.com/nuskey8/UnityPhysicsCollisionEventsExample | done | Z901-F22 (source read CTR-C); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Unity Physics (DOTS) collision-event sample; reading only; Unlicense, pushed 2026-06-18 |
 
-| Z943 | nuskey8/SmolStr | https://github.com/nuskey8/SmolStr | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): small-string optimized string type (net8.0/net10.0); probe (CoreCLR player only): SmolStr against string for short keys, create, compare, hash, Dictionary lookup, B; NOASSERTION, pushed 2026-03-13 |
+| Z943 | nuskey8/SmolStr | https://github.com/nuskey8/SmolStr | done | Z901-F23 (source read CTR-C); CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): small-string optimized string type (net8.0/net10.0); probe (CoreCLR player only): SmolStr against string for short keys, create, compare, hash, Dictionary lookup, B; NOASSERTION, pushed 2026-03-13 |
 
-| Z944 | nuskey8/DotWasm | https://github.com/nuskey8/DotWasm | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): experimental pure C# WebAssembly runtime (net10.0+); optional V47 L2 candidate on the CoreCLR player; MIT, pushed 2026-05-27 |
+| Z944 | nuskey8/DotWasm | https://github.com/nuskey8/DotWasm | done | Z901-F24 (source read CTR-C); CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): experimental pure C# WebAssembly runtime (net10.0+); optional V47 L2 candidate on the CoreCLR player; MIT, pushed 2026-05-27 |
 
-| Z945 | nuskey8/AsyncConsoleReader | https://github.com/nuskey8/AsyncConsoleReader | todo | CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): cancelable non-blocking console reads (net8.0+), for console commands in headless server builds; no probe; MIT, pushed 2025-10-19 |
+| Z945 | nuskey8/AsyncConsoleReader | https://github.com/nuskey8/AsyncConsoleReader | done | Z901-F25 (source read CTR-C); CT1 (a) use, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): cancelable non-blocking console reads (net8.0+), for console commands in headless server builds; no probe; MIT, pushed 2025-10-19 |
 
-| Z946 | nuskey8/BlasSharp | https://github.com/nuskey8/BlasSharp | todo | CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): BLAS/LAPACK bindings (OpenBLAS, MKL, Apple Accelerate; net8.0/net9.0, native libraries per platform); Unity use not stated; no probe; MIT, pushed 2025-07-19 |
+| Z946 | nuskey8/BlasSharp | https://github.com/nuskey8/BlasSharp | done | Z901-F26 (source read CTR-C); CT1 (a) perf, re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule), CoreCLR player only (no netstandard target; not loadable on Mono or IL2CPP): BLAS/LAPACK bindings (OpenBLAS, MKL, Apple Accelerate; net8.0/net9.0, native libraries per platform); Unity use not stated; no probe; MIT, pushed 2025-07-19 |
 
 | Z947 | Cysharp/SlnMerge | https://github.com/Cysharp/SlnMerge | todo | re-triaged 2026-12-22 (CT1 stage 2, Mark's skip rule): Editor tool, merges solution files when Unity generates them; no probe; NOASSERTION, pushed 2026-10-06 |
 
