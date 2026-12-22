@@ -124,7 +124,7 @@ Web pages were read through a summarizing fetch tool; recheck exact figures befo
 - Sources: https://gpuopen.com/learn/optimizing-gpu-occupancy-resource-usage-large-thread-groups/
 - Overlaps: authoring/shaders-raymarch-noise: no group-size claim
 
-### DSK-F08: Wave width is not a constant: 4 to 128 by spec, 32/64/8-32 on desktop
+### DSK-F08: Wave width is not a constant: 32, 64 or 8-32 on desktop
 - Topics: wave-ops, platform, correctness
 - Claim: NVIDIA 32, GCN 64, RDNA 32 or 64 chosen by driver per shader, Intel 8/16/32 chosen by compiler per shader. Never hard-code it; size LDS arrays for the smallest width supported.
 - Mechanism: Compiler/driver heuristics (register pressure, stage).
@@ -176,7 +176,7 @@ Web pages were read through a summarizing fetch tool; recheck exact figures befo
 - Implementation: x = (i&1)|((i>>2)&6); y = ((i>>1)&3)|((i>>3)&4) maps index to tile coord (write own version).
 - Correctness: Barrier removal is platform-specific; do not copy to other targets.
 - Verify: Frame Debugger kernel; timing.
-- Evidence: E4 candidate: source read in 17.7.0, not run (E1)
+- Evidence: E1 (source read in 17.7.0, not run)
 - Sources: <Unity install>/Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute (Unity Companion License)
 - Overlaps: rendering-engine/gpu-resident-drawer-analysis: not contradicted
 
@@ -322,7 +322,7 @@ Web pages were read through a summarizing fetch tool; recheck exact figures befo
 
 ### DSK-F22: Transcendentals and arc functions are slower-rate on RDNA and Intel
 - Topics: arithmetic
-- Claim: RDNA: sin/cos/sqrt/log/rcp at quarter rate, tan is three of them, atan/acos can exceed 100 cycles. Xe-HPG table: FMA/add/mul 8 ops/clk per vector engine, rcp/sqrt/rsqrt/log/exp/trig 2, pow and fdiv 1, idiv 1/6 to 1.33 as printed.
+- Claim: RDNA: sin/cos/sqrt/log/rcp at quarter rate, tan is three of them, atan/acos can exceed 100 cycles. Xe-HPG table: FMA/add/mul 8 ops/clk per vector engine, rcp/sqrt/rsqrt/log/exp/trig 2, pow and fdiv 1, idiv 1-6.
 - Mechanism: Special-function units are narrower than FMA lanes.
 - Conditions: ALU-bound shaders only. A table lookup trades ALU for memory and can lose when bandwidth-bound.
 - Applies to: AMD RDNA, Intel Xe-HPG
@@ -340,7 +340,7 @@ Web pages were read through a summarizing fetch tool; recheck exact figures befo
 - Mechanism: One texture instruction, one footprint.
 - Conditions: Depth/AO/shadow filters reading one channel. No use when all channels are needed.
 - Applies to: all SM4.1+
-- Unity 6.7: available: GATHER_TEXTURE2D / .GatherRed (platform support via SystemInfo.supportsGatherRendering or target).
+- Unity 6.7: available: GATHER_TEXTURE2D / .GatherRed (per-target support unverified).
 - Implementation: float4 d = tex.GatherRed(s, uv);
 - Correctness: Component order and half-texel offsets.
 - Verify: Image diff; TEX counters.
