@@ -26,6 +26,13 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - HLSL proposal 0009 Math Modes: https://microsoft.github.io/hlsl-specs/proposals/0009-math-modes/ (2026-12-22; status Under Review; done)
 - Microsoft Learn if statement, for statement, Variable syntax: https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-if (updated 2023-08-18), .../dx-graphics-hlsl-for (2021-06-30), .../dx-graphics-hlsl-variable-syntax (2025-04-15) (retrieved 2026-12-22; CC BY 4.0; done)
 - D3D11.3 Functional Specification: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm (downloaded 2026-12-22 to scratchpad, archive copy, no revision stamp; licence CC BY 4.0 per DirectX-Specs repo (not stated in file); partial: §3.1 floating point, §7.3, §7.14, §11, §22.4, §22.10, §22.12)
+- Vulkan Guide, Shader Memory Layout, Subgroups, HLSL in Vulkan: https://docs.vulkan.org/guide/latest/shader_memory_layout.html , .../subgroups.html , .../hlsl.html (retrieved 2026-12-22; "latest", no revision on page; licence CC BY 4.0 (Vulkan Guide repo; not stated on page); done)
+- Unity HLSLcc (public): https://github.com/Unity-Technologies/HLSLcc (shallow clone, commit 3ea1fcd6bd0ac445bc078de0bf32f0950188577b, 2020-09-23; MIT (bstring BSD); partial: precision, precise, coherent, barrier translation)
+- SPIRV-Cross README: https://github.com/KhronosGroup/SPIRV-Cross (retrieved 2026-12-22; Apache-2.0; partial: README only, little on semantic losses)
+- Mesa NIR docs and source: https://docs.mesa3d.org/nir/index.html , https://docs.mesa3d.org/nir/alu.html , sparse clone of https://gitlab.freedesktop.org/mesa/mesa commit dda9bd997e49480f1cf7bbce4354b5796943f68e (2026-12-22) (MIT; partial: pass list, loop unroll, peephole select, preamble, uniform atomics, ALU integer division)
+- LLVM DirectX backend usage: https://llvm.org/docs/DirectXUsage.html (retrieved 2026-12-22; "last updated 2026-12-22", LLVM 24 dev docs; Apache-2.0 with LLVM exception; done)
+- LLVM AMDGPU usage: https://llvm.org/docs/AMDGPUUsage.html (retrieved 2026-12-22; LLVM 24 dev docs; Apache-2.0 with LLVM exception; partial: first 100k characters: private/scratch memory, wavefront size)
+- Unity 6.7 manual, Writing compute shaders for multiple platforms: https://docs.unity3d.com/6000.7/Documentation/Manual/class-ComputeShader-crossplatform.html (offline copy, 2026-12-22; done) and ScriptReference Matrix4x4, ComputeBuffer constructor (offline copy; done)
 
 ## Findings
 
@@ -219,9 +226,9 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Applies to: all; D3D bytecode stated, other back ends similar in principle; all stages
 - Unity 6.7: available as is
 - Implementation: use `uint` for indices; pass `1.0/w` or precomputed divisors from C#; for power-of-two sizes use `i >> s` and `i & (w - 1)`.
-- Correctness: divide by zero is defined on D3D only; never rely on it elsewhere.
+- Correctness: divide by zero gives 0xFFFFFFFF on D3D, but Mesa NIR defines `udiv`/`idiv` by zero as 0 plus a poison flag; never rely on either.
 - Verify: count instructions in DXBC/DXIL with `int` versus `uint`.
-- Evidence: E1 (D3D11.3 functional spec §22.12 integer instruction list, §22.12.9 udiv); E0 for the exact expansion size
+- Evidence: E1 (D3D11.3 functional spec §22.12 integer instruction list, §22.12.9 udiv; Mesa NIR ALU docs idiv/udiv/imod); E0 for the exact expansion size
 - Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
 - Overlaps: none found.
 
@@ -322,6 +329,132 @@ canonical `docs.unity3d.com/6000.7` links, or the `docs.unity.com/en-us/engine/6
 - Evidence: E1 (DXC `docs/DXIL.rst` FMad and Fma; D3D11.3 functional spec §3.1.3.2; Microsoft Learn Variable syntax precise row)
 - Sources: https://github.com/microsoft/DirectXShaderCompiler/blob/main/docs/DXIL.rst , https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
 - Overlaps: NUM (approximations, Horner form).
+
+### HLC-F22: What the HLSLcc path keeps and drops (public HLSLcc source)
+- Topics: unity-compat, compilation-variants, correctness, precision
+- Claim: the public Unity HLSLcc (MIT, last commit 2020-09-23) translates DXBC to GLSL/GLSL ES/Vulkan GLSL and MSL. In that snapshot: min-precision operands become `mediump` (or `lowp` for 2.8 fixed where allowed) in GLSL; `precise` becomes GLSL `precise` where the target supports it but is a TODO (dropped) in the Metal writer; `globallycoherent` UAVs become GLSL `coherent`; a group-sync barrier becomes `barrier()` plus `memoryBarrierShared()`/`memoryBarrier()` in GLSL and `threadgroup_barrier(mem_flags)` in MSL; fence-only barriers (`GroupMemoryBarrier`, `DeviceMemoryBarrier`, `AllMemoryBarrier` without sync) become GLSL memory barriers but `simdgroup_barrier` (falling back to `threadgroup_barrier`) in MSL.
+- Mechanism: DXBC carries less intent than HLSL (no loop attributes beyond what FXC already applied, no 16-bit types), and each target language lacks some DXBC notions.
+- Conditions: code that relies on `precise` for invariance, or on fence-only barriers for cross-SIMD-group ordering, may behave differently on Metal.
+- Applies to: GL Core, GLES 3.x, Vulkan (default path), Metal; all stages
+- Unity 6.7: unverified: Unity ships its own newer HLSLcc build; treat the public snapshot as indicative only.
+- Implementation: prefer `GroupMemoryBarrierWithGroupSync` (full sync) for groupshared hand-offs; do not depend on `precise` on Metal; inspect generated code with Compile and show code (`#pragma hlslcc_bytecode_disassembly` embeds the DXBC listing).
+- Correctness: when Metal output differs from D3D, compare the generated MSL for missing qualifiers.
+- Verify: shader Inspector, Compile and show code for Metal/Vulkan/GLES; Xcode frame capture.
+- Evidence: E1 (HLSLcc source commit 3ea1fcd6, `toGLSLDeclaration.cpp` 661-680 and 1066, `toGLSLInstruction.cpp` 3912-3937, `toMetalInstruction.cpp` 36-39 and 3088-3115)
+- Sources: https://github.com/Unity-Technologies/HLSLcc
+- Overlaps: none found.
+
+### HLC-F23: Driver compilers re-run the classic optimizations; source tweaks for them are wasted
+- Topics: compilation-variants, arithmetic, control-flow
+- Claim: Mesa NIR (shared by RADV, ANV, Turnip, Panfrost and other Mesa drivers) includes constant folding, algebraic simplification, CSE, DCE, dead control-flow removal, global code motion, loop-invariant code motion, reassociation, integer division by constants, load/store vectorization, if-conversion of small ALU-only branches into selects (not for texturing), hoisting of draw-uniform work into a preamble, mediump lowering, divergence analysis, and subgroup coalescing of uniform-address atomics. DXC (LLVM) and spirv-opt run their own scalar optimizations first (F11).
+- Mechanism: bytecode is re-optimized by the vendor JIT with knowledge of the hardware; source-level CSE, folding and invariant hoisting are found automatically.
+- Conditions: manual work still pays where the compiler lacks facts: value ranges and precision choices, data layout and packing, moving work to vertex/CPU/compute, divergence and memory-access patterns, texture dependency chains, loop trip counts it cannot prove, and live ranges that it must keep (results needed after a loop). Measure; do not assume either way.
+- Applies to: Mesa Vulkan/GL drivers (documented); proprietary drivers do similar but undocumented work; all stages
+- Unity 6.7: applies to every backend Unity uses; no Unity setting
+- Implementation: write readable code; spend effort on algorithmic and data changes.
+- Correctness: if-conversion makes both sides execute, so guarded out-of-range reads become real (F09).
+- Verify: vendor offline compilers (RGA, Mali Offline Compiler, Xcode) before and after a source change.
+- Evidence: E1 (Mesa `src/compiler/nir/meson.build` pass list, `nir_opt_peephole_select.c`, `nir_opt_preamble.c`, `nir_opt_uniform_atomics.c` header comments, commit dda9bd99)
+- Sources: https://gitlab.freedesktop.org/mesa/mesa/-/tree/main/src/compiler/nir
+- Overlaps: knowledge/rendering-engine/shader-build-settings.md (Optimization Level) is consistent.
+
+### HLC-F24: Loop unrolling is decided twice: by FXC/DXC, then by a driver heuristic
+- Topics: control-flow, compilation-variants
+- Claim: Mesa NIR unrolls a loop when the SPIR-V/NIR loop control says Unroll, never when it says DontUnroll, and otherwise only if the trip count is known (or guessed) and both trip count and body cost stay under per-driver limits (cost limit = max iterations times 26), with more aggressive limits when unrolling removes all control flow or lets loads be pipelined. FXC applies `[unroll]` itself before the bytecode exists, so on the HLSLcc paths the driver sees either an already-unrolled body or a plain loop without a hint.
+- Mechanism: unrolling trades code size and registers for fewer branches and more independent loads.
+- Conditions: short constant-trip loops (up to a few tens of cheap iterations) are unrolled by drivers anyway; forcing unroll of long or texture-heavy loops can raise register pressure and lower occupancy.
+- Applies to: Mesa drivers documented; others similar; all stages
+- Unity 6.7: `UNITY_UNROLL`/`UNITY_LOOP`; the hint survives only on DXC-to-SPIR-V and DXIL paths
+- Implementation: leave short constant loops unattributed or `UNITY_UNROLL`; mark long or data-dependent loops `UNITY_LOOP`.
+- Correctness: none beyond DXC's `[unroll]` compile error on unknown trip counts (F08).
+- Verify: vendor offline compiler register and instruction counts.
+- Evidence: E1 (Mesa `nir_opt_loop_unroll.c` lines 29-36 and 898-930, commit dda9bd99; Microsoft Learn for statement); E0 for the HLSLcc hint loss (inferred from FXC consuming the attribute and GLSL lacking loop hints)
+- Sources: https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/compiler/nir/nir_opt_loop_unroll.c , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-for
+- Overlaps: none found.
+
+### HLC-F25: One atomic per wave: sometimes the driver does it for you
+- Topics: wave-ops, compute, algorithms
+- Claim: Mesa's `nir_opt_uniform_atomics` rewrites atomics whose address is uniform across a subgroup into one atomic by an elected lane, with the per-lane results rebuilt by an exclusive scan. The same pattern written by hand (`WaveActiveSum` + `WaveIsFirstLane` + `WaveReadLaneFirst` + `WavePrefixSum`) is the documented DXC wave-intrinsics use case.
+- Mechanism: atomic contention on one address serializes lanes; reducing first cuts the atomic count by the wave width.
+- Conditions: helps append counters and histogram bins hit by many lanes; useless when addresses differ per lane. In Unity the manual version needs the DXC wave keywords (F05); on the FXC path, pre-reduce in groupshared instead.
+- Applies to: Mesa drivers (automatic); D3D12/Vulkan/Metal with wave ops (manual); compute and pixel
+- Unity 6.7: manual form via `UNITY_DEVICE_SUPPORTS_WAVE_ANY`; groupshared pre-reduction works everywhere
+- Implementation: groupshared counter per group, one global `InterlockedAdd` per group after a barrier.
+- Correctness: order of appended elements becomes nondeterministic either way.
+- Verify: compare dispatch time with and without pre-reduction on the target GPU.
+- Evidence: E1 (Mesa `nir_opt_uniform_atomics.c` header; DXC wiki Wave Intrinsics performance notes)
+- Sources: https://gitlab.freedesktop.org/mesa/mesa/-/blob/main/src/compiler/nir/nir_opt_uniform_atomics.c , https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics
+- Overlaps: ALG (atomics, compaction).
+
+### HLC-F26: Vulkan buffer layouts: std140, std430, scalar and the float3 gap
+- Topics: memory-layout, platform
+- Claim: Vulkan Guide: uniform blocks use std140 (array elements rounded to 16 bytes); storage blocks use std430 (no 16-byte rounding: `float[8]` stride 4, `float2[4]` stride 8); scalar layout (core in Vulkan 1.2 behind `scalarBlockLayout`) aligns everything to its scalar. A `float3` occupies 16 bytes in std140/std430 unless relaxed block layout (core since Vulkan 1.1, no feature bit) lets a following scalar use the gap. std430 in uniform buffers needs `uniformBufferStandardLayout` (core 1.2).
+- Mechanism: the alignment rules differ by block type; HLSL cbuffer packing (scalar into a float3's `.w`) corresponds to relaxed std140, HLSL structured buffers to D3D 4-byte packing.
+- Conditions: any buffer shared between HLSL and C# that targets Vulkan, especially with float3, scalar arrays or matrices.
+- Applies to: Vulkan; all stages
+- Unity 6.7: Unity hides the binding layer; which layout reaches the driver on the default path is unverified (open question)
+- Implementation: same safe subset as F07: float4-aligned members, scalar arrays packed into float4, no float3 followed by float2.
+- Correctness: layout mismatch only breaks on Vulkan, often silently.
+- Verify: RenderDoc buffer view on Vulkan versus D3D.
+- Evidence: E1 (Vulkan Guide Shader Memory Layout)
+- Sources: https://docs.vulkan.org/guide/latest/shader_memory_layout.html
+- Overlaps: none found.
+
+### HLC-F27: Vulkan subgroups are only guaranteed in compute and their size can vary per pipeline
+- Topics: wave-ops, platform, compute
+- Claim: Vulkan Guide: the spec guarantees subgroup operations only in compute (Roadmap 2022 adds fragment); vertex, tessellation and geometry are the stages most likely to lack them, especially on tile-based mobile GPUs. Subgroup size comes from the hardware and can change per shader (RDNA runs 32 or 64); `VK_EXT_subgroup_size_control` (core 1.3) adds varying, required and full-subgroup modes. Helper invocations may be inactive for non-quad subgroup ops unless quad control is used; `VK_KHR_shader_maximal_reconvergence` guarantees reconvergence after branches.
+- Mechanism: different SIMD widths per vendor and per compile.
+- Conditions: explains Unity's compute-only wave macros (F05); any graphics-stage wave code is non-portable.
+- Applies to: Vulkan; compute guaranteed, fragment common
+- Unity 6.7: wave keywords are documented for compute; required-size control is not exposed (unverified beyond `UNITY_DEVICE_SUPPORTS_WAVE_<n>` variant selection)
+- Implementation: size groupshared and loops from `WaveGetLaneCount()` at runtime or from `UNITY_HW_WAVE_SIZE` only in sized variants.
+- Correctness: never assume the reported device subgroup size equals the size a given shader runs with.
+- Verify: write `WaveGetLaneCount()` to a buffer on each target GPU.
+- Evidence: E1 (Vulkan Guide Subgroups)
+- Sources: https://docs.vulkan.org/guide/latest/subgroups.html
+- Overlaps: knowledge/platforms/web-graphics.md (WebGPU: no wave intrinsics) agrees.
+
+### HLC-F28: Unity's compute cross-platform rules: initialize, bind everything, match RWTexture types
+- Topics: correctness, compute, unity-compat, platform
+- Claim: Unity 6.7 manual: out-of-bounds access that D3D11 tolerates (zero reads) can crash GPUs on other platforms; new buffers and textures have undefined contents, possibly NaN; every declared resource must be bound even if a branch skips it; Metal has no texture atomics and no `GetDimensions` on buffers (pass sizes as constants); GLES 3.1 guarantees only 4 compute buffers; on GL and Vulkan a readable `RWTexture<T>` gets its image format qualifier from `T`, which must match the bound texture's format (table: `float4` rgba32f, `half4` rgba16f, `unorm float4` rgba8, and so on).
+- Mechanism: HLSLcc derives GLSL image formats from the HLSL element type; Metal lacks some D3D features.
+- Conditions: every compute shader that ships beyond Windows.
+- Applies to: Metal, GLES 3.1, Vulkan, GL; compute (and pixel UAVs)
+- Unity 6.7: available as is (manual rules)
+- Implementation: `RWTexture2D<unorm float4>` for an R8G8B8A8_UNorm target; clear buffers with `SetData` or a clear kernel; pass `_Count` instead of `GetDimensions`.
+- Correctness: mandatory.
+- Verify: run on Metal and Vulkan with validation layers.
+- Evidence: E1 (6.7 manual Writing compute shaders for multiple platforms)
+- Sources: https://docs.unity3d.com/6000.7/Documentation/Manual/class-ComputeShader-crossplatform.html
+- Overlaps: knowledge/platforms/web-graphics.md (WebGPU limits) complements.
+
+### HLC-F29: Matrix layout: Unity `Matrix4x4` is column-major, matching HLSL's default packing
+- Topics: memory-layout, correctness
+- Claim: HLSL packs matrices `column_major` by default (Microsoft); Unity's scripting reference says Unity matrices are column-major, indexed `row + column*4`. So a `Matrix4x4` uploaded to a cbuffer or structured buffer arrives as the same mathematical matrix, used with `mul(M, v)`. DXC's SPIR-V back end represents HLSL matrices transposed internally and maps `row_major`/`column_major` to the opposite SPIR-V decoration; it ignores (with a warning) `row_major`/`column_major` on stand-alone matrices outside structs; `-fspv-use-legacy-buffer-matrix-order` exists for raw-buffer matrix loads.
+- Mechanism: default packing and Unity's memory order agree, so no transpose is needed.
+- Conditions: adding `row_major` (or DXC `-Zpr`) flips the meaning of uploaded data; on SPIR-V the qualifier on a stand-alone global is dropped, so behaviour can differ between D3D and Vulkan.
+- Applies to: all; D3D, Vulkan via DXC; all stages
+- Unity 6.7: available as is
+- Implementation: keep the default; put matrices in structs or cbuffers rather than annotating globals; store float3x4 as three float4 rows when packing tightly.
+- Correctness: a transposed matrix looks like inverted rotation or broken translation.
+- Verify: upload a matrix with a known translation and read `M._m03_m13_m23`.
+- Evidence: E1 (Microsoft Learn Variable syntax note on column_major default; Unity 6.7 ScriptReference Matrix4x4; DXC SPIR-V.rst "Vectors and matrices", "Unsupported HLSL Features", options)
+- Sources: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Matrix4x4.html , https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-variable-syntax
+- Overlaps: none found.
+
+### HLC-F30: Pack data with `f32tof16`/`f16tof32` and bit casts: works on the FXC path, no native 16-bit needed
+- Topics: memory-layout, precision, arithmetic
+- Claim: SM5 bytecode has `f32tof16` and `f16tof32` conversion instructions, and `asuint`/`asfloat` are free reinterpretations, so two halves can be stored in one `uint` (or 11/11/10-bit colours) on every Unity target that runs SM4.5+/5.0 HLSL through FXC and HLSLcc. SRP Core `Packing.hlsl` uses this for packed RGB.
+- Mechanism: storage and bandwidth halve while arithmetic stays FP32; the conversion costs a few ALU instructions.
+- Conditions: helps bandwidth- or memory-bound buffers (particles, G-buffer-like data); not worth it for data read once and computed heavily.
+- Applies to: all; all Unity APIs; all stages
+- Unity 6.7: available as is (HLSL intrinsics; Core RP `Packing.hlsl` helpers)
+- Implementation: `uint p = f32tof16(a) | (f32tof16(b) << 16); float a2 = f16tof32(p & 0xFFFF), b2 = f16tof32(p >> 16);`
+- Correctness: FP16 range 65504 and about 3 decimal digits; NaN/Inf and denormals per F13.
+- Verify: round-trip test values on CPU (`Mathf.FloatToHalf`) and GPU.
+- Evidence: E1 (D3D11.3 functional spec §22.13.1-2; Core RP 17.7.0 `ShaderLibrary/Packing.hlsl` lines 274-284)
+- Sources: https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm
+- Overlaps: none found.
 
 ## Rejected
 
