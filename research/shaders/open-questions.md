@@ -42,3 +42,7 @@ Collected from the domain reports; each findings file has its own open-questions
 - Depth priming Auto/Forced advice in `gpu-resident-drawer-conditions.md` fits non-mobile only (MOB, audit).
 - MOB gaps: unified memory; whether Unity keeps half literals in half; ASTC decode mode; GLES framebuffer
   fetch behaviour; Arm, Adreno and PowerVR PDFs only partly read.
+- `measurement/profiling-tools.md` lists Intel GPA as current; Intel marks it end-of-life (2025.1 final) (PRF).
+- PRF gaps: GPU Recorder support per platform and in release players (Unity's test skips Windows players,
+  UUM-138158), Render Graph merged-pass timing, DXIL and compute listings, Streamline counters; the
+  benchmark template is not compiled.
