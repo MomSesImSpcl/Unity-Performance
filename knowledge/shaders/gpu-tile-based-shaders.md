@@ -1,0 +1,17 @@
+# Tile-based GPUs: shader rules
+
+Open when: writing shaders or compute for Mali, Adreno, Apple or PowerVR GPUs.
+
+Passes, attachments, framebuffer fetch: [Tile-based GPUs: passes](gpu-tile-based.md). Render state: [ShaderLab render state](shaderlab-render-state.md). [Mobile](../platforms/mobile.md).
+
+- **No depth prepass for overdraw** [mobile]: Arm and PowerVR advise against it: Mali FPK, PowerVR HSR and Adreno LRZ already reject hidden opaques, so it only adds draws and vertex work. URP's Auto depth priming stays off on Android and iOS. A prepass still runs when a feature needs depth early. Alpha-test-heavy scenes: measure both. Verify: Frame Debugger DepthPrepass, GPU time.
+- **Discard placement**: `clip`, alpha-to-coverage and shader depth writes force late depth update (Arm), can disable Adreno LRZ and reduce PowerVR HSR. Earlier opaque depth still rejects clipped fragments; the clipped draw loses its own early depth write. Order: Opaque, AlphaTest (2450) drawn front to back, Transparent; keep `_ALPHATEST_ON` off materials that do not clip. Verify: malioc late-ZS flag, Mali counters.
+- **Clip or blend**: no universal winner. PowerVR prefers blend; Arm: blend disables that draw's early depth and FPK occlusion and costs per layer. Clip can win when it occludes later geometry (dense foliage, front to back). A/B GPU time and overdraw counters.
+- **Sorting**: FPK is a safety net, so keep opaques front to back for older Mali and Adreno; Mali-G625/G725/G925 Fragment Prepass and PowerVR HSR need it less. The prepass ends at a tile's first incompatible draw (non-opaque depth writes, read-write of one resource, coverage-dependent shaders): put those last.
+- **half where the target runs it**: FP16 raises throughput and cuts registers, bandwidth and power on all four vendors; Unity `half` is `min16float` on mobile. Half/float casts cost cycles (free on Apple): one precision per chain. Keep positions, depth, time and UVs of large or tiled textures `float`; FP16 overflow gives Inf/NaN that spreads. Test precision on device: desktop runs it as float.
+- **Varyings cost memory**: Mali writes vertex outputs to memory before fragment shading; Adreno gives each interpolant a 4-component register. Fewest components, `half` where it holds, two `float2` in one `float4`; vertex-or-pixel trade: [interpolators](shader-stages-interpolators.md). Verify: malioc varying cycles.
+- **Registers**: exceeding the limit cuts resident threads or spills (Mali stack, Adreno scratch); unrolling and uber-shaders raise use. Verify: malioc work registers, spilling.
+- **Post: fragment first** on Mali and Adreno (Arm, Qualcomm): fragment output gets tile write-back and framebuffer compression; compute that consumes fragment output can stall the pipeline. Compute wins with shared neighbourhoods or many-pass algorithms. Verify: Streamline or Snapdragon Profiler timeline.
+- **groupshared on Mali is system RAM** behind the load/store cache: Arm says do not copy buffers in as a cache; share computed results. Apple Family 9 shares one cache for device and threadgroup memory, so copy-in may not help. Verify: A/B with counters.
+
+Sources: https://documentation-service.arm.com/static/67a62b17091bfc3e0a947695, https://docs.qualcomm.com/bundle/publicresource/80-78185-2/topics/mobile_best_practices.md, https://docs.imgtec.com/performance-guides/graphics-recommendations/html/index.html, https://developer.apple.com/videos/play/tech-talks/111373/, com.unity.render-pipelines.core@17.7.0 ShaderLibrary/Common.hlsl
