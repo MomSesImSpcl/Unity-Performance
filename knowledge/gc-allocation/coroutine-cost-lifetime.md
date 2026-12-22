@@ -13,4 +13,4 @@ Cached yields and Awaitable: [Coroutines and async](coroutines-async.md).
 - **Edit mode**: coroutines run there only with `[ExecuteInEditMode]`/`[ExecuteAlways]`; the loop is less regular. Use the Editor Coroutines package for editor tools.
 - **Profile** with Deep Profiling to see every script call; inspect in the CPU Usage module.
 
-Sources: https://docs.unity.com/en-us/engine/6000.6/manual/scripting/coroutines-section/coroutines-analyzing, https://docs.unity.com/en-us/engine/6000.6/manual/scripting/coroutines-section/coroutines, https://docs.unity.com/en-us/engine/6000.6/manual/scripting/programming-distribute-work-threads, https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/scripting-backends/mono
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/scripting/coroutines-section/coroutines-analyzing, https://docs.unity.com/en-us/engine/6000.7/manual/scripting/coroutines-section/coroutines, https://docs.unity.com/en-us/engine/6000.7/manual/scripting/programming-distribute-work-threads, https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/scripting-backends/mono
