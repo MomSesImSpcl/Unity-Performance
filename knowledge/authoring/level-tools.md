@@ -1,6 +1,6 @@
-# Level tools: ProBuilder, Polybrush, Splines, Terrain, Starter Assets
+# Level tools: ProBuilder, Polybrush, Splines, Starter Assets
 
-Open when: greyboxing or modelling in the Editor, painting meshes, laying out paths, sculpting terrain or adding a test character. Process: [level design process](level-design-process.md).
+Open when: greyboxing or modelling in the Editor, painting meshes, laying out paths or adding a test character. Process: [level design process](level-design-process.md). Terrain: [Terrain](level-terrain.md).
 
 ## ProBuilder
 
@@ -22,12 +22,6 @@ Tools > Polybrush > Polybrush Window. Modes: Sculpt (push/pull vertices), Smooth
 - GameObject > Spline > Draw Splines Tool creates a `SplineContainer`.
 - Components: **SplineInstantiate** (fences, trees, stones along the path), **SplineAnimate** (move a camera or object along it), **SplineExtrude** (tube mesh: pipes, ropes, cables).
 - Code: `container.EvaluatePosition(t)` / `EvaluateTangent(t)` with `t` in 0..1 (world space, `float3`); `SplineUtility.GetNearestPoint` for snapping.
-
-## Terrain
-
-- GameObject > 3D Object > Terrain. Paint Terrain tools: Raise/Lower, Set Height, Smooth, Stamp, Paint Texture (Terrain Layers), Paint Holes; trees and detail (grass) painting.
-- Terrain Tools package: extra brushes (noise, erosion) and heightmap import/export; build large worlds from neighbour tiles. Default brush sizes are large: lower them for small levels.
-- Settings: heightmap resolution, Pixel Error, draw/detail distances, Draw Instanced.
 
 ## Starter Assets
 
