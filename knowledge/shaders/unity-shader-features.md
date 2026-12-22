@@ -17,7 +17,7 @@ Pragmas and keywords: [Unity shader compatibility](unity-shader-compatibility.md
 | Ray tracing | `RayTracingShader`, `UnityRayQuery.cginc` | D3D12 | `supportsRayTracingShaders`, `supportsInlineRayTracing` | raster |
 | Framebuffer fetch | `FRAMEBUFFER_INPUT_*` | Vulkan, Metal; URP D3D12 on Windows on Arm | compile-time macro | texture copy (automatic) |
 | VRS | `ShadingRate` API | D3D12, Android Vulkan, PS5, Xbox Series | `supportsVariableRateShading` | full rate |
-| int64 atomics | `require int64bufferatomics` | not WebGPU; others unverified | `ComputeShader.IsSupported` | 32-bit pairs |
+| int64 atomics | `require int64bufferatomics` | DXC only; D3D12 SM 6.6 (groupshared optional); not WebGPU | `ComputeShader.IsSupported` | 32-bit pairs |
 | Mesh shaders, bindless | none | - | - | compute + indirect; arrays |
 
 - **Wave ops**: Core RP enables them in compute only; lane count 4 to 128 varies by vendor and shader: size and fallback rules in [wave intrinsics](wave-intrinsics.md).
@@ -26,4 +26,4 @@ Pragmas and keywords: [Unity shader compatibility](unity-shader-compatibility.md
 - **Tessellation**: `UNITY_CAN_COMPILE_TESSELLATION` means it compiles, not that the device runs it.
 - **Framebuffer fetch** saves bandwidth only on tile GPUs in one merged pass: [Tile-based GPUs](gpu-tile-based.md).
 
-Sources: https://docs.unity3d.com/6000.7/Documentation/Manual/UsingDX11GL3Features.html, https://docs.unity3d.com/6000.7/Documentation/Manual/SL-PragmaDirectives.html, https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/SystemInfo-supportsAsyncCompute.html, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Rendering.GraphicsFence.html, https://docs.unity3d.com/6000.7/Documentation/Manual/WebGPU-limitations.html, https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics, com.unity.render-pipelines.core@17.7.0 ShaderLibrary/Common.hlsl
+Sources: https://docs.unity3d.com/6000.7/Documentation/Manual/UsingDX11GL3Features.html, https://docs.unity3d.com/6000.7/Documentation/Manual/SL-PragmaDirectives.html, https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/SystemInfo-supportsAsyncCompute.html, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Rendering.GraphicsFence.html, https://docs.unity3d.com/6000.7/Documentation/Manual/WebGPU-limitations.html, https://github.com/microsoft/DirectXShaderCompiler/wiki/Wave-Intrinsics, https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_Int64_and_Float_Atomics.html, com.unity.render-pipelines.core@17.7.0 ShaderLibrary/Common.hlsl

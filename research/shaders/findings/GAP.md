@@ -109,7 +109,7 @@ shipping binary, not that a given compile uses it.
 - Verify: `ComputeShader.IsSupported(kernel)` on the lowest target device.
 - Evidence: E1 (Vulkan spec limits table; MDN; Apple Metal Feature Set Tables; manual).
 - Sources: https://docs.vulkan.org/spec/latest/chapters/limits.html, https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits, https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf
-- Overlaps: `knowledge/shaders/compute-sync-atomics.md` ("some mobile Vulkan devices 16 KB") agrees and is now made precise: edited.
+- Overlaps: `knowledge/shaders/compute-sync-atomics.md` ("some mobile Vulkan devices 16 KB") agrees; not edited (file at 3,584 B). Fix candidate: "Vulkan and WebGPU guarantee only 16 KB, A9/A10 Metal 16 KB" with the Vulkan and Apple sources, after a trim.
 
 ### GAP-F06: `SystemInfo.computeSubGroupSize` is documented as the warp or wavefront size, one value per device
 - Topics: wave-ops, compute
@@ -128,7 +128,7 @@ shipping binary, not that a given compile uses it.
 - Correctness: gate with `#pragma require` plus a fallback variant or pass; check `ComputeShader.IsSupported`.
 - Evidence: E1 (manual; Microsoft SM 6.6 spec; Apple tables; player strings).
 - Sources: <Unity install> manual SL-Pragma-require, WebGPU-limitations; https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_Int64_and_Float_Atomics.html; https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf
-- Overlaps: `knowledge/shaders/unity-shader-features.md` row "int64 atomics: not WebGPU; others unverified": edited.
+- Overlaps: `knowledge/shaders/unity-shader-features.md` row "int64 atomics: not WebGPU; others unverified": edited to "DXC only; D3D12 SM 6.6 (groupshared optional); not WebGPU" (Metal detail left out for size).
 
 ### GAP-F08: Core RP's `WaveReadLaneFirst` fallback is a uniformity hint, not a broadcast
 - Topics: wave-ops, correctness, unity-compat
@@ -205,7 +205,7 @@ shipping binary, not that a given compile uses it.
 - Unity 6.7: per-platform `supportsGpuRecorder` values need probe (log on each target).
 - Evidence: E1 (scripting API; Player settings and Profiler manual pages).
 - Sources: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/SystemInfo-supportsGpuRecorder.html, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Profiling.Recorder.html, <Unity install> manual playersettings-windows, ProfilerGPU, frame-timing-manager-enable
-- Overlaps: `knowledge/shaders/shader-verification.md` agrees; OpenGL setting added.
+- Overlaps: `knowledge/shaders/shader-verification.md` agrees; the OpenGL setting is not added (file at 3,580 B): fix candidate.
 
 ### GAP-F16: The Shader Precision Model value is "Unified"; the 16-bit page's "Uniform" is a typo
 - Topics: precision, unity-compat
