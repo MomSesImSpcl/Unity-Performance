@@ -94,14 +94,14 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 ### CPU-F07: Default profiles are folded into a baseline once (pipeline creation or when changed), so their per-frame cost is only the reset of overridden parameters
 - Topics: cpu
 - Claim: The Graphics Default Volume Profile, the URP Asset's Volume Profile (quality default) and optional custom default profiles are applied in that order to freshly created components in `EvaluateVolumeDefaultState`, which runs in `Initialize` (pipeline constructor) and in `SetGlobalDefaultProfile`, `SetQualityDefaultProfile`, `SetCustomDefaultProfiles`.
-- Mechanism: the result is flattened to `m_ParametersDefaultState`; each frame `ReplaceData` copies a default value back only into parameters a scene Volume overrode. Calling a Set*DefaultProfile at runtime re-creates every component (CreateInstance + reflection) and forces a full reset of all stacks.
-- Conditions: ideal for the project-wide look and per-quality-tier settings (one URP Asset per tier). Do not call the Set*DefaultProfile methods per frame or for animation.
+- Mechanism: the result is flattened to `m_ParametersDefaultState`; each frame `ReplaceData` copies a default value back only into parameters a scene Volume overrode. Calling a Set*DefaultProfile or `OnVolumeProfileChanged(profile)` with a default profile re-creates every component (CreateInstance + reflection) and forces a full reset of all stacks. Hence the manual: script edits to a Default or Quality Volume Profile have no effect until `VolumeManager.instance.OnVolumeProfileChanged(profile)`, which "adds extra workload".
+- Conditions: ideal for the project-wide look and per-quality-tier settings (one URP Asset per tier). Do not edit default profiles from script per frame or for animation; use a scene Volume (weight) for runtime changes.
 - Applies to: URP, HDRP; all GPUs; all APIs
 - Unity 6.7: built in (Project Settings > Graphics > Default Volume Profile; URP Asset > Volumes > Volume Profile; `VolumeManager.SetCustomDefaultProfiles`)
 - Implementation: put per-tier effect settings (bloom off on low, etc.) in each tier's URP Asset Volume Profile.
 - Verify: `VolumeManager.EvaluateVolumeDefaultState` marker appears only at load or on the Set call.
-- Evidence: E4 (source)
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Volume/VolumeManager.cs:260-297`, `:321-352`, `:515-582`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs:440-441`
+- Evidence: E4 (source); E1 (manual: default volumes cached, script edits need OnVolumeProfileChanged)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Volume/VolumeManager.cs:260-297`, `:321-367`, `:515-582`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs:440-441`; manual https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes and https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes-troubleshooting
 - Overlaps: `knowledge/rendering-engine/post-processing.md` line 5 ("default volumes are evaluated only at scene load or quality-level change"): agrees in substance; source shows the trigger is pipeline construction (which a quality change with a different URP Asset causes) or an explicit Set call, not scene load as such. Flag the wording.
 
 ### CPU-F08: In a Player the stack holds exactly the component types found in the Default Volume Profile; URP's build step adds every type
@@ -186,13 +186,13 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Topics: cpu
 - Claim: The stack starts from default-constructed components plus default profiles, so `IsActive()` evaluates on those values when no scene Volume overrides them. URP's SSAO override defaults to Intensity 0.4, Radius 0.3, Falloff 100, so `IsActive()` is true and GTAO runs whenever the renderer feature is present, even without a Volume or with the override unticked.
 - Mechanism: GTAOPass.Setup returns `ssaoVolume.IsActive()` = intensity > 0 and radius > 0 and falloff > 0.
-- Conditions: custom components should default to an inactive value (intensity 0) so that adding the feature costs nothing until a Volume enables it. To disable SSAO on a tier, set its intensity to 0 in that tier's URP Asset Volume Profile or remove the feature from that tier's renderer.
+- Conditions: custom components should default to an inactive value (intensity 0) so that adding the feature costs nothing until a Volume enables it. The 6.7 template from Assets > Create > Scripting > URP Post-process Volume Scripts declares `intensity = new ClampedFloatParameter(1f, 0f, 1f)` with `IsActive() => intensity > 0`, and the URP build step copies that default into the Default Volume Profile, so a template effect runs on every camera with no Volume despite the template's "outside the custom volume" skip comment. Change the default to 0. To disable SSAO on a tier, set its intensity to 0 in that tier's URP Asset Volume Profile or remove the feature from that tier's renderer.
 - Applies to: URP; all GPUs
 - Unity 6.7: built in (SSAO feature + volume override); custom pattern for own effects
 - Implementation: `public ClampedFloatParameter intensity = new(0f, 0f, 1f); public bool IsActive() => intensity.value > 0f;`
-- Verify: Frame Debugger shows no SSAO passes with intensity 0 in the default profile.
-- Evidence: E4 (source)
-- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:247`, `:259`, `:283`, `:583`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:324-329`
+- Verify: Frame Debugger shows no SSAO or custom passes with intensity 0 in the default profile and no scene Volume.
+- Evidence: E4 (source and package template)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Overrides/ScreenSpaceAmbientOcclusionVolumeOverride.cs:247`, `:259`, `:283`, `:583`; `.../Runtime/Passes/ScreenSpaceAmbientOcclusion/GTAOPass.cs:324-329`; `.../Editor/RendererFeatures/NewPostProcessVolumeComponent.cs.txt:28-34`; `.../Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt:47-54`; manual https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/with-volume
 - Overlaps: `knowledge/authoring/post-processing-grading.md` line 30 ("an inactive override still runs GTAO"): agrees; source gives the reason (default values make it active).
 
 ### CPU-F15: URP calls AddRenderPasses for every camera; per-camera filtering is the feature's job
@@ -263,7 +263,7 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 ### CPU-F20: Render Graph reuses PassData and caches compilation by graph hash; use static render-function lambdas
 - Topics: cpu, render-graph
 - Claim: `AddRasterRenderPass<PassData>` takes pass objects and PassData from `RenderGraphObjectPool`, so PassData is reused across frames (fields not set every frame keep old values). With compilation caching (Graphics settings, on by default, recreates the pipeline when changed) the graph is hashed every frame and a cached compilation is reused when the hash matches; the cache keeps 20 graphs (least recently used replaced).
-- Mechanism: the hash covers pass type, flags, attachments, resource descriptors and the render function's method (plus its target unless it is a compiler-generated closure or static). A capturing lambda or an instance method group passed to `SetRenderFunc` allocates a delegate every call (C# 9 in Unity); a `static` lambda is cached by the compiler and allocates nothing.
+- Mechanism: the hash covers pass type, flags, attachments, resource descriptors and the render function's method (plus its target unless it is a compiler-generated closure or static). A capturing lambda or a method group (static or instance) passed to `SetRenderFunc` allocates a delegate every call (C# 9 in Unity; method-group caching arrived in C# 11); a non-capturing lambda is cached by the compiler, and the `static` modifier makes the compiler reject accidental captures.
 - Conditions: alternating graph shapes (effect toggling every frame between several states) cycle through cache entries; more than 20 distinct shapes recompiles. Validity checks run in Editor and Development builds only, so profile Release.
 - Applies to: URP, HDRP, custom SRP on Render Graph
 - Unity 6.7: built in (Graphics > Render Graph > Enable Compilation Caching, Enable Validity Checks)
@@ -289,8 +289,8 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 ### CPU-F22: URP's uber pass resets and re-enables string keywords on its material every frame; the expensive part of keyword changes is new variants, not the call
 - Topics: cpu, uber
 - Claim: Inside its render function UberPost sets `material.shaderKeywords = null` and re-enables the needed keywords with string `EnableKeyword` calls every frame; property IDs are cached as `static readonly int` from `Shader.PropertyToID`.
-- Mechanism: the per-frame keyword calls are small CPU work on one material; a keyword set the build or session has not used yet needs a variant load and, on Vulkan, Metal and Direct3D 12, a pipeline state creation at first draw (CPU-F2x warm-up findings).
-- Conditions: custom effects can follow the same pattern but should prefer `LocalKeyword` or `Material.SetKeyword` with cached keywords (API findings below), and must make sure every keyword combination they can reach is in the build and warmed.
+- Mechanism: the per-frame keyword calls are small CPU work on one material; a keyword set the build or session has not used yet needs a variant load and, on Vulkan, Metal and Direct3D 12, a pipeline state creation at first draw (CPU-F26, CPU-F27).
+- Conditions: custom effects can follow the same pattern but should prefer `LocalKeyword` or `Material.SetKeyword` with cached keywords (CPU-F28), and must make sure every keyword combination they can reach is in the build (CPU-F23, CPU-F29) and warmed (CPU-F27).
 - Applies to: URP; all APIs
 - Unity 6.7: built in (URP code); pattern for custom code
 - Implementation: cache `static readonly int k_Intensity = Shader.PropertyToID("_Intensity");`.
@@ -298,6 +298,110 @@ this file covers the Volume framework, the custom-effect lifecycle and engine-le
 - Evidence: E4 (source)
 - Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/UberPostProcessPass.cs:236-295`, `:733-745`
 - Overlaps: URR covers Uber keywords; `knowledge/rendering-engine/shader-build-settings.md` (variant types): consistent.
+
+### CPU-F23: "Strip Unused Post Processing Variants And Resources" decides from Volume Profile assets under Assets/, so effects enabled only at runtime lose their Uber variants
+- Topics: cpu, uber, unity-compat
+- Claim: With the setting on (off by default; Project Settings > Graphics > URP; URP's own Project Auditor analyzer recommends turning it on), the build scans every VolumeProfile asset whose path starts with `Assets` and keeps the Uber and effect-shader variants only for components whose `IsActive()` is true in some asset (lens distortion, chromatic aberration, bloom LQ/HQ with or without dirt, tonemapping, film grain, depth of field, camera motion blur, Panini). Scene usage is not considered; film-grain textures are stripped too.
+- Mechanism: profiles created or populated by script, profiles in packages, or overrides whose asset value is inactive (intensity 0) and raised only at runtime (damage chromatic aberration, pause-menu DoF) leave their keyword variants stripped; at runtime Unity falls back to the closest variant, so the effect silently does not render.
+- Conditions: helps build time and shader memory when the profile assets fully describe what can ever run. Hurts any runtime-driven effect. Keep it off, or keep one "capability" profile asset in Assets with every runtime effect active.
+- Applies to: URP; all platforms
+- Unity 6.7: built in (`URPShaderStrippingSetting.stripUnusedPostProcessingVariants`)
+- Implementation: a never-used `PostFxCapabilities.asset` profile with each runtime effect set to a non-zero value.
+- Verify: build with "Log shader compilation" or the shader stripping report; check `_CHROMATIC_ABERRATION`, `_BLOOM_*`, `_FILM_GRAIN` Uber variants exist; test the runtime trigger in a Player.
+- Evidence: E4 (source)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Editor/ShaderBuildPreprocessor.cs:86-103`, `:298-304`, `:422-492`; `.../Editor/ShaderScriptableStripper.cs:377-440`; `.../Runtime/Settings/URPShaderStrippingSetting.cs:57-59`; `.../Editor/Tools/Project Auditor/ShaderStrippingSettingsAnalyzer.cs:18`
+- Overlaps: URS covers the Uber keyword list; `knowledge/rendering-engine/shader-build-settings.md`: no mention of this setting.
+
+### CPU-F24: Switching to a quality level with another URP Asset rebuilds the whole pipeline; changing values on the active asset does not
+- Topics: cpu, unity-compat
+- Claim: `UniversalRenderPipelineAsset.CreatePipeline` destroys the asset's renderers, constructs a new `UniversalRenderPipeline` (which calls `VolumeManager.Initialize`) and creates every renderer in the asset's renderer list, each of which calls `Create()` on all its features; the old pipeline's Dispose deinitialises the VolumeManager and disposes all stacks. The manual: Quality and URP Asset changes at runtime "cause a temporary but significant performance impact" and belong on loading screens or static menus.
+- Mechanism: costs include CreateInstance plus reflection for every Volume component type twice (default state and default stack), all renderer internal passes and materials, feature materials, render-target reallocation and possibly first-use variant and PSO work for the new tier's keyword set. Via Scripting camera stacks become invalid and URP rebuilds and re-evaluates them on the next render.
+- Conditions: a settings menu that applies a tier change should do it behind a fade; repeated toggling leaks materials if features are not idempotent (CPU-F16).
+- Applies to: URP; all platforms
+- Unity 6.7: built in (`QualitySettings.SetQualityLevel`, `QualitySettings.renderPipeline`)
+- Implementation: apply tier changes once at startup or behind a loading overlay; warm PSOs per tier (CPU-F27).
+- Verify: Profiler frame of the switch: `VolumeManager.Initialize`, renderer creation, `Shader.CreateGPUProgram`.
+- Evidence: E4 (source); E1 (manual statement)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Data/UniversalRenderPipelineAsset.cs:823-847`, `:849-899`; `.../Runtime/UniversalRenderPipeline.cs:440-441`, `:539-579`, `:1658-1668`; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Volume/VolumeManager.cs:260-315`; manual https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/urp-quality-settings/quality-settings-through-code
+- Overlaps: `knowledge/rendering-engine/quality-tiers.md` to cross-check; no contradiction known.
+
+### CPU-F25: Toggle a renderer feature at runtime with SetActive (a per-frame flag), not by editing the renderer data, which rebuilds the renderer
+- Topics: cpu
+- Claim: `ScriptableRendererFeature.SetActive(false)` makes the renderer skip `OnCameraPreCull` and `AddRenderPasses` for it from the next camera on. `ScriptableRendererData.SetDirty()` (also triggered by `OnEnable`/`OnValidate` of the data) marks the renderer invalid; the next `GetRenderer` disposes it and constructs a new one, re-running Create on every feature and recreating URP's internal passes.
+- Mechanism: SetActive writes a serialized field on the feature asset, so in the Editor the change persists after Play mode. Gating inside `AddRenderPasses` on the Volume component (CPU-F13) achieves the same skip without touching assets.
+- Conditions: SetActive suits tier or settings toggles; Volume gating suits gameplay-driven effects; never call SetDirty per frame.
+- Applies to: URP; all platforms
+- Unity 6.7: built in
+- Implementation: `if (data.TryGetRendererFeature(out MyFeature f)) f.SetActive(enabled);` once on a settings change.
+- Verify: Profiler: no renderer construction or feature Create markers on frames after a toggle.
+- Evidence: E4 (source)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/ScriptableRendererFeature.cs:102-105`; `.../Runtime/ScriptableRenderer.cs:1183-1215`; `.../Runtime/ScriptableRendererData.cs:59-68`, `:73-75`, `:113-116`; `.../Runtime/Data/UniversalRenderPipelineAsset.cs:934-960`
+- Overlaps: none found.
+
+### CPU-F26: A post effect first enabled mid-game pays variant upload and PSO creation on that frame
+- Topics: cpu, platform
+- Claim: Unity loads compiled variants into CPU memory with the scene, but the driver builds the GPU version the first time a variant is drawn; on Vulkan, Direct3D 12 and Metal the shader is compiled as part of PSO creation, so each new variant plus render state combination stalls once. Post effects that switch on later (hit flash keyword, pause DoF, cutscene film grain) and keyword combinations of the Uber shader hit this on first use.
+- Mechanism: per new Uber keyword combination a new variant; per new target format, MSAA or blend state a new PSO. The driver caches PSOs to disk afterwards, but driver or OS updates invalidate that cache.
+- Conditions: worst on mobile and on first run after install; invisible on a warmed development machine.
+- Applies to: URP, HDRP, Built-in; Vulkan, Direct3D 12, Metal (PSO); all APIs (variant upload)
+- Unity 6.7: built in markers; warm-up needed (CPU-F27)
+- Implementation: enable each runtime effect once during loading behind a fade, or warm traced PSOs.
+- Verify: Profiler markers `Shader.CreateGPUProgram` and `CreateGraphicsGraphicsPipelineImpl` on the first frame the effect turns on.
+- Evidence: E1 (Unity 6.7 manual)
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-loading ; https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-prewarm
+- Overlaps: `knowledge/rendering-engine/startup-scene-transitions.md` line 22 (PSO tracing; marker `GraphicsPipelineImpl`): agrees; the 6.7 manual names the marker `CreateGraphicsGraphicsPipelineImpl`, so search for the substring.
+
+### CPU-F27: Warm post-processing PSOs with a GraphicsStateCollection traced per graphics API, platform and quality level, exercising every effect state
+- Topics: cpu, platform, measurement
+- Claim: Trace in a Development build (`BeginTrace` at startup, `EndTrace` at shutdown, `SaveToFile` or `SendToEditor`), one collection per graphics API and build platform; collections record `qualityLevelName`. Warm during loading with `WarmUp` or `WarmUpProgressively` (returns a JobHandle); `traceCacheMisses` records what the warm-up missed into `cacheMissCollection`. Graphics settings can trace or warm automatically around the first scene. On Direct3D 11, OpenGL, GLES and WebGL, `WarmUp` falls back to ShaderVariantCollection warm-up; `ShaderVariantCollection.WarmUp`, `Shader.WarmupAllShaders` and `ShaderWarmup` are not recommended on Vulkan, Direct3D 12 and Metal because they can create wrong PSOs.
+- Mechanism: a PSO is variant plus graphics state, so a trace only contains the post states it saw: each tier's URP Asset (HDR precision, MSAA, render scale and upscaler change formats and passes), each runtime effect on and off, and each camera configuration must be played during the trace. Release builds cannot trace; `VariantsUploadedToGpuLastFrame` lists variants uploaded per frame there.
+- Conditions: re-trace after changing post shaders or URP settings (the manual warns collections can miss new PSOs after shader changes).
+- Applies to: URP, HDRP, Built-in; Vulkan, Direct3D 12, Metal (full PSO warm-up); legacy APIs (variant warm-up only)
+- Unity 6.7: built in (`GraphicsStateCollection`, Graphics settings > Shader loading)
+- Implementation: a trace scene or test route that toggles every runtime effect and every tier; warm progressively on the loading screen.
+- Verify: no `CreateGraphicsGraphicsPipelineImpl` during gameplay in a fresh-install Player; `cacheMissCollection` empty.
+- Evidence: E1 (Unity 6.7 manual and API reference)
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-pso-trace ; https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-pso-trace-warming/shader-prewarm ; https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reduce-stalling/shader-prevent-stutter/shader-prewarm-other ; https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/rendering/graphicsstatecollection
+- Overlaps: `knowledge/rendering-engine/startup-scene-transitions.md` lines 20 and 22: agrees on PSO tracing; line 20 recommends `ShaderVariantCollection.WarmUp`, which the 6.7 manual advises against on Vulkan, Direct3D 12 and Metal. Flag for an update.
+
+### CPU-F28: Cache shader property IDs and LocalKeywords; create global keywords during loading
+- Topics: cpu
+- Claim: `Shader.PropertyToID` IDs are stable for the whole run (not across runs) and are more efficient than strings for material and MaterialPropertyBlock setters. Creating a new GlobalKeyword updates the global-to-local keyword mapping of all loaded shaders, which the manual calls CPU-intensive; create them while loading. A `LocalKeyword` belongs to one Shader instance; `Material.SetKeyword` with a keyword absent from the shader's keyword space does nothing.
+- Mechanism: string setters hash the name per call. `CoreUtils.SetKeyword(CommandBuffer, ComputeShader, string, bool)` constructs a `LocalKeyword` from the string on every call, so per-frame compute keywords should use a cached `LocalKeyword` with `cmd.EnableKeyword`/`DisableKeyword`.
+- Conditions: always for per-frame code; one-off setup code may use strings.
+- Applies to: URP, HDRP, Built-in; all platforms
+- Unity 6.7: built in (`Shader.PropertyToID`, `LocalKeyword`, `Material.SetKeyword`, `GlobalKeyword.Create`)
+- Implementation: `static readonly int k_Params = Shader.PropertyToID("_Params"); LocalKeyword m_Hq; void Init(Material m) => m_Hq = new LocalKeyword(m.shader, "_HQ");`
+- Verify: Profiler deep profile of the pass setup; no string hashing per frame.
+- Evidence: E1 (API reference and manual); E4 for CoreUtils
+- Sources: https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/shader/propertytoid ; https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl-multiple-program-variants/shader-keywords-scripts ; https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/rendering/localkeyword ; https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/material/setkeyword ; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Utilities/CoreUtils.cs:1264-1271`
+- Overlaps: `knowledge/` code-standards rules may already require cached IDs; consistent.
+
+### CPU-F29: Keywords a custom post shader toggles from C# must be multi_compile or dynamic_branch, not shader_feature; per-frame toggles fit a uniform or a skipped pass better than a keyword
+- Topics: cpu, uber
+- Claim: The 6.7 manual: `shader_feature` compiles only keyword combinations used by materials in the build; "If you need to use a C# script to make the shader branch at runtime, use `multi_compile`"; `dynamic_branch` keeps one program and sends each keyword's 0/1 state per draw. Post materials made with `CoreUtils.CreateEngineMaterial` at runtime are not build materials, so their `shader_feature` combinations other than the default are stripped and Unity picks the closest variant.
+- Mechanism: a keyword switch selects another variant (first use stalls, CPU-F26); a float property change does not. A full-screen pass is one or a few draws, so the per-draw keyword uniform of `dynamic_branch` is negligible on the CPU, and the branch is uniform across all pixels; the GPU still reserves registers for the costlier side.
+- Conditions: tier choices fixed at load: keywords (strip what a tier never uses). Gameplay toggles several times per second: a uniform intensity, or skip the pass entirely when inactive (CPU-F13). `dynamic_branch` suits fast GPUs with symmetric branches; test on mobile.
+- Applies to: URP, HDRP, Built-in; all GPUs (dynamic branching cost varies)
+- Unity 6.7: built in (pragmas `multi_compile_local`, `shader_feature_local`, `dynamic_branch_local`)
+- Implementation: `#pragma multi_compile_local_fragment _ _MYFX_HQ` for a keyword set from C#.
+- Verify: Player test of every keyword path; Frame Debugger shows the expected keywords on the draw.
+- Evidence: E1 (Unity 6.7 manual)
+- Sources: https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl-multiple-program-variants/shader-conditionals-choose-a-type ; https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl-multiple-program-variants/declare ; `<Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/Utilities/CoreUtils.cs:1203-1216`
+- Overlaps: `knowledge/rendering-engine/shader-build-settings.md` line 5 (dynamic_branch and shader_feature behaviour): agrees; adds the runtime-material implication. Shader-level branch cost: `origin/shader-gpu-knowledge:knowledge/shaders/` topics.
+
+### CPU-F30: Turning off a camera's Post Processing skips URP's post and LUT passes but not its Volume update; the stack also drives SSAO, SSR, fog and lighting
+- Topics: cpu
+- Claim: `UpdateVolumeFramework` runs for every rendered camera regardless of the camera's Post Processing toggle; only the post passes and the LUT pass check `cameraData.postProcessEnabled`. In URP 17.7 the same stack is read by SSAO, SSR, volumetric fog, Surface Cache GI, forward lights and exposure, not only by post-processing.
+- Mechanism: the update decision depends only on camera type and Volume Update Mode.
+- Conditions: a secondary camera with post off still pays the Volume update; set it to Via Scripting, or give it a Volume Mask with no Volumes (it then still resets and blends globals on its layers only). Freezing a camera's stack with Via Scripting also freezes SSAO, fog and the other stack-driven features for it.
+- Applies to: URP; all platforms
+- Unity 6.7: built in
+- Implementation: secondary camera: Volume Update Mode Via Scripting, call `UpdateVolumeStack()` when its look must change.
+- Verify: Profiler `UpdateVolumeFramework` count versus number of cameras with post on.
+- Evidence: E4 (source)
+- Sources: `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/UniversalRenderPipeline.cs:1640-1688`; `.../Runtime/UniversalRendererRenderGraph.cs:1092`; `.../Runtime/RendererFeatures/ScreenSpaceAmbientOcclusion.cs:247`; `.../Runtime/RendererFeatures/Fog/VolumetricFogRendererFeature.cs:61`; `.../Runtime/RendererFeatures/ScreenSpaceReflectionRendererFeature/ScreenSpaceReflectionRendererFeature.cs:63`; `.../Runtime/ForwardLights.cs:659`, `:767`; `.../Runtime/Passes/ExposurePass.cs:45`
+- Overlaps: none found.
 
 ## Rejected
 
