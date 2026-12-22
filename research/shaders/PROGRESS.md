@@ -49,7 +49,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | ALG | findings/ALG.md | done, 27 findings (937eb05) |
 | PRF | findings/PRF.md | done, 30 findings (d47e6bb; RGP and roofline from search summaries) |
 | NUM | findings/NUM.md | done, 36 findings (bb54e0b; E2 = CPU float32/float16 emulation, scripts and output in num/) |
-| PRB | findings/PRB.md | running since 17:50Z (slot line "shader session: PRB compile-only probes"; remove it if the agent dies) |
+| PRB | findings/PRB.md | done (85bd260): F01-F09; slot line removed, lock released |
 
 ## How to resume
 

@@ -63,3 +63,7 @@ Collected from the domain reports; each findings file has its own open-questions
   16-bit manual page says "Uniform"; topics use "Unified". Outside-category lines still to fix later:
   `gpu-load.md` L5, L13, L15; `console.md` L31; `shaders-recipes.md` L28; `gpu-resident-drawer-conditions.md`
   L7; `mobile.md` L33; `vfx-data-assets-hlsl.md` L29.
+- PRB (85bd260, E4/E5 on 6000.7.1f1): two Unity bug candidates now confirmed, for Mark to decide on a
+  report: core RP `GPUSort` mis-sorts non-power-of-two counts above one group and odd counts (GPU run,
+  GTX 1080 Ti, D3D12; PRB-F08); the GPU Resident Drawer depth-pyramid kernel has no workgroup barriers in
+  its WebGPU output (PRB-F09). Unverified: `UNITY_OUT_OF_BOUNDS_BRANCH` on Vulkan (PRB-F05).
