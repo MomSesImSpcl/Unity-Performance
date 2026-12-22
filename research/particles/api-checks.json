@@ -1,0 +1,28 @@
+{
+  "target": "6000.7",
+  "date": "2026-12-22",
+  "languageVersion": "C# 9",
+  "snippetSha256": "11d39b845076e1b13c0f837e19c7de15d4b969d58eb5cf7b2addcc103baccf3d",
+  "compileChecks": [
+    {
+      "version": "6000.7.1f1",
+      "status": "passed",
+      "assembly": "UnityEngine.ParticleSystemModule.dll",
+      "scope": "Documented runtime fragment plus setup, module handles, sub-emitter registration, custom data, texture/mesh-render and prefab API harness.",
+      "runtimeExecuted": false
+    },
+    {
+      "version": "6000.6.11f1",
+      "status": "passed",
+      "assembly": "UnityEngine.ParticleSystemModule.dll",
+      "scope": "Documented runtime fragment plus setup, module handles, sub-emitter registration, custom data, texture/mesh-render and prefab API harness.",
+      "runtimeExecuted": false
+    }
+  ],
+  "editorAttempt": {
+    "version": "6000.7.1f1",
+    "status": "blocked",
+    "reason": "No valid Unity Editor license found; log reports exit 198. No completion file/screenshots."
+  },
+  "visuallyVerifiedEffects": 0
+}

@@ -1,0 +1,1359 @@
+{
+  "target": "Unity 6000.7; VFX Graph 17.7",
+  "retrieved": "2026-12-22",
+  "definitions": {
+    "inspected": "Relevant text/API/config inspected, with per-entry scope; not necessarily the complete site/project.",
+    "fetched": "Retrieved only; not treated as extracted evidence.",
+    "partial": "Only limited landing/outline content available.",
+    "unavailable": "Requested URL failed; replacements may be separate rows.",
+    "not-inspected": "Catalog follow-up; no evidence claims.",
+    "discovery-only": "Repository tree/metadata only."
+  },
+  "summary": {
+    "not-inspected": 111,
+    "partial": 2,
+    "inspected": 85,
+    "unavailable": 3,
+    "fetched": 10,
+    "discovery-only": 1
+  },
+  "sources": [
+    {
+      "url": "https://80.lv/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://80.lv/articles/making-zelda-like-vfx-with-unity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://80.lv/articles/shapeshifting-object-vfx-in-unity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://80.lv/articles/stylized-ship-damage-unity-vfx-breakdown",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://catlikecoding.com/unity/tutorials/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/",
+      "status": "partial",
+      "httpStatus": 200,
+      "canonicalUrl": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/",
+      "title": "Unity Pseudorandom Noise Tutorials",
+      "note": "Only tutorial-series landing text retrieved; no detailed implementation extracted."
+    },
+    {
+      "url": "https://danielilett.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://danielilett.com/2020-05-19-tut5-7-urp-rain/",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://danielilett.com/2020-05-19-tut5-7-urp-rain/",
+      "title": "Rain Puddles in VFX Graph and Shader Graph",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://danielilett.com/2020-06-14-tut5-8-urp-vfx-portal/",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://danielilett.com/2020-06-14-tut5-8-urp-vfx-portal/",
+      "title": "Million Particle Portals in Visual Effect Graph",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://danielilett.com/2022-03-05-tut5-23-botw-bomb/",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://danielilett.com/2022-03-05-tut5-23-botw-bomb/",
+      "title": "Zelda Breath of the Wild Remote Bomb in Shader Graph and VFX Graph",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://dennisse-pd.medium.com/creating-dust-particles-in-unity-3d-f8a59d871555",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.blender.org/api/current/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.blender.org/manual/en/latest/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.krita.org/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/class-particle-system",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/configuring-particles",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/activate-access",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity.com/en-us/engine/6000.7/script-reference/modules/unityengine-particlesystemmodule",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/Manual/class-TextureImporter.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AnimationCurve.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AssetDatabase.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Gradient.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Mesh.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ParticleSystem.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ParticleSystemRenderer.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Pool.ObjectPool_1.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/PrefabUtility.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/SerializedObject.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Texture2D.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/UnityEngine.ParticleSystemJobs.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysCollisionModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-collision-module",
+      "title": "Collision module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysColorBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-color-by-speed-module",
+      "title": "Color by Speed module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysColorOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-color-over-life-module",
+      "title": "Color over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysCustomDataModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-custom-data-module",
+      "title": "Custom Data module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysEmissionModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-emission-module",
+      "title": "Emission module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysExtForceModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-ext-force-module",
+      "title": "External Forces module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysForceOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-force-over-life-module",
+      "title": "Force over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysInheritVelocity.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-inherit-velocity",
+      "title": "Inherit Velocity module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysInheritVelocityModule.html",
+      "status": "unavailable",
+      "httpStatus": 404,
+      "canonicalUrl": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysInheritVelocityModule.html",
+      "title": "Unity - Manual: Unity Manual",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysLifetimeByEmitterSpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-lifetime-by-emitter-speed-module",
+      "title": "Lifetime by Emitter Speed module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysLightsModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-lights-module",
+      "title": "Lights module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysLimitVelOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-limit-vel-over-life-module",
+      "title": "Limit Velocity over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysMainModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-main-module",
+      "title": "Main module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysNoiseModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-noise-module",
+      "title": "Noise module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysRendererModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-renderer-module",
+      "title": "Renderer module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysRotBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-rot-by-speed-module",
+      "title": "Rotation by Speed module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysRotOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-rot-over-life-module",
+      "title": "Rotation over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysShapeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-shape-module",
+      "title": "Shape module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysSizeBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-size-by-speed-module",
+      "title": "Size by Speed module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysSizeOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-size-over-life-module",
+      "title": "Size over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysSubEmitModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-sub-emit-module",
+      "title": "Sub Emitters module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysTexSheetAnimModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-tex-sheet-anim-module",
+      "title": "Texture Sheet Animation module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysTrailsModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-trails-module",
+      "title": "Trails module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysTriggersModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-triggers-module",
+      "title": "Triggers module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysVelOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.6/manual/visual-effects/particle-systems/particle-system-modules/part-sys-vel-over-life-module",
+      "title": "Velocity over Lifetime module reference • Particle System module component reference • 6000.6 • Unity Editor",
+      "note": "Compatibility comparison of module property tables; not a runtime test."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/ChoosingYourParticleSystem.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/choosing-your-particle-system",
+      "title": "Choosing your particle system solution • Particle effects • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-LineRenderer.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/lines-trails-billboards/rendering-lines/class-line-renderer",
+      "title": "Line Renderer component reference • Drawing lines • 6000.7 • Unity Editor",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-ParticleSystemForceField.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/configuring-particles/class-particle-system-force-field",
+      "title": "Particle System Force Field component reference • Configuring particles • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-TextureImporter.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/textures/textures-reference/class-texture-importer",
+      "title": "Texture Import Settings window reference • Textures reference • 6000.7 • Unity Editor",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysCollisionModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-collision-module",
+      "title": "Collision module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysColorBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-color-by-speed-module",
+      "title": "Color by Speed module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysColorOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-color-over-life-module",
+      "title": "Color over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysCustomDataModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-custom-data-module",
+      "title": "Custom Data module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysEmissionModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-emission-module",
+      "title": "Emission module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysExtForceModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-ext-force-module",
+      "title": "External Forces module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysForceOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-force-over-life-module",
+      "title": "Force over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysInheritVelocity.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-inherit-velocity",
+      "title": "Inherit Velocity module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysInheritVelocityModule.html",
+      "status": "unavailable",
+      "httpStatus": 404,
+      "canonicalUrl": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysInheritVelocityModule.html",
+      "title": "Unity - Manual: Unity Manual",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysLifetimeByEmitterSpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-lifetime-by-emitter-speed-module",
+      "title": "Lifetime by Emitter Speed module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysLightsModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-lights-module",
+      "title": "Lights module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysLimitVelOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-limit-vel-over-life-module",
+      "title": "Limit Velocity over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysMainModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-main-module",
+      "title": "Main module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysNoiseModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-noise-module",
+      "title": "Noise module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysRendererModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-renderer-module",
+      "title": "Renderer module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysRotBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-rot-by-speed-module",
+      "title": "Rotation by Speed module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysRotOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-rot-over-life-module",
+      "title": "Rotation over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysShapeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-shape-module",
+      "title": "Shape module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysSizeBySpeedModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-size-by-speed-module",
+      "title": "Size by Speed module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysSizeOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-size-over-life-module",
+      "title": "Size over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysSubEmitModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-sub-emit-module",
+      "title": "Sub Emitters module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysTexSheetAnimModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-tex-sheet-anim-module",
+      "title": "Texture Sheet Animation module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysTrailsModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-trails-module",
+      "title": "Trails module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysTriggersModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-triggers-module",
+      "title": "Triggers module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysVelOverLifeModule.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/part-sys-vel-over-life-module",
+      "title": "Velocity over Lifetime module reference • Particle System module component reference • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysVertexStreams.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shader-built-in-birp/shader-standard-particle-shaders/custom-data-streams-particle-systems/part-sys-vertex-streams",
+      "title": "Particle System custom vertex streams in the Built-In Render Pipeline • Custom data streams in Particle Systems in the Built-In Render Pipeline • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AnimationCurve.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/animationcurve",
+      "title": "AnimationCurve • UnityEngine • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetDatabase.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/assetdatabase",
+      "title": "AssetDatabase • UnityEditor • 6000.7 • Unity Editor",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Mesh.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/mesh",
+      "title": "Mesh • UnityEngine • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticlePhysicsExtensions.GetTriggerParticles.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlephysicsextensions/gettriggerparticles",
+      "title": "GetTriggerParticles • ParticlePhysicsExtensions • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem",
+      "title": "ParticleSystem • UnityEngine • 6000.7 • Unity Editor",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.IsAlive.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem/isalive",
+      "title": "IsAlive • ParticleSystem • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.MinMaxCurve.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem/minmaxcurve",
+      "title": "ParticleSystem.MinMaxCurve • ParticleSystem • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.MinMaxGradient.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem/minmaxgradient",
+      "title": "ParticleSystem.MinMaxGradient • ParticleSystem • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.Stop.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem/stop",
+      "title": "Stop • ParticleSystem • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.SubEmittersModule.AddSubEmitter.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem/subemittersmodule/addsubemitter",
+      "title": "AddSubEmitter • ParticleSystem.SubEmittersModule • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PrefabUtility.SaveAsPrefabAsset.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/prefabutility/saveasprefabasset",
+      "title": "SaveAsPrefabAsset • PrefabUtility • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/RectTransformUtility.ScreenPointToLocalPointInRectangle.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/recttransformutility/screenpointtolocalpointinrectangle",
+      "title": "ScreenPointToLocalPointInRectangle(RectTransform, Vector2, Camera, out Vector2) • RectTransformUtility • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Texture2D.SetPixels.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/texture2d/setpixels",
+      "title": "SetPixels • Texture2D • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Undo.RegisterCreatedObjectUndo.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/undo/registercreatedobjectundo",
+      "title": "RegisterCreatedObjectUndo(Object, string) • Undo • 6000.7 • Unity Editor",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.7/manual/particles-unlit-shader.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/reference/particles-unlit-shader",
+      "title": "Particles Unlit shader material Inspector window reference for URP • Shader Material Inspector window reference for URP • 6000.7 • Unity Editor",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html",
+      "title": "Shader Graph | Shader Graph | 17.7.0 ",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.shadergraph@latest/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html",
+      "title": "Visual Effect Graph | Visual Effect Graph | 17.7.0 ",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/Operator-MainCamera.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/Operator-MainCamera.html",
+      "title": "Main Camera Operator | Visual Effect Graph | 17.7.0 ",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/sample-content.html",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/sample-content.html",
+      "title": "Visual Effect Graph Sample Content | Visual Effect Graph | 17.7.0 ",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/System-Requirements.html",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/System-Requirements.html",
+      "title": "Requirements and compatibility | Visual Effect Graph | 17.7.0 ",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@latest/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://gamedevbeginner.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/cgr71ii/UnityParticleSystemBasicFire",
+      "status": "discovery-only",
+      "revision": "c23cc5ba43a5f1c80228d1bd5246400423ce3038",
+      "note": "Tree inspected; implementation is a binary unitypackage, not opened. No settings extracted."
+    },
+    {
+      "url": "https://github.com/Cyanilux",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/daniel-ilett",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Far-From-Here-studio/HDRP-ShurikenVFX-Library",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/keijiro",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/keijiro/KvantSpray",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Kodrin/VFX-Essentials",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/mob-sakai/ParticleEffectForUGUI",
+      "status": "inspected",
+      "revision": "d3d52f0ba9eff5e170cbea967154709965d1d61e",
+      "note": "UIParticleRenderer mesh bake/CanvasRenderer/MaskableGraphic path and MIT license inspected."
+    },
+    {
+      "url": "https://github.com/MomSesImSpcl/Unity-Performance",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/ronja-tutorials",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/sideeffects/SideFXLabs",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "6000.7/staging: VFX 17.7.0 package.json and package documentation."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/GettingStarted.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/Operator-LoadCameraBuffer.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/Operator-MainCamera.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/Operator-SampleCameraBuffer.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/sample-content.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/Documentation~/System-Requirements.md",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/6de268e9fa9bf600de3ffa992d780c231f32915e/Packages/com.unity.visualeffectgraph/package.json",
+      "status": "inspected",
+      "revision": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+      "note": "Package source documentation; availability, pipeline conditions, operators or templates."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.visualeffectgraph/Documentation~/sample-content.md",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.core/ShaderLibrary",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.high-definition",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.universal",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.universal/Shaders",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.shadergraph",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.visualeffectgraph",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/UnityCsReference",
+      "status": "inspected",
+      "revision": "ad217d703412b7fc341f2eba4d91c89ccfc923e2",
+      "note": "ParticleSystemModules bindings at 6000.7.1f1; API declarations, not native simulation."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/UnityCsReference/tree/master/Modules/ParticleSystem",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/Unity-Technologies/VisualEffectGraph-Samples",
+      "status": "inspected",
+      "revision": "bcd800405c1b019654a0af3b4b8bd68fec590b4b",
+      "note": "6000.0.23f1 BonFire graph labels, project version and license; not graph playback or full texture reconstruction."
+    },
+    {
+      "url": "https://github.com/UnityTechnologies/ParticleFeatures_2018.3",
+      "status": "inspected",
+      "revision": "5b597f3f9a536f50189e8045e0b85ec4abde6366",
+      "note": "2018.3.0b11 TorchEffect prefab, materials and texture metadata GUID chain; no Unity import/playback."
+    },
+    {
+      "url": "https://github.com/Yrtna/ParticleShowcase_unity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://github.com/ZeroDark-0/2D_Effects_Using_Particle_Systems",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://glennmurphy.weebly.com/fire-particle-tutorial.html",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://iquilezles.org/articles/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://iyarweb.wordpress.com/2018/03/02/introduction-to-unity-particle-systems/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx?version=6.0",
+      "status": "partial",
+      "httpStatus": 200,
+      "canonicalUrl": "https://learn.unity.com/course/creative-core-vfx?version=6.0",
+      "title": null,
+      "note": "Course outline retrieved; lessons/videos/project settings not inspected."
+    },
+    {
+      "url": "https://learn.unity.com/pathway/creative-core/unit/creative-core-vfx?version=6.3",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/tutorial/introduction-to-the-vfx-graph-unity-2018-4-lts",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/tutorial/particle-systems-emissions-1",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://learn.unity.com/tutorial/simulating-weather-with-the-vfx-graph-unity-2018-lts",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://medium.com/@cluster_official/making-fireworks-fly-with-the-particle-system-230135891753",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://medium.com/@cluster_official/using-particles-to-make-it-rain-in-the-world-8c7431745656",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/free-vfx-unity-magicslashvfx-by-renzo-solorzano-vfx-2/25737",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/made-this-cross-slash-with-the-unity-particle-system/25569",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/sword-slash-in-unity/11830",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://realtimevfx.com/t/sword-slash-in-unity/11830",
+      "title": "Sword Slash in Unity - Real Time VFX",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://realtimevfx.com/t/sword-slash-in-unity/11830.json",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://realtimevfx.com/t/sword-slash-in-unity/11830.json",
+      "title": null,
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086",
+      "status": "fetched",
+      "httpStatus": 200,
+      "canonicalUrl": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086",
+      "title": "Waterfall Scene made with the help of Shader Graph - Real Time VFX",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086.json",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086.json",
+      "title": null,
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://realtimevfx.com/tag/particles",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/tag/tutorials",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://realtimevfx.com/tag/unity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://simonschreibt.de/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://simonschreibt.de/game-art-tricks/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://technology.riotgames.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://thebookofshaders.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://thebookofshaders.com/07/",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://thebookofshaders.com/07/",
+      "title": "The Book of Shaders: Shapes",
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://unity.com/blog",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://unity.com/blog/unity-6-vfx-graph-ebook",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://unity.com/glossary/vfx-graph",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://unity.com/how-to",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://unity.com/resources",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://vionixstudio.com/2023/07/04/rain-using-particle-system-in-unity/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.artstation.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.artstation.com/learning",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.cyanilux.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.cyanilux.com/tutorials/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.cyanilux.com/tutorials/soft-particles/",
+      "status": "unavailable",
+      "httpStatus": 404,
+      "canonicalUrl": "https://www.cyanilux.com/tutorials/soft-particles/",
+      "title": "404 Page not found | Cyanilux Shader Tutorials",
+      "note": "Retrieved; retrieval alone is not full content inspection."
+    },
+    {
+      "url": "https://www.gabrielaguiarprod.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.gdcvault.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.leagueoflegends.com/en-us/news/dev/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.ronja-tutorials.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.shadertoy.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.sidefx.com/docs/houdini/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.sidefx.com/products/sidefx-labs/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.vfxapprentice.com/",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.vfxapprentice.com/blog",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.vfxapprentice.com/blog/creating-vfx-style-guides-for-games",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://www.vfxapprentice.com/blog/creating-vfx-style-guides-for-games",
+      "title": null,
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://www.vfxapprentice.com/blog/the-soul-of-effects-what-is-timing-in-vfx",
+      "status": "inspected",
+      "httpStatus": 200,
+      "canonicalUrl": "https://www.vfxapprentice.com/blog/the-soul-of-effects-what-is-timing-in-vfx",
+      "title": null,
+      "note": "Relevant property tables, APIs or written technique sections inspected; not visual validation."
+    },
+    {
+      "url": "https://www.youtube.com/@BenCloward",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@Brackeys",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@CodeMonkeyUnity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@GabrielAguiarProd",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@GameDevGuide",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@Gdconf",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/@unity",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=0HKSvT2gcuk",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=3z3dmYaKNzU",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aU4QeozawHw",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=G0R7MIbX3MU",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=nlLow7DbKkY",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=oPUxv-zClNA",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=SrWrUN56UWU",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=XBRpdDeMmCk",
+      "status": "not-inspected",
+      "note": "Catalog entry; no settings or compatibility inferred."
+    }
+  ]
+}

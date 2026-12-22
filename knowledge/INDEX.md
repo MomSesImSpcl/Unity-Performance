@@ -28,6 +28,9 @@ Optional, only when the task is about them:
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
+- [particle-authoring](particle-authoring/INDEX.md): Unity 6.7 modules, art, assets, generation, troubleshooting
+- [particle-techniques](particle-techniques/INDEX.md): composable VFX building blocks
+- [particle-recipes](particle-recipes/INDEX.md): fire, weather, magic, combat, cosmic, UI effects
 - [packages](packages/INDEX.md): Unity packages; check before new systems
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.

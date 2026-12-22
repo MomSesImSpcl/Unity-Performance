@@ -26,5 +26,5 @@ Event payload limits, GPU events, GraphicsBuffers: [VFX Graph data and events](.
 - Shader Graph outputs: turn on Support VFX Graph in the Shader Graph's Graph Settings, then assign it to an output; per-particle values drive the shader. 2D Renderer: Shader Graph sprite sub-targets (Create > Shader Graph > URP) render particles as sprites.
 - Decals: decal outputs for impacts and footprints; URP needs the Decal renderer feature.
 - Smoke and fire: Lit output Material Type Six-Way Smoke Lit with two RGBA lightmap textures baked from six directions (Houdini, Blender, EmberGen).
-- Camera buffers: sample depth and color for GPU collisions or spawning on visible surfaces. Motion vectors work for opaque particles only in URP.
+- Camera buffers: [Main Camera buffer support](../vfx/particle-system-jobs-vfx-settings.md) needs SRP integration; verify URP access before using depth collisions or visible-surface spawning. Motion vectors work for opaque particles only in URP.
 - No compute shaders on the target device: use the Particle System instead.

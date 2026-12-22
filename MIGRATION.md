@@ -1,5 +1,22 @@
 # Skill structure migration
 
+## Particle creation library (2.18.0)
+
+Unity 6.7 authoring expansion: 24 module/art/asset/generation/troubleshooting
+topics, 10 reusable techniques, and 25 recipe-family topics plus shared recipe
+conventions. Three flat categories preserve the two-level index and existing
+3584 B topic / 2560 B category budgets. Performance topics remain authoritative;
+recipes classify values as suggestions with scale/camera assumptions.
+
+The shared area table routes named effects to matching recipes. Unrelated
+programming terms stay silent; assets still use the existing VFX entry point.
+`unity-authoring`, indexes and README link the new topics. The validator covers
+representative creation prompts, ambiguous programming prompts, replayed routing
+and recipe metadata; existing preservation checks are unchanged.
+
+Source revisions, sample inspection, API compilation, the blocked Unity playback
+attempt and remaining visual/platform gaps are in the [coverage report](research/particles/coverage.md).
+
 ## Unity 6.7 target
 
 - 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core

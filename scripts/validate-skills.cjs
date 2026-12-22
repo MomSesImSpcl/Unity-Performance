@@ -318,6 +318,60 @@ if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
+// Representative particle creation requests reach a specific recipe without opening the whole library.
+/** Creation prompts and the one recipe each must make discoverable. */
+const particleCases = [
+  ['Create a realistic campfire with smoke and embers', 'campfire'],
+  ['Create stylized rain with ground splashes', 'rain'],
+  ['Create a healing aura around a moving character', 'healing'],
+  ['Create an electricity effect between two moving targets', 'lightning'],
+  ['Create a portal with inward-moving spiral particles', 'portal'],
+  ['Create a reusable explosion with debris and smoke', 'explosion'],
+  ['Create a pixel-art landing dust effect', 'pixel-2d'],
+  ['Create a mobile-friendly waterfall', 'waterfall'],
+  ['Create a magical card reveal', 'card-reveal'],
+  ['Create a reward chest opening effect', 'rewards'],
+  ['Create coin particles that travel toward a UI counter', 'ui-collection'],
+  ['Create thruster exhaust that changes with vehicle speed', 'smoke-exhaust'],
+  ['Create confetti without external textures', 'confetti'],
+  ['Create a sword slash with a short ribbon', 'sword-slash'],
+  ['Create a stylized magical fireball with a spiral trail and an explosive impact for a mobile URP game', 'magic-projectile'],
+  ['Create underwater bubbles', 'liquids'],
+  ['Create a blizzard effect', 'snow-weather'],
+  ['Create falling leaves', 'ambient'],
+  ['Create a muzzle flash', 'muzzle-impact'],
+  ['Create a laser beam', 'beams'],
+  ['Create a shield ripple', 'shields'],
+  ['Create a disintegration effect', 'disintegration'],
+  ['Create an accretion disk', 'cosmic'],
+  ['Create fireworks with secondary bursts', 'fireworks'],
+];
+for (const [prompt, recipe] of particleCases) {
+  const context = runRoute('hooks/prompt-route.cjs', { prompt });
+  if (!context.includes(`${recipe}.md`)) errors.push(`particle routing: no ${recipe} for ${prompt}`);
+  const recipes = context.match(/particle-recipes[\\/][\w-]+\.md/g) || [];
+  if (recipes.length > 2 || context.includes(path.join('particle-recipes', 'INDEX.md'))) errors.push(`particle routing: too broad for ${prompt}`);
+}
+/** Programming requests with ambiguous words must not route to particle recipes. */
+const nonParticleCases = [
+  'Fix card validation in the payment portal',
+  'Implement a web portal with user authentication',
+  'Optimize cloud save and memory streams',
+  'Fix the healing calculation in Health.cs',
+  'Create a reward counter data model',
+];
+for (const prompt of nonParticleCases) {
+  if (/particle-(?:authoring|recipes|techniques)[\\/]/.test(runRoute('hooks/prompt-route.cjs', { prompt }))) errors.push(`particle routing: reacted to unrelated programming: ${prompt}`);
+}
+/** New recipe routing is still announced only once in the same session. */
+const firstParticle = runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Create a campfire' });
+if (!firstParticle.includes('campfire.md') || runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Create another campfire' })) errors.push('particle routing: once-per-session announcement failed');
+/** Recipe identity, evidence conventions and construction details stay discoverable. */
+const recipeFolder = path.join(K, 'particle-recipes');
+for (const file of (fs.existsSync(recipeFolder) ? fs.readdirSync(recipeFolder) : []).filter(f => !['INDEX.md', 'reading-recipes.md'].includes(f))) {
+  const text = read(path.join(recipeFolder, file));
+  if (!/^ID: fx\.[a-z0-9-]+\./m.test(text) || !text.includes('[Conventions](reading-recipes.md)') || !text.includes('Sources:')) errors.push(`particle recipe: missing identity, conventions or sources: ${file}`);
+}
 /** The authoring areas module. */
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
