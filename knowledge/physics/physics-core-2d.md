@@ -1,6 +1,6 @@
 ## Physics Core 2D (`Unity.U2D.Physics`)
 
-Box2D v3 world API: struct handles over native memory, separate from Rigidbody 2D and Collider 2D ([Rigidbody 2D](physics-2d-bodies.md)). Its components (Physics Pose, Area, Constraint, Simulation) come from the Editor-bundled package `com.unity.2d.physics`. Unity says it performs better than Rigidbody 2D and Collider 2D, without figures; our comparison is pending, so pick by features, not speed.
+Box2D v3 world API: struct handles over native memory, separate from Rigidbody 2D and Collider 2D ([Rigidbody 2D](physics-2d-bodies.md)). Its components (Physics Pose, Area, Constraint, Simulation) come from the Editor-bundled package `com.unity.2d.physics`. It is the measured 2D physics pick ([comparison](physics-2d-bodies.md)).
 
 - **Definitions first**: set a world, body or shape definition before creating it; setting properties afterwards costs extra CPU. Pass definitions (large structs) with `in` or `ref`. Many identical objects: `CreateBodyBatch`/`CreateShapeBatch`, `Destroy*Batch`; batch setters (`SetBatchGeometry`) cut round-trips.
 - **Dispose results**: batch creation, queries and `PhysicsComposer` return a `NativeArray` (or `ReadOnlySpan`) the caller disposes (`using`); `NativeArray<T>.Filter()` is an allocation-free, Burst-compatible view over it.

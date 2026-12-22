@@ -16,7 +16,7 @@ Open to check for built-in features.
 - [`com.unity.modules.hierarchycore`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.HierarchyCoreModule.html): Fast tree-node Hierarchy container.
 - [`com.unity.modules.imageconversion`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.ImageConversionModule.html): Texture to PNG/JPG/EXR/TGA.
 - [`com.unity.modules.imgui`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.IMGUIModule.html): Immediate-mode GUI, OnGUI.
-- [`com.unity.modules.jsonserialize`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.JSONSerializeModule.html): JsonUtility object/JSON conversion.
+- [`com.unity.modules.jsonserialize`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.JSONSerializeModule.html): JsonUtility object/JSON conversion; the JSON pick is System.Text.Json except for Unity-serializable objects read in place.
 - [`com.unity.modules.localizationruntime`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.LocalizationRuntimeModule.html): Built-in localization (`Unity.Localization`): locales, string and asset tables; on by default in new projects.
 - [`com.unity.modules.metalfx`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.MetalFXModule.html): Apple MetalFX spatial and temporal upscaling.
 - [`com.unity.modules.nvidia`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.NVIDIAModule.html): NVIDIA GPU features, DLSS.

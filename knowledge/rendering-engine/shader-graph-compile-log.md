@@ -1,6 +1,6 @@
 # Shader Graph tips and the compile log
 
-Variant stripping basics and Shader Graph rules: [GPU load](gpu-load.md). Tooling: [Project Auditor](../measurement/project-auditor.md).
+Variant stripping basics and Shader Graph rules: [GPU load](gpu-load.md). Tooling: [Project Auditor](../measurement/project-auditor-analyses.md).
 
 ## Shader Graph (only if GPU-bound)
 
@@ -18,7 +18,7 @@ Search for "Compiled shader" and "Compressed shader":
 - "total internal programs" is the variant count from `multi_compile` and `shader_feature` (the example shader: 482).
 - The game data holds roughly the sum of each API's compressed size. The example sums 0.14 + 0.12 + 0.20 + 0.15 = 0.61 MB.
 - At runtime Unity keeps that compressed data in memory, plus the uncompressed data of the graphics API in use (Metal in the example: 2.56 MB).
-- Variants actually used at runtime, and stripping: [Project Auditor](../measurement/project-auditor.md). Keyword types and build settings: [Shader build settings](shader-build-settings.md).
+- Variants actually used at runtime, and stripping: [Project Auditor](../measurement/project-auditor-analyses.md). Keyword types and build settings: [Shader build settings](shader-build-settings.md).
 - **Shader memory**: loading a scene loads every variant it references into CPU memory and by default decompresses them into a second buffer. Player > Shader Variant Loading caps chunk size and the decompressed chunks kept (default 0: no limit; `Shader.maximumChunksOverride` at runtime). Materials in several AssetBundles can each carry a copy of one shader: put shaders in one shared bundle loaded first.
 
 Sources: https://unity.com/resources/console-pc-game-performance-optimization-unity-6 (p59-p62), https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-use16bit-precision-in, https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reducing/shader-memory, https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reducing/avoid-shader-duplication

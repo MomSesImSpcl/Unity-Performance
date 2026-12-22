@@ -24,4 +24,4 @@ Refines the short hiding rule in [UI Toolkit performance](ui-toolkit.md): each w
 - **Reset each element before it returns to the pool**, and unregister its event callbacks first. A leftover callback can cause unexpected behavior and leaks when the element is reused.
 - Keep the number of visible elements low. Prefer `ListView`; a hand-made recycler should mirror it: observe container size with `GeometryChangedEvent`, compute child size from `VisualElement.layout`.
 
-Sources: https://docs.unity.com/en-us/engine/6000.6/manual/uitoolkits/uielements/uie-structure-ui/uie-best-practices-for-managing-elements
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-structure-ui/uie-best-practices-for-managing-elements

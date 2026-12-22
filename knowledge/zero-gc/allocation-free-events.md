@@ -30,6 +30,4 @@ RunDeferred(static (self, dmg) => self.Apply(dmg), this, damage);
 
 Pattern B's static listener list keeps its subscribers across Play sessions when domain reload is off: reset it ([static reset without domain reload](../csharp-rules/static-reset-no-domain-reload.md)).
 
-**`UnityEvent`**: with runtime listeners (`AddListener`) `UnityEvent<int>.Invoke` allocates nothing per call but cost 8.5x (Mono) and 7.4x (IL2CPP Master) a cached `Action<int>` with one listener (21.8 against 2.58 ns, 13.0 against 1.75 ns) and 4.3x and 4.6x with eight. Each `AddListener` allocates 33-113 B plus 65-164 B on the next `Invoke` (the execution list is rebuilt), each `RemoveListener` 287-322 B. Keep `UnityEvent` for Inspector wiring, not per-frame paths; persistent Inspector listeners not measured (with a static argument they box). Pattern C's deferred call stored as a generic struct (`Action<TState, TArg>`, state, argument) in an array allocates nothing per raise but was slower than both: 35.9 ns (Mono) and 22.7 ns (IL2CPP Master) per raise with one listener, 277 and 170 ns with eight (drained every 64 raises, Incremental GC on; cause not isolated, Incremental GC off not timed); use it only where deferral is the point.
-
-Figures: Windows x64 players (Unity 6.6, i7-5930K), one thread, field-like `event`.
+Measured costs (the pick: a cached `Action` or pattern A, R3 as the library; `UnityEvent`; pattern C's deferred call): [event costs](event-costs.md).

@@ -2,7 +2,7 @@
 
 ## Library adoption discipline (read this first)
 
-1. **Official before third-party**: if UnityEngine.Pool / Awaitable / Unity.Collections covers it, don't add a library.
+1. **Measured pick first**: where the [selection table](library-selection.md) names a measured pick for the job, use it, also over an official API (UniTask over `Awaitable`); the official API (UnityEngine.Pool, `Awaitable`, Unity.Collections) stays the default only where no measured pick exists or the measured gap is small.
 2. **AOT/IL2CPP compatibility is a hard gate**: exclude outright any library that depends on runtime Emit. A source-generator approach (compile-time generation) is a heuristic marker of AOT friendliness, not proof: it avoids reflection, but the IL2CPP limits (no `Reflection.Emit`, generics need compile-time instantiation) still apply.
 3. **Hot-path libraries must be source-controllable** (readable, modifiable, version-lockable); SDK-grade black boxes don't go on hot paths.
 4. Before adopting, run a **minimal benchmark** to verify the claimed zero allocation actually holds on your Unity version + IL2CPP: allocation checks of the [Unity Performance Testing package](../measurement/unity-performance-testing.md) or Test Framework in the Editor and in a Development IL2CPP player ([CI allocation assertions](ci-allocation-assertions.md)). [BenchmarkDotNet](../measurement/benchmarkdotnet.md) cannot verify it: its MemoryDiagnoser reads 0 B for allocating code on Unity's standalone Mono, it runs on Unity's Mono only (standalone, or in a Mono player with workarounds), and not on IL2CPP (0.15.8; 0.16.0-preview.2 by IL read) or Burst.

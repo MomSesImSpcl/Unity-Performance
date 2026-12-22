@@ -16,4 +16,4 @@ Open when adding VR, AR, hand tracking, headset or visionOS support.
 - [`com.unity.xr.interaction.toolkit`](https://docs.unity3d.com/Packages/com.unity.xr.interaction.toolkit@3.7/manual/index.html): Component-based VR/AR interactions, turning input events into 3D and UI interaction.
 - [`com.unity.xr.hands`](https://docs.unity3d.com/Packages/com.unity.xr.hands@1.10/manual/index.html): Hand tracking data API; needs a provider plug-in such as OpenXR to supply data.
 - [`com.unity.xr.compositionlayers`](https://docs.unity3d.com/Packages/com.unity.xr.compositionlayers@2.6/manual/index.html): Scene regions composited apart from normal 3D rendering, for sharper output.
-- [`com.unity.xr.legacyinputhelpers`](https://docs.unity3d.com/Packages/com.unity.xr.legacyinputhelpers@3.0/manual/index.html): Tracked Pose Driver and XR input bindings seeder, for the XR Plugin Framework migration.
+- [`com.unity.xr.legacyinputhelpers`](https://docs.unity3d.com/Packages/com.unity.xr.legacyinputhelpers@6.0/manual/index.html): Tracked Pose Driver and XR input bindings seeder, for the XR Plugin Framework migration.
