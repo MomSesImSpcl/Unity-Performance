@@ -15,3 +15,9 @@
 - **Managed Heap Utilization** splits the managed heap into live objects, empty heap space (freed or reserved at the last expansion) and VM memory.
 - A frequent leak: objects from an unloaded scene still referenced, so never collected. Find it with [two-snapshot comparison](memory-leak-snapshots.md).
 - Profiler Memory module: **GC Allocated In Frame** should be ~0 most frames; each spike is a frame to inspect. The counter exists only in the Editor and Development players, and in Play mode it counts all threads plus Editor-only samples and `EditorLoop` code, so it can exceed the CPU module's `GC.Alloc` number: read it in a Development player.
+- **Counters across Unity versions**: from 6.7, release builds on iOS, tvOS, visionOS and Web (UnityDefaultAllocator) report the reserved size in `Profiler.GetTotalAllocatedMemoryLong` and `GetTotalReservedMemoryLong`, and Android's App Committed Memory includes swapped memory: re-record baselines after a Unity upgrade.
+
+### Native allocators
+
+- **Settings**: Project Settings > Memory Settings or `-memorysetup-*` arguments set block sizes; `-log-memory-performance-stats` logs per-allocator peak use, overflow and fail counts at exit. Tune only from that report or a capture; size blocks to the frame peak, not the load peak. Unity calls 1-10 overflows per frame or a few hundred per load fine; a count growing with run length is a per-frame spill.
+- **Background job allocator** (`ALLOC_TEMP_JOB_ASYNC (Background)`) only grows: with its default 1 MB blocks concurrent loads can make it keep up to 512 MB until exit, and 256 KB blocks cap it at 128 MB (Unity's figures) with more heap fallbacks while loading. Check its reserved size after heavy loading.
