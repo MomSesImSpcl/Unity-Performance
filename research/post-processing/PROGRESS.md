@@ -22,6 +22,11 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
   hosted PDF, PPT or PPTX of a relevant paper or talk (no sign-in, a new empty scratchpad folder each, untrusted, read
   only); both GPU probe batches run: URP built-in effect costs and custom-technique A/B (GTX 1080 Ti, Development
   player, D3D12).
+- 2026-12-22 ~22:05Z, probes session (Mark's changed shared rules): probes follow the last section of the shared
+  checkpoint-rules.md, "Lock v2, adaptive rounds, no Mono players": timed blocks (GPU timer queries included) take the
+  exclusive cpu.lock and wait for build seats to empty; builds and compiles take build1.lock or build2.lock; 20 s gap after
+  any release; players IL2CPP or CoreCLR only. Unity slots are now 4; this session is queued for the first slot that frees
+  at or after ~23:30Z.
 
 ## Deliverables
 
