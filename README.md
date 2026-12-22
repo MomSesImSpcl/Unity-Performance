@@ -244,7 +244,7 @@ and Unity's `~` folders skipped), with its signature, `<summary>` text and
 `file:line`, and ranks them by BM25 keyword search over name, signature,
 summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
 (searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,
-such as a code-intel plugin, is installed) and reads the file.
+such as the `csharp-lsp` plugin of [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index#language-servers), is installed) and reads the file.
 
 - **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
   project, so it stays per machine and out of Git (Unity's `.gitignore` excludes
