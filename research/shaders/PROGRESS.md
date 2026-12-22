@@ -30,7 +30,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | 3 | Extracted techniques | research/shaders/findings/*.md, techniques list in audit.md | todo |
 | 4 | Rejected techniques | research/shaders/rejected.md | todo |
 | 5 | Unity 6.7 compatibility matrix | research/shaders/compatibility.md and knowledge topic | todo |
-| 6 | Shader knowledge category | knowledge/shaders/ | writing: W1 (compatibility, render state, Shader Graph, desktop, tile-based); W2/W3 after ALG, PRF, NUM |
+| 6 | Shader knowledge category | knowledge/shaders/ | W1 done (3ac5a53), W2 done (7a0b136), W3 (precision, arithmetic, control flow, correctness) and W4 (compute) running |
 | 7-15 | Rules: HLSL, ShaderLab, compute, architecture, platforms, Shader Graph, algorithms, correctness, profiling | knowledge/shaders/*.md | todo |
 | 16 | Indexes and routing | knowledge/INDEX.md, hooks/authoring-areas.cjs, skills | todo |
 | 17 | Validation results | PR body, this file | todo |
@@ -48,7 +48,7 @@ Status: in progress (phase 1, reading). Branch `shader-gpu-knowledge`, made from
 | MOB | findings/MOB.md | done, 39 findings (82e8a2d; some PowerVR and Unity text via WebFetch summaries) |
 | ALG | findings/ALG.md | done, 27 findings (937eb05) |
 | PRF | findings/PRF.md | done, 30 findings (d47e6bb; RGP and roofline from search summaries) |
-| NUM | findings/NUM.md | running |
+| NUM | findings/NUM.md | done, 36 findings (bb54e0b; E2 = CPU float32/float16 emulation, scripts and output in num/) |
 | PRB | findings/PRB.md | waiting: compile-only Unity probes need a free slot (all 3 held by the probes session at 17:12Z) |
 
 ## How to resume

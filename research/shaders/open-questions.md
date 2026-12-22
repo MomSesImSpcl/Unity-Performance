@@ -50,3 +50,12 @@ Collected from the domain reports; each findings file has its own open-questions
   confirm with a Unity probe before any bug report or knowledge claim.
 - How HLSLcc and the Metal backend treat `globallycoherent`; hidden counter behaviour on Metal and Vulkan;
   the Decoupled Fallback paper (SPAA 2025) unread (ALG).
+- More fix candidates (W1, W2, NUM): `authoring/shaders-shader-graph.md` (Branch node never skips work,
+  UGS-F20; "a Boolean keyword doubles variants", UGS-F21); `platforms/xr-multiview-tiles.md` (Render Graph
+  sets memoryless automatically, MOB-F03); `rendering-engine/urp-settings.md` (framebuffer fetch on D3D12
+  is Windows on Arm only, U67-F22); `platforms/mobile.md` ("compute shaders, which many mobile GPUs
+  lack"); `vfx/vfx-data-assets-hlsl.md` L29 (GLES 3.1 for compute, U67-F17); `gpu-load.md` "per vertex or
+  via a LUT" unconditional (NUM-F32, F33); `vfx/compute-particles-baked-vertex-animation.md` XorShift seed
+  needs a hash first (NUM-F07, F08); HLC-F13's `frac` fix is only partial (NUM).
+- NUM gaps: Persson 2013 deck unread (bot check); Enhanced Sphere Tracing abstract only; real fp16
+  transcendental rounding on GPUs; no GPU runs.
