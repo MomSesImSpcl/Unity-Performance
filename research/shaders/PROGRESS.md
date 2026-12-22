@@ -98,7 +98,7 @@ probes session messages when one frees. Then add the slot line and start agent R
 Brief: `PROBE2_BRIEF.md` (agent PR2, findings in `findings/PRB2.md`): `[WaveSize]`, DXC Vulkan layout,
 `WaveReadLaneFirst` overload, 64-bit atomics, `UNITY_OUT_OF_BOUNDS_BRANCH` on Vulkan, half literals,
 per-API `computeSubGroupSize`/GPU Recorder, ASTC decode strings, a time-boxed WebGPU run of the depth-pyramid
-race. Waiting for a Unity slot from the probes session. After PR2: fold results into topics, validators,
+race. STARTED 20:44Z (slot line "shader session: PR2 round-2 probes"; remove it if the agent dies; tell the probes session when PR2 ends). After PR2: fold results into topics, validators,
 push, update the PR body's gaps section.
 Merge order (Mark in this session, 2026-12-22): "Wait for probes, then merge". #103 stays open until PR2's
 results are folded in; then renumber to the next version after origin/main at that time (manifests, MIGRATION),
