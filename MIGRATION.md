@@ -7,7 +7,7 @@
   checklist, the compile path per graphics API (FXC, DXC, HLSLcc) with pragmas and `UNITY_DEVICE_SUPPORTS_*`
   keywords, feature support, correctness and numerics rules, ShaderLab render state, precision, arithmetic,
   approximations with error bounds, procedural math, control flow, GPU memory layout, texture sampling,
-  stages and interpolators, compute dispatch, synchronization and atomics, wave intrinsics with their
+  stages and interpolators, compute dispatch, groupshared memory, synchronization and atomics, wave intrinsics with their
   fallback, parallel algorithms and sorting, desktop and tile-based GPUs, Shader Graph performance,
   verification and code inspection. Rules state their bottleneck, conditions and counter-cases; figures
   only with a named source.
