@@ -7,7 +7,7 @@ Variant stripping basics and Shader Graph rules: [GPU load](gpu-load.md). Toolin
 - If the frame is CPU-bound, shader work will not raise the frame rate (it may still save battery on mobile). Check [CPU vs GPU bound](../measurement/cpu-vs-gpu-bound.md) first.
 - Unused features compile out automatically, so do not change defaults or connect nodes without need.
 - Convert properties that do not need to appear in the Inspector into in-line nodes. Use constants and combine scalar values before applying vectors.
-- Half precision can be set in the Output node when the result allows it. It helps only where the GPU runs 16-bit: by default `half` becomes `float` on non-mobile targets unless Player > Shader Precision Model is Unified (`min16float`); a `half` in a buffer still takes 32 bits, and HLSL `h` suffixes are ignored. Check for banding on a 16-bit device; keep world positions `float`.
+- Half precision can be set in the Output node when the result allows it. It helps only where the GPU runs 16-bit: by default `half` becomes `float` on non-mobile targets unless Player > Shader Precision Model is Unified (`min16float`; WebGPU stays 32-bit either way, 6000.7.1f1); a `half` in a buffer still takes 32 bits, and HLSL `h` suffixes are ignored. Check for banding on a 16-bit device; keep world positions `float`.
 - A graph not connected to the master node is removed at compile, so you can keep a small preview branch to iterate faster on a slow-compiling graph.
 - **Copy Shader** (context menu on the asset) gives HLSL boilerplate for hand optimization. It is a one-way operation.
 

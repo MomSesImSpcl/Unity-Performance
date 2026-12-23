@@ -4,7 +4,7 @@ Color framebuffer fetch: [URP settings](urp-settings.md).
 
 ## Tile-Only mode (tile-based GPUs)
 - **What**: Universal Renderer > Rendering > Tile-Only Mode keeps camera targets in tile memory; only the backbuffer color is stored to main memory. Lower bandwidth; can lower power use. Needs a tile-based GPU and an API with native render passes; all platforms except WebGL. Elsewhere it renders correctly with no bandwidth gain (desktop can use it for testing).
-- **Features that force a store (avoid)**: depth and opaque textures, TAA, MSAA, built-in post-processing, HDR, upscaling, dynamic resolution (the last two except on Android XR), IMGUI, subrectangle viewports, camera stacking. Deferred and Deferred+ keep the G-buffer and lighting on tile. Post-processing on tile: [Post-processing](post-processing.md).
+- **Features that force a store (avoid)**: depth and opaque textures, TAA, MSAA (a Tile-Only limit; tilers otherwise resolve MSAA on tile: [tile passes](../shaders/gpu-tile-based.md)), built-in post-processing, HDR, upscaling, dynamic resolution (the last two except on Android XR), IMGUI, subrectangle viewports, camera stacking. Deferred and Deferred+ keep the G-buffer and lighting on tile. Post-processing on tile: [Post-processing](post-processing.md).
 - **Check** passes in the Render Graph Viewer before enabling. Validation is on by default and throws on an incompatible pass; turn it off (Project Settings > Graphics > Render Graph > Enable Validity Checks) only when profiling a development build, because rendering can then silently leave the tile and raise bandwidth. Validation is stripped from release builds.
 
 ## Variable rate shading (URP)

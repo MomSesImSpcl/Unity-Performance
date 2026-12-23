@@ -1,5 +1,27 @@
 # Skill structure migration
 
+## Twenty-seventh follow-up: shaders, HLSL and GPU knowledge
+
+- 2.17.11: new optional category `knowledge/shaders/` (27 topics for Unity 6.7, one line in the top index,
+  nothing loaded for C# tasks): a GPU optimization ladder G0-G6 beside the CPU ladder, a shader review
+  checklist, the compile path per graphics API (FXC, DXC, HLSLcc) with pragmas and `UNITY_DEVICE_SUPPORTS_*`
+  keywords, feature support, correctness and numerics rules, ShaderLab render state, precision, arithmetic,
+  approximations with error bounds, procedural math, control flow, GPU memory layout, texture sampling,
+  stages and interpolators, compute dispatch, groupshared memory, synchronization and atomics, wave intrinsics with their
+  fallback, parallel algorithms and sorting, desktop and tile-based GPUs, Shader Graph performance,
+  verification and code inspection. Rules state their bottleneck, conditions and counter-cases; figures
+  only with a named source.
+- Routing: `hooks/authoring-areas.cjs` adds three areas: shader performance (`.shader`, `.hlsl`, `.cginc`,
+  `.raytrace`), compute shaders (`.compute`) and Shader Graph performance (`.shadergraph`,
+  `.shadersubgraph`), each with request words; the validator checks that a `.compute` edit names
+  `compute-dispatch.md`.
+- Research behind it in `research/shaders/` (sources, findings per domain with evidence levels, rejected
+  techniques, the Unity 6.7 compatibility matrix, compile-only probes on 6000.7.1f1, open questions).
+- Existing topics corrected where the research or a probe contradicts them (absolute rankings, async compute
+  on D3D12, Shader Graph Branch and keyword cost, the DXC path, GPU Resident Drawer conditions, Intel GPA end
+  of life, `half` precision, a WebGPU depth-pyramid issue and more): one line per change, with its finding,
+  in `research/shaders/fixes-applied.md`; three `gpu-load.md` hash locks updated.
+
 ## Twenty-sixth follow-up: Unity 6.7 target
 
 - 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
