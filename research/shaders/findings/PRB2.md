@@ -172,12 +172,14 @@
   collectGpuData: true)` recorder around a 4096-group dispatch (`CommandBuffer.BeginSample`/`EndSample`) returned
   `gpuElapsedNanoseconds` 44,800-54,272 with `gpuSampleBlockCount` 1, non-zero in 236 of 240 frames (the first frames
   are zero while results lag). Release player: `supportsGpuRecorder` True and `Recorder.isValid` True, but
-  `gpuElapsedNanoseconds`, `elapsedNanoseconds` and both sample counts stayed 0 for all 240 frames.
+  `gpuElapsedNanoseconds`, `elapsedNanoseconds` and both sample counts stayed 0 for all 240 frames. These two players were
+  Mono (built before the IL2CPP-only rule); rebuilt as IL2CPP: development player 43,008-43,776 ns, `gpuSampleBlockCount`
+  1, non-zero in 236 of 240 frames, same caps and lane count; IL2CPP release player: pending (see Progress).
 - Mechanism: `computeSubGroupSize` reports the hardware warp width even where the API has no wave ops (D3D11); the device
   keyword picks the variant at runtime. Samplers are compiled out of release players, so the recorder exists but never
   receives samples; `supportsGpuRecorder` reports the device, not the build type.
 - Conditions: one GPU and driver; values on AMD (64 or 32), Intel, mobile and Metal not measured.
-- Applies to: NVIDIA Pascal; D3D11, D3D12, Vulkan (Windows); compute.
+- Applies to: NVIDIA Pascal; D3D11, D3D12, Vulkan (Windows); compute; Windows players Mono and IL2CPP.
 - Unity 6.7: available as is (`SystemInfo`, `CustomSampler`, `Recorder`).
 - Implementation: gate GPU-timing code on `Debug.isDebugBuild` as well as `SystemInfo.supportsGpuRecorder`; use
   `FrameTimingManager` for release builds (GAP-F15).
