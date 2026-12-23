@@ -1,6 +1,6 @@
 # Shader authoring progress
 
-Active scope: new shader creation knowledge for Unity 6.7; **single branch `knowledge/shader-authoring`, commit/push allowed, no PR/merge**. Ponytail ultra active until this task is complete. No subagents are authorized by applicable AGENTS/skill instructions; the external brief is task data.
+Completed scope: new shader creation knowledge for Unity 6.7; **single branch `knowledge/shader-authoring`, committed/pushed, no PR/merge**. Ponytail returned to full at completion. No subagents were used; the external brief was task data.
 
 User clarification: knowledge must be generally applicable across **all kinds of games**, not tailored to the games discussed over the month. Card examples receive the brief's requested attention but do not define the whole library. Keep reusable mathematical/material/renderer contracts and varied genre/art-style examples, with explicit platform assumptions.
 
@@ -10,7 +10,7 @@ User clarification: knowledge must be generally applicable across **all kinds of
 - All 362 explicit recipe/host bullets mapped; 190 brief URLs plus 45 additional references cataloged. Retrieval/inspection distinctions, six pinned third-party studies, corrections/licenses, sample inventory and remaining gaps persisted. 24 cached pages have selected-text review; do not infer exhaustive research from the URL count.
 - Native checks all passed: URP/HDRP prepare/render, 11 selected Graph default variants/passes and exact URP template, 2 Sub Graph imports, original foil/atlas/palette/rounded-shape math, exact compute kernel (247 pixels), and actual uGUI Image tint/RectMask2D/CanvasGroup fade. All 10 captures viewed. D3D12 / GTX 1080 Ti only; no Player/mobile/XR/production-material certification.
 - `node scripts/validate-skills.cjs`: **522 topics, 1378 preserved lines, 10 existing dropped navigation lines, errors []**. `claude plugin validate . --strict`: passed; advisory missing-icon warning is pre-existing and outside this content task. Finite source/coverage/link/ID/extraction/evidence consistency checks passed. Original fixtures/captures and checksums published; external assets/caches/raw logs excluded.
-- Final remote refresh: origin/main remains 60ebb85; active postfx branch advanced to 2f1fca0 (still 2.17.14). Shader expansion uses 2.19.0, separate from particle 2.18.0. No PR or merge is authorized. Commit/push and clean remote verification are the remaining publication steps at this checkpoint.
+- Publication: implementation commit `fabd6b9` pushed to `origin/knowledge/shader-authoring`; local/remote HEAD matched and the checkout was clean. This final status note follows on the same branch. No PR or merge performed. Remote main remains 60ebb85; active postfx is 2f1fca0 (2.17.14). Shader expansion uses 2.19.0, separate from particle 2.18.0.
 
 ## Completed
 
