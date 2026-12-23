@@ -177,9 +177,45 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Applies to: URP 17.7; all GPUs and APIs.
 - Unity 6.7: built in.
 - Verify: captures at 10 m, f/2 with 50 mm and with 150 mm (`-v45sub dof`).
-- Evidence: E4 (source arithmetic); captures: see PRB-F11
+- Evidence: E4 (source arithmetic); captures: see PRB-F12
 - Sources: URP `Shaders/PostProcessing/BokehDepthOfField.shader` L32-45, L133-150, L196-232; `Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs` L90-125, L255-262; `Runtime/Overrides/DepthOfField.cs` L185-197
 - Overlaps: corrects the open question of PRB-F03 (DoF visibility).
+
+### PRB-F11: PP2 custom technique costs, GTX 1080 Ti, D3D12, 1080p and 4K internal
+- Topics: blur, compute, formats, architecture
+- Claim: GPU cost against no custom pass (camera post off), each variant including one final copy into the camera color:
+
+| Variant | 1080p, ms (range, pairs) | 4K internal, ms (range, pairs) |
+| :------ | :----------------------- | :----------------------------- |
+| Gaussian sigma 2, 9 point taps per axis, full size, RGBA16F | +0.160 (+0.155..+0.171, 5) | +0.544 (+0.531..+0.545, 5) |
+| same, 5 paired bilinear taps | +0.121 (+0.054..+0.127, 6) | +0.381 (+0.318..+0.396, 8) |
+| 9 taps, half size, RGBA16F | +0.078 (+0.072..+0.080, 5) | +0.233 (+0.220..+0.240, 5) |
+| 5 paired taps, half size | +0.073 (+0.054..+0.080, 5) | +0.204 (+0.192..+0.217, 5) |
+| 9 taps, full size, B10G11R11 | +0.176 (+0.086..+0.243, 7) | +0.475 (+0.459..+0.484, 5) |
+| 5 paired taps, full size, B10G11R11 | +0.125 (+0.112..+0.146, 5) | +0.330 (+0.313..+0.352, 5) |
+| 9 taps, half size, B10G11R11 | +0.084 (+0.075..+0.103, 5) | +0.223 (+0.158..+0.268, 8) |
+| 5 paired taps, half size, B10G11R11 | +0.065 (-0.312..+0.081, 7) | +0.182 (+0.173..+0.190, 5) |
+| Background blur: 15-tap Gaussian at half size | +0.126 (+0.114..+0.129, 5) | +0.296 (+0.286..+0.308, 5) |
+| Background blur: dual filter, 4 down, 4 up | +0.151 (+0.135..+0.155, 5) | +0.342 (+0.316..+0.379, 8) |
+| Background blur: Kawase, 5 passes at half size | +0.145 (+0.135..+0.162, 5) | +0.379 (+0.367..+0.392, 5) |
+| 15-tap Gaussian, two fragment passes, full size | +0.284 (+0.277..+0.291, 5) | +0.773 (+0.762..+0.788, 5) |
+| same, compute with groupshared tile (32x8 groups) | +0.343 (+0.334..+0.348, 5) | +0.991 (+0.982..+1.003, 5) |
+| same, compute, direct loads (8x8 groups) | +0.280 (+0.274..+0.289, 5) | +0.994 (+0.982..+1.002, 5) |
+| 4 copies, RGBA8 | +0.130 (+0.052..+0.138, 8) | +0.360 (+0.343..+0.365, 6) |
+| 4 copies, B10G11R11 | +0.123 (+0.106..+0.137, 5) | +0.373 (+0.354..+0.382, 5) |
+| 4 copies, RGBA16F | +0.180 (+0.174..+0.185, 5) | +0.586 (+0.537..+0.631, 8) |
+| 4 copies, RGBA32F | +0.596 (+0.593..+0.616, 5) | +2.187 (+2.179..+2.196, 5) |
+| Vignette, grain, chromatic aberration as 3 passes | +0.246 (+0.230..+0.327, 7) | +0.726 (+0.719..+0.743, 5) |
+| same, one fused pass | +0.120 (+0.116..+0.127, 5) | +0.331 (+0.316..+0.376, 8) |
+
+- Reading: pairing 9 taps into 5 saved 24% (1080p) and 30% (4K) at full size, little at half size where ranges touch at 1080p. Half size cost about half or less of full size. For a background blur of roughly similar radius, the 15-tap half-size Gaussian was the cheapest of the three, dual and Kawase tie at 1080p. Compute without groupshared tied with fragment at 1080p; fragment was 22% cheaper at 4K; the groupshared version never won with 15 taps. RGBA8 and B10G11R11 tie, RGBA16F costs about 1.5x, RGBA32F about 5-6x. Fusing three per-pixel effects cost about half of three passes.
+- Image checks (1080p, 8-bit): 9 vs 5 taps max 3 levels (RGBA16F), max 4 (B10G11R11); fragment, groupshared and direct compute bit-identical; Gaussian vs dual mean 8.8, vs Kawase mean 6.3 levels (similar radius, not the same image).
+- Conditions: the rig; interleaved A/B as PRB-F08; the scene leaves the GPU below full clock, so costs read high. Other sessions used the CPU at the start of a run (28% at 1080p, 61% at 4K); High performance power plan. Triangle vs quad from this build is void: the quad variant drew nothing (`_BlitScaleBiasRt` unset); rerun with the fixed build.
+- Applies to: desktop NVIDIA Pascal, D3D12; other vendors and tile-based GPUs can order these differently (compute and bandwidth above all).
+- Unity 6.7: n/a (custom passes).
+- Evidence: E5 (rig, `<scratchpad>/pp/b/il2cpp2`, logs `<scratchpad>/pp/out/pp2_1080.txt`, `pp2_4k.txt`, `chk2.txt`)
+- Sources: measurements above
+- Overlaps: none
 
 ## Measured and not measured
 
