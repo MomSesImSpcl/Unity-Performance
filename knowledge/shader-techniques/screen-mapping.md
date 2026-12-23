@@ -1,17 +1,57 @@
-# Sample the correct screen or camera-buffer region
+# Screen coordinates, camera color and screen-anchored patterns
 
-Unity 6.7. Screen position, normalized viewport UV, raster pixel coordinates and a source texture's UV are distinct. [Coordinate conventions](../shader-authoring/coordinates.md), [full-screen integration](../shader-authoring/fullscreen.md).
+Unity 6.7 / URP 17.7. Open for refraction, screen-space hatching or halftone, pixel-wide effects and full-screen passes. [Full-screen integration](../shader-authoring/fullscreen.md).
 
-For a homogeneous clip point, perspective division gives NDC XY = clip.xy/clip.w; the pipeline then maps conventions to normalized screen UV. A fragment SV_POSITION is already raster-space data and must not be divided again as though it were the vertex clip output. Orthographic and perspective paths should both use the target helpers.
+**On a mesh** (Opaque Texture enabled in the URP asset, material in the Transparent queue)
 
-**Graph**: Screen Position with its chosen mode supplies the expected UV/position form. Connect normalized screen coordinates to Scene Color/Scene Depth only in their supported stage/target. Fullscreen URP Sample Buffer, Source = Blit Source, instead reads the pass's actual image source. Screen Position Raw.w is not a universal eye-depth expression for every camera mode.
+```hlsl
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
-**HLSL**: use version-matched full-screen/blit vertex, screen-coordinate and sampling helpers. Apply source scale/bias, viewport scale and Y orientation exactly once. Use the actual source texel size for pixel offsets; Screen dimensions can differ from a scaled/intermediate render target. Stereo/texture-array sampling needs the pipeline's eye-aware texture/matrix path.
+float3 SceneBehind(float4 positionCS, float2 offsetPixels)  // positionCS = SV_POSITION, already in pixels
+{
+    float2 uv = GetNormalizedScreenSpaceUV(positionCS);      // no divide by w
+    float2 pixel = GetScaledScreenParams().zw - 1;           // size of one pixel
+    return SampleSceneColor(uv + offsetPixels * pixel);
+}
+```
 
-For a pixel-width effect use `offsetUV=offsetPixels*sourceTexelSize`. Depth-based offsets additionally need compatible depth units and projection. If the screen sample crosses a boundary, choose clamp, fallback or fade intentionally; avoid sampling arbitrary adjacent regions of an atlas/render target.
+**In a full-screen pass** the source is `_BlitTexture`, not the opaque texture:
 
-Scene-color capture time limits what exists in the source. URP's opaque texture excludes later transparent draws. A refraction effect cannot recover an off-screen object or hidden background that was never captured. A source containing an already-composited background also needs a deliberate alpha policy when drawn over that background again.
+```hlsl
+#include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"   // supplies Vert, Varyings
+float4 Frag(Varyings input) : SV_Target
+{
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    float2 uv = input.texcoord + _Offset.xy * _BlitTexture_TexelSize.xy;
+    return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);
+}
+```
 
-Verify with four colored corners, asymmetric text/arrows and a center grid, then resize/render-scale/stereo/camera-stack cases. A uniform image can hide Y flips, wrong eye, wrong viewport and double scale/bias. [Refraction](reflection-refraction.md), [depth](depth.md), [existing XR contract](../platforms/xr-shaders.md).
+**Pattern that stays on the object** (halftone, hatching): with pure screen UV the dots swim when the object moves. Subtract the projected pivot and correct the aspect:
 
-Sources: [Scene Color](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Scene-Color-Node.html), [URP Sample Buffer](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/URP-Sample-Buffer-Node.html).
+```hlsl
+float4 o = GetVertexPositionInputs(float3(0, 0, 0)).positionNDC;
+float2 q = (GetNormalizedScreenSpaceUV(positionCS) - o.xy / o.w)
+         * float2(_ScreenParams.x / _ScreenParams.y, 1) * o.w;   // * o.w: dots shrink with distance
+```
+
+Without `* o.w` the dots keep their screen size: 60 to 120 per screen height for halftone.
+
+**Graph**
+- **Screen Position**: Default = 0 to 1. Center = -1 to 1, not aspect-corrected. Tiled = aspect-corrected, already repeated. Pixel = pixels. Raw needs a divide by its W.
+- Scene behind a mesh: Scene Color with UV = Screen Position Default + offset.
+- Full-screen graph: **URP Sample Buffer**, Source Buffer **BlitSource**. Scene Color there shows the opaque copy without transparents and effects.
+
+**What the copy contains**: the opaque texture is taken before transparent objects, so other glass, particles and sprites are missing. The 2D Renderer never fills it: set Foremost Sorting Layer under Camera Sorting Layer Texture in its asset and sample `_CameraSortingLayerTexture` with the same screen UV. [2D Renderer asset](../2d/2d-renderer-asset-atlases.md).
+
+**What goes wrong**
+- Gray or black instead of the scene: Opaque Texture off, or the material is in the opaque queue.
+- Upside down or offset: hand-made UV from `_ScreenParams`; the helper handles render scale and flips.
+- Streaks at the screen border: the offset leaves 0 to 1. Fade it with `saturate(min(uv, 1 - uv) * 20)` per axis.
+- Ellipses instead of circles: missing aspect correction.
+- Outline width changes with the resolution: scale pixels by `_ScreenParams.y / 1080`.
+- XR: only one eye is right: use the macros above. [XR](../platforms/xr-shaders.md).
+
+[Refraction](reflection-refraction.md), [depth](depth.md).
+
+Sources: URP 17.7 `ShaderVariablesFunctions.hlsl`, `DeclareOpaqueTexture.hlsl`; core `Blit.hlsl`; [URP Sample Buffer](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/URP-Sample-Buffer-Node.html).

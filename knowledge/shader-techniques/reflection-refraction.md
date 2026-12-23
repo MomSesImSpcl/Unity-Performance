@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP 17.7. Open for glass, water, ice, gems, lenses, heat haze. V points from the surface to the camera; every reflect and refract call needs the **negated** V.
 
-**Reflection**: `R = reflect(-V, N)`. HLSL, with probes in Forward and Forward+: `GlossyEnvironmentReflection(R, posWS, roughness, 1, screenUV, true)` (keywords `_REFLECTION_PROBE_BLENDING`, `_REFLECTION_PROBE_BOX_PROJECTION`, `_REFLECTION_PROBE_ATLAS`, `_CLUSTER_LIGHT_LOOP`). Graph: View Direction → **Negate** → Reflection.In, then sub graph **SampleReflectionProbes** (sample Common; reflectVector, positionWS, smoothness) or Sample Cubemap. The Reflection Probe node is deprecated: in Forward+ and Deferred+ it returns only the sky.
+**Reflection**: `R = reflect(-V, N)`. HLSL, with probes in Forward and Forward+: `GlossyEnvironmentReflection(R, posWS, roughness, 1, screenUV, true)` (keywords `_REFLECTION_PROBE_BLENDING`, `_REFLECTION_PROBE_BOX_PROJECTION`, `_REFLECTION_PROBE_ATLAS`, `_CLUSTER_LIGHT_LOOP`). Graph: View Direction → **Negate** → Reflection.In, then sub graph **SampleReflectionProbes** (sample Feature Examples) or Sample Cubemap. The Reflection Probe node is deprecated: in Forward+ and Deferred+ it returns only the sky.
 
 **Refraction direction**: `refract(-V, N, 1 / 1.5)` when entering glass, 1.33 water, 1.31 ice, 2.42 diamond. HLSL returns 0 on total reflection. Graph **Refract**: Incident = Negate(View Direction), IOR Source 1, IOR Medium 1.5; on total reflection in mode Safe the output **Intensity** is 0, so test that and not the vector.
 

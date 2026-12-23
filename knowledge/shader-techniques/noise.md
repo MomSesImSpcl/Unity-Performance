@@ -1,24 +1,62 @@
 # Choose and combine noise fields
 
-Unity 6.7. Noise is a field with a dimension, seed, amplitude convention and coordinate domain. Import stored noise as linear data; a blue-noise texture is a sampling/error distribution, not interchangeable with smooth surface noise.
+Unity 6.7. Open for clouds, smoke, fire, marble, rust, cracks, organic motion. Copy-ready functions (`ValueNoise`, `GradientNoise`, `Voronoi`, `Fbm`, `HashInt2`; input = position in cells, output 0 to 1) are in ShaderNoise.hlsl: [templates](../shader-authoring/templates.md). Hash rules: [procedural math](../shaders/hlsl-procedural-math.md); `frac(sin(...))` differs between GPUs.
 
-| Field | Construction and appearance |
+| Look | Field |
 | --- | --- |
-| Value | Hash integer lattice corners; interpolate their scalar values with a smooth curve |
-| Gradient / Perlin | Dot corner gradient vectors with local displacement, then interpolate; implementations differ in range |
-| Simplex | Gradient noise on simplex cells; do not assume the same normalization or period as Perlin |
-| Voronoi / Worley | Distances to seeded feature points; F1 cells, F2-F1 borders; search enough neighbor cells for the chosen jitter |
-| fBm | Sum scaled octaves; divide by accumulated amplitude when a normalized sum is required |
-| Turbulence / ridges | Sum absolute signed noise, or powers of `1-abs(n)`; remap the source range first |
-| Domain warp | Evaluate `n(p+strength*warp(p))`; frequency and warp amplitude are separate controls |
-| Curl | Curl of a differentiable vector potential, or in 2D `(dPsi/dy,-dPsi/dx)`; use analytic/finite differences, not random direction claims |
+| Soft blobs, stains, fog | Value or Gradient, 3 to 5 octaves |
+| Cells, scales, pebbles, foam | Voronoi F1 (distance to the nearest point) |
+| Cracks, veins, leaf ribs | Voronoi F2 - F1: `1 - smoothstep(0, 0.06, v.y - v.x)` |
+| Lightning, ridges, marble veins | `pow(1 - abs(2 * n - 1), 4)` |
+| Smoke, liquid, wood | domain warp |
+| Swirling motion of UVs or particles | curl |
 
-**Graph:** Simple Noise, Gradient Noise or Voronoi at a documented UV scale → optional Remap → color ramp/mask. fBm: independent noise nodes at increasing frequencies and decreasing amplitudes → weighted Add → Divide amplitude sum. A Sub Graph makes the octave contract explicit. Node algorithms/ranges must match a Custom Function if both paths should agree; similarly named noise is not proof of equivalence.
+**Octaves** (each one twice as fine, half as strong). Divide by the sum of the weights, otherwise three octaves with 0.5, 0.25, 0.125 end at 0.875 and thresholds shift with the octave count.
 
-**HLSL composition:** `sum += amplitude*Noise(p*frequency)` in a bounded octave loop; update frequency/lacunarity and amplitude/gain. Select a tested, appropriately licensed base function or stored texture. For animated noise use a genuine 3D/4D field or blend/advect fields deliberately; adding time to both 2D axes merely translates it. Periodic wrapping requires a periodic algorithm or a seamless texture, not Fraction before nonperiodic noise.
+```hlsl
+float FbmNoise(float2 p, int octaves)
+{
+    float sum = 0, total = 0, weight = 1;
+    for (int i = 0; i < octaves; i++)
+    {
+        sum += weight * ValueNoise(p); total += weight; weight *= 0.5;
+        p = float2(1.6 * p.x - 1.2 * p.y, 1.2 * p.x + 1.6 * p.y) + 17.3;  // x2 and turned: hides the grid
+    }
+    return sum / total;                                                    // 0..1, most values 0.2 to 0.8
+}
 
-**Normals:** finite differences of height h use a declared texel/world step, e.g. slopes from `h(p+dx)-h(p-dx)`; construct the normal in the same basis as the receiving surface. For continuous fields analytical derivatives avoid an arbitrary finite step. [Normals](normals.md).
+float Warped(float2 p, float strength)          // 0 plain, 1 smoke, 3 marble
+{
+    float2 w = float2(FbmNoise(p, 3), FbmNoise(p + 5.2, 3)) - 0.5;
+    return FbmNoise(p + w * strength, 4);
+}
 
-Artistic starts: 3 octaves, gain 0.5, lacunarity 2 are examples, not measured universal settings. Fade unresolved octaves, keep time/positions bounded and test compression/seams. Baked textures, a single procedural octave and animated 3D noise are different quality/asset choices. [Existing arithmetic/precision rules](../shaders/shader-numerics.md).
+float2 Curl(float2 p)                           // flow without sources: swirls, never piles up
+{
+    float e = 0.05;
+    return float2(ValueNoise(p + float2(0, e)) - ValueNoise(p - float2(0, e)),
+                  ValueNoise(p - float2(e, 0)) - ValueNoise(p + float2(e, 0))) / (2 * e);
+}
+```
 
-Sources: [Book of Shaders noise](https://thebookofshaders.com/11/), [fBm](https://thebookofshaders.com/13/), [NoiseShader](https://github.com/keijiro/NoiseShader) (check component license before reuse).
+**Stretch before use**: octaves average out, so black and white never appear. `saturate((n - 0.25) / 0.5)`, or `smoothstep(0.4, 0.6, n)` for clear shapes.
+
+**Graph nodes: scale and real range**
+
+| Node | Scale | Values | Remap In Min Max |
+| --- | --- | --- | --- |
+| Simple Noise | already 3 octaves; largest blobs = Scale / 4 per UV. Default 500 is far too fine, start 20 to 40 | maximum 0.875, 98 % in 0.17 to 0.70 | (0.15, 0.75) |
+| Gradient Noise | cells per UV, default 10 | -0.08 to 1.07, 98 % in 0.05 to 0.96 | (0.1, 0.9), Saturate |
+| Voronoi | Cell Density 5; Angle Offset 2 | Out: F1, 0 to about 0.9 | (0, 0.8) |
+
+Voronoi has no border output; its Cells output is a flat value per cell, at Angle Offset 2 only 0.5 to 1. For cracks use the HLSL function. 3D noise in a graph needs a Custom Function.
+
+**Animation**: adding time to both axes only slides the picture. Changing in place: 3D noise `ValueNoise(float3(p, time * 0.3))`, or two layers moving in different directions and multiplied. Voronoi: animate Angle Offset.
+
+**Seamless tile**: take the lattice cell modulo the period before hashing. `frac` of the input shows a cut.
+
+**What goes wrong**: gray soup (stretch missing); square grid visible (one octave, no turn); flicker in the distance (noise finer than 2 pixels, fade it); stored noise too dark (texture imported as sRGB).
+
+[Masks](masks.md), [erosion](erosion.md), [normals from noise](normals.md).
+
+Sources: Shader Graph 17.7 `SimpleNoiseNode.cs`, `GradientNoiseNode.cs`, `VoronoiNode.cs` (ranges evaluated from their code); [fBm](https://thebookofshaders.com/13/).

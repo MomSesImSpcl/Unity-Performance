@@ -1,23 +1,52 @@
 # Construct antialiased procedural shapes
 
-Unity 6.7. Let p be centered 2D coordinates in equal physical/local units; signed distance d is negative inside. Supply aspect-correct dimensions first. Pixel radii and UV radii are different artistic controls.
+Unity 6.7. Open for circles, rings, rounded panels, borders, glows, reticles, markers without a texture. A signed distance d is negative inside, 0 on the edge and positive outside; fill, border, glow and shadow all come from the same d.
 
-| Shape | HLSL equation / contract |
-| --- | --- |
-| Circle | `d=length(p)-r`, r nonnegative |
-| Ring | `d=abs(length(p)-r)-halfWidth` |
-| Rounded box | `q=abs(p)-(halfSize-r)`; `d=length(max(q,0))+min(max(q.x,q.y),0)-r`; clamp r to [0,min(halfSize)] |
-| Segment/capsule | Project p-a onto b-a with t clamped to [0,1]; distance to `a+t*(b-a)` minus radius. For a=b use a circle |
-| Ellipse | `length(p/axes)-1` is an implicit field, not metric distance; it works for an antialiased boundary but needs care for uniform-width borders/ray steps |
+```hlsl
+float SdCircle(float2 p, float radius) { return length(p) - radius; }
+float SdRoundedBox(float2 p, float2 halfSize, float radius)   // halfSize includes the corners
+{
+    float2 q = abs(p) - (halfSize - radius);                  // radius at most the shorter half side
+    return length(max(q, 0)) + min(max(q.x, q.y), 0) - radius;
+}
+float SdSegment(float2 p, float2 a, float2 b, float radius)   // line with round ends
+{
+    float2 pa = p - a, ba = b - a;
+    return length(pa - ba * saturate(dot(pa, ba) / max(dot(ba, ba), 1e-8))) - radius;
+}
+float SdfFill(float d) { return saturate(0.5 - d / max(fwidth(d), 1e-5)); }  // one pixel soft edge
+```
 
-**Fragment antialiasing**: `aa=max(fwidth(d),epsilon)`; `fill=saturate(0.5-d/aa)`. In Graph, use the matching math nodes and DDX/DDY/Fwidth path or a Custom Function. For a rounded box: Abs → Subtract (halfSize-radius); Maximum with 0 → Length, plus Minimum(Maximum(q.x,q.y),0), then Subtract radius. Connect the resulting fill to Alpha/mask, not directly to an opaque shader expecting transparency.
+The same functions are in ShaderNoise.hlsl: [templates](../shader-authoring/templates.md).
 
-A border can use a distance band, e.g. `abs(d)-halfStrokeWidth`, with the same antialiasing. Keep width in the field's units; an arbitrary implicit field does not guarantee a metric border. Resizing UI should refresh dimensions and retain the intended radius/stroke convention.
+**Everything from one distance**
 
-Construct [polygons, stars, arcs and Bezier strokes](polygon-shapes.md) from declared segment/angle fields. State whether it is a true/conservative distance, approximate field or binary mask. A polar star mask is artwork, not automatically safe for sphere tracing.
+```hlsl
+float2 p = (uv - 0.5) * _RectSize.xy;                         // UI units, pixels or meters: circles stay round
+float d = SdRoundedBox(p, _RectSize.xy * 0.5 - _Glow, _Radius);  // leave room for the glow
+float fill   = SdfFill(d);
+float border = SdfFill(abs(d + _Border * 0.5) - _Border * 0.5);  // lies inside the edge
+float glow   = pow(saturate(1 - d / _Glow), 2) * (1 - fill);     // reaches 0 at distance _Glow
+float bevel  = saturate(1 + d / _Bevel) * fill;                  // 1 at the edge, 0 further inside
+float shadow = saturate(0.5 - SdRoundedBox(p - float2(3, -5), _RectSize.xy * 0.5 - _Glow, _Radius) / 12);
+```
 
-Use the installed Common UI SDF/Procedural Patterns examples to inspect shape interfaces and output fill/stroke masks. Composition operations and smoothing are [separate](sdf-composition.md). Derivatives are fragment-stage operations; compute/vertex paths need another antialiasing or coverage strategy.
+Start for a panel of 200 units: radius 20, border 3, glow 16, bevel 10. Ring: `abs(SdCircle(p, r)) - halfWidth`. Border of constant width on the screen, for any field: `saturate(0.5 * widthPixels + 0.5 - abs(d) / fwidth(d))`.
 
-Applications: UI controls, minimap markers, decals, reticles, magic circles and stylized surface patterns. Test tiny/large sizes, wide/tall rectangles, zero radius, thin strokes and camera/render-scale changes. [Existing sampling constraints](../shaders/texture-sampling.md).
+**Ellipse**: `length(p / axes) - 1` is not a distance: fill it with `SdfFill`, and use the pixel-width border above, otherwise the border is thicker on the long side.
 
-Sources: [Book of Shaders shapes](https://thebookofshaders.com/07/), [Ronja SDF basics](https://www.ronja-tutorials.com/post/034-2d-sdf-basics/), [17.7 UGUI samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-UGUI-Shaders.html).
+**Graph**
+- The nodes **Ellipse, Rectangle, Rounded Rectangle, Polygon, Rounded Polygon** return a finished 0 to 1 mask, not a distance. Border, glow and smooth merging are impossible with them. Polygon Width 0.5 reaches the corners to a quarter of the UV square.
+- Distances: sub graphs of the Shader Graph sample UGUI Shaders (folder Common, UI, SDFs): Rectangle, Pill, Star, Hexagon, Triangle. Outputs Fill, Stroke, SDF, SDFStroke; coordinates run from -1 to 1.
+- Own field: put the functions into a Custom Function node. `fwidth` = **DDXY** node; there is no node named Fwidth.
+
+**What goes wrong**
+- Ovals and uneven borders: p not multiplied by the size of the rectangle.
+- Glow or outline cut off in a straight line: the shape fills the quad to its edge; shrink it.
+- Blurred or jagged edge: fixed smoothstep width instead of `fwidth`.
+- Lines between tiles: `fwidth` jumps where `frac` or a branch cuts the coordinate; calculate it from the continuous p.
+- Shape wrong after resizing: the size property was not updated. [uGUI size](../shader-authoring/ui-canvas.md).
+
+[Stars, arcs, polygons](polygon-shapes.md), [merge and cut](sdf-composition.md).
+
+Sources: Shader Graph 17.7 `RoundedRectangleNode.cs`, `PolygonNode.cs`, sample `UI/SDFs`; [Ronja SDF basics](https://www.ronja-tutorials.com/post/034-2d-sdf-basics/).

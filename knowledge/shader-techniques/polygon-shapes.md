@@ -1,22 +1,64 @@
-# Polygon, star and curve fields
+# Stars, polygons, arcs and curves
 
-Unity 6.7. Complement [basic SDF shapes](sdf-shapes.md) with a reconstructible polygon boundary. Work in aspect-correct local units. A simple polygon must have ordered vertices, at least three nondegenerate edges and no self-intersections for the usual inside/outside interpretation.
+Unity 6.7. Open for stars, badges, gems, hexagons, arrows, radial progress, magic circles, curved lines. All functions return a distance in the unit of p, negative inside; border, glow and antialiasing come from [shapes](sdf-shapes.md). p is centered and has the aspect ratio removed.
 
-**Polygon distance algorithm (Graph Custom Function or HLSL):** initialize squared minimum distance to a large finite domain bound and inside=false. For every closed edge a→b:
+```hlsl
+// star with a tip at the top; inner = radius of the notches
+float SdStar(float2 p, float outer, float inner, float points)
+{
+    float sector = PI / points;
+    float angle = abs(frac(atan2(p.x, p.y) / (2 * sector) + 0.5) - 0.5) * 2 * sector; // fold to one edge
+    float2 q = length(p) * float2(sin(angle), cos(angle)) - float2(0, outer);
+    float2 e = inner * float2(sin(sector), cos(sector)) - float2(0, outer);
+    float dist = length(q - e * saturate(dot(q, e) / dot(e, e)));
+    return q.y * e.x - q.x * e.y > 0 ? dist : -dist;
+}
+// ring segment, symmetric around the top; halfAngle 0 to PI, round ends
+float SdArc(float2 p, float halfAngle, float radius, float halfWidth)
+{
+    p.x = abs(p.x);
+    float2 e = float2(sin(halfAngle), cos(halfAngle));
+    return (e.y * p.x > e.x * p.y ? length(p - e * radius) : abs(length(p) - radius)) - halfWidth;
+}
+```
 
-1. `e=b-a`; `t=saturate(dot(p-a,e)/dot(e,e))` for a nonzero edge.
-2. Update minimum with `dot(p-a-t*e,p-a-t*e)`.
-3. If `(a.y>p.y)!=(b.y>p.y)`, compute crossing X on that edge at p.y; toggle inside if p.x is left of the crossing. The condition ensures a nonzero vertical denominator; skip horizontal edges for this test.
-4. Return `sqrt(minimum)*(inside?-1:1)`. Fragment antialiasing uses fwidth of this field. Boundary equality needs a consistent policy.
+| Shape | Call, for a size of 1 |
+| --- | --- |
+| Five-point star | `SdStar(p, 0.45, 0.19, 5)`: 0.17 is the classic pentagram, 0.25 is chubby |
+| Regular polygon | `inner = outer * cos(PI / points)`: triangle 3, hexagon 6, tip at the top |
+| Badge, saw blade | 16 to 24 points, inner = 0.85 × outer |
+| Rounded corners | subtract 0.02 to 0.05 from the result |
+| Turn | rotate p first. [UV transforms](uv-transform.md) |
 
-This gives Euclidean distance to the finite polygon edges and a parity sign. It is not the same as a radial threshold field. Keep edge/vertex count bounded and account for degenerate repeated points before running it.
+**Radial progress**, clockwise from the top: `turn = frac(atan2(p.x, p.y) / TWO_PI)`; filled where `turn < _Fill`. Smooth edge: `saturate((_Fill - turn) / fwidth(length(p)) * TWO_PI * length(p))`; multiply with the ring's `SdfFill`. At 1 test `_Fill >= 1` on its own, otherwise a hairline stays at the top. Graph: Arctangent2 with A = X, B = Y.
 
-**Regular shapes:** generate vertex i at `radius*float2(cos(angle),sin(angle))` with `angle=rotation+2*pi*i/n`, n>=3. n=3 triangle, n=6 hexagon. For a simple concave star use 2*n alternating inner/outer radii (0<inner<outer), then the same segment/parity algorithm. A pentagram crossing itself needs a defined fill rule instead. Graph Polygon node is an alternative regular-polygon construction; inspect its radius/orientation/distance convention before using its output for width-sensitive borders.
+**Any polygon** with ordered corners:
 
-**Arcs/pies:** combine circle/ring coverage with a wrapped angular interval; explicit 0/full-turn endpoints avoid a zero-span ambiguity. Arc caps can be circles at the endpoint directions. Radius/angle are different units. **Bezier stroke:** evaluate quadratic `(1-t)^2*a+2*(1-t)*t*b+t*t*c` (or cubic equivalent) at bounded t intervals and take minimum capsule/segment distance. It is a polyline approximation; raise segmentation or use a tested analytic solver for tight curvature/thin strokes.
+```hlsl
+float SdPolygon(float2 p, float2 v[8], int count)
+{
+    float best = 1e10; bool inside = false;
+    for (int i = 0; i < count; i++)
+    {
+        float2 a = v[i], b = v[(uint)(i + 1) % (uint)count], e = b - a, w = p - a;
+        float2 r = w - e * saturate(dot(w, e) / dot(e, e));
+        best = min(best, dot(r, r));
+        if ((a.y > p.y) != (b.y > p.y) && w.x < w.y * e.x / e.y) inside = !inside;
+    }
+    return sqrt(best) * (inside ? -1 : 1);
+}
+```
 
-For UI/runes blend fill/stroke colors by these masks and keep the host's alpha/clip behavior. For sphere tracing a minimum segment distance with correct sign is useful, but arbitrary morphing/warping can destroy a conservative bound. [Composition](sdf-composition.md), [ray tracing limits](raymarching.md).
+**Curved line** (quadratic Bezier from a over c to b): `(1-t)*(1-t)*a + 2*(1-t)*t*c + t*t*b` at 16 values of t; take the minimum of `SdSegment` between neighbors. Taper it by mixing the radius with t; a running light is `exp(-abs(t - head) * 12)` with the t of the nearest segment.
 
-Verify corners, concave regions, horizontal edges, vertex hits, degenerate input and different scales. Baked SDF artwork is a simpler alternative. [Existing procedural math](../shaders/hlsl-procedural-math.md).
+**Magic circle**: two rings (radius 0.45 and 0.38, half width 0.005), a hexagon star (0.38, 0.22, 6), a second one turned by 30 degrees, 24 ticks `SdSegment` in repeated sectors, symbols on the ring from a texture with [polar UV](mapping.md). Turn the parts in opposite directions.
 
-Sources: [Book of Shaders shapes](https://thebookofshaders.com/07/), [Ronja SDF](https://www.ronja-tutorials.com/post/034-2d-sdf-basics/).
+**What goes wrong**
+- Points are rounded in the glow but sharp in the fill: normal for distances outside a corner.
+- Star lies on its side: atan2 arguments; here x comes first, so 0 is at the top.
+- Border thins out at the tips: a radial mask `length(p) < r(angle)` was used instead of a distance.
+- Graph **Polygon** node: returns a mask, no distance.
+
+[Merge and cut](sdf-composition.md), [patterns](patterns.md).
+
+Sources: formulas checked numerically against sampled outlines; [Ronja SDF](https://www.ronja-tutorials.com/post/034-2d-sdf-basics/).

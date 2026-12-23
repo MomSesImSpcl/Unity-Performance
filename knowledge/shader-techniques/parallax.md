@@ -47,7 +47,7 @@ float3 InteriorDir(float2 roomUV, float3 viewTS, float roomDepth)  // roomUV = u
 }
 ```
 
-Sample a room cubemap with it, or paint the walls: the component that is ±1 names the wall (z = 1 back, y = -1 floor), the other two are its UV; darken with `lerp(1, 0.4, dir.z * 0.5 + 0.5)`. Light on or off per room: hash of `floor(roomUV)`. The window frame uses the plain UV. Shipped: sub graph UVInteriorCubemap (Room Count, output Dir), graph InteriorCubemapping.
+Sample a room cubemap with it, or paint the walls: the component that is ±1 names the wall (z = 1 back, y = -1 floor), the other two are its UV; darken with `lerp(1, 0.4, dir.z * 0.5 + 0.5)`. Light on or off per room: hash of `floor(roomUV)`. The window frame uses the plain UV. Shipped in sample Feature Examples: UVInteriorCubemap, InteriorCubemapping.
 
 **What goes wrong**: layer moves the wrong way (sign, or tangents missing on the mesh); smearing at flat angles (raise the 0.25).
 

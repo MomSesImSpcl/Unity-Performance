@@ -34,7 +34,7 @@ The X projection is `zy`, not `yz`: with `yz` bricks and wood grain lie on their
 **Graph nodes and their differences**
 - **Polar Coordinates**: Out.x = distance × **2** × Radial Scale, Out.y = angle -0.5 to 0.5 × Length Scale, 0 at **+V**, running **clockwise**. Radius first, angle second.
 - **Triplanar**: Blend starts at 1, which looks washed out; use 4 to 8. Set Input Space; for normal maps set Type Normal, never blend the encoded colors. [Normals](normals.md).
-- Shipped sub graphs (Shader Graph sample Common): UVLatLong, UVTriplanar with UVTriplanarNormalTransform, UVSphereMap.
+- Shipped sub graphs (sample Feature Examples, folder Common): UVLatLong, UVTriplanar with UVTriplanarNormalTransform, UVSphereMap.
 
 Start values: rock and ground 0.3 to 1 tile per meter, a rune circle 6 to 12 symbols around.
 

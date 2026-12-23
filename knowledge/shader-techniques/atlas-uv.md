@@ -1,21 +1,40 @@
-# Keep local effects separate from packed sampling UVs
+# Local effects on atlas sprites
 
-Unity 6.7. Use local coordinates for a sprite/card/atlas cell's effect, and atlas coordinates for its texture lookup. The coordinate mapping must describe actual packing, trimming, rotation and geometry. [Sprite integration](../shader-authoring/sprites-atlases.md).
+Unity 6.7. Open when a sprite, icon or card needs a gradient, dissolve, outline, shine or distortion. The UV of a packed sprite covers only its part of the atlas, so an effect that uses it directly is cut, shifted or shows neighbors. Work in local 0 to 1 coordinates and convert back only for the texture sample.
 
-For a deliberately non-rotated rectangular cell with positive size s and offset o:
+```hlsl
+// _SpriteRect = (minU, minV, sizeU, sizeV) of the current sprite; (0,0,1,1) for a texture of its own
+float2 ToLocal(float2 uv)    { return (uv - _SpriteRect.xy) / _SpriteRect.zw; }
+float2 ToAtlas(float2 local) { return _SpriteRect.xy + local * _SpriteRect.zw; }
 
-`local=(atlasUV-o)/s`; `atlasUV=o+local*s`.
+float4 SampleSprite(float2 local)                          // transparent outside the sprite
+{
+    float2 texel = _MainTex_TexelSize.xy / _SpriteRect.zw; // one texture pixel in local units
+    float2 inside = step(0.5 * texel, local) * step(local, 1 - 0.5 * texel);
+    return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, ToAtlas(local)) * inside.x * inside.y;
+}
+```
 
-**Graph**: Subtract offset → Divide size produces local UV. Run masks, gradients or distortion there, then Multiply size → Add offset to sample the source. Expose one explicit rect vector and guard zero dimensions. This simplified rect mapping is not a general solution for tightly/rotationally packed sprites.
+Use: `local = ToLocal(uv)` → offset or distort `local` → `SampleSprite(local)`; gradients, noise and shine read `local` too. For pixel-sized effects and round shapes use sprite pixels: `px = local * _SpriteRect.zw * _MainTex_TexelSize.zw`.
 
-For a general affine UV mapping, establish a nondegenerate basis from actual mesh position/UV correspondence, then apply its inverse for local coordinates. A custom mesh can carry local UV separately. Bounds inferred from world axis-aligned Renderer.bounds do not rotate with the object and lose pivot/flip semantics; dynamic batching can also change the meaning of object-space input. Keep the project's measured renderer behavior in view.
+**Where the rect comes from**: a small C# component sets it whenever the sprite changes, also for animation frames. `UnityEngine.Sprites.DataUtility.GetOuterUV(sprite)` returns (minU, minV, **maxU, maxV**): subtract to get the size. Packing can differ between Edit Mode, Play Mode and Player, so read it at runtime. Ready component: [templates](../shader-authoring/templates.md). Per-instance data: [sprites](../shader-authoring/sprites-atlases.md).
 
-**Neighbor lookup guard**: test a candidate coordinate against the sprite's valid sampling region and return transparent outside it. Clamp only within the intended padded region if that is the desired art behavior; clamping the whole atlas allows neighboring content. With bilinear/mip filtering, a center-only coordinate test is insufficient without valid padding/extrusion. Rotated/tight cells need their actual domain rather than an invented axis-aligned box.
+**Graph**: Vector4 property with Reference `_SpriteRect` → Split → Subtract, Divide → local effect → Multiply, Add → Sample Texture 2D of the Texture2D property with Reference `_MainTex`.
 
-An outer outline or displacement may require geometry outside the original visible silhouette. Tight geometry can remove those fragments before the shader samples anything. Supply suitable full-rect/expanded geometry or a separate effect draw; do not repair a geometry boundary by increasing a sample radius indefinitely.
+**Conditions for the rectangle to be true**
+- Sprite Atlas: Allow Rotation and Tight Packing off for these sprites. A rotated or interlocked sprite is not an upright rectangle.
+- Sprite import: Mesh Type Full Rect. With Tight the mesh follows the silhouette and cuts off an outline, glow or displaced pixels.
+- Room: a glow 8 px wide needs 8 px of transparent border in the texture, or a larger mesh. Nothing is drawn outside the mesh.
 
-C# metadata must update when the sprite/frame/loaded atlas changes. For an explicitly constrained packing route, record which packing options are disabled. Keep texture dimensions/texel size, pivot and local-unit definition alongside the mapping.
+Flip X and Flip Y of the SpriteRenderer mirror the mesh, not the UV: local x = 0 stays the left side of the artwork. For a shine that always runs left to right use the world position.
 
-Verify with strongly contrasting neighboring sprites, edge pixels, bilinear and mip sampling, flips, pivot changes, rotated/trimmed packing and animation swaps. [Outline recipe](../shader-recipes/sprite-outlines.md), [existing atlas guidance](../2d/2d-renderer-asset-atlases.md).
+**What goes wrong**
+- Effect sits differently on each sprite: raw UV used instead of `local`.
+- Colored lines at the sprite edge: neighbor or repeat sampling; keep `inside`.
+- Right in the Editor, wrong in the Player: the rect was stored in the material instead of set at runtime.
+- One animation frame flashes: the rect was not updated together with the sprite.
+- Noise is finer on small sprites: scale it with `px`, not with `local`.
 
-Sources: [Cyanilux sprite-local UV study](https://www.cyanilux.com/tutorials/sprite-local-uv/) (version/packing assumptions qualified), [Sprite](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Sprite.html).
+[Sprite outlines](../shader-recipes/sprite-outlines.md), [2D atlases](../2d/2d-renderer-asset-atlases.md).
+
+Sources: [DataUtility.GetOuterUV](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Sprites.DataUtility.GetOuterUV.html), Unity 6.7 Manual, Sprite Atlas reference.

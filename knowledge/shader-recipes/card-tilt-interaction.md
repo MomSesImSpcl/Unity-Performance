@@ -35,12 +35,12 @@ float2 TiltPlane(float2 q, float2 a, float eye, out float2 s) {  // returns p on
 ```
 Use `p` for every shape, layer and texture (`uv = p / size + 0.5`) and cut the card with its rounded box: `alpha = SdfFill(SdRoundedBox(p, H, R))`. Text on its own object stays flat; draw it into the card texture first if it must tilt too.
 
-**Hover and selection** (`h`, `sel` eased from 0 to 1 in 0.12 s, all cards share the graph)
+**Hover and selection** (each value eased over 0.12 s)
 
 | | Hover | Selected | Not playable |
 | --- | --- | --- | --- |
 | Transform | scale 1.06, up 0.08 heights, shadow lower and softer | up 0.04 | none |
 | Frame | outer glow 0.4 | steady 2 to 3 px line outside the frame + glow `0.5 + 0.1 * sin(t * 3)` | saturation 0.3, brightness 0.6 |
-| Surface | one sweep, foil strength × 1.3 | unchanged | no foil motion |
+| Surface | one sweep, foil × 1.3 | unchanged | no foil motion |
 
-Line outside the frame: `SdfFill(abs(d - 0.012) - 0.004)` with the frame distance `d`. Draw the hovered card last (sibling order, Order in Layer). Glow and sweep: [card borders](card-borders.md). Same look for keyboard and gamepad focus.
+Line outside the frame: `SdfFill(abs(d - 0.012) - 0.004)` with the frame distance `d`. Draw the hovered card last. Glow and sweep: [card borders](card-borders.md). Keyboard focus looks like hover.

@@ -36,7 +36,7 @@ N = normalize(cross(pt - p0, pb - p0));
 
 Start values: plant 1 m high: amplitude 0.1 m, period 3 s, wave length 5 to 8 m, plus a flutter of a tenth of the amplitude at 4 times the speed on leaf edges. Grass bend 0.4 to 0.9 rad. Tentacle or tail: amplitude grows with the square of the distance from the root and the phase is delayed along it. Idle squash 0.97 to 1.03. Give every copy its own phase.
 
-**Graph**: Position World → displacement → Transform (World to Object, Type Position) → Vertex Position block. A world offset added to an object position turns with the object. **Rotate About Axis** turns a position or a normal around an axis through the origin: subtract the pivot first, add it after. Shipped sub graphs (sample Common): FoliageWind, BendDeformer, Billboard, BillboardCylindrical, GerstnerWave.
+**Graph**: Position World → displacement → Transform (World to Object, Type Position) → Vertex Position block. A world offset added to an object position turns with the object. **Rotate About Axis** turns a position or a normal around an axis through the origin: subtract the pivot first, add it after. Shipped sub graphs (sample Feature Examples): FoliageWind, BendDeformer, Billboard, BillboardCylindrical, GerstnerWave.
 
 **Textures in the vertex stage** need an explicit mip: `SAMPLE_TEXTURE2D_LOD(_Map, sampler_Map, uv, 0)`, Graph Sample Texture 2D LOD. Vertex animation textures: column = vertex index, row = frame, sampled at texel centers. [VAT](../vfx/compute-particles-baked-vertex-animation.md).
 

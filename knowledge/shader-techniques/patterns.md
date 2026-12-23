@@ -1,26 +1,63 @@
 # Repetition, curves and procedural patterns
 
-Unity 6.7. Use UV, aspect-correct local coordinates or a declared world plane. Pattern units must be explicit; [mapping](mapping.md) chooses the anchor.
+Unity 6.7. Open for stripes, grids, tiles, bricks, hexagons, checkerboards, spirals, and for pulse and easing curves. p = position × repetitions; [mapping](mapping.md) chooses UV, object or world position.
 
-**Scalar toolkit.** Inverse lerp is `(x-a)/(b-a)` for distinct endpoints; clamp if extrapolation is unwanted. `step(t,x)` selects x>=t; `smoothstep(a,b,x)` needs a<b. Ease a clamped t with `t*t*(3-2*t)`; pulse with `0.5+0.5*sin(phase)`; ping-pong with `1-abs(2*frac(phase)-1)`. Quantize into n levels, n>=2, with `floor(saturate(x)*(n-1)+0.5)/(n-1)`. Power shapes nonnegative values; guard zero with negative exponents.
+```hlsl
+float LineMask(float dist, float width) { return saturate((width - dist) / max(fwidth(dist), 1e-5) + 0.5); }
 
-| Pattern | Construction |
+// distance to the nearest cell border, 0 at the border, 0.5 in the middle
+float GridEdge(float2 p) { float2 f = abs(frac(p) - 0.5); return 0.5 - max(f.x, f.y); }
+
+// checkerboard 0 or 1, also for negative p
+float Checker(float2 p) { return frac(dot(floor(p), 0.5)) * 2; }
+
+// bricks: every second row shifted by half a brick; p.x counts bricks, p.y rows
+float2 BrickUV(float2 p) { p.x += frac(floor(p.y) * 0.5); return p; }
+
+// hexagons with a flat distance of 1; xy = center of the cell (identifies it), z = distance to its border
+float3 HexCell(float2 p)
+{
+    const float2 s = float2(1, 1.7320508);
+    float2 a = round(p / s) * s, b = (floor(p / s) + 0.5) * s;
+    float2 c = dot(p - a, p - a) < dot(p - b, p - b) ? a : b;
+    float2 d = abs(p - c);
+    return float3(c, 0.5 - max(d.x, dot(d, float2(0.5, 0.8660254))));
+}
+```
+
+| Pattern | Expression |
 | --- | --- |
-| Stripes | `q=frac(dot(p,direction)*frequency+phase)`; threshold q by duty cycle |
-| Grid | Distance to nearest cell edge from `abs(frac(p)-0.5)`; combine two line masks with max |
-| Checker | Parity of `floor(p.x)+floor(p.y)`; handle negative indices consistently |
-| Dots | `length(frac(p)-0.5)-radius` then distance coverage |
-| Spiral | Threshold a periodic combination of angle and radius; the center and angular seam need a fade |
-| Arc/pie | Intersect a circle/ring with a wrapped angular interval; define zero angle and direction |
-| Polygon/star | Use repeated angular sectors and radial boundaries; an artistic radial mask is not necessarily a metric SDF |
-| Curve stroke | Evaluate a quadratic/cubic Bezier at bounded segments, take the minimum segment distance; approximation quality depends on curvature |
+| Stripes, share w | `abs(frac(dot(p, dir)) - 0.5) < w * 0.5`; soft: LineMask |
+| Dots | `SdfFill(length(frac(p) - 0.5) - 0.3)` |
+| Hexagon shield | `LineMask(HexCell(uv * 12).z, 0.04)`, cell brightness from a hash of the center |
+| Bricks | `LineMask(GridEdge(BrickUV(uv * float2(4, 8))), 0.05)` = mortar; for even mortar multiply the x distance by the brick's width/height |
+| Truchet pipes | mirror x in half of the cells (hash), then `abs(length(f) - 0.5)` and `abs(length(f - 1) - 0.5)`, smaller one |
+| Spiral arms | `frac(arms * turns - radius * density + time)`, arms a whole number, turns from [polar](mapping.md) |
+| Sun rays | `frac(turns * rays)` with noise on the radius |
 
-**Graph:** Position or UV → Multiply frequency → Fraction for cells; Floor the unwrapped coordinate for cell IDs. Split components, construct a mask using the table, then Lerp two colors. For a stripe use Dot Product → Add phase → Fraction → Step; animate phase from a bounded clock. For shape edges use [distance coverage](sdf-shapes.md).
+Give each cell its own look: hash of `floor(p)` for brightness ±10 %, rotation in steps of 90 degrees, or a time offset. Equal cells look artificial; a second pattern at another scale hides the tiling.
 
-**HLSL antialiasing:** for a continuous boundary f use `w=max(fwidth(f),epsilon)` and a smooth transition around zero. Compute derivatives before discontinuous Fraction/Floor where possible: smoothing a wrapped value alone leaves seam artifacts. Tiny periodic detail needs filtering/mips or a fade to its average, not just a narrower threshold. Derivatives belong in fragments.
+**Curves**
 
-Hash cell IDs for stable random colors/rotation, not a new random value each frame. Maintain local origins at large world coordinates. [Noise](noise.md), [existing numerics](../shaders/shader-numerics.md), [sampling](../shaders/texture-sampling.md).
+| Purpose | Expression, x 0 to 1 |
+| --- | --- |
+| Remap | `saturate((x - a) / (b - a))` |
+| Ease in and out | `x * x * (3 - 2 * x)` |
+| Up and down | `1 - abs(2 * frac(t) - 1)` |
+| Heartbeat | `exp(-6 * frac(t))`; quick rise, slow fall |
+| Blink with pause | `smoothstep(0, 0.1, x) * (1 - smoothstep(0.2, 0.5, x))` |
+| n equal steps from 0 to 1 | `min(floor(x * n), n - 1) / (n - 1)` |
 
-Check slow motion, rotation, minification, negative coordinates and a stationary pattern across camera movement. Useful for terrain grids, textile weave, runes, UI indicators and retro screens.
+The **Posterize** node is `floor(x * Steps) / Steps`: it never reaches 1.
 
-Sources: [Book of Shaders patterns](https://thebookofshaders.com/09/), [shaping functions](https://thebookofshaders.com/05/).
+**Graph**: UV → Multiply → Fraction = position in the cell; the same product → Floor = cell number. Never Floor after Fraction. The sample Procedural Patterns contains Brick, Dots, Grid, Herringbone, Hex Lattice, Houndstooth, Spiral, Stripes, Truchet, Whirl, Zig Zag; sub graph HexGrid in Feature Examples returns Grid, EdgeDistance, TileID.
+
+**What goes wrong**
+- Flicker and moiré in the distance: fade to the average before a cell is smaller than 2 pixels: `lerp(pattern, average, saturate(fwidth(p.x) * 2 - 0.5))`.
+- Lines run through the middle of the cells: `abs(frac(p) - 0.5)` used directly as edge distance.
+- Dashed lines of uneven width: fixed threshold instead of `fwidth`.
+- Mirrored or doubled column at 0: truncation instead of `floor` for negative p.
+
+[Shapes](sdf-shapes.md), [noise](noise.md).
+
+Sources: [Book of Shaders patterns](https://thebookofshaders.com/09/); Shader Graph 17.7 `PosterizeNode.cs`, sample Procedural Patterns; hexagon cell checked against a brute-force search.
