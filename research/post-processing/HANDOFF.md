@@ -17,7 +17,13 @@ Branch `claude/postfx-knowledge-92874d`, one branch, one PR, never merged by an 
 
 ## Open
 
-@OPEN@
+- C2 needs an interactive Editor and is source-read only; C3 and C4 have no isolated repro project. Nothing is filed.
+- STP to a 4K output: the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off (PRB-F14).
+- Other vendors, Vulkan, Metal and tile-based GPUs: nothing measured. That includes the bandwidth of StoreAndResolve with
+  MSAA (only the store actions were seen, PRB-F13).
+- Triangle vs quad for many small passes (bloom pyramid): not measured (PRB-F15).
+- Why URP's post passes record no GPU marker time in a player (PRB-F07): by design or a 17.7 bug.
+- Research questions without a probe: `open-questions.md`.
 
 ## How to repeat a probe
 
