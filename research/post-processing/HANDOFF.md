@@ -17,7 +17,7 @@ Branch `claude/postfx-knowledge-92874d`, one branch, one PR, never merged by an 
 
 ## Open
 
-- C1 to C5 are not filed. C2 was checked by script, not with an open Inspector window.
+- C1 to C5 are not filed.
 - STP to a 4K output: the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off (PRB-F14).
 - Other vendors, Vulkan, Metal and tile-based GPUs: nothing measured. That includes the bandwidth of StoreAndResolve with
   MSAA (only the store actions were seen, PRB-F13).

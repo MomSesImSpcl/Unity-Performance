@@ -15,7 +15,7 @@ Environment for all: Unity 6000.7.1f1, URP and core 17.7.0, Windows 10 19045 x64
 | C4 | Kawase bloom blends with the remapped Scatter | 24 | confirmed by image difference 2026-12-23 (CoreCLR Development player of the repro project), low impact |
 | C3 | `TemporalAA.hlsl`: `else` without `#` | 25 | confirmed by compile 2026-12-23; latent: fails only where `UNITY_NO_LINEAR_COLORSPACE` is defined |
 | C6 | Manual, "Custom post-processing with Volume support": inverted condition | none needed (documentation) | sent 2026-12-23 (no ticket number) |
-| C2 | Volume defaults stay stale after "Revert property" and `VolumeManager.OnVolumeComponentChanged` | 26 | confirmed 2026-12-23 (scripted Editor check of the repro project) |
+| C2 | Volume defaults stay stale after "Revert property" and `VolumeManager.OnVolumeComponentChanged` | 26 | confirmed 2026-12-23, by script and by hand in the Inspector with a visible difference in the Game view |
 
 Duplicate search (2026-12-23, not signed in): Unity Issue Tracker search page (`https://issuetracker.unity.com/?q=...`,
 issues from unsupported versions included, default area filter), plus a web search over the tracker and Discussions.
@@ -28,9 +28,11 @@ issues from unsupported versions included, default area filter), plus a web sear
 - C4: "Kawase" 1 result (warnings in the Universal 3D Sample Template, Fixed; unrelated).
 - C3: "UNITY_NO_LINEAR_COLORSPACE" 0 results, "TemporalAA" 1 (shader warnings in an HDRP project, Fixed; unrelated). No
   duplicate found.
-- C2: "OnVolumeComponentChanged" 0 results, "Volume Profile revert" 1 (Paste Settings, Fixed; unrelated), "Default Volume
-  Profile" 32. No duplicate found. Related: UUM-166756 (Open), the view keeps the applied values after Undo of "Apply
-  Values to Default Volume Profile": the same symptom through Undo, which neither fix in C2 covers.
+- C2: "OnVolumeComponentChanged" 1 (UUM-41036, 2023.2, Won't Fix: the revert threw an exception in the same method; a
+  different problem), "Volume Profile revert" 2 (Paste Settings, Fixed; changing the profile before the pipeline exists;
+  both unrelated), "Default Volume Profile" 41. No duplicate found. Related: UUM-166756 (Open), the view keeps the applied
+  values after Undo of "Apply Values to Default Volume Profile": the same symptom through Undo, which neither fix in C2
+  covers.
 
 ## C1. URP post-processing template: `Dispose` throws NullReferenceException when the feature has no material
 
@@ -115,12 +117,16 @@ issues from unsupported versions included, default area filter), plus a web sear
   - (b) `Runtime/Volume/VolumeComponent.EditorOnly.cs` L28, the Inspector's "Revert property" (the only caller of (a) in
     the built-in packages): it calls `OnVolumeComponentChanged` before `ApplyModifiedProperties` (L31), so the defaults are
     evaluated with the value from before the revert.
-- Steps: open `Bug Repros/26-core-volumemanager-stale-defaults`, menu Repro > Run Check, read the Console.
-- Actual, value in the profile against value a camera gets: (a) quality profile 0.2 against 0.5, global profile correct;
-  (b) 0 against 0.2 for both profiles, right after the revert and 1 s later. `OnVolumeProfileChanged` corrects each case.
+- Steps: open `Bug Repros/26-core-volumemanager-stale-defaults`. By hand: menu Repro > Set Up Inspector Test, then
+  right-click the value in the Inspector > Revert Property override. By script: menu Repro > Run Check, read the Console.
+- Actual by hand: the Inspector shows the reverted value, the Game view keeps the old image, also after a click into it.
+  Vignette Intensity in the Default Volume Profile: 0 in the profile, 1 used, dark corners stay. Post Exposure in the URP
+  Asset's profile: 0 in the profile, -1 used, the image stays dark. The next normal edit of a default profile corrects it.
+- Actual by script, value in the profile against value a camera gets: (a) quality profile 0.2 against 0.5, global profile
+  correct; (b) 0 against 0.2 for both profiles, right after the revert and 1 s later. `OnVolumeProfileChanged` corrects
+  each case.
 - Expected: both values equal.
 - Fix: (a) `qualityDefaultProfile` as the second entry, null entries skipped (that profile is optional); (b) call
   `OnVolumeComponentChanged` after `ApplyModifiedProperties`. The quality profile needs both.
 - Impact: low. After a revert the views show the old look until something else evaluates the defaults. (a) is a public API,
   so it also concerns scripts in a player; `OnVolumeProfileChanged` is the workaround.
-- Not covered: the check runs the revert delegate directly, without an Inspector window that shows the profile.

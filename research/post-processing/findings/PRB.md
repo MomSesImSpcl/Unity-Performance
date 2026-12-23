@@ -282,8 +282,8 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 
 ## Measured and not measured
 
-- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time; PP2 at 1080p and 4K (F11); visible DoF and the Gamma player (F12); Full Screen Pass merging and MSAA store actions (F13); PP1 at 1440p (F08); STP at 1080p output (F14); triangle vs quad (F15); repros 22 to 26 (26: C2, a scripted Editor check).
-- Not measured, and why: STP to a 4K output (the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off, PRB-F14); C2 with an open Inspector window.
+- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time; PP2 at 1080p and 4K (F11); visible DoF and the Gamma player (F12); Full Screen Pass merging and MSAA store actions (F13); PP1 at 1440p (F08); STP at 1080p output (F14); triangle vs quad (F15); repros 22 to 26 (26: C2, by script and by hand in the Inspector).
+- Not measured, and why: STP to a 4K output (the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off, PRB-F14).
 - Harness note: per-marker GPU time is unavailable for URP post passes (PRB-F07); PP2 passes open their own command-buffer scopes, so PP2 has per-pass GPU time.
 
 ## Rejected
