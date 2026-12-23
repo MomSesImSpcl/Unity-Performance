@@ -67,3 +67,9 @@ Collected from the domain reports; each findings file has its own open-questions
   report: core RP `GPUSort` mis-sorts non-power-of-two counts above one group and odd counts (GPU run,
   GTX 1080 Ti, D3D12; PRB-F08); the GPU Resident Drawer depth-pyramid kernel has no workgroup barriers in
   its WebGPU output (PRB-F09). Unverified: `UNITY_OUT_OF_BOUNDS_BRANCH` on Vulkan (PRB-F05).
+- PRB2 (f926306, E4 on 6000.7.1f1) answered: `[WaveSize]` (needs SM 6.6, only via `require
+  int64bufferatomics`; Vulkan drops it), DXC Vulkan layout (`-fvk-use-dx-layout`, HLSL 2018),
+  `WaveReadLaneFirst` (DXC intrinsic, FXC/HLSLcc identity), 64-bit atomics per API, OOB branch on Vulkan
+  (confirmed), half literals (no difference), `computeSubGroupSize` and GPU Recorder (GTX 1080 Ti only; 0 in
+  release players). Still open: other `require` features that lift SM 6.6; ASTC decode mode at runtime (player
+  strings only, needs a device capture); `computeSubGroupSize` on AMD, Intel, mobile, Metal.

@@ -107,3 +107,7 @@ delete the branch only after it shows MERGED, tell the probes session the merge 
 Main merged in (41c52ff, Auto-fix conflict event): #104 (kn67-followup, 2.17.10) landed; branch renumbered to
 2.17.11 ("Twenty-seventh follow-up" MIGRATION heading), `shader-build-settings.md` keeps #104's Fast Build
 figure plus our per-API DXC link (trimmed to 3,581 B); README 433 topics, median 2.93 KB; both validators pass.
+PR2 ENDED 2026-12-23 ~00:40Z (f926306, slot line removed, probes session told): F01-F08 done (E4; F08 strings
+only), F09 inconclusive (hidden Browser pane, no frames). Folded into 8 shader topics (c4298f6; F08 has no
+user action, so no topic). F09 retry: one run of the existing Web build with the pane visible, Unity slot plus
+cpu.lock per the probes session; then fold it, renumber, merge.
