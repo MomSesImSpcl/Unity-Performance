@@ -1,27 +1,37 @@
-# Reusable color operations, ramps and thresholds
+# Color formulas for effects
 
-Unity 6.7. Declare signal domain/primaries/range first. Linear Rec.709 luminance uses dot(color,(0.2126,0.7152,0.0722)); coefficients for another working gamut differ. HSV operations are artistic transforms, not linear energy blending. [Color science](color-science.md).
+Unity 6.7 / URP 17.7. Colors in URP shaders are linear, also after post. `Luminance`, `LinearToSRGB`, `SRGBToLinear` come from core `Color.hlsl`, which the [template](renderer-volume.md) includes.
 
-| Operation | HLSL / reconstructible Graph flow |
+| Wish | Formula |
 | --- | --- |
-| Exposure | Multiply by exp2(stops); Graph Exponential base 2 → Multiply |
-| Mask blend | Lerp original/effect with clamped scalar strength; preserve alpha contract |
-| Saturation | Lerp luminance-gray toward original by strength; values above 1 increase saturation but may leave gamut |
-| Contrast | Scale around a declared pivot, optionally in a chosen log/display domain; not a universal linear 0.5 pivot |
-| Gradient map | Luminance/other scalar → remap → Sample Gradient or ramp Texture2D at (t,0.5) |
-| Duotone/sepia | Scalar ramp between designed dark/light colors; a conventional sepia matrix is another approximation |
-| Channel mix | Matrix × RGB with explicit row/column convention; test identity and primaries |
-| Inversion | `1-rgb` in a declared bounded display range; not a physical inverse of arbitrary HDR radiance |
-| Color replacement | Color distance → smooth tolerance mask → Lerp replacement; lighting/compression/domain affects the distance |
-| Quantization | n>=2 levels: `floor(saturate(x)*(n-1)+0.5)/(n-1)`; artistic bounded range, not HDR preservation |
-| Soft threshold | Smoothstep with lo<hi; a smooth-knee bloom extraction additionally needs its chosen energy/threshold model |
+| Brighter by stops | `c * exp2(stops)` |
+| Gray, less color | `lerp(Luminance(c).xxx, c, saturation)`; 0 gray, 1 same, 1.3 stronger |
+| Contrast, any brightness | `0.18 * pow(max(c, 0) / 0.18, contrast)`; 1.2 clear, 1.5 strong |
+| Tint only shadows | `lerp(c * tint, c, smoothstep(0, 0.4, Luminance(c)))` |
+| Duotone | `lerp(dark, bright, LinearToSRGB(saturate(Luminance(c))))` |
+| Color ramp (heat, night) | sample a 256 × 1 texture at the sRGB brightness; Wrap Clamp, no compression |
+| Few levels | see below |
+| Negative | `SRGBToLinear(1 - LinearToSRGB(saturate(c)))`; in linear, middle gray turns nearly white |
+| Glow of a mask | `c + glowColor * mask`, color above 1, Before post |
+| Darken like glass | `c * tint` |
 
-Ramps: authored color texture uses intended encoding; numeric indices/masks use linear data. Clamp nonrepeating ramps, sample texel centers where exact palette IDs matter and pad boundaries. Point filtering preserves indexed palette entries; blending normal image RGB before index recovery breaks exact IDs. [Pixel/palette recipe](../post-processing-recipes/pixel-palette.md).
+**Round and compare in sRGB.** Four levels in linear light turn everything below sRGB 113 black, nearly half of what the eye sees. Always [after post](../post-processing-recipes/screen-styles.md), or tone mapping and bloom change the palette again:
 
-Dither perturbs a quantization threshold in the stated signal domain. Ordered/Bayer patterns have a stable lattice; blue noise has a particular distribution, not just a sin hash. Temporal seed changes interact with TAA and can shimmer. Noise/fBm/domain warp need stable coordinates, bounded time and licensed/independent base functions; reuse [existing procedural math](../shaders/hlsl-procedural-math.md).
+```hlsl
+float3 d = LinearToSRGB(saturate(c));
+d = floor(d * (n - 1) + 0.5) / (n - 1);      // n = 4 to 6
+return SRGBToLinear(d);
+```
 
-For selective desaturation keep identity/semantic mask distinct from color threshold. For thermal-inspired palettes provide object/material temperature-like data if claiming heat; luminance false color is just an artistic mode. [Vision recipe](../post-processing-recipes/vision.md).
+**Dither** (more apparent levels, no bands): add a pattern before rounding: `d + (pattern - 0.5) / (n - 1)`.
+- `InterleavedGradientNoise(uv * _ScreenSize.xy, 0)`: fine, hardly visible.
+- 4 × 4 Bayer table: the old console look: [retro](../shader-recipes/retro.md).
+- Pattern per virtual pixel, not per screen pixel: `floor(uv * virtualSize)`.
 
-Verify identity, primary/gray/HDR ramps, alpha and mask endpoints, display processing and exact palette colors. Clip/gamut policies must be deliberate. [Existing grading and banding](../post-processing/color-grading-tonemapping.md).
+**Contrast around 0.5 is wrong in linear light**: 1.5 times contrast makes everything below sRGB 113 black. The pivot is 0.18.
 
-Sources: [6.7 grading tools](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list), [Book of Shaders](https://thebookofshaders.com/).
+**Safe math**: `max(c, 0)` before `pow` and `log`; one invalid value (NaN) becomes a growing black square through bloom. `normalize(v + 1e-5)`. Exponents of fog between -60 and 60.
+
+**Nice colors by hand**: pick them as sRGB hex, convert with `SRGBToLinear`; darker shade = slightly toward blue or violet, lighter shade = toward yellow; not only black and white added.
+
+Noise and patterns: [procedural math](../shaders/hlsl-procedural-math.md). Built-in tools before formulas: [color tools](builtin-color-tools.md).

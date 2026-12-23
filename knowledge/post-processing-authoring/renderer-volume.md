@@ -1,17 +1,40 @@
-# Bridge a custom Volume to a Render Graph pass
+# Own effect with a shader and a Volume
 
-Unity 6.7 / URP 17.7. Use the [original Volume, feature and shader example](../../research/post-processing-authoring/validation/README.md) with [fullscreen HLSL](fullscreen-hlsl.md). The example deliberately supports one **final Base Game camera**, before post; camera stacks/Scene View/HDR-output-after-post need separate ownership policy.
+Unity 6.7 / URP 17.7. Open when the built-in overrides cannot do it. Three files to copy, tested in 3D, in 2D and with a stacked UI camera:
 
-1. Define a serializable VolumeComponent implementing IPostProcessComponent and SupportedOnRenderPipeline for URP. A private SerializeField ClampedFloatParameter `_blend`-like field can be discovered by core 17.7 reflection; expose a read-only parameter property. Default **0**, and IsActive checks active plus visible strength.
-2. ScriptableRendererFeature serializes a Shader reference, owns an engine Material and reuses a ScriptableRenderPass. Create is idempotent when called repeatedly; Dispose is null-safe and destroys only owned resources. Use Editor asset generation/SerializedObject to configure it without relying on Shader.Find.
-3. AddRenderPasses filters camera policy/post toggle and reads the **effective current-camera Volume stack**. Return before EnqueuePass when absent/inactive. Capture values once; the GPU pass must not query a later camera's live stack.
-4. Pass requests a sampleable intermediate, not ConfigureInput(Color) for a current-color read. In RecordRenderGraph get UniversalResourceData; use activeColorTexture, reject unsampleable backbuffer, create a compatible non-depth/single-sample destination, record declared source-read/destination-write blit and hand destination to cameraColor. [Existing pass contract](../post-processing/custom-postfx-render-graph.md).
-5. Bind scalar parameters through the pass/property block and preserve their lifetime until execution. The sample schedules one pass per camera graph. For multiple different blits in one graph use distinct property blocks/pass-data snapshots; mutating one shared material between record calls changes both deferred draws. Do not hide texture dependencies inside an MPB.
+| File | Contents |
+| --- | --- |
+| [PostEffect.shader](../../templates/PostEffect.shader) | `Effect(uv)` between EFFECT START and END: write only this part |
+| [PostEffectVolume.cs](../../templates/PostEffectVolume.cs) | override Post-processing Custom > Post Effect with Strength 0 to 1 |
+| [PostEffectFeature.cs](../../templates/PostEffectFeature.cs) | Renderer Feature that draws it |
 
-Unity's **Create > Scripting > URP Post-process Volume Scripts** template is useful reference, but its source default intensity 1 and null-unsafe Dispose need review; neutral-by-default examples should use 0. The official page's condensed conditional/property snippet is malformed/misleading; retain explicit null/inactive early returns and supported binding, rather than copying it verbatim.
+**Connect it**
+1. Universal Renderer Data (or 2D Renderer Data) that the camera uses > Add Renderer Feature > Post Effect Feature. Assign the shader: without that reference a build does not contain it.
+2. Injection Point: Before Rendering Post Processing for light, fog, distortion; After for palettes, lines, wipes.
+3. Inputs: Depth, Normal or Motion only if the shader reads them.
+4. Camera: Post Processing on. Volume: Post Effect, tick Strength, set 1.
 
-For multipass blur, use separate transient textures with explicit dependencies. For histories, own/import persistent resources per camera and reset them. [Temporal](temporal-history.md), [compute](compute.md). Base-only processing does not include subsequent Overlay UI; final stack composition must be designed, not inferred from a filter boolean.
+**In the shader you have** `Source(uv)` (filtered, clamped at the border), `Centered(uv)` (round circles), `Hash`, `Noise`, `WorldPosition(uv, out position)`, `Luminance(color)`, `_ScreenSize.xy`, `_Time.y`, `_Strength`, `_Event`. More than one value: add a parameter to the Volume, `block.SetFloat` in `Set`, a `float` in the shader.
 
-Verify actual neutral/active/restore output, repeated Create, missing material, camera filtering, Player inclusion and [reported native scope](validation.md). Source compatibility is not production acceptance.
+```hlsl
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv);
+    float3 changed = color * float3(1.1, 0.95, 0.8);
+    return lerp(color, changed, _Strength);   // 0 must give the source
+}
+```
 
-Sources: installed 17.7 templates/RenderGraphUtilsBlit; [6.7 Volume support](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/with-volume).
+**Why the feature is written like this** (keep it when you change it)
+- It copies the camera color and draws back into it. `resources.cameraColor = newTexture`, seen in many examples, loses the picture as soon as an Overlay camera is stacked.
+- `ProceduralTriangle`: the default geometry of `BlitMaterialParameters` is a quad, and together with `Vert` from Blit.hlsl it shades half of the screen twice.
+- One property block per pass and frame; do not change the material between two passes: both would draw with the last value.
+- No pass at Strength 0: the effect then costs nothing.
+
+**Several steps (blur, then combine)**: more textures with `graph.CreateTexture`, one `AddBlitPass` per step, and one property block each. Filters: [neighbors](spatial-filters.md). Something must survive the frame: [trails](../post-processing-recipes/temporal-art.md).
+
+**Quick test without C#**: Full Screen Pass Renderer Feature with a material; it cannot blend through Volumes and runs in every camera: [graph](fullscreen-graph.md).
+
+**Unity's own starting points**: Create > Scripting > URP Post-process Volume Scripts (its strength is `_Intensity` and starts at 1); Create > Shader > SRP Blit Shader; samples URP Package Samples and URP RenderGraph Samples (BlitWithMaterial) in the Package Manager.
+
+Performance, merging, formats: [custom passes](../post-processing/custom-postfx-render-graph.md). Checklist: [render, look, correct](validation.md).

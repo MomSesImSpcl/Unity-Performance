@@ -1,19 +1,42 @@
-# Depth, projection and world-space reconstruction
+# Distance, height and world position in an effect
 
-Unity 6.7 / URP 17.7. Specify raw device depth, NDC depth, normalized linear depth, positive eye distance or metric world distance. Comparing unlike values creates inverted fog, moving bands and projection-dependent thickness.
+Unity 6.7 / URP 17.7. Needs Inputs = Depth on the feature (Requirements in the Full Screen Pass).
 
-**Source:** request Depth for the chosen pass and sample through matching pipeline helpers (e.g. DeclareDepthTexture/SampleSceneDepth). Normals/motion require their own inputs/decoders. Source depth and color must come from the same camera/event/matrices, with correct stereo/scaled UV. [Input contract](masks-inputs.md).
+```hlsl
+float3 position;
+bool surface = WorldPosition(uv, position);                 // from PostEffect.shader; false = sky
+float meters = distance(position, GetCameraPositionWS());   // for fog, scanner, water
+float forward = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); // along the view direction, for outlines, focus
+float height = position.y;
+```
+- `meters` and `forward` differ at the screen border by up to 40 %: fog with `forward` moves when the camera turns. Use `meters`.
+- The sky has a value too (the far plane). Decide what it gets: fog as 150 m, scanner nothing.
+- In a graph: Position node (World) of a Fullscreen graph is this position. Do not rebuild it by hand.
 
-**Reconstruction HLSL:** normalized source UV, raw sampled depth converted to the API's NDC convention → `ComputeWorldSpacePosition(uv,ndcDepth,UNITY_MATRIX_I_VP)`. Follow the installed package's UNITY_REVERSED_Z and UNITY_NEAR_CLIP_VALUE convention; don't apply a hard-coded 1-depth inversion everywhere. HDRP camera-relative coordinates need the appropriate absolute-world conversion for anchored masks.
+**Typical uses**
 
-**Graph:** Screen Position Default XY → Scene Depth Raw plus inverse view-projection Custom Function/reconstruction node supported by the target; or use Scene Depth Eye for compatible distance comparisons. Perspective-only reciprocal-depth formulas need an orthographic-aware branch/helper. Orthographic rays have varying origins and parallel directions. Never divide Default screen UV by W a second time.
+| Effect | Formula |
+| --- | --- |
+| Distance fog | `1 - exp(-density * meters)` |
+| Ground fog, valley mist | [height fog](../post-processing-recipes/environment-fog.md) |
+| Ring that runs over the ground | `abs(distance(position, center) - radius)`: [scanner](../post-processing-recipes/vision.md) |
+| Everything beyond a wall of time | `step(radius, distance(position, center))`: [time stop](../post-processing-recipes/gameplay-time.md) |
+| Water: only the part of the view inside the water | [underwater](../shader-recipes/underwater-caustics.md) |
+| Pattern that sticks to the world | `frac(position.xz)`; on the screen it would slide |
+| Soft contact where two surfaces are near | `saturate((sceneForward - ownForward) / width)`, in the material of the glass or water |
 
-**Fog/scan distances:** reconstruct world position then use camera-to-point ray length or world height according to the effect. Positive eye Z distance is not Euclidean ray length at wide angles; choose deliberately. Water absorption needs the portion of the camera ray inside water, not all scene depth just because the camera is wet. [Environment recipes](../post-processing-recipes/environment-fog.md).
+**Wrong picture?** Show the value: `return frac(position);` gives a colored grid of 1 m that must stay fixed while the camera moves.
 
-**Depth interval:** `max(sceneEye-surfaceEye,0)` estimates a camera-ray separation for soft contacts/water. It is not arbitrary solid thickness. Background/sky samples need an explicit valid-depth policy. Transparent sprites/glass absent from depth cannot be reconstructed by wishing the same formula into a later pass.
+| You see | Cause |
+| --- | --- |
+| Grid moves with the camera | wrong matrix, or the effect runs in another camera than the depth |
+| All white or black | Depth missing in Inputs; or MSAA depth not copied: turn on Depth Texture in the URP Asset |
+| Upside down | uv flipped by hand; the template does not need that |
+| Glass has the fog of the wall behind it | transparent things write no depth; fog in their material |
+| Bands far away | near clip plane too small: 0.1 to 0.3 instead of 0.01 |
 
-Check known-distance planes, near/far changes, perspective/orthographic, reversed-Z APIs, camera translation, RT orientation, dynamic resolution and both eyes. Debug raw depth, linear distance and a reconstructed world checker separately. Correct rendering on a single perspective camera is insufficient evidence for orthographic/XR.
+**Orthographic cameras**: `ComputeWorldSpacePosition` works, `LinearEyeDepth` and the Position node do not. Depth there: `lerp(_ProjectionParams.y, _ProjectionParams.z, raw)`, with `1 - raw` for reversed depth. View rays are parallel, so fog by distance from the camera makes no sense; use height.
 
-Use [existing shader correctness](../shaders/shader-correctness.md), [screen-space constraints](../post-processing/screen-space-effects.md) and [camera setup](camera-ui.md). World scanners need a declared world origin/radius, while UI radial masks belong in aspect-correct screen units.
+HDRP positions are relative to the camera: add `_WorldSpaceCameraPos`.
 
-Sources: URP 17.7 depth helpers/core Common.hlsl; [existing renderer inputs](../authoring/shaders-urp-features.md).
+More on screen-space limits: [screen-space effects](../post-processing/screen-space-effects.md), [correctness](../shaders/shader-correctness.md).

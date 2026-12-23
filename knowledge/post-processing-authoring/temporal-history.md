@@ -1,17 +1,34 @@
-# Temporal feedback and per-camera history
+# Use the previous frame
 
-Unity 6.7. Current image, previous image, accumulated exposure and reprojected history are different resources/models. Graph textures live for a camera graph/frame; persistent histories must be owned textures/RTHandles imported into the current graph. [Existing temporal authority](../post-processing/temporal-aa-upscaling.md).
+Unity 6.7 / URP 17.7. Ready code for trails: [trails and echoes](../post-processing-recipes/temporal-art.md). This page: which history, and the rules.
 
-**Simple feedback:** `output=lerp(current,history,retention)`, retention [0,1). Graph samples both textures and Lerps; HLSL equivalent. First valid frame copies current into history. Read old history and write a distinct destination, then swap only after the scheduled work completes. A stable exponential retention can use `exp(-dt/tau)` for tau>0 so persistence doesn't depend arbitrarily on frame rate.
+| You need | Take |
+| --- | --- |
+| Previous scene color or depth, before post | URP's own history, below |
+| Result of your own effect again (feedback, trails, fluid) | own texture that survives the frame |
+| Per-camera buffers in a reusable feature | subclass `CameraHistoryItem`; URP creates, swaps, resizes and frees it per camera |
+| Smoother picture | not this: use TAA or STP: [temporal upscaling](../post-processing/temporal-aa-upscaling.md) |
 
-**Ownership:** history key identifies camera/view (and eye/slices as required), dimensions, format, viewport/output domain and validity. Do not share one texture between split-screen cameras. Reallocate/reset on descriptor changes; clear/copy both sides initially. Remove histories for destroyed/stale cameras and release on feature teardown. Cap/expire cached camera entries; no unbounded camera dictionary.
+**URP's history** in a render pass:
+```csharp
+UniversalCameraData camera = frameData.Get<UniversalCameraData>();
+camera.historyManager.RequestAccess<RawColorHistory>();                      // every frame
+RTHandle last = camera.historyManager.GetHistoryForRead<RawColorHistory>()?.GetPreviousTexture();
+if (last == null) return;                                                    // first frames
+TextureHandle history = graph.ImportTexture(last);
+```
+`RawDepthHistory` works the same way. It is the camera picture before post, not your own result.
 
-**Reset events:** first frame, camera cut/teleport, projection/FOV discontinuity, resolution/dynamic-scale change according to the chosen reconstruction, format/output-mode change, scene load, disable/re-enable and effect-state reset. A frozen pause image has a different lifetime than temporal feedback. [Effect lifecycle](effect-lifecycles.md).
+**Own texture**: `RenderingUtils.ReAllocateHandleIfNeeded` each frame (returns true when it is new), `graph.ImportTexture`, write the new picture into it as the last step, `Release()` in Dispose. `TextureHandle`s from `graph.CreateTexture` die with the frame: never store them.
 
-**Reprojection:** move history lookup using correctly defined motion vectors/current-previous matrices and jitter. Check sign/units by a known moving marker. Validate previous UV, depth/normal consistency/disocclusion, then reject/clamp history where invalid. Neighborhood clamping/variance/reactive treatment are algorithm choices, not a proof that a frame blend is a denoiser. Transparency/deformation lacking vectors produces ghosts.
+**Rules**
+1. **Start valid**: first frame, new size, new format: use the current picture, not the empty texture (black flash).
+2. **Cut**: after teleports, camera cuts, scene changes and when the effect starts again, drop the history once.
+3. **One per camera**: Game view, Scene view and each split-screen player need their own, or they shine into each other.
+4. **Time, not frames**: keep = `exp(-deltaTime / seconds)`. A fixed 0.9 is a trail of 0.15 s at 60 fps and 0.3 s at 30 fps. In pause deltaTime is 0 and the picture freezes: use unscaled time if it should fade.
+5. **Never read and write the same texture in one pass.**
+6. Keep below 1: exactly 1 never forgets.
 
-**Artistic variants:** long exposure accumulates defined weighted radiance; afterimages can use selected object masks/geometry; datamosh uses intentional history/flow corruption; history-based distortion warps an owned old image. These are not real video-codec datamoshing unless codec state is actually manipulated. Game rewind/time stop needs gameplay state, not just an old picture.
+**Move the old picture with the scene** (reprojection): Inputs Motion, `uv - SAMPLE_TEXTURE2D_X(_MotionVectorTexture, sampler_LinearClamp, uv).xy`. Drop pixels that come from outside the screen or whose old color is far from all current neighbors, or ghosts remain behind moving things. Glass and particles usually have no motion vectors.
 
-Expose retention/tau, strength, reset and camera policy. Neutral disables accumulation or passes current as defined; retention=1 can freeze stale content indefinitely and needs an explicit mode. Test static input, known color sequence, cut, resize, camera A/B isolation, pause, transparent motion and reset. A screenshot changing proves little without expected sequence/reset assertions.
-
-Sources: [existing history/Render Graph rules](../post-processing/custom-postfx-render-graph.md), [8izips scoped study](https://github.com/8izips/PostProcessingURP) (source review, not runtime acceptance).
+**What goes wrong**: old scene shines through after loading = rule 2; double picture in the Scene view = rule 3; trail longer on slow PCs = rule 4; growing black squares = one NaN that never leaves: `max(color, 0)` and clamp before storing.

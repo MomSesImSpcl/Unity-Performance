@@ -1,17 +1,32 @@
-# Compute-generated post images and metering
+# Compute shader for picture effects
 
-Unity 6.7. Compute is an implementation route, not a requirement for a simple color effect. Reuse [compute/fragment choice](../post-processing/postfx-compute.md), [dispatch](../shaders/compute-dispatch.md), [layout](../shaders/gpu-memory-layout.md) and [synchronization](../shaders/compute-sync-atomics.md).
+Unity 6.7 / URP 17.7. Rarely needed. Take the [PostEffect template](renderer-volume.md) for everything that calculates one pixel from a few others. Compute pays off for: brightness of the whole picture (eye adaptation, histogram), wide blurs with shared memory, simulations (fluid, ripples), sorting.
 
-**Minimal color kernel:** Texture2D<float4> input, RWTexture2D<float4> output, uint2 size and float blend. For each SV_DispatchThreadID, return if id.xy>=size; load input at integer id; compute dot RGB with the declared luminance coefficients; write Lerp(original,gray,blend), preserving alpha. Use a known input image and non-multiple size (e.g. 19×13 for 8×8 groups) to check edges. The [original finite example](../../research/post-processing-authoring/validation/README.md) is not a full pipeline replacement.
+**Before you start**: [fragment or compute](../post-processing/postfx-compute.md), [dispatch](../shaders/compute-dispatch.md), [groups](../shaders/compute-groupshared.md). WebGL has no compute.
 
-Runtime create output with supported writable format and enableRandomWrite **before Create**. Query kernel thread sizes, ceil dispatch dimensions and bind exact sizes/resources. For camera integration use a Render Graph compute pass, declare reads/writes, bind through the pass's command interface and hand output to the intended consumer. Kernel dispatch alone does not display an image.
+**Smallest kernel**
+```hlsl
+#pragma kernel Main
+Texture2D<float4> _Input;
+RWTexture2D<float4> _Output;
+uint2 _Size;
+float _Strength;
+[numthreads(8, 8, 1)]
+void Main(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= _Size)) return;                       // the last groups reach over the border
+    float4 color = _Input[id.xy];
+    float gray = dot(color.rgb, float3(0.2126, 0.7152, 0.0722));
+    _Output[id.xy] = float4(lerp(color.rgb, gray.xxx, _Strength), color.a);
+}
+```
+- Groups: `(width + 7) / 8` × `(height + 7) / 8`.
+- Output texture: `enableRandomWrite = true` in the `TextureDesc`; formats without sRGB.
+- In URP: `graph.AddComputePass`, `builder.UseTexture(input)`, `builder.UseTexture(output, AccessFlags.Write)`, then a blit of the output into the camera color. Full example: sample **URP RenderGraph Samples > Compute** in the Package Manager.
+- Camera color with MSAA or in VR (texture arrays) needs its own kernel; the blit copy of the template removes MSAA.
 
-Integer loads need the actual resolved source dimensions/domain. MSAA input, RTHandle scaling, dynamic-resolution viewports and XR 2D-array slices are additional contracts; normalize/resolve or implement the correct dimension-specific path. A 2D kernel doesn't support XR arrays merely because the source came from a camera.
+**Eye adaptation**: average of `log2(luminance)` over a 64 × 64 copy of the picture, without the darkest 40 % and brightest 5 %; target exposure = `log2(0.18) - average`, limited to ±2; move there with the formula in [brightness](tone-exposure.md). Do not read it back to the CPU each frame; keep it in a 1 × 1 texture or buffer and multiply in the shader.
 
-**Metering/reduction:** histogram/luminance reduction can drive custom exposure, but bins/range/masks, percentile/mean policy, outliers, time adaptation and synchronization must be explicit. Dependent global phases need appropriate separate dispatches/resources; a group barrier doesn't synchronize all groups. Use [existing GPU algorithms](../shaders/gpu-parallel-algorithms.md), not a newly invented shortcut.
+**Ripples on water, paint, fluids**: two textures that swap each step, fixed time step, own size (256 to 512), result used as a normal or color map: [algorithms](../shaders/gpu-parallel-algorithms.md).
 
-Multipass blur/pyramids need normalized filters and boundary handling; temporal denoising needs valid [history](temporal-history.md). Own resources per relevant camera, handle resize/reset/cancellation and release on teardown. Avoid a CPU readback when the next consumer is a GPU material; async readback callbacks still need lifetime checks.
-
-Verify finite numeric output, all edge pixels, identity blend, alpha, constant/impulse images, format support and fallback. WebGL doesn't run Unity compute; mobile/Metal/Vulkan/WebGPU/XR need their own acceptance. Static textures or fragment filters can be suitable fallbacks with the same intended appearance.
-
-Sources: installed URP/core 17.7 Render Graph compute examples; [ComputeShader](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ComputeShader.html), [scoped compute study](https://github.com/8izips/PostProcessingURP).
+**What goes wrong**: black border = rounding down the group count; nothing visible = output never blitted to the camera; flicker = reading and writing the same texture without a barrier: [synchronization](../shaders/compute-sync-atomics.md).

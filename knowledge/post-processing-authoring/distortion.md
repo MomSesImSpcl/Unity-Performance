@@ -1,17 +1,32 @@
-# Screen-space warps and projected shockwaves
+# Bend the picture: heat, water, waves, lenses
 
-Unity 6.7. UV distortion changes where the image is sampled; it cannot reveal offscreen/occluded content. Declare normalized source UV, pixel offsets, viewport scale/bias, aspect ratio and stereo conventions. [Inputs](masks-inputs.md).
+Unity 6.7 / URP 17.7. The effect reads the picture at a shifted place: `Source(uv + shift)`. It can only show what is already on the screen.
 
-**Basic Graph:** normalized UV → add decoded linear noise/flow RG in [-1,1] × strength × mask → URP Sample Buffer.UV. For pixel strength divide offset by actual input width/height. HLSL uses the same sampling path. A neutral encoded vector (0.5,0.5) gives zero offset; sRGB-decoding a flow texture corrupts it.
+**Sign**: `uv - direction * amount` moves the picture **along** the direction. A shockwave that pushes outward subtracts. Wrong sign = the wave sucks inward.
 
-**Aspect-correct radial:** `p=(uv-center)*float2(width/height,1)`; r=length(p). Guard r=0 before normalizing. A ring mask is `1-smoothstep(0,width,abs(r-radius))` for positive width; optional derivative smoothing filters its edge. Offset along radial/tangential direction, convert the X unit back by aspect, then sample. Animate radius and a decaying envelope separately. [Shockwave recipe](../post-processing-recipes/shockwave.md).
+| Wish | Shift | Start |
+| --- | --- | --- |
+| Heat haze | `(float2(Noise(uv * float2(40, 25) - float2(0, t * 3)), Noise(uv * float2(40, 25) + 7 - float2(0, t * 3))) - 0.5) * k` | k 0.004, only near the hot thing |
+| Drunk, dream | `float2(sin(uv.y * 9 + t * 2), cos(uv.x * 7 + t * 1.6)) * k` | 0.004 slight, 0.015 strong |
+| Underwater | as above, t × 0.5 | 0.003 |
+| Ring | [shockwave](../post-processing-recipes/shockwave.md) | 0.035 |
+| Bulging glass (CRT, scope) | `(uv - 0.5) * dot(p, p) * k`, p = `Centered(uv)` | 0.1 |
+| Swirl, portal | turn p by `k * smoothstep(radius, 0, length(p))` radians | 2 |
+| Glass blocks, rain | [lens drops](../post-processing-recipes/environment-lens-weather.md) | |
+| Broken rows | [glitch](../post-processing-recipes/glitch.md) | |
 
-**World center:** project event position through the current camera to the correct viewport; reject/fade points behind the camera and outside the intended range. A world-space wavefront instead compares reconstructed world distance to radius, so it wraps scene surfaces differently from a screen ring. Screen pixels and world meters are not interchangeable.
+1 pixel at 1080p is 0.0005 of the width: 0.001 cannot be seen, 0.004 is clear, 0.02 is a lot. X shifts in circles need `/ aspect`: divide x by `_ScreenSize.x / _ScreenSize.y`, or rings become eggs in wide pictures.
 
-**Lens/polar:** centered radius polynomial warps can suggest barrel/pincushion; angle/radius offsets create vortices/portals; row/cell offsets create glitches. A bounded periodic seed produces deliberate events rather than whole-frame random jitter. Angular seams/center singularities need a policy. [Existing procedural math](../shaders/hlsl-procedural-math.md).
+**Folding**: the picture tears when the shift changes faster than the place itself: push below ring width / 1.5; for a sine below `1 / frequency`.
 
-**Edges/foreground:** choose border clamp, fade, overscan/crop or fallback color. Clamping can stretch border pixels; no policy recovers missing data. Depth-aware rejection can reduce foreground pulling but cannot invent the correct hidden background. Distortion on glass/heat objects may be a material/local vector buffer rather than a full-screen effect. Scene Opaque Texture excludes later transparents; current color includes only already-rendered layers.
+**Borders**: shifts read outside and the last pixels stretch. Zoom in by the amount (`(uv - 0.5) * 0.97 + 0.5`), or fade the shift to 0 in the last 5 %.
 
-Artistic start: 1–2 pixel displacement and a broad soft mask; larger deliberate effects need user-adjustable motion intensity. Test zero strength, center, corners, aspect changes, transparent foreground, camera shake, render scale and eye alignment. A full-screen shift often means offset not multiplied by its mask. [Existing haze/blur integration](../post-processing/blur-backgrounds-ui.md), [accessibility](accessibility.md).
+**The hero smears into the background** when the shifted place lies in front: with Depth in the Inputs compare both depths, and use no shift if the sample is nearer than the pixel.
 
-Sources: [Lettier chromatic offsets](https://lettier.github.io/3d-game-shaders-for-beginners/chromatic-aberration.html), [6.7 input contract](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass).
+**Local instead of full screen**: heat over a fire, a portal, an invisible enemy: a transparent material that reads the Opaque Texture ([refraction](../authoring/shaders-water-refraction.md)) or a [particle with distortion](../particle-techniques/erosion-distortion.md). It moves with the object and leaves the rest sharp. The ready graph DistortTunnel in the URP Package Samples shows a full-screen version.
+
+**World or screen?** A ring on the screen is a flat circle. A wave that runs over floor and walls compares world positions: [depth](depth-world.md).
+
+**Center from the world**: `camera.WorldToViewportPoint(position)`; z below 0 means behind the camera: skip it.
+
+Moving distortion makes people sick faster than any other effect: short, or below 0.005, and with a setting to switch it off: [comfort](accessibility.md).

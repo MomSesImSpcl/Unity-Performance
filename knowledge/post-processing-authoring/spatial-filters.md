@@ -1,19 +1,39 @@
-# Filter neighborhoods, edges and source pixels
+# Blur, sharpen, edges: effects that read neighbors
 
-Unity 6.7. Define actual source dimensions/viewport, filter domain, kernel weights, boundary policy and output ownership. Offset normalized UV by `pixelOffset/sourceSize`; display size and reduced-resolution source size can differ.
+Unity 6.7 / URP 17.7. All need filtered samples: [`Source(uv)`](renderer-volume.md), in Shader Graph the [custom function](fullscreen-graph.md). One pixel is `1 / _ScreenSize.xy`; think in 1080p pixels and multiply by `_ScreenSize.y / 1080`, or the effect is half as big in 4K.
 
-**Graph:** Screen Position/default UV → Add each texel offset → URP Sample Buffer or owned input sample → Multiply weight → Add → Divide total weight → Base Color. **HLSL:** same weighted neighborhood using the pipeline's source sampler/scale/stereo conventions. Constant-color input must remain constant for a normalized smoothing filter.
+**Small blur in one pass** (8 to 20 samples on a spiral, up to about 20 pixels radius):
+```hlsl
+float turn = InterleavedGradientNoise(uv * _ScreenSize.xy, 0) * TWO_PI;
+float3 sum = 0;
+for (int i = 0; i < 16; i++)
+{
+    float a = turn + i * 2.4;
+    sum += Source(uv + float2(cos(a), sin(a)) * sqrt((i + 0.5) / 16) * radius / _ScreenSize.xy);
+}
+return sum / 16;
+```
+The random turn changes rings into fine grain. Bigger or stronger: several half-size passes: [Dual, Kawase](../post-processing/downsample-upsample-filters.md), [Gaussian](../post-processing/separable-gaussian.md).
 
-Reuse the authoritative algorithms: [Gaussian](../post-processing/separable-gaussian.md), [box/Kawase/dual/pyramids](../post-processing/downsample-upsample-filters.md), [depth-aware upsampling](../post-processing/bilateral-upsampling.md). A blur pyramid needs explicit down/up filtering; automatic box mips are not identical to a Gaussian pyramid. Bloom extraction/composition is separate from the blur kernel.
+| Wish | Way |
+| --- | --- |
+| Toward a point (speed) | samples along `center - uv`: [zoom blur](../post-processing-recipes/speed-impact.md) |
+| In one direction (streak, swipe) | samples along a fixed direction, weights falling |
+| Only far or near | radius × mask from depth; reject samples much nearer than the pixel, or the hero bleeds |
+| Behind a menu | [menu blur](../post-processing-recipes/menu-blur.md) |
 
-**Edges:** Sobel X weights `[[-1,0,1],[-2,0,2],[-1,0,1]]`, transpose for Y; Scharr uses `[[-3,0,3],[-10,0,10],[-3,0,3]]` with deliberate normalization/thresholds. Magnitude from the gradients becomes a mask. Color edges include painted detail; depth/normal edges need matching representation/decoder. Threshold depth relative to distance where required. Object IDs separate coplanar objects that depth/normals cannot distinguish.
+**Sharpen**: `c + amount * (c - blurred)`, radius 1 pixel, amount 0.3 to 0.6; clamp the result between the smallest and largest neighbor, or white lines appear.
 
-**Sharpen:** original + strength*(original-lowpass); guard overshoot/halos/negative-HDR handling. **Kuwahara-like illustration:** compare bounded local regions' mean/variance, choose/blend lower-variance regions; color domain and region size affect painterly appearance. Directional/anisotropic versions need an orientation field; don't call a simple box filter an oil-painting solver.
+**Edges** (ink lines, sketch): difference of the diagonal neighbors.
+- From color: `length(Source(a).rgb - Source(b).rgb)`: also draws texture details and shadows.
+- From depth and normals: only shapes: [outlines with code](../shader-recipes/outlines-selection.md). Depth difference relative to the distance, or far things turn black.
+- Line width 1 to 2 pixels at 1080p, thickness slightly varied by noise looks hand-drawn.
 
-**Depth-aware:** multiply spatial weights by depth/normal similarity, renormalize; low weights need a safe fallback. This reduces cross-edge bleed but cannot reconstruct missing occluded/transparent content. Radius 0 returns identity; fixed/odd kernel bounds, subpixel radii and per-axis resolution need explicit policies.
+**Oil paint** (Kuwahara), hatching, halftone: [illustration](../shader-recipes/illustration.md). Pixelate: `Source((floor(uv * size) + 0.5) / size)`.
 
-For multipass blur read/write different graph textures and preserve descriptors/alpha as intended. A stable paused-menu capture can be reused; animated backgrounds need updates. [Menu recipe](../post-processing-recipes/menu-blur.md), [temporal](temporal-history.md).
-
-Test constant, impulse, checker, thin silhouette, text, gradients and multiple resolutions; inspect minification/flicker during motion. Derivatives belong to fragment evaluation and are not an automatic compute/vertex antialiasing strategy. [Existing sampling](../shaders/texture-sampling.md).
-
-Sources: [Roystan outlines](https://roystan.net/articles/outline-shader/), [existing screen-space algorithms](../post-processing/screen-space-effects.md), installed URP filter shaders.
+**What goes wrong**
+- Picture gets darker or brighter: weights do not add up to 1.
+- Rings: too few samples; random turn, or more passes.
+- Border stretched: normal for a clamped picture; fade the blur in the last 2 %.
+- Flicker of thin bright lines in motion: run Before post with bloom's threshold in mind, or clamp samples to 10.
+- Text unreadable: blur runs over the UI: [camera and UI](camera-ui.md).
