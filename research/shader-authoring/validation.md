@@ -26,6 +26,6 @@ The captures are deliberately simple mechanism fixtures. They do not prove profe
 
 ## Repository checks
 
-`node scripts/validate-skills.cjs` checks size budgets, links, manifests, preservation, hooks and retrieval behavior. Added cases cover the brief's representative creation requests plus glowing mobile sword selectivity, unrelated C#/card logic and session deduplication. [The file map](coverage.md) lists the 362 effects of the brief. Native evidence and source/coverage consistency are reviewed separately from routing success.
+`node scripts/validate-skills.cjs` checks size budgets, links, manifests, hooks and which topics a request opens, including everyday wording and unrelated card, shield or outline requests.
 
 The test sources are in the Git history (commit cb518d0). Full native logs and cached external sources remain outside the repository. No Frame Debugger capture, Player build, profiling or target-device acceptance was performed in this shader task.
