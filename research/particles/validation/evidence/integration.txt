@@ -1,0 +1,9 @@
+PASS UI Particle 4.15.1 compiled and constructed under uGUI 2.7.0
+PASS Ten decorative UI coins reach the cached counter
+PASS Canvas adapter simulates native particles
+PASS Canvas adapter submits baked particle mesh, vertices=80
+OBSERVATION GPU alive=64 culled=False
+PASS VFX Graph 17.7 template produces live particles
+PASS Rendered Canvas mask pixels inside=63 outside=0
+PASS Canvas adapter has rendered cyan pixels=628
+PASS Native URP2D sprite sorting renders green over red

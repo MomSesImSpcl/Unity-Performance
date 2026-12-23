@@ -12,4 +12,6 @@ Derived math, usable in Unity 6.7 Shader Graph, HLSL or Editor Texture2D generat
 
 On CPU, sample texel centers, fill one reused color buffer, `SetPixels` and `Apply` once; save/import at Editor time. On GPU, derivatives (`fwidth`) can anti-alias thresholds in supported fragment stages; do not assume fragment derivatives exist in compute. Linear import for numeric masks, color import for painted albedo. [Texture production](../particle-authoring/textures.md), [erosion](erosion-distortion.md).
 
-Sources: [Book of Shaders: shapes](https://thebookofshaders.com/07/), [Texture2D.SetPixels](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Texture2D.SetPixels.html).
+For periodic lattice noise, wrap lattice coordinates with positive modulo before choosing corner values/gradients; preserve the fractional interpolation position. Scale the period with each octave's frequency so all octaves share the intended tile. Check both edge values and slope continuity; matching only opposite border pixels can still leave a visible join.
+
+Sources: [Book of Shaders: shapes](https://thebookofshaders.com/07/), [Texture2D.SetPixels](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Texture2D.SetPixels.html), [Ronja tiling noise](https://www.ronja-tutorials.com/post/029-tiling-noise/), [Catlike interpolation](https://catlikecoding.com/unity/tutorials/pseudorandom-noise/value-noise/).

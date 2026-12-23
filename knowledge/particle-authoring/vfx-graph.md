@@ -11,4 +11,6 @@ Target Unity 6.7, installed VFX Graph/SRP/Shader Graph 17.7 family. Inspect lock
 
 Runtime: cache `Shader.PropertyToID`, check `HasFloat`/matching property types, reuse event attributes, set exposed values and send events. Own GraphicsBuffer disposal and binder lifetimes. `Reinit` restarts simulation; decide whether that should fire initial spawn on pool reuse. Author graph topology in Editor: a stable public API for arbitrary runtime node/graph generation is not provided.
 
+External compute data: match buffer stride/count and texture format to the graph contract; dispatch `ceil(count/threads)` groups and guard excess indices. Rebind replaced resources and release them after all users finish. Older [VFX Essentials](https://github.com/Kodrin/VFX-Essentials) examples illustrate data flow, not current allocation/dispatch defaults.
+
 Sources: [17.7 manual](https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html), [requirements](https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/System-Requirements.html), [17.7 samples](https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/sample-content.html).

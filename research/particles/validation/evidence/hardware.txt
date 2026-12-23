@@ -1,0 +1,10 @@
+Unity=6000.7.1f1
+GPU=NVIDIA GeForce GTX 1080 Ti
+API=Direct3D12
+Driver=Direct3D 12 [level 12.1]
+CPU=Intel(R) Core(TM) i7-5930K CPU @ 3.50GHz
+Cores=12
+RAMMB=32663
+GPUMemoryMB=11106
+Compute=True
+Pipeline=Pipeline

@@ -1,5 +1,7 @@
 # Particle authoring coverage and validation
 
+The initial checks below describe baseline `4aac9ba`. The [follow-up report](followup-validation.md) adds three-pipeline fixtures, actual Windows lifecycle/Canvas/2D/GPU checks, scoped timing and the reconciled source catalog; it preserves the remaining acceptance limits.
+
 Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion structurally validated, basic Editor probe passed and three blockouts visually inspected; full recipe/platform verification remains open. The entire recursive research catalog is not exhausted.
 
 ## Deliverable map
@@ -17,7 +19,7 @@ Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion structurally val
 | Performance and tiers | quality, authoritative cross-links, pooling/lifecycle |
 | Retrieval | three small indexes, explicit IDs/family/keywords, existing knowledge-index-compatible Markdown headings, selective natural-language routes |
 
-## Validation status
+## Initial validation status (4aac9ba)
 
 - Baseline repository validator: passed before changes.
 - Initial sandbox invocation failed licensing (log exit 198). **Resolved by running Unity under the normal Windows account outside the sandbox**, using the existing license. No activation/credential/ACL changes were needed.
@@ -33,9 +35,9 @@ Target: Unity 6.7 / VFX Graph 17.7. Status: authoring expansion structurally val
 
 - 60 new topic files: 24 authoring, 10 techniques, 25 effect-family recipes + 1 convention topic; three category indexes.
 - Existing knowledge navigation improved in four indexes/entry points; two existing technical topics corrected for 17.7 camera-buffer integration. `unity-authoring`, hooks, README, migration notes and three version manifests updated (2.18.0).
-- 212 inventory URL entries: 85 relevant sections inspected, 10 fetched-only, 2 partial, 1 tree-only, 3 failed obsolete/guessed paths, 111 catalog entries not inspected. 86 additional/version-specific locators discovered beyond the brief; 75 of those inspected. Counts include version comparisons and source files, not unique complete projects.
-- Three sample/source projects partially inspected: ParticleFeatures (prefab/material/texture GUID chain), BonFire VFX graph (labels/version/license), ParticleEffectForUGUI (Canvas bridge implementation). BasicFire tree only. Details and pinned revisions: [sources](sources.md).
-- Unity verification: setup/burst/replay/manual-drain/prefab/module API checks passed; three blockouts rendered and inspected. Complete recipe visual acceptance: **0**. Appearance settings remain suggestions pending full visual review.
+- 235 inventory URL entries, including all 126 brief locators and 109 discovered/version-specific/alternate transports: 119 relevant sections inspected, 65 catalogs, 18 partial, 6 blocked, 20 superseded/duplicates, 6 unavailable, 1 tree-only. Counts are URLs, not complete independent projects. The former untriaged queue is classified honestly; inaccessible video/content remains unextracted.
+- Eight scoped sample/source studies plus one tree-only comparison: ParticleFeatures, BonFire, Canvas adapter, BasicFire text, HDRP TinyFlames, VFX Essentials, KvantSpray and ZeroDark slash text; Yrtna tree overlaps legacy samples. Details/revisions: [sources](sources.md).
+- Unity verification now includes 25 original fixtures at two times in Built-in/URP/HDRP, Editor Undo/prefab rerun, a 17-assertion native lifecycle gate, and an 8-assertion rendered Canvas/2D/GPU integration gate. Full production recipe visual acceptance: **0**. These mechanism fixtures do not validate every recipe feature or art style. [Evidence and timing scope](followup-validation.md).
 
 ## Representative creation review
 
@@ -61,6 +63,6 @@ Each row has an implementation/layer/asset/configuration route. Shared conventio
 
 ## Remaining verification
 
-Full Unity playback/screenshots for all representative recipes; URP/HDRP/VFX 17.7 graph execution and supported target Players; 2D Renderer and Canvas adapter integration; Android/XR/mobile profiling; prefab rerun/Undo behavior; scaling, offscreen pause, delayed sub-emitters and trail drain in actual gameplay; style review with project-owned art.
+Production art/full-recipe visual acceptance; SRP Player timing and HDRP graph outputs; additional Canvas modes/layout changes; automatic display-camera offscreen pause/catch-up; collision against complete environments, advanced lighting/depth/refraction and complex GPU events; Android/XR/mobile and IL2CPP acceptance. The follow-up tests cover specific mechanisms, not these full project scenarios.
 
-Older samples and tutorial settings are reference evidence, not imported Unity 6.7 presets. Video-only tutorials, paid courses and inaccessible pages supply no invented settings. Optional source/sample follow-up remains explicit in the inventory. No measured performance numbers or production-quality visual claims are made for the suggested recipe configurations.
+Older samples and tutorial settings are reference evidence, not imported Unity 6.7 presets. Video-only tutorials, paid courses and inaccessible pages supply no invented settings. Optional discovery catalogs/access limits remain explicit. Windows timing describes original finite fixtures only; no universal recipe count/performance allowance or production-quality visual claim is made.

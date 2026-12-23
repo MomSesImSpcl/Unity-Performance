@@ -1,60 +1,80 @@
 {
   "target": "Unity 6000.7; VFX Graph 17.7",
-  "retrieved": "2026-12-22",
+  "retrieved": "2026-12-22/23",
   "definitions": {
-    "inspected": "Relevant text/API/config inspected, with per-entry scope; not necessarily the complete site/project.",
-    "fetched": "Retrieved only; not treated as extracted evidence.",
-    "partial": "Only limited landing/outline content available.",
-    "unavailable": "Requested URL failed; replacements may be separate rows.",
-    "not-inspected": "Catalog follow-up; no evidence claims.",
-    "discovery-only": "Repository tree/metadata only."
+    "inspected": "Relevant text/API/config inspected with per-entry scope; not necessarily a complete tutorial, project or visual/runtime test.",
+    "catalog": "Discovery/navigation locator triaged; no implementation evidence claimed.",
+    "superseded": "Older, unpinned or duplicate locator; reason/replacement recorded, not counted as inspected evidence.",
+    "partial": "Only limited public written/metadata content; unavailable video/asset details not inferred.",
+    "blocked": "Public access denied/rate limited; no bypass and no content inferred.",
+    "unavailable": "Requested public locator failed; replacements may be separate rows.",
+    "discovery-only": "Repository metadata/tree only; no implementation-level evidence."
   },
   "summary": {
-    "not-inspected": 111,
-    "partial": 2,
-    "inspected": 85,
-    "unavailable": 3,
-    "fetched": 10,
+    "catalog": 65,
+    "inspected": 119,
+    "partial": 18,
+    "blocked": 6,
+    "superseded": 20,
+    "unavailable": 6,
     "discovery-only": 1
   },
   "sources": [
     {
       "url": "https://80.lv/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "80 Level",
+      "canonicalUrl": "https://80.lv/"
     },
     {
       "url": "https://80.lv/articles/making-zelda-like-vfx-with-unity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Written breakdown: double-smoothstep bands, UV-edge mask, scrolling erosion and staged composition. Legacy Shader Forge implementation; no modern preset or video-derived settings.",
+      "httpStatus": 200,
+      "title": "Making Zelda-like VFX with Unity",
+      "canonicalUrl": "https://80.lv/articles/making-zelda-like-vfx-with-unity"
     },
     {
       "url": "https://80.lv/articles/shapeshifting-object-vfx-in-unity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Written breakdown: eight particle-driven bulge regions, shared dissolve progression and gameplay communication. No reconstruction or production acceptance.",
+      "httpStatus": 200,
+      "title": "Shapeshifting Object VFX in Unity",
+      "canonicalUrl": "https://80.lv/articles/shapeshifting-object-vfx-in-unity"
     },
     {
       "url": "https://80.lv/articles/stylized-ship-damage-unity-vfx-breakdown",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Short news/embedded-video landing text only; no shader/module settings extracted.",
+      "httpStatus": 200,
+      "title": "Stylized Ship Damage Unity VFX Breakdown",
+      "canonicalUrl": "https://80.lv/articles/stylized-ship-damage-unity-vfx-breakdown"
     },
     {
       "url": "https://catlikecoding.com/unity/tutorials/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "C# and Shader Unity Tutorials",
+      "canonicalUrl": "https://catlikecoding.com/unity/tutorials/"
     },
     {
       "url": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/",
-      "status": "partial",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/",
       "title": "Unity Pseudorandom Noise Tutorials",
-      "note": "Only tutorial-series landing text retrieved; no detailed implementation extracted."
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://danielilett.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Daniel Ilett  The place to be for Unity shaders and technical art!",
+      "canonicalUrl": "https://danielilett.com/"
     },
     {
       "url": "https://danielilett.com/2020-05-19-tut5-7-urp-rain/",
@@ -82,118 +102,197 @@
     },
     {
       "url": "https://dennisse-pd.medium.com/creating-dust-particles-in-unity-3d-f8a59d871555",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "title": "Attention Required! | Cloudflare",
+      "canonicalUrl": "https://dennisse-pd.medium.com/creating-dust-particles-in-unity-3d-f8a59d871555"
     },
     {
       "url": "https://docs.blender.org/api/current/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Blender Python API",
+      "canonicalUrl": "https://docs.blender.org/api/current/"
     },
     {
       "url": "https://docs.blender.org/manual/en/latest/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Blender 5.3 Manual",
+      "canonicalUrl": "https://docs.blender.org/manual/en/latest/"
     },
     {
       "url": "https://docs.krita.org/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Welcome to the Krita 5.3 Manual! &mdash; Krita Manual 5.3.0 documentation",
+      "canonicalUrl": "https://docs.krita.org/en/"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Unity 6.7 User Manual • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Particle effects • Visual effects • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/class-particle-system",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Particle System component reference • Particle effects • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/class-particle-system"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/configuring-particles",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Configuring particles • Particle effects • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/configuring-particles"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Particle System module component reference • Particle effects • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/activate-access",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read Inspector module enable/foldout and script access sections; no inferred preset values.",
+      "httpStatus": 200,
+      "title": "Activate and access Particle System modules • Particle System module component reference • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/particle-systems/particle-system-modules/activate-access"
     },
     {
       "url": "https://docs.unity.com/en-us/engine/6000.7/script-reference/modules/unityengine-particlesystemmodule",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "UnityEngine.ParticleSystemModule • Script Reference • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/modules/unityengine-particlesystemmodule"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/Manual/class-TextureImporter.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "Texture Import Settings window reference • Textures reference • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/textures/textures-reference/class-texture-importer",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-TextureImporter.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AnimationCurve.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "AnimationCurve • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/animationcurve",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AnimationCurve.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AssetDatabase.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "AssetDatabase • UnityEditor • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/assetdatabase",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetDatabase.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Gradient.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "Gradient • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/gradient",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Gradient.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Mesh.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "Mesh • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/mesh",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Mesh.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ParticleSystem.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "ParticleSystem • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/particlesystem",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/ParticleSystemRenderer.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "ParticleSystemRenderer • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/particlesystemrenderer",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystemRenderer.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Pool.ObjectPool_1.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read pool example and CountActive/CountInactive definitions. maxSize limits retained inactive objects; active spawn policy is separate. Checked in 6000.7 Player.",
+      "httpStatus": 200,
+      "title": "ObjectPool&lt;T&gt; • UnityEngine.Pool • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/pool/objectpool1"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/PrefabUtility.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "PrefabUtility • UnityEditor • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/prefabutility",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PrefabUtility.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/SerializedObject.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "SerializedObject • UnityEditor • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/serializedobject",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/SerializedObject.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Texture2D.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Older API/overview locator; current 6000.7 references and native validation take precedence. No old preset/settings copied.",
+      "httpStatus": 200,
+      "title": "Texture2D • UnityEngine • 6000.0 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/texture2d",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Texture2D.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/UnityEngine.ParticleSystemJobs.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "unavailable",
+      "note": "Requested public locator failed; no evidence extracted.",
+      "httpStatus": 404,
+      "title": "Unity - Manual: Unity Manual",
+      "canonicalUrl": "https://docs.unity3d.com/6000.0/Documentation/ScriptReference/UnityEngine.ParticleSystemJobs.html"
     },
     {
       "url": "https://docs.unity3d.com/6000.6/Documentation/Manual/PartSysCollisionModule.html",
@@ -405,11 +504,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-LineRenderer.html",
-      "status": "fetched",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/lines-trails-billboards/rendering-lines/class-line-renderer",
       "title": "Line Renderer component reference • Drawing lines • 6000.7 • Unity Editor",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-ParticleSystemForceField.html",
@@ -421,11 +520,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/class-TextureImporter.html",
-      "status": "fetched",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/textures/textures-reference/class-texture-importer",
       "title": "Texture Import Settings window reference • Textures reference • 6000.7 • Unity Editor",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysCollisionModule.html",
@@ -637,8 +736,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Script Reference • 6000.7 • Unity Editor",
+      "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference"
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AnimationCurve.html",
@@ -650,11 +752,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetDatabase.html",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/assetdatabase",
       "title": "AssetDatabase • UnityEditor • 6000.7 • Unity Editor",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read asset creation/save/import API table; actual prefab/asset checks use supported Editor APIs."
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Mesh.html",
@@ -674,11 +776,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.html",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/particlesystem",
       "title": "ParticleSystem • UnityEngine • 6000.7 • Unity Editor",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read native module-handle semantics and API descriptions; relevant subset executed in the original validation harness."
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.IsAlive.html",
@@ -746,11 +848,11 @@
     },
     {
       "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Undo.RegisterCreatedObjectUndo.html",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity.com/en-us/engine/6000.7/script-reference/unityeditor/undo/registercreatedobjectundo",
       "title": "RegisterCreatedObjectUndo(Object, string) • Undo • 6000.7 • Unity Editor",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read hierarchy/created-object Undo behavior and examples; scene-object Undo tested separately from asset-file creation."
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.7/manual/particles-unlit-shader.html",
@@ -762,24 +864,28 @@
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html",
-      "status": "fetched",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html",
       "title": "Shader Graph | Shader Graph | 17.7.0 ",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.shadergraph@latest/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Unpinned package redirect; use the 17.7 documentation for this target.",
+      "httpStatus": 200,
+      "title": "Redirecting to latest version of com.unity.shadergraph",
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.shadergraph@latest/",
+      "replacementUrl": "https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html"
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html",
-      "status": "fetched",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html",
       "title": "Visual Effect Graph | Visual Effect Graph | 17.7.0 ",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/Operator-MainCamera.html",
@@ -791,11 +897,11 @@
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/sample-content.html",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/sample-content.html",
       "title": "Visual Effect Graph Sample Content | Visual Effect Graph | 17.7.0 ",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read sample import and Learning Templates sections; original integration harness copies the installed Simple_Loop template only into disposable scratch."
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/System-Requirements.html",
@@ -807,49 +913,59 @@
     },
     {
       "url": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@latest/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Unpinned package redirect; use the 17.7 documentation for this target.",
+      "httpStatus": 200,
+      "title": "Redirecting to latest version of com.unity.visualeffectgraph",
+      "canonicalUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@latest/",
+      "replacementUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html"
     },
     {
       "url": "https://gamedevbeginner.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Game Dev Beginner - Learn Unity Game Development",
+      "canonicalUrl": "https://gamedevbeginner.com/"
     },
     {
       "url": "https://github.com/cgr71ii/UnityParticleSystemBasicFire",
-      "status": "discovery-only",
+      "status": "inspected",
       "revision": "c23cc5ba43a5f1c80228d1bd5246400423ce3038",
-      "note": "Tree inspected; implementation is a binary unitypackage, not opened. No settings extracted."
+      "note": "Read three material texts and basic fire scene text inside unitypackage: glow/alpha/add/sparks layers, duration 5, world simulation. No third-party art imported or redistributed; no visual acceptance."
     },
     {
       "url": "https://github.com/Cyanilux",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/daniel-ilett",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Far-From-Here-studio/HDRP-ShurikenVFX-Library",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read project version 6000.0.15f1, MIT license and TinyFlames prefab only: duration 10, local simulation, named material GUID. No whole-library inspection or runtime verification.",
+      "revision": "242e48fc7f21ed00fe0756be5148d26a8a33bff6"
     },
     {
       "url": "https://github.com/keijiro",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/keijiro/KvantSpray",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read BulkMesh and Spray implementation: repeated mesh geometry, ping-pong state textures and draw property blocks. Legacy source study; not a current VFX Graph replacement recommendation.",
+      "revision": "f103f8cbe0bde0337d098abbcb12ead576a7d823"
     },
     {
       "url": "https://github.com/Kodrin/VFX-Essentials",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read MIT license, 2021.1.4f1 version and GraphEventSample/TextureBuffer/ParticleBoids scripts: buffers to position texture to VFX and teardown. Fixed dispatch examples are legacy, not safe arbitrary-count defaults.",
+      "revision": "6d109665897bcba4bb803e10bd6f011d9114f902"
     },
     {
       "url": "https://github.com/mob-sakai/ParticleEffectForUGUI",
@@ -859,18 +975,18 @@
     },
     {
       "url": "https://github.com/MomSesImSpcl/Unity-Performance",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/ronja-tutorials",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/sideeffects/SideFXLabs",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics",
@@ -922,38 +1038,38 @@
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.visualeffectgraph/Documentation~/sample-content.md",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.core/ShaderLibrary",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.high-definition",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.universal",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.render-pipelines.universal/Shaders",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.shadergraph",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/Graphics/tree/master/Packages/com.unity.visualeffectgraph",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/UnityCsReference",
@@ -963,8 +1079,8 @@
     },
     {
       "url": "https://github.com/Unity-Technologies/UnityCsReference/tree/master/Modules/ParticleSystem",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://github.com/Unity-Technologies/VisualEffectGraph-Samples",
@@ -980,109 +1096,161 @@
     },
     {
       "url": "https://github.com/Yrtna/ParticleShowcase_unity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "discovery-only",
+      "note": "Inspected revision/tree and project version 2020.1.4f1; paths largely repeat legacy EffectExamples. No independent new settings extracted.",
+      "revision": "7d8a44cb4aedac8c6982d3eaa355d1745cae0ef1"
     },
     {
       "url": "https://github.com/ZeroDark-0/2D_Effects_Using_Particle_Systems",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read 6000.2.10f1 version and actual public Git LFS slash prefab text (237602 bytes), not only pointer: FX_slash_01/glow, duration 1, world simulation. No art imported or runtime acceptance.",
+      "revision": "06cc8466f8441f028c74ca81b34ab77e8135f33f"
     },
     {
       "url": "https://glennmurphy.weebly.com/fire-particle-tutorial.html",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Written flame/smoke/glow separation. Legacy demonstrated speeds/lifetimes are source observations, not Unity 6.7 defaults.",
+      "httpStatus": 200,
+      "title": "Fire Particle Tutorial - Glenn Murphy",
+      "canonicalUrl": "https://glennmurphy.weebly.com/fire-particle-tutorial.html"
     },
     {
       "url": "https://iquilezles.org/articles/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Inigo Quilez :: computer graphics, maths, shaders, fractals, demoscene",
+      "canonicalUrl": "https://iquilezles.org/articles/"
     },
     {
       "url": "https://iyarweb.wordpress.com/2018/03/02/introduction-to-unity-particle-systems/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "2018 introductory locator; current 6000.7 module references cover this route. No old values promoted.",
+      "httpStatus": 200,
+      "title": "Introduction To Unity: Particle Systems &#8211; Iyar",
+      "canonicalUrl": "https://iyarweb.wordpress.com/2018/03/02/introduction-to-unity-particle-systems/",
+      "replacementUrl": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.html"
     },
     {
       "url": "https://learn.unity.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Learn game development w/ Unity | Courses &amp; tutorials in game design, VR, AR, &amp; Real-time 3D | Unity Learn",
+      "canonicalUrl": "https://learn.unity.com/"
     },
     {
       "url": "https://learn.unity.com/course/creative-core-vfx",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Creative Core: VFX",
+      "canonicalUrl": "https://learn.unity.com/course/creative-core-vfx"
     },
     {
       "url": "https://learn.unity.com/course/creative-core-vfx?version=6.0",
-      "status": "partial",
+      "status": "catalog",
       "httpStatus": 200,
       "canonicalUrl": "https://learn.unity.com/course/creative-core-vfx?version=6.0",
-      "title": null,
-      "note": "Course outline retrieved; lessons/videos/project settings not inspected."
+      "title": "Creative Core: VFX",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred."
     },
     {
       "url": "https://learn.unity.com/pathway/creative-core/unit/creative-core-vfx?version=6.3",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "VFX - Unity Learn",
+      "canonicalUrl": "https://learn.unity.com/pathway/creative-core/unit/creative-core-vfx?version=6.3"
     },
     {
       "url": "https://learn.unity.com/tutorial/introduction-to-the-vfx-graph-unity-2018-4-lts",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "superseded",
+      "note": "Read written introduction, verified there for 2019.4.8f1/VFX 7.3.1. Context/Block concepts remain useful, but its HDRP-only/latest-install setup is not 17.7 guidance.",
+      "httpStatus": 200,
+      "title": "Introduction to the VFX Graph - Unity Learn",
+      "canonicalUrl": "https://learn.unity.com/tutorial/introduction-to-the-vfx-graph-unity-2018-4-lts",
+      "replacementUrl": "https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/index.html"
     },
     {
       "url": "https://learn.unity.com/tutorial/particle-systems-emissions-1",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Only page shell/title available at this locator. Current public Markdown Creative Core lessons are separate inspected entries.",
+      "httpStatus": 200,
+      "title": "Unity Learn",
+      "canonicalUrl": "https://learn.unity.com/deprecated?type=tutorial&slug=particle-systems-emissions-1"
     },
     {
       "url": "https://learn.unity.com/tutorial/simulating-weather-with-the-vfx-graph-unity-2018-lts",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Only page shell/title available at this locator. Current public Markdown Creative Core lessons are separate inspected entries.",
+      "httpStatus": 200,
+      "title": "Unity Learn",
+      "canonicalUrl": "https://learn.unity.com/deprecated?type=tutorial&slug=simulating-weather-with-the-vfx-graph-unity-2018-lts"
     },
     {
       "url": "https://medium.com/@cluster_official/making-fireworks-fly-with-the-particle-system-230135891753",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "title": "Attention Required! | Cloudflare",
+      "canonicalUrl": "https://medium.com/@cluster_official/making-fireworks-fly-with-the-particle-system-230135891753"
     },
     {
       "url": "https://medium.com/@cluster_official/using-particles-to-make-it-rain-in-the-world-8c7431745656",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "title": "Attention Required! | Cloudflare",
+      "canonicalUrl": "https://medium.com/@cluster_official/using-particles-to-make-it-rain-in-the-world-8c7431745656"
     },
     {
       "url": "https://realtimevfx.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/"
     },
     {
       "url": "https://realtimevfx.com/t/free-vfx-unity-magicslashvfx-by-renzo-solorzano-vfx-2/25737",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Read public post via JSON: material color/scale description and external download links only. Downloaded asset/license/settings not inspected.",
+      "httpStatus": 200,
+      "title": "[Free VFX] [Unity] [MagicSlashVFX] by Renzo Solorzano VFX_#2 - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/free-vfx-unity-magicslashvfx-by-renzo-solorzano-vfx-2/25737"
     },
     {
       "url": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read public posts via JSON: procedural Shader Graph lightning combined with VFX Graph accent particles; no settings inferred from embedded video.",
+      "httpStatus": 200,
+      "title": "Here&#39;s Lightning Strikes made with Shader Graph and VFX Graph - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186"
     },
     {
       "url": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read public posts: Blender mesh plus Shader Graph, and optional combined waterfall/puddle mesh. Video shader topology not inspected.",
+      "httpStatus": 200,
+      "title": "Made a Toxic Waterfall in Unity! - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599"
     },
     {
       "url": "https://realtimevfx.com/t/made-this-cross-slash-with-the-unity-particle-system/25569",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Read public post: effect demonstration and video link; no module/shader values in text.",
+      "httpStatus": 200,
+      "title": "Made this Cross Slash with the Unity Particle System! - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/made-this-cross-slash-with-the-unity-particle-system/25569"
     },
     {
       "url": "https://realtimevfx.com/t/sword-slash-in-unity/11830",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://realtimevfx.com/t/sword-slash-in-unity/11830",
       "title": "Sword Slash in Unity - Real Time VFX",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read limited public discussion and JSON text; mesh/shader/particle route only, not a downloadable preset or inspected video."
     },
     {
       "url": "https://realtimevfx.com/t/sword-slash-in-unity/11830.json",
@@ -1094,21 +1262,27 @@
     },
     {
       "url": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Read public announcement/embedded-video link; no chain algorithm or settings supplied in text.",
+      "httpStatus": 200,
+      "title": "Unity VFX - Chain Lightning Effect - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281"
     },
     {
       "url": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Read written posts: 3D-texture wave height and baked splash example; crop/padding tradeoff. No external shader topology or EmberGen asset imported.",
+      "httpStatus": 200,
+      "title": "Water Shader [Unity, URP, Amplify] - Real Time VFX",
+      "canonicalUrl": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511"
     },
     {
       "url": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086",
-      "status": "fetched",
+      "status": "inspected",
       "httpStatus": 200,
       "canonicalUrl": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086",
       "title": "Waterfall Scene made with the help of Shader Graph - Real Time VFX",
-      "note": "Retrieved; retrieval alone is not full content inspection."
+      "note": "Read limited written discussion/JSON for mesh-surface plus particle composition; no embedded-video settings inferred."
     },
     {
       "url": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086.json",
@@ -1120,38 +1294,59 @@
     },
     {
       "url": "https://realtimevfx.com/tag/particles",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Topics tagged particles",
+      "canonicalUrl": "https://realtimevfx.com/tag/particles/53"
     },
     {
       "url": "https://realtimevfx.com/tag/tutorials",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Topics tagged tutorials",
+      "canonicalUrl": "https://realtimevfx.com/tag/tutorials/13"
     },
     {
       "url": "https://realtimevfx.com/tag/unity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Topics tagged unity",
+      "canonicalUrl": "https://realtimevfx.com/tag/unity/11"
     },
     {
       "url": "https://simonschreibt.de/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Simonschreibt.",
+      "canonicalUrl": "https://simonschreibt.de/"
     },
     {
       "url": "https://simonschreibt.de/game-art-tricks/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Game Art Tricks | Simonschreibt.",
+      "canonicalUrl": "https://simonschreibt.de/game-art-tricks/"
     },
     {
       "url": "https://technology.riotgames.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "News | Riot Games",
+      "canonicalUrl": "https://www.riotgames.com/en/news?q=tech%20blog"
     },
     {
       "url": "https://thebookofshaders.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "The Book of Shaders",
+      "canonicalUrl": "https://thebookofshaders.com/"
     },
     {
       "url": "https://thebookofshaders.com/07/",
@@ -1163,53 +1358,81 @@
     },
     {
       "url": "https://unity.com/blog",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "10 things you need to know before building your first video game",
+      "canonicalUrl": "https://unity.com/blog"
     },
     {
       "url": "https://unity.com/blog/unity-6-vfx-graph-ebook",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "E-book promotional page only; the full e-book was not inspected. No counts/performance claims promoted.",
+      "httpStatus": 200,
+      "title": "Unity 6 E-Book: Get the Most Out of VFX Graph | Unity",
+      "canonicalUrl": "https://unity.com/blog/unity-6-vfx-graph-ebook"
     },
     {
       "url": "https://unity.com/glossary/vfx-graph",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "General product overview; no implementation or hardware acceptance evidence extracted.",
+      "httpStatus": 200,
+      "title": "What Is VFX Graph? Unity&#x27;s GPU Particle Tool Explained",
+      "canonicalUrl": "https://unity.com/glossary/vfx-graph"
     },
     {
       "url": "https://unity.com/how-to",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Explore Unity’s best practices | Unity",
+      "canonicalUrl": "https://unity.com/how-to"
     },
     {
       "url": "https://unity.com/resources",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Game Development Resources, Case Studies &amp; Articles | Unity",
+      "canonicalUrl": "https://unity.com/resources"
     },
     {
       "url": "https://vionixstudio.com/2023/07/04/rain-using-particle-system-in-unity/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "inspected",
+      "note": "Written box rain, downward velocity, world collision, bounce zero/lifetime loss one and collision sub-burst. Settings require scene-scale/collision review.",
+      "httpStatus": 200,
+      "title": "Creating Rain using Particle System in Unity - VionixStudio",
+      "canonicalUrl": "https://vionixstudio.com/2023/07/04/rain-using-particle-system-in-unity/"
     },
     {
       "url": "https://www.artstation.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "canonicalUrl": "https://www.artstation.com/"
     },
     {
       "url": "https://www.artstation.com/learning",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "canonicalUrl": "https://www.artstation.com/learning"
     },
     {
       "url": "https://www.cyanilux.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Cyanilux Shader Tutorials",
+      "canonicalUrl": "https://www.cyanilux.com/"
     },
     {
       "url": "https://www.cyanilux.com/tutorials/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Tutorials | Cyanilux Shader Tutorials",
+      "canonicalUrl": "https://www.cyanilux.com/tutorials/"
     },
     {
       "url": "https://www.cyanilux.com/tutorials/soft-particles/",
@@ -1221,48 +1444,74 @@
     },
     {
       "url": "https://www.gabrielaguiarprod.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Game VFX Assets &amp; Tutorials for Unity, Unreal &amp; Godot | Gabriel Aguiar Prod",
+      "canonicalUrl": "https://www.gabrielaguiarprod.com/"
     },
     {
       "url": "https://www.gdcvault.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "GDC Vault",
+      "canonicalUrl": "https://gdcvault.com/"
     },
     {
       "url": "https://www.leagueoflegends.com/en-us/news/dev/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Dev",
+      "canonicalUrl": "https://www.leagueoflegends.com/en-us/news/dev/"
     },
     {
       "url": "https://www.ronja-tutorials.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Shader Tutorials by Ronja | Ronja&#39;s tutorials",
+      "canonicalUrl": "https://www.ronja-tutorials.com/"
     },
     {
       "url": "https://www.shadertoy.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "blocked",
+      "note": "Public retrieval access denied/rate limited; no protected content bypassed and no settings inferred.",
+      "httpStatus": 403,
+      "canonicalUrl": "https://www.shadertoy.com/"
     },
     {
       "url": "https://www.sidefx.com/docs/houdini/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Houdini 22.0",
+      "canonicalUrl": "https://www.sidefx.com/docs/houdini/"
     },
     {
       "url": "https://www.sidefx.com/products/sidefx-labs/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": " SideFX Labs  | SideFX",
+      "canonicalUrl": "https://www.sidefx.com/products/sidefx-labs/"
     },
     {
       "url": "https://www.vfxapprentice.com/",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "\n      \n        VFX Apprentice | Training FX Artists for Games and Animation\n      \n    ",
+      "canonicalUrl": "https://www.vfxapprentice.com/"
     },
     {
       "url": "https://www.vfxapprentice.com/blog",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "\n      \n        VFX Apprentice Blog | The Apprenticeship\n      \n    ",
+      "canonicalUrl": "https://www.vfxapprentice.com/blog"
     },
     {
       "url": "https://www.vfxapprentice.com/blog/creating-vfx-style-guides-for-games",
@@ -1282,78 +1531,267 @@
     },
     {
       "url": "https://www.youtube.com/@BenCloward",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Ben Cloward - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@BenCloward?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@Brackeys",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Brackeys - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@Brackeys?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@CodeMonkeyUnity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Code Monkey - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@CodeMonkeyUnity?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@GabrielAguiarProd",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Gabriel Aguiar Prod. - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@GabrielAguiarProd?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@GameDevGuide",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Game Dev Guide - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@GameDevGuide?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@Gdconf",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "unavailable",
+      "note": "Requested public locator failed; no evidence extracted.",
+      "httpStatus": 404,
+      "title": "404 Not Found",
+      "canonicalUrl": "https://www.youtube.com/@Gdconf?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/@unity",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "catalog",
+      "note": "Discovery/navigation locator catalogued by scope, not a complete tutorial inspection. No implementation settings or compatibility inferred.",
+      "httpStatus": 200,
+      "title": "Unity - YouTube",
+      "canonicalUrl": "https://www.youtube.com/@unity?cbrd=1&ucbcb=1"
     },
     {
       "url": "https://www.youtube.com/watch?v=0HKSvT2gcuk",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Learn EVERYTHING About Particles in Unity | Easy Tutorial - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=0HKSvT2gcuk"
     },
     {
       "url": "https://www.youtube.com/watch?v=3z3dmYaKNzU",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Create Parallax Fog and Dust Particles | Unity Tutorial - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=3z3dmYaKNzU"
     },
     {
       "url": "https://www.youtube.com/watch?v=aU4QeozawHw",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Unity VFX: Firework Particle System – Full Tutorial - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=aU4QeozawHw"
     },
     {
       "url": "https://www.youtube.com/watch?v=G0R7MIbX3MU",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Advanced Fire Effect Tutorial With Unity Particles. - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=G0R7MIbX3MU"
     },
     {
       "url": "https://www.youtube.com/watch?v=nlLow7DbKkY",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Unity 3D Particle Sub Emitters: Making Fireworks - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=nlLow7DbKkY"
     },
     {
       "url": "https://www.youtube.com/watch?v=oPUxv-zClNA",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Making Particles in Unity 2018.4! (Beginner Friendly Tutorial) - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=oPUxv-zClNA"
     },
     {
       "url": "https://www.youtube.com/watch?v=SrWrUN56UWU",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "EASY Rain Particle in Unity (Particle System Tutorial) - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=SrWrUN56UWU"
     },
     {
       "url": "https://www.youtube.com/watch?v=XBRpdDeMmCk",
-      "status": "not-inspected",
-      "note": "Catalog entry; no settings or compatibility inferred."
+      "status": "partial",
+      "note": "Title/metadata only. Public caption endpoint returned empty text; no video frames or settings inspected.",
+      "httpStatus": 200,
+      "title": "Confetti Particle System With Default Unity Assets | Unity Particle System Tutorial - YouTube",
+      "canonicalUrl": "https://www.youtube.com/watch?v=XBRpdDeMmCk"
+    },
+    {
+      "url": "https://www.ronja-tutorials.com/post/029-tiling-noise/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read periodic lattice coordinates, positive modulo and octave-period scaling; rewritten as original guidance, not copied shader code."
+    },
+    {
+      "url": "https://www.ronja-tutorials.com/post/030-baking-shaders/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read rendering a shader into a texture/bake workflow; bake once at authoring time rather than regenerate decorative noise per frame."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx/tutorial/experiment-with-vfx-graph.md?language=en&version=6.0",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read public Markdown context/block/property lesson sections. Demonstrated legacy performance values are not acceptance budgets."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx/tutorial/create-a-burst-particle-3.md?language=en&version=6.0",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read public Markdown burst, lifetime and layered-effect lesson sections; no video-only settings inferred."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx/tutorial/play-around-with-a-particle-system.md?language=en&version=6.0",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read public Markdown creation, playback and parameter exploration sections."
+    },
+    {
+      "url": "https://learn.unity.com/course/creative-core-vfx/tutorial/create-an-environmental-particle-system.md?language=en&version=6.0",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read public Markdown environmental emitter/module lesson sections; scene-specific values are demonstrations."
+    },
+    {
+      "url": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/perlin-noise/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read gradient-noise/interpolation discussion; retain smooth continuity principle without transplanting Burst/tutorial implementation."
+    },
+    {
+      "url": "https://catlikecoding.com/unity/tutorials/pseudorandom-noise/value-noise/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read lattice interpolation and continuity discussion; no copied implementation."
+    },
+    {
+      "url": "https://www.ronja-tutorials.com/post/039-screenspace-texture/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read perspective divide/screen-coordinate texture projection; pipeline/stereo integration remains project-specific."
+    },
+    {
+      "url": "https://www.ronja-tutorials.com/post/050-compute-shader/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read thread groups, buffers and CPU/compute ownership example; arbitrary-count dispatch requires ceil division and an index guard."
+    },
+    {
+      "url": "https://simonschreibt.de/gat/how-not-to-create-textures-for-vfx/",
+      "httpStatus": 200,
+      "status": "partial",
+      "note": "Written landing/talk links only; embedded talk/video not inspected and no settings extracted."
+    },
+    {
+      "url": "https://simonschreibt.de/gat/stylized-vfx-in-rime-water-edition/",
+      "httpStatus": 200,
+      "status": "partial",
+      "note": "Written landing/talk links only; embedded talk/video not inspected and no settings extracted."
+    },
+    {
+      "url": "https://simonschreibt.de/gat/divine-fire/",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read normal-masked vertex displacement, world projection and alpha erosion. Source Z-up is not Unity Y-up; conditional overlay technique, not particle preset."
+    },
+    {
+      "url": "https://docs.krita.org/en/user_manual/animation.html",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read Krita animation/timeline/export workflow; external optional tool, not Unity runtime API."
+    },
+    {
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.ParticleSystemJobs.IJobParticleSystem.html",
+      "httpStatus": 404,
+      "status": "unavailable",
+      "note": "Requested public locator failed; no evidence extracted."
+    },
+    {
+      "url": "https://docs.blender.org/manual/en/latest/render/output/properties/output.html",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read Blender frame range/output settings and image-sequence route; not a recreated simulation."
+    },
+    {
+      "url": "https://www.sidefx.com/docs/houdini/nodes/out/labs--flipbook_textures-1.0.html",
+      "httpStatus": 200,
+      "status": "inspected",
+      "note": "Read separate-alpha, directional lighting, normal and motion export passes; require explicit baker/decoder conventions."
+    },
+    {
+      "url": "https://realtimevfx.com/t/free-vfx-unity-magicslashvfx-by-renzo-solorzano-vfx-2/25737.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/free-vfx-unity-magicslashvfx-by-renzo-solorzano-vfx-2/25737"
+    },
+    {
+      "url": "https://realtimevfx.com/t/made-this-cross-slash-with-the-unity-particle-system/25569.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/made-this-cross-slash-with-the-unity-particle-system/25569"
+    },
+    {
+      "url": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281"
+    },
+    {
+      "url": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599"
+    },
+    {
+      "url": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511"
+    },
+    {
+      "url": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186.json",
+      "httpStatus": 200,
+      "status": "superseded",
+      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
+      "duplicateOf": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186"
     }
   ]
 }

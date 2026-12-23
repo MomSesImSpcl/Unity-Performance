@@ -1,8 +1,8 @@
 # Particle sources and extraction limits
 
-Inspected on 2026-12-22. [Machine-readable inventory](source-inventory.json) keeps all 126 unique URLs from the brief plus 86 discovered/version-specific locators. Counts describe URL entries, including 6.6 comparison pages and package source files, not 212 independent tutorials.
+Inspected on 2026-12-22/23. [Machine-readable inventory](source-inventory.json) keeps all 126 unique URLs from the brief plus 109 discovered/version-specific locators. Counts describe URL entries, including version comparisons and alternate transports, not 235 independent tutorials.
 
-Status: **85 inspected relevant sections**, 10 retrieved-only, 2 partial landing pages, 1 repository-tree-only, 3 failed obsolete/guessed paths, 111 catalog entries not inspected. A successful HTTP response alone is not extraction evidence. Uninspected videos, paid material and sample implementations supply no invented settings. This is a broad authoring expansion, not completion of the entire recursive research catalog.
+Status: **119 entries with relevant sections inspected**, 65 discovery catalogs, 18 partial pages, 6 access-blocked entries, 20 superseded/duplicate locators, 6 unavailable paths and 1 tree-only sample. Every original locator is triaged; catalogs remain discovery aids, not implementation evidence. A successful HTTP response alone is not extraction evidence. The 34 additional inspected entries include specific written lessons and scoped sample files, not complete sites/projects. This is a broad authoring expansion, not exhaustive recursive research.
 
 ## Official documentation
 
@@ -20,7 +20,13 @@ Original text is rewritten as facts/guidance; Unity documentation and source lic
 - Daniel Ilett rain (2020), portal (2020), bomb (2022): combined surface shader + secondary particles, inward motion, layered shader/graph explosions. Older node names/packages/counts are not promoted to 17.7 defaults. The rain article demonstrates a 3×3 ripple atlas; the portal's high particle counts/FPS are its hardware demonstration only.
 - The Book of Shaders, Shapes: radial distance, masks and smooth thresholds translated into original Unity-compatible formulas. No GLSL tutorial block is copied.
 - Real Time VFX waterfall and sword-slash discussions: written posts inspected (including Discourse JSON); limited technique discussion, not downloadable production presets. No configuration is invented from embedded videos.
-- Unity Learn: course outline only. Catlike Coding: series landing text only. Cyanilux guessed soft-particle URL: 404; official URP shader guidance used instead. Other creator catalogs remain explicit follow-up entries.
+- Unity Learn: followed public Markdown Creative Core lessons for exploration, environmental effects, bursts and VFX Graph. Read relevant written creation sections; old demonstrated performance/counts are not budgets. The older 2019.4/VFX 7.3.1 introduction is superseded for pipeline setup.
+- Ronja: periodic lattice coordinates/positive modulo, octave periods, shader baking, screen projection and compute ownership. Catlike Coding value/Perlin noise: interpolation and continuity. Original guidance is rewritten; no tutorial implementation is copied.
+- 80.lv Zelda/shapeshifting: smoothstep bands, UV-edge masks/erosion, particle-driven bulges and coordinated dissolve. Ship-damage news page lacks implementation detail. Legacy Shader Forge nodes are not modern API instructions.
+- Glenn Murphy fire and Vionix rain: separate flame/smoke/glow, box rain/downward motion and collision-triggered splashes. Their demonstrated values depend on old scene scale/art; they are not new presets.
+- SideFX Labs Flipbook Textures ROP: separate alpha, directional lighting, normal and motion passes; record baker/decoder contracts. Krita animation and Blender output docs supply optional image-sequence authoring routes.
+- SimonSchreibt Divine Fire: normal-masked displacement, world projection and erosion; source Z-up must be translated to Unity coordinates. The texture talk and RiME locators supplied landing/embedded content only, not a fully inspected talk.
+- Eight YouTube video locators: titles/metadata available, but all public caption responses were empty. No video frames/settings extracted. Medium, ArtStation and ShaderToy access was denied; no bypass attempted. Cyanilux guessed soft-particle URL remains 404. Catalogs and blocked sources supply no invented settings.
 
 ## Sample/source inspection
 
@@ -38,12 +44,20 @@ Revision `bcd800405c1b019654a0af3b4b8bd68fec590b4b`, project **6000.0.23f1**. In
 
 ### ParticleEffectForUGUI
 
-Revision `d3d52f0ba9eff5e170cbea967154709965d1d61e`. Inspected `Runtime/UIParticleRenderer.cs`: MaskableGraphic, ParticleSystemRenderer BakeMesh/BakeTrailsMesh and CanvasRenderer.SetMesh establish an explicit Canvas bridge. MIT license inspected. No dependency added; advice distinguishes this from ordinary ParticleSystemRenderer behavior.
+Revision `d3d52f0ba9eff5e170cbea967154709965d1d61e`, version **4.15.1**. Inspected `Runtime/UIParticleRenderer.cs`: MaskableGraphic, ParticleSystemRenderer BakeMesh/BakeTrailsMesh and CanvasRenderer.SetMesh establish an explicit Canvas bridge. MIT license inspected. The disposable URP2D project references this pinned local package with bundled uGUI **2.7.0**; the plugin repository gains no package dependency or copied adapter implementation. [Player scope and pixels](followup-validation.md).
 
 ### BasicFire
 
-Revision `c23cc5ba43a5f1c80228d1bd5246400423ce3038`: repository tree inspected; source effect is a binary unitypackage, not unpacked/imported. No settings extracted from the preview or README. Other sample projects in the brief remain uninspected, as recorded individually.
+Revision `c23cc5ba43a5f1c80228d1bd5246400423ce3038`: read scene/material text inside the unitypackage without importing its art. Scene names include `PS_Fire_glow`, `PS_Fire_alpha`, `PS_Fire_add`, `PS_Fire_sparks`; serialized systems have duration 5 and world simulation. These are provenance observations, not recommended 6.7 presets or visual verification. No redistribution license is assumed.
+
+### Additional scoped sample studies
+
+- [HDRP Shuriken library](https://github.com/Far-From-Here-studio/HDRP-ShurikenVFX-Library), revision `242e48fc7f21ed00fe0756be5148d26a8a33bff6`, MIT, project 6000.0.15f1: `TinyFlames.prefab` only, duration 10/local simulation, material GUID `2a24b896dbe48144ab8d4a90468ad00e`. No whole-library/runtime acceptance.
+- [VFX Essentials](https://github.com/Kodrin/VFX-Essentials), revision `6d109665897bcba4bb803e10bd6f011d9114f902`, MIT, 2021.1.4f1: `GraphEventSample.cs`, `TextureBuffer.cs`, `ParticleBoids.cs`. Buffer-to-position-texture-to-graph data flow and disposal are useful; fixed dispatch assumptions require ceil division/index guards and current API review.
+- [KvantSpray](https://github.com/keijiro/KvantSpray), revision `f103f8cbe0bde0337d098abbcb12ead576a7d823`: `BulkMesh.cs`/`Spray.cs` use repeated geometry and ping-pong state textures. This legacy architecture is a source study, not a recommendation over current VFX Graph.
+- [ZeroDark 2D effects](https://github.com/ZeroDark-0/2D_Effects_Using_Particle_Systems), revision `06cc8466f8441f028c74ca81b34ab77e8135f33f`, project 6000.2.10f1: fetched actual public LFS prefab text (237602 bytes), not merely its pointer. Names `FX_slash_01`/`glow`, duration 1/world simulation; no art imported.
+- [ParticleShowcase](https://github.com/Yrtna/ParticleShowcase_unity), revision `7d8a44cb4aedac8c6982d3eaa355d1745cae0ef1`, project 2020.1.4f1: tree/version only; EffectExamples overlap the earlier sample. No independent new settings counted.
 
 ## Verification classification
 
-Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. Three original simplified blockouts were rendered/inspected; **visually verified production presets: zero**. See [coverage and checks](coverage.md), [Editor probe](editor-probe.md) and [API check record](api-checks.json).
+Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. The original follow-up fixtures test representative mechanisms, not production art or every recipe feature; **visually verified production presets: zero**. See [follow-up validation](followup-validation.md), [coverage](coverage.md), [initial Editor probe](editor-probe.md) and [API checks](api-checks.json).
