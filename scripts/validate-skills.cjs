@@ -346,7 +346,7 @@ const shaderCreationCases = [
   ['Create a 2D sprite outline compatible with sprite atlases', 'shader-recipes/sprite-outlines.md'],
   ['Create a sprite hit-flash shader', 'shader-recipes/sprite-color.md'],
   ['Create a pixel-perfect palette swapping shader', 'shader-recipes/sprite-color.md'],
-  ['Create a UGUI progress bar with rounded corners', 'shader-recipes/ui-controls.md'],
+  ['Create a UGUI progress bar with rounded corners', 'shader-recipes/ui-meters.md'],
   ['Create an animated UI button highlight', 'shader-recipes/ui-controls.md'],
   ['Create a physically plausible brushed metal', 'shader-recipes/metals.md'],
   ['Create a stylized water shader', 'shader-recipes/water.md'],
