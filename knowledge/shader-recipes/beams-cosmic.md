@@ -10,16 +10,16 @@ Unity 6.7. Open for beams, electric arcs, tractor beams, engine flames. Path and
 float3 Laser(float2 uv, float len, float t, float3 hue)                  // len in meters; hue 1, 0.05, 0.02
 {
     float x = uv.x * len, y = (uv.y - 0.5) * 6;
-    float d = abs(y + 0.1 * (GradientNoise(float2(x * 1.5 - t * 5, 0)) - 0.5));   // slight trembling
+    float d = abs(y + 0.1 * (GradientNoise(float2(x * 1.5 - t * 5, 0)) - 0.5));   // trembles
     float core = exp(-pow(d / 0.09, 2)), halo = exp(-d * 4) * saturate(1 - abs(y) / 3);
     float energy = 0.6 + 0.8 * GradientNoise(float2(x - t * 8, 3));      // 8 m per second
     return lerp(hue, 1, core * 0.8) * core * 5 + hue * halo * 1.2 * energy;
 }
 ```
 
-On: width 0 to 1.3 to 1 in 0.08 s. Off: width to 0 in 0.15 s. A glow sprite at the hit hides the cut end. Tractor beam: cone mesh, halo only, rings `pow(0.5 + 0.5 * cos(6.28 * (uv.x * 6 + t)), 4)` toward the source.
+On: width 0 to 1.3 to 1 in 0.08 s. Off: width to 0 in 0.15 s. A glow sprite hides the end. Tractor beam: cone mesh, halo only, rings `pow(0.5 + 0.5 * cos(6.28 * (uv.x * 6 + t)), 4)` toward the source.
 
-**Lightning**: jagged line in one quad, 12 new shapes per second
+**Lightning**, 12 new shapes per second
 
 ```hlsl
 float BoltY(float x, int seed)                                           // height at x 0..1, both ends at 0
@@ -44,9 +44,9 @@ float3 Lightning(float2 uv, float t, float3 hue)                         // hue 
 }
 ```
 
-Core half width 0.02: at least 1.5 pixels. Straight pieces make it lightning; smooth noise looks like a wet string. Sky bolt: one shape, two flashes 0.1 s apart, with a Directional Light flash.
+Straight pieces make it lightning; smooth noise looks like a wet string. Sky bolt: one shape, two flashes 0.1 s apart, with a Directional Light flash.
 
-**Plasma beam**: laser, core 0.2 wide, halo × `Fbm(float2(x * 2 - t * 3, y * 2), 4, 0.5) * 2`, two BoltY lines around it. Plasma ball: orb in [spells](magic-spells.md).
+**Plasma beam**: laser with core 0.2, halo × `Fbm(float2(x * 2 - t * 3, y * 2), 4, 0.5) * 2`, two BoltY lines around it. Ball: [spells](magic-spells.md).
 
 **Thruster**: cone or crossed quads, x = 0 at the nozzle, y = -1 to 1
 

@@ -7,7 +7,7 @@ Unity 6.7 / URP 17.7. Facets need hard edges. A smooth tinted ball is never a ge
 | Cut gem, seen close | `Gem` below: follows the light through the stone |
 | Many small gems | flat-shaded mesh, Lit, Metallic 1, Smoothness 0.95 |
 | See-through crystal | flat-shaded mesh, `Refracted()` with strength 0.3 × absorption → Emission, Base Color black: [refraction](../shader-techniques/reflection-refraction.md) |
-| Ice | layers below, or **IceShader** (sample Production Ready Shaders) |
+| Ice | below, or **IceShader** (sample Production Ready Shaders) |
 
 Reflection and Refract nodes: In = **Negate**(View Direction).
 
@@ -55,7 +55,7 @@ float3 Gem(float3 p, float3 d, float3 n, float ior, float3 density, float disper
 }
 ```
 
-`Sky(dir)` = your cubemap, LOD 0, direction in world space. The sparkle comes from it: dark, with 10 to 20 small lights of brightness 2 to 4. An even sky gives gray glass.
+`Sky(dir)` = your cubemap, LOD 0, world space. The sparkle comes from it: dark, with 10 to 20 small lights of brightness 2 to 4. An even sky gives gray glass.
 
 | Stone | ior | density | dispersion |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ float3 Gem(float3 p, float3 d, float3 n, float ior, float3 density, float disper
 | Emerald | 1.58 | 2.2 0.12 1.2 | 0.01 |
 | Amethyst | 1.55 | 0.5 0.95 0.12 | 0.01 |
 
-**Ice**: opaque Lit; cracks, cloud, bubbles at different depths, frost on top
+**Ice**: opaque Lit; layers at different depths, frost on top
 
 ```hlsl
 float2 s = -viewTS.xy / max(viewTS.z, 0.3);
