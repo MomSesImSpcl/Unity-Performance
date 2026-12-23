@@ -40,7 +40,7 @@ float4 Smoke(float2 p, float age, float seed, float2 toLight)
 }
 ```
 
-`toLight = normalize(mul((float3x3)UNITY_MATRIX_V, lightDir).xy)`, turned back by the particle's rotation. age and seed: AgePercent and StableRandom.x as [vertex streams](../particle-authoring/vertex-streams.md). Black smoke: colors × 0.15. Steam: dark color 0.5, alpha × 0.4.
+`toLight = normalize(mul((float3x3)UNITY_MATRIX_V, lightDir).xy)`, turned back by the particle's rotation. age and seed: AgePercent and StableRandom.x as [vertex streams](../particle-authoring/vertex-streams.md). Black smoke: colors × 0.15. Steam: alpha × 0.4.
 
 **Six-way lighting** for baked smoke sheets, URP and HDRP: Create > Shader Graph > URP > **Six Way Shader Graph**. Map A: right, top, back, opacity; map B: left, bottom, front, glow. VFX Graph: Material Type **Six-Way Smoke Lit**.
 
