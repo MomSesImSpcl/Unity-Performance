@@ -5,12 +5,12 @@ You measure GPU costs of post-processing for the Unity-Performance plugin. Mark 
 
 ## Rules (read in full first)
 
-1. `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\checkpoint-rules.md`, all of it; the LAST
+1. `<coordinator scratchpad>\checkpoint-rules.md`, all of it; the LAST
    section "Lock v2, adaptive rounds, no Mono players" replaces the older lock sections. Timed blocks (GPU timer
    queries included) take the exclusive `cpu.lock` and wait for build seats to empty; builds, imports and shader
    compiles take `build1.lock` or `build2.lock`; 20 s gap after any release. Your progress file task id: `postfx-PP`.
 2. Unity slot: the coordinator tells you a slot is yours. Add your line to
-   `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\probes67\slots.md`
+   `<coordinator scratchpad>\probes67\slots.md`
    (`- postfx session: PP1/PP2 post-processing GPU probes (since <UTC>)`) and remove it when you stop.
 3. `research/post-processing/README.md` for evidence levels and findings format.
 4. Usage: check `mcp__ccd_session_mgmt__get_usage` before each build and timed block; at 95% of the 5-hour window
@@ -18,12 +18,12 @@ You measure GPU costs of post-processing for the Unity-Performance plugin. Mark 
 
 ## Setup
 
-- Editor `C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe`, URP 17.7.0. Players: IL2CPP Development
+- Editor `<Editor>\Unity.exe`, URP 17.7.0. Players: IL2CPP Development
   (never Mono), Windows x64, Direct3D 12, windowed. Never touch Retro Store or other real projects.
-- Project: copy `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\probes67\v45b\pa` (Assets,
+- Project: copy `<coordinator scratchpad>\probes67\v45b\pa` (Assets,
   Packages, ProjectSettings only; its `V45bHeavy.unity` is the Forward+ scene with 3,600 lit objects and its
   `V45bGpu.cs` / `V45bGpuBuild.cs` are the proven harness) into a new folder
-  `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\pp\proj`. Reimport under a build lock.
+  `<session scratchpad>\pp\proj`. Reimport under a build lock.
   In repo text write `<scratchpad>/pp/...`.
 - Timing method (V45-F15): per variant settle 200 frames, then adaptive runs of 300 frames of `FrameTimingManager`
   GPU frame time (median of run medians; stop early once the spread is tight per the rules), then 300 frames of GPU
@@ -83,7 +83,7 @@ Write small original shaders and one Render Graph renderer feature. Same timing 
 7. MSAA 4x with Bloom or DoF on: in the Render Graph Viewer, are the MSAA color samples stored (Store) or only
    resolved (Resolve) before post (URR-F09 compiler logic)?
 8. Compile every code snippet in `knowledge/post-processing/*.md` as it stands when you reach this item (fenced blocks and inline HLSL or C# expressions, e.g. the `TAP` macro in separable-gaussian.md, `SAMPLE_TEXTURE2D_LOD(...)` in blur-backgrounds-ui.md, `resetHistory` in temporal-aa-upscaling.md): wrap each in the smallest shader or script that includes the URP 17.7 headers it needs, compile for D3D12 (and Vulkan if the Editor has the module), and record file, snippet, result and any fix needed. Do not edit the topics.
-Bug candidates C1-C5 are listed in `research/post-processing/bug-reports.md`. A confirmed one gets an isolated repro project in `C:\Unity Projects\Bug Repros\` at the next free number (22 onward; only Assets, Packages, ProjectSettings; steps in `Assets/README.txt`), built from a fresh project, not from `pp\proj`. Write the draft report text into findings/PRB.md; the coordinator moves it to bug-reports.md.
+Bug candidates C1-C5 are listed in `research/post-processing/bug-reports.md`. A confirmed one gets an isolated repro project in `<Bug Repros>\` at the next free number (22 onward; only Assets, Packages, ProjectSettings; steps in `Assets/README.txt`), built from a fresh project, not from `pp\proj`. Write the draft report text into findings/PRB.md; the coordinator moves it to bug-reports.md.
 
 ## Output
 

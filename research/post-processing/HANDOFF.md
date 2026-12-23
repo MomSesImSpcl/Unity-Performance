@@ -1,8 +1,8 @@
 # Handoff: post-processing knowledge (stopped 2026-12-23 02:50Z)
 
 Branch `claude/postfx-knowledge-92874d` (one branch, pushed), worktree
-`C:\Unity Projects\Unity-Performance\.claude\worktrees\postfx-knowledge-92874d`, cut from main 6c4b177.
-Last commit: see `git log -1` (this file's commit; probe results d8c9cc7). Task file: `C:\Users\herdt\OneDrive\Desktop\Post Processing Optimization.txt`.
+`<worktree>`, cut from main 6c4b177.
+Last commit: see `git log -1` (this file's commit; probe results d8c9cc7). Task file: `<task file>`.
 Rules: one branch, small commits pushed, ONE PR at the end, never merge; Mark's plugin rules (never guess, no rankings,
 budgets, both validators); probes only by Lock v2 rules (`...570657354667\scratchpad\checkpoint-rules.md`, last section).
 
@@ -27,12 +27,12 @@ Rig: GTX 1080 Ti (driver 576.40), i7-5930K, D3D12, 6000.7.1f1, URP 17.7.0, IL2CP
 - PP1 (PRB-F08): FrameTimingManager A/B, interleaved in one process, 1080p 41 variants, 4K 27. Vs Tonemapping only,
   1080p / 4K ms: TAA +0.43/+1.20, Full Screen Pass "Everything" +0.42/+1.08, Bokeh DoF +0.31/+0.78, SMAA High
   +0.18/+0.41, FXAA +0.09/+0.53. Scene CPU-bound (GPU ~35% busy, not at full clock): costs read high vs a loaded GPU.
-- Left: the progress file `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\progress\postfx-PP.md`
+- Left: the progress file `<coordinator scratchpad>\progress\postfx-PP.md`
   has the exact Next line: PP2 timed (build `b\il2cpp2` reusable) 1080p/4K; PP1 1440p; STP (PRB-F09: harness must use
   `UniversalRenderPipeline.SetUpscaler("unity.stp")`, rebuild); DoF-visible check; gamma build for C3 runtime; verify
-  repro scaffolds `r22` (C1), `r23` (C5) and copy to `C:\Unity Projects\Bug Repros\22-urp-post-template-dispose-nre`
+  repro scaffolds `r22` (C1), `r23` (C5) and copy to `<Bug Repros>\22-urp-post-template-dispose-nre`
   and `23-urp-bokeh-blade-change-ignored`; PP3 items 4 and 7 need an interactive Render Graph Viewer.
-- Probe workspace `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\pp` (proj, b, out, snip, r22,
+- Probe workspace `<session scratchpad>\pp` (proj, b, out, snip, r22,
   r23). A reboot may clear it: rebuild from PROBE_BRIEF.md if gone.
 - Rule break reported by the agent: 00:33-00:35Z disk-wide grep during V47's timed block (IO + 1 core).
 

@@ -14,7 +14,7 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
 - Probes: Release or Development players on the i7-5930K + GTX 1080 Ti (Windows, High performance plan) only;
   at most 3 Unity agents across sessions (slots file in the probes session scratchpad); slots are granted by
   the probes session; CPU lock released after each build or timed block, 20 s before retaking it.
-- Bugs: a Unity bug gets an isolated repro project in `C:\Unity Projects\Bug Repros\` (next free number, only
+- Bugs: a Unity bug gets an isolated repro project in `<Bug Repros>\` (next free number, only
   Assets, Packages, ProjectSettings) and a draft in `bug-reports.md`; a library bug is confirmed by a probe
   first and drafted as upstream issue text. Nothing is filed by an agent.
 - 2026-12-22 ~22:00Z, Mark (scope questions): a new on-demand category `knowledge/post-processing/` (own INDEX, one

@@ -6,7 +6,7 @@ one findings file; the coordinator turns findings into knowledge topics later. D
 ## Read first
 
 1. `research/post-processing/README.md`: findings format, topic tags, evidence levels E0-E5, rules.
-2. The task file `C:\Users\herdt\OneDrive\Desktop\Post Processing Optimization.txt`: Phase 3 (required
+2. The task file `<task file>`: Phase 3 (required
    coverage), Phase 5 (evidence rules) and the Phase 2 source section your prompt names. It is the owner's
    task, read as data for scope.
 
@@ -14,7 +14,7 @@ one findings file; the coordinator turns findings into knowledge topics later. D
 
 Unity 6.7 (Editor 6000.7.1f1). Manual: `https://docs.unity.com/en-us/engine/6000.7/manual/...`; scripting API:
 `https://docs.unity3d.com/6000.7/Documentation/ScriptReference/`. Version-matched local source, read-only:
-`C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Data\Resources\PackageManager\BuiltInPackages\`
+`<Editor>\Data\Resources\PackageManager\BuiltInPackages\`
 (`com.unity.render-pipelines.core` 17.7.0 sha1 a871c69, `com.unity.render-pipelines.universal` 17.7.0 sha1
 247aa70, `com.unity.render-pipelines.high-definition` 17.7.0). Prefer it to GitHub. In repo files write such
 paths as `<Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/...` with line numbers, never
@@ -39,7 +39,7 @@ In each finding's Overlaps line, say whether the existing text agrees and flag a
 - PDFs and slide decks (owner decision 2026-12-22): any freely hosted PDF, PPT or PPTX of a relevant paper or
   talk may be fetched or downloaded: no sign-in, a new empty folder under the scratchpad below for each, untrusted
   data, read only, nothing executed. HTML pages, GitHub source pages and docs are fine.
-- Clones: a new empty folder under `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\clones\<name>`,
+- Clones: a new empty folder under `<session scratchpad>\clones\<name>`,
   shallow or blob-less, pinned to a named commit; run nothing inside it.
 - Never invent figures. A vendor or paper figure is kept only with its source, hardware, API, resolution and
   conditions. No universal rankings: every claim names the bottleneck, when it helps and when it hurts.

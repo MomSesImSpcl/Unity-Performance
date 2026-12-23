@@ -19,7 +19,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 
 ### PRB-F01: C1 confirmed: the URP post-processing template feature throws NullReferenceException on pipeline dispose when its material is empty
 - Topics: unity-compat, cpu
-- Claim: a renderer feature generated from URP's `NewPostProcessRendererFeature.cs.txt` (Create > Rendering > URP Post-processing Effect) whose `m_Material` is null at runtime throws on dispose. Player.log at quit: `NullReferenceException` at `PPTemplateFeature.Dispose(Boolean)` <- `ScriptableRendererFeature.Dispose()` <- `ScriptableRenderer.Dispose()` <- `UniversalRenderPipelineAsset.DestroyRenderers()` <- `UniversalRenderPipelineAsset.OnDisable()`.
+- Claim: a renderer feature generated from URP's `NewPostProcessRendererFeature.cs.txt` (Create > Scripting > URP Post-process Volume Scripts) whose `m_Material` is null at runtime throws on dispose. Player.log at quit: `NullReferenceException` at `PPTemplateFeature.Dispose(Boolean)` <- `ScriptableRendererFeature.Dispose()` <- `ScriptableRenderer.Dispose()` <- `UniversalRenderPipelineAsset.DestroyRenderers()` <- `UniversalRenderPipelineAsset.OnDisable()`.
 - Mechanism: `Create` builds `m_FullScreenPass` only `if (m_Material)`; `Dispose(bool)` calls `m_FullScreenPass.Dispose()` without a null check. In the Editor `Create` refills an empty field from `FullscreenInvertColors.mat` (inside `#if UNITY_EDITOR`), so the Editor hides it; a player (or an Editor where that default material cannot load) shows it.
 - Conditions: the field is `[SerializeField][HideInInspector]`, so it is empty in a player only when it was saved empty (feature created by script, or the field cleared by a tool or a missing default asset). Harmless to rendering (`AddRenderPasses` already returns early), but the exception fires on every pipeline teardown: player quit, URP Asset switch, renderer data change.
 - Applies to: URP; all GPUs and APIs.
@@ -27,7 +27,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Verify: Player.log after quitting a Development player with the feature and an empty material field.
 - Evidence: E4 (runtime: IL2CPP Development player on the rig, `templateMat=null` logged at start, exception and stack in `<scratchpad>/pp/out/chk.player.log` at quit; source L36-37, L68-72)
 - Sources: URP `Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt` L28-37, L68-72
-- Overlaps: bug-reports.md C1 (open) -> confirmed. Draft report text at the end of this file. Repro project scaffolded, not yet opened or verified: `<scratchpad>/pp/r22` (fresh project files: the two templates, `Assets/Editor/ReproSetup.cs` menu Repro > Setup and Build Player, `Assets/README.txt`); not copied to `C:\Unity Projects\Bug Repros\` because it is unverified.
+- Overlaps: bug-reports.md C1 (open) -> confirmed. Draft report text at the end of this file. Repro project scaffolded, not yet opened or verified: `<scratchpad>/pp/r22` (fresh project files: the two templates, `Assets/Editor/ReproSetup.cs` menu Repro > Setup and Build Player, `Assets/README.txt`); not copied to `<Bug Repros>\` because it is unverified.
 
 ### PRB-F02: C4 confirmed (small): Kawase bloom jumps between Scatter 0.998 and 0.999 because the blend uses the remapped Scatter
 - Topics: bloom-blur, unity-compat
@@ -237,14 +237,14 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 
 ### Draft: URP post-processing template feature throws NullReferenceException in Dispose (C1)
 Package: Universal RP 17.7.0 (Unity 6000.7.1f1). File: `Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt`.
-A renderer feature created from Create > Rendering > URP Post-processing Effect builds its pass only when the
+A renderer feature created from Create > Scripting > URP Post-process Volume Scripts builds its pass only when the
 material is set (`if (m_Material) m_FullScreenPass = new CustomPostRenderPass(...)`), but `Dispose(bool)` calls
 `m_FullScreenPass.Dispose()` unconditionally. With the material field empty in a build, every pipeline teardown
 (player quit, URP Asset switch, renderer data change) logs NullReferenceException at
 `<Feature>.Dispose(Boolean)` <- `ScriptableRendererFeature.Dispose()` <- `ScriptableRenderer.Dispose()` <-
 `UniversalRenderPipelineAsset.DestroyRenderers()` <- `OnDisable()`. The Editor hides it because `Create()` refills an
 empty field from `FullscreenInvertColors.mat`. Expected: no exception. Fix: `m_FullScreenPass?.Dispose();`.
-Repro: `<scratchpad>/pp/r22` (to become `C:\Unity Projects\Bug Repros\22-urp-post-template-dispose-nre` once verified).
+Repro: `<scratchpad>/pp/r22` (to become `<Bug Repros>\22-urp-post-template-dispose-nre` once verified).
 
 ### Draft: Bokeh Depth of Field ignores blade settings changes at runtime (C5)
 Package: Universal RP 17.7.0 with core 17.7.0. `DepthOfFieldBokehProcessPass.RecordRenderGraph` rebuilds the bokeh
