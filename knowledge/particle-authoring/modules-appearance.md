@@ -11,7 +11,7 @@ Unity 6.7. Start properties provide birth values; lifetime and speed modules mod
 | Rotation over Lifetime / `rotationOverLifetime` | Angular Velocity with Separate Axes; random sign/range breaks repeated cards. For billboard spin use Z; mesh tumbling can need all axes |
 | Rotation by Speed / `rotationBySpeed` | Speed Range maps angular velocity; useful for faster debris spinning more. Keep small drifting smoke slow rather than spinning every layer equally |
 
-A curve multiplier is relative to the property's base, not necessarily meters or seconds. By Speed uses particle speed, unlike Lifetime by Emitter Speed. Inspector rotation rates are degrees/second, API rotations use radians; `Mathf.Deg2Rad` converts authored numbers. Renderer alignment may hide rotation on one axis; inspect a non-symmetric texture or mesh.
+A curve multiplier is relative to the property's base, not necessarily meters or seconds. By Speed uses particle speed, unlike Lifetime by Emitter Speed. Inspector rotation rates are degrees/second. In C# the module curves (`startRotation`, `rotationOverLifetime`, `rotationBySpeed`) take radians, so convert with `Mathf.Deg2Rad`; `Particle.rotation`, `angularVelocity` and `EmitParams.rotation` are already degrees ([units](axes-units-defaults.md)). Renderer alignment may hide rotation on one axis; inspect a non-symmetric texture or mesh.
 
 Avoid spending simulation and shader work on invisible tail particles: shorten lifetime and fade near death. Birth color randomization supplies variation, while an age gradient supplies evolution. For deterministic previews fix seeds and use bounded variation; identical lifetimes, sizes and spin create synchronized motion.
 

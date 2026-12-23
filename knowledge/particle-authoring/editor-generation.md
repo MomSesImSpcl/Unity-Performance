@@ -11,7 +11,7 @@ Unity 6.7. Put tooling in an Editor assembly/folder. Use public module, material
 
 Generation should expose meaningful artistic controls (scale, palette, timing, style, quality), with deterministic seed previews. Preview via `Simulate(time, withChildren:true, restart:true, fixedTimeStep:true)` at several times; clear before each comparison. Test replay, stop-tail, pause, parent movement, 0.25×/4× scale and repeated generation.
 
-`Simulate` pauses the system; it is not a runtime completion/callback test. In the [6000.7.1f1 probe](../../research/particles/editor-probe.md), a stopped/manual-simulated system had zero live particles yet `IsAlive(true)` remained true while paused. Test pool completion during actual gameplay; don't substitute preview particle count for hierarchy/trail completion.
+`Simulate` pauses the system; it is not a runtime completion/callback test. In a [6000.7.1f1 test](../../research/particles/coverage.md), a stopped/manual-simulated system had zero live particles yet `IsAlive(true)` remained true while paused. Test pool completion during actual gameplay; don't substitute preview particle count for hierarchy/trail completion.
 
 Shader Graph/VFX Graph: adapt a compatible authored template through supported exposed properties and reusable subgraphs. Do not promise arbitrary node construction through a stable public runtime API. [Graph authoring](vfx-graph.md).
 

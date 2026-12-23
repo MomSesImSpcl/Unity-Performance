@@ -8,6 +8,6 @@ Death or Manual sub-emitter: one burst of 30–60 small stars, Sphere Shape, spe
 
 Optional delayed secondary crackle uses a capped sparse branch of small bursts. Account for parents × children × descendants, probability worst case and trail geometry. Avoid a true recursive emitter chain. Smoke puffs are lower contrast and outlive sparks; optional sound/light effects have separate owners/caps.
 
-Minimal/low: launch line + one compact starburst, no child-of-child/trails; high: several intentionally timed color shapes and restrained smoke. Pool after all descendants/tails finish. Offscreen pause can stall release; choose one-shot culling policy accordingly. No starburst → inspect parent expiration, assigned child and single-burst rule. [Sub Emitters](../particle-authoring/modules-sub-emitters.md), [quality](../particle-authoring/quality.md).
+Minimal/low: launch line + one compact starburst, no child-of-child/trails; high: several intentionally timed color shapes and restrained smoke. Pool after all descendants/tails finish. Culling Mode Automatic keeps one-shots simulating offscreen; an explicit Pause stalls release. No starburst → inspect parent expiration, assigned child and single-burst rule. [Sub Emitters](../particle-authoring/modules-sub-emitters.md), [quality](../particle-authoring/quality.md).
 
 Sources: [Sub Emitters](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysSubEmitModule.html), [Trails](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysTrailsModule.html).

@@ -16,6 +16,6 @@ These are author suggestions, not source-extracted presets. Use linear segments 
 
 Gradient color keys and alpha keys have independent times. Set Start Color white when demonstrating Color over Lifetime so multiplication does not unintentionally tint it. Shader must consume vertex color and alpha. HDR material emission and exposure are separate from particle alpha; emission does not illuminate geometry without a lighting solution.
 
-Inspector rotation is degrees; Particle System C# rotation values are radians. Lifetime in seconds, speed in world units/second; record scale, camera and duration with numerical recipes. [Runtime construction](runtime-generation.md).
+Rotation units differ in C#: module curves use radians, per-particle and emit values use degrees ([axes and units](axes-units-defaults.md)). A Gradient holds at most 8 color and 8 alpha keys. Lifetime in seconds, speed in world units/second; record scale, camera and duration with numerical recipes. [Runtime construction](runtime-generation.md).
 
 Sources: [MinMaxCurve](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.MinMaxCurve.html), [MinMaxGradient](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.MinMaxGradient.html), [AnimationCurve](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AnimationCurve.html).

@@ -17,8 +17,8 @@ Unity's list of settings to adjust after profiling. Some do little on some proje
 | Shadows > Conservative Enclosing Sphere | On |
 | Shadows > Soft Shadows | Off, or Low |
 | Decal Renderer Feature > Technique | Screen Space, Normal Blend Low or Medium |
-| Post Processing > Fast sRGB/Linear conversion | On |
-| Post Processing > Grading Mode | Low Dynamic Range |
+| Post Processing > Fast sRGB/Linear conversion | On; with Dithering or a Color Lookup texture it crushes darks by up to about 5 codes |
+| Post Processing > Grading Mode | Low Dynamic Range with Neutral or None tonemapping (ACES and AgX then run per pixel; HDR output forces HDR grading) |
 | Post Processing > LUT size | Lowest acceptable |
 | Quality > LOD Cross Fade Dither | Bayer Matrix |
 | Quality > Render Scale | Below 1.0 |

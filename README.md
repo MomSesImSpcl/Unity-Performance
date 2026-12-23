@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  358 topic files (median 2.75 KB), one technique or rule each, under
+  453 topic files (median 2.96 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -76,9 +76,9 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 8 optional, one line each (under 3 KB)
+knowledge/INDEX.md               top index: 19 categories + 10 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.75 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.96 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
@@ -87,6 +87,7 @@ knowledge/particle-recipes/      25 effect families with labeled starting config
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
+templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
@@ -111,17 +112,20 @@ runtime and Editor generation, pooling, quality tiers and symptom-based fixes.
 Recipes label suggested settings and assumptions; they are not universal
 production presets. Existing performance rules remain authoritative.
 
-Effect names such as campfire, healing aura, spiral portal, card reveal and
-coins travelling to a UI counter route directly to relevant recipes, without
-opening the complete library. Ambiguous programming words alone do not open it.
-Research provenance and verification limits: [coverage report](research/particles/coverage.md).
+A request to create or judge an effect ("make it snow", "the explosion looks
+flat") names the three indexes, and the agent picks the pages it needs. Effect
+words in programming requests ("explosion damage") do not open them. Effects are
+checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
+prefab at several times. What was tested: [coverage](research/particles/coverage.md).
 
 ### Optional content
 
-Eight categories serve only some projects or tasks: `2d`, `platforms` (open
+Ten categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
-Lua rules, cross-language protocol contracts), `authoring`, `packages`,
-`particle-authoring`, `particle-techniques` and `particle-recipes`.
+Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
+compute and GPU execution), `post-processing` (full-screen effects),
+`authoring`, `packages`, and `particle-authoring`,
+`particle-techniques` and `particle-recipes` (how to create visual effects).
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run
@@ -260,9 +264,10 @@ It indexes every type, method, property and field (private and protected ones
 marked `private`; `include_private: false` leaves them out) in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
 and Unity's `~` folders skipped), with its signature, `<summary>` text and
-`file:line`, and ranks them by BM25 keyword search over name, signature and
-summary. Claude then confirms a match with LSP hover (if a C# language server,
-such as a code-intel plugin, is installed) and reads the file.
+`file:line`, and ranks them by BM25 keyword search over name, signature,
+summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
+(searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,
+such as the `csharp-lsp` plugin of [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index#language-servers), is installed) and reads the file.
 
 - **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
   project, so it stays per machine and out of Git (Unity's `.gitignore` excludes
@@ -271,6 +276,7 @@ such as a code-intel plugin, is installed) and reads the file.
 - **Duplicate warning:** once the index exists, the `.cs` hook updates the edited
   file's entries and names any added method whose signature and summary closely
   match an existing method ("Probable duplicate helper: ... closely matches ...").
+  It compares name, signature and summary only, the text its threshold was measured on.
 - **Project root:** the server looks for `Assets/` and `ProjectSettings/` at or
   above its working directory, else one folder below it. Without a Unity project,
   `find_helper` says so and Claude falls back to grep.
@@ -278,7 +284,9 @@ such as a code-intel plugin, is installed) and reads the file.
   entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
-  with an index and 0.16 s without.
+  with an index and 0.16 s without. Indexing `<remarks>`, `<param>` and
+  `<returns>` made the index 11% larger on another project (5,328 files, 20.4 to
+  22.7 MB) and left the build time unchanged (about 21 s).
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
   `find_helper` is in Claude's tool list from the start instead of behind tool
   search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
@@ -294,6 +302,14 @@ Codex docs name no plugin-folder variable for MCP commands, so this plugin does
 not declare the server for Codex. Codex users can run the same search in a shell:
 `node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
 index like the server does).
+
+### Knowledge search with knowledge-index (optional)
+
+`knowledge-index.json` at the plugin root marks `knowledge/` for the
+[knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server. When that server is
+installed, Claude can search the knowledge topics by section with `search_knowledge` and gets only the
+matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files. Without it
+nothing changes: the indexes and the hooks above work as before.
 
 ### Code-standards hook (Claude Code)
 

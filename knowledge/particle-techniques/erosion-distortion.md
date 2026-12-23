@@ -2,7 +2,7 @@
 
 Unity 6.7. Erosion removes parts of a mask over time; distortion displaces the background or texture sampling. They solve different visual problems.
 
-**Erosion**: sample linear noise n, animate threshold k over age and compute `smoothstep(k-w,k+w,n)` for soft erosion (w>0). Multiply by silhouette and particle alpha. For a hard cut use a step/clip threshold and test aliasing. A narrow edge band can drive emission. Supply k per particle through Custom Data/vertex streams or VFX attributes so all cards do not dissolve together.
+**Erosion**: sample linear noise n, animate threshold k over age and compute `smoothstep(k-w,k+w,n)` for soft erosion (w>0). Run k from -w to 1+w, or the card starts partly eroded and never disappears. Multiply by silhouette and particle alpha. For a hard cut use a step/clip threshold and test aliasing. A narrow edge band can drive emission. Supply k per particle through Custom Data/vertex streams or VFX attributes so all cards do not dissolve together.
 
 **UV distortion**: sample a linear 2-channel vector, decode to signed values, offset UV by vector × bounded strength, then sample the mask. Clamp/feather card edges to avoid sampling outside the intended atlas cell. Animate strength, not only scroll speed; turbulent smoke often needs stronger breakup late in life.
 

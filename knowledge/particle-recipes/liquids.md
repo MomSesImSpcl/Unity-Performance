@@ -2,7 +2,7 @@
 
 ID: fx.liquids. Family: water/liquid. Keywords: droplets, drip, spray, river foam, boat wake, slime, ink, lava, acid. [Conventions](reading-recipes.md); suggested 1 m splash, camera 3–8 m. Assets: drop/streak, surface ring, foam mask; optional continuous stream mesh.
 
-**Splash** root aligns to surface normal: upward Hemisphere/Cone burst 12–24, speed 1.5–3 m/s, life 0.3–0.7 s, gravity 1, small stretched billboards. Add 1 expanding surface ripple (0.4 s), 2–4 foam cards (0.5–1 s), Fade alpha. White-to-water-tint drops, no universal additive material. A crown mesh or flipbook supplies the connected initial splash silhouette.
+**Splash** root's local forward (+Z) on the surface normal ([Axes](../particle-authoring/axes-units-defaults.md)): Hemisphere/Cone burst 12–24, speed 1.5–3 m/s, life 0.3–0.7 s, gravity 1, small stretched billboards. Add 1 expanding surface ripple (0.4 s), 2–4 foam cards (0.5–1 s), Fade alpha. White-to-water-tint drops, no universal additive material. A crown mesh or flipbook supplies the connected initial splash silhouette.
 
 **Fountain/jet**: continuous narrow Cone with physical arc. Derived constant gravity: apex time `vUp/g`, rise `vUp*vUp/(2*g)`; use project gravity and choose lifetime to cover the return. Speed/shape variation breaks identical arcs. Drips are sparse point emissions with a contact splash; use a mesh for continuous laminar water.
 

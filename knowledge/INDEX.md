@@ -26,11 +26,13 @@ Optional, only when the task is about them:
 
 - [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
+- [shaders](shaders/INDEX.md): HLSL, ShaderLab, compute, GPU architecture, Shader Graph cost; shader or GPU work only
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
-- [particle-authoring](particle-authoring/INDEX.md): Unity 6.7 modules, art, assets, generation, troubleshooting
-- [particle-techniques](particle-techniques/INDEX.md): composable VFX building blocks
-- [particle-recipes](particle-recipes/INDEX.md): fire, weather, magic, combat, cosmic, UI effects
+- [particle-recipes](particle-recipes/INDEX.md): creating effects: fire, weather, magic, combat, UI
+- [particle-techniques](particle-techniques/INDEX.md): building blocks
+- [particle-authoring](particle-authoring/INDEX.md): modules, art, materials, checking
 - [packages](packages/INDEX.md): Unity packages; check before new systems
+- [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.

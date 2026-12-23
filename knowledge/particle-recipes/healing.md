@@ -4,7 +4,7 @@ ID: fx.healing. Family: magic/status. Keywords: regen, aura, runes, enchantment,
 
 Hierarchy `Host/Aura/Ring,Motes,Orbit`; optional World-space ground seal is a separate owner. Ring follows host Local, horizontal near feet, slow bounded pulse. Do not parent it to a rotating bone if the intended orientation is world-horizontal.
 
-Motes: Circle/Cone radius 0.4 m, 8–15/s, life 0.6–1.2 s, upward speed 0.5–1 m/s, size 0.03–0.08 m. Fade alpha, size (0,0.2), (0.2,1), (1,0); warm white → green/cyan palette. Local for orbiting attached motes; World for rising particles that leave behind a moving host. A healing pulse can burst 8–12 outward motes + 1 ring over 0.4 s.
+Motes: Circle radius 0.4 m laid flat (emitter rotated -90° on X), Start Speed 0 and Velocity over Lifetime Y 0.5–1 m/s in World space, since a Circle only pushes outward in its plane; 8–15/s, life 0.6–1.2 s, size 0.03–0.08 m. Fade alpha, size (0,0.2), (0.2,1), (1,0); warm white → green/cyan palette. Local for orbiting attached motes; World for rising particles that leave behind a moving host. A healing pulse can burst 8–12 outward motes + 1 ring over 0.4 s.
 
 Use a distinct readable silhouette for buff/debuff and team; color alone is insufficient. Poison status may fall/drip and erode rather than rise; enchantment follows the weapon surface; earth buffs use shard geometry. Ground telegraph radius is gameplay-controlled; keep its border clear and distinct from decorative sparks. Avoid opaque fog around feet that hides positioning.
 

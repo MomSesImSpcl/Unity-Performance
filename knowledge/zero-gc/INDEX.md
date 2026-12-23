@@ -6,19 +6,20 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [The pool family](pool-family.md): one entry point, leak protection
 - [Three-tier buffer strategy](three-tier-buffers.md): stackalloc, pools, resident buffers
 - [Allocation-free events and callbacks](allocation-free-events.md): event bus, interface callbacks, no closures
+- [Event costs](event-costs.md): measured pick (cached Action, interface list, R3), UnityEvent, deferred calls
 - [The string system](string-system.md): cached and pooled text, a large GC source
 - [Serialization and network packets](serialization-packets.md): all-Span pipeline
-- [Serialization libraries](serialization-packets-libraries.md): FlatSharp modes, `UnityNativeArray` vectors, protobuf-net on IL2CPP
+- [Serialization libraries](serialization-packets-libraries.md): JSON (System.Text.Json), FlatSharp modes, `UnityNativeArray` vectors, protobuf-net on IL2CPP
 - [Frame data structures](frame-data-structures.md): double buffers, generation IDs, NativeArray reuse, async boxes
 - [Mopping up remaining spikes](mopping-up-spikes.md): third-party SDKs, deliberate GC windows, soak acceptance
 - [Library adoption discipline](library-adoption.md): rules before adopting a zero-alloc library
-- [Library selection table](library-selection.md): UniTask, ZString, ZLinq, MemoryPack, R3 and others
-- [Tween libraries](library-selection-tweens.md): LitMotion, PrimeTween (pool capacity, callbacks), DOTween per-start allocation, vendor benchmarks
-- [DI containers](library-selection-di.md): VContainer, Reflex, Extenject: resolve cost, stripping, version floors, CoreCLR
-- [Core-pick costs](library-selection-costs.md): when UniTask, Awaitable, ZString, ZLinq, MemoryPack, R3, ArrayPool are 0 B in 6.6
+- [Library selection table](library-selection.md): one measured pick per job: UniTask, TMP SetText, LinqGen, MemoryPack, R3 and others
+- [Tweens](library-selection-tweens.md): PrimeTween (pool capacity, callbacks), hand easing loop for hot paths, measured costs
+- [DI](library-selection-di.md): VContainer with its source generator: resolve cost, stripping, version floor, CoreCLR
+- [Core-pick costs](library-selection-costs.md): when UniTask, ZString, LinqGen, MemoryPack, R3, ArrayPool are 0 B
 - [Library licenses and lowest Unity versions](library-selection-adoption.md): per selection-table library (2026-12-18)
-- [More Cysharp replacements](library-selection-more.md): MessagePipe, ZLogger, MasterMemory, Ulid, compression, SoA
-- [More Cysharp costs: messaging, data](library-selection-more-costs.md): MasterMemory, MessagePipe, ObservableCollections and its R3 bridge, Ulid, UnitGenerator
+- [More Cysharp replacements](library-selection-more.md): ZLogger, MasterMemory, Ulid, compression, SoA
+- [More Cysharp costs: messaging, data](library-selection-more-costs.md): MasterMemory, ObservableCollections and its R3 bridge, Ulid, UnitGenerator
 - [More Cysharp costs: logging, I/O, memory](library-selection-more-io-costs.md): ZLogger, Utf8StreamReader, NativeMemoryArray, SoA generator, compression
 - [Library combinations and versions](library-combinations.md): per project profile; maintenance status
 - [Guardrail: tiered Roslyn Analyzer severity](analyzer-severity.md): authoring-time checks per directory

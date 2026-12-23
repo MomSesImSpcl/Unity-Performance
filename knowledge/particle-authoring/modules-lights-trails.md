@@ -8,7 +8,7 @@ Unity 6.7; `ps.lights`, `ps.trails`, `ParticleSystemRenderer.trailMaterial`.
 
 Die With Particles off lets the tail drain after the head dies; root pooling must wait for the remaining trail. Size Affects Width/Lifetime changes meaning when particle size animates. Inherit Particle Color and Color over Lifetime color the trail; Width/Color over Trail shape its length. Texture modes Stretch, Tile, Repeat per Segment and Distribute per Segment need matching UV assumptions. Generate Lighting Data adds normals/tangents for lit materials; skip it for an unlit trail. Assign a Trail Material separately from the particle material; Renderer Mode None can render trails alone.
 
-In the [6000.7.1f1 Player probe](../../research/particles/followup-validation.md), `GetParticles` retained four expired records while trail geometry and `IsAlive(true)` remained active. Do not equate `particleCount` with living heads; inspect remaining lifetime and actual tail completion.
+In the [6000.7.1f1 Player test](../../research/particles/coverage.md), `GetParticles` retained four expired records while trail geometry and `IsAlive(true)` remained active. Do not equate `particleCount` with living heads; inspect remaining lifetime and actual tail completion.
 
 For a sword sweep choose a Trail Renderer or explicit ribbon when a single moving edge is needed, not many particle trails. For a rocket's independent sparks use particle trails. Clear before teleport/reuse; never connect points from unrelated pooled instances. Tight curves need enough samples, while low frame rate can still leave large steps. [Trail technique](../particle-techniques/trails-ribbons.md), [lifecycle](lifecycle.md).
 

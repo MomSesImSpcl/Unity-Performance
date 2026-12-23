@@ -2,7 +2,7 @@
 
 Unity 6.7; `ps.collision`, `ps.trigger`. Cosmetic collision must not decide damage, pickups or server authority. [Cost](../vfx/particle-system-cost.md) remains authoritative.
 
-**Collision**: Planes use transform-defined surfaces; World queries 2D or 3D colliders. Dampen removes speed, Bounce reflects it, Lifetime Loss ages particles on hit. Min/Max Kill Speed removes particles after collision. Radius Scale changes the test radius; Visualize Bounds reveals the approximation. Collides With filters layers; Enable Dynamic Colliders includes moving geometry; Max Collision Shapes limits candidates. Quality and Voxel Size trade accuracy, cache memory and cost.
+**Collision**: Planes use transform-defined surfaces; World queries 2D or 3D colliders. Dampen removes speed, Bounce reflects it, Lifetime Loss ages particles on hit. Min/Max Kill Speed removes particles after collision. Radius Scale changes the test radius; Visualize Bounds reveals the approximation. Collides With filters layers; Enable Dynamic Colliders includes moving geometry; Max Collision Shapes limits candidates. Medium and Low Quality use a voxel cache that only suits static colliders; moving ones need High. Voxel Size trades accuracy against cache memory.
 
 Enable Send Collision Messages for `OnParticleCollision(GameObject other)`. A callback is not one callback per particle; retrieve contacts with `GetCollisionEvents(other, cachedList)` and use contact intersection/normal for oriented sparks, splashes or marks. Pre-size/reuse lists. Thin surfaces and fast particles can miss; use gameplay raycasts for authoritative bullet hits. Collision sub-emitters can handle decorative impacts without a script.
 

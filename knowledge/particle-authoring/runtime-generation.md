@@ -23,6 +23,7 @@ var shape = ps.shape;
 shape.enabled = true;
 shape.shapeType = ParticleSystemShapeType.Hemisphere;
 shape.radius = 0.05f;
+shape.rotation = new Vector3(-90f, 0f, 0f); // Hemisphere emits along +Z; this turns it up
 var size = ps.sizeOverLifetime;
 size.enabled = true;
 size.size = new ParticleSystem.MinMaxCurve(1f,

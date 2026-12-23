@@ -2,7 +2,7 @@
 
 ID: fx.explosion. Family: destruction. Keywords: blast, ground slam, airburst, rubble, glass, wood splinters. [Conventions](reading-recipes.md); suggested 2 m stylized blast, camera 8 m. Assets: flash, flame/smoke sheets, streaks, ring and low-poly debris meshes.
 
-Use the layer timeline in [composition](../particle-authoring/composition.md): Flash 0 s, Fireball 0 s, Ring 0.02 s, Debris 0.03 s, Smoke 0.12 s. Non-looping sibling systems, World space; root aligned to contact normal for ground bursts, Sphere for airbursts.
+Use the layer timeline in [composition](../particle-authoring/composition.md): Flash 0 s, Fireball 0 s, Ring 0.02 s, Debris 0.03 s, Smoke 0.12 s. Non-looping sibling systems, World space; root's local forward (+Z) on the contact normal for ground bursts ([Axes](../particle-authoring/axes-units-defaults.md)), Sphere for airbursts.
 
 - Flash: 1 particle, 0.06 s, size 1–2 m, Flash alpha.
 - Fireball: Sphere/Hemisphere burst 8, life 0.35–0.6 s, speed 1–3 m/s; rapid expansion then erosion, white → orange → dark red. Flame sheet/mesh supplies volume.
