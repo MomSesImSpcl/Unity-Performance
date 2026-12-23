@@ -1,20 +1,44 @@
-# PPA-28: Vintage film, VHS, retro console and pixel art
+# Looks: vintage film, video tape, old consoles
 
-Follow [conventions](conventions.md). Goal: coherent era/media cues. These families differ in asset design, rasterization, palette and display artifacts; combine only the cues intended by the art direction.
+Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions](conventions.md). `Scene` changes light and fog; leave it out when the light must stay.
 
-| Variation | Prerequisite / tone-palette / stack |
+## Vintage film
+Worn print: faded blacks, brown cast with a rest of color, grain, soft edges.
+```csharp
+look.Tone(Neutral, exposure: 0.35f, temperature: 6, tint: 8, contrast: 20, saturation: -6);
+look.Mixer((56, 43, 7), (20, 60, 6), (15, 26, 30));
+look.Regions(("#FFE6CC", .03f), ("#FFFFFF", 0), ("#FFF2D9", -.06f));
+look.Glow(threshold: 0.7f, intensity: 0.4f, scatter: 0.65f, tint: "#FFC285");
+look.Edges(0.45f, 0.35f, "#1A0D05");
+look.Grain(FilmGrainLookup.Large01, 0.4f, 0.3f);
+look.Fringes(0.18f);
+```
+- Own trait: blacks are brown and never fully dark (the light value of the first region).
+- Must stay readable: small text; keep the UI outside of the effect.
+- Only sepia: Mixer closer to neutral, for example (75, 22, 3), (12, 76, 4), (10, 20, 55). Too clean: [scratches, dust and light leaks](cinema-film.md).
+- **1920s**: Film noir from [cinematic](style-cinematic.md) with `Edges(0.55f, 0.3f)` and 16 to 18 pictures per second. **1970s**: saturation 4, temperature 16, `Split("#7A7060", "#A8864E")`.
+
+## Video tape
+Weak color that bleeds sideways, lifted blacks, tracking noise. Grade first, then the [VHS and CRT recipe](crt-vhs.md):
+```csharp
+look.Tone(Neutral, exposure: 0.2f, temperature: -4, tint: 6, contrast: -6, saturation: -18);
+look.Regions(("#EAE6FF", .05f), ("#FFFFFF", 0), ("#FFF6EE", -.04f));
+look.Glow(threshold: 0.7f, intensity: 0.5f, scatter: 0.7f, tint: "#FFE9F4");
+look.Fringes(0.45f);
+```
+- Own trait: brightness stays sharp, color does not.
+- Too clean: the grade alone is only half; the lines and the color bleed carry the look.
+
+## Old consoles and pixel art
+The look comes from the assets and the resolution, not from a grade.
+
+| Wish | What makes it |
 | --- | --- |
-| Vintage film | Motivated photographic light/composition and an intended film reference; designed contrast/black level/highlight roll-off, restrained warm/sepia or faded palette; optional grain/halation/scratches/leaks |
-| VHS | Video-like palette/chroma treatment, stable readable values; tracking/row offsets, color bleed/dropouts/noise, optional display CRT; not mandatory affine geometry |
-| Retro console | Low-poly/material/texture/camera choices and logical render size first; limited palette/fog/dither, optional vertex snap/affine mapping in material/vertex stages; presentation upscale/CRT afterward if requested |
-| Pixel art | Authored pixel silhouettes/palette and camera/PPU/grid alignment; exact palette/point filtering/logical resolution contract; restrained effects aligned to that grid and readable UI |
+| 32-bit console, wobbling polygons | low-poly models, point-filtered 64 to 128 px textures, render height 240, vertex snapping in the material, fog that ends at 20 to 40 m, [dither to 5 bits](pixel-palette.md) |
+| 16-bit pixel art | one pixel grid for all sprites, a fixed palette, nearest upscaling by whole numbers |
+| Handheld with four colors | [palette](pixel-palette.md) with four steps by brightness |
+| Old monitor on top | [CRT](crt-vhs.md) at output resolution, after the upscale |
 
-**Artistic starts:** neutral exposure and output transform first; choose a logical resolution from the artwork, reduce decorative effects to zero, then add mild grain/scanline/grade. A fixed “240p + VHS + wobble” preset is not generally appropriate. Warm/cold balance, shadow detail and saturation follow the actual reference/media rather than an arbitrary sepia matrix.
+Leave out bloom, grain and tone mapping when the palette must be exact: all three create new colors.
 
-Implementation links: [film](cinema-film.md), [CRT/VHS](crt-vhs.md), [pixel/palette/dither](pixel-palette.md). Graph/HLSL follows the same source-grid, channel, mask and filtering contracts; shader/geometry work supplies vertex/UV distortion that post cannot recreate from a completed image. [2D/orthographic](../post-processing-authoring/2d-orthographic.md).
-
-Ordering: logical world image/palette treatment, chosen image grade and display simulation, then intentionally sharp or simulated UI. Actual built-in pass order is fixed; custom stages/capture must match that intention. Runtime controls style blend/bounded phases and recreates capture/history on descriptor changes.
-
-Low: coherent art/camera with one palette or grain cue; richer: distinct logical/output grids, media-specific chroma/temporal treatment and material-stage artifacts. Verify slow pans, tiny text, diagonal lines, palette endpoints, minification/moire, aspect and resize. Grain/filtering can introduce unwanted colors into an exact palette path; post tonemapping can do the same.
-
-Sources: [Lettier pixelization](https://lettier.github.io/3d-game-shaders-for-beginners/pixelization.html), [Cyanilux CRT](https://github.com/Cyanilux/URP_RetroCRTShader), [existing per-pixel authority](../post-processing/per-pixel-effects.md).
+Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).

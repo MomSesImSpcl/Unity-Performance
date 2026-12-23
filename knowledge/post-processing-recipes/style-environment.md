@@ -1,21 +1,48 @@
-# PPA-29: Underwater, desert, arctic, toxic and monochromatic
+# Looks: desert, arctic, toxic
 
-Follow [conventions](conventions.md). Goal: coherent environmental mood grounded in actual scene lighting/materials/visibility. Region geometry, weather/particles and supported fog/water systems establish spatial cues; post alone doesn't create a climate.
+Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions](conventions.md). `Scene` changes light and fog; leave it out when the light must stay. Underwater has [its own page](environment-underwater.md).
 
-| Variation | Palette / exposure / shadows-highlights / effects |
-| --- | --- |
-| Underwater | Water-medium absorption/scattering and world/surface interaction; retain readable distances, shaped highlights and protected UI; [volume-ray fog/distortion](environment-underwater.md), restrained local grade/caustics |
-| Desert | Bright motivated sun/bounce and suitable surface materials; preserve sunlit detail and cool/warm shadow separation; moderate grade, atmosphere/dust and local heat haze, not a universal yellow wash |
-| Arctic | Snow/ice light transport/material response and environment values; preserve bright-surface detail/neutral reference and readable cold shadows; restrained cool grade, weather/frost lens only when motivated |
-| Toxic | Authored materials/lighting/airborne cues and redundant hazard symbols; chosen limited palette with useful contrast; local fog/status grade, controlled noise/distortion and clean recovery |
-| Monochromatic | Designed luminance hierarchy and channel/ramp response; a chosen hue/duotone rather than merely zero saturation everywhere; preserve material/semantic separation with shape/value cues |
+## Desert
+Scorching sun through dust: everything drifts to sand and ochre, far shapes dissolve.
+```csharp
+look.Scene(sun: "#FFE0A8", intensity: 2.6f, ambient: "#A08A6E", fog: "#E8C48E", density: 0.016f, sky: 1.1f);
+look.Tone(Neutral, exposure: 0.2f, temperature: 34, tint: 4, contrast: 26, saturation: 12);
+look.Mixer((100, 5, 10), (10, 88, 5), (16, 30, 28));
+look.ShiftHues((0, .52f), (.10f, .49f), (.20f, .40f), (.30f, .32f), (.45f, .40f), (.8f, .5f));
+look.Glow(threshold: 0.8f, intensity: 0.35f, scatter: 0.8f, tint: "#FFD18C");
+look.Edges(0.22f, 0.5f, "#8C4014");
+```
+- Own trait: the Mixer takes the blue out of the sky.
+- Must stay readable: water, plants and other goals; they are the only cool spots.
+- One yellow wash: temperature 20, ambient cooler "#8C90A0". Heat haze: [distortion](../post-processing-authoring/distortion.md) near the ground only.
 
-**Artistic starts:** stable tone mapper/reference exposure, Temperature within ±10 and Saturation changes within ±10 as an exploratory grade; actual visibility/density from world units and intended range. Do not copy these values as universal environment presets. Auto adaptation is pipeline-specific; URP fixed physical exposure and Post Exposure differ from HDRP adaptation.
+## Arctic
+Ice light: greens bleached to frost, blue shadows, corners bright as snow glare.
+```csharp
+look.Scene(sun: "#F2F8FF", intensity: 1.7f, ambient: "#93AAC8", fog: "#DCEBF8", density: 0.018f, sky: 1.15f);
+look.Tone(Neutral, exposure: 0.35f, temperature: -36, tint: -2, contrast: 14, saturation: -24);
+look.Mixer((84, 20, -2), (4, 92, 4), (5, 32, 66));
+look.Regions(("#CCEBFF", .02f), ("#EDFAFF", .02f), ("#FFFFFF", .02f));
+look.SaturateHues((0, .56f), (.06f, .30f), (.15f, .04f), (.45f, .08f), (.52f, .35f), (.6f, .46f), (.75f, .4f));
+look.Glow(threshold: 0.7f, intensity: 0.4f, scatter: 0.75f, tint: "#CCEBFF");
+look.Edges(0.3f, 0.5f, "#AAD5FF", light: 2);
+```
+- Own trait: snow itself. A grade cannot add it: white ground and falling flakes do most of the work.
+- Must stay readable: white on white. If shapes vanish, exposure -0.3 and contrast 24.
+- Only a blue filter: temperature -20, keep the pale highlights.
 
-Built-in overrides provide numeric palette/tonal blends; world/local effects use [fog](environment-fog.md), [lens/weather](environment-lens-weather.md) and explicit [masks/depth](../post-processing-authoring/masks-inputs.md). Graph/HLSL equations transfer only with the correct camera/projection/output domain. Post order and UI/transparency inclusion remain explicit.
+## Toxic
+Yellow-green air, dirty shadows, a warning color that glows.
+```csharp
+look.Scene(sun: "#D8E07A", intensity: 1.1f, ambient: "#4C5638", fog: "#8C9A3E", density: 0.032f, sky: 0.5f);
+look.Tone(ACES, exposure: 0.3f, temperature: 12, tint: -30, contrast: 18, saturation: 4);
+look.Split("#6A6480", "#94A04C", -10);
+look.SaturateHues((0, .5f), (.1f, .5f), (.22f, .8f), (.33f, .7f), (.5f, .35f), (.61f, .25f), (.8f, .5f));
+look.Glow(threshold: 0.9f, intensity: 0.6f, scatter: 0.75f, tint: "#D6FF6A");
+look.Edges(0.34f, 0.5f, "#1C2208");
+```
+- Own trait: violet in the shadows makes the green look poisonous instead of leafy.
+- Must stay readable: safe ground against poison; use a shape or a sign as well as the color.
+- Looks like horror: more fog light, less contrast. As a zone, use a local Volume and [local fog](environment-fog.md).
 
-Runtime transitions blend region weights/parameters smoothly, isolate player-local statuses and reset camera/history at cuts/teleports. Swapping LUT/enum values isn't a smooth crossfade. Low: scene light/material + supported grade; richer: actual media/geometry/weather and controlled image effects.
-
-Verify inside/outside boundaries, surface crossing, midday/dark variants, bright ramps, grayscale readability, UI/hazard symbols and changing projection. Global tint on objects outside the medium signals a mask/ownership issue; flat snow/highlights can be exposure/format/tone clipping. [Existing screen-space and grading authority](../post-processing/screen-space-effects.md).
-
-Sources: [6.7 grading/Volume reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list), [color management](https://chrisbrejon.com/cg-cinematography/chapter-1-color-management/).
+Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).

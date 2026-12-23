@@ -1,21 +1,37 @@
-# PPA-25: Cozy, pastel, vibrant cartoon, anime and comic
+# Looks: cozy, vibrant cartoon
 
-Follow [conventions](conventions.md). Goal: clean stylization with readable silhouettes/text. Asset palette, shape language, material/toon lighting and scene composition are prerequisites; a final image filter cannot replace them.
+Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions](conventions.md). `Scene` changes light and fog; leave it out when the light must stay.
 
-**Artistic start:** stable Neutral/AgX/selected tone response, small exposure adjustment only after lighting, White Balance within ±10, Contrast 0–10 and restrained Bloom. Pastel usually reduces selected saturation/contrast; vibrant cartoon preserves intentional color separation, not a universal +100 Saturation. These are exploration suggestions.
+## Cozy
+Golden hour: soft light, rosy shadows, lush warm greens, gentle glow, no black corners. Also the answer to "warmer and more inviting".
+```csharp
+look.Scene(sun: "#FFC98C", intensity: 1.8f, ambient: "#8C7F86", fog: "#F0CFA8", density: 0.009f);
+look.Tone(Neutral, exposure: 0.3f, temperature: 14, tint: 4, contrast: 6, saturation: 10);
+look.Split("#917A70", "#9C856B");
+look.Regions(("#FFEBDB", .01f), ("#FFF7EB", 0), ("#FFF2DB", 0));
+look.ShiftHues((0, .502f), (.05f, .492f), (.10f, .487f), (.16f, .5f), (.24f, .55f), (.33f, .52f), (.45f, .5f), (.6f, .46f), (.8f, .5f));
+look.Glow(threshold: 0.8f, intensity: 0.55f, scatter: 0.72f, tint: "#FFC280");
+look.Edges(0.26f, 0.6f, "#7A381A");
+```
+- Own trait: shadows are warm too; that is what separates cozy from a normal sunset.
+- Must stay readable: blue and white things, so that the picture does not turn into one orange.
+- Too yellow: temperature 6. Dull: sun intensity up, not saturation.
+- **Cozy at night**: sun "#6F86C0" at 0.4, ambient "#4A4660", sky 0.2; the warm part comes from windows and lamps with range 4 to 8 m.
 
-| Variation | Palette / tone / recommended cues |
-| --- | --- |
-| Cozy | Warm motivated lighting/materials, soft yet distinct values; readable shadows and gentle highlights; mild warm grade/glow, little or no blur/aberration |
-| Pastel | Authored lower-chroma palette and light value design; avoid merely lifting blacks until forms disappear; smooth roll-off, restrained saturation/curves and subtle paper/diffusion if requested |
-| Vibrant cartoon | Broad designed colors and clean shapes; preserve saturated highlight behavior and neutral outlines; selective grade, optional bloom, no compulsory film damage |
-| Anime | Material/face/hair shadow/highlight control, deliberate line/sky palettes; limited additional grade, stable highlights; selective ink/color steps rather than global posterization of every texture/UI |
-| Comic/manga | Authored lighting/value blocks and inks; halftone/hatching/paper/outline by style, coherent cell/stroke scale; grayscale channel mix for manga if intended |
+## Vibrant cartoon
+Clean, bright, saturated; colors separate shapes; nothing that looks like a camera.
+```csharp
+look.Scene(sun: "#FFF4DC", intensity: 1.9f, ambient: "#93A6D0", fog: "#BFE0FF", density: 0.006f, sky: 1.15f);
+look.Tone(Neutral, exposure: 0.45f, temperature: 2, tint: 2, contrast: 14, saturation: 34);
+look.Split("#7478A0", "#8A8270");
+look.SaturateHues((0, .55f), (.1f, .6f), (.25f, .62f), (.4f, .55f), (.61f, .6f), (.8f, .55f));
+look.Glow(threshold: 1.1f, intensity: 0.3f, scatter: 0.6f, tint: "#FFFFFF");
+```
+- Own trait: colored (violet-blue) shadows, no vignette, no grain, no fringes, no blur.
+- Must stay readable: player and enemy need different hues; saturation alone does not separate them.
+- Neon grass: lower the .25 key to .5. Flat: contrast 20.
+- The style lives in models and toon materials; the grade only cleans up.
 
-For illustration use [halftone/hatching/filter construction](illustration.md); material-aligned strokes require UV/direction data rather than screen anchoring. Pixel art is [another camera/palette contract](pixel-palette.md). Sharpening is not a substitute for correct line/filter resolution.
+**Pastel**: Vibrant cartoon with contrast -8, saturation 6, `Regions(("#E8E4FF", .04f), ("#FFF6F2", .02f), ("#FFFFFF", 0))`. **Anime**: Vibrant cartoon with [ink lines](illustration.md), a painted sky and two hard light steps in the material. **Comic**: add [halftone](illustration.md).
 
-Use a supported numeric grade before adding optional custom styles. Graph/HLSL follows the same mask/ramp/edge blocks, with source scale/alpha and fixed built-in ordering respected. Runtime animates profile blends/envelopes, not frame-random palette values. Keep UI sharp or intentionally included according to art direction.
-
-Low: authored palette/toon materials + simple grade; richer: directional illustration, explicit semantic masks and style-specific compositing. Verify small characters, outlines at distance, bright UI/emissives, grayscale readability and camera pans. Oversaturated flats or unstable ink often indicate tone/domain/grid problems, not too little effect strength. [Existing per-pixel/screen-space guidance](../post-processing/per-pixel-effects.md).
-
-Sources: [Ilett hatching study](https://danielilett.com/2020-10-09-tut5-11-urp-mystery-dungeon/), [Unity grade tools](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list).
+Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
