@@ -48,7 +48,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Conditions: Blade Count, Blade Curvature and Blade Rotation edits after the first Bokeh frame (Volume blending, scripted changes, Inspector edits in Play mode) take effect only after a resolution or aspect change.
 - Applies to: URP; all GPUs and APIs.
 - Unity 6.7: built in (Depth of Field Bokeh, 17.7.0); fix: `depthOfField.GetStateHash()`.
-- Verify: screenshot before and after a blade change; then change Render Scale and back, which rebuilds the kernel.
+- Verify: screenshot before and after a blade change; then resize the window (a Render Scale change must exceed 0.05 around 1 to count).
 - Evidence: E4 (source read; runtime hash check on the rig, `chk` and `chk_b2` runs, logs `<scratchpad>/pp/out/chk.txt`, `chk_b2.txt`; image check in the repro project, CoreCLR Development player).
 - Sources: URP `Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs` L15, L95-110; core `Runtime/Volume/VolumeComponent.cs` L345-362
 - Overlaps: bug-reports.md C5 (open; it suspected a rebuild every frame) -> the opposite defect, confirmed visibly 2026-12-23 with `Bug Repros/23-urp-bokeh-blade-change-ignored` (fresh project, CoreCLR Development player, 960x540, focus 1 m, 150 mm, f/1): 3 to 9 blades changes 0 of 518,400 pixels, after a window resize 40,943; the same resize at 3 blades changes 0. Log `<scratchpad>/pp/out/r23.player.log`, images `<scratchpad>/pp/r23/Builds/blades*.png`.
@@ -177,7 +177,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Applies to: URP 17.7; all GPUs and APIs.
 - Unity 6.7: built in.
 - Verify: captures at 10 m, f/2 with 50 mm and with 150 mm (`-v45sub dof`).
-- Evidence: E4 (source arithmetic); captures: see PRB-F12
+- Evidence: E5 for this scene (source arithmetic, and 1920x1080 captures on the rig, CoreCLR Development player, `<scratchpad>/pp/out/dof3.txt`): DoF off vs Bokeh 10 m, f/2, 50 mm: 0 of 2,073,600 pixels differ; vs 150 mm (MaxCoC 1.14): 1,108,726 pixels differ by more than 2 levels, mean 12.6; Gaussian: 1,151,955, mean 6.7. The Depth Texture setting changes nothing
 - Sources: URP `Shaders/PostProcessing/BokehDepthOfField.shader` L32-45, L133-150, L196-232; `Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs` L90-125, L255-262; `Runtime/Overrides/DepthOfField.cs` L185-197
 - Overlaps: corrects the open question of PRB-F03 (DoF visibility).
 
@@ -216,6 +216,16 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Evidence: E5 (rig, `<scratchpad>/pp/b/il2cpp2`, logs `<scratchpad>/pp/out/pp2_1080.txt`, `pp2_4k.txt`, `chk2.txt`)
 - Sources: measurements above
 - Overlaps: none
+
+### PRB-F12: repeat of the image checks with visible Bokeh, and TAA in a Gamma player
+- Topics: dof, bloom, temporal, unity-compat
+- Claim: with settings that do blur (10 m, 150 mm, f/2), Bokeh Blade Count 5 to 8, Blade Curvature 0 to 0.5 and Blade Count 3 to 9 change 0 pixels at a fixed frame size, although DoF off vs on differs by mean 14.8 levels: C5 confirmed in the probe scene too. The Kawase step at Scatter 0.998 to 0.999 repeats exactly (mean 0.191, max 4 levels). A Gamma color space player with TAA runs 120 frames without an exception, error or warning, and its image is plausible (mean RGB within 1.3 levels of no AA, FXAA the same).
+- Conditions: the harness's Render Scale bounce to 0.999 did not rebuild the kernel (0 pixels), so only the window resize of repro 23 proves the late rebuild. URP treats a Render Scale within 0.05 of 1 as 1 (`UniversalRenderPipeline.cs` L2031-2035), so the bounce changed nothing.
+- Applies to: URP 17.7, D3D12, 1920x1080.
+- Unity 6.7: built in.
+- Evidence: E5 (rig, CoreCLR Development players, `<scratchpad>/pp/out/chk3.txt`, `taa.txt`, `c3_gamma_*.png`)
+- Sources: measurements above
+- Overlaps: PRB-F02, F03, F05, F10
 
 ## Measured and not measured
 
