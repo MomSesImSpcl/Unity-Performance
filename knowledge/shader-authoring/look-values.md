@@ -8,6 +8,7 @@ Unity 6.7, linear color space, HDR, tone mapping on. These are artistic starts f
 - Keep the subject and the effect apart in at least two of brightness, hue and pattern size. A brown figure on a busy red and green pattern disappears.
 - Pattern behind the subject: full strength. Over the subject: 0.15 to 0.25. Over text: 0.
 - One accent brighter than everything else. Two equal accents compete.
+- A flat layer with hard edges (foam, sparks, joints) looks pasted on: soft edge, brightness varied by 20 % inside, lit like its surroundings. What shines also lights its neighbors and has a soft halo.
 
 **Brightness (HDR multiplier on the color)**
 
@@ -15,7 +16,9 @@ Unity 6.7, linear color space, HDR, tone mapping on. These are artistic starts f
 | --- | --- |
 | Flat UI and comic colors, UI highlights | at most 1; a white of 1.8 at panel alpha 0.5 still shows as almost white |
 | Rim, veins, soft inner light | 1 to 2 |
-| Thin hot line: burn edge, running light, laser core | 3 to 6, a few pixels wide |
+| Thin hot line: burn edge, laser core | 3 to 6, a few pixels wide |
+| Light that moves over bright metal | head 12 to 16, tail 2 to 3; a head of 4 passes for a reflection |
+| White in the scene (fur, foam, letters) | 2 to 3 under Neutral tone mapping: 1 is shown as 0.82 (sRGB), 2 as 0.93, 3 as 0.97. Bloom threshold above that value |
 | Large area | at most 1.5; higher values lose the color and turn white under bloom |
 
 Hot things go from dark red over orange to pale yellow, only the core near white. A glow keeps its hue when the core is pale and the falloff is saturated: `color = lerp(hue, 1, core) * intensity`. A moving light needs a head and a tail: `exp(-distanceBehind * 8)` behind it, a short falloff in front, not a round dot.
@@ -32,4 +35,4 @@ Hot things go from dark red over orange to pale yellow, only the core near white
 - Hit flash 0.06 to 0.1 s. Shine sweep over a button 0.6 s, then 3 to 5 s pause. Dissolve 0.6 to 1.2 s.
 - Give copies a random phase.
 
-Sources: `com.unity.shadergraph` 17.7 `Metal-Reflectance-Node.md`; render comparison of six effects in 6000.7.1f1 with URP, bloom threshold 1 and Neutral tone mapping (subject contrast, UI white, moving light, translucent shell).
+Sources: `com.unity.shadergraph` 17.7 `Metal-Reflectance-Node.md`; Core `Color.hlsl` (`NeutralTonemap`); render comparisons of twelve effects in 6000.7.1f1 with URP, bloom threshold 1 and Neutral tone mapping (subject contrast, white, moving light, translucent shell).

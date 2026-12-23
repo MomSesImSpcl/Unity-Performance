@@ -27,8 +27,8 @@ float ShoreFoam(float2 xz, float depth, float time)       // depth: vertical, me
     float n = Fbm(xz * 2.5 + time * 0.2, 4, 0.5);
     float edge = 1 - smoothstep(0.02, 0.10, depth + (n - 0.5) * 0.12);
     float roll = frac(depth * 1.6 + time * 0.2 + (n - 0.5) * 0.5);   // lines run to the beach
-    float lines = (1 - smoothstep(0, 0.16, roll)) * saturate(4 - depth * 4);
-    return saturate(max(edge, lines) * smoothstep(0.38, 0.52, n + edge * 0.25));
+    float lines = (1 - smoothstep(0, 0.16, roll)) * saturate(1.6 - depth * 4);  // sea: 4 -
+    return saturate(max(edge, lines) * smoothstep(0.35, 0.65, n + edge * 0.25));
 }
 float Waterfall(float2 uv, float time)                    // 1 = white; uv.y 0 at the foot
 {
