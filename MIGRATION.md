@@ -1,5 +1,10 @@
 # Skill structure migration
 
+## Thirty-fourth follow-up: ObjectPool limit
+
+- 2.18.1: the core rule on `ObjectPool<T>` now says that `maxSize` caps idle objects only. Active objects are not
+  limited: with `maxSize` 2, a test in 6000.7.1f1 had 3 active objects and kept 2 after release.
+
 ## Thirty-third follow-up: creating particle effects
 
 - 2.18.0: three new optional categories for Unity 6.7, about how to create effects; cost rules stay in `knowledge/vfx/`.
