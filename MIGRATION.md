@@ -1,5 +1,23 @@
 # Skill structure migration
 
+## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
+
+- 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
+  GTX 1080 Ti). Four new topics: `jobs-burst-dots/ecs-library-choice.md` (Entities `IJobEntity` against Arch),
+  `jobs-burst-dots/ecs-bulk-changes.md` (spawning and destroying many entities; the EntityCommandBuffer rules
+  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (xLua, Lua-CSharp or
+  WebAssembly; CoreCLR timings still open) and `algorithms/triangulation.md` (BurstTriangulator, quadratic
+  refinement).
+- New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
+  ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
+  time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),
+  `ICollisionEventsJob`, chunk culling.
+- Package catalog: descriptions checked against the 6.7 docs and the bundled `package.json` files, two packages
+  added (AI Assistant, Player Accounts), four replacement rows (HDRP, Advertisement Legacy, Cloud Diagnostics,
+  Economy), and where to find an installed package's offline docs.
+
 ## Thirtieth follow-up: post-processing and full-screen effects
 
 - 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
