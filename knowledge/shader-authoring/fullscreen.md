@@ -1,17 +1,46 @@
-# Build a full-screen visual effect
+# Full-screen effects
 
-Unity 6.7. Full-screen shading operates on an image/camera buffer, not an ordinary object's material UVs. Choose the [pipeline's integration](../authoring/shaders-urp-features.md) and state when the source image is captured: before/after transparents, before/after post-processing, HDR/tonemapped and camera stack position.
+Unity 6.7 / URP 17.7. Open to change the finished camera picture: damage vignette, screen distortion, pixelation, screen outline, transition wipe. Bloom, grading, vignette, grain, chromatic aberration and depth of field already exist as Volume overrides: use those first. Ready graphs for edge detection, halftone, rain on the lens, underwater and VHS: Shader Graph sample **Production Ready Shaders**, folder PostProcess.
 
-**URP Graph route**: create a Fullscreen Shader Graph. URP Sample Buffer, Source = Blit Source → desired image math → Base Color; output alpha according to the pass/compositing contract. Assign a material to a Full Screen Pass Renderer Feature on the camera's active renderer. Set injection point and request Depth/Normal/Motion only for inputs actually used. Do not substitute Scene Color for the current full-screen source without checking timing.
+**Set up**
+1. Make the material: graph (Create > Shader Graph > URP > Fullscreen Shader Graph) or `UrpFullscreen.shader` ([templates](templates.md)).
+2. Select the Renderer asset that the camera uses > Add Renderer Feature > **Full Screen Pass Renderer Feature** > assign Pass Material.
+3. Set the fields:
 
-**Reconstruction example, edge ink**: sample the source/depth/normal at center and chosen neighboring pixel offsets. Convert `_ThicknessPixels` to normalized offsets using the actual source texel size. Compare depth in compatible units and normals in the same encoding/space; combine thresholds into an edge mask; lerp original color to ink with it. [Outline family](../shader-recipes/outlines-selection.md), [depth](../shader-techniques/depth.md).
+| Field | Value |
+| --- | --- |
+| Injection Point | **Before Rendering Post Processing** for effects that belong to the scene: bloom and tone mapping still follow, colors are HDR. **After Rendering Post Processing** (default) for effects on the final picture, such as palettes and wipes |
+| Fetch Color Buffer | on when the effect reads the picture; off for a pure overlay with blending |
+| Requirements | Depth, Normal or Motion only if the shader reads them, otherwise those textures are empty or old |
+| Bind Depth-Stencil | on for a stencil test or depth test against the scene |
 
-**HLSL route**: use the pipeline's full-screen/blit vertex and texture helpers, including source scale/bias and XR texture macros. In URP Render Graph, declare source reads/destination writes and schedule a material blit; avoid reading and writing the same texture without the supported mechanism. Keep temporary handles inside their valid graph lifetime. The existing [Renderer Feature overview](../authoring/shaders-urp-features.md) owns the C# integration pattern.
+A Canvas in Screen Space - Overlay is drawn later and stays untouched. The feature does not run for preview and reflection cameras.
 
-HDRP custom post-processing uses its matching CustomPostProcessVolumeComponent/Render path and injection point; Built-in image-effect callbacks/Graphics.Blit are a different integration. Do not transplant Built-in OnRenderImage into URP. UI Toolkit subtree filters are a separate target too.
+**Graph**: Screen Position (Default) → change the UV → **URP Sample Buffer** (Source Buffer: Blit Source) → color math → Base Color. This node loads one exact pixel: no filtering, and outside 0 to 1 it returns nothing useful, so distortion looks blocky and shows broken borders. For a filtered, clamped sample use a Custom Function file instead of the node, never both in one graph:
 
-Separate the effect formula from the image-processing algorithm/integration. Use existing post-processing guidance for bloom/blur/temporal architecture and [render graph constraints](../rendering-engine/render-graph-principles.md); do not duplicate a complete optimization library inside each recipe.
+```hlsl
+TEXTURE2D_X(_BlitTexture);
+void SampleSource_float(float2 UV, out float4 Color)
+{
+    Color = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, saturate(UV));
+}
+```
 
-Test a colored corner grid, camera motion, transparent content, dynamic resolution, camera stacks, scene/game cameras and both stereo eyes when relevant. Expect correct source region, pixel width and injection order; a preview texture cannot establish those properties. Record a fallback when a depth/normal/motion source is unavailable.
+Scene Color is not the same picture: it is the copy made before transparent objects.
 
-Sources: [6.7 Fullscreen Graph reference](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp/fullscreen), [URP Render Graph samples](https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/Samples~/URPRenderGraphSamples).
+**HLSL**: include `Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl`. It supplies the vertex function `Vert`, `input.texcoord`, `_BlitTexture` and `_BlitTexture_TexelSize`. States: `Cull Off ZWrite Off ZTest Always`.
+
+**Build the effect**
+- One `_Strength` from 0 to 1 that ends in `lerp(source, effect, _Strength)`; at 0 disable the feature (`feature.SetActive(false)`), it otherwise still costs a full pass.
+- Keep circles round: `p = (uv - 0.5) * float2(width / height, 1)`.
+- Line and block sizes in pixels: divide by `_BlitTexture_TexelSize.zw`. At a Render Scale below 1 these are render pixels, not display pixels.
+- Outlines from [depth](../shader-techniques/depth.md) and normals: [outline family](../shader-recipes/outlines-selection.md). Looks: [screen style](../shader-recipes/fullscreen-stylization.md).
+
+**What goes wrong**
+- Black or gray screen: Fetch Color Buffer off, or no source read in the shader.
+- Nothing happens: feature on another Renderer asset than the camera's.
+- Colors wash out or clip: a palette effect placed before tone mapping, or an HDR effect after it.
+
+Several passes, own textures, blur: [custom effects](../post-processing/custom-postfx-render-graph.md) and [URP features](../authoring/shaders-urp-features.md).
+
+Sources: URP `FullScreenPassRendererFeature.cs`, `UniversalSampleBufferNode.cs`; Core `Blit.hlsl`.

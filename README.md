@@ -85,14 +85,18 @@ and what was not: [research notes](research/shader-authoring/README.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 7 optional, one line each (2.7 KB)
+knowledge/INDEX.md               top index: 19 categories + 10 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
 knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.97 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
+knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
+knowledge/particle-techniques/   composable VFX building blocks
+knowledge/particle-recipes/      25 effect families with labeled starting configurations
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
+templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
@@ -107,14 +111,31 @@ csharp-zero-gc.
 
 Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
 
+### Particle and VFX creation (Unity 6.7)
+
+Start with the matching [effect recipe](knowledge/particle-recipes/INDEX.md),
+then open only its linked [techniques](knowledge/particle-techniques/INDEX.md)
+and [authoring details](knowledge/particle-authoring/INDEX.md). The library
+covers Shuriken modules, VFX Graph 17.7, art direction, textures/materials/meshes,
+runtime and Editor generation, pooling, quality tiers and symptom-based fixes.
+Recipes label suggested settings and assumptions; they are not universal
+production presets. Existing performance rules remain authoritative.
+
+A request to create or judge an effect ("make it snow", "the explosion looks
+flat") names the three indexes, and the agent picks the pages it needs. Effect
+words in programming requests ("explosion damage") do not open them. Effects are
+checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
+prefab at several times. What was tested: [coverage](research/particles/coverage.md).
+
 ### Optional content
 
-Ten categories serve only some projects or tasks: `2d`, `platforms` (open
+Thirteen categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
 compute and GPU execution), `post-processing` (full-screen effects),
 `shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
-`authoring` and `packages`.
+`particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
+effects with particles), `authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run

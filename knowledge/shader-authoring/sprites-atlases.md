@@ -42,7 +42,6 @@ output.color = input.color * _Color * unity_SpriteColor;
 - Neighbor sprites appear at the edge: a sample left the sprite's rect; clamp alpha to `_SpriteRect` as the template does.
 - Effect is larger or shifted on some frames: raw atlas UV instead of the local one.
 - Pattern jumps between batched sprites: object position is not reliable for sprites that Unity batches; use the local UV or the world position.
-- Object looks right in the material preview and wrong in the game: the preview has no atlas, no tint and no 2D light.
 
 Recipes: [outline](../shader-recipes/sprite-outlines.md), [color](../shader-recipes/sprite-color.md), [surface](../shader-recipes/sprite-surface.md).
 

@@ -26,6 +26,19 @@ const CUE = 'looks?|looking|shaders?|materials?|effects?|vfx|visual\\w*|appear(?
  * @returns {RegExp} The case-insensitive pattern for `words`.
  */
 const look = (always, withCue) => new RegExp(`\\b(?:${always})\\b|^(?=[\\s\\S]*\\b(?:${CUE})\\b)[\\s\\S]*\\b(?:${withCue})\\b`, 'i');
+/** Things a visual effect shows. Alone they are ambiguous ("explosion damage", "web portal"), see {@link EFFECT_REQUEST}. */
+const EFFECT = '(?:(?:camp|bon)?fires?(?! (?:rate|button|mode|input|point|event))|torch(?:es)?|flames?|embers?|smoke|steam|exhaust|sparks?|sparkles?|glitter|confetti|fireworks?|fireballs?'
+  + '|explosions?|shockwaves?|debris|muzzle flash(?:es)?|lightning|electricity|rain(?:ing|drops?)?|snow(?:ing|flakes?)?|blizzards?|hail|(?:sand)?storms?|tornado(?:e?s)?'
+  + '|fog|mist|dust|clouds?(?! (?:save|build|code|service))|splash(?:es)?|waterfalls?|bubbles|fireflies|leaves fall\\w*|falling (?:leaves|petals)|ash(?:es)?|novas?|burst(?:s|ing)? (?:of|with)|auras?|glow(?:ing|s)?|portals?|slash(?:es)?|swoosh(?:es)?|trails?'
+  + '|beams?|lasers?|holograms?|force ?fields?|shield (?:bubble|hit|impact|ripple)s?|swarms?|black holes?|nebulas?|galax(?:y|ies)|magic(?:al)?|spells?|disintegrat\\w+|(?<!status |sound |side |audio |processing |screen )effects?)';
+
+/** Requests to create or judge an effect: a clear VFX term, a creation verb with an effect, an effect that looks wrong, or items flying to the UI. */
+const EFFECT_REQUEST = new RegExp([
+  `\\b(?:vfx|visual effects?|particles?|(?<!audio |sound )emitters?|sub[- ]?emitters?|texture sheet animation|trails? renderer|flipbooks?|${EFFECT} (?:vfx|(?:visual )?effects?))\\b`,
+  `\\b(?:creat\\w*|add|adding|mak(?:e|ing)|build|design|generate|give|show|spawn|put|needs?|want|improve|polish)\\b(?![^.?!\\n]*\\b(?:damage|cooldowns?|calculat\\w*|class|enum|interface|tests?|charts?|dashboard|login|authentication|payments?|sav(?:e|es|ing)|sounds?|audio|types?|stats?|costs?|data)\\b)[^.?!\\n]{0,60}?\\b${EFFECT}\\b`,
+  `\\b${EFFECT}\\b[^.?!\\n]{0,40}\\b(?:looks?|pops?|flickers?|disappears?)\\b`,
+  '\\b(?:coins?|gems?|stars|hearts|xp|orbs?)\\b[^.?!\\n]{0,30}\\b(?:fly|flies|flying|float|travel)\\b',
+].join('|'), 'i');
 
 /**
  * Every area with its topic files, request words and asset extensions.
@@ -94,7 +107,7 @@ const AREAS = [
     words: look('(?:snow|moss|sand|mud|puddles?|dust|frost) (?:on|over|cover\\w*|build\\w*|accumul\\w*|layer)|(?:snow|moss|sand|mud|dust|frost)[- ]cover\\w*|rain (?:drops?|puddles?|ripples?)|(?:marble|wood grain) texture', 'marble|granite|stones?|rocks?|bricks?|concrete|asphalt|wood\\w*|snow\\w*|moss\\w*|sand\\w*|mud\\w*|puddles?|rain\\w*|terrain|ground'),
     ext: [] },
   { name: 'water looks', files: ['shader-recipes/water.md', 'shader-techniques/reflection-refraction.md'],
-    words: look('(?:shore\\w*|wave|sea|water) foam|foam\\b[^.?!\\n]*\\b(?:shore\\w*|water|waves?|coast)|(?:styli[sz]ed|realistic|cartoon\\w*|toon) (?:water|lake|river|ocean|sea)|waterfalls?|water surfaces?|heat haze', 'water|lakes?|rivers?|oceans?|sea|ponds?|waves?|foam'),
+    words: look('(?:shore\\w*|wave|sea|water) foam|foam\\b[^.?!\\n]*\\b(?:shore\\w*|water|waves?|coast)|(?:styli[sz]ed|realistic|cartoon\\w*|toon) (?:water|lake|river|ocean|sea)|waterfalls?(?! (?:charts?|models?|diagrams?|plans?|process))|water surfaces?|heat haze', 'water|lakes?|rivers?|oceans?|sea|ponds?|waves?|foam'),
     ext: [] },
   { name: 'liquid and lava looks', files: ['shader-recipes/liquids.md'],
     words: look('lava|liquid (?:containers?|in|inside)|flowing liquids?|slosh\\w*|goo', 'liquids?|potions?|slimes?|acid|magma|oil|honey|blood'),
@@ -165,8 +178,10 @@ const AREAS = [
   { name: 'camera stacking and captures', files: ['cameras-stacking-capture.md'],
     words: /\b(camera stack\w*|overlay cameras?|base camera|first[- ]person hands|weapon camera|viewmodel|screenshots?|screen grabs?|photo mode|submitrenderrequest|render textures?)\b/i,
     ext: ['.rendertexture'] },
-  { name: 'VFX authoring', files: ['vfx-authoring.md'], packages: ['com.unity.visualeffectgraph'],
-    words: /\b(vfx|visual effects?|vfx graph|particle systems?|particles?|emitters?|sub[- ]?emitters?|texture sheet animation|trails? renderer|flipbooks?|smoke|explosions?|sparks?)\b/i,
+  // The three indexes let the agent pick the pages; naming single effects here would miss most requests.
+  { name: 'creating visual effects (pick pages from the indexes)', packages: ['com.unity.visualeffectgraph'],
+    files: ['vfx-authoring.md', 'particle-recipes/INDEX.md', 'particle-techniques/INDEX.md', 'particle-authoring/INDEX.md'],
+    words: EFFECT_REQUEST,
     ext: ['.vfx', '.vfxoperator', '.vfxblock'] },
   { name: 'VFX from gameplay and URP', files: ['vfx-gameplay-urp.md'],
     words: /\b(sendevent|vfxeventattribute|event binders?|property binders?|output events?|play (?:an? |the )?(?:vfx|effect|particles?)|six[- ]way|onparticlecollision)\b/i,

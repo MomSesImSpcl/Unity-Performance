@@ -1,19 +1,41 @@
-# Particle shader data and VFX Graph outputs
+# Shaders for particles and VFX Graph
 
-Unity 6.7 / Shader Graph and VFX Graph 17.7. The shader describes appearance; emission, simulation and gameplay events remain separate systems. [Existing VFX authoring](../authoring/vfx-authoring.md).
+Unity 6.7 / Shader Graph and VFX Graph 17.7. Open for how per-particle color, age and frames reach the shader. Looks (fire, smoke, trail, shockwave): [particle recipes](../shader-recipes/particle-trails.md). Emission and timing: [VFX authoring](../authoring/vfx-authoring.md).
 
-**Shuriken contract**: preserve particle vertex color and alpha so lifetime color/fade works. Multiply texture mask, material tint and particle color intentionally. Choose straight alpha, premultiplied or additive output together with its blend state; additive smoke loses density, while an opaque card exposes its rectangle.
+**Start from**
+- Graph: templates **Particle Unlit** or **Particle Lit** in the template browser; both already read all per-particle data. Sub Graphs in the Create Node menu: Soft Particles, Particle Camera Fade, Particle Distortion, **Particle Flipbook Blending**. Shader Graph sample **Particle Shaders** (scene `URP_Particles_Shaders`) shows each one, also dissolve by particle age.
+- HLSL: `UrpParticle.shader` ([templates](templates.md)): one slider from smoke to glow, soft fade, frame blending.
 
-Inspect the ParticleSystemRenderer's active vertex streams and shader declarations together. UV/UV2, animation blend and Custom1/Custom2 packing depends on the selected stream layout; a custom value is not universally at one fixed TEXCOORD component. Define meanings such as erosion threshold, distortion strength or flipbook phase and ensure Custom Data actually writes them.
+**Particle System data**
 
-**Graph route**: begin with the installed Particle Shaders examples, inspect texture/color/custom-stream inputs, then layer [erosion](../shader-techniques/erosion.md), UV distortion or [flipbook sampling](../shader-techniques/flipbooks.md). Feed alpha to the target's Alpha input and emission/color according to the chosen Lit/Unlit model. VFX Graph outputs need their compatible Shader Graph target/support setting and attribute bindings; Shuriken streams are not automatically VFX attributes.
+| Data | How it arrives |
+| --- | --- |
+| Start Color, Color over Lifetime | vertex color: multiply color **and** alpha, or fading does nothing |
+| flipbook frame | already in UV0; with frame blending the streams UV2 and AnimBlend |
+| age, random value, own curves | Renderer module > Custom Vertex Streams: add `AgePercent`, `StableRandom.x` or `Custom1.xyzw` |
 
-**Soft intersection**: multiply alpha by `saturate((sceneEyeDepth-particleEyeDepth)/max(softDistance,epsilon))`, using depths in the same camera-space units. Require an actual scene depth texture and handle orthographic/reversed-Z through the target helpers. Transparent objects usually are absent from that depth. [Depth](../shader-techniques/depth.md).
+The order of the stream list decides the slot: Unity shows it beside each stream, for example `Custom1.x (TEXCOORD0.z)`. Read exactly that component; from C# set the list with `ParticleSystemRenderer.SetActiveVertexStreams`. Typical use: `Custom1.x` = erosion threshold over lifetime, `StableRandom.x` = noise offset so no two particles match.
 
-Flipbook interpolation requires both frames' UVs and the blend value; gutters must survive filtering/mips. Trails/ribbons need coherent length/width UVs and their own material. Stretching a particle's geometry does not create missing texture detail. Distortion sampling scene color additionally depends on pipeline capture timing; opaque color omits later transparent draws.
+**Mesh particles with GPU instancing** ignore vertex streams. In a graph use the nodes under VFX > Particles (**Particle Color**, **Particle Transforms**, **Particle Texcoords**) and write `instancing_options procedural:ParticleInstancingSetup` into Graph Settings > Preprocessor Directives; the plain Vertex Color node misses the particle color there. Own data such as age needs an instance struct: `CustomParticleData.hlsl` in the sample.
 
-For VFX Graph Main Camera buffers, the 17.7 contract requires SRP integration (`VFXManager.SetCameraBuffer`); HDRP is officially documented. Verify URP binding rather than assuming automatic color/depth access. [Existing graph data contracts](../vfx/vfx-data-assets-hlsl.md), [graphics feature support](../shaders/unity-shader-features.md).
+**Blend**: smoke = alpha, fire = premultiplied, sparks and beams = additive. [Transparency](../shader-techniques/transparency.md).
 
-Test real particles at birth/midlife/death, changed custom values, two flipbook frames, near geometry, overlapping smoke and trails. A material on a static quad verifies only a subset of this contract.
+**Soft fade** where a particle meets the ground (perspective camera, Depth Texture on in the URP Asset):
 
-Sources: [17.7 Particle Shader samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Particle-Shaders.html), [Main Camera operator](https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/Operator-MainCamera.html).
+```hlsl
+float scene = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(positionCS)), _ZBufferParams);
+alpha *= saturate((scene - positionCS.w) / max(_SoftDistance, 1e-4)); // start with 0.5 units
+```
+
+**VFX Graph**: turn on Graph Settings > **Support VFX Graph** in the Shader Graph and assign it to the output's **Shader Graph** slot. Its exposed properties become ports of the output. The old Visual Effect target is deprecated. Color and depth of the camera (operator **Main Camera**) work in URP too, with the picture of the previous frame; the normal buffer is HDRP only.
+
+**What goes wrong**
+- Square cards visible: alpha of the texture is not connected or does not reach 0 at the edge.
+- Smoke glows: additive blending or HDR color on smoke.
+- All particles pulse together: time without a per-particle offset.
+- Neighbor frame shows: UV scrolling or distortion on a flipbook, or mipmaps without a gutter.
+- Trail pattern stretches: Trails module > Texture Mode Tile, not Stretch.
+
+Judge with a running system: birth, middle and end of life differ. A quad in a preview shows only the middle.
+
+Sources: Shader Graph `Particle-Shaders-Introduction.md`, `Particle-Color-Node.md`; VFX Graph `sg-working-with.md`; URP `UniversalRenderer.cs` (`SetupVFXCameraBuffer`).

@@ -27,9 +27,10 @@ Optional, only when the task is about them:
 - [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [shaders](shaders/INDEX.md): HLSL, ShaderLab, compute, GPU architecture, Shader Graph cost; shader or GPU work only
-- Shader creation: [shader-recipes](shader-recipes/INDEX.md) (effects and materials by name), [shader-techniques](shader-techniques/INDEX.md) (building blocks), [shader-authoring](shader-authoring/INDEX.md) (setup, code templates)
+- Make shaders: [recipes](shader-recipes/INDEX.md), [techniques](shader-techniques/INDEX.md), [setup](shader-authoring/INDEX.md)
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; embedded scripting; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
+- Make particles: [recipes](particle-recipes/INDEX.md), [techniques](particle-techniques/INDEX.md), [setup](particle-authoring/INDEX.md)
 - [packages](packages/INDEX.md): Unity packages; check before new systems
 - [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
 
