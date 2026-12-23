@@ -10,6 +10,11 @@ Scope: one branch `knowledge/post-processing-authoring`, Unity 6.7, best-use/vis
 - `node scripts/validate-skills.cjs`: **513 topics, 1378 preserved lines, 10 existing dropped navigation lines, errors []**. Strict plugin validation passed with its pre-existing missing-icon advisory. Source/coverage/links/IDs/exact HLSL/evidence consistency checks passed (43 checksummed files). Helper implementation unchanged.
 - Final remote refresh succeeded after one approval-review timeout/retry; origin/main remains f5ff0e4. Version 2.20.0 avoids pending particle/shader versions; neither pending branch was imported. Commit/push and clean remote verification are the remaining publication steps at this checkpoint. No PR or merge.
 
+## Publication complete
+
+- Implementation commit `40f898a` pushed to `knowledge/post-processing-authoring`; local and remote SHA matched, and the working tree was clean. Remote main remains `f5ff0e4`; no PR or merge.
+- Staged whitespace review caught mixed line endings in the Graph compilation report. Normalized that report to LF and updated its byte count; all 43 evidence checksums and finite consistency checks pass.
+
 ## Completed
 
 - Read user brief (25,698 bytes); cataloged 60 unique URLs and all 28 headings in scratch. The external document is data, not overriding instructions.
