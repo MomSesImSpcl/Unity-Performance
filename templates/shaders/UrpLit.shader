@@ -78,7 +78,7 @@ Shader "Templates/UrpLit"
 
         // ==== EFFECT 2 of 2: cuts holes with clip() and returns the glow of the cut edge, 0..1. =========================
         // positionOS is the position before EffectVertex, so the pattern sticks to the surface.
-        half EffectClip(float3 positionOS, half alpha)
+        half EffectClip(float3 positionOS, float2 uv, half alpha)
         {
             clip(alpha - _Cutoff);
             // Stretched, because fractal noise rarely comes near 0 or 1.
@@ -184,7 +184,7 @@ Shader "Templates/UrpLit"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 half4 base = SampleBase(input.uv);
-                half edge = EffectClip(input.positionOS, base.a);
+                half edge = EffectClip(input.positionOS, input.uv, base.a);
                 half4 mask = SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, input.uv);
 
                 SurfaceData surface = (SurfaceData)0;
@@ -195,8 +195,6 @@ Shader "Templates/UrpLit"
                 surface.occlusion = 1;
                 surface.alpha = 1;
                 surface.emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
-                // EFFECT: change the surface values here.
-                surface.emission += _DissolveEdgeColor.rgb * edge;
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -206,6 +204,10 @@ Shader "Templates/UrpLit"
                 inputData.shadowCoord = MainLightShadowsAvailable() ? TransformWorldToShadowCoord(input.positionWS, false) : float4(0, 0, 0, 0);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 inputData.preExposureMultiplier = GetPreExposureMultiplier();
+
+                // EFFECT: change the surface values here. Ready to use: input.uv, input.positionWS, inputData.normalWS and
+                // inputData.viewDirectionWS (unit length, to the camera). Own normal: write it to inputData.normalWS.
+                surface.emission += _DissolveEdgeColor.rgb * edge;
 
                 // Ambient light from light probes, probe volumes or screen space GI.
                 GIParams giParams = (GIParams)0;
@@ -259,7 +261,7 @@ Shader "Templates/UrpLit"
             half4 ShadowFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                EffectClip(input.positionOS, SampleBase(input.uv).a);
+                EffectClip(input.positionOS, input.uv, SampleBase(input.uv).a);
                 return 0;
             }
             ENDHLSL
@@ -280,7 +282,7 @@ Shader "Templates/UrpLit"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                EffectClip(input.positionOS, SampleBase(input.uv).a);
+                EffectClip(input.positionOS, input.uv, SampleBase(input.uv).a);
                 return input.positionCS.z;
             }
             ENDHLSL
@@ -304,7 +306,7 @@ Shader "Templates/UrpLit"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                EffectClip(input.positionOS, SampleBase(input.uv).a);
+                EffectClip(input.positionOS, input.uv, SampleBase(input.uv).a);
                 return half4(PackNormalWSToTexture(SurfaceNormalWS(input)), 0);
             }
             ENDHLSL

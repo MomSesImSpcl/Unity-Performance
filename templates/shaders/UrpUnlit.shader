@@ -1,13 +1,18 @@
-// Opaque unlit surface for URP 17.7: texture times color, distance fog, GPU instancing, casts shadows.
+// Unlit surface for URP 17.7: texture times color, distance fog, GPU instancing, casts shadows. Opaque or transparent.
 // Replace: the function EffectColor and its properties. Add every new non-texture property to UnityPerMaterial too.
 // The three companion passes are URP's own and know only the original mesh: as soon as the effect moves vertices or uses
 // clip(), start from UrpLit.shader instead, whose passes share one vertex and one clip function.
+// Transparent (glow, shield, hologram, portal): in the material Surface Transparent, Write depth off, Render Queue 3000;
+// on the Renderer Cast Shadows Off.
 Shader "Templates/UrpUnlit"
 {
     Properties
     {
         [MainTexture] _BaseMap("Base map", 2D) = "white" {}
         [MainColor] [HDR] _BaseColor("Base color", Color) = (1, 1, 1, 1)
+        [Enum(Opaque, 0, Transparent, 10)] _DstBlend("Surface", Float) = 0
+        [Toggle] _ZWrite("Write depth", Float) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
 
     SubShader
@@ -39,6 +44,9 @@ Shader "Templates/UrpUnlit"
             Name "Forward"
             // Drawn by the Universal Renderer in every rendering path and by the 2D Renderer.
             Tags { "LightMode" = "SRPDefaultUnlit" }
+            Blend One [_DstBlend]
+            ZWrite [_ZWrite]
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -52,6 +60,7 @@ Shader "Templates/UrpUnlit"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
                 float2 uv         : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -60,13 +69,18 @@ Shader "Templates/UrpUnlit"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                float3 normalWS   : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
             // ==== EFFECT: replace this function. ========================================================================
-            half3 EffectColor(float2 uv)
+            // N (surface) and V (to the camera) have length 1 and are in world space, like positionWS. Alpha counts only for a
+            // transparent surface: rgb is the light that is added, alpha how much of the background it hides. So 0 is a pure
+            // glow, and a texture with ordinary transparency needs rgb * alpha.
+            half4 EffectColor(float2 uv, float3 positionWS, float3 N, float3 V)
             {
-                return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb * _BaseColor.rgb;
+                return half4(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb * _BaseColor.rgb, 1);
             }
             // ============================================================================================================
 
@@ -75,7 +89,9 @@ Shader "Templates/UrpUnlit"
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
@@ -83,8 +99,12 @@ Shader "Templates/UrpUnlit"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                half3 color = EffectColor(input.uv);
-                return half4(ClampExposed(BlendDistanceFogExposed(color, input.positionCS, GetPreExposureMultiplier())), 1);
+                float3 V = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                half4 color = EffectColor(input.uv, input.positionWS, normalize(input.normalWS), V);
+                // Fog color only for the part that hides the background: added light fades to black in fog.
+                float3 fogColor = unity_FogColor.rgb * GetPreExposureMultiplier() * color.a;
+                color.rgb = ClampExposed(BlendDistanceFogColor((float3)color.rgb, input.positionCS, fogColor));
+                return color;
             }
             ENDHLSL
         }

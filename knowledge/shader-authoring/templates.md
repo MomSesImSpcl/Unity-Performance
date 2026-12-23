@@ -1,10 +1,10 @@
 # Ready files to copy: which one, and what to change
 
-Unity 6.7 / URP 17.7. Open before writing a shader from zero. The files lie in the folder `templates/shaders/` of **this plugin**, not in the user's project: `../../templates/shaders/` seen from this topic. Copy the needed file into `Assets/`, rename file and shader (`Shader "Templates/…"`), replace the marked effect function, keep the passes and the rest.
+Unity 6.7 / URP 17.7. The files lie in the folder `templates/shaders/` of **this plugin**, not in the user's project: `../../templates/shaders/` seen from this topic. Copy the needed file into `Assets/`, rename file and shader (`Shader "Templates/…"`), replace the marked effect function, keep the passes and the rest.
 
 | Task | File | Replace | A script or the material must set |
 | --- | --- | --- | --- |
-| 3D object, own colors, glow | [UrpUnlit.shader](../../templates/shaders/UrpUnlit.shader) | `EffectColor(uv)` | `_BaseMap`, `_BaseColor` |
+| Own colors, glow; opaque or transparent | [UrpUnlit.shader](../../templates/shaders/UrpUnlit.shader) | `EffectColor(uv, positionWS, N, V)` | Transparent: Surface, Write depth off, queue 3000 |
 | 3D object with light; dissolve, waves, cutout | [UrpLit.shader](../../templates/shaders/UrpLit.shader) + noise | `EffectVertex`, `EffectClip`, lines marked EFFECT | `_Dissolve` 0 to 1; maps as in URP/Lit |
 | Toon with rim and outline | [UrpToon.shader](../../templates/shaders/UrpToon.shader) | `SurfaceColor`, `Tone` | `_ShadeColor`, `_OutlineWidth` pixels; Depth Priming off |
 | Sprite: flash, outline, dissolve | [UrpSprite.shader](../../templates/shaders/UrpSprite.shader) + noise | `EffectColor(uv, local, tint)` | `_FlashAmount`, `_Dissolve`; Mesh Type Full Rect |
@@ -22,7 +22,7 @@ Unity 6.7 / URP 17.7. Open before writing a shader from zero. The files lie in t
 | [CardTilt.cs](../../templates/shaders/CardTilt.cs) | on a card. Call `SetPointer(Vector2)` with -1 to 1, zero when the pointer leaves. Writes `_Tilt`, the view slope (0.21 at 12 degrees), called `s` in [card foil](../shader-recipes/card-foil.md) |
 | [ShaderPreview.cs](../../templates/shaders/ShaderPreview.cs) | in an Editor folder; [renders the result](validation.md) |
 
-**Change first**: 1. the effect function. 2. The example properties: delete the unused ones in all places (`Properties`, `CBUFFER`, code). 3. Colors and sizes after the first render.
+**Change first**: 1. the effect function. 2. Delete unused example properties in all places (`Properties`, `CBUFFER`, code). 3. Colors and sizes after the first render.
 
 **Limits**
 - Moved or clipped 3D surface: start from `UrpLit`; the shadow and depth passes of `UrpUnlit` and `UrpToon` know only the original mesh.
@@ -31,5 +31,3 @@ Unity 6.7 / URP 17.7. Open before writing a shader from zero. The files lie in t
 - A graph is wanted: use Unity's [graph templates](shader-graph.md) and include `ShaderNoise.hlsl` in your Custom Function file.
 
 Why each pass: [complete URP shader](unlit-template.md).
-
-Sources: the files named above.
