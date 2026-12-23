@@ -78,4 +78,4 @@ Read README.md, this file, audit.md and open-questions.md; check `git log --onel
 for the last findings commits; continue from the first pending deliverable.
 | Reviewer A (10 topics: accuracy, provenance, arithmetic) | done; corrections: SSR preset is Fast, uber pass name UberPostProcess, LUT pass Blit Color LUT (PRF-F01 wrong), GTAO forces bilateral blur | afbee75 |
 | Reviewer B (10 topics) | done; DMR2 folded into dof-motion-blur, arithmetic and pass-name fixes; errata in errata.md | 6aa7276 |
-| Probe agent PP1-PP3 (Unity slot granted by probes session 23:26Z; slot line in slots.md) | running | - |
+| Probe agent PP1-PP3 (Unity slot 23:26Z-02:37Z, released) | stopped at 02:50Z hard stop; PRB-F01..F09; PP2 untimed, STP/1440p/gamma/repros left (progress file Next line) | d8c9cc7 |

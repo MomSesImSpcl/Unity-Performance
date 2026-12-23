@@ -2,7 +2,7 @@
 
 Branch `claude/postfx-knowledge-92874d` (one branch, pushed), worktree
 `C:\Unity Projects\Unity-Performance\.claude\worktrees\postfx-knowledge-92874d`, cut from main 6c4b177.
-Last commit: see `git log -1` (this file's commit). Task file: `C:\Users\herdt\OneDrive\Desktop\Post Processing Optimization.txt`.
+Last commit: see `git log -1` (this file's commit; probe results d8c9cc7). Task file: `C:\Users\herdt\OneDrive\Desktop\Post Processing Optimization.txt`.
 Rules: one branch, small commits pushed, ONE PR at the end, never merge; Mark's plugin rules (never guess, no rankings,
 budgets, both validators); probes only by Lock v2 rules (`...570657354667\scratchpad\checkpoint-rules.md`, last section).
 
@@ -16,22 +16,32 @@ budgets, both validators); probes only by Lock v2 rules (`...570657354667\scratc
 - Existing topics corrected from source (`fixes.md`, "applied"): rendering-engine/post-processing.md, urp-ao-ssr.md,
   urp-settings-checklist.md, render-graph-principles.md, authoring/post-processing-grading.md, shaders-urp-features.md.
 
-## Probes (PP1-PP3, `PROBE_BRIEF.md`, results `findings/PRB.md`, progress `...570657354667\scratchpad\progress\postfx-PP.md`)
-- Done: IL2CPP dev D3D12 build 1; PRB-F01..F07: C1 confirmed (template Dispose NRE in player), C4 confirmed small
-  (Kawase Scatter 0.998/0.999 jump), C5 inverted (Bokeh kernel never rebuilt: GetHashCode is identity in core 17.7),
-  C3 latent only (needs UNITY_NO_LINEAR_COLORSPACE; Gamma does not set it), no per-frame GC from post, every snippet
-  in knowledge/post-processing compiles (MipGenerator CS0122 intended), URP RG pass samplers record no GPU time in a
-  player (only cmd ProfilingScopes) -> PP1 uses FrameTimingManager differences; PP1 1080p timed (42 variants).
-- Left (agent's Next line in progress file is authoritative): PP1 4K, PP2 build 2 + timed 1080p/4K, C5b check,
-  gamma build for C3 runtime, repro projects `C:\Unity Projects\Bug Repros\22-*` (C1) and `23-*` (C5).
-- Probe workspace: `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\pp` (proj, b = builds, out =
-  raw logs, snip). Scratchpad may be cleared by a reboot: rebuild from PROBE_BRIEF.md if gone.
+## Probes (PP1-PP3, `PROBE_BRIEF.md`, results `findings/PRB.md` PRB-F01..F09, commit d8c9cc7)
+Rig: GTX 1080 Ti (driver 576.40), i7-5930K, D3D12, 6000.7.1f1, URP 17.7.0, IL2CPP Development, 1920x1080 window,
+4K = Render Scale 2. Slot released 02:37Z, no locks, no processes left.
+- Done: C1 confirmed (template Dispose NRE at player quit); C4 confirmed small (Kawase Scatter 0.998/0.999 jump);
+  C5 inverted (Bokeh kernel key is GetHashCode = identity in core 17.7, so blade changes never apply; image proof
+  inconclusive: DoF on/off captures identical); C3 compile fails only with UNITY_NO_LINEAR_COLORSPACE (Gamma does not
+  set it); GC 0 B/frame from post; every snippet in knowledge/post-processing compiles (MipGenerator CS0122 intended);
+  URP RG pass samplers record no GPU time in a player (PRB-F07).
+- PP1 (PRB-F08): FrameTimingManager A/B, interleaved in one process, 1080p 41 variants, 4K 27. Vs Tonemapping only,
+  1080p / 4K ms: TAA +0.43/+1.20, Full Screen Pass "Everything" +0.42/+1.08, Bokeh DoF +0.31/+0.78, SMAA High
+  +0.18/+0.41, FXAA +0.09/+0.53. Scene CPU-bound (GPU ~35% busy, not at full clock): costs read high vs a loaded GPU.
+- Left: the progress file `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\progress\postfx-PP.md`
+  has the exact Next line: PP2 timed (build `b\il2cpp2` reusable) 1080p/4K; PP1 1440p; STP (PRB-F09: harness must use
+  `UniversalRenderPipeline.SetUpscaler("unity.stp")`, rebuild); DoF-visible check; gamma build for C3 runtime; verify
+  repro scaffolds `r22` (C1), `r23` (C5) and copy to `C:\Unity Projects\Bug Repros\22-urp-post-template-dispose-nre`
+  and `23-urp-bokeh-blade-change-ignored`; PP3 items 4 and 7 need an interactive Render Graph Viewer.
+- Probe workspace `C:\Users\herdt\AppData\Local\Temp\claude\s\322460757910\scratchpad\pp` (proj, b, out, snip, r22,
+  r23). A reboot may clear it: rebuild from PROBE_BRIEF.md if gone.
+- Rule break reported by the agent: 00:33-00:35Z disk-wide grep during V47's timed block (IO + 1 core).
 
 ## Left to do
 1. Finish probes (above), then fold measured figures into topics: replace "(not measured)" placeholders; PP1-dependent
    fixes in rendering-engine/post-processing.md (Film Grain/Panini claim, "Disable Bloom High Quality Filtering").
-2. Fix from PRB-F07: postfx-diagnosis.md must not promise per-pass GPU time for URP post in the Profiler; correct
-   PRF-F01 in errata.md.
+2. Topic fixes from probes: postfx-diagnosis.md L7 (PRB-F07: no per-pass GPU time for URP post markers in a player;
+   correct PRF-F01 in errata.md); color-grading-tonemapping.md L9 (HDR grading measured 0.07 ms cheaper than LDR
+   at 1080p with ACES, PRB-F08); fold PRB-F08 costs into the effect topics with rig, resolution, CPU-bound caveat.
 3. Bugs: move PRB.md drafts into `bug-reports.md`. C1 confirmed (repro 22), C2 VolumeManager.cs:375 source-only
    (Editor-only, low), C3 latent (`#else`, no repro), C4 confirmed low, C5 inverted (repro 23, fix GetStateHash),
    C6 manual snippet inverted condition (docs). Nothing filed; drafts for Mark.
