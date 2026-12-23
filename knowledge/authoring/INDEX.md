@@ -1,6 +1,6 @@
 # Authoring
 
-Open only the matching topic. [2D](../2d/INDEX.md), [XR](../platforms/INDEX.md), [post creation](../post-processing-authoring/INDEX.md).
+Open only the matching topic. [2D](../2d/INDEX.md), [XR](../platforms/INDEX.md), [looks, screen effects](../post-processing-recipes/INDEX.md).
 
 - [Animator setup](animation-animator-setup.md): states, transitions, blend trees
 - [Cinemachine, Recorder](animation-cameras-recorder.md): cameras, video, FBX
