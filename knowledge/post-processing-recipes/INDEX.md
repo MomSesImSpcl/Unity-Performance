@@ -1,33 +1,30 @@
-# Post-processing recipe families
+# Looks and screen effects: ready recipes
 
-Unity 6.7. Read [conventions](conventions.md) plus a matching family, then only its required [blocks](../post-processing-authoring/INDEX.md). IDs PPA-01–29. Starts are artistic; [evidence/limits](../../research/post-processing-authoring/validation.md) are separate.
+Unity 6.7 / URP 17.7. Read [how to use a recipe](conventions.md) and the matching page. A wish that is not listed: [from a wish to values](../post-processing-authoring/look-from-a-wish.md).
 
-- [Glow/halation](cinema-glow.md)
-- [Focus/lens/shutter](cinema-optics.md)
-- [Film texture](cinema-film.md)
-- [CRT/VHS](crt-vhs.md)
-- [Pixel/palette/dither](pixel-palette.md)
-- [Ink/painterly](illustration.md)
-- [ASCII/mosaic/stipple](ascii-mosaic.md)
-- [Glitch/datamosh](glitch.md)
-- [Damage/health](gameplay-damage.md)
-- [Status/perception](gameplay-status.md)
-- [Time/focus state](gameplay-time.md)
-- [Speed/impact](speed-impact.md)
-- [Shockwaves](shockwave.md)
-- [Fog/atmosphere](environment-fog.md)
-- [Underwater](environment-underwater.md)
-- [Weather lenses](environment-lens-weather.md)
-- [Screen lighting](screen-space-lighting.md)
-- [Vision/scanners](vision.md)
-- [Selection/occlusion](selection-occlusion.md)
-- [Transitions](transitions.md)
-- [Menu/panel blur](menu-blur.md)
-- [Temporal art](temporal-art.md)
-- [Cinematic/noir](style-cinematic.md)
-- [Fantasy/dreamlike](style-fantasy.md)
-- [Cozy/cartoon/anime](style-cozy-cartoon.md)
-- [Horror/abandoned](style-horror.md)
-- [Neon/sci-fi](style-neon.md)
-- [Retro styles](style-retro.md)
-- [Environment palettes](style-environment.md)
+**Looks** (complete values: light, colors, glow, lens)
+- [Cinematic, teal and orange, film noir](style-cinematic.md)
+- [Dark fantasy, high fantasy, dreamlike](style-fantasy.md)
+- [Horror, abandoned, wasteland](style-horror.md)
+- [Cyberpunk neon, clean science fiction](style-neon.md)
+- [Cozy, vibrant cartoon](style-cozy-cartoon.md)
+- [Desert, arctic, toxic](style-environment.md); [underwater](environment-underwater.md)
+- [Vintage film, video tape, old consoles](style-retro.md)
+- [Palette, posterize, pixel, ASCII, CRT, comic](screen-styles.md)
+
+**The player feels something**
+- [Hit, low health, healing, death](gameplay-damage.md)
+- [Poison, frost, fire, drunk, fear, stealth](gameplay-status.md)
+- [Slow motion, time stop, rewind](gameplay-time.md)
+- [Dash, sprint, impact, explosion](speed-impact.md); [shockwave, ripple](shockwave.md)
+- [Scanner, detective mode, night and heat vision](vision.md)
+- [Glitch, hacked screen](glitch.md); [trails, echoes](temporal-art.md)
+
+**Weather, light, lens**
+- [Fog, mist](environment-fog.md); [rain, dirt, frost on the lens](environment-lens-weather.md)
+- [Sun beams, dark corners, reflections](screen-space-lighting.md)
+- [Glow, streaks, lights that look gray](cinema-glow.md)
+- [Focus, blurry background, miniature](cinema-optics.md); [grain, scratches, light leaks](cinema-film.md)
+
+**Screens**
+- [Fade, iris, wipe, burn](transitions.md); [blur behind menus](menu-blur.md)

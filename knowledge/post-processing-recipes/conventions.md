@@ -1,15 +1,45 @@
-# Recipe contracts and evidence labels
+# How to use these recipes: run the code, find the setting, check the picture
 
-Unity 6.7 / URP 17.7 first. IDs PPA-01–29 identify consolidated families, not one preset per effect/color. Use one recipe plus its linked [authoring blocks](../post-processing-authoring/INDEX.md). General across game genres/styles.
+Unity 6.7 / URP 17.7. The numbers are starting points chosen by eye on a test scene, not engine defaults. [What was rendered and looked at](../../research/post-processing-authoring/coverage.md).
 
-**Shared baseline:** camera's actual pipeline/renderer/post enabled, Volume layer/mask/trigger understood, a neutral reference and declared SDR/HDR/linear/display domain. Built-ins use supported matching overrides. Custom image effects use Fullscreen Graph/HLSL plus a renderer feature/Render Graph owner; source RGB/alpha, actual dimensions, viewport/eye and injection point are explicit. [Setup](../post-processing-authoring/pipeline-setup.md).
+## A look (pages style-*)
+Copy [PostLook.cs](../../templates/PostLook.cs) into an `Editor` folder, then:
+```csharp
+using static UnityEngine.Rendering.Universal.TonemappingMode;
+var look = new PostLook("Assets/Looks/Dark fantasy.asset");
+// lines from the recipe
+Volume volume = look.Apply(Camera.main);
+Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left without, right with the look
+```
 
-Graph arrows specify nodes/ports/math; HLSL uses equivalent equations in the [original template](../post-processing-authoring/fullscreen-hlsl.md) or linked filter/history algorithm. Texture sampling is not pass scheduling. Default custom path is pre-post scene-linear with original alpha preserved, unless a recipe chooses a display/UI route. Do not copy Built-In OnRenderImage/legacy Blit hosts into URP. HDRP/Built-In/custom SRP require their own integration.
+| Code | Volume override in the Inspector |
+| --- | --- |
+| `Tone` | Tonemapping, White Balance (temperature, tint), Color Adjustments (Post Exposure, contrast, saturation) |
+| `Mixer` | Channel Mixer: three numbers = red, green, blue input of the Red, Green, Blue output |
+| `Split` | Split Toning: shadows, highlights, balance |
+| `Regions` | Shadows Midtones Highlights: color, brightness slider |
+| `ShiftHues`, `SaturateHues` | Color Curves: Hue vs Hue, Hue vs Sat |
+| `Glow`, `Edges`, `Grain`, `Fringes`, `Focus` | Bloom, Vignette, Film Grain, Chromatic Aberration, Depth of Field (Bokeh) |
+| `Scene` | main light, Environment Lighting, fog, skybox exposure |
 
-**Controls:** `_Names` are suggested stable property references with type/units/ranges. Numbers labeled starts are **artistic suggestions**, not engine defaults, physical constants, comfort guarantees or measured device acceptance. A source-extracted/engine default is labeled separately. Set intensity 0 to identity where defined, use exact endpoints and bound event clocks.
+## An effect (all other pages)
+1. Copy [PostEffectFeature.cs](../../templates/PostEffectFeature.cs), [PostEffectVolume.cs](../../templates/PostEffectVolume.cs) and [PostEffect.shader](../../templates/PostEffect.shader).
+2. Replace the part between EFFECT START and EFFECT END by the `hlsl` block of the recipe.
+3. Renderer asset > Add Renderer Feature > Post Effect Feature; assign the shader.
+4. The first comment of the block says the Injection Point (**Before** or **After Rendering Post Processing**) and the **Inputs**, such as Depth.
+5. Camera: Post Processing on. Volume: override Post-processing Custom > Post Effect, Strength.
 
-**Animation/ownership:** runtime uses cached references/IDs, owned profiles/materials/resources and explicit attack/hold/release plus overlap/reset policy. [Volume control](../post-processing-authoring/runtime-volumes.md), [lifetime](../post-processing-authoring/effect-lifecycles.md), [accessibility](../post-processing-authoring/accessibility.md). A separate player's effect/history needs separate ownership.
+Two effects at once: rename class names, shader and Volume of the second copy.
 
-**Stack:** lighting/materials/geometry establish the scene; post forms an image and communicates context. Unity built-in pass order is fixed; override list order is not a custom effect chain. Custom events/order define input contents and UI/transparency inclusion. [Composition](../post-processing-authoring/composition.md), [camera/UI](../post-processing-authoring/camera-ui.md).
+**Drive it**
+```csharp
+volume.weight = strength;                                       // blends Strength and the grade together
+Shader.SetGlobalVector("_Event", new Vector4(x, y, z, seconds)); // where and since when, if the block reads _Event
+```
 
-Every family names simpler/richer routes and visible failure checks. Existing [post-processing algorithms/performance](../post-processing/INDEX.md) and [sampling](../shaders/texture-sampling.md) stay authoritative. Native [evidence and limits](../../research/post-processing-authoring/validation.md) distinguish source, compile, isolated math, real camera and production/device acceptance.
+**Before or after post**
+- Before: the picture is linear and unlimited; colors above 1 bloom and get tone mapped. For fog, light, distortion, damage.
+- After: final colors, 0 to 1. For palettes, ink, scratches, wipes, because later steps would change their exact colors. Values are still linear in the shader; use `LinearToSRGB` before you compare or round them.
+
+## Render, look, correct
+Never report a look or an effect as done without having seen a picture of it. Name what you see, compare it with the wish, change the worst thing, render again. Checklist: [validation](../post-processing-authoring/validation.md). Not possible here? Then say so.

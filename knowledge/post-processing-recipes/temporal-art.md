@@ -1,17 +1,54 @@
-# PPA-22: Afterimages, long exposure and history-based art
+# Trails, echoes, long exposure, feedback
 
-Follow [conventions](conventions.md) and [per-camera history contract](../post-processing-authoring/temporal-history.md). Goal: controlled trails/persistence/feedback. Inputs: current image, valid owned previous/history image, optional object/depth/motion mask and a declared color/time domain.
+Unity 6.7 / URP 17.7. The last picture stays and fades. Good for drugs, dreams, ghosts, speed, light painting. It needs a picture that survives the frame; the template needs these additions.
 
-**Controls:** `_Retention` [0,1), `_DecaySeconds` >0, `_HistoryStrength` [0,1], `_WarpPixels`, `_Reset`, selection mask. Artistic start: retention 0.5 for a visible short diagnostic trail; product persistence should use time-based decay, e.g. retention=exp(-dt/tau), and be tuned at varied frame rates.
+**1. Fields in `EffectPass`** of [PostEffectFeature](conventions.md)
 
-**Graph:** sample current and old history, optional masked/warped history UV, Lerp by bounded retention → new output; write a distinct history target and swap afterward. HLSL same. Initialize first frame from current; don't blend with uninitialized memory. A graph sampling a Texture2D does not allocate/update persistent history itself.
+```csharp
+RTHandle history;
+static readonly int HistoryId = Shader.PropertyToID("_History"), KeepId = Shader.PropertyToID("_Keep");
+/// <summary>Set to true after a camera cut, teleport or scene change, or the old picture shines through.</summary>
+public bool cut = true;
+/// <summary>Frees the stored picture; call it in Dispose of the feature.</summary>
+public void Release() => history?.Release();
+```
 
-**Variants:** frame blending/persistence retains old color; temporal trails/motion echoes may use a selected-object mask so the whole background doesn't smear; afterimages can be separate actor geometry snapshots; long exposure accumulates defined weighted radiance/time; temporal feedback recursively warps/grades history; history-based distortion uses an old picture as an explicit source. Datamosh-inspired art is [separately scoped](glitch.md).
+**2. At the end of `RecordRenderGraph`**
 
-**Reprojection/denoising:** valid motion/matrices/jitter, prior UV and depth/normal/disocclusion rejection are required for scene-aligned reuse. Neighborhood clamps reduce ghosts but need a real algorithm. A stationary screen lerp is not a temporal denoiser just because noise looks smoother. [Existing temporal algorithms](../post-processing/temporal-aa-upscaling.md).
+```csharp
+RenderTextureDescriptor size = frameData.Get<UniversalCameraData>().cameraTargetDescriptor;
+size.depthStencilFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.None;
+size.msaaSamples = 1;
+cut |= RenderingUtils.ReAllocateHandleIfNeeded(ref history, size, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_History");
+block.SetTexture(HistoryId, history);
+block.SetFloat(KeepId, cut ? 0f : Mathf.Exp(-Time.deltaTime / 0.35f)); // 0.35 s, the same at every frame rate
+cut = false;
+graph.AddBlitPass(color, graph.ImportTexture(history), Vector2.one, Vector2.zero, passName: "Post Effect Keep");
+```
 
-Low: short current-frame motion cue or selected afterimage geometry; richer: bounded per-camera RTHandles/history, reprojection and explicit mask/flow. Runtime resets on cut/teleport, descriptor/output/projection changes, disable, scene reload and owner replacement. Remove stale camera entries; don't store transient TextureHandles across frames.
+**3. Shader**
 
-Verify a known red→blue→green sequence, identity/current-only endpoint, first frame/reset, camera A/B isolation, frame-rate changes, resize and transparent motion. Persistent ghosts after a cut suggest invalid history/reset; camera cross-talk suggests shared ownership; frame-dependent trail length suggests raw fixed retention. [Existing resource/architecture guidance](../post-processing/custom-postfx-render-graph.md).
+```hlsl
+// Before post, needs the history above
+TEXTURE2D_X(_History);
+float _Keep;
+float3 Effect(float2 uv)
+{
+    float2 from = (uv - 0.5) * 0.995 + 0.5;                 // the echo grows outward a little
+    float3 old = SAMPLE_TEXTURE2D_X_LOD(_History, sampler_LinearClamp, from, 0).rgb;
+    return lerp(Source(uv), old, _Keep * _Strength);
+}
+```
 
-Sources: [8izips history study](https://github.com/8izips/PostProcessingURP) (source review only), [existing temporal findings](../post-processing/temporal-aa-upscaling.md).
+| Wish | Last line, time in step 2 |
+| --- | --- |
+| Drunk, dreamy smear | as above, 0.2 to 0.4 s |
+| Light painting, long exposure | `return max(Source(uv), old * lerp(1, _Keep, 0.8));` 1.5 s, no zoom |
+| Echo that shifts color | `old * float3(0.97, 0.99, 1)` |
+| Datamosh | sample old at `uv - motion`, `motion` from `_MotionVectorTexture`, Inputs: Motion; new picture only in some blocks |
+
+- **One camera only**: Game and Scene view share this one texture. Return early in `AddRenderPasses` unless `cameraType` is Game, or keep one texture per camera.
+- Only the hero leaves a trail: do not smear the screen. Spawn fading copies of the mesh, or use the sample **KeepFrame** (URP Package Samples), which draws chosen things over a kept picture.
+- Whole picture smears when the camera turns: that is what it does. Lower the strength while the camera turns, or use it with a still camera.
+- Need the previous picture before any effect instead of feedback: `frameData.Get<UniversalCameraData>().historyManager`: `RequestAccess<RawColorHistory>()` each frame, then `GetHistoryForRead<RawColorHistory>()?.GetPreviousTexture()`.
+- Rules of history textures: [temporal history](../post-processing-authoring/temporal-history.md).

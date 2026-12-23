@@ -1,17 +1,45 @@
-# PPA-17: AO, reflections, contact shadows and light shafts
+# Light shafts, contact shadows, ambient occlusion, reflections
 
-Follow [conventions](conventions.md). These effects enhance scene lighting cues using incomplete screen data. Use supported renderer features/Volume settings first; don't promise offscreen/hidden geometry reconstruction from one depth image. [Existing algorithms/limits](../post-processing/screen-space-effects.md).
+Unity 6.7 / URP 17.7. These bring the scene's light closer to reality. They only know what is on the screen: what is hidden or outside the picture does not exist for them.
 
-**AO:** choose the required URP renderer feature and matching Volume controls (17.7 GTAO/SSAO), then tune visible contact scale/intensity against world units. AO darkens indirect/contact impression; avoid baking the same darkening into albedo/AO repeatedly or using huge radius to hide lighting faults. Inspect thin geometry, sky and depth/normal inputs. [Existing setup](../authoring/post-processing-grading.md).
+| Wish | Use | Start |
+| --- | --- | --- |
+| Soft dark corners and contacts | Renderer Feature Screen Space Ambient Occlusion ([set-up](../authoring/post-processing-grading.md)) | radius 0.3 m, intensity 0.8; radius above 1 m gives dirty halos |
+| Sun beams through trees, windows, ruins | light shafts below | 0.3 |
+| Beam of one lamp or window | a cone mesh with a soft transparent material; stays when the lamp is outside the picture | alpha 0.08 |
+| Wet floor, polished stone | screen space reflections plus a reflection probe for everything off screen: [routes](../rendering-engine/urp-ao-ssr.md) | |
+| Water, glass, ice | [refraction in the material](../authoring/shaders-water-refraction.md) | |
+| Heavy mist with beams | [height fog](environment-fog.md) plus shafts | |
 
-**SSR:** supported URP/HDRP configuration depends on renderer/path/input availability. It traces/reprojects current screen information; roughness/step/refinement/edge fade/history change its look. Offscreen rays/disocclusion need a reflection-probe/cubemap/planar/ray-traced fallback as appropriate. Transparent surfaces and identical depth boundaries are separate integration concerns. [URP AO/SSR authority](../rendering-engine/urp-ao-ssr.md).
+**Light shafts** in the [PostEffect template](conventions.md): bright sky is dragged away from the sun, everything in front of it leaves a dark line.
 
-**Refraction:** offset current/opaque scene UV by oriented normal/vector and a mask; choose source event, thickness and foreground rejection. Colored absorption is `exp(-coefficient*distance)` in matching units. A screen offset is not a complete volume refraction/dispersion model. [Underwater](environment-underwater.md), [material refraction](../authoring/shaders-water-refraction.md).
+```hlsl
+// Before post, Inputs: Depth
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv), toSun = _MainLightPosition.xyz;
+    float ahead = dot(-UNITY_MATRIX_V[2].xyz, toSun);                                    // 1 = looking into the sun
+    if (ahead <= 0.05) return color;
+    float2 sun = ComputeNormalizedDeviceCoordinates(GetCameraPositionWS() + toSun * 1000, UNITY_MATRIX_VP);
+    float2 stride = (sun - uv) * 0.85 / 32;
+    float start = InterleavedGradientNoise(uv * _ScreenSize.xy, 0), light = 0, weight = 1;
+    for (int i = 0; i < 32; i++)
+    {
+        float2 p = uv + stride * (i + start);
+        float open = Linear01Depth(SampleSceneDepth(saturate(p)), _ZBufferParams) > 0.99;  // sky
+        light += open * weight * all(p == saturate(p));
+        weight *= 0.96;
+    }
+    float near = exp(-2.2 * length((uv - sun) * float2(_ScreenSize.x / _ScreenSize.y, 1)));
+    return color + _MainLightColor.rgb * light / 32 * near * smoothstep(0.05, 0.5, ahead) * 1.1 * _Strength;
+}
+```
+- The camera must look toward the sun, and something must stand between: trees, columns, a window. In an open field there is only haze.
+- Sun at 5 to 20 degrees above the horizon. Beams get their color from the main light; a warm sun over a cool scene reads best.
+- Beams of 0.3 to 0.5 belong to the scene, 1 is a postcard.
+- Stripes: temporal anti-aliasing on, or 48 steps.
+- Beams run across a character's face: they are added light; draw the hero later or keep the strength under 0.3.
 
-**Contact shadows:** short screen-space ray visibility can reinforce small contacts, but cannot replace complete shadow maps or find absent occluders. Use the supported pipeline feature where available; keep distance/normal bias meaningful. **Sun/god rays:** low route extracts a light/occlusion mask and radially filters it toward a projected light center. This gives screen shafts; genuine volumetric light integrates density, phase/light and occlusion in a world volume.
+**Order of work**: real lights and shadows first, then ambient occlusion, then shafts. If corners need an intensity above 1.5, the ambient light is too bright: lower that.
 
-Graph/HLSL construction uses [mask/depth inputs](../post-processing-authoring/masks-inputs.md), [world reconstruction](../post-processing-authoring/depth-world.md) and declared multipass/history resources. Do not copy a tutorial's entire old renderer host. Controls/starting scales come from the scene's contact sizes/visibility and must be labeled artistic, not universal.
-
-Low: probes/baked AO/scene fog/artist shaft meshes; richer: supported screen algorithms with fallback/temporal rejection or actual volumetric/ray-traced systems. Verify camera pan/cut, missing offscreen data, screen edges, thin/transparent geometry and changed projection. [Existing diagnosis](../post-processing/postfx-diagnosis.md).
-
-Sources: [LearnOpenGL SSAO](https://learnopengl.com/Advanced-Lighting/SSAO), [existing renderer knowledge](../rendering-engine/urp-ao-ssr.md).
+Performance and fallbacks: [screen-space effects](../post-processing/screen-space-effects.md).
