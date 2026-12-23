@@ -15,8 +15,8 @@ Open to check for built-in features.
 - [`com.unity.modules.terrainphysics`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.TerrainPhysicsModule.html): TerrainCollider heightmap collider.
 - [`com.unity.modules.tetgen`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.TetgenModule.html): Light probe tetrahedralization.
 - [`com.unity.modules.tilemap`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.TilemapModule.html): Tilemap grid of sprite tiles.
-- [`com.unity.modules.timelinefoundation`](https://docs.unity3d.com/Packages/com.unity.timeline@7.0/manual/index.html): Foundation for Timeline: Timeline assets and instances for cutscenes and sequences.
+- [`com.unity.modules.timelinefoundation`](https://docs.unity3d.com/Packages/com.unity.timeline@6.7/manual/index.html): Timeline Foundation engine module (no public docs in 6.7); for cutscenes and sequences use `com.unity.timeline`.
 - [`com.unity.modules.ui`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UIModule.html): Canvas base for uGUI.
 - [`com.unity.modules.uielements`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UIElementsModule.html): UI Toolkit, UIDocument.
 - [`com.unity.modules.umbra`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.UmbraModule.html): Baked occlusion culling (deprecated), no public API.
-- [`com.unity.modules.unityanalytics`](https://docs.unity.com/en-us/analytics): Analytics: player behavior and game performance data.
+- [`com.unity.modules.unityanalytics`](https://docs.unity.com/en-us/analytics): Unity Analytics engine module (no public docs in 6.7); to collect player data use `com.unity.services.analytics`.

@@ -1,6 +1,6 @@
 # NPC navigation with the AI Navigation package
 
-Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking, or animating NavMesh NPCs. Rules: [NavMesh setup](../unity-api/navmesh.md); path queries in jobs: [NavWorld](../jobs-burst-dots/batch-job-apis.md).
+Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking, or animating NavMesh NPCs. Rules, crowd cost: [NavMesh setup](../unity-api/navmesh.md); path queries in jobs: [NavWorld](../jobs-burst-dots/batch-job-apis.md).
 
 ## Set up
 
