@@ -31,7 +31,8 @@ static const float BAYER[16] = { 0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5 };
 float Bayer(float2 texel) { uint2 t = (uint2)texel & 3; return (BAYER[t.y * 4 + t.x] + 0.5) / 16; }
 // texel = localUV * sprite size in texels: the pattern sticks to the sprite, not to the screen
 clip(alpha * fade - Bayer(texel));                 // fade out in dots
-c = floor(c * (n - 1) + Bayer(texel)) / (n - 1);   // n = 4 to 6 levels per channel
+c = floor(pow(c, 0.4545) * (n - 1) + Bayer(texel)) / (n - 1);   // n = 4 to 6 levels per channel
+c = pow(c, 2.2);                                   // steps in linear light would turn dark areas black
 uv = (floor(localUV * cells) + 0.5) / cells;       // pixelate, cells 32 to 64
 ```
 The Dither node uses the same table in screen space, so its dots swim over a moving sprite.
