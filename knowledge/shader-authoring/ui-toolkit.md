@@ -1,6 +1,6 @@
 # Shaders for UI Toolkit elements
 
-Unity 6.7 / URP only: UI Shader Graph and custom filters do nothing in HDRP or Built-in. A uGUI Canvas graph or `IMaterialModifier` does not work here.
+Unity 6.7. UI Shader Graph, Filter Shader Graph and `backdrop-filter` work only in URP. A uGUI Canvas graph or `IMaterialModifier` does not work here.
 
 **First choose the tool**
 

@@ -25,7 +25,7 @@ float3 biased = ApplyShadowBias(positionWS, normalWS, lightDirectionWS); // Shad
 output.positionCS = ApplyShadowClamping(TransformWorldToHClip(biased));
 ```
 
-**Motion of an animated vertex.** Graph: Graph Settings > Additional Motion Vectors = Time-Based when the movement depends only on the Time node, Custom when a script drives it. HLSL: compute the offset a second time with `_LastTimeParameters.x` instead of `_Time.y`, transform it with `UNITY_PREV_MATRIX_M` and `_PrevViewProjMatrix`; values set by script need a second property with last frame's value. URP writes no motion for transparent materials.
+**Motion of an animated vertex.** Graph: Graph Settings > Additional Motion Vectors = Time Based when the movement depends only on the Time node, Custom when a script drives it. HLSL: compute the offset a second time with `_LastTimeParameters.x` instead of `_Time.y`, transform it with `UNITY_PREV_MATRIX_M` and `_PrevViewProjMatrix`; values set by script need a second property with last frame's value. URP writes no motion for transparent materials.
 
 **Queue decides what a shader can read.** Up to 2500 (Geometry 2000, AlphaTest 2450) URP draws the object as opaque; above it (Transparent 3000) after the skybox and the copy of the opaque color. A shader that samples Scene Color or Scene Depth belongs in the Transparent queue, and other transparent objects are missing in both textures. The queue sets no `Blend` or `ZWrite`; set all three: [transparency](../shader-techniques/transparency.md).
 

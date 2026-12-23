@@ -1,8 +1,8 @@
 # Portals, magic circles and runes
 
-Unity 6.7. Open for swirling gates, summoning circles, rune rings, a window into another place. Particles, opening and closing: [particle portal](../particle-recipes/portal.md).
+Unity 6.7. Open for swirling gates, summoning circles, rune rings, a view into another place. Particles, opening, closing: [particle portal](../particle-recipes/portal.md).
 
-**Start from**: a quad and UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent: circle Additive, gate Alpha. Circle on uneven ground: Decal graph with the URP Decal feature. Sample sub graphs: `Rings`, `Ring Segments`.
+**Start from**: a quad with UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent: circle Additive, gate Alpha. On uneven ground: Decal graph and URP Decal feature. Sample sub graphs: `Rings`, `Ring Segments`.
 
 **Magic circle**
 
@@ -44,11 +44,11 @@ Graph: UV → Twirl (Strength 5) → Rotate (Time) → Simple Noise (Scale 20).
 
 **View into another place**
 - Hidden room in the same scene: the window writes [stencil](../shaders/shaderlab-render-state.md) Ref 1, the room draws where Equal 1. Graph: Override Stencil (URP), sample Shader Graph Stencil Override Samples.
-- Real portal: a second camera renders into a texture of the screen size, placed at `exit.localToWorldMatrix * Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)) * entry.worldToLocalMatrix * mainCam.localToWorldMatrix`. `Camera.CalculateObliqueMatrix` cuts away what stands in front of the exit. Sample the texture with **Screen Position**, not UV.
+- Real portal: second camera, texture of the screen size, placed at `exit.localToWorldMatrix * Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0)) * entry.worldToLocalMatrix * mainCam.localToWorldMatrix`. `Camera.CalculateObliqueMatrix` cuts away what stands in front of the exit. Sample the texture with **Screen Position**, not UV.
 - Fake room: [interior mapping](../shader-techniques/parallax.md).
 
-**What goes wrong**: a straight cut from center to edge (angle fed to noise, or no whole number of letters); mirrored letters (`atan2` arguments swapped).
+**What goes wrong**: a straight cut from center to edge (angle fed to noise, or no whole number of letters).
 
 [Spells](magic-spells.md), [brightness](../shader-authoring/look-values.md).
 
-Sources: [Portal study](https://danielilett.com/2020-06-14-tut5-8-urp-vfx-portal/); code rendered outside Unity.
+Source: [portal study](https://danielilett.com/2020-06-14-tut5-8-urp-vfx-portal/).

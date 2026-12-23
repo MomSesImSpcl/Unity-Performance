@@ -1,17 +1,53 @@
-# SRA-23: Holograms, scans, glitches and cloaking
+# Hologram, scan, wireframe, cloak, X-ray
 
-Follow [conventions](conventions.md). Unlit transparent/additive scan display or supported refractive cloak. Declare world/object/screen anchoring, depth/sort state, alpha and scene-color requirements. These are designed visual effects, not true invisibility or volumetric displays.
+Unity 6.7 / URP 17.7. Open for projections, scanners, digital glitches, invisibility, seeing through walls, heat vision of one object.
 
-**Controls:** `_ScanScale` inverse local/world units, `_ScanPhase`, `_ScanWidth` [0,1], `_HoloColor` HDR, `_GlitchStrength` UV/world units, `_Cloak` [0,1] and linear noise/masks. Artistic start: 20 scan bands per host height and strength 0.02 UV; match final pixel scale.
+**Start from**: UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent, Additive. First draw the mesh once with ColorMask 0 and ZWrite On (extra pass or material), otherwise arms shine through the chest.
 
-**Graph hologram:** stable Position Y × ScanScale + phase → Fraction → threshold/smooth band; multiply original coverage, combine with rim and flicker envelope → Alpha/color. UV-row ID → stable hash + bounded event-time gate → X displacement before artwork sample for a digital glitch. Move geometry only when a vertex offset is intended; fragment UV jitter cannot move its silhouette.
+**Hologram**: bright outline, nearly empty inside, fine lines, one bar that travels up
 
-**HLSL:** `band=1-smoothstep(width-aa,width+aa,frac(y*scale+phase))` with a valid seam/derivative strategy; tint base art and add rim/emission. Avoid newly randomized whole-frame values unless a flicker event is desired. For cloaking, blend normal surface with supported background distortion by Cloak; scene-copy refraction cannot hide offscreen/occluded information or reproduce transparent objects absent from the source. [Refraction limits](../shader-techniques/reflection-refraction.md).
+```hlsl
+// pos: world position with y in units of the object height (0 foot, 1 head); hue 0.05, 0.75, 1
+float rim = pow(1 - saturate(dot(N, V)), 2);
+float lines = lerp(0.35, 1, smoothstep(0.35, 0.65, abs(frac(pos.y * 40 - t * 1.6) * 2 - 1)));   // 40 lines per height
+float bar = exp(-(1 - frac(pos.y * 0.8 - t * 0.35)) * 9);                // sharp top edge, tail below, moves up
+float flicker = 0.92 + 0.08 * HashInt1((int)floor(t * 24)).x;
+float alpha = ((0.12 + 0.9 * rim) * lines * flicker + bar * 0.45) * smoothstep(0, 0.15, pos.y);  // fades out at the foot
+float3 col = lerp(hue, 1, bar * 0.5) * alpha * 2;
+```
 
-**Wireframe:** barycentric edge masks require per-triangle barycentric data (often duplicated mesh vertices) or another edge source; a UV grid is not actual topology wireframe. Geometry-stage injection is not universally supported. **X-ray/highlight/heat:** render an owned object mask/depth/ID and composite the desired palette; ordinary scene luminance is not actual heat. [Selection integration](outlines-selection.md).
+Lines need at least 4 screen pixels each, or they turn into moiré: fade them with `saturate(2 - fwidth(pos.y * 40) * 4)`. Faces and text: multiply the base map's brightness into alpha, lines at 0.7 instead of 0.35. Add a cone of light below (additive, alpha 0.1).
 
-Variations: holographic display keeps text stable with restrained scan; scanning sweep combines a plane distance and silhouette; digital disintegration uses [erosion](dissolve-burning.md); camouflage emphasizes subtle distortion; glitch uses sparse timed row offsets. Low: scan texture/rim; richer: multi-layer geometry, owned scene/mask resources and supported refraction.
+**Glitch**: rows jump sideways for 0.1 s, in 40 % of the time slots
 
-Verify stationary/moving host/camera, text readability, slow phases, camera stacking, XR and screen boundaries. Scanlines swimming with object motion indicate wrong anchoring; transparent sorting remains a host issue. [Existing precision rules](../shaders/shader-numerics.md).
+```hlsl
+int slot = (int)floor(t * 10), row = (int)floor(pos.y * 24);
+float3 h = HashInt2(int2(row, slot));
+float jump = (HashInt1(slot).x > 0.6) * (h.x > 0.85) * (h.y - 0.5) * 0.25;   // vertex stage: posWS.x += jump
+```
 
-Sources: [Book of Shaders patterns](https://thebookofshaders.com/09/), [Scene Color](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Scene-Color-Node.html).
+In the vertex stage it moves the outline too, but only as finely as the mesh; on a flat picture shift the UV per pixel. Color split: read red with jump × 1.5, blue with × 0.5. Whole screen: GlitchEffect in the URP Package Samples.
+
+**Scan pulse through the world**: full-screen pass, `d = distance(worldPos, origin) - t * 20; exp(-max(-d, 0) * 0.6) * step(d, 0)` plus a thin line at d = 0; world position from [depth](../shader-techniques/depth.md).
+
+**Wireframe**: needs a corner number per vertex. In an editor script split all triangles (no shared vertices), write (1,0,0), (0,1,0), (0,0,1) into the vertex color; then `float3 e = smoothstep(0, 1, b / fwidth(b) / 1.5); wire = 1 - min(e.x, min(e.y, e.z));`. Hide a diagonal of a quad: add 1 to the corner value opposite of it on all three vertices.
+
+**Cloak** (Transparent queue, Alpha 1, Opaque Texture on)
+
+```hlsl
+float d = n * 0.6 + 0.4 * height - lerp(-0.1, 1.05, _Cloak);             // n noise 0..1, solid where d > 0
+float2 wave = float2(GradientNoise(uv * 8 + t), GradientNoise(uv * 8 + 9 - t)) - 0.5;
+float3 hidden = SampleSceneColor(screenUV - normalVS.xy * 0.05 + wave * 0.02) * 0.97
+              + pow(1 - saturate(dot(N, V)), 4) * float3(0.1, 0.18, 0.2);
+float3 col = lerp(hidden, body, smoothstep(0, 0.02, d)) + exp(-abs(d) * 45) * float3(0.1, 0.8, 1) * 3;
+```
+
+Standing still: wave × 0.3; moving or hit: × 2 and more rim, so that the player can see it. Other transparent objects behind it vanish: they are not in the opaque texture. Graph: Scene Color node.
+
+**X-ray, see through walls**: Render Objects with Depth Test Greater, steps in [outlines](outlines-selection.md); use the hologram material as override. HDRP ships `SG_GummyBear_Xray` (Transparent Samples).
+
+**Heat of one object**: `heat = 0.35 + 0.65 * dot(N, V)`, hot spots from a painted mask, then the thermal ramp in [screen looks](fullscreen-stylization.md).
+
+[Shield](energy.md), [dissolve in cells](dissolve-burning.md).
+
+Sources: URP 17.7 samples, Shader Graph 17.7 `Scene-Color-Node.md`; code rendered outside Unity.

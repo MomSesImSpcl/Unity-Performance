@@ -1,17 +1,47 @@
-# SRA-21: Shields, force fields and enchantment
+# Shields, force fields, enchanted weapons
 
-Follow [conventions](conventions.md). Transparent/additive Unlit or Lit mesh; source coverage, two-sided normal policy, depth fade, sorting and optional scene-color/depth inputs. Suitable for sci-fi shields, fantasy buffs, glowing weapons or stylized interactables.
+Unity 6.7 / URP 17.7. Open for bubble shields, energy walls, glowing weapons, buffs, legendary items. Sparks and contact stars: [particle shields](../particle-recipes/shields.md). Orbs: [magic](magic-spells.md).
 
-**Properties:** `_EnergyColor` HDR, `_RimPower` >0, `_PatternScale`, `_Phase`, `_ImpactCenter` local Vector3, `_ImpactRadius`/`_ImpactWidth` >0 local units, `_ImpactAge` seconds and `_Strength` >=0. Artistic start: rim power 3, impact lifetime 0.5 s; scale for actual mesh.
+**Start from**: sphere mesh, UrpUnlit in [templates](../shader-authoring/templates.md), Transparent, Blend One OneMinusSrcAlpha, ZWrite Off, Cull Back. Graph: Unlit, Transparent, Premultiply; hexagons from the sample graph `HexGrid` (Feature Examples; sub graph inputs Scale 10, LineWidth 0.05, output EdgeDistance).
 
-**Graph:** Normal/View same space → Fresnel Effect → rim; world/object mapped hex/grid/noise → pattern; local Position distance to impact center minus radius → Absolute → smooth ring; sum masked rim/pattern/impact × HDR color → Emission/unlit color. Original coverage × opacity/envelope → Alpha. Optional depth interval → contact band. [Patterns](../shader-techniques/patterns.md), [impact fields](../shader-techniques/interaction-fields.md).
+**Bubble shield**: empty in the middle, bright at the rim, hexagons only where something happens
 
-**HLSL:** `impact=(1-smoothstep(0,width,abs(length(p-hit)-radius)))*ageEnvelope`; combine with `pow(1-saturate(dot(N,V)),power)` and patterned field. A Euclidean local distance on a sphere is not geodesic distance; use angular/UV propagation when required. For multiple hits use bounded buffers/texture stamps with explicit ownership/layout. Scene distortion follows [refraction](../shader-techniques/reflection-refraction.md).
+```hlsl
+// HexCell and HitRings: links below; hue 0.05, 0.5, 1
+float4 Shield(float3 N, float3 V, float3 posOS, float contact, float3 hue)
+{
+    float3 dir = normalize(posOS);
+    float3 hex = HexCell(float2(atan2(dir.x, dir.z), asin(clamp(dir.y, -1, 1))) * 5);
+    float hexLine = 1 - smoothstep(0.02, 0.07, hex.z);
+    float rim = pow(1 - saturate(dot(N, V)), 3), hit = HitRings(posOS);
+    float cell = 0.5 + 0.5 * sin(6.2832 * (HashInt2(int2(round(hex.xy * 2))).x + _Time.y * 0.5));   // slow shimmer per cell
+    float mask = rim + hexLine * (0.12 + 0.6 * rim + 1.5 * hit) + 0.04 * cell + 0.35 * hit + contact;
+    return float4(lerp(hue, 1, saturate(mask - 0.6)) * mask * 2.2, 0.25 * saturate(mask));
+}
+```
 
-**Variations:** force field broad rim + hex grid; shield impacts localized waves/cracks; enchantment flows along weapon UVs and masks the edge; healing uses upward gradient/pulse; energy orb adds internal scrolling layers; legendary item combines gold reflection with a restrained emissive accent. [Glowing trails/slashes](particle-trails.md) need geometry/particle support. Emission does not itself illuminate nearby objects or guarantee bloom.
+`contact` = bright line where the shield cuts the ground: `pow(saturate(1 - (sceneEye - surfaceEye) / 0.25), 2)`, 0.25 m wide, needs the Depth Texture. Graph: Scene Depth Difference node. [Depth](../shader-techniques/depth.md).
 
-Runtime sends hit positions transformed into the host basis, age/radius and amplitude, then expires them; a moving shield should carry old impacts with it. Low route: rim/pattern; richer: bounded multi-hit field, distortion and supporting particles. Keep glow away from UI/gameplay readability regions.
+1. First only the rim; the object behind it must stay readable. 2. [Hexagons](../shader-techniques/patterns.md) at 0.12: hardly visible at rest. 3. [Hits](../shader-techniques/interaction-fields.md): ring 0.3 to 0.5 s, up to 8 at once, positions in **object space**. 4. Extra: bend the background by `N.xy * 0.02 * hit`. [Refraction](../shader-techniques/reflection-refraction.md).
 
-Verify front/back views, moving/scaled host, impact reset/overlap, depth intersections, bright/dark backgrounds and shader alpha. Fixed-world impacts on a moving shield suggest missing local conversion. Visible sphere rectangles suggest coverage/blend errors. [Existing GPU ladder](../shaders/gpu-optimization-ladder.md).
+Switch on: reveal from the hit point or bottom to top in 0.3 s with an [erosion](../shader-techniques/erosion.md) edge. Low energy: hue to red, faster shimmer, cells drop out (`hash > charge`). Energy wall: hexagons from UV × 12, `distance` instead of the angle in HitRings, fade at the border.
 
-Sources: [Fresnel node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Fresnel-Effect-Node.html), [Unity VFX study](https://danielilett.com/2022-03-05-tut5-23-botw-bomb/).
+**Enchanted weapon**: a second, slightly larger copy of the blade (vertices + normal × 0.01 m), additive
+
+```hlsl
+// uv.x along the blade, 0 at the handle
+float n = Fbm(float2(uv.x * 4 - _Time.y * 0.8, uv.y * 3 + _Time.y * 0.2), 4, 0.5);
+float flame = smoothstep(0.45, 0.7, n + 0.35 * rim) * smoothstep(0, 0.15, uv.x);   // starts behind the handle
+float3 glow = lerp(hue, 1, flame * flame * 0.6) * flame * 2.5;
+```
+
+The blade itself: metal, darker than without magic, plus engraved [runes](portals-runes.md) in Emission (HDR 3, wave from handle to tip in 1.2 s). Fire: orange, scroll 1.5. Frost: scroll 0.1, white rim. Poison: green, scroll 0.3 toward the ground.
+
+**Legendary item**: calm surface, one accent. Gold or dark [metal](metals.md), a light band that crosses every 3 to 4 s ([sweep](directional-highlights.md); shipped sub graph `Animated Sheen`), rim in the rarity color at HDR 1.5, few slow sparks.
+
+**What goes wrong**
+- Milky ball: rim power under 2, or front and back both drawn.
+- No glow: values under the bloom threshold, or Bloom off. [Values](../shader-authoring/look-values.md).
+- Hexagons squeezed at the poles: turn the poles away from the camera.
+
+Sources: Shader Graph 17.7 sample Feature Examples; code rendered outside Unity.

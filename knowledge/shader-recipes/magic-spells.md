@@ -1,6 +1,6 @@
 # Spells: orb, projectile, healing, teleport, elements
 
-Unity 6.7. Open for energy balls, fire, ice and lightning magic, summoning, healing, souls. Emission, trails and impact are particle work: [projectile](../particle-recipes/magic-projectile.md), [healing](../particle-recipes/healing.md), [lightning](../particle-recipes/lightning.md). This topic: the materials.
+Unity 6.7. Open for energy balls, fire, ice and lightning magic, summoning, healing, souls. Emission, trails and impact are particle work: [projectile](../particle-recipes/magic-projectile.md), [healing](../particle-recipes/healing.md), [lightning](../particle-recipes/lightning.md). Here: the materials.
 
 **Three layers for every spell**: small white core (HDR 4 to 6), colored body with moving noise (HDR 1.5 to 2.5), wide faint halo (0.2 to 0.4). One hue per element; only the core is white. A second hue is allowed at the tail end.
 
@@ -27,9 +27,9 @@ float3 Projectile(float2 uv, float t, float3 hue)
 }
 ```
 
-**Energy orb** (ball with moving veins, sphere mesh or quad): `q = objectNormal * 2.2; n = Fbm(q + 2.5 * (Fbm(q + t * 0.4, 3, 0.5) - 0.5) + t * 0.3, 3, 0.5); vein = pow(1 - abs(2 * n - 1), 14);` color `lerp(hue, 1, vein * 0.7) * vein * 3.5 + hue * pow(1 - dot(N, V), 3) * 2 + hue * 0.1`. q and noise are float3.
+**Energy orb** (ball with moving veins, sphere mesh or quad): `q = objectNormal * 2.2; n = Fbm(q + 2.5 * (Fbm(q + t * 0.4, 3, 0.5) - 0.5) + t * 0.3, 3, 0.5); vein = pow(1 - abs(2 * n - 1), 30);` color `lerp(hue, 1, vein * 0.7) * vein * 3.5 + hue * pow(1 - dot(N, V), 3) * 2 + hue * 0.1`. q and noise are float3.
 
-**Column of light** (healing, summoning, level up): open cylinder without caps, Cull Off, additive: `(1 - uv.y) * (1 - uv.y) * (0.3 + 1.5 * streak) * hue * 2`, `streak = smoothstep(0.55, 0.8, ValueNoise(float2(uv.x * 40, uv.y * 1.5 - t * 1.2)))`; whole number of cells around. Below it a [magic circle](portals-runes.md).
+**Column of light** (healing, summoning, level up): open cylinder without caps, Cull Off, additive: `(1 - uv.y) * (1 - uv.y) * (0.15 + streak) * hue * 1.5`, `streak = smoothstep(0.55, 0.8, ValueNoise(float2(uv.x * 40, uv.y * 1.5 - t * 1.2)))`. Below it a [magic circle](portals-runes.md).
 
 **Teleport**: character material: world height scan with bright edge from feet to head, 0.4 s, clip above the line: [dissolve](dissolve-burning.md) with field = height; stretch vertices near the edge upward by 0.3 m. Light column at the same time, white flash of 0.05 s at the end.
 
