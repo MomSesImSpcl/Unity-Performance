@@ -1,5 +1,11 @@
 # Skill structure migration
 
+## Thirty-second follow-up: post-processing bug notes checked
+
+- 2.17.16: research notes only, no change to topics, skills or hooks. The three post-processing bug drafts that had no
+  isolated repro project (stale Volume defaults, a stray `else` in `TemporalAA.hlsl`, the Kawase bloom Scatter jump) are
+  each confirmed with one; the documentation error is reported to Unity.
+
 ## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
 
 - 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
