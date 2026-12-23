@@ -15,7 +15,7 @@ Duration 0.8 s. From below: `n = lerp(n, localUV.y, 0.6)`.
 **Freeze**, in this order
 1. Growth from the feet: `n = lerp(noise, localUV.y, 0.5)`; `g = saturate((_Freeze * 1.2 - n) / 0.2)`.
 2. Ice color from brightness `l`: `ice = lerp(float3(0.12, 0.32, 0.62), float3(0.85, 0.97, 1), saturate(l * 2.2))`.
-3. Cracks: `ice += 0.35 * (1 - smoothstep(0, 0.06, F2 - F1))`, cell noise with 7 cells per sprite ([function](card-transitions.md)) or a line texture.
+3. Cracks: `v = Voronoi(localUV * 7, 1)`; `ice += 0.35 * (1 - smoothstep(0, 0.06, v.y - v.x))`, function in [templates](../shader-authoring/templates.md), or a line texture.
 4. `c = lerp(c, ice, 0.85 * g) + 0.6 * 4 * g * (1 - g)`: the last term is the white frost front.
 5. Stop the Animator; thaw by running `_Freeze` back in 0.4 s.
 
@@ -36,4 +36,4 @@ Shockwave: offset = `normalize(p) * 0.03 * ring`, `ring = 1 - smoothstep(0, 0.08
 
 **Trail**: afterimages are pooled SpriteRenderers with the same sprite and flip, one every 0.05 s, one color through the flash amount, alpha 0.5 to 0 in 0.3 s, lower Order in Layer. A ribbon is a Trail Renderer: [trails](particle-trails.md).
 
-More: [erosion](../shader-techniques/erosion.md), [flow](../shader-techniques/flow.md), [templates](../shader-authoring/templates.md). Source: Unity 6.7 Manual, 2D Renderer asset, Camera Sorting Layer Texture.
+More: [erosion](../shader-techniques/erosion.md), [flow](../shader-techniques/flow.md). Source: Unity 6.7 Manual, 2D Renderer asset, Camera Sorting Layer Texture.

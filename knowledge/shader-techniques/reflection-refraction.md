@@ -36,7 +36,7 @@ Start: strength 0.1 to 0.3 for a pane with a normal map, 0.5 for a solid ball se
 **What goes wrong**
 - Gray or black: Opaque Texture off, or opaque queue.
 - Other glass and particles missing: drawn after the copy.
-- Sprites: no opaque texture in the 2D Renderer, use `_CameraSortingLayerTexture`. [Screen mapping](screen-mapping.md).
+- Sprites: the 2D Renderer has no opaque texture. [Screen mapping](screen-mapping.md).
 - HDRP: use the Refraction Model of its Lit target.
 
 [Glass](../shader-recipes/glass.md), [gems, ice](../shader-recipes/gems-ice.md), [water](../shader-recipes/water.md).

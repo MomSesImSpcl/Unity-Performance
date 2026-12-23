@@ -7,17 +7,17 @@ Start: Sprite Unlit Shader Graph (URP), texture property named `_MainTex`, or th
 - Atlas: Allow Rotation and Tight Packing off, or each sprite outside the atlas. Samples beyond the sprite rect must return 0, else the neighbor sprite appears.
 - The target multiplies the finished color, outline included, by the SpriteRenderer color. For an outline that ignores it: turn on **Disable Color Tint**, multiply art by a Vertex Color node first, and multiply only the final alpha by its A.
 
-**Samples** (`_SpriteRect` = min.xy, max.xy in atlas UV; graph: Texture Size node, a Sub Graph per direction or this as Custom Function)
+**Samples** (`_SpriteRect` = corner xy, size zw in the texture; `texel` = 1 / texture size, from the Texture Size node or `_MainTex.GetDimensions`; in a graph use a Custom Function)
 ```hlsl
 float SpriteAlpha(float2 uv) {
-    float2 ok = step(_SpriteRect.xy, uv) * step(uv, _SpriteRect.zw);
+    float2 ok = step(_SpriteRect.xy, uv) * step(uv, _SpriteRect.xy + _SpriteRect.zw);
     return SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv, 0).a * ok.x * ok.y;
 }
 float Dilate(float2 uv, float texels) {
     float m = 0;
     for (int i = 0; i < 12; i++) {
         float2 dir; sincos(i * 0.5235988, dir.y, dir.x);
-        m = max(m, SpriteAlpha(uv + dir * texels * _MainTex_TexelSize.xy));
+        m = max(m, SpriteAlpha(uv + dir * texels * texel));
     }
     return m;
 }
@@ -26,7 +26,7 @@ float Blur(float2 uv, float texels) {   // 1 inside, about 0.5 on an edge, 0 out
     for (int r = 1; r <= 3; r++) for (int i = 0; i < 12; i++) {
         float2 dir; sincos((i + 0.5 * r) * 0.5235988, dir.y, dir.x);
         float k = 1.2 - 0.3 * r; w += k;
-        sum += k * SpriteAlpha(uv + dir * texels * r / 3 * _MainTex_TexelSize.xy);
+        sum += k * SpriteAlpha(uv + dir * texels * r / 3 * texel);
     }
     return sum / w;
 }
@@ -39,12 +39,12 @@ float Blur(float2 uv, float texels) {   // 1 inside, about 0.5 on an edge, 0 out
 | Inner line | `a * (1 - min of the neighbor alphas)`, lerp to line color | w 1 to 2 |
 | Outer glow | `g = pow(saturate(2 * Blur(uv, R)), 1.5)`; `rgb = lerp(glow, c, a)`; `alpha = max(a, 0.8 * g)` | R 10 texels |
 | Inner glow | `g = a * pow(saturate(2 * (1 - Blur(uv, R))), 2)`; `rgb += glow * 0.8 * g` | R 7 texels |
-| Drop shadow | `s = 0.5 * SpriteAlpha(uv - offset * _MainTex_TexelSize.xy)`; `alpha = a + s * (1 - a)`; `rgb = c * a / max(alpha, 0.001)` | offset (4, -4) texels |
+| Drop shadow | `s = 0.5 * SpriteAlpha(uv - offset * texel)`; `alpha = a + s * (1 - a)`; `rgb = c * a / max(alpha, 0.001)` | offset (4, -4) texels |
 
 `flipX` mirrors the mesh, so the shadow flips too: negate offset.x from C#. Often simpler: a child SpriteRenderer with the same sprite, black at alpha 0.5, moved and one lower Order in Layer.
 
 Wide glow (over 12 texels) shows the rings: bake a blurred alpha or a distance field into a second texture instead. A pulse: multiply the glow by `0.75 + 0.25 * sin(t * 3)`.
 
-In Sprite Lit the glow darkens with the lights: [emission routes](sprite-lighting.md). A fixed screen width needs `w * texelsPerPixel`, with `fwidth(uv) / _MainTex_TexelSize.xy`.
+In Sprite Lit the glow darkens with the lights: [emission routes](sprite-lighting.md). A fixed screen width needs `w * texelsPerPixel`, = `fwidth(uv) / texel`.
 
 More: [atlas UV](../shader-techniques/atlas-uv.md), [sprite host](../shader-authoring/sprites-atlases.md), [start values](../shader-authoring/look-values.md).

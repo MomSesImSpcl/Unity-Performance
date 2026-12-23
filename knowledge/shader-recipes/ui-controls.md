@@ -8,7 +8,7 @@ Meters, cooldowns and loading arcs: [UI meters](ui-meters.md). Glass and backgro
 | --- | --- | --- |
 | Tint and alpha | the target multiplies Image color and CanvasGroup alpha after the graph, then clips and premultiplies. Connect plain color and your shape coverage only | the target applies clipping and element opacity; the tint does belong in the graph (Element Tint node or the Default nodes) |
 | Own use of the tint | Graph Settings > **Disable Color Tint** on, then the Canvas Color Sub Graph once | |
-| Size | `_RectTransformInfo` (width, height, canvas scale, pixels per unit) from the sample component RectTransform Size | `_RectSize` from the sample's ElementSizeBinding |
+| Size | `_RectTransformInfo` (width, height, canvas scale, pixels per unit) from the sample component RectTransform Size; `_RectSize` in the template | `_RectSize` from the sample's ElementSizeBinding |
 | State | `_State`: 0 normal, 1 highlighted, 2 pressed, 3 selected, 4 disabled | same |
 
 Multiplying the Canvas color a second time fades a 0.5 panel to 0.25. UI highlights stay at 1 or below: 1.8 at panel alpha 0.5 is still 0.9 and does not look faded. `-unity-material` is inherited: give child elements `-unity-material: none`.
@@ -17,8 +17,8 @@ Multiplying the Canvas color a second time fades a 0.5 panel to 0.25. UI highlig
 
 **Button in one fragment** (units of the rect)
 ```hlsl
-float2 p = (uv - 0.5) * _Size;                       // width and height, not 0..1
-float d  = RoundedBox(p, _Size * 0.5 - _Margin, _Radius);
+float2 p = (uv - 0.5) * _RectSize.xy;                // UI units, not 0..1
+float d  = SdRoundedBox(p, _RectSize.xy * 0.5 - _Margin, _Radius);
 float px = max(fwidth(d), 1e-4);
 float fill = saturate(0.5 - d / px);
 float line = saturate(0.5 - (abs(d + _Stroke * 0.5) - _Stroke * 0.5) / px);
@@ -28,7 +28,7 @@ c = lerp(c, _Line, line);
 c = lerp(_GlowColor, c, fill);
 float alpha = max(fill, glow);
 ```
-`RoundedBox`: [SDF shapes](../shader-techniques/sdf-shapes.md). Start: radius 12, stroke 2, bottom 0.75 of top, `_Margin` 16. The glow lies inside the rect, so make the rect larger than the visible button by `_Margin` and set Raycast Padding to the same amount.
+`SdRoundedBox`: [templates](../shader-authoring/templates.md). Start: radius 12, stroke 2, bottom 0.75 of top, `_Margin` 16. The glow lies inside the rect, so make the rect larger than the visible button by `_Margin` and set Raycast Padding to the same amount.
 
 **States** (ease each value over 0.1 s)
 
@@ -49,4 +49,4 @@ Give keyboard and gamepad focus the same look as hover.
 
 **Rarity**: background gradient in the rarity color, plus a symbol or number of stars. Color alone fails for color-blind players.
 
-Host details: [uGUI](../shader-authoring/ui-canvas.md), [UI Toolkit](../shader-authoring/ui-toolkit.md), [templates](../shader-authoring/templates.md).
+Host details: [uGUI](../shader-authoring/ui-canvas.md), [UI Toolkit](../shader-authoring/ui-toolkit.md).

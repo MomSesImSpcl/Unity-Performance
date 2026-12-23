@@ -1,17 +1,56 @@
-# SRA-32: Card borders, rarity, shine and interaction
+# Card frames: engraving, glow, running light, sweep, rarity
 
-Follow [conventions](conventions.md) and [host-specific card setup](card-foil.md). Border art/SDF uses stable card-local units; text remains separate/protected. Mesh, SpriteRenderer, uGUI and UITK require their matching targets, alpha/tint and clip contracts.
+Works on any rounded panel. `p` = position in card heights, center 0; `H` = half size, for example (0.35, 0.5). Sample for the plain shape: UGUI Shaders > Rounded Rectangle Bubble.
 
-**Controls/assets:** `_BorderColor`, `_BorderWidth` local units/pixels, `_CornerRadius`, `_SweepWidth` >0 normalized units, `_SweepPhase`, `_GlowColor` HDR, `_Hover`/`_Selected` [0,1], linear border/emboss mask and rarity symbol texture/atlas. Artistic start: 2 px stroke at reference size; scale policy must be explicit.
+**Bands from one distance**: `d = SdRoundedBox(p, H, R)` ([templates](../shader-authoring/templates.md)); the frame is `-W < d < 0`; `u = -d / W` runs from 0 at the outer edge to 1 inside. Start: R 0.045, W 0.055.
 
-**Graph:** aspect-correct local coordinates → rounded-box [distance](../shader-techniques/sdf-shapes.md) d → border band `abs(d)-halfWidth` → antialiased coverage. UV Dot with sweep direction + phase → narrow smooth band → Multiply border mask → add highlight. For an animated perimeter, map a deliberate edge-path coordinate; a diagonal shine band is not constant-speed perimeter motion.
+**Engraved or raised frame**
+```hlsl
+float Profile(float u) {        // bevel, flat top, groove in the middle, bevel
+    return min(smoothstep(0, 0.18, u), 1 - smoothstep(0.82, 1, u))
+         - 0.6 * (smoothstep(0.40, 0.46, u) - smoothstep(0.54, 0.60, u));
+}
+float slope = (Profile(u + 0.02) - Profile(u - 0.02)) / 0.04;
+float2 q = abs(p) - (H - R);    // direction from the nearest edge to the middle
+float2 inward = -sign(p) * (min(q.x, q.y) > 0 ? normalize(q) : q.x > q.y ? float2(1, 0) : float2(0, 1));
+float3 n = normalize(float3(-slope * 0.25 * inward, 1));
+rgb = Metal(tone, deep, mid, light) * (0.55 + 0.6 * saturate(dot(n, normalize(float3(-0.5, 0.7, 0.6)))));
+```
+`Metal`, `tone` (it uses `n.xy`) and colors: [metal](card-metal-glitter.md). On a lit mesh connect `n` to Normal (Tangent Space).
 
-**HLSL:** `sweep=1-smoothstep(0,width,abs(dot(uv,dir)-phase))`; borderColor + sweep*highlight, constrained by mask. Gold/engraved borders use a Lit conductor or a stylized ramp; height-to-normal gives emboss cues, geometry changes silhouette. [Metals](metals.md), [normals](../shader-techniques/normals.md). Color an unlit gold border with controlled light/dark bands if physical reflections are unavailable.
+**Glowing border**: `glow = 0.4 * pow(saturate(1 - max(d, 0) / G), 2)`, G 0.07. It is exactly 0 at G, so the mesh or rect must extend by G; an `exp` falloff ends in a visible square. Pulse `0.8 + 0.2 * sin(t * 2)`.
 
-**Variations:** legendary rarity adds a restrained moving highlight/glow and animated symbol; gold/silver palettes change finish; engraved border uses inward normal/height detail; selection/hover increases a masked outline/highlight; upgrades/enchantment animate state blend and supporting effects. Rarity cannot rely only on hue: preserve symbol/shape/text distinctions.
+**Light running around the frame at constant speed**
+```hlsl
+float Lap(float2 p, float2 h, float r, out float len) {   // 0..1 clockwise from the top center
+    float2 core = h - r, q = abs(p), c = q - core;
+    float quarter = core.x + 1.570796 * r + core.y;
+    float s = min(c.x, c.y) > 0 ? core.x + r * atan2(c.x, c.y) : c.y > c.x ? q.x : quarter - q.y;
+    len = 4 * quarter;
+    if (p.y < 0) s = 2 * quarter - s;
+    if (p.x < 0) s = len - s;
+    return s / len;
+}
+float len, behind = frac(t * 0.25 - Lap(p, H - W * 0.5, max(R - W * 0.5, 0.015), len));
+float tail = max(exp(-behind * 9), exp(-(1 - behind) * 140));       // long behind, short in front
+float head = exp(-min(behind, 1 - behind) * len * 30);
+float groove = 1 - smoothstep(0.04, 0.11, abs(u - 0.5));
+rgb = rgb * lerp(1, 0.2, groove) + lerp(_Tail, _Head, head) * (tail * 0.55 + head * 0.45) * groove * _Run
+    + _Tail * tail * 0.2 * exp(-abs(u - 0.5) * 7);                  // spill on the metal
+```
+Tail (1 0.55 0.18), head (1 0.92 0.75). `_Run` 1 in UI, 3 to 5 in the scene with bloom. Keep it in the dark groove: on bright gold it disappears, and a wide round spot looks like a lamp defect. An angle instead of `Lap` races along the long sides.
 
-Runtime input/state drives Hover/Selected and bounded phase, with an explicit transition envelope; avoid changing all cards through one shared material. Unique per-card materials/data affect host batching per existing guidance. Overlay UI may need virtual light direction; UITK retains text/render-type branches. Border clipping/margin must support outer glow without bleeding into neighboring cards.
+**Sweep.** A diagonal is longer than 1, so start and end outside: `e = dot(abs(dir), H)`; `pos = lerp(-e - w, e + w, _Sweep)`; `sweep = 1 - smoothstep(0, w, abs(dot(p, dir) - pos))`. dir (0.8, 0.6), w 0.06, strength 0.35 on the frame, 0.1 over the subject, 0 on text.
 
-Low route: baked border plus sweep; richer: SDF width/radius, etched normals, multi-layer foil and supporting geometry. Verify narrow/wide cards, resize/DPI, corner width, tiny rarity symbols, overlapping cards, text contrast and Canvas/panel fade. Uneven strokes suggest incorrect aspect/distance units; clipped glow needs geometry/clip margin. [Existing sampling](../shaders/texture-sampling.md).
+**Rarity ladder**
 
-Sources: [17.7 UI samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-UGUI-Shaders.html), [Ilett cards](https://danielilett.com/2025-10-13-tut11-01-holofoil-cards/).
+| Step | Frame | Moving part |
+| --- | --- | --- |
+| Common | matte gray or wood | none |
+| Rare | silver bevel | sweep on hover |
+| Epic | colored metal, glow 0.25 | foil behind the subject |
+| Legendary | engraved gold, gem corners | running light, foil 0.8, glitter, art over the frame, slow glow |
+
+One part moves strongly, the others slowly. Add a symbol per step (Sub Graph Star), so that rarity does not depend on color alone.
+
+More: [depth](card-depth.md), [tilt and hover](card-tilt-interaction.md), [foil](card-foil.md), [timing and brightness](../shader-authoring/look-values.md).

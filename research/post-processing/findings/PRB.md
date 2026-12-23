@@ -39,7 +39,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Verify: screenshots at Scatter 0.99, 0.998, 0.999, 1.0, per-pixel difference.
 - Evidence: E5 (rig, `chk` run, window 3840x1440, Render Scale 1; repeated in `chk_b2` at 1920x1080: 0.990 vs 0.998 mean 0.050 max 2, 0.998 vs 0.999 mean 0.191 max 4 (20,173 px > 2), 0.999 vs 1.0 identical, Gaussian steps 0.054 and 0.070; images `<scratchpad>/pp/out/c4_kawase_*.png`, logs `chk.txt`, `chk_b2.txt`)
 - Sources: URP `Shaders/PostProcessing/Bloom.shader` L18-27, L184-202; `Runtime/Passes/PostProcess/BloomPostProcessPass.cs` L103-110
-- Overlaps: bug-reports.md C4, URS-F09 -> confirmed, low impact. Draft report text at the end of this file.
+- Overlaps: bug-reports.md C4, URS-F09 -> confirmed, low impact. Isolated repro project 24, which shows the jump more clearly (max 28 levels).
 
 ### PRB-F03: C5 found inverted: Bokeh DoF keys its kernel cache on `VolumeComponent.GetHashCode()`, which no longer hashes parameters, so blade changes at runtime are ignored
 - Topics: dof, unity-compat
@@ -75,7 +75,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Verify: `ShaderData.Pass.CompileVariant` per pass; Gamma player screenshot with TAA.
 - Evidence: E4 (Editor batch compiles on the rig: `<scratchpad>/pp/out/compile_shaders.txt` lines `TAA-*`, `compile_shaders2.txt` lines `Snip_C3`)
 - Sources: URP `Shaders/PostProcessing/TemporalAA.hlsl` L13-19, L105, L114; `Shaders/PostProcessing/TemporalAA.shader`
-- Overlaps: bug-reports.md C3 (open) -> defect confirmed by compile with the define; not reachable through the Gamma color space setting on D3D12 or Vulkan. Low priority report (fix: `#else`); no repro project, a one-file shader wrapper shows it.
+- Overlaps: bug-reports.md C3 -> defect confirmed by compile with the define; not reachable through the Gamma color space setting on D3D12 or Vulkan. Low priority report (fix: `#else`); isolated repro project 25.
 
 ### PRB-F06: PP3 item 8: every code snippet in `knowledge/post-processing/*.md` compiles as written (one intended CS0122)
 - Topics: unity-compat
@@ -282,8 +282,8 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 
 ## Measured and not measured
 
-- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time; PP2 at 1080p and 4K (F11); visible DoF and the Gamma player (F12); Full Screen Pass merging and MSAA store actions (F13); PP1 at 1440p (F08); STP at 1080p output (F14); triangle vs quad (F15); repros 22 and 23.
-- Not measured, and why: STP to a 4K output (the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off, PRB-F14); C2 (Editor-only).
+- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time; PP2 at 1080p and 4K (F11); visible DoF and the Gamma player (F12); Full Screen Pass merging and MSAA store actions (F13); PP1 at 1440p (F08); STP at 1080p output (F14); triangle vs quad (F15); repros 22 to 26 (26: C2, a scripted Editor check).
+- Not measured, and why: STP to a 4K output (the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off, PRB-F14); C2 with an open Inspector window.
 - Harness note: per-marker GPU time is unavailable for URP post passes (PRB-F07); PP2 passes open their own command-buffer scopes, so PP2 has per-pass GPU time.
 
 ## Rejected
