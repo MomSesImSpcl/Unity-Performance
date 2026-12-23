@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -107,7 +106,7 @@ public static class EffectCapture
 
             Color32[] Shoot(Vector3 direction, Color backdrop)
             {
-                float distance = frame / Mathf.Sin(HalfFov * Mathf.Deg2Rad);
+                float distance = frame / Mathf.Tan(HalfFov * Mathf.Deg2Rad);
                 rig.transform.SetPositionAndRotation(center - direction * distance, Quaternion.LookRotation(direction));
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = backdrop;
@@ -116,6 +115,36 @@ public static class EffectCapture
                 camera.nearClipPlane = distance * 0.05f;
                 camera.farClipPlane = distance * 4f;
                 return Render(camera, target);
+            }
+
+            void Show(bool visible)
+            {
+                foreach (Renderer r in renderers) r.enabled = visible;
+            }
+
+            // Renderer bounds are far larger than what is drawn, so zoom in on the pixels that change.
+            for (int pass = 0; pass < 2 && radius <= 0f; pass++)
+            {
+                Vector2 min = Vector2.one * Cell, max = Vector2.zero;
+                Show(false);
+                Color32[] empty = Shoot(Front, Dark);
+                Show(true);
+                foreach (float time in times)
+                {
+                    Seek(time);
+                    Color32[] picture = Shoot(Front, Dark);
+                    for (int i = 0; i < picture.Length; i++)
+                    {
+                        if (!Differs(picture[i], empty[i])) continue;
+                        var pixel = new Vector2(i % Cell, i / Cell);
+                        min = Vector2.Min(min, pixel);
+                        max = Vector2.Max(max, pixel + Vector2.one);
+                    }
+                }
+                if (min.x > max.x) break; // nothing visible at any time
+                Vector2 middle = (min + max) / Cell - Vector2.one;
+                center += (rig.transform.right * middle.x + rig.transform.up * middle.y) * frame;
+                frame *= Mathf.Max(max.x - min.x, max.y - min.y) / Cell * 1.1f;
             }
 
             var sheet = new Texture2D(Cell * times.Length, Cell * 3, TextureFormat.RGBA32, false);
@@ -128,7 +157,7 @@ public static class EffectCapture
                 Paste(sheet, Shoot(Front, Bright), column, 1);
                 Paste(sheet, Shoot(Side, Dark), column, 2);
 
-                foreach (Renderer r in renderers) r.enabled = false;
+                Show(false);
                 Color32[] empty = Shoot(Front, Dark);
                 for (int row = 0; row < renderers.Length; row++)
                 {
@@ -139,11 +168,11 @@ public static class EffectCapture
 
                     int pixels = 0;
                     for (int i = 0; i < alone.Length; i++)
-                        if (Math.Abs(alone[i].r - empty[i].r) + Math.Abs(alone[i].g - empty[i].g) + Math.Abs(alone[i].b - empty[i].b) > 6) pixels++;
+                        if (Differs(alone[i], empty[i])) pixels++;
                     int count = renderers[row].TryGetComponent(out ParticleSystem ps) ? ps.particleCount : 1;
                     report.AppendLine($"t={times[column]:F2} {renderers[row].name}: {count} particles, {pixels} pixels{(count > 0 && pixels == 0 ? " INVISIBLE" : "")}");
                 }
-                foreach (Renderer r in renderers) r.enabled = true;
+                Show(true);
             }
             Save(sheet, outPath);
             Save(layers, Path.ChangeExtension(outPath, null) + "_layers.png");
@@ -180,6 +209,9 @@ public static class EffectCapture
         for (int i = 0; i < pixels.Length; i++) pixels[i].a = 255; // additive layers leave alpha behind
         return pixels;
     }
+
+    /// <summary>Whether an eye could tell two pixels apart.</summary>
+    static bool Differs(Color32 a, Color32 b) => Math.Abs(a.r - b.r) + Math.Abs(a.g - b.g) + Math.Abs(a.b - b.b) > 6;
 
     /// <summary>Copies one picture into a sheet; row 0 is at the top.</summary>
     static void Paste(Texture2D sheet, Color32[] pixels, int column, int row) =>

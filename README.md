@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  453 topic files (median 2.96 KB), one technique or rule each, under
+  457 topic files (median 2.97 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -78,7 +78,7 @@ skills/<skill>/SKILL.md          when to use the skill, which index or workflow 
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
 knowledge/INDEX.md               top index: 19 categories + 10 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.96 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.97 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting

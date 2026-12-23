@@ -25,3 +25,21 @@ Original test effects, one per family, ran in Built-in, URP and HDRP. They prove
 - A 4x uniform scale test needed a higher renderer Max Particle Size, otherwise the card was clamped.
 - A UI Particle adapter in a World Space Canvas and `RectMask2D` clipping worked. Other Canvas modes were not tested.
 
+## Second round: do agents build better effects with it? (2026-12-23)
+
+Three requests (campfire, time-rewind spell, cartoon smoke puff), each built once by an agent with these pages and once without, rendered in URP 17.7. Judged by eye, not blind, one try each: campfire and smoke puff about equal, the spell better **without** the pages. The version with the pages had an invisible layer that nobody had looked at. The pages gained the render check, the axes, vertex stream and material pages from this. The comparison has not been repeated since.
+
+Measured in 6000.7.1f1 (Editor, D3D12, linear color space):
+
+- Emission axes, orbital velocity in radians/second, the portal spiral values, renderer defaults, Stretched Billboard direction.
+- Death sub-emitters with `InheritLifetime`: no child alive 0.05 s after the parent's death.
+- Vertex stream packing and the garbage after a gap in the mesh UV list, read back through a debug shader. Listing `UV2` made the invisible layer of the spell appear.
+- Both URP material snippets, fading per blend mode, brightness above 1.
+- `EffectCapture.cs` on three effect prefabs in a lit URP scene with bloom; the scene stayed unmodified.
+
+## Not tested
+
+- Whether agents open the pages by themselves in a normal session.
+- A complete recipe accepted by eye; recipe values remain suggestions.
+- VFX Graph pages in a running graph. The URP camera buffer statement comes from the 17.7 source.
+- HDRP and Built-in with the material page and the capture script; phones, XR, Player builds.

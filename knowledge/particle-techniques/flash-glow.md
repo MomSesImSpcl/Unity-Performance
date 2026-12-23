@@ -1,6 +1,6 @@
 # Flash, glow, core, halo and pulse
 
-Guidance for Unity 6.7. A readable luminous effect often needs a small sharp core, medium colored body and soft halo, with different intensity and timing. More bloom cannot replace the core silhouette.
+Guidance for Unity 6.7. A readable luminous effect often needs a small sharp core, medium colored body and soft halo, with different intensity and timing. More bloom cannot replace the core silhouette. Start Color cannot exceed 1; brightness for bloom comes from the [material](../particle-authoring/urp-material-script.md).
 
 **Flash**: one burst particle or mesh at contact. Suggested 0.05–0.1 s lifetime for a 1 m stylized impact; Flash alpha from [curves](../particle-authoring/curves-gradients.md), rapid size expansion then disappearance. Capture at multiple times so a low-frame-rate game does not miss the whole event. Optional point light has its own fade and cap.
 

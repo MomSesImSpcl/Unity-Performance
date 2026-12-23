@@ -1,6 +1,6 @@
 # Axes, units and defaults
 
-Unity 6.7. Open when: writing particle modules from C#. These facts are easy to get wrong without an error message. "Measured" means checked in 6000.7.1f1 ([checks](../../research/particles/coverage.md)).
+Unity 6.7. Open when: writing particle modules from C#. Most of these go wrong without an error message. "Measured" means checked in 6000.7.1f1 ([checks](../../research/particles/coverage.md)).
 
 ## Which way a shape emits
 
@@ -27,9 +27,9 @@ Unity 6.7. Open when: writing particle modules from C#. These facts are easy to 
 
 One turn in T seconds: orbital = 2π/T. A curve over lifetime scales with each particle's own lifetime, so distance and angle only match a design when the lifetime is constant.
 
-## Rules that fail quietly
+## Easy to miss
 
-- Velocity `x`, `y`, `z` must all use the same curve mode, and so must the three orbital axes. With `y = new MinMaxCurve(1f, 2f)`, also set `x` and `z` to `new MinMaxCurve(0f, 0f)`.
+- Velocity `x`, `y`, `z` must all use the same curve mode, and so must the three orbital axes; otherwise the Console shows "Particle Velocity curves must all be in the same mode". With `y = new MinMaxCurve(1f, 2f)`, also set `x` and `z` to `new MinMaxCurve(0f, 0f)`.
 - `duration` and `randomSeed` can only be set while the system is stopped.
 - Inherit Velocity and Rate over Distance only work in World simulation space.
 - A Gradient holds at most 8 color and 8 alpha keys.
@@ -40,7 +40,7 @@ One turn in T seconds: orbital = 2π/T. A curve over lifetime scales with each p
 
 `maxParticleSize` is 0.5 (measured): a billboard never grows beyond half the viewport, so close flashes, smoke and shockwave cards stop growing. Raise it for those. `lengthScale` is 2, `velocityScale` 0, render mode Billboard, alignment View, culling Automatic (measured).
 
-@@STRETCH@@
+Stretched Billboard (measured): the particle position is the head, and the card trails behind it. Texture **U** runs along the motion, 0 at the head and 1 at the tail; V runs across. Draw streak masks lying down, bright end at U 0.
 
 [Modules](modules-emission-shape.md), [motion](modules-motion.md), [vertex streams](vertex-streams.md).
 

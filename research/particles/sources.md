@@ -44,7 +44,7 @@ Revision `bcd800405c1b019654a0af3b4b8bd68fec590b4b`, project **6000.0.23f1**. In
 
 ### ParticleEffectForUGUI
 
-Revision `d3d52f0ba9eff5e170cbea967154709965d1d61e`, version **4.15.1**. Inspected `Runtime/UIParticleRenderer.cs`: MaskableGraphic, ParticleSystemRenderer BakeMesh/BakeTrailsMesh and CanvasRenderer.SetMesh establish an explicit Canvas bridge. MIT license inspected. The disposable URP2D project references this pinned local package with bundled uGUI **2.7.0**; the plugin repository gains no package dependency or copied adapter implementation. [Player scope and pixels](followup-validation.md).
+Revision `d3d52f0ba9eff5e170cbea967154709965d1d61e`, version **4.15.1**. Inspected `Runtime/UIParticleRenderer.cs`: MaskableGraphic, ParticleSystemRenderer BakeMesh/BakeTrailsMesh and CanvasRenderer.SetMesh establish an explicit Canvas bridge. MIT license inspected. The disposable URP2D project references this pinned local package with bundled uGUI **2.7.0**; the plugin repository gains no package dependency or copied adapter implementation.
 
 ### BasicFire
 
@@ -60,4 +60,4 @@ Revision `c23cc5ba43a5f1c80228d1bd5246400423ce3038`: read scene/material text in
 
 ## Verification classification
 
-Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. The original follow-up fixtures test representative mechanisms, not production art or every recipe feature; **visually verified production presets: zero**. See [follow-up validation](followup-validation.md), [coverage](coverage.md), [initial Editor probe](editor-probe.md) and [API checks](api-checks.json).
+Recipe numbers: original suggestions with scale/camera/duration assumptions. Equations: explicitly derived. Source-extracted asset values: confined to the scoped notes above. Tutorial-demonstrated values: named/versioned. The original follow-up fixtures test representative mechanisms, not production art or every recipe feature; **visually verified production presets: zero**. See [coverage](coverage.md).

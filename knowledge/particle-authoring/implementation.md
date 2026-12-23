@@ -12,7 +12,7 @@ Open when: designing an effect. Target Unity 6.7. Inspect the project's pipeline
 | Waterfall, shield, slash, shockwave | Mesh + shader, particles for spray/debris; a particle cloud need not represent a continuous surface |
 | Pixel animation | Sprite/flipbook; explicit animation cadence, sorting and pixel density |
 | Ground marks | Pipeline-compatible decals or surface mesh; avoid overlapping transparent cards |
-| UI collection | Pooled UI Images for a few exact trajectories; Canvas particle adapter for dense decoration |
+| UI collection | Pooled UI Images for a few exact trajectories; for dense decoration a ParticleSystem on a Screen Space - Camera canvas; an adapter where particles need masks or sort between elements ([measured](../ui/ui-gpu-cost.md)) |
 | Full-view warp | Full-screen shader; requires pipeline integration, avoid geometry-sized particle substitutes |
 | Custom compute | Only when existing systems cannot supply required data/motion; own buffers, dispatch, bounds and platform fallback |
 

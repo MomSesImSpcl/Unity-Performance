@@ -15,6 +15,7 @@ string report = EffectCapture.Capture("Assets/FX/Portal.prefab", "Temp/portal.pn
 - Pick times from the design: contact, peak, middle, tail, and one after the end, which must be empty for a one-shot.
 - Open a scene with the game's lighting and a MainCamera first. The capture copies that camera, so bloom and tonemapping show only if it has post-processing on.
 - `portal.png` has the rows front on dark, front on bright, side on dark. `portal_layers.png` shows every layer alone, in the order of the report.
+- If the scene's ground fills the view, the bright row changes little: capture once in an empty scene too.
 - Not covered: VFX Graph, effects driven by their own scripts, and shaders that scroll with `_Time`. Capture those in Play mode.
 
 **Checklist**, worst problems first:

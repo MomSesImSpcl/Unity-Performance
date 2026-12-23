@@ -8,7 +8,7 @@ Material and Trail Material are separate. Normal Direction changes billboard lig
 
 **Custom Data**: Custom1/Custom2 each supports Disabled, Vector (1–4 curve components) or Color (HDR MinMaxGradient). Use age-driven erosion, per-particle distortion strength, random phase, or atlas choice. Enable only consumed components. `SetCustomParticleData(cachedList, ParticleSystemCustomData.Custom1)` writes script data; disable the module's writer when scripting owns that channel, or it can overwrite values during simulation.
 
-**Vertex contract**: use `SetActiveVertexStreams(cachedStreams)` at setup. Include Position, Color, UV plus needed custom data/flipbook streams. Read the Inspector's generated TEXCOORD packing; adding UV2/custom streams can change which component reaches the shader. HLSL semantics or Shader Graph UV channels must agree with that packing. Multiply particle vertex Color into both output RGB and alpha. A VFX Graph attribute mapping is a different data route from Shuriken vertex streams.
+**Vertex contract**: use `SetActiveVertexStreams(cachedStreams)` at setup. Include Position, Color, UV plus needed custom data/flipbook streams. [Packing and pitfalls](vertex-streams.md). Read the Inspector's generated TEXCOORD packing; adding UV2/custom streams can change which component reaches the shader. HLSL semantics or Shader Graph UV channels must agree with that packing. Multiply particle vertex Color into both output RGB and alpha. A VFX Graph attribute mapping is a different data route from Shuriken vertex streams.
 
 Check with a debug shader that displays one stream at a time before combining dissolve/noise/distortion. [Materials](materials.md), [erosion](../particle-techniques/erosion-distortion.md).
 

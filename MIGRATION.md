@@ -1,6 +1,35 @@
 # Skill structure migration
 
-@@PARTICLE@@
+## Thirty-second follow-up: creating particle effects
+
+- 2.18.0: three new optional categories for Unity 6.7, about how to create effects; cost rules stay in `knowledge/vfx/`.
+  `particle-authoring/` (modules, look, materials, generation, troubleshooting), `particle-techniques/` (building
+  blocks) and `particle-recipes/` (25 effect families with suggested starting values).
+- One broad prompt route names the three indexes for any request to create or judge an effect, and the agent picks
+  the pages. Effect words in programming requests ("explosion damage") no longer open the VFX topic.
+- `templates/EffectCapture.cs` renders a particle prefab at several times into one picture and flags layers that
+  draw nothing; [render check](knowledge/particle-authoring/render-check.md) explains how to use and judge it.
+- Corrected in existing topics: the URP 17.7 Universal Renderer does give VFX Graph the camera's depth and color.
+- What was tested and what was not: [coverage](research/particles/coverage.md).
+
+## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
+
+- 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
+  GTX 1080 Ti). Four new topics: `jobs-burst-dots/ecs-library-choice.md` (Entities `IJobEntity` against Arch),
+  `jobs-burst-dots/ecs-bulk-changes.md` (spawning and destroying many entities; the EntityCommandBuffer rules
+  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (a Lua
+  engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
+  (BurstTriangulator, quadratic refinement).
+- New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
+  ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
+  time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),
+  `ICollisionEventsJob`, chunk culling.
+- Package catalog: descriptions checked against the 6.7 docs and the bundled `package.json` files, two packages
+  added (AI Assistant, Player Accounts), four replacement rows (HDRP, Advertisement Legacy, Cloud Diagnostics,
+  Economy), and where to find an installed package's offline docs.
+
 ## Thirtieth follow-up: post-processing and full-screen effects
 
 - 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
