@@ -73,3 +73,5 @@ Collected from the domain reports; each findings file has its own open-questions
   (confirmed), half literals (no difference), `computeSubGroupSize` and GPU Recorder (GTX 1080 Ti only; 0 in
   release players). Still open: other `require` features that lift SM 6.6; ASTC decode mode at runtime (player
   strings only, needs a device capture); `computeSubGroupSize` on AMD, Intel, mobile, Metal.
+- PRB2-F09 (2026-12-23, E4; 6000.7.1f1 Web player, Chrome 159 headless, GTX 1080 Ti): the depth-pyramid race shows
+  on WebGPU, 6 of 2000 frames wrong (mips 2 and 3); S2 and `web-graphics.md` updated. Still open: other GPUs and browsers.

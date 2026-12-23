@@ -3,9 +3,9 @@
 ## Progress
 
 - Done: F01-F08 (A: runA2 plus P1b; B: Editor D3D11/D3D12/Vulkan, Mono and IL2CPP D3D12 players; C: binary scan).
-  F09 inconclusive: Web build ready, run stalled (hidden Browser pane, no `requestAnimationFrame`).
+  F09 done 2026-12-23: headless Chrome WebGPU run, 6 of 2000 frames wrong (mips 2 and 3).
 - In progress: nothing.
-- Next: only F09: rerun `prb2\build\web` with the Browser pane visible, or rebuild with `Application.targetFrameRate` set.
+- Next: nothing.
 - Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `build`, `logs`,
   `spv.py` SPIR-V reader, `lock2.py` Lock v2 waiter).
 
@@ -213,7 +213,7 @@
   `Release/Symbols/arm64-v8a/libunity.sym.so`, `libunity.dbg.so`.
 - Overlaps: strengthens GAP-F13 ("the engine may set it automatically") with symbol names; runtime use stays open.
 
-### PRB2-F09: WebGPU depth-pyramid race: harness ready and checked on D3D12, WebGPU run not made yet (probe 9: inconclusive)
+### PRB2-F09: WebGPU depth-pyramid race shows: wrong texels in 6 of 2000 frames (probe 9: confirmed)
 - Topics: compute, correctness, platform
 - Claim: A copy of Core RP 17.7.0 `OccluderDepthPyramidKernels.compute` (kernel `OccluderDepthDownscale`, no keyword, so it
   reads mip 0 from `_DstDepth`) runs on a 128x64 `RFloat` UAV with mip 0 (64x64) filled with seeded random depths each
@@ -226,17 +226,24 @@
   (`Unity WebGPU: Version WebGPU 1.0`, `revZ=True`, adapter string `ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 Ti ...)`) and
   logged `P9 start`, but no frame followed: the Browser pane was hidden, `requestAnimationFrame` fired 0 times in 2 s, so
   Unity's main loop never ran `Update` and no dispatch or readback happened.
+  Second run 2026-12-23 01:51-01:54Z (Unity slot and `cpu.lock` held; the Browser pane again fired no frames): the same
+  build served from 127.0.0.1 in Chrome 159.0.8154.113 `--headless=new` (scratch profile, `--enable-unsafe-webgpu`), same
+  PC: `P9 DONE: dispatches=2000 readbacks=2000 readbackErrors=0 badFrames=6 badTexels mip1=0 mip2=34 mip3=7 mip4=0`
+  (per frame: mip1 1024, mip2 256, mip3 64, mip4 16 texels); first wrong frame 861. Mip 1 is written straight from each
+  thread's 2x2 and was always right; mips 2 and 3 merge through `s_farDepth`, where `#if !defined(SHADER_API_WEBGPU)`
+  removes both `GroupMemoryBarrierWithGroupSync()` calls. Mip 4 (16 texels a frame) showed no error in this run.
 - Mechanism: PRB-F09: no `workgroupBarrier()` between the `s_farDepth` write and read on WebGPU; the cross-warp merges
   (threads 32 and 0 at the last level) are where a wrong mip 4 value would show on a 32-wide GPU.
-- Conditions: a run with no difference would only mean "not observed in N runs".
+- Conditions: one browser, one GPU (NVIDIA Pascal), one run; rate and affected mips may differ elsewhere. The D3D12
+  contrast is 200 frames (about 0.6 wrong frames expected at this rate), so it shows the harness matches the kernel, not
+  a measured D3D12 rate.
 - Applies to: WebGPU; compute.
 - Unity 6.7: as shipped in Core RP 17.7.0.
 - Implementation: none.
-- Correctness: unverified on a WebGPU device.
-- Verify: serve `prb2\build\web`, open `index.html` with the Browser pane visible (or rebuild with
-  `Application.targetFrameRate` set, which should move Unity's Web loop off `requestAnimationFrame`; unverified), read
+- Correctness: wrong depth-pyramid values on WebGPU, so GPU occlusion culling there tests against wrong depths.
+- Verify: serve `prb2\build\web` on 127.0.0.1, open `index.html` in a browser that runs frames (headless Chrome did), read
   `P9 DONE` (2000 frames).
-- Evidence: E0 for the runtime effect (E4 for the missing barriers, PRB-F09).
+- Evidence: E4 (one WebGPU device run; the missing barriers are E4 from PRB-F09).
 - Sources: Core RP 17.7.0 `Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute`.
 - Overlaps: PRB-F09.
 
@@ -246,7 +253,7 @@
 
 - Which `#pragma require` features other than `int64bufferatomics` lift Unity's DXC profile to SM 6.6 (F01), without the
   64-bit atomics device filter?
-- WebGPU depth-pyramid race (F09): run the prepared Web build with frames running.
+- WebGPU depth-pyramid race (F09) on other GPUs (AMD, Intel, mobile, Apple) and browsers (Firefox, Safari).
 - ASTC decode mode at runtime (F08): needs an Android device capture.
 
 ## Discovered sources

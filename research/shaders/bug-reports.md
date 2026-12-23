@@ -11,7 +11,7 @@ Repro projects: one isolated project per report, containing only what that bug n
 | Report | File in | Project folder | Verified | Status |
 | --- | --- | --- | --- | --- |
 | S1 Core RP `GPUSort` mis-sorts non-power-of-two and odd counts | Unity Bug Reporter, SRP (Core RP) | `Bug Repros/S1-corerp-gpusort-npot` | yes (D3D12, GTX 1080 Ti) | ready for Mark |
-| S2 GRD depth-pyramid kernel has no workgroup barriers on WebGPU | Unity Bug Reporter, WebGPU / GPU Resident Drawer | `Bug Repros/S2-grd-depthpyramid-webgpu-barriers` | yes (compiled output; no WebGPU device run) | ready for Mark |
+| S2 GRD depth-pyramid kernel has no workgroup barriers on WebGPU | Unity Bug Reporter, WebGPU / GPU Resident Drawer | `Bug Repros/S2-grd-depthpyramid-webgpu-barriers` | yes (compiled output; WebGPU run shows wrong texels, PRB2-F09) | ready for Mark |
 
 ## S1. Core RP `GPUSort` returns a wrongly ordered result for non-power-of-two counts above 2048 and for odd counts
 
@@ -159,6 +159,7 @@ Pad the key and value buffers to the next power of two with key 0 (which sorts l
 - Versions: Unity 6000.7.1f1, Core RP 17.7.0 (`Runtime/RenderPipelineResources/GPUDriven/OccluderDepthPyramidKernels.compute`).
 - Host: compile only, in the Windows Editor (batch mode; a graphics device is needed only for `ComputeShader.FindKernel`): WebGPU (`BuildTarget.WebGL`) compared with Direct3D 12, Vulkan (both `StandaloneWindows64`) and Metal (`StandaloneOSX`).
 - Findings: PRB-F09; repro project verified 2026-12-22.
+- WebGPU run (2026-12-23, a probe copy of the kernel, not the repro project): Unity 6000.7.1f1 Web player, Chrome 159 headless, NVIDIA GeForce GTX 1080 Ti, Windows: 6 of 2000 frames had wrong pyramid texels against a CPU reference (34 in mip 2, 7 in mip 3; mips 1 and 4 right); the same harness on Direct3D 12 gave 0 in 200 frames (PRB2-F09).
 - Existing reports: Unity Issue Tracker "OccluderDepthPyramid", "depth pyramid WebGPU": 0 results; "depth pyramid": 1 result (URP GTAO compute shader "mismatching texture dimension" with Single Pass Instanced, Graphics XR, Open; unrelated); "occlusion culling WebGPU": 1 result, https://issuetracker.unity.com/issues/27528 "Objects are not rendered and OverflowException is thrown in InstanceCuller.CreateCullJobTree when GPU Resident Drawer and GPU Occlusion Culling are enabled" (WebGPU, Open; a CPU-side exception, not the depth-pyramid kernel; related area, not a duplicate); "workgroupBarrier": 1 result ("WebGPU Build fails when the Inference Engine package is installed", WebGPU, Closed; a different package). GitHub `Unity-Technologies/Graphics`: no issues (issues are off); pull requests "OccluderDepthPyramid", "depth pyramid WebGPU", "occlusion culling WebGPU", "workgroupBarrier": 0 results. Verdict: no duplicate found.
 - Also in 6000.6.11f1: reproduces, identical output (all eleven `[Barriers]` lines and the WGSL error the same); 6000.6.11f1 (34837772f4f8), Core RP 17.6.0 built in, whose `OccluderDepthPyramidKernels.compute` is identical to 17.7.0's; copy with Core RP set to 17.6.0, `packages-lock.json` removed and the three modules 6000.6.11f1 does not have (`localizationruntime`, `smartstrings`, `spritemask`) taken out of the manifest.
 

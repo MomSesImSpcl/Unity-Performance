@@ -111,3 +111,6 @@ PR2 ENDED 2026-12-23 ~00:40Z (f926306, slot line removed, probes session told): 
 only), F09 inconclusive (hidden Browser pane, no frames). Folded into 8 shader topics (c4298f6; F08 has no
 user action, so no topic). F09 retry: one run of the existing Web build with the pane visible, Unity slot plus
 cpu.lock per the probes session; then fold it, renumber, merge.
+F09 DONE 2026-12-23 01:51-01:54Z: the Browser pane still fired no frames (session not in a window); headless Chrome 159
+ran the same build: 6/2000 frames wrong, mip2 34, mip3 7 texels (D3D12 0/200). Slot line removed, cpu.lock released
+01:54:19Z, server and Chrome stopped. Folded into PRB2-F09, S2 and `web-graphics.md`; next: renumber, merge.
