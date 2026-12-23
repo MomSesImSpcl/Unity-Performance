@@ -7,7 +7,7 @@ Unity 6.7. Open for wrong color, shape or edges. The picture is technically righ
 | Symptom | Usual cause | Fix |
 | --- | --- | --- |
 | Magenta | compile error, or a shader for another pipeline | read the messages in the shader's Inspector; URP needs the tag `"RenderPipeline" = "UniversalPipeline"` |
-| Cyan | variant is still compiling in the Editor | wait; it is not a fault |
+| Cyan | variant is still compiling in the Editor | wait; no fault |
 | Invisible, no error | Depth Priming on and the shader has no DepthOnly or DepthNormals pass; or alpha 0, or faces culled | add the [passes](passes.md); test with `Cull Off` and alpha 1 |
 | Black | metal without reflections, no light, NaN from `pow` of a negative number or `normalize` of 0 | Reflection Probe or skybox; `pow(max(x, 1e-4), p)`; `SafeNormalize` |
 | White, no detail | sum above 1 and bloom, or an unassigned texture (default white) | lower the additive strengths, see [look values](look-values.md); assign the texture |

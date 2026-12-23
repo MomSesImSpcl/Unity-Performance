@@ -1,18 +1,45 @@
-# Design a shader from a visual request
+# Start here: from the request to a finished shader
 
-Unity 6.7 / graphics packages 17.7. Open when creating a look, rather than diagnosing GPU cost. [Techniques](../shader-techniques/INDEX.md), [families](../shader-recipes/INDEX.md).
+Unity 6.7 / URP. Open first for every request that creates or restyles a shader. For cost and frame rate: [GPU topics](../shaders/INDEX.md).
 
-1. Establish the renderer, target device/API, geometry, viewing distance and art direction. Identify the visual cues: silhouette, surface detail, light response, transparency, motion and interaction. A gold surface needs reflected surroundings; emission alone will not illuminate nearby objects.
-2. Decompose the look into layers. For a legendary card: artwork → depth/parallax → foil mask/rainbow → border sweep → dissolve → separate readable text. Give each layer a coordinate space, mask, blend operation and artistic controls. [Composition](composition.md).
-3. Choose the [pipeline/target](pipelines.md). Use Lit for ordinary light response, Unlit for authored colors, Sprite targets for 2D lighting, Canvas/UI Toolkit targets for their respective UI systems, and Fullscreen for camera-wide image processing. Compute generates data; it still needs a rendering consumer.
-4. Build a minimal material with debug outputs for UV, mask, normal and depth. Establish a correct silhouette and timing at gameplay size before adding detailed noise. Expose a small set of useful controls with units, ranges and neutral defaults.
-5. Add techniques one at a time. Reuse a Sub Graph or an HLSL function for shared math, with explicit inputs/outputs. Keep texture import conventions and required passes beside the implementation.
-6. Exercise extremes: zero effect, full effect, black/white masks, absent texture, grazing view, non-uniform scale, pause/replay and the actual UI/atlas/camera path. Import, compile, render and inspect; then check a Player and the intended device. [Validation](validation.md).
+**Open few topics**: one recipe, the one or two techniques it links, one host topic, [look values](look-values.md). About five files. More reading did not give better pictures in a test; rendering and correcting does.
 
-Graph and handwritten HLSL can share the same equations. Select either by the target's supported features, maintainability and artist workflow. Exact Graph asset serialization is version-specific; [Editor generation](editor-assets.md) uses supported asset workflows.
+**1. What is it drawn on?**
 
-Document an approximation honestly: a view-driven foil is an artistic cue; a physically motivated thin-film model additionally needs wavelength/thickness/IOR assumptions. Keep suggested settings separate from measured or source-extracted values.
+| Host | Topic | Copy |
+| --- | --- | --- |
+| 3D object | [recipe](../shader-recipes/INDEX.md) is enough | `UrpLit`, `UrpUnlit` or `UrpToon` |
+| Sprite, Tilemap | [sprites](sprites-atlases.md) | `UrpSprite` |
+| Image or RawImage on a Canvas | [Canvas](ui-canvas.md) | `UguiEffect` |
+| UI Toolkit element | [UI Toolkit](ui-toolkit.md) | graph only |
+| Particle, trail | [particles](particles-vfx.md) | `UrpParticle` |
+| Whole screen | [full screen](fullscreen.md) | `UrpFullscreen` |
+| Texture computed over time | [compute](compute.md) | snippet there |
 
-Engineering context: [existing GPU ladder](../shaders/gpu-optimization-ladder.md). Shader creation does not require opening the whole optimization library.
+Not stated? Look at the scene, the prefab or the existing shaders. Pipeline unclear: [pipelines](pipelines.md).
 
-Sources: [Shader Graph 17.7](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/index.html), [Production Ready samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Production-Ready.html).
+**2. Does Unity already have it?** Volume overrides (bloom, grading, vignette), URP/Lit with textures, URP Particles/Unlit, Decal Projector, TextMeshPro outline and glow, USS `box-shadow` and `backdrop-filter`. Then set that up instead of writing a shader.
+
+**3. Graph or code?** The user names one, or the project has only one kind: take that. Otherwise code, because you can write, compile and check it completely. A graph when artists will change it: copy a graph template and put the math into one [HLSL node](subgraphs-functions.md). [Graph](shader-graph.md), [ShaderLab](shaderlab.md).
+
+**4. Plan the look in three lines**: subject, one eye-catcher, what stays quiet. Then choose one or two recipes. Several effects together: [composition](composition.md).
+
+**5. Build.** Copy the [template](templates.md), replace its effect function, keep its passes and properties. Give every property a label with unit and a default that already looks good. Two or three layers first.
+
+**6. Render, look, fix**: [how](validation.md). Two or three rounds. This step decides the quality; do not skip it.
+
+**7. Connect it**: material asset, component or script that sets size, progress or tilt: [runtime control](runtime-control.md).
+
+**8. Report**: files, where to put them, project settings that must be on (Depth Texture, Opaque Texture, HDR, Renderer Feature), the three properties to play with first, and what nobody has looked at yet.
+
+**Common mistakes**
+- Effect at full strength over the subject or the text. Over the subject 0.15 to 0.25, over text 0.
+- Own shader without DepthOnly and DepthNormals pass: invisible when Depth Priming is on. The templates have them.
+- UI colors above 1: they do not fade.
+- `_Time` inside a one-shot effect: use a 0 to 1 property that a script drives.
+- Pattern in raw UV on a sprite from an atlas or on a stretched panel.
+- A physical simulation for a stylized request, or five noise layers where one drawn shape is enough.
+
+Wrong result: [surface](troubleshoot-surface.md), [integration](troubleshoot-integration.md).
+
+Sources: render comparisons of shaders in Unity 6000.7.1f1 with URP; Shader Graph and URP 17.7 packages.

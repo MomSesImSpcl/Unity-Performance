@@ -1,6 +1,6 @@
 # Outlines, selection and X-ray
 
-Unity 6.7 / URP 17.7. Open for ink lines, a highlight around the picked object, silhouettes behind walls. [Sprite outlines](sprite-outlines.md) and [toon light](toon.md) are separate.
+Unity 6.7 / URP 17.7. Open for ink lines, a highlight around the picked object, silhouettes behind walls. Sprites: [sprite outlines](sprite-outlines.md).
 
 | Look | Route |
 | --- | --- |
@@ -34,14 +34,14 @@ float Edge(float2 uv, float2 px)                                         // px =
 2. Full-screen pass: `m` = mask at the pixel, `g` = largest mask in 8 directions at the width (3 to 5 pixels) and at half of it.
 3. `outline = saturate(g - m)` in the accent color, HDR 1 to 1.5; add `m * 0.08` inside.
 
-Skeleton: [Renderer Features](../authoring/shaders-urp-features.md). If walls may hide it, route 1 as a second material is enough. HDRP ships `HighlightFullscreen` in Fullscreen Samples.
+Skeleton: [Renderer Features](../authoring/shaders-urp-features.md). HDRP ships `HighlightFullscreen` in Fullscreen Samples.
 
 **4. Silhouette behind walls** (Render Objects, no code)
 1. Layer `Hero`; remove it from the renderer's Opaque Layer Mask.
 2. Render Objects A: Event AfterRenderingOpaques, layer Hero, Overrides: Material = flat Unlit color, Depth Test **Greater**, Write Depth off.
 3. Render Objects B below A: same layer, no overrides. In the other order the arm shows through the chest.
 
-Dotted version: sample URP Package Samples, OcclusionEffect (`Dither_Graph`).
+Dotted: sample URP Package Samples, OcclusionEffect (`Dither_Graph`).
 
 **Colors**: one meaning each, such as selected = warm yellow, enemy = red, ally = blue; hover 60 % of the selected width.
 

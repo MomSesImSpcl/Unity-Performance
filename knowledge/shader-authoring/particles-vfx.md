@@ -36,6 +36,6 @@ alpha *= saturate((scene - positionCS.w) / max(_SoftDistance, 1e-4)); // start w
 - Neighbor frame shows: UV scrolling or distortion on a flipbook, or mipmaps without a gutter.
 - Bright card stays at the end of life: `One OneMinusSrcAlpha` without multiplying color by alpha.
 
-[Render the whole effect](../particle-authoring/render-check.md) before calling it done. Looks: [fire, smoke, trails](../shader-recipes/particle-trails.md).
+Then [render the effect](../particle-authoring/render-check.md). Looks: [fire, smoke, trails](../shader-recipes/particle-trails.md).
 
 Sources: Shader Graph `Particle-Shaders-Introduction.md`, `Particle-Color-Node.md`; VFX Graph `sg-working-with.md`; URP `UniversalRenderer.cs` (`SetupVFXCameraBuffer`).

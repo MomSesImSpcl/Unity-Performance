@@ -10,7 +10,7 @@ Unity 6.7. Open when a script starts a dissolve, fills a bar, follows the pointe
 | one renderer, own values, animated | `new Material(asset)`, assign to `sharedMaterial`, `Destroy` it in `OnDestroy` |
 | many renderers, a few values each | `MaterialPropertyBlock` (takes the renderer out of the SRP Batcher) |
 | many renderers, one number or packed color | `renderer.SetShaderUserValue(uint)` on MeshRenderer, SkinnedMeshRenderer, SpriteRenderer; in HLSL `unity_RendererUserValue`; not saved with the scene |
-| the whole scene (wind, player position) | `Shader.SetGlobalVector`; the property must **not** be in the shader's `Properties` block, in a graph turn off its Exposed setting |
+| the whole scene (wind, player position) | `Shader.SetGlobalVector`; the property must **not** be in the shader's `Properties` block, in a graph set its Scope to Global |
 | uGUI Image | `UiEffectSize.SetFloat`: [Canvas](ui-canvas.md) |
 | UI Toolkit | `MaterialDefinition`: [UI Toolkit](ui-toolkit.md) |
 | Full Screen Pass | the feature's Pass Material |
