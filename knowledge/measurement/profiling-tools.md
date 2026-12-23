@@ -23,7 +23,7 @@
 | Android | Android Studio Profiler, Snapdragon Profiler (Snapdragon only), Arm Performance Studio: Streamline, Frame Advisor (Arm Mali/Immortalis GPUs) **[mobile]** |
 | Windows / Xbox | PIX (DirectX 12), Visual Studio Graphics Diagnostics **[PC]** **[console]** |
 | PlayStation | Razor and Sony's CPU profiler tools (registered developers) **[console]** |
-| PC / universal | Superluminal (paid; Windows, Xbox, PlayStation), Intel VTune (Windows, Linux; hardware counters need an Intel CPU), Intel GPA (Intel only), AMD uProf, AMD Radeon Developer Tool Suite, NVIDIA Nsight, Samply **[PC]** |
+| PC / universal | Superluminal (paid; Windows, Xbox, PlayStation), Intel VTune (Windows, Linux; hardware counters need an Intel CPU), Intel GPA (Intel only; end of life, 2025.1 final), AMD uProf, AMD Radeon Developer Tool Suite, NVIDIA Nsight, Samply **[PC]** |
 | Web | Firefox Profiler, Chrome DevTools Performance **[web]** |
 
 Per-platform native tools and capture tips: [platforms](../platforms/INDEX.md).

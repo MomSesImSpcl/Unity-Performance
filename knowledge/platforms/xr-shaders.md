@@ -4,7 +4,7 @@ Open when: writing or porting custom HLSL or Shader Graph effects for VR/MR (Ass
 
 ## Single pass instanced (SPI)
 - URP, HDRP, Shader Graph (not in the Built-In Render Pipeline), Surface shaders and built-in shaders already support it; custom and third-party shaders may need updates. Shader Graph adds the macros itself.
-- Custom vertex/fragment shaders: `UNITY_VERTEX_INPUT_INSTANCE_ID` in the input struct, `UNITY_VERTEX_OUTPUT_STEREO` in the output struct. In `vert`, in order: `UNITY_SETUP_INSTANCE_ID(v)`, `UNITY_INITIALIZE_OUTPUT(v2f, o)`, `UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o)`. Use `UnityObjectToClipPos`.
+- Custom vertex/fragment shaders: `UNITY_VERTEX_INPUT_INSTANCE_ID` in the input struct, `UNITY_VERTEX_OUTPUT_STEREO` in the output struct. In `vert`, in order: `UNITY_SETUP_INSTANCE_ID(v)`, `UNITY_INITIALIZE_OUTPUT(v2f, o)`, `UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o)`. Clip position: `UnityObjectToClipPos` (Built-In) or `TransformObjectToHClip` (URP).
 - Read the eye with `unity_StereoEyeIndex`; call `UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i)` at the start of `frag` first.
 - Screen-space and post-processing textures are texture arrays: declare with `UNITY_DECLARE_SCREENSPACE_TEXTURE`, sample with `UNITY_SAMPLE_SCREENSPACE_TEXTURE`. A plain 2D sample renders wrong. Depth and screen-space shadow maps have similar macros.
 - URP doubles the instance count of normal instanced draws itself. `DrawProceduralIndirect` (Graphics and CommandBuffer) is not doubled: double the instance count in your args buffer.
