@@ -5,9 +5,9 @@
 - 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
   GTX 1080 Ti). Four new topics: `jobs-burst-dots/ecs-library-choice.md` (Entities `IJobEntity` against Arch),
   `jobs-burst-dots/ecs-bulk-changes.md` (spawning and destroying many entities; the EntityCommandBuffer rules
-  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (xLua, Lua-CSharp or
-  WebAssembly; CoreCLR timings still open) and `algorithms/triangulation.md` (BurstTriangulator, quadratic
-  refinement).
+  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (a Lua
+  engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
+  (BurstTriangulator, quadratic refinement).
 - New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
   `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
   built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
