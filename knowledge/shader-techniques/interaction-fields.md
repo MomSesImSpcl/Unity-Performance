@@ -1,6 +1,6 @@
 # Interaction: hits, footprints and bending grass
 
-Unity 6.7. Open when the surface reacts to an object or event: shield hit, ripple, footprints, snow, grass that bends, paint. The shader does not know other objects; C# sends positions, times or a texture. [Runtime properties](../shader-authoring/runtime-control.md).
+Unity 6.7. Open when the surface reacts to an object or event: shield hit, ripple, footprints, snow, bending grass, paint. C# sends positions, times or a texture. [Runtime properties](../shader-authoring/runtime-control.md).
 
 **Grass bends away from a few actors** (vertex stage, `weight` 0 at the root, 1 at the tip)
 
@@ -32,7 +32,7 @@ float HitRings(float3 posOS)                               // float4 _Hits[8]: x
 }
 ```
 
-C#: `shield.transform.InverseTransformPoint(contact.point)`, start time **Time.time** (URP feeds `_Time` from it), next free slot in a ring buffer, `SetVectorArray`. Unused slots: start time -100. On walls use `distance(posOS, hit)` instead of the angle. Hexagons light up when the ring uses the cell center: [patterns](patterns.md).
+C#: `shield.transform.InverseTransformPoint(contact.point)`, start time **Time.time** (URP feeds `_Time` from it), next free slot in a ring buffer, `SetVectorArray`. Unused slots: start time -100. On walls use `distance(posOS, hit)` instead of the angle.
 
 **Trail that stays**: a texture seen from above, 512 × 512 for 30 m, updated every frame in a full-screen blit from the old texture into the new one, then swap
 
@@ -50,17 +50,15 @@ float FieldUpdate(float2 uv)
 
 - Move the origin only in whole texels: `texel = size / 512; origin = round(player / texel) * texel`, otherwise the trail blurs.
 - Format R16_SFloat or R16_UNorm. With 8 bit a slow decay stops halfway and leaves ghosts.
-- Clear both textures at the start and after a teleport.
 
-**Read it**: `f = (posWS.xz - _Origin.xz) / _FieldSize + 0.5`, in the vertex stage `SAMPLE_TEXTURE2D_LOD(_Field, sampler_LinearClamp, f, 0)`. Fade at the border: `saturate((0.5 - max(abs(f.x - 0.5), abs(f.y - 0.5))) * 10)`. Snow: lower the vertices by value × 0.2 m, darker color, normal from the height differences ([normals](normals.md)). Paint: use the value in [masks](masks.md). Direction for grass: gradient of the field.
+**Read it**: `f = (posWS.xz - _Origin.xz) / _FieldSize + 0.5`, in the vertex stage `SAMPLE_TEXTURE2D_LOD(_Field, sampler_LinearClamp, f, 0)`. Fade at the border: `saturate((0.5 - max(abs(f.x - 0.5), abs(f.y - 0.5))) * 10)`. Snow: lower the vertices by value × 0.2 m, darker color, normal from the height differences ([normals](normals.md)).
 
 **What goes wrong**
 - Ring starts at the wrong place: world point compared with an object position.
 - Works for one object only: material shared; use an instance or a MaterialPropertyBlock.
 - Trail moves with the player: `_PrevOrigin` missing or its sign swapped.
-- Nothing happens: array set before the material got its shader, or set with another length than at first.
-- Picture feeds back into itself: reading and writing the same texture.
+- Later hits missing: the array was first set with a smaller length; always send all 8.
 
 [Energy shields](../shader-recipes/energy.md), [vegetation](../shader-recipes/vegetation.md), [compute](../shader-authoring/compute.md).
 
-Sources: URP 17.7 `ScriptableRenderer.cs` (time), core `GlobalSamplers.hlsl`; [RenderTexture](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/RenderTexture.html).
+Sources: URP 17.7 `ScriptableRenderer.cs` (time).

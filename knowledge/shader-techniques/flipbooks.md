@@ -40,13 +40,12 @@ float4 result = lerp(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uvA - moveA * b
 
 **Particle System**: the module Texture Sheet Animation already changes the UV. Do **not** use a Flipbook node on top of it. Blending: material option **Flip-Book Blending** of the URP particle shaders, and in the Renderer module Custom Vertex Streams **UV, UV2, AnimBlend** (UV2 arrives in TEXCOORD0.zw, AnimBlend in TEXCOORD1.x). In an own graph: UV0.xy and UV0.zw for the two samples, UV1.x for Lerp. `_Time` runs equally for all particles; use AgePercent or StableRandom.x as extra streams. [Particles](../shader-authoring/particles-vfx.md).
 
-**Texture**: equal cells without gaps, 2 to 4 transparent pixels around each picture, more with mip maps; Wrap Clamp; size divisible by columns and rows. The effect must fade out before the last frame.
+**Texture**: equal cells without gaps, 2 to 4 transparent pixels around each picture, more with mip maps; Wrap Clamp; size divisible by columns and rows.
 
 **What goes wrong**
 - Runs backwards by rows or starts at the bottom: missing row flip, or Invert Y twice.
 - Flash at the end of an explosion: first frame again; clamp the frame.
 - Thin lines at the quad border: neighbor frame through filtering; `uv = lerp(0.01, 0.99, uv)`.
-- Whole sheet visible: grid values not set in the material.
 - Seam between frames with mip maps: `frac(uv * grid)` was used; use local UV + cell as above.
 - Sprite in an atlas: first local coordinates. [Atlas UV](atlas-uv.md).
 

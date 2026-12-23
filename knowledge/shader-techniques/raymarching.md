@@ -1,9 +1,9 @@
 # Ray marching: 3D shapes and volumes inside a box
 
-Unity 6.7 / URP 17.7. Open for blobs, clouds in a jar, fog volumes, planets with atmosphere, impossible geometry. Setup: a **cube mesh** (size 1), material with **Cull Front** (works with the camera inside), the ray runs in object space from -0.5 to 0.5. No loop nodes exist in Shader Graph: use one Custom Function.
+Unity 6.7 / URP 17.7. Open for blobs, clouds in a jar, fog volumes, impossible geometry. Setup: a **cube mesh** (size 1), material with **Cull Front** (works with the camera inside), the ray runs in object space from -0.5 to 0.5. Graph: one Custom Function.
 
 ```hlsl
-float Scene(float3 p)                                   // distance, negative inside; one shape per line
+float Scene(float3 p)                                   // distance, negative inside
 {
     float ball = length(p - float2(0.15, 0).xyy) - 0.2;
     float3 q = abs(p + float3(0.15, 0, 0)) - 0.13;
@@ -60,9 +60,9 @@ float4 March(float3 ro, float3 rd, float2 range, float2 pixel)
 }
 ```
 
-Density example: `saturate(1 - length(p) * 2) * saturate(noise * 2 - 0.6)`, 3D noise with 4 to 6 cells moving upwards, `_Thickness` 8 to 20. Volume form comes from light: take a second density sample 0.1 towards the light and darken with `exp(-that * 3)`. Stop at solid objects: `range.y = min(range.y, length(TransformWorldToObject(SceneWorldPosition(uv)) - ro))`. [Depth](depth.md).
+`Density` is your function, for example `saturate(1 - length(p) * 2) * saturate(noise * 2 - 0.6)`, 3D noise with 4 to 6 cells moving upwards, `_Thickness` 8 to 20. For shading take a second density 0.1 towards the light and darken with `exp(-that * 3)`. Stop at solid objects: `range.y = min(range.y, length(TransformWorldToObject(SceneWorldPosition(uv)) - ro))`. [Depth](depth.md).
 
-**What goes wrong**: holes or eaten edges (too few steps, or no true distance); rings (no jitter); effect vanishes inside the box (Cull Back); picture sticks to the screen (ray in screen instead of object space).
+**What goes wrong**: holes (too few steps, or no true distance); rings (no jitter); effect vanishes inside the box (Cull Back).
 
 [Noise](noise.md), [details](../authoring/shaders-raymarch-noise.md).
 

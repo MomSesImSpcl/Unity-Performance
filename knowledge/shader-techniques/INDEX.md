@@ -1,29 +1,38 @@
-# Composable shader techniques
+# Shader techniques: building blocks
 
-Unity 6.7. Load only the building blocks required by a [recipe](../shader-recipes/INDEX.md). [Authoring](../shader-authoring/INDEX.md) owns target/pass integration; [GPU topics](../shaders/INDEX.md) own performance rules.
+Unity 6.7. Formulas, node differences and start values. Load only what a [recipe](../shader-recipes/INDEX.md) needs. Files, passes, targets: [authoring](../shader-authoring/INDEX.md). Speed: [GPU topics](../shaders/INDEX.md).
 
-- [UV transforms](uv-transform.md): scroll, scale, pivot, rotate
-- [Mapping](mapping.md): planar, polar, spherical, triplanar
-- [Screen mapping](screen-mapping.md): scaled/stereo/perspective UV
-- [Atlas UV](atlas-uv.md): local reconstruction, packing
-- [Shapes](sdf-shapes.md): circle, ring, box, capsule
-- [Polygons/curves](polygon-shapes.md): triangle, star, hex, Bezier
-- [SDF composition](sdf-composition.md): union, cut, morph
-- [Patterns](patterns.md): curves, grids, stars, arcs, smoothing
-- [Noise](noise.md): fields, fBm, warp, derivatives
-- [Color](color-gradients.md): ramps, palettes, HDR
-- [Masks](masks.md): layers, stencil, UI/sprite ownership
-- [Transparency](transparency.md): blend, clip, dither, fade
-- [Erosion](erosion.md): dissolve, char, reveal endpoints
-- [Normals](normals.md): decode, blend, height, deformation
-- [Vertex motion](vertex-deformation.md): wind, pivots, VAT
-- [Lighting](lighting-models.md): Lambert, toon, PBR, wrap
-- [Facing](fresnel-matcap.md): Fresnel, rim, matcap
-- [Reflection/refraction](reflection-refraction.md): probes, transmission
-- [Depth](depth.md): eye distance, reconstruction, contact
-- [Flow](flow.md): warp, dual phase, advection
-- [Parallax](parallax.md): layers, POM, interior mapping
-- [Thin film](thin-film.md): spectra, physical/artistic models
-- [Flipbooks](flipbooks.md): frames, blending, streams
-- [Ray marching](raymarching.md): distance bounds, volumes
-- [Interactions](interaction-fields.md): hits, persistent fields
+**Coordinates**
+- [UV transforms](uv-transform.md): scroll, tile, spin, swirl, shine sweep
+- [Mapping](mapping.md): around a ball or tube, polar, no UVs, triplanar
+- [Screen mapping](screen-mapping.md): scene behind, halftone, full-screen
+- [Atlas UV](atlas-uv.md): effect cut off or shifted on sprites
+- [Flow](flow.md): wobble, heat haze, river, lava, flow map
+- [Parallax](parallax.md): layers with depth, rooms behind windows
+- [Flipbooks](flipbooks.md): sprite sheets, explosions, frame blending
+
+**Shapes and patterns**
+- [Shapes](sdf-shapes.md): circle, ring, panel, border, glow, shadow
+- [Polygons, curves](polygon-shapes.md): star, hexagon, radial progress, magic circle
+- [Merge, cut, morph](sdf-composition.md): melting drops, windows, repeats
+- [Patterns](patterns.md): stripes, grid, bricks, hex cells, spiral, easing, pulse
+- [Noise](noise.md): clouds, smoke, marble, cracks, node ranges
+- [Masks](masks.md): rust, dirt, readable shapes, detail layers, stencil
+
+**Color and light**
+- [Color](color-gradients.md): ramp, palette, hue shift, recolor, glow color
+- [Lighting](lighting-models.md): toon, half-Lambert, skin, leaf backlight, hair
+- [Rim, matcap](fresnel-matcap.md): edge glow, force field, clay or metal without lights
+- [Thin film](thin-film.md): soap, oil, pearl, rainbow shimmer
+- [Normals](normals.md): bumps, emboss, ripples, facets, back faces
+- [Reflection, refraction](reflection-refraction.md): glass, lens, frosted, colored depth
+
+**Visibility and depth**
+- [Transparency](transparency.md): blend modes, additive, dither, sorting, fringes
+- [Dissolve](erosion.md): burn away, reveal, teleport, hot edge
+- [Depth](depth.md): soft particles, foam, contact glow, fog, scan
+
+**Motion and volume**
+- [Vertex motion](vertex-deformation.md): wind, flag, bend, twist, billboard
+- [Interaction](interaction-fields.md): shield hits, footprints, bending grass
+- [Ray marching](raymarching.md): 3D blobs, clouds and fog in a box
