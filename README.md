@@ -62,14 +62,14 @@ and a warning when the project is on a Unity version the rules do not target.
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
-Shader creation for Unity 6.7 is separate from the existing GPU/performance rules:
-[foundations](knowledge/shader-authoring/INDEX.md),
-[composable techniques](knowledge/shader-techniques/INDEX.md) and
-[39 recipe families](knowledge/shader-recipes/INDEX.md) cover materials, characters,
-environments, stylization, VFX, sprites, cards and UI across game genres and art styles.
-Read only the matching topic and its required techniques. Artistic starting values
-are labeled; [coverage, sources and scoped Unity checks](research/shader-authoring/README.md)
-distinguish construction guidance from compile, visual and device acceptance.
+Shader creation for Unity 6.7 is separate from the GPU and performance rules:
+[recipes by effect name](knowledge/shader-recipes/INDEX.md) (materials, nature, toon, magic,
+sprites, cards, UI, full screen), the [techniques](knowledge/shader-techniques/INDEX.md) they
+combine, and [foundations](knowledge/shader-authoring/INDEX.md) with start values for a good
+look and a render, look, fix routine. Ask in everyday words ("make the lake look cartoony with
+foam at the shore"); the hook opens the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
+cover URP lit, unlit, toon, sprite, particle, Canvas UI and full screen. What was checked in Unity
+and what was not: [research notes](research/shader-authoring/README.md).
 
 ## Skills
 
@@ -109,10 +109,11 @@ Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
 
 ### Optional content
 
-Seven categories serve only some projects or tasks: `2d`, `platforms` (open
+Ten categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
 compute and GPU execution), `post-processing` (full-screen effects),
+`shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
 `authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight

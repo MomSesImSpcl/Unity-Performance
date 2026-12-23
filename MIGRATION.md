@@ -2,27 +2,22 @@
 
 ## Shader creation expansion
 
-- 2.19.0: 89 new topics in three optional flat categories: `shader-authoring` (24),
-  `shader-techniques` (25) and `shader-recipes` (39 families plus shared conventions).
-  General across genres/art styles; Unity 6000.7.1f1 / graphics packages 17.7.
-- Foundations include complete original URP unlit and compute examples, Graph/HLSL
-  contracts, materials, lighting, passes, sprites/atlases, Canvas/UITK, particles,
-  runtime/Editor integration, composition and symptom-based troubleshooting.
-- Families consolidate variants rather than adding one file per color/material.
-  A [coverage matrix](research/shader-authoring/coverage.md) maps all 362 explicit
-  recipe/host bullets. Existing performance topics remain the authority; no new
-  GPU optimization rule library or post-processing renderer implementation.
-- Hooks point to small matching families, never the entire recipe/technique index.
-  Tests exercise representative creation requests, unrelated C#/card-game logic,
-  sword selectivity and session deduplication. Codex uses the updated unity-authoring
-  entry point; the existing knowledge-index marker already covers the new folders.
-- Top/category/topic/skill budgets and preservation checks are unchanged. Existing
-  shader overview files/links remain accessible; only authoring-index navigation
-  wording was shortened to fit its existing budget.
-- [Research evidence](research/shader-authoring/validation.md) separates 15 graph
-  structure inspections, selected default-pass compilation, original mathematical
-  fixtures, a real masked/fading Canvas sample and untested device/production paths.
-  Source inventory records retrieval separately from inspection and licensing.
+- 2.19.0: @N@ new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (@A@ foundations), `shader-techniques` (@T@) and `shader-recipes` (@R@). They say how to build a
+  good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
+- The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
+  first, then the formula, visible start values and the usual mistakes.
+- `templates/shaders/`: copy-ready URP shaders (unlit, lit, toon, sprite, particle, Canvas UI, full screen), a noise
+  include, small control scripts and `ShaderPreview.cs`, which renders a shader to pictures. `templates.md` describes them.
+- New `look-values.md` (brightness, contrast against the subject, pattern sizes, motion, metal colors) and a render,
+  look, fix routine in `validation.md`.
+- Prompt routing for shader looks works by everyday nouns plus a look word instead of effect names. On 24 everyday
+  requests that were not used for tuning, the right recipe opened for 22 (2 with the routes of 2.17.15); false alarms
+  on 35 unrelated requests fell from 3 to 1. Validator cases cover both directions.
+- Corrected on the way: the direction into Refract in `shaders-water-refraction.md`, and URP volumetric fog in
+  `screen-space-effects.md` (its code is not compiled as shipped).
+- [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
+  test pictures and probe code stay in the Git history only.
 
 ## Thirty-second follow-up: post-processing bug notes checked
 
