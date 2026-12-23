@@ -1,9 +1,9 @@
 # Skill structure migration
 
-## Shader creation expansion
+## Thirty-fifth follow-up: creating shaders
 
-- 2.19.0: @N@ new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
-  `shader-authoring` (@A@ foundations), `shader-techniques` (@T@) and `shader-recipes` (@R@). They say how to build a
+- 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (26 foundations), `shader-techniques` (25) and `shader-recipes` (50). They say how to build a
   good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
 - The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
   first, then the formula, visible start values and the usual mistakes.
@@ -18,6 +18,11 @@
   `screen-space-effects.md` (its code is not compiled as shipped).
 - [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
   test pictures and probe code stay in the Git history only.
+
+## Thirty-fourth follow-up: ObjectPool limit
+
+- 2.18.1: the core rule on `ObjectPool<T>` now says that `maxSize` caps idle objects only. Active objects are not
+  limited: with `maxSize` 2, a test in 6000.7.1f1 had 3 active objects and kept 2 after release.
 
 ## Thirty-third follow-up: creating particle effects
 
