@@ -8,10 +8,10 @@ Unity 6.7 / URP 17.7. Water surfaces: [water](water.md). Thick liquids look righ
 float2 p = uv * 3 + (Fbm(uv * 4.5, 3, 0.5) - 0.5) * 0.9;                 // uv 1 = 1 to 3 m
 float3 v = Voronoi(p * 2.2 - _Flow.xy * time * 0.05, 1);
 float n = Fbm(uv * 18, 4, 0.5);
-float heat = 1 - smoothstep(0, 0.42, v.y - v.x + (n - 0.5) * 0.45);
+float heat = 1 - smoothstep(0, 0.34, v.y - v.x + (n - 0.5) * 0.4);
 heat *= heat;
 float3 hot = lerp(float3(0.25, 0.01, 0), float3(1, 0.18, 0.01), smoothstep(0.05, 0.45, heat));
-hot = lerp(hot, float3(1, 0.62, 0.16), smoothstep(0.45, 0.95, heat));
+hot = lerp(hot, float3(1, 0.62, 0.16), smoothstep(0.55, 1, heat));
 emission = hot * smoothstep(0.02, 0.15, heat) * (1 + 2.6 * heat);
 baseColor = float3(0.035, 0.030, 0.028);
 height = 0.05 * (0.5 * smoothstep(0.05, 0.3, v.y - v.x) + 0.3 * n);        // crust stands above the gaps
@@ -35,7 +35,7 @@ color += _Glow.rgb * step(0.6, v.z) * (1 - smoothstep(0.01, 0.03, abs(v.x - 0.13
 | Honey | 0.3 1.6 7 | 0.35 0.13 0.01 |
 | Blood | 1 9 9 | 0.12 0.005 0.005 |
 | Acid | 1.2 0.1 5 | 0.4 1.2 0.05, pulsing, with rising bubbles |
-| Magic potion | 3 2.5 0.3 | 0.1 0.2 1.5, two swirling noise layers |
+| Magic potion | 3 2.5 0.3 | 0.05 0.1 0.9, two swirling noise layers |
 
 Oil: Base Color 0.01, Smoothness 0.97, on water a colored [film](iridescence.md).
 

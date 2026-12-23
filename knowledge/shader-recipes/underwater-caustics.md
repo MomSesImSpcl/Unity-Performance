@@ -1,17 +1,65 @@
-# SRA-12: Underwater fog and projected caustics
+# Underwater view, caustics and light shafts
 
-Follow [conventions](conventions.md). Water surface shading and camera-underwater treatment are separate. Use a fullscreen/custom pass or supported water system plus a world/projector caustic layer; required inputs include depth, camera matrices and water volume boundaries.
+Unity 6.7 / URP 17.7. Underwater = color that disappears with distance, light patterns on the ground, shafts from above, slow particles.
 
-**Controls:** `_Absorption` nonnegative Vector3 inverse meters, `_ScatterColor`, `_WaterLevel` world height, `_Distortion` pixel/UV units, `_CausticScale` world meters/repeat, `_CausticStrength` >=0, linear caustic textures. Artistic start: subtle distortion 1–2 pixels; not a physical constant.
+- **HDRP** Water Surface: **Underwater** and **Caustics**, a collider as Volume Bounds.
+- **URP**: Shader Graph sample Production Ready Shaders: `DecalWaterCaustics` (needs the renderer feature **Decal**) and the full-screen graph `PostProcessUnderwater`.
 
-**Graph underwater:** reconstruct world position from scene depth → compute the camera-ray segment inside the water volume → transmission `exp(-Absorption*distance)` → mix scene radiance with chosen scattering color. Use Fullscreen target/owning pass for color/depth. A uniform screen blue tint is a low route; correct partial submersion needs a volume/surface intersection, including sky/background policy. [Depth](../shader-techniques/depth.md).
+**Caustics**: decal over the pool, or in the ground material. **World** XZ, 1.5 to 3 cells per meter.
 
-**Caustic Graph:** world position XZ × scale → two scrolling caustic samples → Multiply or Minimum/contrast according to art → mask by depth below surface, light-facing normal and water footprint → add to the appropriate surface-light contribution. HLSL equivalent samples the same world projection; derivative filtering and stable world origin matter. Emission addition is an artistic projection, not focused photon transport or shadow-aware lighting by itself.
+```hlsl
+float Caustics(float2 p, float time)                    // p = posWS.xz * 2
+{
+    float2 w = float2(GradientNoise(p * 0.8 + time * 0.25), GradientNoise(p * 0.8 + 7 - time * 0.2)) - 0.5;
+    float a = Voronoi(p + w * 0.7 + time * float2(0.10, 0.06), 1).x;
+    float b = Voronoi(p * 1.13 - w * 0.7 - time * float2(0.07, 0.11) + 3.3, 1).x;
+    return pow(saturate(min(a, b) * 1.25), 4);
+}
+```
 
-**Variations:** shallow pool sharp projected patterns; deep water stronger attenuation/fog; underwater distortion with bounded normal/noise; stylized broad bands; richer refracted-light simulation/precomputed caustics. For moving waves, a static ground projection is approximate. Sun shadow/occlusion needs an explicit light visibility source, not a depth-below-water mask alone.
+Emission += pattern × light color × ground color × 1.5 × `saturate(depth * 4)` × `exp(-0.5 * depth)` × `saturate(normalWS.y)`. Depth = water level minus point height.
 
-Runtime determines camera volume membership with hysteresis/continuous boundary handling; a single camera-height boolean fails when the near plane straddles the water. Keep UI/text outside underwater processing when the product requires legibility. Use the renderer's per-camera/pass lifecycle for resources.
+**Water fog**: full-screen pass, scene position from [depth](../shader-techniques/depth.md). Only the part of the view ray **inside** the water counts.
 
-Verify near-surface crossings, objects above/below water, no-depth sky, transparent objects, camera tilt, orthographic/XR views and world movement. Blue objects above water suggest an incorrect segment length/volume mask. Swimming caustics suggest screen/object projection where world anchoring was intended. [Existing fullscreen integration](../authoring/shaders-urp-features.md).
+```hlsl
+float MetersInWater(float3 cameraWS, float3 pointWS, float level)
+{
+    float a = cameraWS.y - level, b = pointWS.y - level;
+    float low = min(a, b), high = max(a, b);
+    return distance(cameraWS, pointWS) * (high <= 0 ? 1 : low >= 0 ? 0 : -low / (high - low));
+}
+float3 Underwater(float3 scene, float3 cameraWS, float3 pointWS, float level, float2 pixel, float3 L, float time)
+{
+    float m = MetersInWater(cameraWS, pointWS, level);
+    float3 through = exp(-_Density.rgb * m), dir = normalize(pointWS - cameraWS);
+    float3 fog = _FogColor.rgb * exp(-0.08 * max(level - cameraWS.y, 0)) * (0.7 + 0.5 * dir.y);
+    float shaft = 0, jitter = InterleavedGradientNoise(pixel, 0);
+    for (int i = 0; i < 12; i++)
+    {
+        float t = (i + jitter) / 12 * min(m, 20);
+        float3 p = cameraWS + dir * t;
+        float2 top = p.xz - L.xz / L.y * (p.y - level);             // where this light came through the surface
+        shaft += smoothstep(0.5, 0.8, GradientNoise(top * 1.2 + time * 0.1)) * exp(-0.12 * t);
+    }
+    return scene * through + fog * (1 - through) + fog * shaft / 12 * _Shafts * saturate(m);
+}
+```
 
-Sources: [17.7 water](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Production-Ready-Water.html), [world reconstruction technique](../shader-techniques/depth.md).
+| Water | _Density per meter | _FogColor |
+| --- | --- | --- |
+| Tropical | 0.35 0.07 0.04 | 0.02 0.28 0.34 |
+| Lake | 0.45 0.15 0.22 | 0.03 0.14 0.10 |
+| Murky | 1.2 0.8 0.9 | 0.08 0.10 0.05 |
+
+`_Shafts` 3 to 5, 0 for a camera above the water; L points to the light.
+
+**Distortion**: screen UV + noise × 0.01 to 0.02, 3 waves over the screen, 0.3 per second. **Waterline** with the camera half in the water: the near-plane point of each pixel decides, `under = step(nearPointWS.y, level + wave)`, plus a dark band 2 % high at the edge.
+
+**What goes wrong**
+- Uniform blue tint: distance missing. Red must go first.
+- Sky stays clear from below: the far plane counts as distance; do not skip empty pixels.
+- Pattern slides with the camera: object or screen position instead of world position.
+
+[Water](water.md), [full-screen pass](../shader-authoring/fullscreen.md).
+
+Sources: Shader Graph 17.7 Production Ready Shaders; HDRP 17.7 `water-underwater-view.md`, `water-caustics-in-the-water-system.md`.
