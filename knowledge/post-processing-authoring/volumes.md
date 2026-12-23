@@ -30,7 +30,7 @@ So a local look must not contain Color Curves or its own tone mapper, or it pops
 
 **Teleport or cut**: the blend depends on position only, so a camera that jumps shows the new look at once. For a soft change drive the weight from code.
 
-**Own values** that blend: a class like [PostEffectVolume.cs](../../templates/PostEffectVolume.cs). In a build only types that are in the Default Volume Profile take part; Unity adds new types when the Editor opens the project. Angles: linear blending from 350 to 10 degrees goes the long way.
+**Own values** that blend: a class like [PostEffectVolume.cs](../../templates/PostEffectVolume.cs). In a build only types that are in the Default Volume Profile take part; a build adds missing types to it. Angles: linear blending from 350 to 10 degrees goes the long way.
 
 Check by walking: outside, edge, half way, inside. Costs: [CPU side](../post-processing/postfx-cpu-side.md).
 

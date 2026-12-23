@@ -19,7 +19,7 @@ look.Fringes(0.18f);
 - **1920s**: Film noir from [cinematic](style-cinematic.md) with `Edges(0.55f, 0.3f)` and 16 to 18 pictures per second. **1970s**: saturation 4, temperature 16, `Split("#7A7060", "#A8864E")`.
 
 ## Video tape
-Weak color that bleeds sideways, lifted blacks, tracking noise. Grade first, then the [VHS and CRT recipe](crt-vhs.md):
+Weak color that bleeds sideways, lifted blacks, tracking noise. Grade first, then the [VHS and CRT recipe](screen-styles.md):
 ```csharp
 look.Tone(Neutral, exposure: 0.2f, temperature: -4, tint: 6, contrast: -6, saturation: -18);
 look.Regions(("#EAE6FF", .05f), ("#FFFFFF", 0), ("#FFF6EE", -.04f));
@@ -34,10 +34,10 @@ The look comes from the assets and the resolution, not from a grade.
 
 | Wish | What makes it |
 | --- | --- |
-| 32-bit console, wobbling polygons | low-poly models, point-filtered 64 to 128 px textures, render height 240, vertex snapping in the material, fog that ends at 20 to 40 m, [dither to 5 bits](pixel-palette.md) |
+| 32-bit console, wobbling polygons | low-poly models, point-filtered 64 to 128 px textures, render height 240, vertex snapping in the material, fog that ends at 20 to 40 m, [dither to 5 bits](screen-styles.md) |
 | 16-bit pixel art | one pixel grid for all sprites, a fixed palette, nearest upscaling by whole numbers |
-| Handheld with four colors | [palette](pixel-palette.md) with four steps by brightness |
-| Old monitor on top | [CRT](crt-vhs.md) at output resolution, after the upscale |
+| Handheld with four colors | [palette](screen-styles.md) with four steps by brightness |
+| Old monitor on top | [CRT](screen-styles.md) at output resolution, after the upscale |
 
 Leave out bloom, grain and tone mapping when the palette must be exact: all three create new colors.
 

@@ -1,19 +1,31 @@
-# Keep feedback readable and user-adjustable
+# Comfort, visibility, options
 
-Unity 6.7. Use post-processing to communicate a state without making that state depend solely on blur, hue, flashing or camera motion. This applies across genres and display sizes.
+Unity 6.7. An effect must not be the only sign of something, and players must be able to switch off what makes them sick.
 
-Expose meaningful user controls: motion blur, camera/screen distortion, chromatic aberration, vignette strength, grain and flash intensity as appropriate. A reduced-effects mode can retain a stable outline/icon/short color shift while reducing image motion and rapid contrast changes. Persist settings and apply them to both built-in and custom paths.
+**Options to offer** (each a slider or switch, saved, applied at once)
 
-**Envelopes:** bounded attack/release, restrained peak, explicit cooldown/retrigger policy. A rapid repeated white flash can remain aggressive even at low per-event duration. Do not present an arbitrary frequency/intensity tuple as a universal accessibility guarantee. Use project testing and relevant accessibility guidance with representative players/devices.
+| Option | Acts on |
+| --- | --- |
+| Screen shake, camera effects | shake, field of view kick, zoom blur, screen waves |
+| Motion blur | Motion Blur intensity 0 |
+| Flashes | exposure peaks, white flashes, lightning: 30 % strength instead of off |
+| Lens effects | grain, fringes, distortion, lens dirt |
+| Depth of field | in play; cutscenes may keep it |
+| Damage effect strength | 40 to 100 %; never 0 without another sign |
+| Brightness | Post Exposure -0.5 to +0.8, with a test picture |
 
-**Readability checks:** grayscale/color-vision alternatives, important object contrast, text/UI sharpness, peripheral navigation, target acquisition, low-health/dark-scene visibility and small-screen output. Keep semantic colors recognizable through grades/thermal palettes; use shapes/icons/patterns as redundant cues.
+Simple way: one component that multiplies the weights of the event Volumes by the option.
 
-**Camera comfort:** global warps/zoom/radial blur, horizon motion, full-screen oscillation and XR image shifts need deliberate restraint. Screen-space discomfort is not fixed solely by turning down Bloom. A local world effect, edge-only mask or UI overlay can preserve the intended signal with less image motion. [Camera/UI](camera-ui.md), [distortion](distortion.md).
+**Flashing**: no more than three strong light changes per second, and no saturated red flashing over large parts of the screen. This is the usual limit in accessibility guidelines (WCAG 2.3.1); it is no medical guarantee. Lightning: one bright flash and a weak second one.
 
-**Gameplay:** hit stop/time slow can suspend scaled-time animation; use the intended clock so feedback can fade/rest. Fullscreen darkness/blur should not erase a necessary defensive input cue. Per-player effects and settings must remain isolated in split screen; a shared global Volume can violate that expectation.
+**Motion sickness**, worst first: slow waves over the whole screen, moving horizon, zoom blur during normal walking, field of view changes, motion blur at low frame rates. Safer: only the border changes, short (under 0.5 s), middle still. In VR: no screen distortion, no camera shake, no Depth of Field, no lens effects.
 
-Test each option at zero and maximum, alongside overlapping gameplay effects and menu transitions. Verify effects return to neutral after disable/re-enable, pooling, scene changes and camera cuts. Include actual players/artwork in acceptance; simple fixture screenshots only establish mechanism behavior. [Lifetimes](effect-lifecycles.md), [validation](validation.md).
+**Seen by everyone**
+- Red and green look alike to about one in twelve men. Damage = red **and** dark **and** from the border; healing = light **and** upward. Enemies and clues in vision modes: outline shape or icon as well.
+- Check in gray: Saturation -100. What you cannot find now, many players cannot find.
+- Dark looks: the darkest walkable place needs shapes on a normal monitor in a lit room. Nearly black under 10 % of the picture in play.
+- Text never lies on the raw picture: plate or outline.
 
-Performance settings and comfort/readability settings can overlap, but are different product decisions. Reuse [existing platform guidance](../post-processing/postfx-platforms.md) for graphics constraints without inventing blanket device budgets.
+**Long play**: grain above 0.4, permanent fringes, permanent vignette above 0.4 and constant pulsing tire. After two seconds bring a state effect down to half.
 
-Sources: [Unity effect reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list), [composition](composition.md). Numeric values elsewhere are labeled artistic starts, not medical/safety thresholds.
+Test with somebody who did not make the effect: "what just happened?" If they do not know, more post does not help; add sound, animation or an icon.

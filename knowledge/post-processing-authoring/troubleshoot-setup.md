@@ -1,25 +1,38 @@
-# Diagnose setup, cameras and resource ownership
+# Nothing happens, or only somewhere: set-up faults
 
-Unity 6.7. Start at the first missing contract; inspect effective camera state, pass order and actual inputs. [Image symptoms](troubleshoot-image.md), [existing diagnosis/tools](../post-processing/postfx-diagnosis.md).
+Unity 6.7 / URP 17.7. Test with one loud value: Saturation -100. Picture wrong instead of missing: [image faults](troubleshoot-image.md).
 
-| Symptom | Diagnostic → corrective action |
+| Symptom | Check in this order |
 | --- | --- |
-| No effect | Check camera post toggle, active renderer, Volume mask/layer/trigger, profile, component active, parameter overrideState and neutral value; debug one obvious override first |
-| Wrong Volume blend | Inspect effective camera stack, priorities, local collider/blend region, weight, same-priority ties and discrete parameter types; [Volume contract](volumes.md) |
-| Wrong camera/player | Check mask/trigger/viewport and global versus per-camera material/history state; separate player ownership |
-| Effect repeated | Count feature instances and processed cameras/events; Base-only isn't final-stack processing; filter/compose deliberately |
-| UI also blurred/graded | Identify UI mode/panel/camera composition; move sharp UI later or use an explicit world capture, not a stronger blur mask |
-| Depth/normal/motion absent | Request the specific input before scheduling; inspect actual event/renderer and contributing geometry; transparent data may be absent |
-| Pink shader | Read compiler messages, target/pipeline tag/includes/pass and build variant; assigned material is not compile success |
-| Black screen | Verify valid source/destination, pass index, shader output, finite math and distinct read/write; debug a pass-through sample first |
-| Render Graph validation | Declare each texture read/write/attachment, avoid same-resource feedback, reject backbuffer sampling, import owned histories in this graph; no retained transient handles |
-| Material/texture leak | Audit repeated Create, replacement, disable, stale-camera histories and Dispose; destroy only owned data |
-| Scene View differs | Match camera-type filtering, Scene View post toggle, trigger/projection/output and intended preview policy |
-| Editor works, build fails | Serialize shader/compute/material references, include runtime variants and inspect Player initialization/logs; Shader.Find in Editor is not inclusion |
-| LUT assigned but inert | Validate N²×N size matches URP asset, nonsRGB 2D format and Contribution/override state; [LUT](lut-authoring.md) |
+| No effect at all | camera Post Processing on; Volume's layer in the camera's Volume Mask; profile assigned; value ticked; Weight above 0; Volume with higher priority overrides it |
+| Everything is on, only weak | value below the [visible step](look-from-a-wish.md); grading mode Low; two Volumes fight |
+| Nothing in the Scene view | Depth of Field, Motion Blur, Lens Distortion and Panini never show there; effects drop-down |
+| Motion Blur missing | only in Play mode; Camera Only and the camera stands still |
+| No glow | HDR off in the URP Asset; nothing brighter than the threshold; Intensity not ticked |
+| Exposure override does nothing | Use Exposure off (Project Settings > Graphics > URP > Lighting); use Post Exposure |
+| LUT does nothing | size, sRGB: [LUT](lut-authoring.md) |
+| Ambient occlusion missing | needs the Renderer Feature **and** the Volume override with Intensity above 0: [set-up](../authoring/post-processing-grading.md) |
+| Local Volume never active | collider missing or not convex, `Collider2D`, Volume Trigger is the camera and the camera stays outside |
+| Look jumps at a Volume's border | Color Curves, LUT, tone mapper cannot blend: [Volumes](volumes.md) |
+| Already colored without any Volume | profile in the URP Asset or Default Volume Profile: [set-up](pipeline-setup.md) |
+| Values gone after reopening the scene | assigned to `volume.profile` in an Editor script instead of `sharedProfile` with a saved asset |
+| Changes stay after Play mode | code changed `sharedProfile` or a material asset |
+| Works in the Editor, not in the build | effects stripped: [runtime profiles](runtime-volumes.md); shader only found by `Shader.Find`: reference it from the feature |
+| Works on PC, not on the phone | that quality level uses another URP Asset or renderer without the feature |
 
-Do not “fix” unknown resource order by turning on Requirements Everything or copying camera color several times. Use Frame Debugger/Render Graph Viewer to identify the actual missing input/order, then request the correct contract. These tools are recommended diagnostic routes; their mention is not a claim that this research ran a Frame Debugger session.
+**Own effect**
 
-Custom templates have a declared camera/output scope; adapt that scope before enabling camera stacks/XR. Defaults cached by the Volume system are not animated profiles. Record exact versions/API, minimal scene, expected outcome and first failing stage. [Validation](validation.md), [existing custom-pass rules](../post-processing/custom-postfx-render-graph.md).
+| Symptom | Cause |
+| --- | --- |
+| Not visible | feature on another renderer than the camera's; shader not assigned; Volume Strength 0; `_Blend` 0 in a graph |
+| Gone when a UI camera is stacked | feature replaces `cameraColor`, or stops unless the camera is the last one: [template](renderer-volume.md) |
+| Black screen | pass reads and writes the same texture; Fetch Color Buffer off; shader error |
+| Pink | shader does not compile, or not made for URP |
+| Runs twice | graph feature runs for every camera of the stack |
+| Depth is empty | Inputs = Depth missing |
+| UI is affected | canvas uses the game camera: [camera and UI](camera-ui.md) |
+| "Create" menu entry not found | Create > **Scripting** > URP Renderer Feature Script |
 
-Sources: [6.7 Full Screen Pass](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass), matching core/URP 17.7 source.
+**See what runs**: Window > Analysis > Render Graph Viewer (passes and textures), Frame Debugger (click through the picture), Window > Analysis > Rendering Debugger > Volume (the final value of each setting and which Volume it came from).
+
+Deeper: [diagnosis](../post-processing/postfx-diagnosis.md), [URP order](../post-processing/urp-post-pipeline.md).

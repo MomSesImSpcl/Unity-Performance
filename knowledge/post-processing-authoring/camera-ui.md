@@ -1,19 +1,31 @@
-# Camera stacks, split screen and UI inclusion
+# UI, several cameras, split screen
 
-Unity 6.7. Specify **which image** an effect owns: one camera's world, a completed stack, one UI subtree, an offscreen capture or the final presentation. Camera.postProcessing and a Full Screen feature are separate activation mechanisms unless custom code deliberately links them.
+Unity 6.7 / URP 17.7. Decide which picture an effect belongs to: the world, one player's view, or everything including the UI.
 
-**URP:** inspect Base/Overlay cameras, active renderer and each post toggle. Camera stacks share intermediate state; applying a feature to every camera can repeat tint/blur. Base-only processing occurs before later Overlay content; it is not automatically a once-at-end whole-stack effect. Use the actual stack order/resolve policy and [existing camera setup](../authoring/cameras-stacking-capture.md).
+**Is the UI affected?**
 
-For custom passes, filter preview/reflection/depth-only cameras and explicit game/Scene View policy. For per-player effects check the camera's Volume stack/mask/trigger, viewport and owned history. A static global material/texture property is not per-camera state. Split-screen pixel offsets use each source/viewport dimensions rather than assuming one full-screen camera.
+| UI | Affected by post |
+| --- | --- |
+| Canvas Screen Space - Overlay | no: drawn at the very end |
+| Canvas Screen Space - Camera, on the game camera | yes: graded, blurred, distorted |
+| Canvas World Space | yes, belongs to the world |
+| UI Toolkit panel, Screen Space Overlay | no |
+| Anything on an Overlay camera above the game camera | no, if Post Processing is off on that camera |
 
-**UI choices:** Screen Space Overlay Canvas usually renders after camera post; Screen Space Camera and World Space UI can be in the processed image depending on order. Overlay cameras may deliberately supply sharp UI later. UI Toolkit panel composition/backdrop filters have their own integration; don't assume all UI is exempt. [UI filter guidance](../ui/ui-toolkit-filters-materials.md).
+**Sharp UI with a UI camera**: game camera = Base, Post Processing **on**; UI camera = Overlay in its stack, Post Processing **off**. The manual advises to switch post on only at the last camera of a stack: that is right if the UI should get the same grade, wrong if it should stay clean.
 
-**Blurred menu:** capture/blur world before drawing sharp menu text; freeze it only if the desired background is static. A panel-only blur needs the correct behind-panel source and clip mask, not a generic Scene Color read from an Overlay Canvas. Prevent a capture sampling itself. [Menu recipe](../post-processing-recipes/menu-blur.md).
+- With post on at both cameras the picture is graded twice: too dark, too colorful.
+- An own effect must not run again for each Overlay camera: the [template](renderer-volume.md) runs for Base cameras only. Full Screen Pass Renderer Feature runs for all: give the UI camera another renderer without it.
+- Volumes: the Overlay camera has its own Volume Mask.
 
-**Selective bloom:** an HDR object can bloom in the world pass, while sharp UI renders later. True per-object bloom often needs an emission/ID mask or separate buffer/controlled render path; a luminance threshold cannot distinguish equal-brightness objects by identity. [Mask inputs](masks-inputs.md), [glow recipe](../post-processing-recipes/cinema-glow.md).
+**3D object in front of the grade** (weapon, hero, item): own layer, Overlay camera with post off. It then ignores the fog and light mood of the post too; tint its light to match.
 
-Capture transitions need old/new images with matching dimensions, color/output domain, alpha and UV orientation. Avoid rendering the full world twice just to draw a previously captured texture. Handle resize, camera changes and cancellation lifetimes. [Transitions](../post-processing-recipes/transitions.md).
+**Split screen**: each player's camera gets its own layer for feedback Volumes in the Volume Mask, plus the shared layer with the base look. `Shader.SetGlobalVector` and material values are the same for all players: pass them through the Volume, or set them in `RenderPipelineManager.beginCameraRendering` for that camera. `uv` runs from 0 to 1 per view.
 
-Test a labeled world object, transparent object and UI text, then identify which layers each effect changes. Verify stacked cameras, split-screen player isolation, render textures, editor Scene View and build inclusion. [Existing architecture](../post-processing/postfx-architecture.md).
+**Mini map, portrait, security camera** (Render Texture): own camera; Post Processing off there, or its own renderer. The Volume Mask decides whether it gets the world's look. The texture is already tone mapped if post was on; do not grade it again on screen.
 
-Sources: [6.7 camera stacking](https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/multiple/camera-stacking-concepts), [Full Screen Pass](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass).
+**Screenshot or frozen background**: capture at the end of the frame (`WaitForEndOfFrame`), hide the UI before. [Menu blur](../post-processing-recipes/menu-blur.md), [transitions](../post-processing-recipes/transitions.md).
+
+**Scene view**: shows most effects if the effects drop-down has Post Processing on; Motion Blur, Depth of Field, Lens Distortion and Panini never.
+
+Camera set-up in steps: [stacking and captures](../authoring/cameras-stacking-capture.md). UI Toolkit filters: [filters](../ui/ui-toolkit-filters-materials.md). Cost of a second camera: [URP pipeline](../post-processing/urp-post-pipeline.md).

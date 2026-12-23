@@ -1,19 +1,44 @@
-# Event envelopes, overlap and owned resources
+# Effects that start and end: curves, overlap, clean end
 
-Unity 6.7. Separate effect state from the visual formula. One owner resolves requests for a player/camera; profiles/materials do not provide gameplay arbitration on their own.
+Unity 6.7 / URP 17.7. A one-second effect with a good curve beats a strong one that is just switched.
 
-**Envelope:** event age → attack/hold/release → bounded strength. For attack duration a>0 use smoothstep(0,a,age); release uses `1-smoothstep(start,end,age)` with start<end. Zero durations need explicit immediate transitions. A pulse `sin(pi*saturate(age/duration))` returns neutral at both ends. Use a monotonic bounded event clock and choose scaled versus unscaled time deliberately.
+**Shape**: up fast, hold short, down slow. Reaction to the player (hit, dash): up in 0.02 to 0.05 s. State (poison, underwater): 0.3 s. Mood (new area): 1.5 to 3 s.
 
-**Overlap policy:** decide per effect: refresh duration, strongest wins, additive with clamp, or priority winner. A new poison effect should not be erased when an older damage coroutine restores a captured profile snapshot. Keep separate state channels for environment/base/feedback and combine them once. For a handful of event types, a small fixed set/state machine suffices; no generic effect framework is implied.
+```csharp
+// strength 0..1 of a one-shot
+static float Envelope(float age, float up, float hold, float down)
+{
+    if (age < up) return age / up;
+    float t = Mathf.Clamp01((age - up - hold) / down);
+    return (1f - t) * (1f - t);
+}
+```
+Pulse that starts and ends at 0: `Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / length))`.
 
-**Borrowed state:** record the exact original parameter value and overrideState; restore on normal completion, cancellation, disable, scene unload and pooled reuse. Only restore what the owner changed. For dedicated feedback Volumes, set weight to exact zero and clear event state instead of altering the base look. [Runtime setup](runtime-volumes.md).
+**Clock**: hit, menu and slow-motion effects use `Time.unscaledDeltaTime`; weather and states that should stop in pause use `Time.deltaTime`.
 
-**Ownership table:** own runtime-created profiles/components/materials/RenderTextures/RTHandles; release them at teardown or replacement. A profile holds component ScriptableObjects; destroy only components created/cloned for that owned profile. Shared assets/default profiles belong to the project. Detach references before destruction and avoid leaving disabled camera histories cached forever. [Temporal resources](temporal-history.md).
+**The same effect again while it runs**: restart the age but never jump down: `strength = Mathf.Max(current, Envelope(age, ...))`. Ten hits per second must not flash ten times.
 
-Renderer feature Create can run repeatedly in the Editor; material/pass setup must be idempotent and Dispose null-safe. Cache property IDs and stable references; when pass recording defers execution, capture parameter values in pass data or a distinct property block rather than reading a later-mutated Volume/material. [Renderer/Volume integration](renderer-volume.md).
+**Different effects together**
 
-**Animation examples:** damage short attack/release; low-health sustained value driven by a smoothed health fraction; underwater blend from camera-water membership; pause-menu blur often freezes a capture, so its timeline must progress independently of game time. Frame history and actual gameplay rewind are separate state.
+| Combination | Rule |
+| --- | --- |
+| Two hits | the stronger one |
+| Low health + hit | own Volumes, or `max`; never add |
+| Poison + frost | own Volume each; higher priority wins |
+| Slow motion + damage | both; they use different settings |
+| Anything + pause | pause last, priority 200 |
+| Cutscene | fade all player effects to 0 before it starts |
 
-Verify repeat trigger, overlapping requests, interrupted fade, pause/unpause, pooled reuse, multiple cameras, domain reload settings and resource recreation. Test neutral output after cleanup, not just that the object disappeared from the Inspector. [Accessibility](accessibility.md), [existing resource rules](../shaders/shader-correctness.md).
+**Never "save the old value, change it, put it back"**: with two effects at once the wrong value stays forever. Give each effect its own Volume and move only its weight: [from code](runtime-volumes.md).
 
-Sources: core 17.7 Volume/VolumeProfile; [existing custom-pass lifecycle](../post-processing/custom-postfx-render-graph.md).
+**Clean end**, for every effect:
+- exactly 0 at the end (`MoveTowards`, not `Lerp(x, 0, 0.1f)`, which never arrives and keeps the pass running),
+- reset in `OnDisable`: death, scene change, disabled object, object pool,
+- global shader values (`_Event`) belong to nobody: whoever sets them sets them back,
+- own materials, textures and profiles: `Destroy` in `OnDestroy`, `CoreUtils.Destroy` in renderer features,
+- `Create()` of a renderer feature runs many times in the Editor: check before creating again.
+
+**Domain Reload off** (Enter Play Mode options): static fields keep the last strength; reset them with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`.
+
+Test: trigger twice in 0.1 s; pause in the middle; die in the middle; load a scene in the middle. After each one the picture must be neutral.

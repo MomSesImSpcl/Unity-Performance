@@ -1,27 +1,49 @@
-# Diagnose color, geometry, edges and temporal artifacts
+# The picture looks wrong
 
-Unity 6.7. Render intermediate UV/depth/mask/normal/color views; compare a neutral pass-through before adding more effects. [Setup faults](troubleshoot-setup.md).
+Unity 6.7 / URP 17.7. Switch overrides off one by one until the fault goes; then this table. Nothing visible at all: [set-up faults](troubleshoot-setup.md).
 
-| Symptom | Inspect → correction |
+**Colors and light**
+
+| You see | Cause and fix |
 | --- | --- |
-| Washed-out image | Working/output domain, double gamma/tonemap, exposure, grade/LUT import; restore neutral reference before adding contrast |
-| HDR clipped/oversaturated | Target format, early Saturate, tonemapper/gamut/output path and bright source values; inspect HDR/primary ramps |
-| Color banding | Locate first damaged intermediate/LUT, compression/precision and final output quantization; final dithering cannot undo earlier clipping |
-| Bloom on wrong objects | Threshold selects luminance, not identity; use emission/ID mask or owned separate source; inspect source before bloom |
-| Upside-down/wrong region | Source UV scale/bias/orientation, target viewport and eye; don't apply a second projection divide |
-| Wrong orthographic depth | Perspective-only conversion, raw/NDC/reversed-Z mismatch; use [projection-correct reconstruction](depth-world.md) |
-| Resolution-dependent blur/lines | Offset units and actual input size, logical versus display grid; normalize filter/shape width in declared units |
-| Outline noise/halos | Depth/normal decode, texture edges, thresholds, missing IDs, interpolation/filtering; inspect source neighborhood |
-| Foreground pulled by distortion | Source contains foreground, invalid UVs, no rejection/overscan; fade/reject, acknowledge missing hidden data |
-| Transparent objects wrong | Their color/depth/normals/motion may be absent at capture time; choose a different render path or explicit contribution |
-| Ghosts/smears | History validity, vector sign/units/jitter, cuts, disocclusion and shared-camera histories; reset/reject before increasing blend |
-| Distortion jitters | Random seed/time precision, event reprojection and changing resolution; stable bounded phase/coordinates |
-| XR half-screen/one-eye faults | Texture dimension/slices, stereo matrices/UV helpers and viewport; macro presence is not device validation |
+| Gray, washed out | fog or bloom threshold too low; blacks lifted; color texture imported without sRGB. Not: more saturation |
+| Dark areas are black holes | Contrast above 15, ACES without more exposure; ambient light too low |
+| Lamps, fire, crystals gray or white | emission too high for its color: 2 to 3 plus bloom Tint: [glow](../post-processing-recipes/cinema-glow.md) |
+| Everything glows | threshold below 0.9, or scene too bright |
+| Bright areas flat, without shape | tone mapper None; Grading Mode Low Dynamic Range |
+| Whole picture has one tint | White Balance used for style: Split Toning instead |
+| Rings, steps in sky or fog | camera Dithering on, grain 0.15; HDR precision 64 bit in the URP Asset if they are in the glow |
+| Skin orange or green | hue curves hit the skin (hue 0.05 to 0.1) |
+| Red vignette is gray | saturation is applied after the vignette |
+| Colors change where two areas meet | two graded Volumes with the same priority |
+| Palette effect shows wrong colors | runs before post, or rounds linear values: [formulas](color-math.md) |
 
-For dynamic resolution distinguish allocated texture size, active viewport, render size and output/upscaled size. History resize policy and pixel-width masks must follow the correct one. A blur kernel normalized for 1080p display pixels may be wrong on a quarter-resolution source.
+**Shapes**
 
-Use a constant image for filter energy, an impulse for spread, colored corners for UVs, known-distance planes for depth, a gray/primary/HDR ramp for grading and a known frame sequence for history. A changed-pixel count or assigned property alone cannot establish correctness. [Validation](validation.md).
+| You see | Cause and fix |
+| --- | --- |
+| Circles are eggs | not corrected for the aspect: `Centered(uv)` |
+| Shockwave sucks inward | sign: [distortion](distortion.md) |
+| Picture folds or tears | shift too strong for its width |
+| Warp moves in steps | URP Sample Buffer node does not filter: [graph](fullscreen-graph.md) |
+| Stretched pixels at the border | shift reads outside: zoom in 3 % |
+| Halo around the hero | blur or distortion takes pixels from the hero: compare depth |
+| Hero is blurred | focus distance wrong; hero transparent, so without depth |
+| Glass, hair, particles too sharp or without fog | they write no depth |
+| Dirty dark seams around objects | ambient occlusion radius above 1 m, intensity above 1.5 |
+| Black squares that grow | NaN from a material: Stop NaNs on the camera, then find it |
 
-For performance diagnosis follow the existing [post-processing diagnosis](../post-processing/postfx-diagnosis.md), [sampling](../shaders/texture-sampling.md) and [grading](../post-processing/color-grading-tonemapping.md) topics; this table addresses visible construction faults.
+**Time**
 
-Sources: existing post-processing findings, installed URP/core 17.7 source and [Unity custom-effect reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/with-volume).
+| You see | Cause and fix |
+| --- | --- |
+| Flickering bright points | Bloom Clamp 20 to 50, High Quality Filtering; fewer sparkles |
+| Pattern swims over things | pattern in world space, or fixed to virtual pixels |
+| Old picture shines through | history not reset at a cut: [history](temporal-history.md) |
+| Flash when an effect starts | strength jumps, or first frame uses an empty texture |
+| Never quite ends | `Lerp` toward 0: use `MoveTowards` |
+| Different at 30 and 120 fps | fade per frame instead of per second |
+
+**Only on some screens**: finer or coarser at 4K = sizes in screen pixels instead of 1080p pixels; stretched in portrait or 21:9 = aspect; too dark on others' monitors = brightness option.
+
+Noise and precision: [diagnosis](../post-processing/postfx-diagnosis.md). Speed: [post-processing performance](../post-processing/INDEX.md).

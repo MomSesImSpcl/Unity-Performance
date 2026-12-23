@@ -32,6 +32,6 @@ look.Glow(threshold: 1.1f, intensity: 0.3f, scatter: 0.6f, tint: "#FFFFFF");
 - Neon grass: lower the .25 key to .5. Flat: contrast 20.
 - The style lives in models and toon materials; the grade only cleans up.
 
-**Pastel**: Vibrant cartoon with contrast -8, saturation 6, `Regions(("#E8E4FF", .04f), ("#FFF6F2", .02f), ("#FFFFFF", 0))`. **Anime**: Vibrant cartoon with [ink lines](illustration.md), a painted sky and two hard light steps in the material. **Comic**: add [halftone](illustration.md).
+**Pastel**: Vibrant cartoon with contrast -8, saturation 6, `Regions(("#E8E4FF", .04f), ("#FFF6F2", .02f), ("#FFFFFF", 0))`. **Anime**: Vibrant cartoon with [ink lines](screen-styles.md), a painted sky and two hard light steps in the material. **Comic**: add [halftone](screen-styles.md).
 
 Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).

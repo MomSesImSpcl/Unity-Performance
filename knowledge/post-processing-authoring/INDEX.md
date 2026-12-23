@@ -1,34 +1,31 @@
-# Post-processing creation and use
+# Create and set up post-processing: grading, glow, blur, own screen effects
 
-Unity 6.7. Open one matching topic and [recipe](../post-processing-recipes/INDEX.md). General across game/art styles; [existing algorithms/performance](../post-processing/INDEX.md) stay authoritative. Native [evidence](../../research/post-processing-authoring/validation.md).
+Unity 6.7 / URP 17.7. Ready looks and effects: [recipes](../post-processing-recipes/INDEX.md). Slow frame: [performance](../post-processing/INDEX.md).
 
-- [Workflow](workflow.md): choose cues and scene prerequisites
-- [Pipeline setup](pipeline-setup.md): URP/HDRP/Built-In/custom SRP
-- [Volumes](volumes.md): layers, triggers, priorities, blending
-- [Runtime profiles](runtime-volumes.md): create, clone, override, restore
-- [Lifetimes](effect-lifecycles.md): envelopes, overlap, cleanup
-- [Camera/UI](camera-ui.md): stacks, split screen, captures
-- [2D/orthographic](2d-orthographic.md): renderer, pixels, depth
-- [Color science](color-science.md): domains, gamut, display
-- [Grading workflow](grading-workflow.md): exposure, palette, readability
-- [LUT authoring](lut-authoring.md): strip, import, transitions
-- [Bloom/flares](builtin-bloom-flares.md): glow, dirt, bright source
-- [DoF/motion](builtin-dof-motion.md): focus, bokeh, velocities
-- [Lens](builtin-lens.md): vignette, grain, CA, warp, Panini
-- [Color tools](builtin-color-tools.md): curves, mixer, lift, split
-- [Tone/exposure](tone-exposure.md): Neutral, ACES, AgX, HDR
-- [Fullscreen Graph](fullscreen-graph.md): exact nodes/settings
-- [Fullscreen HLSL](fullscreen-hlsl.md): complete original template
-- [Renderer/Volume](renderer-volume.md): tested bridge and scope
-- [Masks/inputs](masks-inputs.md): source, depth, normals, IDs
-- [Depth/world](depth-world.md): reconstruction, reversed-Z
-- [Color math](color-math.md): ramps, palettes, thresholds
-- [Spatial filters](spatial-filters.md): neighbors, edges, normalization
-- [Distortion](distortion.md): screen/world rings, borders
-- [Temporal history](temporal-history.md): per-camera state, reset
-- [Compute](compute.md): kernels, metering, resources
-- [Composition](composition.md): combine cues coherently
-- [Accessibility](accessibility.md): intensity, comfort, redundant cues
-- [Setup faults](troubleshoot-setup.md): camera, Volume, graph, build
-- [Image faults](troubleshoot-image.md): color, UV, depth, ghosts
-- [Validation](validation.md): compile, output, visual/device levels
+**Make it look good**
+- [Steps from wish to finished picture](workflow.md)
+- [A mood without a recipe; which values are visible](look-from-a-wish.md)
+- [Take a picture, look, correct](validation.md)
+
+**Built-in effects**
+- [Switch it on, camera, HDR, Editor script](pipeline-setup.md)
+- [Base look, places, blending](volumes.md); [change from code, missing in the build](runtime-volumes.md)
+- [Color, warm and cold, black and white, one color](builtin-color-tools.md); [LUT from Photoshop](lut-authoring.md)
+- [Too dark, too bright, tone mapper, HDR](tone-exposure.md)
+- [Bloom, lens flare](builtin-bloom-flares.md)
+- [Vignette, grain, fringes, distortion](builtin-lens.md)
+- [Blurry background, motion blur](builtin-dof-motion.md)
+
+**Own effects**
+- [Shader, Volume and feature to copy](renderer-volume.md); [with Shader Graph](fullscreen-graph.md)
+- [Only a part of the picture](masks-inputs.md); [distance, height, fog](depth-world.md)
+- [Color formulas](color-math.md); [blur, sharpen, edges](spatial-filters.md)
+- [Bend the picture](distortion.md)
+- [Previous frame](temporal-history.md); [compute shader](compute.md)
+
+**In the game**
+- [UI stays sharp, several cameras, split screen](camera-ui.md); [2D games](2d-orthographic.md)
+- [Start, overlap, clean end](effect-lifecycles.md); [options, sickness, color blindness](accessibility.md)
+
+**Something is wrong**
+- [Nothing happens](troubleshoot-setup.md); [picture looks wrong](troubleshoot-image.md)

@@ -30,7 +30,7 @@ float height = position.y;
 | You see | Cause |
 | --- | --- |
 | Grid moves with the camera | wrong matrix, or the effect runs in another camera than the depth |
-| All white or black | Depth missing in Inputs; or MSAA depth not copied: turn on Depth Texture in the URP Asset |
+| All white or black | Depth missing in Inputs of the feature |
 | Upside down | uv flipped by hand; the template does not need that |
 | Glass has the fog of the wall behind it | transparent things write no depth; fog in their material |
 | Bands far away | near clip plane too small: 0.1 to 0.3 instead of 0.01 |

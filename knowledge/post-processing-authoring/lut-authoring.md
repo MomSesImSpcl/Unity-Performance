@@ -1,19 +1,38 @@
-# Create, import and transition color lookup tables
+# Color grade from an image editor (LUT)
 
-Unity 6.7 / URP 17.7. Separate URP's internally baked grading LUT from the user **Color Lookup** texture. A custom LogC/HDR LUT or an HDRP external LUT has a different domain/format contract.
+Unity 6.7 / URP 17.7. Take a LUT when a colorist works in Photoshop, Affinity, Krita or Resolve. Otherwise the [built-in tools](builtin-color-tools.md) are easier to change and blend between places.
 
-**URP user strip:** choose N matching the active URP Asset Color Grading LUT Size. Texture dimensions **N² × N**, e.g. N=32 gives 1024×32. For integer r,g,b in [0,N-1], put RGB `(r,g,b)/(N-1)` at texel `(r+b*N,g)` using Unity's bottom-up pixel convention. External image editors may display rows top-down; verify orientation with a neutral identity table and colored ramps.
+**Steps**
+1. Set tone mapper and exposure first; they stay as they are. All other grading overrides **off**: they would be applied a second time (in Low Dynamic Range grading they even run after the LUT).
+2. Take a screenshot of two or three typical places (Play mode, `ScreenCapture`), including gray, skin, the darkest corner.
+3. Make the neutral strip (below) with the size of URP Asset > Post-processing > LUT Size, normally 32: a picture of **1024 × 32**.
+4. Grade the screenshot with global color layers only: curves, levels, hue and saturation, selective color, gradient map. No blur, no masks, no vignette, no grain.
+5. Copy the layers onto the neutral strip, save as PNG, same size, no color profile conversion.
+6. Import: **sRGB off**, Compression None, Generate Mipmaps off, Wrap Clamp, Filter Bilinear.
+7. Volume > **Color Lookup**: Lookup Texture, Contribution 1. Start around 0.7 if it looks heavy.
 
-**Import:** sRGB (Color Texture) **off**, Compression None, no mipmaps, Clamp; preserve full dimensions with sufficient Max Size. Bilinear filtering is appropriate to strip interpolation. URP validates height N, width N², 2D dimension and nonsRGB format. Assign Color Lookup.texture, override it and Contribution; test Contribution=1 with the neutral table first. A mismatched table can be silently inactive.
+**Neutral strip** (Editor script):
+```csharp
+int n = 32;
+var strip = new Texture2D(n * n, n, TextureFormat.RGB24, false, true);
+for (int b = 0; b < n; b++) for (int g = 0; g < n; g++) for (int r = 0; r < n; r++)
+    strip.SetPixel(r + b * n, g, new Color(r, g, b) / (n - 1));
+System.IO.File.WriteAllBytes("Assets/Looks/Neutral.png", strip.EncodeToPNG());
+AssetDatabase.Refresh();
+```
 
-**Grade:** capture a representative image through the intended display/tone workflow, create only global pointwise color adjustments, apply those transforms to the neutral strip and save without resizing/color-profile surprises. Curves, channel mixing and palette transforms can fit; blur, grain, local brush edits and vignette cannot be represented by an RGB-only lookup. A LUT is not a screenshot containing the desired mood.
+**Check**: the neutral strip at Contribution 1 must change nothing.
 
-**Domain:** nonsRGB import keeps numeric table entries intact; it does not mean the user table automatically maps scene-linear HDR radiance. URP's ordinary SDR Color Lookup path converts around its user lookup in sRGB-like color coordinates. Consult the selected output path before supplying a log/ACES LUT. Avoid baking tone mapping twice. [Color science](color-science.md), [existing LUT pipeline](../post-processing/color-grading-tonemapping.md).
+| You see | Cause |
+| --- | --- |
+| No effect at all | size does not match LUT Size, or sRGB is on: URP then ignores it silently |
+| Neutral strip changes the picture | compression, mipmaps, sRGB or a resized file |
+| Colors turned around, green and dark swapped | strip upside down: green must rise from bottom to top |
+| Bands in skies | curves too steep; grade softer, camera Dithering on |
+| Bright lamps all look the same | the LUT gets the picture after tone mapping, 0 to 1; more range there is not possible |
 
-**Transitions:** TextureParameter selects a texture rather than interpolating its texels. Weight-blending two Volumes with different LUTs does not produce a smooth two-LUT crossfade. Prefer numeric grading parameters; or fade Contribution to zero, switch, then fade up. A true custom crossfade samples both LUTs with the same domain/neutral conventions and lerps their outputs.
+**Changing between places**: LUT textures jump. Fade Contribution to 0, change, fade up; or use built-in tools for the places and one LUT for the whole game.
 
-Runtime owns generated Texture2D/RenderTexture data and its lifetime; Editor asset generation records exact settings/path and preserves existing owned asset GUIDs. Cache references; don't regenerate a table every frame merely to animate a blend. [Runtime](runtime-volumes.md).
+`.cube` files from Resolve: convert to a strip, or read them with a small importer; URP does not take them. HDRP has its own LUT format.
 
-Verify neutral A/B, gray/color ramps, dark gradients, intended HDR highlights, import dimensions/format and transition endpoints. A vertical flip, gamma decode or compressed table can corrupt colors even when the asset is assigned. [Existing banding diagnosis](../post-processing/color-grading-tonemapping.md).
-
-Sources: [6.7 Color Lookup](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/color-lookup), URP 17.7 ColorLookup.cs and PostProcessing/Common.hlsl.
+How URP bakes its own LUT, precision, cost: [grading](../post-processing/color-grading-tonemapping.md).

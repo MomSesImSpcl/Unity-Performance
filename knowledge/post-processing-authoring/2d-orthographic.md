@@ -1,17 +1,30 @@
-# Post-processing for 2D and orthographic games
+# Post-processing in 2D games
 
-Unity 6.7 / URP 17.7. A 2D game can use a 2D or Universal Renderer; establish which. Orthographic projection and SpriteRenderer are separate properties. Volumes still use 3D colliders/trigger space, even when gameplay physics is 2D.
+Unity 6.7 / URP 17.7, 2D Renderer. Grading, bloom, vignette, grain, fringes and lens distortion work as in 3D.
 
-**Setup:** enable camera Post Processing **and Renderer2D Data post-processing inclusion/data**, select Volume mask/layer and add a base profile. Bare CreateInstance<Renderer2DData> leaves its post data null; use the supported Editor creation/toggle or a version-checked Editor generator. Bloom needs appropriate sprite emission/HDR output. Unlit sprites may lack 3D normals/motion. Sprite alpha/sorting remains a renderer contract.
+**Set-up**: camera Post Processing on (off in the 2D template), HDR on in the URP Asset, Global Volume. A Renderer 2D Data asset made by code has no post data: create it in the Editor (Create > Rendering > URP 2D Renderer), or set `m_PostProcessData` through `SerializedObject`.
 
-**Projection:** perspective eye depth formulas involving reciprocal Z do not universally linearize orthographic depth. Use a versioned orthographic-aware conversion or reconstruct world/view position through the correct inverse view-projection and API depth convention. [Depth/world](depth-world.md). Rays vary in origin and share a direction; treating them as one perspective pinhole bends fog/scanner distances.
+| Not available in the 2D Renderer | Instead |
+| --- | --- |
+| Depth of Field (orthographic: wrong result) | blur the background sprites beforehand, or a parallax layer with less contrast and lighter color |
+| Motion Blur Camera And Objects, TAA | stretched sprites, trails |
+| Opaque Texture, Scene Color | Renderer 2D Data > **Camera Sorting Layer Texture**: choose the last layer it contains; in shaders `_CameraSortingLayerTexture` |
+| Normal, Motion inputs | normal maps of the sprites for 2D lights |
+| Depth input | only with Depth/Stencil Buffer on, and sprites normally write none: use screen position masks |
 
-**Pixel art:** choose logical resolution, pixels-per-unit, camera pixel alignment, render scale, upscale filtering and final output resolution as one contract. Apply pixel/palette/dither before nearest upscale when patterns should align to logical pixels; apply display CRT masks at output resolution when they represent the display. Fractional camera movement/resizing can shimmer even with Point-filtered textures. [Pixel recipe](../post-processing-recipes/pixel-palette.md).
+**Depth without depth**: far layers brighter, bluer, less saturated, less contrast (set as sprite color or per layer material); near layers dark. This does more than any fog effect.
 
-**Effect choice:** color grades/vignette/grain can work without depth; selective masks/classification require an explicit source; DoF in a layered orthographic scene is often a designed depth/mask blur rather than a photographic lens simulation. A universal 3D SSAO/SSR setup is not automatically supported in the 2D Renderer. [Existing 2D platform constraints](../post-processing/postfx-platforms.md).
+**Glow**: sprites reach at most 1. For glow use an Emission in the sprite shader or a 2D light with intensity above 1, HDR on, bloom threshold 1. Threshold below 0.9 makes white clothes glow.
 
-UI after the world can remain sharp and ungraded; world labels may intentionally inherit the grade. A pause capture must include the intended world layers and exclude menu text. Sprite trails/afterimages that follow one actor are often better produced by actor geometry/history than a full-screen accumulation that drags the entire background.
+**Own effects**: the [PostEffect template](renderer-volume.md) works in the 2D Renderer. Injection: Before or After Rendering Post Processing. Earlier points run before anything is drawn, and the sprites cover the result. `WorldPosition` needs depth; use `Centered(uv)` or convert: world x = camera x + (uv.x - 0.5) × 2 × orthographicSize × aspect.
 
-Verify orthographic near/far changes, layer depths, transparent sprites absent from depth, 2D lights/emission, SpriteMask, logical/output resolution changes and UI text. Screen glow is not a substitute for lighting or emissive sprite material configuration. [2D authoring](../2d/2d-art-pipeline.md), [camera/UI](camera-ui.md).
+**Pixel art**
+- Order: game in small resolution, palette or dither, enlargement with nearest neighbor, then CRT lines at screen resolution. [Pixel Perfect Camera, sizes](../shader-recipes/retro.md).
+- Bloom, vignette and fringes at full resolution destroy the pixel look. Either let them run at the small resolution, or keep them very weak.
+- Grain finer than a pixel of the art looks like dirt.
 
-Sources: [6.7 setup](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/add-post-processing), [depth/correctness authority](../shaders/shader-correctness.md).
+**Local Volumes** need 3D box colliders that reach the camera's z position; `Collider2D` does nothing. Set the camera's Volume Trigger to the player and give the collider enough depth.
+
+**UI**: canvas Screen Space - Overlay stays untouched. Sprites as UI: own Overlay camera: [camera and UI](camera-ui.md).
+
+Looks that fit 2D: [cozy, cartoon](../post-processing-recipes/style-cozy-cartoon.md), [palette and print](../post-processing-recipes/screen-styles.md), [old consoles](../post-processing-recipes/style-retro.md). Leave out their `Scene` line and tint 2D Global Light instead. Art set-up: [2D pipeline](../2d/2d-art-pipeline.md).

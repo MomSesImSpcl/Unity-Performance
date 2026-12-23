@@ -35,6 +35,6 @@ look.Edges(0.18f, 0.6f, "#0A1A2A");
 - Looks like winter: temperature -4. Milky: contrast 30.
 - Displays and holograms are materials, not post: [scanner and vision modes](vision.md) are the full-screen part.
 
-**Retro future**: Clean science fiction with temperature 14, `Split("#7A6E8C", "#B08A5A")`, saturation 6; screens get [CRT lines](crt-vhs.md).
+**Retro future**: Clean science fiction with temperature 14, `Split("#7A6E8C", "#B08A5A")`, saturation 6; screens get [CRT lines](screen-styles.md).
 
 Values are artistic starts, rendered on one test courtyard; [what was checked](../../research/post-processing-authoring/coverage.md).
