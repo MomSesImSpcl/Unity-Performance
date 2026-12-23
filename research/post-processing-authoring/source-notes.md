@@ -18,7 +18,7 @@ Source retrieval and selected-section review are distinct. [Inventory](sources.m
 
 ## Selected official and external Graph structures
 
-Read-only concatenated-JSON parsing follows GraphData node/edge references and active targets/subtargets, excluding orphan records. This is research inspection, not a supported arbitrary Graph generator API. [Seven summaries](sample-structures.json).
+Read-only concatenated-JSON parsing follows GraphData node/edge references and active targets/subtargets, excluding orphan records. This is research inspection, not a supported arbitrary Graph generator API. The summaries were not kept in the repository.
 
 - Official ProductionReady PostProcess: HalfTone 38 nodes/46 edges; EdgeDetection 79/106; RainOnLens 9/7; Underwater 101/126; VHS 104/118. All active UniversalFullscreen targets. Their 12-file dependency closure was staged only in the disposable local project, with .meta files; all five actual default material variants/passes compiled. No sample visuals are claimed accepted.
 - External Cyanilux CRT: 89 nodes/101 edges, UniversalFullscreen, exposed warp/scanline/distortion/static controls. External SimplePostEffects Monochrome: 10/6, UniversalUnlit legacy target, MainTex/Threshold. Neither external asset was imported or redistributed.

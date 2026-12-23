@@ -62,15 +62,6 @@ and a warning when the project is on a Unity version the rules do not target.
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
-For designing and using post-processing across game genres/art styles, open
-[visual authoring](knowledge/post-processing-authoring/INDEX.md) and one matching
-[effect/style family](knowledge/post-processing-recipes/INDEX.md). The 60 new topics
-cover built-ins, Volumes, color/LUTs, custom Graph/HLSL/Render Graph, gameplay,
-environment/vision/UI/temporal effects and artistic stacks. Existing
-[post-processing algorithms/performance](knowledge/post-processing/INDEX.md) remain
-separate. [Research coverage, sources, native checks and limits](research/post-processing-authoring/README.md)
-distinguish artistic starts, compile checks and real camera output from device/production acceptance.
-
 ## Skills
 
 | Skill | Triggers on | What it does |
@@ -93,10 +84,14 @@ knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
 knowledge/particle-techniques/   composable VFX building blocks
 knowledge/particle-recipes/      25 effect families with labeled starting configurations
+knowledge/post-processing-recipes/    looks and screen effects with values
+knowledge/post-processing-authoring/  from a wish to values, set-up, own effects, faults
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
+templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
+templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
@@ -126,6 +121,17 @@ flat") names the three indexes, and the agent picks the pages it needs. Effect
 words in programming requests ("explosion damage") do not open them. Effects are
 checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
 prefab at several times. What was tested: [coverage](research/particles/coverage.md).
+
+### Looks and screen effects
+
+"Make it look moodier", "the colours are washed out" or "the screen should go
+red when I am hit" opens the [recipes](knowledge/post-processing-recipes/INDEX.md)
+and the [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
+gives light, fog and colour values that are visible, one own trait, and what to
+change if the picture is too much of something. [PostLook.cs](templates/PostLook.cs)
+builds a look and takes a picture, so the agent looks at the result and corrects
+it. Own effects start from the tested files `templates/PostEffect*`. What was
+rendered: [coverage](research/post-processing-authoring/coverage.md).
 
 ### Optional content
 

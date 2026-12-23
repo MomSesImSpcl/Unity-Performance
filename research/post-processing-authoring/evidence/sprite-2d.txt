@@ -1,6 +1,0 @@
-Unity=6000.7.1f1
-API=Direct3D12
-Renderer2DData, actual SpriteRenderer, orthographic camera.
-Neutral=RGBA(0.202, 0.600, 0.103, 1.000)
-Grayscale=RGBA(0.480, 0.480, 0.480, 1.000)
-No 2D depth/motion/SSR/feature compatibility or pixel-camera acceptance claimed.

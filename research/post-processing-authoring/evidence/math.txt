@@ -1,3 +1,0 @@
-Unity=6000.7.1f1
-API=Direct3D12
-256x256 linear fixtures: cell-center sampling; center/ring/exterior shockwave checks; 32768 white dither pixels; red-blue-green feedback sequence and explicit reset. Isolated Graphics.Blit math; no per-camera reprojection/history manager acceptance.

@@ -1,6 +1,0 @@
-Unity=6000.7.1f1
-API=Direct3D12
-Neutral=RGBA(0.303, 0.404, 0.152, 1.000)
-Grayscale=RGBA(0.365, 0.365, 0.365, 1.000)
-Restored=RGBA(0.303, 0.404, 0.152, 1.000)
-Passed actual single-final-Base-camera URP Render Graph, private serialized Volume parameter, repeated Create and neutral/active/restore. No camera-stack/XR/dynamic-resolution acceptance claimed.

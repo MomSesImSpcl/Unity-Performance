@@ -1,3 +1,0 @@
-Unity=6000.7.1f1
-API=Direct3D12
-247 pixels at 19x13; 8x8 groups; HDR-valued input and alpha 0.4; tolerance 0.0002. Isolated 2D kernel, not camera/viewport/XR integration.

@@ -1,8 +1,0 @@
-Unity=6000.7.1f1
-API=Direct3D12
-PostProcessHalfTone: passes=2
-PostProcessEdgeDetection: passes=2
-PostProcessRainOnLens: passes=2
-PostProcessUnderwater: passes=2
-PostProcessVHS: passes=2
-Default variant compilation only; no sample visual or all-variant/API acceptance. External CRT/Monochrome Graphs were not imported.
