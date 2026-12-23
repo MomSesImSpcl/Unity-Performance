@@ -1,19 +1,44 @@
-# Reflections, transmission and screen refraction
+# Reflection, refraction and absorption
 
-Unity 6.7. A surface can combine reflection and transmission, but a distorted background lookup does not simulate a complete transparent volume.
+Unity 6.7 / URP 17.7. Open for glass, water, ice, gems, lenses, heat haze. V points from the surface to the camera; every reflect and refract call needs the **negated** V.
 
-**Environment reflection:** world `R=reflect(-V,N)` → cubemap/probe lookup at a roughness-appropriate mip. Graph Reflection/Reflection Probe nodes have target-specific integration; a raw Sample Cubemap is a chosen environment, not automatic local probe blending/box projection. Lit targets supply their reflection pipeline. Use probes or planar captures before inventing a scene-copy path.
+**Reflection**: `R = reflect(-V, N)`. HLSL, with probes in Forward and Forward+: `GlossyEnvironmentReflection(R, posWS, roughness, 1, screenUV, true)` (keywords `_REFLECTION_PROBE_BLENDING`, `_REFLECTION_PROBE_BOX_PROJECTION`, `_REFLECTION_PROBE_ATLAS`, `_CLUSTER_LIGHT_LOOP`). Graph: View Direction → **Negate** → Reflection.In, then sub graph **SampleReflectionProbes** (sample Common; reflectVector, positionWS, smoothness) or Sample Cubemap. The Reflection Probe node is deprecated: in Forward+ and Deferred+ it returns only the sky.
 
-**Refraction direction:** HLSL `refract(-V,N,eta)` for eta=nIncident/nTransmitted with oriented N; a zero vector can indicate total internal reflection. Exit refraction needs the second interface and thickness/geometry. Do not use the single result as a guaranteed screen lookup coordinate.
+**Refraction direction**: `refract(-V, N, 1 / 1.5)` when entering glass, 1.33 water, 1.31 ice, 2.42 diamond. HLSL returns 0 on total reflection. Graph **Refract**: Incident = Negate(View Direction), IOR Source 1, IOR Medium 1.5; on total reflection in mode Safe the output **Intensity** is 0, so test that and not the vector.
 
-**Practical screen Graph:** Screen Position Default XY → add view/screen-oriented normal XY × distortion × mask → Scene Color.UV; combine with tint and Fresnel reflection. In URP request Opaque Texture and use a transparent surface rendered after that copy. Offset units are normalized screen UV or pixels converted using actual texture dimensions. Fade/clamp near invalid screen boundaries; do not sample unrelated edge pixels.
+**Screen refraction**, the usual glass and water in URP. Transparent queue, Opaque Texture and Depth Texture enabled in the URP asset:
 
-**HLSL equivalent:** use versioned pipeline scene-color sampling helpers and stereo/scaled UV conventions. Request input through the owning renderer pass/asset; there is no universal Built-In GrabPass replacement. Distortion may sample foreground geometry incorrectly because the copy is not a ray-traced behind-surface image. Optional depth tests/rejection reduce this but do not recover offscreen/occluded information.
+```hlsl
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-**Absorption:** `T=exp(-absorption*distance)` for nonnegative absorption in inverse length units and a nonnegative path length in matching units. Mix transmitted background with scattering/tint deliberately. A depth difference estimates a camera-ray water column, not arbitrary solid glass thickness. Colored stained glass needs a thickness model or artist mask; alpha is not absorption coefficient.
+float3 Refracted(float4 positionCS, float3 posWS, float3 N, float strength)
+{
+    float2 uv = GetNormalizedScreenSpaceUV(positionCS);
+    float eye = LinearEyeDepth(posWS, UNITY_MATRIX_V);
+    float2 offset = TransformWorldToViewNormal(N).xy * strength / eye;   // same bend at any distance
+    offset.x *= _ScreenParams.y / _ScreenParams.x;
+    float behind = LinearEyeDepth(SampleSceneDepth(uv + offset), _ZBufferParams);
+    if (behind < eye) offset = 0;                                        // would show something in front
+    return SampleSceneColor(uv + offset);
+}
+```
 
-Dispersion: sample slightly different offsets/directions for RGB and label it an artistic approximation. Frosting: prefiltered background/rough transmission or a bounded blur; decreasing alpha alone does not blur. [Glass](../shader-recipes/glass.md), [gems/ice](../shader-recipes/gems-ice.md), [water](../shader-recipes/water.md).
+Start: strength 0.1 to 0.3 for a pane with a normal map, 0.5 for a solid ball seen from 5 m. Plus makes the background smaller (bubble), minus enlarges it (lens). Orthographic camera: [depth](depth.md).
 
-Verify foreground crossings, nested transparencies, screen edges, camera stacking, dynamic resolution and both XR eyes. A transparent object absent from the source copy cannot appear in its refraction. HDRP refraction has its own material/volume settings; do not transplant URP scene-copy assumptions. [Existing sampling rules](../shaders/texture-sampling.md).
+**Putting it together** (unlit transparent, alpha 1, because the background is already in the color):
+`color = lerp(refracted * absorption, reflection, fresnel) + specular`, fresnel with F0 0.04. In a Lit graph put the refracted color into **Emission** with Base Color black; Base Color would light it a second time. [Fresnel](fresnel-matcap.md).
 
-Sources: [Scene Color](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Scene-Color-Node.html), [existing water integration](../authoring/shaders-water-refraction.md).
+**Absorption**: `exp(-density.rgb * distance)`, density per meter. Water start (0.6, 0.12, 0.08), distance = scene depth minus surface depth. Solid ball: `dot(N, V) * diameter`. A 5 mm pane needs about 60 per meter to lose a quarter of the light.
+
+**Variations**: frosted = average of 8 to 16 samples on a small disc, or a blurred copy; lower alpha does not blur. Dispersion = three samples with strength × 0.95, 1, 1.05. Ice and gems = add a second, parallax-shifted inner layer. [Parallax](parallax.md).
+
+**What goes wrong**
+- Gray or black: Opaque Texture off, or opaque queue.
+- Other glass and particles missing: drawn after the copy.
+- Sprites: no opaque texture in the 2D Renderer, use `_CameraSortingLayerTexture`. [Screen mapping](screen-mapping.md).
+- HDRP: use the Refraction Model of its Lit target.
+
+[Glass](../shader-recipes/glass.md), [gems, ice](../shader-recipes/gems-ice.md), [water](../shader-recipes/water.md).
+
+Sources: Shader Graph 17.7 `RefractNode.cs`, `ReflectionNode.cs`, `Reflection-Probe-Node.md`; URP `GlobalIllumination.hlsl`.

@@ -1,17 +1,56 @@
 # Layer parallax, height tracing and interior mapping
 
-Unity 6.7. A parallax shader changes apparent surface depth without moving the silhouette. Use tangent/host-space view direction and a declared height unit; screen mouse position alone is not geometric view direction.
+Unity 6.7. Open for cards with depth, windows with rooms behind them, deep cracks, ice, embossed signs. The surface looks deep while the outline of the mesh stays the same.
 
-**Layered artwork:** for layer depth z, `uvLayer=uv+viewTS.xy/max(abs(viewTS.z),minZ)*z*scale`, with sign chosen by the artwork depth convention. Clamp/fade grazing views instead of allowing an unbounded offset. Back-to-front composite each layer with its coverage. Keep text/borders in a stable foreground coordinate system. [Card depth](../shader-recipes/card-depth.md).
+**View direction in tangent space** (surface to camera; x = +U, y = +V, z = out of the surface): `viewTS = float3(dot(V, T), dot(V, B), dot(V, N))`; Graph: View Direction, Space Tangent.
 
-**Graph simple height:** UV → Sample numeric height → subtract chosen midlevel → multiply `_HeightScale`; View Direction Tangent XY divided by guarded Z → multiply height → Add to UV → resample material maps. All maps describing the same displaced surface should use the same displaced UV. The initial height sample is an approximation, not an actual ray intersection.
+```hlsl
+// depth and size in the same unit, for example a card of 2 x 2.8 with a layer 0.3 behind it
+float2 ParallaxUV(float2 uv, float3 viewTS, float depth, float2 size)
+{
+    return uv - viewTS.xy / max(viewTS.z, 0.25) * depth / size;
+}
+```
 
-**POM:** march bounded layers through a tangent-space heightfield; detect/refine the first height crossing. Graph Parallax Occlusion Mapping: Heightmap is numeric; Amplitude is **centimeters**; set Steps, UVs, Tiling/Offset, Primitive Size in object units, LOD and LOD Threshold. Parallax UVs feed all displaced samples; Pixel Depth Offset works only with a supporting target/block. Avoid applying texture transforms twice. HLSL needs explicit LOD/derivatives, bounds and height orientation. Self-shadowing is additional work; mesh silhouette stays unchanged.
+**Sign: minus for depth behind the surface**, a negative depth floats in front. With plus the background pops out of the card. Start: background 0.15 to 0.3 of the card width behind, figure 0, sparks 0.05 in front. At 20 degrees tilt a depth of 0.1 widths shifts the layer by 3.6 % of the width; 0.02 is invisible. Draw layers larger than the frame (`(uv - 0.5) * 0.85 + 0.5`) so that the shift never shows their border. Compose from back to front with each layer's alpha; frame and text use the plain UV.
 
-**Interior mapping:** transform a camera ray into a room/cell basis, intersect a unit box using slab intersections, choose the nearest valid exit wall, and map that wall to an atlas/cubemap. Guard zero direction components. A real geometric cube and a fake room in a facade differ at boundaries. Window frame alpha/masks must stay in the facade UV; room depth/cell IDs can vary stably per window.
+**Height map tracing** (1 = surface, 0 = deepest)
 
-Expose depth scale, pivot/midlevel, view clamp, layer order, UV crop and mask. Artistic starting depth 0.02 in normalized artwork units is not 2 cm unless the mapping says so. Low quality: two offset layers; higher: authored depth/POM or real meshes. For silhouette-changing pop-out art, use separate geometry/UI elements with explicit masks and sort order.
+```hlsl
+float2 TraceHeight(float2 uv, float3 viewTS, float depth)        // depth in UV units, 0.03 to 0.1
+{
+    const int N = 24;
+    float2 dx = ddx(uv), dy = ddy(uv), stepUV = -viewTS.xy / max(viewTS.z, 0.2) * depth / N;
+    float ray = 1, h = SAMPLE_TEXTURE2D_GRAD(_HeightMap, sampler_HeightMap, uv, dx, dy).r, last = h;
+    for (int i = 0; i < N && h < ray; i++)
+    {
+        last = h; ray -= 1.0 / N; uv += stepUV;
+        h = SAMPLE_TEXTURE2D_GRAD(_HeightMap, sampler_HeightMap, uv, dx, dy).r;
+    }
+    float over = h - ray, before = ray + 1.0 / N - last;
+    return uv - stepUV * over / max(over + before, 1e-5);        // point between the last two steps
+}
+```
 
-Verify front-on zero shift, horizontal/vertical camera movement, extreme tilt, reversed depth, cropped edges, sprite flips, Canvas scale and masked overlaps. Swimming highlights often mean material maps use different UVs. [Existing derivative/sampling rules](../shaders/texture-sampling.md).
+Use the returned UV for **all** maps. Visible slices: more steps or less depth. Graph: **Parallax Occlusion Mapping** (Amplitude in centimeters, Steps 16 to 32, Primitive Size = object size of the UV square) or the one-step **Parallax Mapping**, which reads the **Green** channel unless changed.
 
-Sources: [POM node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Parallax-Occlusion-Mapping-Node.html), [Cyanilux holofoil](https://www.cyanilux.com/tutorials/holofoil-card-shader-breakdown/).
+**Interior mapping**: a room behind every window, one quad, no extra geometry
+
+```hlsl
+float3 InteriorDir(float2 roomUV, float3 viewTS, float roomDepth)  // roomUV = uv * rooms; depth 1 = as deep as wide
+{
+    float3 pos = float3(frac(roomUV) * 2 - 1, 1);                   // window plane of a box -1..1
+    float3 ray = -viewTS + 1e-5; ray.z /= roomDepth;
+    float3 k = abs(1 / ray) - pos / ray;                            // distance to the three exit walls
+    float3 hit = pos + ray * min(min(k.x, k.y), k.z);
+    return float3(hit.xy, -hit.z);
+}
+```
+
+Sample a room cubemap with it, or paint the walls: the component that is ±1 names the wall (z = 1 back, y = -1 floor), the other two are its UV; darken with `lerp(1, 0.4, dir.z * 0.5 + 0.5)`. Light on or off per room: hash of `floor(roomUV)`. The window frame uses the plain UV. Shipped: sub graph UVInteriorCubemap (Room Count, output Dir), graph InteriorCubemapping.
+
+**What goes wrong**: layer moves the wrong way (sign, or tangents missing on the mesh); smearing at flat angles (raise the 0.25).
+
+[Card depth](../shader-recipes/card-depth.md).
+
+Sources: core 17.7 `PerPixelDisplacement.hlsl`, `ParallaxMapping.hlsl`; Shader Graph `UVInteriorCubemap.shadersubgraph`; [POM node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Parallax-Occlusion-Mapping-Node.html).

@@ -34,7 +34,7 @@ float3 p0 = Deform(p), pt = Deform(p + T * 0.01), pb = Deform(p + B * 0.01);
 N = normalize(cross(pt - p0, pb - p0));
 ```
 
-Start values: plant 1 m high: amplitude 0.1 m, period 3 s, wave length 5 to 8 m, plus a flutter of a tenth of the amplitude at 4 times the speed on leaf edges. Grass bend 0.4 to 0.9 rad. Tentacle or tail: amplitude grows with the square of the distance from the root and the phase is delayed along it. Idle squash 0.97 to 1.03. Give every copy its own phase, for example from its world position.
+Start values: plant 1 m high: amplitude 0.1 m, period 3 s, wave length 5 to 8 m, plus a flutter of a tenth of the amplitude at 4 times the speed on leaf edges. Grass bend 0.4 to 0.9 rad. Tentacle or tail: amplitude grows with the square of the distance from the root and the phase is delayed along it. Idle squash 0.97 to 1.03. Give every copy its own phase.
 
 **Graph**: Position World → displacement → Transform (World to Object, Type Position) → Vertex Position block. A world offset added to an object position turns with the object. **Rotate About Axis** turns a position or a normal around an axis through the origin: subtract the pivot first, add it after. Shipped sub graphs (sample Common): FoliageWind, BendDeformer, Billboard, BillboardCylindrical, GerstnerWave.
 
@@ -49,4 +49,4 @@ Start values: plant 1 m high: amplitude 0.1 m, period 3 s, wave length 5 to 8 m,
 
 [Vegetation](../shader-recipes/vegetation.md), [actor influence](interaction-fields.md).
 
-Sources: Shader Graph 17.7 `RotateAboutAxisNode.cs`, sample sub graphs; URP `UniversalTarget.cs`; [stage inputs](../shaders/shader-stages-interpolators.md).
+Sources: Shader Graph 17.7 `RotateAboutAxisNode.cs`, sample sub graphs; URP `UniversalTarget.cs`.

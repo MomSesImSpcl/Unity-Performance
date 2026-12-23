@@ -33,7 +33,7 @@ Fade strength to 0 at the edge of a quad (`* saturate(min(uv, 1 - uv) * 8)` per 
 - Wobble: Tiling And Offset (Offset = Negate(Time × speed)) → Simple Noise (Scale 20 to 40) → Subtract 0.45 → Multiply strength → Add to UV. One noise pushes both axes along one diagonal; take a second one with another offset for V.
 - Flow: Fraction(Time / Period) = p0; Fraction(p0 + 0.5) = p1; two Multiply → Subtract from UV → two samples; Lerp T = Absolute(p0 × 2 - 1).
 
-**Flow map import**: sRGB off, no compression that shifts the neutral value, Repeat only if the map tiles. Neutral is (0.5, 0.5); 8 bit stores 0.498, a slow drift that a small dead zone removes. A map of another surface or painted with V down needs `flow.y = -flow.y`.
+**Flow map import**: sRGB off, no compression that shifts the neutral value, Repeat only if the map tiles. Neutral is (0.5, 0.5); 8 bit stores 0.498, a slow drift that a small dead zone removes. A map painted with V down needs `flow.y = -flow.y`.
 
 **Normal and color must share the phases.** Blend the two decoded normals with the same lerp factor and normalize, otherwise highlights slide over the waves.
 
@@ -43,7 +43,7 @@ Fade strength to 0 at the edge of a quad (`* saturate(min(uv, 1 - uv) * 8)` per 
 - Everything shifts to one corner: noise not centered around 0.
 - Rhythmic pulsing: missing offset between the phases, or equal phase everywhere; add a low-frequency noise of 0 to 1 to `_Time.y / _Period`.
 - Sudden jump: weight and phase belong to different samples.
-- Smeared detail: distance too large for the texture; under half a tile.
+- Smeared detail: distance above half a tile.
 - Streaks at the sprite border: distort local UV, [atlas UV](atlas-uv.md).
 
 [Noise](noise.md), [water](../shader-recipes/water.md).

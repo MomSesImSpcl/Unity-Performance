@@ -1,17 +1,43 @@
-# SRA-30: Holographic, metallic and glitter card foil
+# Holographic foil: rainbow, prismatic, embossed, sunburst
 
-Follow [conventions](conventions.md). Protect text/art before adding foil. Mesh cards use local UV/tangents; SpriteRenderer needs [atlas/local reconstruction](../shader-authoring/sprites-atlases.md); uGUI needs [Canvas target](../shader-authoring/ui-canvas.md); UITK needs [UI target](../shader-authoring/ui-toolkit.md). No one material is interchangeable across these hosts.
+For cards, stickers, badges, panels. Gold, silver and glitter: [metal and glitter](card-metal-glitter.md). Layers and depth: [card depth](card-depth.md). No shipped sample contains foil.
 
-**Assets/properties:** `_Artwork` color, `_FoilMask` linear R (text exclusion), `_Spectrum` color ramp, `_StreakMap` linear direction/noise, `_FoilStrength` [0,1], `_ViewScale`, `_Phase` [0,1), `_EtchStrength` >=0. Artistic start: strength 0.25, view scale 2. Tangent-space view must follow card tilt; for overlay UI supply a deliberately defined virtual view/tilt vector.
+**What makes it look like foil**: the color depends on the viewing angle and stays still when nothing moves. Do not scroll it with time.
 
-**Graph:** UV0/local art → base; View Direction Tangent XY → Dot with normalized foil direction → Multiply ViewScale; add streak UV/noise and Phase → Fraction → spectrum sample. Multiply foil mask/strength; combine with artwork by a controlled Lerp/add/reflective model. Keep readable text outside that mask and usually as a separate layer. A pivot-to-camera vector can drive uniform foil phase while per-pixel view controls detail; declare which is used.
+**Two inputs**
+- `p`: position on the card in card heights, center 0: `p = (uv - 0.5) * float2(width / height, 1)`.
+- `s`: view slope on the card. Mesh: View Direction node, Space **Tangent**, normalized, `s = clamp(v.xy / max(v.z, 0.25), -1, 1)`. Overlay Canvas, UI Toolkit, sprite: no usable view direction or tangents, so send the tilt from C#: `s = _Tilt.xy`, about the tangent of the angles ([card tilt](card-tilt-interaction.md)). 15° is 0.27.
 
-**HLSL:** `t=frac(dot(viewTS.xy,foilDirection)*viewScale+streak+phase)`; sample ramp and combine `lerp(art,foil,mask*strength)`. This is stylized foil, not physical spectral interference. Etch height → [normal reconstruction](../shader-techniques/normals.md) changes highlight texture; arbitrary encoded normals must not be added as RGB.
+```hlsl
+float3 Rainbow(float t) { float3 c = 0.5 + 0.5 * cos(6.28318 * (t + float3(0, 0.33, 0.67))); return c * c; }
 
-**Variations:** rainbow/prismatic/iridescent change angle ramp; gold/silver use restrained metallic palettes and reflection cues; glitter uses stable seeded cell highlights driven by view alignment with filtered/faded tiny cells; metallic cards use a Lit conductor substrate; embossed art needs normal/height/geometry. Pearl/film models link [iridescence](iridescence.md). Glitter is not frame-random sparkle noise.
+float phase = dot(p, float2(0.8, 0.6)) * 0.9 + dot(s, float2(1.25, 0.95))   // 15 degrees move it by a third
+            + 0.08 * sin(p.x * 9 + 2 * sin(p.y * 7));                       // bends the stripes
+float band  = 0.5 + 0.5 * cos(6.28318 * (dot(p, float2(1.6, -1.1)) - dot(s, float2(0.9, 0.5))));
+float3 foil = Rainbow(phase) * (0.3 + 0.7 * band * band) * 1.4;             // glare bands, other speed
+float  k    = _Foil * lerp(1, 0.25, subject) * (1 - text);                  // _Foil 0.6 to 1
+rgb = art * lerp(1, foil * 1.2 + 0.3, 0.6 * k) + foil * 0.22 * k;
+```
+The last line lets the ink show through: bright ink takes the color, dark ink stays dark. A plain `lerp(art, foil, k)` turns the picture gray. In UI clamp the result to 1.
 
-Low: ramp × protected mask; richer: etched normals, separate reflection/coat and art-depth layers. Runtime owns per-card tilt/phase/seed without modifying a shared material for all cards. UI text remains stable; sorting/masking follows the host. Older articles' Graph-stencil limitations are historical, and renderer stencil bits are shared state.
+**Patterns**: add to `phase` before `Rainbow`
 
-Verify front/side tilt, stationary camera with rotating card, text contrast, atlas swaps and overlapping masked cards. Saturated emission can erase artwork through bloom. [Existing sampling](../shaders/texture-sampling.md).
+| Pattern | Addition | Start |
+| --- | --- | --- |
+| Prismatic cells | `h = Hash(floor(p * 24))`; `0.12 * (h.x - 0.5) + dot(s, h.yz * 2 - 1) * 0.25` | 24 to 40 cells per height |
+| Embossed dimples | `a = float2(p.x + p.y, p.x - p.y) * 150`; `dot(s, float2(sin(a.x) * cos(a.y), cos(a.x) * sin(a.y))) * 0.3` | appears when tilted |
+| Embossed drawing | normal map `n`: `dot(n.xy, float2(1.5, 1.2))`; also `rgb *= 1 + 0.5 * dot(n.xy, float2(-0.6, 0.8))` | logos, frames |
+| Sunburst | `d = normalize(p - center)`: `dot(s, d) * 2`; strength `* exp(-12 * pow(dot(s, float2(-d.y, d.x)), 2))` | flares along the tilt |
+| Pearl | `pow(1 - saturate(dot(N, V)), 2) * 0.5` instead of the stripes, saturation halved | [iridescence](iridescence.md) |
 
-Sources: [Cyanilux holofoil](https://www.cyanilux.com/tutorials/holofoil-card-shader-breakdown/), [Ilett holofoil](https://danielilett.com/2025-10-13-tut11-01-holofoil-cards/).
+`Hash` is in [metal and glitter](card-metal-glitter.md). Fade a pattern whose cell is under 3 pixels.
+
+**Keep the subject readable** (from a rendered comparison of two foil cards)
+1. Large triangles or cells in full rainbow colors behind the subject fight with it. Small cells with neighboring hues, wide soft rainbow.
+2. Over the subject only a thin veil, 0.15 to 0.25; over text 0.
+3. Subject and foil differ in brightness and hue: a brown animal on red-green foil disappears, an orange one on violet-blue stands out.
+4. A soft shadow around the subject lifts it: its alpha sampled at LOD 5, moved by 0.02, darkens the foil by 0.5.
+
+Faults: rainbow does not move when the card turns: view in world space or mesh without tangents. Whole card one color: factor on `p` too small. White blotches: foil above 1 under bloom.
+
+More: [look values](../shader-authoring/look-values.md), [thin film](../shader-techniques/thin-film.md), [templates](../shader-authoring/templates.md).
