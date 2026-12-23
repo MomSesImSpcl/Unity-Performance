@@ -7,11 +7,11 @@ Unity 6.7. Open when: an effect was built or changed from code, or you are about
 **Capture**: copy [EffectCapture.cs](../../templates/EffectCapture.cs) into an Editor folder of the project. It renders a Particle System prefab without Play mode and reports particles and changed pixels per layer.
 
 ```csharp
-string report = EffectCapture.Capture("Assets/FX/Portal.prefab", "Temp/portal.png",
+string report = EffectCapture.Capture("Assets/FX/Portal.prefab", "Logs/portal.png",
     new[] { 0.05f, 0.3f, 0.8f, 1.5f, 3f });
 ```
 
-- Without an open Editor: `Unity -batchmode -projectPath <project> -executeMethod EffectCapture.Run -effect Assets/FX/Portal.prefab -scene Assets/Test.unity -out Temp/portal.png -times 0.05,0.3,0.8,1.5,3 -quit -logFile <log>`. Do not pass `-nographics`.
+- Without an open Editor: `Unity -batchmode -projectPath <project> -executeMethod EffectCapture.Run -effect Assets/FX/Portal.prefab -scene Assets/Test.unity -out Logs/portal.png -times 0.05,0.3,0.8,1.5,3 -quit -logFile <log>`. Do not pass `-nographics`; write outside `Temp`, which Unity deletes on exit.
 - Pick times from the design: contact, peak, middle, tail, and one after the end, which must be empty for a one-shot.
 - Open a scene with the game's lighting and a MainCamera first. The capture copies that camera, so bloom and tonemapping show only if it has post-processing on.
 - `portal.png` has the rows front on dark, front on bright, side on dark. `portal_layers.png` shows every layer alone, in the order of the report.

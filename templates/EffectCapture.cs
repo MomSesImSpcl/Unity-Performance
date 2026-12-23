@@ -35,7 +35,7 @@ public static class EffectCapture
 
     /// <summary>
     /// Batch mode entry: -executeMethod EffectCapture.Run -effect Assets/Fx.prefab [-scene Assets/A.unity]
-    /// [-out Temp/effect.png] [-times 0.1,0.5,1] [-radius 2]. Do not pass -nographics.
+    /// [-out Logs/effect.png] [-times 0.1,0.5,1] [-radius 2]. Do not pass -nographics.
     /// </summary>
     public static void Run()
     {
@@ -50,7 +50,7 @@ public static class EffectCapture
         string scene = Arg("-scene", null);
         if (scene != null) EditorSceneManager.OpenScene(scene);
         float[] times = Arg("-times", "0.1,0.5,1,2,4").Split(',').Select(Number).ToArray();
-        Debug.Log(Capture(Arg("-effect", null), Arg("-out", "Temp/effect.png"), times, Vector3.zero, Number(Arg("-radius", "0"))));
+        Debug.Log(Capture(Arg("-effect", null), Arg("-out", "Logs/effect.png"), times, Vector3.zero, Number(Arg("-radius", "0"))));
     }
 
     /// <summary>
