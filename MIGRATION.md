@@ -1,6 +1,6 @@
 # Skill structure migration
 
-## Thirty-second follow-up: creating particle effects
+## Thirty-third follow-up: creating particle effects
 
 - 2.18.0: three new optional categories for Unity 6.7, about how to create effects; cost rules stay in `knowledge/vfx/`.
   `particle-authoring/` (modules, look, materials, generation, troubleshooting), `particle-techniques/` (building
@@ -11,6 +11,12 @@
   draw nothing; [render check](knowledge/particle-authoring/render-check.md) explains how to use and judge it.
 - Corrected in existing topics: the URP 17.7 Universal Renderer does give VFX Graph the camera's depth and color.
 - What was tested and what was not: [coverage](research/particles/coverage.md).
+
+## Thirty-second follow-up: post-processing bug notes checked
+
+- 2.17.16: research notes only, no change to topics, skills or hooks. The three post-processing bug drafts that had no
+  isolated repro project (stale Volume defaults, a stray `else` in `TemporalAA.hlsl`, the Kawase bloom Scatter jump) are
+  each confirmed with one; the documentation error is reported to Unity.
 
 ## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
 
