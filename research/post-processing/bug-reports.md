@@ -28,9 +28,11 @@ issues from unsupported versions included, default area filter), plus a web sear
 - C4: "Kawase" 1 result (warnings in the Universal 3D Sample Template, Fixed; unrelated).
 - C3: "UNITY_NO_LINEAR_COLORSPACE" 0 results, "TemporalAA" 1 (shader warnings in an HDRP project, Fixed; unrelated). No
   duplicate found.
-- C2: "OnVolumeComponentChanged" 0 results, "Volume Profile revert" 1 (Paste Settings, Fixed; unrelated), "Default Volume
-  Profile" 32. No duplicate found. Related: UUM-166756 (Open), the view keeps the applied values after Undo of "Apply
-  Values to Default Volume Profile": the same symptom through Undo, which neither fix in C2 covers.
+- C2: "OnVolumeComponentChanged" 1 (UUM-41036, 2023.2, Won't Fix: the revert threw an exception in the same method; a
+  different problem), "Volume Profile revert" 2 (Paste Settings, Fixed; changing the profile before the pipeline exists;
+  both unrelated), "Default Volume Profile" 41. No duplicate found. Related: UUM-166756 (Open), the view keeps the applied
+  values after Undo of "Apply Values to Default Volume Profile": the same symptom through Undo, which neither fix in C2
+  covers.
 
 ## C1. URP post-processing template: `Dispose` throws NullReferenceException when the feature has no material
 
