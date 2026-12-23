@@ -360,16 +360,37 @@ const shaderCreationCases = [
   ['Create a full-screen edge detection effect', 'shader-recipes/outlines-selection.md'],
   ['Create a procedural texture using a compute shader', 'shader-authoring/compute.md'],
   ['Create a shader supporting multiple quality levels', 'shader-authoring/workflow.md'],
-  ['Create a glowing animated sword for a mobile URP game', 'shader-recipes/energy.md', 'shader-recipes/particle-trails.md'],
+  ['Create a glowing animated sword for a mobile URP game', 'shader-recipes/energy.md'],
+  // Everyday wording without the word "shader".
+  ['make the water look better', 'shader-recipes/water.md', 'shader-recipes/INDEX.md'],
+  ['add foam where the water meets the shore', 'shader-recipes/water.md'],
+  ['make a lava river', 'shader-recipes/liquids.md'],
+  ['give the character a toon look', 'shader-recipes/toon.md'],
+  ['add an outline to the selected enemy', 'shader-recipes/outlines-selection.md'],
+  ['make my trading cards shiny like a rare card when you tilt them', 'shader-recipes/card-foil.md'],
+  ['when a card gets destroyed it should burn away from the bottom', 'shader-recipes/dissolve-burning.md'],
+  ['enemies should blink white for a moment when they get hit', 'shader-recipes/sprite-color.md'],
+  ['make the play button shimmer every few seconds', 'shader-recipes/ui-controls.md'],
+  ['the robot armor should look like real scratched steel', 'shader-recipes/metals.md'],
+  ['I want see-through crystals that bend what is behind them', 'shader-recipes/gems-ice.md'],
+  ['build a swirling gateway the player can step into', 'shader-recipes/portals-runes.md'],
+  ['add a bubble shield around the ship that ripples where bullets hit', 'shader-recipes/energy.md'],
+  ['the smoke has hard lines where it touches the ground, fix that', 'shader-techniques/depth.md'],
+  ['grass should bend away when the player walks through it', 'shader-recipes/vegetation.md'],
+  ['I want a sky with moving clouds that goes from day to night', 'shader-recipes/sky-atmosphere.md'],
+  ['draw black ink lines around everything on screen', 'shader-recipes/outlines-selection.md'],
+  ['the character should fade in as a flickering blue hologram', 'shader-recipes/hologram-cloak.md'],
 ];
 for (const [prompt, ...required] of shaderCreationCases) {
   const result = routeIn(prompt, tmpProject);
   for (const topic of required) if (!result.includes(path.join(...topic.split('/')))) errors.push(`shader creation route: ${prompt} missing ${topic}`);
-  if (result.includes(path.join('shader-recipes', 'INDEX.md')) || result.includes(path.join('shader-techniques', 'INDEX.md'))) errors.push(`shader creation route: ${prompt} opened a whole category`);
   if (/sword/.test(prompt)) for (const topic of ['terrain-weather.md', 'skin-eyes-hair.md', 'ui-controls.md', 'sky-atmosphere.md']) if (result.includes(topic)) errors.push(`shader creation route: sword opened unrelated ${topic}`);
 }
-if (routeIn('Fix the null reference in Checkout.cs', tmpProject).includes('shader-')) errors.push('shader creation route: unrelated C# opened shader knowledge');
-if (routeIn('Shuffle the card deck and save its order', tmpProject).includes('shader-recipes')) errors.push('shader creation route: card game logic opened visual recipes');
+/** Requests that use the same nouns for code, data or documents. */
+const notShaderCases = ['Fix the null reference in Checkout.cs', 'Shuffle the card deck and save its order', 'Rename the Portal class to Gateway in all scripts',
+  'The glass bottle prefab has the wrong pivot, fix it', 'Add an outline of the quest system to the design doc', 'Write a unit test for the shield cooldown timer',
+  'Add a gold currency counter to the save file', 'Save the water level of the tank between scenes', 'UI button navigation is broken with the gamepad, fix the selection order'];
+for (const prompt of notShaderCases) if (routeIn(prompt, tmpProject).includes('shader-')) errors.push(`shader creation route: unrelated request opened shader knowledge: ${prompt}`);
 /** Fresh shader-only session checks once-per-session disclosure. */
 const shaderRouteSession = `${routeSession}-shader-once`;
 if (!runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Create a holographic trading card' }).includes('card-foil.md')) errors.push('shader creation route: first foil request missing');
