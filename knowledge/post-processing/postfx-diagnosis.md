@@ -4,9 +4,9 @@ Open when: post costs more than expected.
 
 [CPU or GPU bound](../measurement/cpu-vs-gpu-bound.md), [debug tools](../measurement/rendering-debug-tools.md), [shader verification](../shaders/shader-verification.md), [checklist](postfx-review-checklist.md).
 
-- **[URP] Read markers right**: 17.7 GPU markers include `ColorGradingLUT` (pass `Blit Color LUT`), `Bloom`, `BokehDepthOfField`, `StpTaa`, `UberPostProcess`. `TAA`, `TAACopyHistory` and Bloom or DoF sub-stages record no GPU time: time Bloom and DoF whole, TAA in RenderDoc or PIX. Display Stats: per-marker GPU ms in players, unreliable on tile GPUs. Debugger toggles change the frame: locate only.
+- **[URP] Post markers carry no GPU time** (17.7 Development player, D3D12, NVIDIA): only command-buffer scopes do (`ColorGradingLUT`, shadows, frame); `Bloom`, DoF, `TAA`, `UberPostProcess`, Full Screen Pass do not. Interleave A/B on `FrameTimingManager` GPU time, or use PIX, Nsight, RenderDoc; custom passes: `ProfilingScope(cmd, sampler)`. Debugger toggles change the frame: locate only.
 
-Rows: check; cause; fix.
+Rows: check, cause, fix.
 
 - **Bloom costs ms**: Viewer `_BloomMipDown0` size and format; half-res start, 64-bit color, HQ, Kawase (all iterations at mip-0 size); A/B Quarter (softer, may flicker), fewer Max Iterations, HQ off, Dual. Bloom at intensity 0: Screen Space Lens Flare is on.
 - **Post jumps at 4K**: ~4x 1080p time is pixel-bound, more hints VRAM pressure (PIX demoted allocations); post after a temporal upscaler runs at output size; Bloom Quarter, spatial upscaler.

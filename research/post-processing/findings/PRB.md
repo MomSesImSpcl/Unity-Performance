@@ -169,6 +169,18 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Sources: URP `Runtime/UniversalRenderPipeline.cs` L382-388, L498-506, L2036-2068
 - Overlaps: agrees with urp-upscaling.md L5, L10. STP cost remains unmeasured.
 
+### PRB-F10: URP Bokeh DoF blurs nothing beyond the focus plane unless the maximum circle of confusion exceeds 1/7 of its kernel; the default settings never reach it
+- Topics: dof
+- Claim: far blur appears only where `MaxCoC = (focalLength / aperture) * (focalLength / 1000) / (focusDistance - focalLength / 1000)` exceeds 1/7 (0.143), and near blur only where the near CoC exceeds the same value. The defaults (focus 10 m, 50 mm, f/5.6) give 0.0449: no far blur at any distance, near blur only for objects closer than 2.39 m. f/2 at 10 m, 50 mm gives 0.1256: still no far blur. The pass records and runs its full 42-tap gather either way (PRB-F08: +0.31 ms at 1080p, +0.78 ms at 4K internal with settings that blur nothing in this scene).
+- Mechanism: `FragCoC` writes `(1 - FocusDist / depth) * MaxCoC`; the kernel radius is `14 / height` (above 280 px), so the CoC in source pixels is `14 * coc`. `FragComposite` blends the far field with `smoothstep(2 / height, 4 / height, coc * 14 / height)`, which is 0 up to 2 px, and `Accumulate` rejects near samples below `_BokehConstants.x = 2 / height`. 2 / 14 = 1/7, independent of resolution.
+- Conditions: explains the bit-identical DoF off and on captures of PRB-F03 (`C5b`, 10 m, 50 mm, f/2): the capture was right, the settings blur nothing.
+- Applies to: URP 17.7; all GPUs and APIs.
+- Unity 6.7: built in.
+- Verify: captures at 10 m, f/2 with 50 mm and with 150 mm (`-v45sub dof`).
+- Evidence: E4 (source arithmetic); captures: see PRB-F11
+- Sources: URP `Shaders/PostProcessing/BokehDepthOfField.shader` L32-45, L133-150, L196-232; `Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs` L90-125, L255-262; `Runtime/Overrides/DepthOfField.cs` L185-197
+- Overlaps: corrects the open question of PRB-F03 (DoF visibility).
+
 ## Measured and not measured
 
 - Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time.
@@ -179,7 +191,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Using the first-pass PP1 runs (plain rounds) for costs: baselines drifted by 0.05 ms (1080p) and 0.15 ms (4K) within a process; replaced by interleaved A/B.
 
 ## Open questions
-- DoF visibility in the probe captures: Bokeh and Gaussian DoF cost GPU time in PP1 (+0.20 to +0.31 ms at 1080p), but in the `chk` captures DoF on and DoF off are bit-identical (`C5b`). Either the capture misses it or DoF ran with no visible effect in this scene; a `-v45sub dof` check (DoF off, Gaussian, Bokeh, Bokeh + Depth Texture) is in the project source but in no build yet, and repro r23 logs DoF off vs on in a fresh project.
+- DoF visibility in the probe captures: answered by PRB-F10 (the settings blur nothing).
 - Why the GPU recorder gets nothing from Render Graph pass-level samplers in a player (PRB-F07): by design or a 17.7 bug? Check on Vulkan and in a Release player with Display Stats.
 
 ## Discovered sources
