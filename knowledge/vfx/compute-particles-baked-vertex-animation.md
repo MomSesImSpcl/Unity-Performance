@@ -11,7 +11,7 @@ Dispatch sizing and the shared buffer: [Instancing and GPU-driven drawing](../re
 
 - Particle state (position, velocity, life) lives in one `ComputeBuffer` the kernel updates; the vertex-fragment shader reads it as `StructuredBuffer` (it does not write; the kernel does).
 - Draw with `Graphics.RenderPrimitives(renderParams, MeshTopology.Points, 1, particleCount)`: vertices per instance 1, instance count = particles. Set a large `RenderParams.worldBounds`. Index the buffer by `SV_InstanceID`; a point's size comes from a `PSIZE` output.
-- Respawn in the kernel when life is below 0, using a fast random function (XorShift); scale movement by `deltaTime` passed each frame.
+- Respawn in the kernel when life is below 0, using a fast random function (XorShift, its seed passed through a hash first: one step on neighbouring particle indices shows patterns, [hashes](../shaders/hlsl-procedural-math.md)); scale movement by `deltaTime` passed each frame.
 
 ## Meshes by indirect draw
 
@@ -22,7 +22,7 @@ Dispatch sizing and the shared buffer: [Instancing and GPU-driven drawing](../re
 ## Baked vertex animation (many animated meshes without skinning)
 
 - Bake poses once at start: play the clip in an Animator, step it with zero delta time, call `SkinnedMeshRenderer.BakeMesh`, and store each pose's vertices in one `Vector4` buffer of `vertexCount * numOfFrames` (16 bytes per element).
-- Use `numOfFrames = Mathf.ClosestPowerOfTwo(frameRate * length)`; the source says a power of two is more efficient because the value is used so often to index the buffer.
+- Use `numOfFrames = Mathf.ClosestPowerOfTwo(frameRate * length)`; the source says a power of two is more efficient because the value is used so often to index the buffer. That holds only if the code wraps and indexes with masks and shifts (`frame & (numOfFrames - 1)`): compilers turn only constant power-of-two divisors into masks ([integer division](../shaders/hlsl-arithmetic.md)).
 - Vertex shader reads `buffer[vertexID * numOfFrames + frame]`; add `SV_VertexID` to the input struct. Optional keyword `FRAME_INTERPOLATION` lerps to the next frame by the fraction of `frame`, at the cost of a second fetch.
 - Advance each instance's `frame` in the kernel from its speed, wrapping at `numOfFrames`, so faster movers animate faster.
 

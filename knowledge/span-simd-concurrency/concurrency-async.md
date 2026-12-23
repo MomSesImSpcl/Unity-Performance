@@ -28,10 +28,10 @@ Parallel.For(0, n, () => 0L,                            // thread-local state
 // ValueTask: use ValueTask<T> for high-frequency interfaces that usually complete synchronously,
 //            avoiding the Task allocation (await it exactly once).
 //            In Unity a suspending call allocates like Task<T>: add a non-async fast path.
-// The limit: pooling with IValueTaskSource (see Kestrel); in Unity just use UniTask/Awaitable
+// The limit: pooling with IValueTaskSource (see Kestrel); in Unity just use UniTask
 //            (they've already done this layer).
 //            In Unity a hand-written source posts a Tuple per main-thread completion;
-//            UniTask completes synchronously faster than Awaitable.
+//            UniTask completes synchronously 25-36x faster than Awaitable.
 // A Span inside an async method won't compile: hoist the synchronous core into a non-async
 // method that takes the Span, and leave only IO in the async shell.
 ```

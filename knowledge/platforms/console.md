@@ -27,8 +27,8 @@ Open only when the project ships on Xbox or PlayStation. Platform-holder documen
 - Turn on **Graphics Jobs**, mode **Split** (Player > Other Settings > Graphics Jobs Mode; DX12 and Vulkan). Gains grow with draw call count; prefer Split over the legacy and native modes.
 - **Avoid tessellation shaders** except where they clearly pay off (tree bark).
 - **Use compute shaders instead of geometry shaders** to generate or modify vertex data; geometry and vertex work can run twice per frame (depth prepass and shadow pass).
-- Watch **wavefront occupancy** in the console GPU tools: low occupancy alone is not bad, but raise it when stalls come from memory or compute; too many wavefronts thrash the cache.
-- Use **Async Compute** to fill idle GPU time, for example running compute work during shadow map passes, which do little pixel work.
+- Watch **wavefront occupancy** in the console GPU tools: low occupancy alone is not bad; raise it only when memory latency stalls the shader, since it does nothing for ALU-bound work (AMD); too many wavefronts thrash the cache ([occupancy](../shaders/gpu-desktop-architectures.md)).
+- Use **Async Compute** to fill idle GPU time, for example running compute work during shadow map passes, which do little pixel work. It pays only when the overlapped passes load different units; two cache- or bandwidth-heavy passes collide (AMD, NVIDIA): keep measured wins.
 - Post-processing assets made for PC can be too heavy on console: measure them with the native profiler. GPU rules for all platforms: [GPU load](../rendering-engine/gpu-load.md).
 
 ### Tools

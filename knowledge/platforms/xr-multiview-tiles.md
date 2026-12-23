@@ -10,7 +10,7 @@ Open when tuning a Vulkan URP project for Quest-class headsets. Checklist: [XR U
 
 ### On-tile rendering
 - Off-tile work adds render passes and writes and reads external memory (more bandwidth and power, shorter battery life). Goal: one merged render pass straight to the eye texture; check it in the **Render Graph Viewer**.
-- Only memoryless intermediate textures (`RenderTexture.memorylessMode`; Vulkan or Metal) stay on-tile. Other intermediates add a final blit and break the pass.
+- Only memoryless intermediate textures (`RenderTexture.memorylessMode`; Vulkan or Metal) stay on-tile; Render Graph makes a graph-created, non-global texture memoryless by itself when it lives within one native pass. Other intermediates add a final blit and break the pass.
 - Also avoid on untethered XR (beyond the [checklist](xr-urp-untethered.md)): upscaling filter, Decal renderer feature, FullScreenPass with FetchColorBuffer on.
 
 ### Quest shader optimizations
@@ -19,4 +19,4 @@ Open when tuning a Vulkan URP project for Quest-class headsets. Checklist: [XR U
 - **Camera projection query**: always resolves as perspective. Shaders using orthographic cameras need keyword `_META_QUEST_ORTHO_PROJ` (Project Settings > Graphics > Shader Build Settings > Keyword Declaration Overrides). More variants and longer builds.
 - Profile defaults: Vulkan, IL2CPP, ARM64, Instancing, Anisotropic Filtering Per Texture.
 
-Sources: https://docs.unity.com/en-us/engine/6000.6/manual/xr/graphics/multiview-render-regions, https://docs.unity.com/en-us/engine/6000.6/manual/xr/graphics/on-tile-rendering, https://docs.unity.com/en-us/engine/6000.6/manual/xr/configuring-project-for/meta-quest-develop/graphics-optimization, https://docs.unity.com/en-us/engine/6000.6/manual/xr/configuring-project-for/meta-quest-develop/build-profile-settings
+Sources: https://docs.unity.com/en-us/engine/6000.7/manual/xr/graphics/multiview-render-regions, https://docs.unity.com/en-us/engine/6000.7/manual/xr/graphics/on-tile-rendering, https://docs.unity.com/en-us/engine/6000.7/manual/xr/configuring-project-for/meta-quest-develop/graphics-optimization, https://docs.unity.com/en-us/engine/6000.7/manual/xr/configuring-project-for/meta-quest-develop/build-profile-settings

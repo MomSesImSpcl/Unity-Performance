@@ -2,7 +2,7 @@
 
 Job System, batch job APIs, Burst, ECS, main-thread scheduling. Open only the topics that match the task.
 
-- [C# Job System](job-system.md): IJobParallelFor, NativeArray, disposal, JobHandle dependencies, parallel writes, dispatch cost
+- [C# Job System](job-system.md), [transforms](job-transforms.md): IJobParallelFor, NativeArray, disposal, JobHandle dependencies, parallel writes, dispatch cost, `TransformHandle`
 - [Scheduling jobs](job-scheduling.md): batch size, `ScheduleBatchedJobs`, when to Complete
 - [Native and Unsafe containers](native-containers.md): where safety checks run, the `NativeList` wrapper cost in Burst and managed player code, Temp, TempJob and Domain allocators
 - [Engine-supplied batch job APIs](batch-job-apis.md): parallelism without writing a job
