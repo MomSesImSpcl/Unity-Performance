@@ -349,7 +349,7 @@ The compiler also wrote `error: failed to convert to WGSL: error: 'workgroupBarr
 - Expected: the WebGPU output of `OccluderDepthDownscale` orders the groupshared `s_farDepth` write in `SubgroupMergeDepths` (one thread) before the read (another thread) with a workgroup barrier, as the Direct3D 12, Vulkan and Metal outputs do (11 barriers each).
 - Actual: the WebGPU (WGSL) output of both variants the GPU Resident Drawer dispatches (`USE_SRC` for the first pass of each pyramid, no keyword for the following passes; `InstanceOcclusionCuller.cs`, `CreateFarDepthPyramid`) declares and uses the `var<workgroup>` array but contains no `workgroupBarrier()`. The write and the read of `s_farDepth` are unordered, so the merged depth can depend on scheduling.
 - With the two guards removed: the `USE_SRC` variant compiles for WebGPU with 11 `workgroupBarrier()` calls; the no-keyword variant fails in the WGSL conversion with "'workgroupBarrier' must only be called from uniform control flow" (notes above). This is the likely reason for the guard. In the HLSL source both barriers are outside every thread-dependent branch (only inside `if (N <= _MipCount)`, a constant-buffer value), so the non-uniform control flow appears in the translated code; the intermediate code before WGSL was not inspected.
-- No wrong result was observed on a WebGPU device; the race is shown in the generated code.
+- At runtime, outside this project (PRB2-F09): a probe copy of the kernel gave wrong pyramid texels on WebGPU in 6 of 2000 frames (34 in mip 2, 7 in mip 3; Chrome 159 headless, GTX 1080 Ti). The repro project shows the race in the generated code, which reproduces on any machine; the report text leaves the runtime result out because the project cannot reproduce it.
 
 ### Workaround
 
@@ -357,6 +357,6 @@ None in user code: the kernel ships in the Core RP package. Projects that need v
 
 ### Open
 
-- No WebGPU player run, so no wrong depth pyramid was shown; whether current WebGPU implementations happen to order these accesses is open.
+- One WebGPU run only (one browser, one GPU); how often other GPUs and browsers produce wrong values is open.
 - Why the translated no-keyword variant is non-uniform for the WGSL uniformity analysis (which step moves the barriers under thread-dependent control flow) was not traced.
 - `SRC_IS_ARRAY` and `SRC_IS_MSAA` variants not compiled.
