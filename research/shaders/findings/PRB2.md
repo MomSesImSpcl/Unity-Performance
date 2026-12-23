@@ -2,13 +2,12 @@
 
 ## Progress
 
-- Done: F01-F06 (A: runA2, P1b in the B Vulkan run), F08 (C). B Editor runs: D3D12, Vulkan done (`prb2\out\b`).
-- Done: F07 (B). The probe-9 harness ran 200 frames in both D3D12 players with zero mismatches (barriers present there).
-- In progress: D (9): Web build done (21:51Z), run waiting for a build seat (Lock v2). F07 players were Mono; the
-  coordinator now requires IL2CPP: `Prb2Entry.BuildPlayer` is switched to IL2CPP (`build\dev_il2cpp`, `build\rel_il2cpp`),
-  rebuild and rerun pending.
-- Next: serve `prb2\build\web` on 127.0.0.1:8765, open in the built-in browser, read the `P9 DONE` console line.
-- Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `logs`).
+- Done: F01-F08 (A: runA2 plus P1b; B: Editor D3D11/D3D12/Vulkan, Mono and IL2CPP D3D12 players; C: binary scan).
+  F09 inconclusive: Web build ready, run stalled (hidden Browser pane, no `requestAnimationFrame`).
+- In progress: nothing.
+- Next: only F09: rerun `prb2\build\web` with the Browser pane visible, or rebuild with `Application.targetFrameRate` set.
+- Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `build`, `logs`,
+  `spv.py` SPIR-V reader, `lock2.py` Lock v2 waiter).
 
 ## Method
 
@@ -174,7 +173,8 @@
   are zero while results lag). Release player: `supportsGpuRecorder` True and `Recorder.isValid` True, but
   `gpuElapsedNanoseconds`, `elapsedNanoseconds` and both sample counts stayed 0 for all 240 frames. These two players were
   Mono (built before the IL2CPP-only rule); rebuilt as IL2CPP: development player 43,008-43,776 ns, `gpuSampleBlockCount`
-  1, non-zero in 236 of 240 frames, same caps and lane count; IL2CPP release player: pending (see Progress).
+  1, non-zero in 236 of 240 frames, same caps and lane count; IL2CPP release player: all recorder values 0 for 240 frames,
+  as with Mono.
 - Mechanism: `computeSubGroupSize` reports the hardware warp width even where the API has no wave ops (D3D11); the device
   keyword picks the variant at runtime. Samplers are compiled out of release players, so the recorder exists but never
   receives samples; `supportsGpuRecorder` reports the device, not the build type.
@@ -243,5 +243,10 @@
 ## Rejected
 
 ## Open questions
+
+- Which `#pragma require` features other than `int64bufferatomics` lift Unity's DXC profile to SM 6.6 (F01), without the
+  64-bit atomics device filter?
+- WebGPU depth-pyramid race (F09): run the prepared Web build with frames running.
+- ASTC decode mode at runtime (F08): needs an Android device capture.
 
 ## Discovered sources
