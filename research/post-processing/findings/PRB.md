@@ -227,11 +227,24 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Sources: measurements above
 - Overlaps: PRB-F02, F03, F05, F10
 
+### PRB-F13: PP3 items 4 and 7 from Render Graph debug data: Full Screen Pass merging and MSAA store actions
+- Topics: render-graph, custom-postfx, bandwidth, urp-pipeline
+- Claim (item 4, no MSAA, Bloom on, default event After Rendering Post Processing): Fetch Color Buffer on takes the graph from 15 to 18 passes and adds two textures: "Copy Color Full Screen" merges into UberPost's native pass, FullScreen is a native pass of its own that loads the camera color, then BlitFinalToBackBuffer. Fetch Color Buffer off takes it to 17 passes and one texture: FullScreen merges into UberPost's native pass, but UberPost still writes an intermediate and BlitFinalToBackBuffer still runs. With post off, the copy merges into the opaque/transparent native pass.
+- Claim (item 7, MSAA 4x): the camera color attachment gets Resolve when BlitFinalToBackBuffer (post off), UberPost or SMAA reads it first, and StoreAndResolve when Bloom or Gaussian DoF does. SMAA and DoF also store the 4x depth, because a later pass reads it. When a pass follows post, UberPost's intermediate `_CameraColorAfterPostProcessing` has 4 samples too (Resolve), unless DoF or SMAA replaced the color before it.
+- Mechanism: any enqueued pass from After Rendering Post Processing up to After Rendering stops UberPost from writing the backbuffer (`UniversalRendererRenderGraph.cs` L1676, L1707); UberPost creates its target from the source descriptor without `CreateCompatibleTexture`, and a TODO in the source says so (`UberPostProcessPass.cs` L149-158).
+- Conditions: Bokeh DoF, StopNaN, Motion Blur and data-driven flares not dumped. The dump shows the compiled graph, not measured bandwidth.
+- Applies to: URP 17.7, Forward, HDR on, 11 cases.
+- Unity 6.7: built in.
+- Implementation: batch mode with a graphics device, `RenderGraphDebugSessionManager.BeginSession(RenderGraphEditorLocalDebugSession)` through reflection, four camera renders per case, `RenderGraph.DebugDataSerialization.ToJson`.
+- Evidence: E5 (rig, Editor batch mode, D3D12, `<scratchpad>/pp/out/rg/*.json`)
+- Sources: measurements above; com.unity.render-pipelines.universal@17.7.0 Runtime/UniversalRendererRenderGraph.cs, Runtime/Passes/PostProcess/UberPostProcessPass.cs
+- Overlaps: URR-F34 (confirmed, one correction)
+
 ## Measured and not measured
 
-- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time.
-- Not measured, and why: PP1 at 1440p (time; command ready, see progress file); STP (harness used the legacy setter, PRB-F09); PP2 custom techniques (the feature, shaders and harness are built into `<scratchpad>/pp/b/il2cpp2`, but no timed slot was left before the 02:50Z stop: run `-v45sub chk2` then `-v45sub t2 -pprs 1` and `-pprs 2`); PP3 item 4 and 7 (Render Graph Viewer needs an interactive Editor); C3 Gamma player image (build not made); C2 (Editor-only); repro projects 22 and 23 (scaffolded, not opened).
-- Harness note: per-marker GPU time is unavailable for URP post passes (PRB-F07); PP2 passes open their own command-buffer scopes, so PP2 will have per-pass GPU time.
+- Measured (E5 on the rig): PP1 at 1080p (41 variants) and 4K (27 variants; `-` in the table = not run at 4K); C4 image diff; C1 player exception; allocation per frame; C3 compiles; snippet compiles; which markers carry GPU time; PP2 at 1080p and 4K (F11); visible DoF and the Gamma player (F12); Full Screen Pass merging and MSAA store actions (F13); repros 22 and 23.
+- Not measured, and why: PP1 at 1440p (time; command ready, see progress file); STP (harness used the legacy setter, PRB-F09); C2 (Editor-only).
+- Harness note: per-marker GPU time is unavailable for URP post passes (PRB-F07); PP2 passes open their own command-buffer scopes, so PP2 has per-pass GPU time.
 
 ## Rejected
 - Using the first-pass PP1 runs (plain rounds) for costs: baselines drifted by 0.05 ms (1080p) and 0.15 ms (4K) within a process; replaced by interleaved A/B.

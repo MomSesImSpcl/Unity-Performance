@@ -1,6 +1,6 @@
 # Progress: post-processing optimization knowledge
 
-Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, made from origin/main 6c4b177
+Status: all deliverables on the branch (2026-12-23), state in HANDOFF.md. Research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, made from origin/main 6c4b177
 (2.17.10). Never merged by an agent; one PR opens only when every deliverable below is on the branch.
 
 ## Decisions
@@ -33,13 +33,13 @@ Status: research started 2026-12-22. Branch `claude/postfx-knowledge-92874d`, ma
 | # | Deliverable | Where | State |
 | :- | :---------- | :---- | :---- |
 | 1 | Repository audit | audit.md | done |
-| 2 | Research inventory | sources.md | pending |
-| 3 | Findings per domain | findings/*.md | pending |
-| 4 | Probes (GPU timings, compile checks) | findings/PRB*.md | pending (needs a Unity slot) |
-| 5 | Knowledge topics, INDEX, routing | knowledge/post-processing/, knowledge/INDEX.md, hooks/authoring-areas.cjs, scripts/validate-skills.cjs | pending |
-| 6 | Fixes to existing topics | knowledge/rendering-engine/*, knowledge/authoring/* | pending |
-| 7 | Validation | both validators | pending |
-| 8 | Version, MIGRATION, PR | plugin.config.json, .claude-plugin, .codex-plugin, MIGRATION.md | pending |
+| 2 | Research inventory | sources.md | done |
+| 3 | Findings per domain | findings/*.md | done |
+| 4 | Probes (GPU timings, compile checks) | findings/PRB*.md | done |
+| 5 | Knowledge topics, INDEX, routing | knowledge/post-processing/, knowledge/INDEX.md, hooks/authoring-areas.cjs, scripts/validate-skills.cjs | done |
+| 6 | Fixes to existing topics | knowledge/rendering-engine/*, knowledge/authoring/* | done |
+| 7 | Validation | both validators | done |
+| 8 | Version, MIGRATION, PR | plugin.config.json, .claude-plugin, .codex-plugin, MIGRATION.md | done |
 
 ## Topic plan (knowledge/post-processing/, 20 topics)
 

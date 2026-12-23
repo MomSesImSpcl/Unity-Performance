@@ -439,14 +439,14 @@ Byte figures below use MB = 10^6 bytes, R11G11B10 = 4 B/px, RGBA16F = 8 B/px. Si
 
 ### URR-F34: MSAA camera color is resolved before post; an unsafe post pass also stores all samples
 - Topics: bandwidth, render-graph, mobile
-- Claim: every post texture is created without MSAA. The MSAA camera color is resolved at the end of the native pass that last wrote it: a raster reader (UberPost, SMAA, Motion Blur, StopNaN) gets store action Resolve, so the samples are discarded; if the first reader is an unsafe pass (Bloom, either DoF, Data-Driven Lens Flare), Render Graph cannot see its use and picks StoreAndResolve, storing all samples as well. TAA and temporal upscalers refuse to run with MSAA.
+- Claim: every post texture is created without MSAA, except the intermediate UberPost creates from its source's descriptor (corrected by PRB-F13). The MSAA camera color is resolved at the end of the native pass that last wrote it: a raster reader (UberPost, SMAA, Motion Blur, StopNaN) gets store action Resolve, so the samples are discarded; if the first reader is an unsafe pass (Bloom, either DoF, Data-Driven Lens Flare), Render Graph cannot see its use and picks StoreAndResolve, storing all samples as well. TAA and temporal upscalers refuse to run with MSAA.
 - Mechanism: `NativePassCompiler` store-action logic; `PostProcessUtils.MakeCompatible` sets `msaaSamples = None`.
 - Conditions: on tile GPUs with 4x MSAA plus Bloom (and no earlier raster post pass), the stored sample data is about four times the color bytes per frame (theory). An earlier raster pass such as StopNaN or SMAA avoids it but costs its own pass.
 - Applies to: URP; tile GPUs most; all APIs with native render passes.
 - Unity 6.7: built in.
 - Implementation: none in URP; a custom Bloom as a raster prefilter pass first would restore the Resolve-only store.
 - Verify: Render Graph Viewer attachment store actions on the opaque/transparent native pass (StoreAndResolve versus Resolve).
-- Evidence: E4 (compiler and pass types in source); not observed at runtime.
+- Evidence: E4 (compiler and pass types in source); store actions seen in a Render Graph dump on D3D12 (PRB-F13); stored bytes not measured.
 - Sources: <Unity install>/BuiltInPackages/com.unity.render-pipelines.core/Runtime/RenderGraph/Compiler/NativePassCompiler.cs:1700-1770; <Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/PostProcessUtils.cs:104-111; <Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/BloomPostProcessPass.cs:201, :285, :339; <Unity install>/BuiltInPackages/com.unity.render-pipelines.universal/Runtime/Passes/PostProcess/DepthOfFieldGaussianPostProcessPass.cs:101
 - Overlaps: shader-gpu-knowledge MSAA resolve topic (not re-read); knowledge/rendering-engine/urp-settings.md (MSAA and Opaque Texture on mobile; consistent).
 
@@ -536,7 +536,7 @@ Byte figures below use MB = 10^6 bytes, R11G11B10 = 4 B/px, RGBA16F = 8 B/px. Si
 
 ## Open questions
 - Does assigning `material.shaderKeywords = null` per frame allocate managed memory in 6000.7? Needs a Profiler GC Alloc check.
-- Confirm in the Render Graph Viewer on a tile GPU that MSAA plus Bloom produces StoreAndResolve on the main color attachment (URR-F34).
+- MSAA plus Bloom gives StoreAndResolve on the main color attachment on D3D12 (PRB-F13); the bandwidth on a tile GPU is not measured (URR-F34).
 - Runtime confirmation of the Bokeh kernel hash issue (URR-F39) before filing.
 - Real GPU cost of the per-frame LUT bake at sizes 32 and 65, LDR versus HDR, on a Mali or Adreno device.
 - Whether Render Graph allocates the never-written last `_BloomMipUp` texture in Dual mode (declared ReadWrite but unused); negligible size, not followed up.

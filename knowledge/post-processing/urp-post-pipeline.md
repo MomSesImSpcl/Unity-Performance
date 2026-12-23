@@ -1,6 +1,6 @@
 # URP 17.7 post pipeline: passes, triggers, hidden costs
 
-Open when: URP shows unexpected post passes, copies or depth work, or when budgeting built-in effects.
+Open when: URP shows unexpected post passes, copies or depth work, or to budget built-in effects.
 
 [Bloom](bloom.md). [Temporal, upscaling](temporal-aa-upscaling.md). [Grading](color-grading-tonemapping.md). [Upscalers](../rendering-engine/urp-upscaling.md).
 
@@ -11,7 +11,7 @@ Open when: URP shows unexpected post passes, copies or depth work, or when budge
 - **Depth texture**: Base-camera TAA, active DoF, Motion Blur or data-driven flares add Copy Depth (a prepass where depth copy fails: MSAA on GLES3). Motion vectors (R16G16 plus a redraw of opaques with a MotionVectors pass) come with TAA, STP, temporal upscalers and Motion Blur Camera and Objects; Camera Only skips them.
 - **Copy Color** is always the opaque texture at After Rendering Skybox, whatever event asks: wrong input for post, read the camera color. Opaque Texture or any `ConfigureInput(Color)` adds it.
 - **Final Blit**: UberPost writes the backbuffer only on the last camera with no FinalPost, no pass after post, no capture and no UI Toolkit backdrop filter; otherwise an HDR-format intermediate plus a Final Blit.
-- **MSAA**: post targets have none. When the first post reader is an unsafe pass (Bloom, DoF, data-driven flares), Render Graph also stores all samples (StoreAndResolve: about 4x color bytes at 4x MSAA, theory; not observed at runtime). TAA and temporal upscalers refuse MSAA.
+- **MSAA**: post targets have none, except an UberPost intermediate: it copies its source's samples. An unsafe pass as first reader (Bloom, DoF, data-driven flares) also stores all samples (StoreAndResolve; about 4x color bytes at 4x, theory). TAA and temporal upscalers refuse MSAA.
 - **Temporal upscalers** replace TAA after DoF, so Motion Blur, Bloom and UberPost run at output resolution even at Render Scale 0.5; with a spatial upscaler only FinalPost does.
 - **Memory** (theory): Bloom mips 1080p Half 5.5 MB (B10G11R11) or 11.1 MB (RGBA16F), 4K Half 22.1 or 44.2 MB; TAA history 1080p 8.3 MB; STP double-buffered history 41.7 MB (1080p output, scale 1), 91.5 MB (4K from 1080p). HDR Precision 64 Bits or alpha output doubles every post target.
 
