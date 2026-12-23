@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Twenty-ninth follow-up: knowledge and helper search
+
+- 2.17.13: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional
+  [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server, which then searches the
+  knowledge topics by section without any setup. Without that server nothing changes. No knowledge file changes.
+  `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments (results still
+  show the summary only; the duplicate check still compares name, signature and summary). The index format is now
+  version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
+
 ## Twenty-seventh follow-up: shaders, HLSL and GPU knowledge
 
 - 2.17.11: new optional category `knowledge/shaders/` (27 topics for Unity 6.7, one line in the top index,

@@ -8,7 +8,7 @@ const { Bm25, entryTokens } = require('./bm25');
 /** The folders below a project root that are indexed. */
 const SCOPE = ['Assets', 'Packages', path.join('Library', 'PackageCache')];
 /** The format version of the saved index; an index of another version is rebuilt from scratch. */
-const INDEX_VERSION = 2; // 2: private members indexed and marked.
+const INDEX_VERSION = 3; // 2: private members indexed and marked. 3: <remarks>, <param> and <returns> indexed.
 
 /**
  * True when dir looks like a Unity project root.
@@ -216,11 +216,12 @@ async function checkEdit(filePath) {
   const added = index.files[key].entries.filter(e => e.kind === 'method' && !before.has(`${e.name}|${e.signature}`));
   if (!added.length) return [];
   const entries = allEntries(index).filter(e => e.kind === 'method'); // Methods only: fewer to score, no false hits on fields.
-  const bm25 = new Bm25(entries);
+  // Doc comment details stay out: DUPLICATE_RATIO was measured on name, signature and summary.
+  const bm25 = new Bm25(entries, false);
   const found = [];
   for (const a of added) {
     const self = entries.findIndex(e => e.file === key && e.name === a.name && e.signature === a.signature);
-    const scores = bm25.scores(entryTokens(a));
+    const scores = bm25.scores(entryTokens(a, false));
     const own = scores.get(self) ?? 0;
     let best = -1;
     for (const [doc, score] of scores) {
