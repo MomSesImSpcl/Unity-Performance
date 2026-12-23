@@ -1,17 +1,53 @@
-# Flipbook frames and particle texture contracts
+# Flipbook frames and particle texture sheets
 
-Unity 6.7. Define columns C, rows R (positive integers), frame order, row origin and whether blending wraps the last frame. Let local UV be [0,1] inside a frame. Import numeric motion/normal sheets as data and color sheets with intended color decoding.
+Unity 6.7. Open for explosions, smoke, flames, coins, animated symbols from one sheet. Frame 0 is the top left picture; counting runs to the right, then down.
 
-**HLSL:** `f=clamp(frame,0,C*R-1)` for a one-shot; i=floor(f), j=min(i+1,C*R-1), blend=frac(f). Cell `(i%C,floor(i/C))`; sample at `(uvLocal+cell)/float2(C,R)`, reversing row index if the export starts at the top. Repeat the next-frame sample and Lerp by blend. A looping animation uses modulo deliberately. Do not repeat a one-shot explosion's last frame into its first by accident.
+```hlsl
+float2 FlipbookUV(float2 uv, float frame, float2 grid)       // grid = columns, rows
+{
+    frame = floor(frame);
+    float2 cell = float2(fmod(frame, grid.x), grid.y - 1 - floor(frame / grid.x));  // UV y runs up
+    return (uv + cell) / grid;
+}
+float4 PlayOnce(float2 uv, float age, float2 grid)           // age 0..1, soft change between frames
+{
+    float last = grid.x * grid.y - 1, f = saturate(age) * last;
+    float4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, FlipbookUV(uv, f, grid));
+    float4 b = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, FlipbookUV(uv, min(f + 1, last), grid));
+    return lerp(a, b, frac(f));
+}
+```
 
-**Graph:** Flipbook node UV/Width/Height/Tile with explicit Invert X/Y settings, then Sample Texture 2D; for frame interpolation evaluate both cells and Lerp. Particle System texture-sheet animation may already supply current/next UV and animation blend. Match the renderer's enabled vertex streams; do not apply cell remapping a second time. [Particle integration](../shader-authoring/particles-vfx.md).
+- **Loop**: `f = frac(_Time.y * fps / count) * count`, second frame `fmod(floor(f) + 1, count)`.
+- **Hard frames** (pixel art): `frame = min(floor(age * count), count - 1)`, no blending.
+- Speed: explosion 25 to 30 frames per second, smoke 10 to 15 with blending, pixel art 8 to 12.
+- Copies must not run in step: add a random start per object or particle.
 
-Lifetime can drive `frame=normalizedAge*(frameCount-1)`; random start and playback speed come from explicit streams/custom data. Shader Time makes every particle share the same clock unless an offset is supplied. Distinguish per-particle age, global time and per-system phase.
+**Motion vectors** make 16 frames look like 60. The second sheet stores the movement to the next frame in RG (0.5 = none, sRGB off):
 
-Pad/dilate each cell and preserve mip gutters or neighboring frames bleed at distance. Clamp within a frame when filtering requires it; a simple half-texel inset is not enough for every mip/aniso footprint. Flipbook normals require the same frame and correct decode/blend. Motion-vector blending uses an exporter-specific vector/scale convention; interpolating two color frames is not optical-flow interpolation.
+```hlsl
+float2 uvA = FlipbookUV(uv, frame, _Grid.xy), uvB = FlipbookUV(uv, frame + 1, _Grid.xy);
+float2 moveA = (SAMPLE_TEXTURE2D(_MotionMap, sampler_MotionMap, uvA).rg * 2 - 1) * _MotionStrength / _Grid.xy;
+float2 moveB = (SAMPLE_TEXTURE2D(_MotionMap, sampler_MotionMap, uvB).rg * 2 - 1) * _MotionStrength / _Grid.xy;
+float blend = frac(frame);
+float4 result = lerp(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uvA - moveA * blend),
+                     SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uvB + moveB * (1 - blend)), blend);
+```
 
-For UI/card animated art use a material/controller frame property and preserve text as a separate layer. For sprites inspect the renderer/atlas UV contract first: a sprite atlas and an animation sheet can be two independent remaps. [Atlas UV](atlas-uv.md).
+`_MotionStrength` comes from the exporter, usually 0.02 to 0.1 of a frame. Doubled edges instead of motion: wrong sign, or G inverted.
 
-Verification: numbered checker frames, first/last endpoints, fractional frames, wrap/no-wrap, upside-down export, mips, particle random phases and lifetime alpha. Visible rectangles usually indicate coverage/stream blending, not frame indexing alone. Use a single static texture as the simplest fallback and blended frames or volume textures as explicit alternatives. [Existing sampling guidance](../shaders/texture-sampling.md).
+**Graph**: Flipbook node, Width = columns, Height = rows, Tile = frame number. Invert Y is on by default: frame 0 top left. Tile wraps around, so the frame after the last is the first again: Minimum(frame, count - 1) for a single run. Blending: two Flipbook nodes with Tile f and f + 1, Lerp with Fraction(f).
 
-Sources: [Flipbook node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Flipbook-Node.html), [Particle Shader samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Particle-Shaders.html).
+**Particle System**: the module Texture Sheet Animation already changes the UV. Do **not** use a Flipbook node on top of it. Blending: material option **Flip-Book Blending** of the URP particle shaders, and in the Renderer module Custom Vertex Streams **UV, UV2, AnimBlend** (UV2 arrives in TEXCOORD0.zw, AnimBlend in TEXCOORD1.x). In an own graph: UV0.xy and UV0.zw for the two samples, UV1.x for Lerp. `_Time` runs equally for all particles; use AgePercent or StableRandom.x as extra streams. [Particles](../shader-authoring/particles-vfx.md).
+
+**Texture**: equal cells without gaps, 2 to 4 transparent pixels around each picture, more with mip maps; Wrap Clamp; size divisible by columns and rows. The effect must fade out before the last frame.
+
+**What goes wrong**
+- Runs backwards by rows or starts at the bottom: missing row flip, or Invert Y twice.
+- Flash at the end of an explosion: first frame again; clamp the frame.
+- Thin lines at the quad border: neighbor frame through filtering; `uv = lerp(0.01, 0.99, uv)`.
+- Whole sheet visible: grid values not set in the material.
+- Seam between frames with mip maps: `frac(uv * grid)` was used; use local UV + cell as above.
+- Sprite in an atlas: first local coordinates. [Atlas UV](atlas-uv.md).
+
+Sources: Shader Graph 17.7 `FlipbookNode.cs`; URP 17.7 `ParticleGUI.cs`, `ParticlesInput.hlsl`.

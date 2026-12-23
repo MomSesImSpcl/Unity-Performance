@@ -1,17 +1,69 @@
-# Ray marching, sphere tracing and volume integration
+# Ray marching: 3D shapes and volumes inside a box
 
-Unity 6.7. Declare ray origin/direction, coordinate scale, near/far interval and output depth/coverage. A camera ray, proxy-mesh ray and light ray are different inputs. Orthographic rays have varying origins with parallel directions.
+Unity 6.7 / URP 17.7. Open for blobs, clouds in a jar, fog volumes, planets with atmosphere, impossible geometry. Setup: a **cube mesh** (size 1), material with **Cull Front** (works with the camera inside), the ray runs in object space from -0.5 to 0.5. No loop nodes exist in Shader Graph: use one Custom Function.
 
-**Sphere tracing:** for normalized ray rd in field units, advance t by a conservative positive distance bound to the surface; stop at epsilon, far bound or maximum steps. A generic noise/implicit field is not automatically a safe bound. Non-uniform scale, displacement and smooth combinations require conservative distance corrections. Starting inside needs an explicit policy; negative steps can move backwards.
+```hlsl
+float Scene(float3 p)                                   // distance, negative inside; one shape per line
+{
+    float ball = length(p - float2(0.15, 0).xyy) - 0.2;
+    float3 q = abs(p + float3(0.15, 0, 0)) - 0.13;
+    float box = length(max(q, 0)) + min(max(q.x, max(q.y, q.z)), 0) - 0.03;
+    float h = max(0.2 - abs(ball - box), 0) / 0.2;
+    return min(ball, box) - 0.05 * h * h;               // soft joint of width 0.2
+}
+// ray through this pixel; range.x = entry, range.y = exit of the box
+void BoxRay(float3 posOS, out float3 ro, out float3 rd, out float2 range)
+{
+    float3 forward = normalize(mul((float3x3)UNITY_MATRIX_I_M, GetViewForwardDir()));
+    ro = IsPerspectiveProjection() ? TransformWorldToObject(GetCameraPositionWS()) : posOS - forward * 2;
+    rd = normalize(posOS - ro) + 1e-6;
+    float3 n = -ro / rd, k = abs(0.5 / rd), near = n - k, far = n + k;
+    range = float2(max(max(near.x, max(near.y, near.z)), 0), min(far.x, min(far.y, far.z)));
+}
+float Trace(float3 ro, float3 rd, float2 range)         // distance of the hit, -1 = nothing
+{
+    float t = range.x;
+    for (int i = 0; i < 64 && t < range.y; i++)
+    {
+        float d = Scene(ro + rd * t);
+        if (d < 0.001) return t;
+        t += d;                                         // noise or stretching in Scene: d * 0.6
+    }
+    return -1;
+}
+float3 SceneNormal(float3 p)
+{
+    float2 e = float2(0.001, 0);
+    return normalize(float3(Scene(p + e.xyy) - Scene(p - e.xyy), Scene(p + e.yxy) - Scene(p - e.yxy),
+                            Scene(p + e.yyx) - Scene(p - e.yyx)));
+}
+```
 
-**HLSL skeleton:** initialize t at the valid interval start; bounded loop: p=ro+rd*t, d=SceneDistance(p), hit if abs(d)<epsilon, else advance with the proven distance rule; terminate beyond far. Miss returns transparent/background according to the host pass. Estimate normal with central differences at a declared world epsilon, or use analytic gradients. Shadow/AO/reflection rays are extra features, not implied by the primary hit.
+Fragment: `if (t < 0) discard;` then light with `TransformObjectToWorldNormal(SceneNormal(p))`. Torus: `length(float2(length(p.xz) - 0.3, p.y)) - 0.1`. Merge and repeat: [composition](sdf-composition.md).
 
-**Graph:** put the bounded trace in a Custom Function with explicit ro/rd/limits and hit/color/depth outputs; use a Fullscreen or proxy-mesh target that supplies the right ray and pass behavior. Arbitrary loops are not ordinary node repetition. [SDF composition](sdf-composition.md), [fullscreen integration](../shader-authoring/fullscreen.md).
+**Fits into the scene**: opaque queue, output `SV_Depth`: `float4 c = TransformObjectToHClip(p); depth = c.z / c.w;`, on OpenGL `* 0.5 + 0.5`.
 
-**Volumes:** intersect a finite proxy bounds; integrate density with step length ds. For extinction sigma>=0 use step transmittance `exp(-sigma*density*ds)`. Accumulate front-to-back radiance weighted by current transmittance and update it multiplicatively. Correct for ds so changing step count does not arbitrarily change opacity. Emission, scattering, lighting and phase functions are separate model choices. Scene depth clips the march interval to avoid drawing through opaque geometry.
+**Volume** (smoke, cloud, glow)
 
-If the hit must occlude scene geometry, write the correct API depth and provide matching depth/shadow behavior. An attractive fullscreen picture without depth integration is a background, not a complete scene object. XR, dynamic resolution, camera-relative coordinates and temporal jitter require explicit camera contracts.
+```hlsl
+float4 March(float3 ro, float3 rd, float2 range, float2 pixel)
+{
+    const int STEPS = 32;
+    float ds = max(range.y - range.x, 0) / STEPS, through = 1; float3 sum = 0;
+    float t = range.x + ds * InterleavedGradientNoise(pixel, 0);     // hides the slices
+    for (int i = 0; i < STEPS; i++, t += ds)
+    {
+        float a = 1 - exp(-Density(ro + rd * t) * _Thickness * ds);  // independent of the step count
+        sum += through * a * _FogColor.rgb; through *= 1 - a;
+    }
+    return float4(sum, 1 - through);                                 // Blend One OneMinusSrcAlpha
+}
+```
 
-Quality starts with a simple bounded sphere/box or baked volume. Raise samples/refinement only after checking silhouettes, thin features and edge misses. A heightfield/mesh, flipbook or cubemap can replace a full volume when it meets the desired appearance. [Existing raymarch cost/correctness](../authoring/shaders-raymarch-noise.md).
+Density example: `saturate(1 - length(p) * 2) * saturate(noise * 2 - 0.6)`, 3D noise with 4 to 6 cells moving upwards, `_Thickness` 8 to 20. Volume form comes from light: take a second density sample 0.1 towards the light and darken with `exp(-that * 3)`. Stop at solid objects: `range.y = min(range.y, length(TransformWorldToObject(SceneWorldPosition(uv)) - ro))`. [Depth](depth.md).
 
-Sources: [Inigo Quilez distance functions](https://iquilezles.org/articles/distfunctions/), [existing raymarch guide](../authoring/shaders-raymarch-noise.md).
+**What goes wrong**: holes or eaten edges (too few steps, or no true distance); rings (no jitter); effect vanishes inside the box (Cull Back); picture sticks to the screen (ray in screen instead of object space).
+
+[Noise](noise.md), [details](../authoring/shaders-raymarch-noise.md).
+
+Sources: [Distance functions](https://iquilezles.org/articles/distfunctions/); URP 17.7 `ShaderVariablesFunctions.hlsl`, core `Random.hlsl`.

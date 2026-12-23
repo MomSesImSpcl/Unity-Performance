@@ -3,9 +3,9 @@
 Unity 6.7, linear color space. Open for color ramps, rainbow palettes, hue shift, recoloring, indexed sprites, glow colors.
 
 ```hlsl
-// rainbow or custom palette without a texture; t repeats every 1
+#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"   // Luminance, RgbToHsv
+// rainbow without a texture; t repeats every 1
 float3 rainbow = 0.5 + 0.5 * cos(TWO_PI * (t + float3(0, 0.33, 0.67)));
-float3 sunset  = float3(0.5, 0.3, 0.3) + float3(0.5, 0.3, 0.2) * cos(TWO_PI * (t * 0.5 + float3(0, 0.1, 0.25)));
 // ramp texture, wrap Clamp: half a texel away from both ends
 float u = (saturate(t) * (_RampTex_TexelSize.z - 1) + 0.5) * _RampTex_TexelSize.x;
 float3 ramp = SAMPLE_TEXTURE2D(_RampTex, sampler_RampTex, float2(u, 0.5)).rgb;

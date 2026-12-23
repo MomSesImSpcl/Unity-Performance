@@ -1,17 +1,44 @@
 # Create a custom lighting model
 
-Unity 6.7 / URP 17.7. Open for toon bands, wrapped light, stylized highlights or other deliberate light-response changes. Ordinary PBR should start with the target's Lit model; [material inputs](materials.md) remain meaningful there.
+Unity 6.7 / URP 17.7. Open for toon bands, wrapped light or other own light responses. For ordinary materials use the Lit target or `UrpLit.shader`. Formulas and a complete light function: [lighting models](../shader-techniques/lighting-models.md).
 
-**Single-light reconstruction**: obtain normalized normal N and direction-to-light L in the same space. Lambert is `saturate(dot(N,L))`. A stylized band can be `smoothstep(mid-softness,mid+softness,dot(N,L))`; mix shadow/lit colors with it, then apply the intended light color, distance and shadow attenuation. Expose midpoint/softness and palette separately. This is an artistic lighting response, not automatically energy-conserving PBR.
+**Handwritten**: start from `UrpToon.shader` ([templates](templates.md)); it has the light loop, shadows and all passes.
 
-**Graph route**: import the installed Custom Lighting sample (and needed Common dependencies). Choose a template or inspect its components. The 17.7 Toon template routes base/normal/metallic-smoothness/emission samples into **Lit Toon**, then its result into Base Color of an Unlit target. Additional-light iteration lives in HLSL-backed subgraphs; Graph has no general For-loop node.
+**Graph**: import the Shader Graph sample **Custom Lighting**. Then create a graph from the template browser section URP Custom Lighting, or put its Sub Graph **Lit Toon** into an Unlit graph, `Lit` → Base Color. Its inputs are Base Color, Normal, Smoothness, AmbientOcclusion, Emission, Alpha; there is no metallic input.
 
-For a minimal directional-only graph: Normal Vector (World), normalized and optionally normal-mapped → Dot Product with **Negate(Main Light Direction)** → band/ramp → Multiply base color and light color → Unlit Base Color. In inspected URP 17.7, the Graph node returns `-GetMainLight().direction`; handwritten HLSL using `Light.direction` does **not** add that negation. A constant light vector is useful for art direction but does not track the scene light.
+Graph Settings of every Unlit graph that computes light itself:
 
-**HLSL route**: use version-matched Lighting.hlsl helpers and the appropriate main-light shadow coordinates. For additional lights, follow the current URP light-loop/cluster path and required keywords. Include cookies, rendering layers, baked GI/shadowmask and fog only through their real target contracts; adding direct light alone does not recreate the full URP Lit implementation.
+| Setting | Value |
+| --- | --- |
+| **Keep Lighting Variants** | on. It is off by default, and then shadows, additional lights and Forward+ lights are missing without any error |
+| **Default SSAO**, **Default Decal Blending** | off, unless you want them applied to the finished color |
 
-Graph custom lighting targets Forward/Forward+. Deferred lighting is evaluated later, so writing an Unlit output or changing one object's fragment equation does not replace the deferred light loop. Test both 3D rendering paths when claimed; Sprite Custom Lit has a separate 2D light-buffer contract.
+**Own graph**: take the sample's Sub Graph **Main Light** (`Direction`, `Color`, `ShadowAtten`); no built-in node gives the light color.
 
-Provide a preview fallback under SHADERGRAPH_PREVIEW without masking runtime errors. Compare unshadowed, shadowed, colored, additional and absent lights. Check the sign using a sphere and a known light direction. [Pass consistency](passes.md), [existing feature/keyword contract](../shaders/unity-shader-compatibility.md).
+`Dot(Normal Vector World, Direction)` → `Smoothstep(-0.02, 0.02)` → `× ShadowAtten` → `Lerp(Base × _ShadeColor, Base, t)` → `× Color` → Base Color.
 
-Sources: [17.7 Custom Lighting](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Custom-Lighting-Introduction.html), [Cyanilux 6000.1+ source study](https://github.com/Cyanilux/URP_ShaderGraphCustomLighting), [NiloCat artistic model](https://github.com/ColinLeung-NiloCat/UnityURPToonLitShaderExample).
+Its `Direction` points to the light, like `Light.direction` in HLSL. The built-in node **Main Light Direction** points away from the light: put Negate behind it. Lit on the wrong side means one negation too many or too few. More lights: the sample's `AdditionalLights…` Sub Graphs, because a graph has no loop node.
+
+**Keywords of a handwritten lit pass.** A missing line gives no error, only a missing part:
+
+| `#pragma` | Without it |
+| --- | --- |
+| `multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN` | no received shadow |
+| `multi_compile_fragment _ _ADDITIONAL_LIGHTS` | no other lights in Forward |
+| `multi_compile_fragment _ _CLUSTER_LIGHT_LOOP` | no other lights in Forward+ and Deferred+ |
+| `multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS` | their shadows |
+| `multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH` | soft shadow edges |
+| `multi_compile_fragment _ _LIGHT_COOKIES`, `… _LIGHT_LAYERS`, `… _LIGHT_FALLOFF_QUADRATIC` | cookies, Rendering Layers, the project's Light Falloff Mode |
+
+**Loop.** Use `LIGHT_LOOP_BEGIN(count)` … `LIGHT_LOOP_END`, never a plain `for`: in Forward+ `GetAdditionalLightsCount()` returns 0. The macro reads a local variable with the exact name `inputData` (`positionWS`, `normalizedScreenSpaceUV`). In Forward+ it skips further directional lights; add them before it:
+
+```hlsl
+#if USE_CLUSTER_LIGHT_LOOP
+for (uint i = 0; i < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); i++)
+    color += Shade(GetAdditionalLight(i, positionWS, half4(1, 1, 1, 1), true));
+#endif
+```
+
+**Deferred**: a pass tagged `UniversalForwardOnly` keeps its own lighting there, with a `DepthNormalsOnly` pass beside it: [passes](passes.md). Sprites use Sprite Custom Lit: [sprites](sprites-atlases.md).
+
+Sources: `Shader-Graph-Sample-Custom-Lighting-Get-Started.md`; URP `UniversalUnlitSubTarget.cs`, `RealtimeLights.hlsl`, `Lighting.hlsl`.
