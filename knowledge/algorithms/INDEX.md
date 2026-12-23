@@ -4,8 +4,9 @@ Complexity, data-structure choice, space budgets, collection internals, anti-pat
 
 - [Complexity discipline](complexity-discipline.md): complexity × frequency, hidden O(N), invariants, sorting, early-outs, amortizing
 - [Data structure selection table](data-structure-selection.md): by access pattern; pre-allocation rule
-- [Data structure choices measured](data-structure-costs.md): sparse sets, slot-pool holes, binary search, B-trees, membership filters, priority queues and counting-sort grids in Unity 6.6
-- [Weighted random picks measured](weighted-random-picks.md): flat scan or Fenwick tree for changing weights, prefix array or alias table for fixed weights
+- [Data structure choices measured](data-structure-costs.md): sparse sets, slot-pool holes, binary search, B-trees, membership filters, priority queues, counting-sort grids, grid against octree
+- [Weighted random picks measured](weighted-random-picks.md): flat scan or Fenwick tree for changing weights, prefix array or alias table for fixed weights, bags
+- [Triangulation](triangulation.md): point sets and constraint edges in Burst, the cost of mesh refinement
 - [Space discipline](space-discipline.md): budget tables, padding, bit packing, flyweight, sparse data, serialization
 - [Cache friendliness basics](cache-friendly-layout.md): SoA, hot/cold split, branch elimination
 - [Container cost per language](container-costs.md): cheap vs expensive containers on hot paths (C#, Go, C++, Java, Lua)

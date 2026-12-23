@@ -321,6 +321,38 @@ if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Rep
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/Sim/Sort.compute' } }).includes('compute-dispatch.md')) errors.push('asset-route: no compute topic for a .compute edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
+// Requests to create a visual effect reach the particle indexes, in everyday words too; the agent picks the pages.
+/** Requests that must name the particle indexes. */
+const effectPrompts = [
+  'Create a stylized magical fireball with a spiral trail for a mobile URP game',
+  'Create an effect without external textures',
+  'Make it snow in my level',
+  'Add dust when the character lands',
+  'The sword needs a cool swoosh when the player attacks',
+  'Coins should fly to the score display when I collect them',
+  'The explosion looks too small and flat',
+  'Particles show up as squares',
+];
+for (const prompt of effectPrompts) {
+  const context = runRoute('hooks/prompt-route.cjs', { prompt });
+  for (const c of ['particle-recipes', 'particle-techniques', 'particle-authoring']) if (!context.includes(path.join(c, 'INDEX.md'))) errors.push(`effect routing: no ${c} index for ${prompt}`);
+}
+/** Programming requests with effect words that must stay silent. */
+const nonEffectPrompts = [
+  'Fix the explosion damage calculation in Grenade.cs',
+  'Implement a web portal with user authentication',
+  'Optimize cloud save and memory streams',
+  'Add a waterfall chart to the analytics dashboard',
+  'Create an enum for lightning damage',
+  'Make this job Burst compatible',
+];
+for (const prompt of nonEffectPrompts) if (/particle-(?:authoring|recipes|techniques)[\\/]/.test(runRoute('hooks/prompt-route.cjs', { prompt }))) errors.push(`effect routing: reacted to unrelated programming: ${prompt}`);
+/** Recipe identity, evidence conventions and construction details stay discoverable. */
+const recipeFolder = path.join(K, 'particle-recipes');
+for (const file of (fs.existsSync(recipeFolder) ? fs.readdirSync(recipeFolder) : []).filter(f => !['INDEX.md', 'reading-recipes.md'].includes(f))) {
+  const text = read(path.join(recipeFolder, file));
+  if (!/^ID: fx\.[a-z0-9-]+\./m.test(text) || !text.includes('[Conventions](reading-recipes.md)') || !text.includes('Sources:')) errors.push(`particle recipe: missing identity, conventions or sources: ${file}`);
+}
 /** The authoring areas module. */
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);

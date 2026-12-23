@@ -13,4 +13,4 @@ Open when building level geometry, navigation, input, UI, AI or localization.
 - [`com.unity.behavior`](https://docs.unity3d.com/Packages/com.unity.behavior@1.0/manual/index.html): Free visual tool for building behaviors for NPCs, gameplay logic and scene interactions.
 - [`com.unity.visualscripting`](https://docs.unity3d.com/Packages/com.unity.visualscripting@1.9/manual/index.html): Node-based visual graphs for game logic instead of hand-written C#, plus an API for programmers.
 - [`com.unity.ai.inference`](https://docs.unity3d.com/Packages/com.unity.ai.inference@2.6/manual/index.html): Runs trained neural network models in real time on the CPU or GPU (display name: Sentis).
-- [`com.unity.ml-agents`](https://docs.unity3d.com/Packages/com.unity.ml-agents@4.2/manual/index.html): Turns scenes into training environments, trains agent behaviors with ML, embeds the trained models.
+- [`com.unity.ml-agents`](https://docs.unity3d.com/Packages/com.unity.ml-agents@4.2/manual/index.html): Turns scenes into training environments for ML agents and embeds the trained models; training itself runs in the companion Python package.

@@ -1,6 +1,6 @@
 # VFX authoring: Particle System and VFX Graph
 
-Open when: creating or editing a particle effect or a VFX Graph. Playing it from gameplay, Timeline and URP outputs: [VFX gameplay and URP](vfx-gameplay-urp.md).
+Creation: [particle authoring](../particle-authoring/INDEX.md), [recipes](../particle-recipes/INDEX.md). Playback: [gameplay and URP](vfx-gameplay-urp.md).
 
 Which system, Capacity, Bounds, cost: [Particles and VFX](../vfx/particles-vfx.md). Attributes, GPU events, collisions: [VFX Graph data and events](../vfx/particles-vfx-graph.md).
 

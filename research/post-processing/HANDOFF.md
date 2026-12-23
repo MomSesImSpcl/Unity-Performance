@@ -12,12 +12,12 @@ Branch `claude/postfx-knowledge-92874d`, one branch, one PR, never merged by an 
   corrected from the URP and core 17.7.0 source.
 - Probes PP1 to PP3 (`PROBE_BRIEF.md`), results in `findings/PRB.md`. Rig: GTX 1080 Ti, i7-5930K, Windows 10, D3D12, Unity
   6000.7.1f1, URP 17.7.0. The scene was CPU-bound, so GPU costs read high; every figure in a topic says so.
-- Bugs: `bug-reports.md`, drafts C1 to C6, nothing filed. Repro projects `Bug Repros/22-urp-post-template-dispose-nre` (C1)
-  and `Bug Repros/23-urp-bokeh-blade-change-ignored` (C5), both run from a fresh project.
+- Bugs: `bug-reports.md`, C1 to C6, all confirmed. C6 (documentation) is sent, the rest are drafts for Mark. Repro projects
+  in `Bug Repros/`: 22 (C1), 23 (C5), 24 (C4), 25 (C3), 26 (C2), each run from a fresh project.
 
 ## Open
 
-- C2 needs an interactive Editor and is source-read only; C3 and C4 have no isolated repro project. Nothing is filed.
+- C1 to C5 are not filed.
 - STP to a 4K output: the probe window was 1920x1080, and Render Scale above 1 switches the upscaler off (PRB-F14).
 - Other vendors, Vulkan, Metal and tile-based GPUs: nothing measured. That includes the bandwidth of StoreAndResolve with
   MSAA (only the store actions were seen, PRB-F13).

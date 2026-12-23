@@ -1,0 +1,15 @@
+# Velocity, inheritance, lifetime by speed and force
+
+Unity 6.7. Choose one coordinate convention before combining `ps.velocityOverLifetime`, `limitVelocityOverLifetime`, `inheritVelocity`, `lifetimeByEmitterSpeed` and `forceOverLifetime`. An aura follows its host via simulation space; inherited velocity makes detached particles carry host momentum.
+
+- **Velocity over Lifetime**: Linear XYZ + Local/World Space adds directional flow; Orbital XYZ rotates around Offset XYZ; Radial moves outward/inward; Speed Modifier scales travel speed. Combine inward radial motion with orbit for a portal; combine axial linear motion with orbit for a helix. Start Speed still contributes: set it to zero to isolate authored motion.
+- **Limit Velocity over Lifetime**: Separate Axes and Space control per-axis limits. Limit/Speed and Dampen reduce excess speed; Drag slows particles, optionally multiplied by Size or Velocity. Use a fast initial dust burst followed by drag, not negative speed that pulls dust back into the impact. Changing Size may also change drag when that option is enabled.
+- **Inherit Velocity**: Initial samples emitter velocity at birth; Current updates the inherited contribution while particles live. Curve sets the inherited fraction. It only works in World simulation space; verify the emitter velocity source in Main. A stationary emitter does not acquire velocity merely because the particles move.
+- **Lifetime by Emitter Speed**: applies a birth lifetime Multiplier. Speed Range remaps emitter speed to normalized curve input. Constant/TwoConstants ignores speed range. Use to control a moving object's wake length; it does not continuously shorten already-live particles.
+- **Force over Lifetime**: XYZ acceleration in Local/World Space; use wind/side drift for smoke, gravity for falling debris. Randomize with TwoConstants/TwoCurves resamples each frame, creating jitter; smooth Noise is often better for organic drift.
+
+Derived, constant-speed approximation: trail length `d = v * lifetime`; to hold length d as speed changes use `lifetime = d / max(v, epsilon)` with upper/lower bounds. Acceleration and emitter movement invalidate that simple estimate. For constant acceleration, position is `p0 + v0*t + 0.5*a*t*t`; use it to predict ballistic arcs and bounds, not to promise exact collision behavior.
+
+Cost: prefer built-in modules before per-particle C#; custom behavior over many particles may justify [particle jobs](../vfx/particle-system-jobs-vfx-settings.md). [Spiral techniques](../particle-techniques/orbit-vortex.md).
+
+Sources: [Velocity](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysVelOverLifeModule.html), [limit](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysLimitVelOverLifeModule.html), [inherit](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysInheritVelocity.html), [lifetime](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysLifetimeByEmitterSpeedModule.html), [force](https://docs.unity3d.com/6000.7/Documentation/Manual/PartSysForceOverLifeModule.html).

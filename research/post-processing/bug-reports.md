@@ -1,6 +1,7 @@
 # Bug report drafts
 
-Drafts for Mark to send. Nothing here was filed by an agent. A Unity report goes out only with its own isolated repro
+Drafts for Mark to send. Only C6 is sent (2026-12-23, at Mark's request, through the manual page's feedback form);
+nothing else was filed by an agent. A Unity report goes out only with its own isolated repro
 project under `Bug Repros/` (only Assets, Packages, ProjectSettings), sent through the Editor's bug
 reporter.
 
@@ -11,10 +12,10 @@ Environment for all: Unity 6000.7.1f1, URP and core 17.7.0, Windows 10 19045 x64
 | :- | :----- | :------------ | :---- |
 | C1 | URP post-processing template: NullReferenceException in `Dispose` without a material | 22 | confirmed 2026-12-23 (CoreCLR Development player of the repro project; IL2CPP player of the probe project) |
 | C5 | Bokeh Depth of Field ignores blade changes at runtime | 23 | confirmed visibly 2026-12-23 (CoreCLR Development player of the repro project) |
-| C4 | Kawase bloom blends with the remapped Scatter | none | confirmed by image difference in the probe project, low impact; no isolated project yet |
-| C3 | `TemporalAA.hlsl`: `else` without `#` | none | latent: fails only where `UNITY_NO_LINEAR_COLORSPACE` is defined; no isolated project |
-| C6 | Manual, "Custom post-processing with Volume support": inverted condition | none needed (documentation) | confirmed on the 6.7 page, 2026-12-23 |
-| C2 | `VolumeManager.OnVolumeComponentChanged` lists the global profile twice | none | source only, Editor only; not confirmed at runtime, so not a report yet |
+| C4 | Kawase bloom blends with the remapped Scatter | 24 | confirmed by image difference 2026-12-23 (CoreCLR Development player of the repro project), low impact |
+| C3 | `TemporalAA.hlsl`: `else` without `#` | 25 | confirmed by compile 2026-12-23; latent: fails only where `UNITY_NO_LINEAR_COLORSPACE` is defined |
+| C6 | Manual, "Custom post-processing with Volume support": inverted condition | none needed (documentation) | sent 2026-12-23 (no ticket number) |
+| C2 | Volume defaults stay stale after "Revert property" and `VolumeManager.OnVolumeComponentChanged` | 26 | confirmed 2026-12-23, by script and by hand in the Inspector with a visible difference in the Game view |
 
 Duplicate search (2026-12-23, not signed in): Unity Issue Tracker search page (`https://issuetracker.unity.com/?q=...`,
 issues from unsupported versions included, default area filter), plus a web search over the tracker and Discussions.
@@ -25,6 +26,13 @@ issues from unsupported versions included, default area filter), plus a web sear
   "Depth of Field Bokeh" 3 (that one, a Vulkan crash with Bokeh and an Android black screen with Gaussian). No duplicate
   found.
 - C4: "Kawase" 1 result (warnings in the Universal 3D Sample Template, Fixed; unrelated).
+- C3: "UNITY_NO_LINEAR_COLORSPACE" 0 results, "TemporalAA" 1 (shader warnings in an HDRP project, Fixed; unrelated). No
+  duplicate found.
+- C2: "OnVolumeComponentChanged" 1 (UUM-41036, 2023.2, Won't Fix: the revert threw an exception in the same method; a
+  different problem), "Volume Profile revert" 2 (Paste Settings, Fixed; changing the profile before the pipeline exists;
+  both unrelated), "Default Volume Profile" 41. No duplicate found. Related: UUM-166756 (Open), the view keeps the applied
+  values after Undo of "Apply Values to Default Volume Profile": the same symptom through Undo, which neither fix in C2
+  covers.
 
 ## C1. URP post-processing template: `Dispose` throws NullReferenceException when the feature has no material
 
@@ -68,7 +76,10 @@ issues from unsupported versions included, default area filter), plus a web sear
 - Actual: the centre-tap blend is gated by `KawaseScatter < 0.999` (the raw slider value) but lerps by `Scatter`
   (`lerp(0.05, 0.95, scatter)`). At Scatter 0.998 every pass keeps about 5% of the unblurred centre; at 0.999 it drops
   to 0. The 8-bit image changes by mean 0.19 and max 4 levels in that one step, against 0.05 and max 2 for the step
-  0.990 to 0.998 (Intensity 2, Threshold 0.5, 1920x1080).
+  0.990 to 0.998 (probe project: Intensity 2, Threshold 0.5, 1920x1080).
+- Repro: `Bug Repros/24-urp-kawase-bloom-scatter-jump` (small bright spheres on black, Intensity 8, Threshold 0.5,
+  960x540): 0.998 to 0.999 mean 1.07, max 28 levels; 0.99 to 0.998 mean 0.16, max 7; 0.999 to 1 no change. Gaussian, the
+  control: mean 0.21 (max 4), 1.69 (max 10) and 0.26 (max 4) for the same steps.
 - Expected: a continuous slider. Fix: lerp by `KawaseScatter`.
 - Impact: low; at the default 0.7 the weight differs by 0.02.
 
@@ -78,6 +89,10 @@ issues from unsupported versions included, default area filter), plus a web sear
 - Actual: wherever that built-in define is set, the include fails ("syntax error: unexpected token 'else'" on D3D,
   vertex and fragment, and on Vulkan vertex; Vulkan fragment compiles with `TAA_GAMMA_SPACE_POST` redefined to 0).
   Gamma color space alone does not set it on D3D12 or Vulkan (compile check, PRB-F05).
+- Second effect: without the define both `#define` lines are skipped, so `TAA_GAMMA_SPACE_POST` stays undefined. `#if`
+  reads that as 0, so TAA is unaffected; a shader that uses the macro as a value does not compile.
+- Repro: `Bug Repros/25-urp-taa-hlsl-stray-else`, menu Repro > Compile Both Shaders. Two shaders that only include the
+  file: the one that defines `UNITY_NO_LINEAR_COLORSPACE` fails as above, the control compiles.
 - Expected: `#else`.
 - Impact: none seen on D3D12 or Vulkan; only a platform that sets the define would show it.
 
@@ -88,13 +103,30 @@ issues from unsupported versions included, default area filter), plus a web sear
 - Actual: `if (myVolume == null || !myVolume.IsActive()) s_SharedPropertyBlock.SetFloat("_Intensity", myVolume.intensity.value);`
   sets the property only when the volume is missing or inactive, and dereferences null in the first case. The page also
   says to change it in `AddRenderPasses`.
-- Expected: `if (myVolume != null && myVolume.IsActive())`, as the generated template does with its early return.
+- Expected: `if (myVolume != null)` in `ExecuteMainPass`, as in the generated template. The inverted condition belongs to
+  `AddRenderPasses`, where the template follows it with `return;`.
+- Sent 2026-12-23 through "Report a problem with this page" on that page (type "Code samples do not work"). The form gives
+  no ticket number.
 
-## C2. `VolumeManager.OnVolumeComponentChanged` checks the global default profile twice (not a report yet)
+## C2. Volume defaults stay stale after "Revert property" and `VolumeManager.OnVolumeComponentChanged`
 
-- Where: core 17.7.0, `Runtime/Volume/VolumeManager.cs` L375: `new List<VolumeProfile> { globalDefaultProfile, globalDefaultProfile }`.
-  `OnVolumeProfileChanged` just above checks `globalDefaultProfile` and `qualityDefaultProfile`, so the second entry
-  looks meant to be `qualityDefaultProfile`.
-- Only caller found: the Inspector's "Revert property" menu (`VolumeComponent.EditorOnly.cs` L28).
-- Open: whether reverting a property in the URP Asset's own Volume Profile leaves the Scene view stale. Needs an
-  interactive Editor.
+- Where: core 17.7.0, two causes.
+  - (a) `Runtime/Volume/VolumeManager.cs` L375, `OnVolumeComponentChanged`: `new List<VolumeProfile> { globalDefaultProfile,
+    globalDefaultProfile }`, so a component of the quality default profile (URP Asset > Volumes > Volume Profile) is never
+    found. `OnVolumeProfileChanged` just above checks both profiles.
+  - (b) `Runtime/Volume/VolumeComponent.EditorOnly.cs` L28, the Inspector's "Revert property" (the only caller of (a) in
+    the built-in packages): it calls `OnVolumeComponentChanged` before `ApplyModifiedProperties` (L31), so the defaults are
+    evaluated with the value from before the revert.
+- Steps: open `Bug Repros/26-core-volumemanager-stale-defaults`. By hand: menu Repro > Set Up Inspector Test, then
+  right-click the value in the Inspector > Revert Property override. By script: menu Repro > Run Check, read the Console.
+- Actual by hand: the Inspector shows the reverted value, the Game view keeps the old image, also after a click into it.
+  Vignette Intensity in the Default Volume Profile: 0 in the profile, 1 used, dark corners stay. Post Exposure in the URP
+  Asset's profile: 0 in the profile, -1 used, the image stays dark. The next normal edit of a default profile corrects it.
+- Actual by script, value in the profile against value a camera gets: (a) quality profile 0.2 against 0.5, global profile
+  correct; (b) 0 against 0.2 for both profiles, right after the revert and 1 s later. `OnVolumeProfileChanged` corrects
+  each case.
+- Expected: both values equal.
+- Fix: (a) `qualityDefaultProfile` as the second entry, null entries skipped (that profile is optional); (b) call
+  `OnVolumeComponentChanged` after `ApplyModifiedProperties`. The quality profile needs both.
+- Impact: low. After a revert the views show the old look until something else evaluates the defaults. (a) is a public API,
+  so it also concerns scripts in a player; `OnVolumeProfileChanged` is the workaround.
