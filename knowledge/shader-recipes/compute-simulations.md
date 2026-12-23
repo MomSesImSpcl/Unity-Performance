@@ -1,17 +1,47 @@
-# SRA-39: Compute textures, paint and procedural simulations
+# Simulations in a texture: patterns, ripples, paint, smoke flow
 
-Follow [conventions](conventions.md). Compute-supported API and writable texture/buffer formats required; WebGL does not run Unity compute shaders. Output is displayed by a separate material/graph. Start with the [complete bounds-checked texture kernel](../shader-authoring/compute.md).
+Unity 6.7. Open for reaction-diffusion skins, water ripples, painting on surfaces, flowing ink, cellular automata. Two textures, dispatch, swap, C#: [compute texture](../shader-authoring/compute.md). Needs compute support (not WebGL 2); there use a double-buffered **Custom Render Texture** graph (Shader Graph template Custom Render Texture) or a baked texture.
 
-**Controls/resources:** `_Size` integer dimensions, `_DeltaTime` positive seconds, `_Seed`, domain scale, distinct read/write textures, initial conditions, boundary mode and simulation-specific rates. Query kernel group sizes, ceil dispatch dimensions and guard every output index. Runtime owns allocation, bind, dispatch, swap, resize/reinitialize and release.
+**Rules for all**: fixed steps (loop N dispatches per frame, never the frame time), RGHalf or ARGBHalf, clear at the start, wrap or clamp the neighbor index:
+`float4 At(int2 p) { return _Previous[(uint2)(p + (int2)_Size) % _Size]; }` // wraps around
 
-**Graph consumer:** Texture2D property bound to compute output → Sample Texture 2D → color/height/normal/mask blocks. Shader Graph does not schedule a compute simulation by sampling the texture. HLSL kernel uses matching integer/format/layout contracts; readback is optional and has a lifetime, not a required display step.
+**Reaction-diffusion** (coral, zebra, brain, spots): x = A starts at 1 everywhere, y = B starts at 0 with 20 small squares (6 × 6) of 1
 
-**Reaction-diffusion example:** store A/B concentrations in linear RG. Evaluate a normalized spatial Laplacian with declared texel/domain spacing. `dA=Da*lapA-A*B*B+feed*(1-A)`; `dB=Db*lapB+A*B*B-(kill+feed)*B`; write next=(A,B)+dt*(dA,dB). Feed/kill/diffusion/time-step/seed choices determine behavior; do not publish one tuple as universally stable. Clamp only as an explicit model/numerical policy, not a substitute for stability analysis.
+```hlsl
+float2 s = At(id.xy).xy;
+float2 lap = -s + 0.2 * (At(id.xy + int2(1, 0)).xy + At(id.xy - int2(1, 0)).xy + At(id.xy + int2(0, 1)).xy + At(id.xy - int2(0, 1)).xy)
+           + 0.05 * (At(id.xy + 1).xy + At(id.xy - 1).xy + At(id.xy + int2(1, -1)).xy + At(id.xy + int2(-1, 1)).xy);
+float r = s.x * s.y * s.y;
+s += float2(1.0 * lap.x - r + _Feed * (1 - s.x), 0.5 * lap.y + r - (_Kill + _Feed) * s.y);    // time step 1
+_Output[id.xy] = float4(saturate(s), 0, 1);
+```
 
-**Ripples:** store current/previous height or height/velocity, integrate a discretized wave equation with a time/space step satisfying its chosen scheme, apply damping/boundaries, inject event impulses. Derive normals from output height in matching units. **Paint/footprints:** stamp masks/displacement and optional decay; use [stable interaction coordinates](../shader-techniques/interaction-fields.md). **Advection:** sample prior field at backtraced coordinates with declared velocity/dt and boundary conditions; not a full pressure solver.
+| Look | Feed | Kill |
+| --- | --- | --- |
+| Coral lines that grow | 0.055 | 0.062 |
+| Spots that divide | 0.0367 | 0.0649 |
+| Maze, brain | 0.029 | 0.057 |
 
-Low route: CPU/generated static or animated texture; richer: bounded multi-stage solver with explicit dependencies. Global dependent phases require separate dispatches/resources; group barriers do not synchronize all groups. Buffers/indirect geometry also require [layout](../shaders/gpu-memory-layout.md), bounds/culling and a draw path. Follow existing [synchronization](../shaders/compute-sync-atomics.md).
+These stayed stable over 3500 steps (B between 0 and 0.43); feed 0.026 with kill 0.051 washes out to nothing. 512 × 512, 10 to 20 steps per frame, finished after 3000 to 6000 steps; lines are about 10 texels apart. Show it with `smoothstep(0.15, 0.25, B)` as mask, B also as height for the [normal](../shader-techniques/normals.md). Vary feed with a painted map: spots turn into stripes.
 
-Verify non-multiple sizes, first/last pixels, uniform/impulse state, mass/range expectations where the model has them, resize/reset, deterministic seed and unsupported-device fallback. A gradient test validates dispatch/output, not the numerical stability of a fluid or reaction simulation.
+**Ripples** (water, cloth hit, shield): x = height, y = height of the step before
 
-Sources: [ComputeShader](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ComputeShader.html), [existing dispatch](../shaders/compute-dispatch.md), [GPU algorithms](../shaders/gpu-parallel-algorithms.md).
+```hlsl
+float2 s = At(id.xy).xy;
+float sum = At(id.xy + int2(1, 0)).x + At(id.xy - int2(1, 0)).x + At(id.xy + int2(0, 1)).x + At(id.xy - int2(0, 1)).x;
+float next = s.x + (s.x - s.y) * 0.985 + 0.25 * (sum - 4 * s.x);        // 0.985 damping, 0.25 speed squared
+next += _Drop.w * exp(-dot(id.xy - _Drop.xy, id.xy - _Drop.xy) / (_Drop.z * _Drop.z));    // one step only
+_Output[id.xy] = float4(next, s.x, 0, 1);
+```
+
+The wave runs half a texel per step. Up to 0.5 it is stable, at 0.55 it explodes to NaN. Drop radius 4 texels, strength 0.5; 60 to 120 steps per second. Normal: `normalize(float3(hLeft - hRight, 2 / strength, hDown - hUp))`, strength 5. Walls: treat outside as 0 (reflects) or fade the outer 16 texels × 0.95 (swallows).
+
+**Paint and footprints**: `max(old, stamp)` with a decay in seconds, moving area: [interaction](../shader-techniques/interaction-fields.md). On a mesh: pass `RaycastHit.textureCoord`, brush in texels, needs UV without overlap.
+
+**Flowing ink, smoke**: carry the color along a velocity: `next = _Previous.SampleLevel(sampler_LinearClamp, uv - velocity * dt / size, 0) * 0.995`. Velocity that never bunches up: turned gradient of a noise, `float2(dn/dy, -dn/dx)`. Looks like fluid without a pressure solver.
+
+**Game of life**: cell alive when neighbors = 3, or 2 and already alive; point filter, 8 steps per second.
+
+**What goes wrong**: nothing grows (B never seeded, or 8-bit texture); pattern depends on the frame rate (one step per frame); lines at the border (index not wrapped).
+
+[Synchronization](../shaders/compute-sync-atomics.md). Constants computed with a CPU version of both formulas, 128 × 128.
