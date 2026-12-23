@@ -1,21 +1,68 @@
-# Drive shader presentation from C#
+# Drive a shader from C#
 
-Unity 6.7. Define a property contract before writing a controller: shader reference name, type, range/unit, ownership and reset value. Cache Shader.PropertyToID results; a Blackboard display name is not necessarily the property reference.
+Unity 6.7. Open when a script starts a dissolve, fills a bar, follows the pointer or gives each object its own values.
 
-Choose the material owner deliberately:
+**Which way for which object**
 
-- A shared material is appropriate when every renderer should change together. Editing its asset in the Editor can persist; a runtime effect must not accidentally modify all users.
-- An owned `new Material(template)` gives an independently animated instance. Assign it once, retain the reference and destroy it with its owner. `renderer.material` can instantiate implicitly; do not repeatedly reacquire/replace materials during animation.
-- MaterialPropertyBlock can supply selected per-renderer properties; UI uses its own material/vertex-data paths. Read the existing [material/batching policy](../authoring/shaders-decals-materials.md) when choosing between these mechanisms.
+| Object | Way |
+| --- | --- |
+| all objects with the look change together | one material asset; in the Editor `sharedMaterial.SetFloat` changes the asset file permanently, so use a copy |
+| one renderer, own values, animated | `new Material(asset)`, assign to `sharedMaterial`, `Destroy` it in `OnDestroy` |
+| many renderers, a few values each | `MaterialPropertyBlock` (takes the renderer out of the SRP Batcher) |
+| many renderers, one number or packed color | `renderer.SetShaderUserValue(uint)` on MeshRenderer, SkinnedMeshRenderer, SpriteRenderer; in HLSL `unity_RendererUserValue`; not saved with the scene |
+| the whole scene (wind, player position) | `Shader.SetGlobalVector`; the property must **not** be in the shader's `Properties` block, in a graph turn off its Exposed setting |
+| uGUI Image | `UiEffectSize.SetFloat`: [Canvas](ui-canvas.md) |
+| UI Toolkit | `MaterialDefinition`: [UI Toolkit](ui-toolkit.md) |
+| Full Screen Pass | the feature's Pass Material |
 
-Set Float/Vector/Color/Texture/Buffer with the matching API and check the actual shader/interface when a property is optional. For an original dissolve, `_Cutoff` is a normalized scalar; for wind `_AmplitudeMeters` has a world/local unit; for foil `_ViewOffset` can be a stable card-space value. Share a clear elapsed-time/phase clock with animation and particles, including pause, replay and cancellation.
+`renderer.material` makes a hidden copy that you must destroy too. Costs: [draw calls](../rendering-engine/drawcalls-batching.md).
 
-Local keywords belong to a shader's keyword space; use LocalKeyword/material keyword APIs for that shader. Global values/keywords intentionally affect a wider scope and need distinctive names and lifecycle/reset handling. Ensure runtime-selected variants are included in the Player. A float control is not a compiled keyword, and material keyword state is not the whole render-state setup.
+**One-shot effect** (dissolve, flash, reveal): the script drives a 0 to 1 value, the shader has no `_Time` for it. Then it can be paused, reversed and tested at a fixed value.
 
-For buffers/textures, establish layout, dimensions, format and binding names before dispatch/render. Rebind replacements, keep them alive through all GPU users/readbacks and release them at the owning lifetime boundary. A destroyed host must not receive a late callback. [Compute creation](compute.md), [existing resource-layout contract](../shaders/gpu-memory-layout.md).
+```csharp
+using System.Collections;
+using UnityEngine;
 
-Pointer-driven effects should receive normalized local coordinates from the appropriate renderer/UI event path. Mesh ray-hit UV, sprite-local coordinates, uGUI RectTransform coordinates and UI Toolkit element coordinates differ. Keep shader animation separate from authoritative health/rewards/hitboxes; alpha/deformation need not change hit testing.
+public sealed class DissolvePlayer : MonoBehaviour
+{
+    static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
 
-Test two instances with different values, pause/resume, disabled/destroyed hosts, scene reload and a Player build. Diagnose ignored changes by checking the live assigned material, property reference/type, keyword variant and material-modifier/animation systems overwriting it.
+    [SerializeField] Renderer target;
+    [SerializeField] float duration = 0.8f;
+    Material material;
 
-Sources: [Material](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Material.html), [PropertyToID](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Shader.PropertyToID.html), [MaterialPropertyBlock](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/MaterialPropertyBlock.html).
+    void Awake() => target.sharedMaterial = material = new Material(target.sharedMaterial);
+
+    public void Play()
+    {
+        StopAllCoroutines();
+        StartCoroutine(Run());
+    }
+
+    IEnumerator Run()
+    {
+        for (float time = 0f; time < duration; time += Time.deltaTime)
+        {
+            material.SetFloat(DissolveId, time / duration);
+            yield return null;
+        }
+        material.SetFloat(DissolveId, 1f);
+    }
+
+    void OnDestroy() => Destroy(material);
+}
+```
+
+**Names**: `SetFloat` needs the **Reference** (`_Dissolve`), not the label. A wrong name gives no error; check with `material.HasProperty(id)`. In a graph set the Reference by hand (Node Settings), the generated one is easy to misspell.
+
+**Colors**: `Material.SetColor` converts to linear, `SetVector` does not. HDR colors: multiply the color, `color * 3f`.
+
+**On/off switches**: a Boolean Keyword needs `material.EnableKeyword("_GLOW")` and must be Multi Compile if only scripts switch it; as Shader Feature the build removes it. A Float used as 0 or 1 in a `lerp` avoids that.
+
+**Loops**: `_Time.y` restarts with the scene and stops at Time Scale 0. For motion in a pause menu send `Time.unscaledTime` yourself. Give each object an offset, else all pulse together.
+
+**What goes wrong**
+- Value has no effect: script writes to another material than the one displayed, or an Animator or property block overrides it.
+- Works in the Editor, not in the build: keyword variant removed.
+
+Sources: Scripting Reference `Material`, `MaterialPropertyBlock`, `MeshRenderer.SetShaderUserValue`, `Shader.SetGlobalVector`.

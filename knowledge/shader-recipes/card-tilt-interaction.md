@@ -1,6 +1,6 @@
 # Card tilt, perspective, hover and selection per host
 
-A ready pointer-to-tilt component is in [templates](../shader-authoring/templates.md) (CardTilt).
+Ready: CardTilt in the [templates](../shader-authoring/templates.md); writes `_Tilt` = `slope` below.
 
 **From pointer to tilt** (`local` = pointer on the card, -1 to 1)
 ```csharp

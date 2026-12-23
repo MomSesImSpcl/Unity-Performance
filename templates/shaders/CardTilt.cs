@@ -1,6 +1,7 @@
 // Tilts a card toward or away from a pointer and gives the same tilt to its shader (holo foil, moving highlight).
 // Replace nothing; call SetPointer from any input: mouse, touch, gamepad stick or gyroscope. Needs a shader with a vector
-// property _Tilt, read as _Tilt.xy, each -1 to 1. For a uGUI card leave Renderer empty and call, in LateUpdate:
+// property _Tilt: xy is the tangent of the angle between card and viewer, about 0.21 at 12 degrees, the same value that
+// the tangent space view direction gives as v.xy / v.z. For a uGUI card leave Renderer empty and call, in LateUpdate:
 // uiEffectSize.SetVector(Shader.PropertyToID("_Tilt"), cardTilt.Tilt).
 using UnityEngine;
 
@@ -34,10 +35,13 @@ public sealed class CardTilt : MonoBehaviour
     /// <summary>Rotation without tilt.</summary>
     private Quaternion _restRotation;
 
-    /// <summary>The tilt that the movement runs to.</summary>
+    /// <summary>The pointer position that the movement runs to.</summary>
     private Vector2 _target;
 
-    /// <summary>The current tilt: x to the right, y up, each from -1 to 1.</summary>
+    /// <summary>The smoothed pointer position, each axis from -1 to 1.</summary>
+    private Vector2 _current;
+
+    /// <summary>The view slope for the shader: tangent of the angle to the viewer along the width (x) and height (y).</summary>
     public Vector2 Tilt { get; private set; }
 
     /// <summary>Sets where the pointer is over the card. <br/><i>Call it with zero when the pointer leaves.</i></summary>
@@ -64,14 +68,14 @@ public sealed class CardTilt : MonoBehaviour
 
     private void Update()
     {
-        if (Tilt == _target)
+        if (_current == _target)
         {
             return;
         }
 
         // Unscaled, so that cards still move in a paused game.
         float blend = 1f - Mathf.Exp(-_sharpness * Time.unscaledDeltaTime);
-        Vector2 next = Vector2.LerpUnclamped(Tilt, _target, blend);
+        Vector2 next = Vector2.LerpUnclamped(_current, _target, blend);
         ApplyTilt((_target - next).sqrMagnitude < SettledSquare ? _target : next);
     }
 
@@ -88,14 +92,16 @@ public sealed class CardTilt : MonoBehaviour
     }
 
     /// <summary>Sets rotation, <see cref="Tilt"/> and the material.</summary>
-    /// <param name="tilt">The new tilt, each axis from -1 to 1.</param>
-    private void ApplyTilt(Vector2 tilt)
+    /// <param name="pointer">The smoothed pointer position, each axis from -1 to 1.</param>
+    private void ApplyTilt(Vector2 pointer)
     {
-        Tilt = tilt;
-        transform.localRotation = _restRotation * Quaternion.Euler(tilt.y * _maxAngle, -tilt.x * _maxAngle, 0f);
+        _current = pointer;
+        Vector2 angles = new Vector2(pointer.y, -pointer.x) * _maxAngle;
+        transform.localRotation = _restRotation * Quaternion.Euler(angles.x, angles.y, 0f);
+        Tilt = new Vector2(Mathf.Tan(angles.y * Mathf.Deg2Rad), -Mathf.Tan(angles.x * Mathf.Deg2Rad));
         if (_material != null)
         {
-            _material.SetVector(TiltId, tilt);
+            _material.SetVector(TiltId, Tilt);
         }
     }
 }
