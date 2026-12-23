@@ -1,19 +1,51 @@
 # UV distortion, flow maps and advection
 
-Unity 6.7. UV displacement changes where a surface samples; it does not move geometry or simulate fluid conservation. Declare the input space and whether speed is repeats/second, texels/second or meters/second.
+Unity 6.7. Open for heat haze, rivers, lava, energy, wobbling pictures. Distortion moves the sample position, not the surface.
 
-**Simple distortion Graph:** Sample linear flow/noise texture → Remap RG [0,1] to [-1,1] → Multiply strength → Add original UV → Sample color/normal. HLSL: `uvDistorted=uv+(flow.rg*2-1)*strength`. A neutral RG=(0.5,0.5) gives zero displacement. An imported sRGB flow map corrupts that neutral value.
+**Sign**: the picture moves against what you add to the UV. `uv + velocity * time` drifts backwards; for "moves along the flow" always **subtract**.
 
-**Scrolling:** `uv'=uv+velocity*time`. Use repeat textures, bounded phase and a defined wrap policy. Fraction on the final UV can break derivatives; repeat sampling is usually preferable for continuous tiled coordinates. A long-running float clock eventually loses precision. [UV transforms](uv-transform.md).
+```hlsl
+// wobble: strength in UV; subtract 0.5, otherwise the whole picture is shifted
+float2 n = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, uv * 3 - float2(0.05, 0.08) * _Time.y).rg - 0.5;
+float4 warped = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv + n * _Strength);
 
-**Two-phase flow:** `p0=frac(phase)`, `p1=frac(phase+0.5)`. Sample each advected UV `uv-flow*p`; weight each with `1-abs(2*p-1)` and normalize the sum if the weight construction changes. As one phase resets its weight reaches zero; the other hides the reset. Use the same phases for color and normal layers so highlights follow visible flow. Distortion length depends on phase duration and speed; increasing it stretches details.
+// flow map: two phases, each hidden while it jumps back
+float2 flow = (SAMPLE_TEXTURE2D(_FlowMap, sampler_FlowMap, uv).rg * 2 - 1) * _FlowDistance;
+float p0 = frac(_Time.y / _Period), p1 = frac(p0 + 0.5);
+float4 a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv * _Tiling - flow * p0);
+float4 b = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv * _Tiling - flow * p1 + 0.37);
+float4 flowing = lerp(a, b, abs(2 * p0 - 1));
+```
 
-Graph uses two Multiply→Subtract UV branches, two samples, triangular weights (Fraction→Multiply 2→Subtract 1→Absolute→One Minus), weighted Add. Store phase offsets separately from absolute time. Blend decoded normals using an appropriate normal blend, not raw RGB.
+The weights `1 - abs(2*p - 1)` of the two phases always add up to 1. The offset 0.37 stops both phases from showing the same picture, which looks like pulsing. The visible speed is `_FlowDistance / _Period`; a larger distance stretches the detail, a shorter period repeats sooner.
 
-**Simulation advection:** read previous field at `uv-velocity*dt/domainSize`; write a separate target and swap. This is semi-Lagrangian transport with numerical diffusion/boundary requirements, not a complete incompressible solver. Never read and write the same texture without an algorithm that proves safety. [Compute recipes](../shader-recipes/compute-simulations.md).
+| Use | Start |
+| --- | --- |
+| Wobble of a picture, magic, card background | `_Strength` 0.03 to 0.06 (noise ±0.5 gives half of it) |
+| Heat haze on the screen | 0.01 to 0.02 screen UV; 0.03 for an underwater view |
+| River | `_FlowDistance` 0.2, `_Period` 2 s |
+| Lava | distance 0.3, period 6 s, warp the color ramp coordinate too |
+| Plain scroll | [UV transforms](uv-transform.md) |
 
-Applications: rivers, lava, magical liquids, hologram interference, heat haze and animated card backgrounds. A baked directional map gives art control; procedural velocity fields remove an asset but require stable derivatives/seams. Curl fields can create swirling motion but need a correctly differentiated potential. [Noise](noise.md).
+Fade strength to 0 at the edge of a quad (`* saturate(min(uv, 1 - uv) * 8)` per axis) and in readable areas. For flames let the strength grow with height.
 
-Artistic starts: strength 0.02 UV, phase duration 2 s for a one-repeat tile; tune against actual texel scale. Check neutral flow, seams, reverse directions, phase reset in slow motion and normal/color alignment. [Existing sample/precision constraints](../shaders/texture-sampling.md).
+**Graph**
+- Wobble: Tiling And Offset (Offset = Negate(Time × speed)) → Simple Noise (Scale 20 to 40) → Subtract 0.45 → Multiply strength → Add to UV. One noise pushes both axes along one diagonal; take a second one with another offset for V.
+- Flow: Fraction(Time / Period) = p0; Fraction(p0 + 0.5) = p1; two Multiply → Subtract from UV → two samples; Lerp T = Absolute(p0 × 2 - 1).
 
-Sources: [Catlike flow](https://catlikecoding.com/unity/tutorials/flow/texture-distortion/), [existing water overview](../authoring/shaders-water-refraction.md).
+**Flow map import**: sRGB off, no compression that shifts the neutral value, Repeat only if the map tiles. Neutral is (0.5, 0.5); 8 bit stores 0.498, a slow drift that a small dead zone removes. A map of another surface or painted with V down needs `flow.y = -flow.y`.
+
+**Normal and color must share the phases.** Blend the two decoded normals with the same lerp factor and normalize, otherwise highlights slide over the waves.
+
+**Simulated field**: read the old field against the velocity, `field = Sample(old, uv - velocity * dt / domainSize)`, write into a second texture and swap. [Compute recipes](../shader-recipes/compute-simulations.md), [interaction fields](interaction-fields.md).
+
+**What goes wrong**
+- Everything shifts to one corner: noise not centered around 0.
+- Rhythmic pulsing: missing offset between the phases, or equal phase everywhere; add a low-frequency noise of 0 to 1 to `_Time.y / _Period`.
+- Sudden jump: weight and phase belong to different samples.
+- Smeared detail: distance too large for the texture; under half a tile.
+- Streaks at the sprite border: distort local UV, [atlas UV](atlas-uv.md).
+
+[Noise](noise.md), [water](../shader-recipes/water.md).
+
+Sources: Shader Graph 17.7 `SimpleNoiseNode.cs`; [Catlike flow](https://catlikecoding.com/unity/tutorials/flow/texture-distortion/); [water overview](../authoring/shaders-water-refraction.md).

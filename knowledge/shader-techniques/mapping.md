@@ -1,23 +1,43 @@
-# Planar, polar, cylindrical and triplanar mapping
+# Planar, polar, cylindrical, spherical and triplanar mapping
 
-Unity 6.7. Choose a stable [coordinate space](../shader-authoring/coordinates.md) before constructing UVs. Attached patterns use object/host coordinates; world-aligned terrain/snow uses world coordinates. HDRP camera-relative values need the correct absolute-world conversion for anchored patterns.
+Unity 6.7. Open when a mesh has no useful UVs or a pattern has to run around something. Object-space position sticks to the object; world-space position keeps the same texel size on every object but slides over moving ones. HDRP: Position node, Space Absolute World.
 
-| Mapping | Construction / use |
-| --- | --- |
-| Planar | Select two position components or dot position with two basis axes, then scale/offset; useful for ground grids, water and projected decals |
-| Polar 2D | For centered p, angle `atan2(p.y,p.x)/(2*pi)+0.5`, radius `length(p)`; rotate/scroll runes, rings and vortices |
-| Cylindrical | Around a declared up axis, angular U plus height V; pipes, beams and wrapped surfaces need seam handling |
-| Spherical | Normalize nonzero direction; for Y-up, U from atan2(z,x), V from acos(clamp(y,-1,1))/pi; skies/planets need pole and seam treatment |
-| Triplanar | Sample the YZ, XZ and XY projections; blend by normalized weights derived from absolute surface normal |
+```hlsl
+// polar: turns 0..1 counter-clockwise from +U, radius 0.5 at the edge of the quad
+float2 p = uv - 0.5;
+float2 polar = float2(frac(atan2(p.y, p.x) / TWO_PI), length(p));
+// cylinder around Y: u once around, v along the height
+float2 cyl = float2(atan2(posOS.z, posOS.x) / TWO_PI, posOS.y / _Height + 0.5);
+// globe seen from outside: v = 1 at the north pole
+float3 d = normalize(posOS);
+float2 globe = float2(atan2(d.z, d.x) / TWO_PI, 1 - acos(clamp(d.y, -1, 1)) / PI);
+// sky seen from inside, lat-long picture; V points to the camera
+float2 sky = DirectionToLatLongCoordinate(-V);
+```
 
-**Triplanar HLSL**: in one common space set `w=pow(abs(normal),blendExponent)` with nonnegative exponent, then `w/=max(w.x+w.y+w.z,epsilon)`. Sample three corresponding projections and weight their colors. Define orientation/mirroring consistently on opposite faces. A zero blend exponent gives equal weights; increasing it selects more strongly aligned faces.
+`acos(y)/PI` without the `1 -` puts the picture upside down. The globe line mirrors a sky left to right. Multiply u only by whole numbers, otherwise a cut shows. Rings from the radius, spokes from `turns * count`, spirals from their sum. [Patterns](patterns.md).
 
-**Graph**: Triplanar node Texture/Sampler, Position, Normal, Tile and Blend; explicitly choose Input Space. For normal textures set Type Normal and select Normal Output Space. Manual blending of three encoded RGB normal samples is not equivalent to reorienting their vectors into one shared basis. [Normals](normals.md).
+**Seam**: u jumps from 1 to 0 on one line and the mip level collapses there to a thin wrong-colored line. With Wrap Mode Repeat take the version that does not jump: `u = fwidth(t) <= fwidth(frac(t)) ? t : frac(t);` with t = atan2 turns. Graph: Sample Texture 2D, Mip Sampling Mode Gradient with DDX and DDY of a continuous coordinate. Poles and the polar center converge to a point: cover or fade them.
 
-Polar/cylindrical/spherical mappings have an angular seam and a singular center/pole. Use repeating sources and suitable padding/filtering, fade an undefined center where appropriate and inspect derivative/mip artifacts near the seam. Arbitrarily wrapping UVs does not make the source texture itself seamless.
+**Triplanar**
 
-World projection preserves world texel density but can slide through a moving object. Object projection follows it but changes world density under scale. For a moving vehicle/card/character choose a deliberate host basis; for a world landscape choose a documented world scale in meters per repeat.
+```hlsl
+float3 q = posWS * _TilesPerMeter;
+float3 w = pow(abs(N), 4); w /= w.x + w.y + w.z;       // 4 soft, 8 tight
+float4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, q.zy) * w.x
+           + SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, q.xz) * w.y
+           + SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, q.xy) * w.z;
+```
 
-Applications: terrain/rock/wood, sky backgrounds, magic circles, pipes and holograms. Check a labeled directional texture on rotated, mirrored and non-uniformly scaled geometry. [Existing sample/precision constraints](../shaders/texture-sampling.md).
+The X projection is `zy`, not `yz`: with `yz` bricks and wood grain lie on their side. Lettering is mirrored on the back faces: `u *= sign(N.x)` for zy, `u *= -sign(N.z)` for xy.
 
-Sources: [Triplanar node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Triplanar-Node.html), [Catlike triplanar](https://catlikecoding.com/unity/tutorials/advanced-rendering/triplanar-mapping/).
+**Graph nodes and their differences**
+- **Polar Coordinates**: Out.x = distance × **2** × Radial Scale, Out.y = angle -0.5 to 0.5 × Length Scale, 0 at **+V**, running **clockwise**. Radius first, angle second.
+- **Triplanar**: Blend starts at 1, which looks washed out; use 4 to 8. Set Input Space; for normal maps set Type Normal, never blend the encoded colors. [Normals](normals.md).
+- Shipped sub graphs (Shader Graph sample Common): UVLatLong, UVTriplanar with UVTriplanarNormalTransform, UVSphereMap.
+
+Start values: rock and ground 0.3 to 1 tile per meter, a rune circle 6 to 12 symbols around.
+
+**What goes wrong**: texture swims over a moving object (world space, use object space); long streaks on slopes (planar, use triplanar); blurry mix everywhere (blend too low); texel size changes with the object scale (object space, multiply by the scale).
+
+Sources: Shader Graph 17.7 `PolarCoordinatesNode.cs`, `TriplanarNode.cs`, `UVLatLong.shadersubgraph`; core `Common.hlsl`; [Triplanar node](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Triplanar-Node.html).

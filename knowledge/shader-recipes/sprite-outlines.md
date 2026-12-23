@@ -39,7 +39,7 @@ float Blur(float2 uv, float texels) {   // 1 inside, about 0.5 on an edge, 0 out
 | Inner line | `a * (1 - min of the neighbor alphas)`, lerp to line color | w 1 to 2 |
 | Outer glow | `g = pow(saturate(2 * Blur(uv, R)), 1.5)`; `rgb = lerp(glow, c, a)`; `alpha = max(a, 0.8 * g)` | R 10 texels |
 | Inner glow | `g = a * pow(saturate(2 * (1 - Blur(uv, R))), 2)`; `rgb += glow * 0.8 * g` | R 7 texels |
-| Drop shadow | `s = 0.5 * SpriteAlpha(uv - offset)`; `alpha = a + s * (1 - a)`; `rgb = c * a / alpha` | offset (4, -4) texels |
+| Drop shadow | `s = 0.5 * SpriteAlpha(uv - offset * _MainTex_TexelSize.xy)`; `alpha = a + s * (1 - a)`; `rgb = c * a / max(alpha, 0.001)` | offset (4, -4) texels |
 
 `flipX` mirrors the mesh, so the shadow flips too: negate offset.x from C#. Often simpler: a child SpriteRenderer with the same sprite, black at alpha 0.5, moved and one lower Order in Layer.
 

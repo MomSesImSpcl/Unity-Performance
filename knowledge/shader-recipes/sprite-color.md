@@ -1,17 +1,41 @@
-# SRA-27: Sprite palettes, hit flashes and color states
+# Sprite flash, palette, gradient, dither and pixel looks
 
-Follow [conventions](conventions.md), using the actual [sprite target](../shader-authoring/sprites-atlases.md). Preserve source alpha × renderer tint alpha, SpriteMask and sorting; atlas UV samples the source while local UV drives gradients.
+Start: Sprite Unlit or Sprite Lit Shader Graph (URP), texture property `_MainTex`; hand-written: the sprite file in [templates](../shader-authoring/templates.md).
 
-**Properties/assets:** `_Palette` color texture, `_IndexMap` linear lossless point-filtered texture when indexed, `_FlashColor`, `_FlashAmount` [0,1], `_GrayAmount` [0,1], `_GradientTop`/`_GradientBottom`, `_Transition` [0,1]. Suggested flash 1 for 0.06 s is an artistic timing start, not a universal damage cadence.
+**Tint once.** The Sprite Unlit, Lit and Custom Lit targets multiply the graph result by the SpriteRenderer color, rgb and alpha, after your nodes. A second multiply in the graph squares the tint and turns a 0.5 fade into 0.25. Two correct setups:
+- Default: no tint in the graph. Alpha = texture alpha times your masks. A white flash comes out in the tint color.
+- White flash on a tinted sprite: Graph Settings > **Disable Color Tint** on; `rgb = tex.rgb * vertexColor.rgb` (Vertex Color node) → effects → flash; `alpha = tex.a * vertexColor.a`.
 
-**Graph:** source sample RGB → palette/recolor path → Lerp FlashColor by FlashAmount → apply intended renderer tint → output color; original alpha × tint alpha → Alpha. For a vertical gradient use local UV Y → Lerp bottom/top → multiply or mask blend. Grayscale uses a declared luminance transform; selective color derives a smooth hue/color tolerance mask and blends grayscale/original.
+**Effects** (`c` = color, `l = dot(c, float3(0.2126, 0.7152, 0.0722))`)
 
-**HLSL indexed palette:** recover integer index from the explicit stored encoding, sample `(index+0.5)/paletteWidth` with point filtering; preserve source coverage. Do not compare compressed/gamma-decoded RGB for exact index equality. [Color/palette contract](../shader-techniques/color-gradients.md). Texture transitions Lerp colors/coverage in a matching premultiplied/straight convention; blending RGB independently of coverage can create fringes.
+| Effect | Formula or node | Start |
+| --- | --- | --- |
+| Hit flash | `lerp(c, flash, amount)`, amount 1 falling to 0 | white, 0.08 s, peak 0.9 |
+| Damage tint | `lerp(c, l * float3(1.6, 0.25, 0.2), amount)` | 0.3 s |
+| Invincible | `alpha *= lerp(0.35, 1, step(0.5, frac(t * 6)))` | offer a steady 0.5 for players sensitive to flashing |
+| Gray, dead | Saturation node, 0 is gray | 0 to 0.3 |
+| One color stays | Colorspace Conversion RGB to HSV; `hd = abs(frac(h - target + 0.5) - 0.5)`; Saturation = `1 - smoothstep(0.05, 0.1, hd)` | |
+| Replace one color | Replace Color node, From and To | Range 0.1, Fuzziness 0.1 |
+| Team color | mask texture: `lerp(c, l * 2 * team, mask)` | |
+| Vertical gradient | `c * lerp(bottom, top, localUV.y)` | bottom 0.55, top 1.1 |
+| Picture A to B | `alpha = lerp(A.a, B.a, t)`; `rgb = lerp(A.rgb * A.a, B.rgb * B.a, t) / max(alpha, 0.001)` | 0.3 s |
 
-**Variations:** hit/damage flash lerps toward a designed color; invincibility uses a bounded on/off/pulse envelope with readable gameplay timing; palette swapping changes palette row/texture; grayscale/selective color uses masks; emission regions use a distinct mask/intensity. A source outline/normal map should not be recolored as if it were diffuse art. Color replacement tolerances are artistic and can change with import/compression.
+`localUV` runs 0 to 1 over the sprite, not over the atlas: [atlas UV](../shader-techniques/atlas-uv.md).
 
-Runtime sends state through cached IDs and the renderer-compatible per-object/material route; don't create a new material per flash. Per-sprite data and batching consequences follow the existing measured guidance, not an old tutorial assumption. Low: tint/flash; richer: indexed palette, multiple controlled regions and animated gradient.
+**Indexed palette.** Index map: sRGB off, no compression, no mips, Point, R = index / 255. Palette: one row per variant, Point, Clamp.
+`i = round(r * 255)`; `c = palette at ((i + 0.5) / paletteWidth, (row + 0.5) / rows)`. Color cycling for water or fire: `i = first + (i - first + floor(t * 6)) % count`, for that index range only.
 
-Verify exact palette endpoints/rows, alpha over black/white, sprite replacement/atlas repack, flip, Canvas-like opacity assumptions (SpriteRenderer is separate), and tiny pixel art. Pixel-perfect output additionally needs camera/PPU/resolution alignment; point sampling alone is insufficient. [Retro recipe](retro.md).
+**Dither and pixelation**
+```hlsl
+static const float BAYER[16] = { 0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5 };
+float Bayer(float2 texel) { uint2 t = (uint2)texel & 3; return (BAYER[t.y * 4 + t.x] + 0.5) / 16; }
+// texel = localUV * sprite size in texels: the pattern sticks to the sprite, not to the screen
+clip(alpha * fade - Bayer(texel));                 // fade out in dots
+c = floor(c * (n - 1) + Bayer(texel)) / (n - 1);   // n = 4 to 6 levels per channel
+uv = (floor(localUV * cells) + 0.5) / cells;       // pixelate, cells 32 to 64
+```
+The Dither node uses the same table in screen space, so its dots swim over a moving sprite.
 
-Sources: [Book of Shaders color](https://thebookofshaders.com/06/), [sprite local UV](https://www.cyanilux.com/tutorials/sprite-local-uv/). [Existing sampling](../shaders/texture-sampling.md).
+Pixel-perfect output is not a shader task: Pixel Perfect Camera, one Pixels Per Unit everywhere, Filter Mode Point, Compression None, Grid Snapping **Upscale Render Texture** if sprites rotate. [2D setup](../2d/2d-art-pipeline.md).
+
+Values per sprite: a material instance. Glowing regions: [sprite lighting](sprite-lighting.md). More: [color](../shader-techniques/color-gradients.md), [retro](retro.md).
