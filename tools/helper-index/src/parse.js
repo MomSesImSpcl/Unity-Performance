@@ -1,5 +1,5 @@
 // Parses C# with tree-sitter (WASM, no native build) and extracts one entry per member: types, delegates, methods,
-// properties and fields, each with its signature, <summary> text and line. Members not visible outside their type
+// properties and fields, each with its signature, <summary> text, other doc comment text and line. Members not visible outside their type
 // (private, protected, or inside such a type) are marked private: they answer "where is X handled", not reuse.
 const fs = require('fs');
 const path = require('path');
@@ -68,25 +68,47 @@ function signatureOf(node, variable) {
   return text.length > 240 ? `${text.slice(0, 237)}...` : text;
 }
 
+/** The doc comment elements searched besides the summary: `<remarks>`, `<returns>` and each `<param>` with its name. */
+const DETAIL_TAGS = /<(remarks|returns)>([\s\S]*?)<\/\1>|<param\s+name="([^"]*)"\s*>([\s\S]*?)<\/param>/g;
+
 /**
- * Plain text of the /// <summary> right before the declaration ('' when there is none).
- * A doc comment without a `<summary>` gives its whole text, or `''` when it uses `<inheritdoc>`.
- * @param {import('web-tree-sitter').Node} node The declaration node.
- * @returns {string} The summary with tags resolved to their text, cut to 300 characters with `...`.
+ * Plain text of a doc comment fragment: references resolved to their names, other tags dropped, entities decoded,
+ * whitespace collapsed.
+ * @param {string} xml The fragment.
+ * @param {number} max The most characters kept; longer text is cut with `...`.
+ * @returns {string} The text, trimmed.
  */
-function summaryOf(node) {
-  const lines = [];
-  for (let s = node.previousSibling; s?.type === 'comment' && s.text.startsWith('///'); s = s.previousSibling) lines.unshift(s.text);
-  if (!lines.length) return '';
-  const xml = lines.map(l => l.replace(/^\s*\/\/\/ ?/, '')).join(' ');
-  const summary = (xml.match(/<summary>([\s\S]*?)<\/summary>/) || [null, /<inheritdoc/.test(xml) ? '' : xml])[1];
-  const text = summary
+function plainText(xml, max) {
+  const text = xml
     .replace(/<(?:see|seealso)\s+(?:cref|href|langword)="(?:[A-Z]:)?([^"]*)"\s*\/>/g, '$1')
     .replace(/<(?:paramref|typeparamref)\s+name="([^"]*)"\s*\/>/g, '$1')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
-  return text.length > 300 ? `${text.slice(0, 297)}...` : text;
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+}
+
+/**
+ * Text of the /// doc comment right before the declaration, split into the summary and the other searched elements.
+ * A doc comment without a `<summary>` gives its whole text, less the {@link DETAIL_TAGS} elements, as the summary;
+ * one that uses `<inheritdoc>` gives `''`.
+ * @param {import('web-tree-sitter').Node} node The declaration node.
+ * @returns {{summary: string, details: string}} The summary cut to 300 characters, and the `<remarks>`, `<param>`
+ * (each with its name) and `<returns>` text in that order, cut to 600 characters; `''` for parts that are missing.
+ */
+function docOf(node) {
+  const lines = [];
+  for (let s = node.previousSibling; s?.type === 'comment' && s.text.startsWith('///'); s = s.previousSibling) lines.unshift(s.text);
+  if (!lines.length) return { summary: '', details: '' };
+  const xml = lines.map(l => l.replace(/^\s*\/\/\/ ?/, '')).join(' ');
+  const summary = (xml.match(/<summary>([\s\S]*?)<\/summary>/) || [null, /<inheritdoc/.test(xml) ? '' : xml.replace(DETAIL_TAGS, ' ')])[1];
+  const parts = { remarks: [], param: [], returns: [] };
+  for (const m of xml.matchAll(DETAIL_TAGS)) {
+    if (m[1]) parts[m[1]].push(m[2]);
+    else parts.param.push(`${m[3]} ${m[4]}`);
+  }
+  // Remarks can run long: 600 characters bound the index size and keep long docs from burying short ones in BM25.
+  return { summary: plainText(summary, 300), details: plainText([...parts.remarks, ...parts.param, ...parts.returns].join(' '), 600) };
 }
 
 /**
@@ -105,15 +127,17 @@ function fieldVariables(node) {
  * @property {string} name The full name: namespace, enclosing types and member, joined with dots.
  * @property {string} kind `class`, `struct`, `interface`, `record`, `enum`, `method`, `property`, `field` or `delegate`.
  * @property {string} signature The declaration text from {@link signatureOf}.
- * @property {string} summary The doc comment text from {@link summaryOf}.
+ * @property {string} summary The doc comment summary from {@link docOf}.
+ * @property {string} [details] The `<remarks>`, `<param>` and `<returns>` text from {@link docOf}; set only when there is some.
  * @property {number} line The 1-based line of the member's name.
  * @property {true} [private] Set only for members not visible outside their type.
  */
 
 /**
  * Extracts the index entries of one C# source text.<br/>
- * Entry: { name: 'Namespace.Type.Member', kind, signature, summary, line, private? } with a 1-based line; private is
- * true only for members not visible outside their type.
+ * Entry: { name: 'Namespace.Type.Member', kind, signature, summary, details?, line, private? } with a 1-based line;
+ * details is set only when the doc comment has remarks, params or returns; private is true only for members not
+ * visible outside their type.
  * @param {string} source The C# source text.
  * @returns {Promise<Entry[]>} The entries in source order.
  * @throws {Error} Rejects when the parser cannot be loaded ({@link getParser}).
@@ -150,14 +174,18 @@ async function extractEntries(source) {
        * @param {string} kind The entry kind.
        * @param {import('web-tree-sitter').Node} [variable] The field's `variable_declarator`, for fields only.
        */
-      const add = (name, nameNode, kind, variable) => entries.push({
-        name: [ns, ...typePath, name].filter(Boolean).join('.'),
-        kind,
-        signature: signatureOf(node, variable),
-        summary: summaryOf(node),
-        line: (nameNode ?? node).startPosition.row + 1,
-        ...(isPrivate && { private: true }),
-      });
+      const add = (name, nameNode, kind, variable) => {
+        const { summary, details } = docOf(node);
+        entries.push({
+          name: [ns, ...typePath, name].filter(Boolean).join('.'),
+          kind,
+          signature: signatureOf(node, variable),
+          summary,
+          ...(details && { details }),
+          line: (nameNode ?? node).startPosition.row + 1,
+          ...(isPrivate && { private: true }),
+        });
+      };
       if (memberKind === 'field') {
         for (const v of fieldVariables(node)) {
           const n = v.childForFieldName('name') ?? v.firstChild;

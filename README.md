@@ -243,9 +243,10 @@ It indexes every type, method, property and field (private and protected ones
 marked `private`; `include_private: false` leaves them out) in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
 and Unity's `~` folders skipped), with its signature, `<summary>` text and
-`file:line`, and ranks them by BM25 keyword search over name, signature and
-summary. Claude then confirms a match with LSP hover (if a C# language server,
-such as a code-intel plugin, is installed) and reads the file.
+`file:line`, and ranks them by BM25 keyword search over name, signature,
+summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
+(searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,
+such as the `csharp-lsp` plugin of [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index#language-servers), is installed) and reads the file.
 
 - **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
   project, so it stays per machine and out of Git (Unity's `.gitignore` excludes
@@ -254,6 +255,7 @@ such as a code-intel plugin, is installed) and reads the file.
 - **Duplicate warning:** once the index exists, the `.cs` hook updates the edited
   file's entries and names any added method whose signature and summary closely
   match an existing method ("Probable duplicate helper: ... closely matches ...").
+  It compares name, signature and summary only, the text its threshold was measured on.
 - **Project root:** the server looks for `Assets/` and `ProjectSettings/` at or
   above its working directory, else one folder below it. Without a Unity project,
   `find_helper` says so and Claude falls back to grep.
@@ -261,7 +263,9 @@ such as a code-intel plugin, is installed) and reads the file.
   entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
-  with an index and 0.16 s without.
+  with an index and 0.16 s without. Indexing `<remarks>`, `<param>` and
+  `<returns>` made the index 11% larger on another project (5,328 files, 20.4 to
+  22.7 MB) and left the build time unchanged (about 21 s).
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
   `find_helper` is in Claude's tool list from the start instead of behind tool
   search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
@@ -277,6 +281,14 @@ Codex docs name no plugin-folder variable for MCP commands, so this plugin does
 not declare the server for Codex. Codex users can run the same search in a shell:
 `node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
 index like the server does).
+
+### Knowledge search with knowledge-index (optional)
+
+`knowledge-index.json` at the plugin root marks `knowledge/` for the
+[knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server. When that server is
+installed, Claude can search the knowledge topics by section with `search_knowledge` and gets only the
+matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files. Without it
+nothing changes: the indexes and the hooks above work as before.
 
 ### Code-standards hook (Claude Code)
 

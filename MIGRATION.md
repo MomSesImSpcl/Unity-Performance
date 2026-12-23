@@ -1,14 +1,26 @@
 # Skill structure migration
 
-## Twenty-seventh follow-up: shaders, HLSL and GPU knowledge
+## Thirtieth follow-up: post-processing and full-screen effects
 
-- 2.17.12: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
+- 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
   the top index): review checklist, pass architecture, the URP 17.7 post pipeline, custom Render Graph effects,
   CPU side, bandwidth and formats, blur and resampling filters, half resolution, compute or fragment, bloom,
   depth of field and motion blur, per-pixel effects, screen-space effects, temporal AA and upscaling, grading,
   platforms, diagnosis. A prompt route opens the checklist and architecture topics. Effect costs measured on one
   desktop GPU carry their rig; the rest is source-read or cited. Existing post, SSAO, Render Graph, URP settings,
   warm-up and stripping lines corrected from the 17.7 source.
+
+## Twenty-ninth follow-up: knowledge and helper search
+
+- 2.17.13: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional
+  [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server, which then searches the
+  knowledge topics by section without any setup. Without that server nothing changes. No knowledge file changes.
+  `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments (results still
+  show the summary only; the duplicate check still compares name, signature and summary). The index format is now
+  version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
+
+## Twenty-seventh follow-up: shaders, HLSL and GPU knowledge
+
 - 2.17.11: new optional category `knowledge/shaders/` (27 topics for Unity 6.7, one line in the top index,
   nothing loaded for C# tasks): a GPU optimization ladder G0-G6 beside the CPU ladder, a shader review
   checklist, the compile path per graphics API (FXC, DXC, HLSLcc) with pragmas and `UNITY_DEVICE_SUPPORTS_*`

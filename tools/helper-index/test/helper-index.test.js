@@ -35,7 +35,7 @@ const names = (index) => h.allEntries(index).map(e => e.name);
 
 // Proves the index covers Assets, Packages and Library/PackageCache but not ~ folders, and marks only hidden members private.
 test('indexes members of Assets, Packages and Library/PackageCache only, marking the ones hidden outside their type', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 3, files: {} });
   const all = h.allEntries(index);
   /**
    * Finds an entry by its member name or full name.
@@ -57,7 +57,7 @@ test('indexes members of Assets, Packages and Library/PackageCache only, marking
 
 // Proves search returns private members by default and leaves them out when includePrivate is false.
 test('search can leave private members out', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 3, files: {} });
   /**
    * Searches for "hidden".
    * @param {boolean} inc True to include private members, false otherwise.
@@ -70,11 +70,15 @@ test('search can leave private members out', async () => {
 
 // Proves an entry records its signature without attributes or body, its cleaned summary, file key and line.
 test('records signature without attributes or body, cleaned summary and line', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 3, files: {} });
   const byName = Object.fromEntries(h.allEntries(index).map(e => [e.name, e]));
   const sqr = byName['Game.Utilities.VectorExtensions.SqrDistanceTo'];
   assert.equal(sqr.signature, 'public static float SqrDistanceTo(this Vector3 a, in Vector3 b)');
   assert.equal(sqr.summary, 'Squared distance between two points; cheaper than Vector3.Distance.');
+  assert.equal(sqr.details, 'a First point.');
+  assert.equal(byName['Game.Utilities.VectorExtensions.Flatten'].details,
+    'Use it to project a direction onto the ground plane. v The vector to flatten. The vector with y = 0.');
+  assert.equal(byName['Game.Utilities.VectorExtensions.Tolerance'].details, undefined);
   assert.equal(sqr.file, 'Assets/Scripts/VectorExtensions.cs');
   assert.equal(sqr.line, 11);
   assert.equal(byName['Game.Utilities.VectorExtensions.Tolerance'].signature, 'internal const float Tolerance');
@@ -83,7 +87,7 @@ test('records signature without attributes or body, cleaned summary and line', a
 
 // Proves BM25 ranks the intended helper first for plain-language queries.
 test('BM25 ranks the matching helper first', async () => {
-  const { index } = await h.refreshIndex(FIXTURE, { version: 2, files: {} });
+  const { index } = await h.refreshIndex(FIXTURE, { version: 3, files: {} });
   /**
    * Returns the best hit for a query.
    * @param {string} q The query.
@@ -94,6 +98,7 @@ test('BM25 ranks the matching helper first', async () => {
   assert.equal(top('remap value range'), 'Example.Utils.MathUtils.Remap');
   assert.equal(top('remove from list by swapping last element'), 'Unity.Sample.ListPoolHelper.RemoveAtSwapBack');
   assert.equal(top('set y to zero'), 'Game.Utilities.VectorExtensions.Flatten');
+  assert.equal(top('project direction onto ground plane'), 'Game.Utilities.VectorExtensions.Flatten'); // <remarks> only.
 });
 
 // Proves a refresh reparses only changed files, drops deleted ones, and that saveIndex writes the index file.
