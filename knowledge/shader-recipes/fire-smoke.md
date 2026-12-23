@@ -7,7 +7,7 @@ Unity 6.7. Open for candle and torch flames, magic fire, smoke that looks round,
 **Flame on a quad**, foot at uv.y 0
 
 ```hlsl
-float3 FireRamp(float heat)                                              // dark red, orange, pale yellow
+float3 FireRamp(float heat)  // dark red to pale yellow
 {
     float3 c = lerp(float3(0.5, 0.02, 0), float3(1, 0.25, 0.01), smoothstep(0, 0.45, heat));
     return lerp(c, float3(1, 0.75, 0.25), smoothstep(0.4, 0.9, heat)) * lerp(1, 4, heat * heat);
@@ -54,6 +54,6 @@ float a = saturate((1 - length(s) + n * 1.2) * 4) * (1 - smoothstep(0.6, 1, age)
 float3 col = lerp(0.02, 0.15, n + 0.5) + FireRamp(heat) * smoothstep(0, 0.3, heat);   // dark smoke where the heat is gone
 ```
 
-**What goes wrong**: fire turns white (stacked additive layers); smoke like cotton wool (no light side); hard cut at the ground ([soft fade](particle-trails.md)).
+**What goes wrong**: fire turns white (stacked additive layers); smoke like cotton wool (no light side); hard cut at the ground ([soft fade](../shader-authoring/particles-vfx.md)).
 
 Code rendered outside Unity.

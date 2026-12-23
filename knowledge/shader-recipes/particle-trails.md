@@ -14,7 +14,7 @@ float3 Slash(float2 uv, float age, float3 hue)                           // addi
     float n = GradientNoise(float2(uv.x * 3, uv.y * 14)) - 0.5;               // streaks along the swing
     float body = smoothstep(0.25, 0.75, saturate(uv.y * 1.3 - behind * 0.9) * tail * 1.6 + n * 0.9 * behind + 0.15 * tail)
                * tail * smoothstep(1, 0.95, uv.y);
-    float edge = exp(-pow((uv.y - 0.93) / 0.05, 2)) * tail * tail;   // white line of the blade
+    float e = (uv.y - 0.93) / 0.05, edge = exp(-e * e) * tail * tail;   // white line of the blade
     return (lerp(hue, 1, 0.5 * body * body) * body * 2 + edge * 4) * (1 - 0.5 * age);
 }
 ```
@@ -42,7 +42,7 @@ More than 0.03 of the screen looks like jelly. 2D Renderer: Camera Sorting Layer
 float2 p = (uv - 0.5) * 2; float r = length(p);
 float reach = grow * (0.45 + 0.6 * GradientNoise(p / max(r, 1e-3) * 3)) + 1e-3, fade = saturate(1 - r / reach);   // uneven outline
 float3 v = Voronoi(p * 3.5 + 5, 1);
-float d = v.y - v.x - 0.2 * fade, hole = SdfFill(d) * (r < reach), glow = exp(-max(d, 0) * 8) * fade;             // wide in the middle
+float d = v.y - v.x - 0.2 * fade, hole = SdfFill(d) * (r < reach), glow = exp(-max(d, 0) * 8) * fade;   // wide in the middle
 ```
 
 Hot cracks: hole (1, 0.25, 0.03) × 3 and glow × 0.4, fading in 1.5 s; the black crack stays 5 s. Splash: [liquid effect](../particle-recipes/liquids.md) with [water](water.md) colors.

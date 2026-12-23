@@ -1,8 +1,8 @@
 # Spells: orb, projectile, healing, teleport, elements
 
-Unity 6.7. Open for energy balls, fire, ice and lightning magic, summoning, healing, souls. Emission, trails and impact are particle work: [projectile](../particle-recipes/magic-projectile.md), [healing](../particle-recipes/healing.md), [lightning](../particle-recipes/lightning.md). Here: the materials.
+Unity 6.7. Open for energy balls, fire, ice and lightning magic, summoning, healing, souls. Emission, trails, impact: [projectile](../particle-recipes/magic-projectile.md), [healing](../particle-recipes/healing.md), [lightning](../particle-recipes/lightning.md). Here: the materials.
 
-**Three layers for every spell**: small white core (HDR 4 to 6), colored body with moving noise (HDR 1.5 to 2.5), wide faint halo (0.2 to 0.4). One hue per element; only the core is white. A second hue is allowed at the tail end.
+**Three layers for every spell**: small white core (HDR 4 to 6), colored body with moving noise (HDR 1.5 to 2.5), wide faint halo (0.2 to 0.4). One hue per element; only the core is white. The tail may end in a second hue.
 
 | Element | Core / body / tail end (linear) | Noise | Edge |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ float3 Projectile(float2 uv, float t, float3 hue)
 
 **Column of light** (healing, summoning, level up): open cylinder without caps, Cull Off, additive: `(1 - uv.y) * (1 - uv.y) * (0.15 + streak) * hue * 1.5`, `streak = smoothstep(0.55, 0.8, ValueNoise(float2(uv.x * 40, uv.y * 1.5 - t * 1.2)))`. Below it a [magic circle](portals-runes.md).
 
-**Teleport**: character material: world height scan with bright edge from feet to head, 0.4 s, clip above the line: [dissolve](dissolve-burning.md) with field = height; stretch vertices near the edge upward by 0.3 m. Light column at the same time, white flash of 0.05 s at the end.
+**Teleport**: character material: world height scan with bright edge from feet to head, 0.4 s, clip below the line (arriving: above it): [dissolve](dissolve-burning.md) with field = height; stretch vertices near the edge upward by 0.3 m. Light column at the same time, white flash of 0.05 s at the end.
 
 **Ice shard**: low-poly mesh, flat normals, [ice](gems-ice.md) or: `hue * (0.15 + 0.6 * pow(1 - dot(N, V), 2)) + crack * 1.5`. Ground: Voronoi cracks inside a growing circle.
 

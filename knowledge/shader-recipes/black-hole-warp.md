@@ -36,10 +36,10 @@ float3 BlackHole(float2 uv, float2 screenUV, float2 screenPerQuad, float t)
 float3 Warp(float2 uv, float aspect, float speed, float t)               // speed 0..1
 {
     float2 p = (uv - 0.5) * 2 * float2(aspect, 1); float r = max(length(p), 1e-3), a = atan2(p.y, p.x) / 6.2831853 + 0.5;
-    float3 col = float3(0.3, 0.5, 1) * exp(-r * 6) * 0.8 * speed;        
+    float3 col = float3(0.3, 0.5, 1) * exp(-r * 6) * 0.8 * speed;
     for (int i = 0; i < 3; i++)
     {
-        float n = 90 + 60 * i; float3 h = HashInt2(int2((int)floor(a * n), i));       
+        float n = 90 + 60 * i; float3 h = HashInt2(int2((int)floor(a * n), i));
         float head = pow(frac(h.x + t * (0.6 + 0.6 * h.y)), 2.5) * 2.2;  // slow far away, then fast
         float tail = head * lerp(0.97, 0.55, speed);  // point becomes a line
         float s = smoothstep(tail, head, r) * step(r, head) * saturate(1 - abs(frac(a * n) - 0.5) * 2) * (h.z > 0.45);

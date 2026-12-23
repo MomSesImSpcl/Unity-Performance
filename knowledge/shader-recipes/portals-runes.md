@@ -1,6 +1,6 @@
 # Portals, magic circles and runes
 
-Unity 6.7. Open for swirling gates, summoning circles, rune rings, a view into another place. Particles, opening, closing: [particle portal](../particle-recipes/portal.md).
+Unity 6.7. Open for swirling gates, summoning circles, rune rings, a view into another place. Particles, opening: [particle portal](../particle-recipes/portal.md).
 
 **Start from**: a quad with UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent: circle Additive, gate Alpha. On uneven ground: Decal graph and URP Decal feature. Sample sub graphs: `Rings`, `Ring Segments`.
 
@@ -12,8 +12,8 @@ float3 MagicCircle(float2 uv, float t, float3 hue)                       // hue 
 {
     float2 p = (uv - 0.5) * 2.1; float r = length(p), a = atan2(p.x, p.y) / 6.2831853;   // turns, clockwise
     float cell = (a - 0.03 * t + 1) * 16;                                // 16 letters, 0.03 turns per second
-    float2 q = float2(frac(cell), (r - 0.67) / 0.18);                    // position in one letter
-    float rune = SAMPLE_TEXTURE2D(_Runes, sampler_Runes, float2(cell % 8 / 8, q.y)).r * (q.y > 0 && q.y < 1);
+    float band = (r - 0.67) / 0.18;                                      // letters between radius 0.67 and 0.85
+    float rune = SAMPLE_TEXTURE2D(_Runes, sampler_Runes, float2(cell / 8, band)).r * (band > 0 && band < 1);
     float s = sin(0.3 * t), c = cos(0.3 * t);
     float star = SdfFill(abs(SdStar(mul(float2x2(c, s, -s, c), p), 0.62, 0.31, 6)) - 0.006);
     float rings = Ring(r, 0.95, 0.012) + Ring(r, 0.89, 0.004) + Ring(r, 0.63, 0.008);
@@ -22,7 +22,7 @@ float3 MagicCircle(float2 uv, float t, float3 hue)                       // hue 
 }
 ```
 
-`_Runes`: 8 white letters in a row, sRGB off, no mip maps (they draw lines between the letters). Appear in 0.4 s: rings × `step(frac(a), progress)`, then letters, then star.
+`_Runes`: 8 white letters in a row, sRGB off, Wrap Repeat, no mip maps (they draw a line at the seam). Appear in 0.4 s: rings × `step(frac(a), progress)`, then letters, then star.
 
 **Swirling gate**: dark center, bright uneven edge
 

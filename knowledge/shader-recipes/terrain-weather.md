@@ -6,7 +6,7 @@ Unity 6.7 / URP 17.7. Sand, mud, asphalt: [ground](ground-masonry.md).
 
 **By slope**: `rock = smoothstep(0.25, 0.4, 1 - N.y + 0.2 * (noise - 0.5))` starts at 41°. Without noise the border looks like a bathtub line. Join layers by [height blend](../shader-techniques/masks.md), width 0.1, not by a soft fade.
 
-**Weather on any material**: sample Production Ready Shaders, folder Weather: `RainExample`, `RainFloorExample`, `RainRocksExample`, `SnowExample`; use their sub graphs (Puddles, RainRipples, Rain_Drips, Wet, Snow) in your own Lit graph. As HLSL:
+**Weather on any material**: sample Production Ready Shaders, folder Weather: `RainExample`, `RainFloorExample`, `RainRocksExample`, `SnowExample`; sub graphs (Puddles, RainRipples, Rain_Drips, Wet, Snow) for your own Lit graph. As HLSL:
 
 ```hlsl
 float SnowCover(float3 N, float2 xz, float amount)              // amount 0..1; N with the normal map

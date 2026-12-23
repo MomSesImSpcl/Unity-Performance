@@ -16,7 +16,7 @@ float3 Wind(float3 posWS, float3 N, float weight, float height, float flutter, f
     float2 dir = normalize(_WindDir.xz);
     float gust = ValueNoise((posWS.xz - dir * time * 4) * 0.12);                   // 8 m patches, 4 m/s
     gust = smoothstep(0.2, 0.9, gust);
-    float phase = TWO_PI * HashInt2(int2(floor(posWS.xz * 2))).x;
+    float phase = dot(posWS.xz, float2(3.1, 4.7));                                 // smooth, or blades tear
     float lean = weight * weight * _WindAmount * (0.15 + gust + 0.3 * gust * sin(time * 2.5 + phase));
     posWS.xz += dir * lean;
     posWS.y -= height - sqrt(max(height * height - lean * lean, 0));                // blade keeps its length
