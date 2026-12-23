@@ -21,7 +21,7 @@ Blur alone looks like fog. From back to front: blur 8 to 16 px → tint white at
 
 **Animated backgrounds.** Samples in both UI sample sets: Animated Clouds, Lava Lamp, Tech Grid, Warped Gradient, 80s Sunset, Halftone. Own version:
 ```hlsl
-float2 p = (uv - 0.5) * float2(_Size.x / _Size.y, 1);        // no stretching on wide panels
+float2 p = (uv - 0.5) * float2(_RectSize.x / _RectSize.y, 1);        // no stretching on wide panels
 float a = Noise(p * 1.6 + float2(0.03, -0.02) * t);
 float b = Noise(p * 2.4 + a * 0.8 + float2(-0.02, 0.04) * t);
 float3 c = lerp(_Deep, _Mid, smoothstep(0.25, 0.75, b)) + _Accent * 0.15 * smoothstep(0.55, 0.9, a);

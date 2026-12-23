@@ -21,10 +21,10 @@ float2 p = (uv - 0.5) * _RectSize.xy;                // UI units, not 0..1
 float d  = SdRoundedBox(p, _RectSize.xy * 0.5 - _Margin, _Radius);
 float px = max(fwidth(d), 1e-4);
 float fill = saturate(0.5 - d / px);
-float line = saturate(0.5 - (abs(d + _Stroke * 0.5) - _Stroke * 0.5) / px);
+float stroke = saturate(0.5 - (abs(d + _Stroke * 0.5) - _Stroke * 0.5) / px);
 float glow = pow(saturate(1 - max(d, 0) / _Margin), 2) * _Glow;
 float3 c = lerp(_Bottom, _Top, uv.y) * lerp(1, 0.8, _Pressed);
-c = lerp(c, _Line, line);
+c = lerp(c, _Line, stroke);
 c = lerp(_GlowColor, c, fill);
 float alpha = max(fill, glow);
 ```

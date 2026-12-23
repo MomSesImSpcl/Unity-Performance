@@ -54,7 +54,6 @@ float SdPolygon(float2 p, float2 v[8], int count)
 **Magic circle**: two rings (radius 0.45 and 0.38, half width 0.005), a hexagon star (0.38, 0.22, 6), a second one turned by 30 degrees, 24 ticks `SdSegment` in repeated sectors, symbols on the ring from a texture with [polar UV](mapping.md). Turn the parts in opposite directions.
 
 **What goes wrong**
-- Points are rounded in the glow but sharp in the fill: normal for distances outside a corner.
 - Star lies on its side: atan2 arguments; here x comes first, so 0 is at the top.
 - Border thins out at the tips: a radial mask `length(p) < r(angle)` was used instead of a distance.
 - Graph **Polygon** node: returns a mask, no distance.

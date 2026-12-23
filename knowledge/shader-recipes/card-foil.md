@@ -1,6 +1,6 @@
 # Holographic foil: rainbow, prismatic, embossed, sunburst
 
-For cards, stickers, badges, panels. Gold, silver and glitter: [metal and glitter](card-metal-glitter.md). Layers and depth: [card depth](card-depth.md). No shipped sample contains foil.
+For cards, stickers, badges, panels. Gold, silver and glitter: [metal and glitter](card-metal-glitter.md). Layers and depth: [card depth](card-depth.md). No Shader Graph sample contains foil.
 
 **What makes it look like foil**: the color depends on the viewing angle and stays still when nothing moves. Do not scroll it with time.
 
@@ -34,10 +34,10 @@ The last line lets the ink show through: bright ink takes the color, dark ink st
 
 **Keep the subject readable** (from a rendered comparison of two foil cards)
 1. Large triangles or cells in full rainbow colors behind the subject fight with it. Small cells with neighboring hues, wide soft rainbow.
-2. Over the subject only a thin veil, 0.15 to 0.25; over text 0.
+2. Over the subject only a thin veil, over text none: the factors in `k` ([look values](../shader-authoring/look-values.md)).
 3. Subject and foil differ in brightness and hue: a brown animal on red-green foil disappears, an orange one on violet-blue stands out.
 4. A soft shadow around the subject lifts it: its alpha sampled at LOD 5, moved by 0.02, darkens the foil by 0.5.
 
 Faults: rainbow does not move when the card turns: view in world space or mesh without tangents. Whole card one color: factor on `p` too small. White blotches: foil above 1 under bloom.
 
-More: [look values](../shader-authoring/look-values.md), [thin film](../shader-techniques/thin-film.md), [templates](../shader-authoring/templates.md).
+More: [thin film](../shader-techniques/thin-film.md), [templates](../shader-authoring/templates.md).

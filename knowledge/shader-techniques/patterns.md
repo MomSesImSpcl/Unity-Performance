@@ -30,12 +30,12 @@ float3 HexCell(float2 p)
 | Stripes, share w | `abs(frac(dot(p, dir)) - 0.5) < w * 0.5`; soft: LineMask |
 | Dots | `SdfFill(length(frac(p) - 0.5) - 0.3)` |
 | Hexagon shield | `LineMask(HexCell(uv * 12).z, 0.04)`, cell brightness from a hash of the center |
-| Bricks | `LineMask(GridEdge(BrickUV(uv * float2(4, 8))), 0.05)` = mortar; for even mortar multiply the x distance by the brick's width/height |
+| Bricks | `LineMask(GridEdge(BrickUV(uv * float2(4, 8))), 0.05)` is the mortar; same width on both sides: `min((0.5 - f.x) * brickAspect, 0.5 - f.y)` |
 | Truchet pipes | mirror x in half of the cells (hash), then `abs(length(f) - 0.5)` and `abs(length(f - 1) - 0.5)`, smaller one |
 | Spiral arms | `frac(arms * turns - radius * density + time)`, arms a whole number, turns from [polar](mapping.md) |
 | Sun rays | `frac(turns * rays)` with noise on the radius |
 
-Give each cell its own look: hash of `floor(p)` for brightness ±10 %, rotation in steps of 90 degrees, or a time offset. Equal cells look artificial; a second pattern at another scale hides the tiling.
+Give each cell its own look: hash of `floor(p)` for brightness ±10 %, rotation in steps of 90 degrees, or a time offset.
 
 **Curves**
 
@@ -44,7 +44,7 @@ Give each cell its own look: hash of `floor(p)` for brightness ±10 %, rotation 
 | Remap | `saturate((x - a) / (b - a))` |
 | Ease in and out | `x * x * (3 - 2 * x)` |
 | Up and down | `1 - abs(2 * frac(t) - 1)` |
-| Heartbeat | `exp(-6 * frac(t))`; quick rise, slow fall |
+| Heartbeat | `exp(-6 * frac(t))` jumps up, falls slowly |
 | Blink with pause | `smoothstep(0, 0.1, x) * (1 - smoothstep(0.2, 0.5, x))` |
 | n equal steps from 0 to 1 | `min(floor(x * n), n - 1) / (n - 1)` |
 
@@ -55,7 +55,6 @@ The **Posterize** node is `floor(x * Steps) / Steps`: it never reaches 1.
 **What goes wrong**
 - Flicker and moiré in the distance: fade to the average before a cell is smaller than 2 pixels: `lerp(pattern, average, saturate(fwidth(p.x) * 2 - 0.5))`.
 - Lines run through the middle of the cells: `abs(frac(p) - 0.5)` used directly as edge distance.
-- Dashed lines of uneven width: fixed threshold instead of `fwidth`.
 - Mirrored or doubled column at 0: truncation instead of `floor` for negative p.
 
 [Shapes](sdf-shapes.md), [noise](noise.md).

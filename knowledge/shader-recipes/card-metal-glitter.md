@@ -2,7 +2,7 @@
 
 Uses `p` (position in card heights, center 0) and `s` (view slope) from [card foil](card-foil.md).
 
-**Real metal (Lit graph, mesh card)**: Metallic 1, Smoothness 0.75, Base Color from the **Metal Reflectance** node: gold (1.000 0.766 0.336), silver (0.972 0.960 0.915), copper (0.955 0.637 0.538). Metal shows its surroundings: without a reflection probe or a sky with bright and dark areas it stays black or flat. Then add the ramp below × 0.3 to Emission.
+**Real metal (Lit graph, mesh card)**: Metallic 1, Smoothness 0.75, Base Color from the **Metal Reflectance** node ([values](../shader-authoring/look-values.md)). Metal shows its surroundings: without a reflection probe or a sky with bright and dark areas it stays black or flat. Then add the ramp below × 0.3 to Emission.
 
 **Painted metal (UI, sprite, Unlit)**: light and dark bands that slide with the tilt make the metal, not the yellow color.
 ```hlsl
@@ -14,7 +14,7 @@ float tone = 0.5 + 0.5 * sin(6.28318 * (dot(p, float2(0.2, 0.35)) * _Bands + dot
 ```
 `n.xy` = tilt of an engraving or bevel, 0 on a flat face. `_Bands` 1 for a frame, 3 to 4 for a full foil face. For a brushed look add `0.08 * (Noise(p * float2(6, 300)) - 0.5)` to `tone`.
 
-| Colors (sRGB) | deep | mid | light |
+| Color properties (sRGB) | deep | mid | light |
 | --- | --- | --- | --- |
 | Gold | 0.46 0.27 0.08 | 0.90 0.67 0.28 | 1.00 0.94 0.74 |
 | Silver | 0.28 0.31 0.38 | 0.66 0.70 0.77 | 0.97 0.98 1.00 |
@@ -39,12 +39,12 @@ float Glitter(float2 p, float2 s, float cells) {               // cells per card
          * saturate(1.6 - 4 * max(px.x, px.y));                  // gone when a cell is under 2.5 pixels
 }
 float g = Glitter(p, s, 45) + 0.6 * Glitter(p + 3.1, s, 80);
-rgb += g * lerp(1, Rainbow(r_or_position), 0.5) * lerp(1, 0.15, subject) * _Glitter;
+rgb += g * lerp(1, Rainbow(p.x * 2 + p.y), 0.5) * lerp(1, 0.15, subject) * _Glitter;
 ```
-`Rainbow` input: `p.x * 2 + p.y`. `_Glitter`: 1 in UI, 1.5 to 2.5 in the scene with bloom. Fewer flakes: exponent 80 (6 %). More: exponent 8 (19 %). Finer dust: more cells, not larger dots.
+`Rainbow`: [card foil](card-foil.md). `_Glitter`: 1 in UI, 1.5 to 2.5 in the scene with bloom. Fewer flakes: exponent 80 (6 %). More: exponent 8 (19 %). Finer dust: more cells, not larger dots.
 
-Flakes on a lit mesh: `n = normalize(float3((r.xy * 2 - 1) * 0.35, 1))`, `h` = half vector of light and view in tangent space, replace `pow(lean, 32)` by `pow(saturate(dot(n, h)), 600)`. Texture route: Sub Graph Snow_Sparkles in the sample Production Ready Shaders (Weather).
+Flakes on a lit mesh: `n = normalize(float3((r.xy * 2 - 1) * 0.35, 1))`, `h` = half vector of light and view in tangent space, replace `pow(lean, 32)` by `pow(saturate(dot(n, h)), 200)` (about 5 % bright). Texture route: Sub Graph Snow_Sparkles in the sample Production Ready Shaders (Weather).
 
 Trap: random numbers from `_Time` or from screen position flicker; the seed is the cell on the card. Shift a slow shimmer in with `r.z + t * 0.1`.
 
-More: [metals](metals.md), [look values](../shader-authoring/look-values.md), [noise](../shader-techniques/noise.md).
+More: [metals](metals.md), [noise](../shader-techniques/noise.md).
