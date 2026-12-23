@@ -4,7 +4,7 @@ Unity 6.7 / URP 17.7. Open when writing or repairing a handwritten URP shader. O
 
 | `LightMode` | What you see without it |
 | --- | --- |
-| `SRPDefaultUnlit` (unlit) or `UniversalForwardOnly` (lit) | no color. With both in one shader the object is drawn twice |
+| `SRPDefaultUnlit` (unlit) or `UniversalForwardOnly` (lit) | no color. With both in one shader both are drawn |
 | `DepthOnly` | **invisible object**, no error, with Depth Priming Mode Forced, or Auto outside mobile (Forward, Forward+, MSAA off): opaque color is then drawn with `ZTest Equal` against the prepass |
 | `DepthNormalsOnly` | missing in the depth and normals textures as soon as a feature needs normals, as SSAO does by default: no soft particles, water depth, fog or outline reacts to the object. With depth priming also invisible |
 | `ShadowCaster` | casts no shadow |

@@ -1,17 +1,53 @@
-# ShaderLab structure and material interface
+# ShaderLab structure and material properties
 
-Unity 6.7. ShaderLab declares the material interface and rendering structure; HLSL performs stage calculations. [Render-state reference](../shaders/shaderlab-render-state.md), [URP template](unlit-template.md).
+Unity 6.7. Open for the frame around the HLSL code: properties, tags, state, pragmas. Complete files: [templates](templates.md). Values and cost of render state: [render state](../shaders/shaderlab-render-state.md).
 
-- `Shader "Project/Family/Name"` is the menu/lookup name. `Properties` declares serialized material values: Color, Vector, Float/Range, Integer and texture types. HLSL declaration and property reference must agree. Display labels may change while stable names such as `_BaseMap` remain the C# contract.
-- A `SubShader` groups compatible passes and tags. `RenderPipeline` selects the pipeline, `RenderType` classifies the surface, and `Queue` affects scheduling. Opaque/cutout/transparent queues do not automatically configure blending, clipping or depth writes.
-- A `Pass` supplies a `LightMode`, render state and programs. `HLSLPROGRAM`/`ENDHLSL` encloses stage code and pragmas; `HLSLINCLUDE` shares declarations/functions between passes. Includes are source dependencies, not runtime texture inputs.
-- `#pragma vertex` and `#pragma fragment` name entry points. Attributes use mesh semantics such as POSITION, NORMAL, TANGENT, TEXCOORD0 and COLOR. Varyings carry values to the fragment stage; clip position uses SV_POSITION and fragment color SV_Target.
-- Declare textures and samplers separately from numeric constant buffers in SRP HLSL. Keep all passes' `UnityPerMaterial` layout consistent. Texture scale/offset is a separate `_BaseMap_ST` value when used by `TRANSFORM_TEX`.
-- Set Blend, ZWrite, ZTest, Cull, ColorMask and Stencil intentionally. Render faces change visibility, not the normal model; a double-sided lit surface may need an explicit back-face normal policy. [Transparency technique](../shader-techniques/transparency.md).
-- Fallback selects an alternative shader when appropriate; it cannot provide missing scene textures or retrofit another pipeline's lighting. A CustomEditor names a ShaderGUI class, and property attributes can name drawers/decorators. [Material inspectors](shadergui.md).
+```shaderlab
+Shader "Project/Family/Name"            // menu path and the name for Shader.Find
+{
+    Properties { [MainColor] _BaseColor("Tint", Color) = (1, 1, 1, 1) }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+        HLSLINCLUDE
+        // material buffer, textures and functions that all passes share
+        ENDHLSL
+        Pass
+        {
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Cull Back  ZWrite On  ZTest LEqual  Blend Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            ENDHLSL
+        }
+    }
+    CustomEditor "Project.Editor.MyShaderGUI" // optional
+}
+```
 
-Use keywords for actual compile-time alternatives and expose artist values as material properties. Runtime switching must have the needed variants included. Consult the existing [keyword/compiler contract](../shaders/unity-shader-compatibility.md), rather than generating a keyword per minor color choice.
+| Property line | HLSL | Note |
+| --- | --- | --- |
+| `_Tint("…", Color) = (1,1,1,1)` | `half4` | converted from sRGB to linear for you |
+| `_Dir("…", Vector) = (0,1,0,0)` | `float4` | not converted: do not use it for colors |
+| `_Amount("…", Range(0, 1)) = 0` | `float` | the range limits the Inspector only, not a script: `saturate` in code |
+| `_Index("…", Integer) = 0` | `int` | `Int` is an old type and stored as a float |
+| `_Map("…", 2D) = "white" {}` | `TEXTURE2D`, `SAMPLER` | defaults `white`, `black`, `gray`, `bump`, `red`; any other word gives gray |
+| tiling and offset of `_Map` | `float4 _Map_ST` | needed by `TRANSFORM_TEX(uv, _Map)`; in the material buffer |
+| size of `_Map` | `float4 _Map_TexelSize` | `(1/w, 1/h, w, h)`; in the material buffer |
 
-Debug the simplest pass first: constant color → transformed geometry → UVs → texture → material layers. Add the required shadow/depth/normal/motion/Meta passes only with their correct shared surface logic. [Passes](passes.md).
+**Attributes**: `[HDR]` allows color values above 1, `[Normal]` warns about a wrong import type, `[NoScaleOffset]` hides tiling, `[Header(Text)]`, `[Space]`, `[HideInInspector]`, `[MainTexture]` and `[MainColor]` for `material.mainTexture` and `material.color`, `[PerRendererData]` for a value that a Graphic, SpriteRenderer or property block sets, `[Toggle(_KEYWORD)]`, `[KeywordEnum(A, B)]`, `[Enum(UnityEngine.Rendering.CullMode)] _Cull` with `Cull [_Cull]`.
 
-Sources: [SubShader/Pass](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/reference/sl-reference/sl-sub-shader-pass), [code blocks](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/reference/sl-reference/sl-sub-shader-pass/shader-shaderlab-code-blocks).
+**Glow strength**: a `Color` for the hue and a separate `Float` for the intensity are easier to animate than one `[HDR]` color.
+
+**Switches**: use a float and `lerp` for anything that fades. A keyword (`#pragma shader_feature_local_fragment _USE_RIM`) is for whole blocks of code; `shader_feature` keeps only variants that a material in the build uses, so a keyword that a script turns on at runtime needs `multi_compile`.
+
+**What goes wrong**
+- Pink object in URP: the `RenderPipeline` tag or the includes belong to another pipeline.
+- A property has no effect: its name differs between `Properties`, HLSL and script, or the C# side uses the display text.
+- Alpha has no effect: `Blend`, `ZWrite Off` and the Transparent queue must be set together: [transparency](../shader-techniques/transparency.md).
+- Lit back faces are dark with `Cull Off`: flip the normal, `normalWS *= IS_FRONT_VFACE(face, 1, -1)` with `FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC`.
+
+Further passes: [complete URP shader](unlit-template.md). Inspector: [ShaderGUI](shadergui.md).
+
+Sources: Manual `SL-Properties`, `SL-PropertiesInPrograms`, `SL-MultipleProgramVariants`.

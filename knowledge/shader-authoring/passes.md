@@ -6,7 +6,7 @@ Unity 6.7 / URP 17.7. Graph targets generate their passes. A handwritten shader 
 | --- | --- |
 | `UniversalForward` | Forward and Forward+. In Deferred it needs a `UniversalGBuffer` pass beside it |
 | `UniversalForwardOnly` | every rendering path, always with its own lighting |
-| `SRPDefaultUnlit`, or no tag | every rendering path and the 2D Renderer. Together with one of the two above the object is drawn twice |
+| `SRPDefaultUnlit`, or no tag | every rendering path and the 2D Renderer, **in addition** to one of the two above: a fault for a second color pass, the way to add an outline pass on purpose |
 | `UniversalGBuffer` | Deferred and Deferred+, lit later by URP's light loop |
 | `ShadowCaster` | shadow maps |
 | `DepthOnly` | depth prepass and depth priming |
@@ -14,6 +14,7 @@ Unity 6.7 / URP 17.7. Graph targets generate their passes. A handwritten shader 
 | `MotionVectors`, `XRMotionVectors` | object motion for TAA, motion blur, Application SpaceWarp |
 | `Meta` | light baking |
 | `Universal2D`, `NormalsRendering` | 2D Renderer: color and light normals |
+| a name of your own | nothing, unless a Renderer Feature asks for it |
 
 **Toon or other own lighting in a Deferred renderer**: tag the color pass `UniversalForwardOnly` and add `DepthNormalsOnly`, `DepthOnly` and `ShadowCaster`. The object is then lit forward, beside the deferred ones. A G-buffer pass cannot carry a custom light response.
 
