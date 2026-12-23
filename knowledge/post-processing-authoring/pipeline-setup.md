@@ -1,23 +1,35 @@
-# Select and enable the correct post-processing path
+# Switch post-processing on
 
-Unity 6.7. Verify Graphics/Quality pipeline assets, installed package versions, camera's active renderer and intended output. A matching shader name is not pipeline integration.
+Unity 6.7 / URP 17.7. Do this once, then test with one loud value (Saturation -100).
 
-| Pipeline | Setup / boundaries |
+1. **Camera** > Rendering > Post Processing on. Off by default, also in the 2D template. Code: `camera.GetUniversalAdditionalCameraData().renderPostProcessing = true`.
+2. **URP Asset**: HDR on; Post-processing > **Grading Mode = High Dynamic Range**. Default is Low: then the tone mapper runs first and clips, and White Balance, Contrast and curves work on a picture whose bright parts are already gone. Code: `asset.supportsHDR = true; asset.colorGradingMode = ColorGradingMode.HighDynamicRange`.
+3. **Volume**: GameObject > Volume > Global Volume, New profile, Add Override, tick each value you change. Layer Default; the camera's Volume Mask sees only Default until you change it.
+4. **Tonemapping** has mode None by default: set Neutral, ACES or AgX, or bright areas clip hard. [Which one](tone-exposure.md).
+5. Camera > **Dithering** on: no color steps in skies and fog.
+
+**Something is already active.** Below your Volume lie the Default Volume Profile (Project Settings > Graphics) and the profile in the URP Asset. In the URP template that one has Bloom 0.25, Vignette 0.2, Neutral and Motion Blur 0.6: the scene is not neutral when all Volumes are off. Override what you do not want.
+
+**From an Editor script** (assign `sharedProfile`; a profile set through `.profile` is not saved with the scene):
+```csharp
+using UnityEditor; using UnityEditor.Rendering; using UnityEngine.Rendering; using UnityEngine.Rendering.Universal;
+VolumeProfile profile = VolumeProfileFactory.CreateVolumeProfileAtPath("Assets/Looks/Base.asset");
+var bloom = VolumeProfileFactory.CreateVolumeComponent<Bloom>(profile, false, false); // profile.Add alone is not saved
+bloom.intensity.Override(0.4f);
+AssetDatabase.SaveAssets();
+volume.sharedProfile = profile;
+```
+[PostLook.cs](../../templates/PostLook.cs) does all of this.
+
+**Where effects do not run**
+
+| Effect | Not in |
 | --- | --- |
-| URP Universal Renderer | Enable camera Post Processing and renderer post support; add Volume on a layer in the camera Volume Mask; assign profile and tick changed properties. Built-ins use URP overrides |
-| URP 2D Renderer | Same Volume concepts, different renderer/data availability. Verify features in the actual 2D path; [orthographic guidance](2d-orthographic.md) |
-| HDRP | HDRP Volumes, Frame Settings and matching override/custom-post-process types; custom component registration and injection list are HDRP-specific |
-| Built-In | Supported Post Processing Stack v2/package or OnRenderImage image-effect path; do not copy that callback/GrabPass host into URP |
-| Custom SRP | Own camera color/depth/normal/motion/history and output transforms; Catlike techniques are a design reference, not a drop-in URP feature |
+| Motion Blur | Edit mode, Scene view; Camera And Objects not in the 2D Renderer |
+| Depth of Field, Panini, Lens Distortion | Scene view |
+| Depth of Field | orthographic cameras (blurs everything or nothing) |
+| Exposure override | projects with Use Exposure off (Project Settings > Graphics > URP > Lighting; off in the templates) |
 
-URP setup: global Volume for the base look; override properties explicitly; local volumes for environmental proximity; dedicated feedback Volume for gameplay. Project default and active-quality URP profile form the baseline below scene volumes. [Volume blending](volumes.md).
+**Other pipelines**: HDRP has its own overrides with the same idea and other names and numbers (exposure, bloom); these pages do not fit it. Built-In uses the package Post Processing Stack v2; `OnRenderImage` does not exist in URP.
 
-**Color pipeline:** Linear project working space for lighting; HDR render targets hold values above 1; HDR output is a separate display/presentation capability. Choose grading mode/tonemapper before tuning palettes. A custom pre-post pass works on scene/HDR data; after-post data depends on SDR/HDR output configuration. [Color science](color-science.md), [tone/exposure](tone-exposure.md).
-
-**Custom route:** Fullscreen Shader Graph + Full Screen Pass for a small image effect; Volume-controlled ScriptableRendererFeature for per-camera activation/state; Render Graph for explicit resource dependencies/multipass. [Graph](fullscreen-graph.md), [renderer/Volume](renderer-volume.md). Preserve source alpha if the destination needs it.
-
-Request only inputs actually sampled. Fetch Color Buffer binds current active color to `_BlitTexture`; Requirements Color produces **opaque-only** texture, a different image. Depth/normal/motion have separate availability/cost/transparent limitations. [Inputs](masks-inputs.md).
-
-Check one visible override (e.g. grayscale saturation) before adding custom code. If nothing changes inspect camera toggle, renderer, layer mask, trigger, profile, overrideState and priority. A Scene View preview does not establish Player inclusion or camera-stack ownership. [Troubleshooting](troubleshoot-setup.md), [existing platform limits](../post-processing/postfx-platforms.md).
-
-Sources: [6.7 setup](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/add-post-processing), [Full Screen Pass](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass).
+**Own effects**: [template with Volume](renderer-volume.md), [Shader Graph](fullscreen-graph.md). [2D](2d-orthographic.md). Nothing happens: [set-up faults](troubleshoot-setup.md).

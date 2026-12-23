@@ -1,17 +1,23 @@
-# Translate a visual request into a post-processing stack
+# Create a look or an effect, step by step
 
-Unity 6.7 / URP 17.7. Generally applicable across genres, camera styles and art directions. Start with the desired visual cue and viewing conditions; performance measurement is a separate task using the existing [post-processing library](../post-processing/INDEX.md).
+Unity 6.7 / URP 17.7. For speed problems use the [post-processing performance pages](../post-processing/INDEX.md) instead.
 
-1. Establish pipeline/renderer, 2D/3D, perspective/orthographic, target display/API, camera stack, UI and accessibility options. Choose a neutral reference scene and gameplay viewing size.
-2. Decompose the request into **scene prerequisites**, **persistent look**, **lens treatment**, **temporary feedback** and **presentation/UI**. Dark fantasy needs lighting/material contrast and readable composition before a cool grade or vignette.
-3. Use supported built-in overrides for ordinary bloom, grading, lens and focus. Use a Fullscreen Graph/HLSL pass for image math the overrides cannot express. Geometry/materials/particles supply silhouettes, hidden objects, local lighting and world volumes that an image alone does not contain.
-4. Define each custom effect's input, units, coordinate space, mask, injection point, alpha/output domain, parameters and neutral endpoint. [Pipeline setup](pipeline-setup.md), [composition](composition.md).
-5. Add one cue at a time: neutral exposure/white balance → tonal separation → palette → restrained glow/lens → contextual feedback. This is a tuning workflow; Unity's actual pass order is [fixed by the pipeline](../post-processing/urp-post-pipeline.md), not by the order of override entries in a profile.
-6. Expose bounded artist controls and gameplay envelopes. Separate base/environment/feedback profiles so temporary effects can restore cleanly. [Volumes](volumes.md), [runtime](runtime-volumes.md).
-7. Check gameplay readability, UI, bright/dark scenes, transitions, pause/retrigger and neutral/full endpoints. Compile, render and inspect the actual camera path; document device gaps. [Validation](validation.md).
+1. **Look at the scene first**: take a picture of what is there. Which renderer (3D or 2D), perspective or orthographic, which profile is already active? [Setup](pipeline-setup.md).
+2. **Name the goal in one sentence**: what should the player feel or notice, and what must stay visible?
+3. **Take a recipe** that comes close: [looks and effects](../post-processing-recipes/INDEX.md). Nothing close: [from a wish to values](look-from-a-wish.md).
+4. **Fix light, fog and materials before the grade.** Post cannot add light to a wall, give a silhouette or make a lamp glow that is not brighter than its surroundings.
+5. **Use built-in overrides** where they can do it: [color](builtin-color-tools.md), [brightness](tone-exposure.md), [glow](builtin-bloom-flares.md), [lens](builtin-lens.md), [focus and motion](builtin-dof-motion.md).
+6. **Own shader** only for what they cannot do: the [PostEffect template](renderer-volume.md) or a [full-screen graph](fullscreen-graph.md).
+7. **Separate the layers**, one Volume each: base look (priority 0), place or weather (10), what happens to the player (100). A short event then never destroys the base look. [Volumes](volumes.md), [from code](runtime-volumes.md).
+8. **Render, look, correct** until the [checklist](validation.md) passes. Two to four rounds are normal; the first values are never right.
+9. **Try it in play**: event twice in a row, pause, camera cut, scene change. [Lifetimes](effect-lifecycles.md), [comfort and options](accessibility.md).
 
-Use only a matching [recipe family](../post-processing-recipes/INDEX.md), then its required blocks. Do not start every authoring task with the entire performance checklist or load unrelated styles. Suggested values are artistic starts, not universal presets or measured acceptance.
+**Order in which URP works** (the order in the profile does not matter): Depth of Field → Motion Blur → Bloom → Lens Distortion → Chromatic Aberration → bloom is added → Vignette → Post Exposure → grading → Film Grain. Inside grading: White Balance, Contrast, Color Filter, Split Toning, Channel Mixer, Shadows Midtones Highlights, Lift Gamma Gain, hue curves, Saturation, RGB curves, tone mapper.
 
-Examples: damage = timed vignette + directional mask + tint; underwater = water-ray absorption + subtle distortion + local grade; shockwave = projected center + expanding ring + masked UV offset. The same blocks can form new effects. [Masks](masks-inputs.md), [distortion](distortion.md), [effect lifetime](effect-lifecycles.md).
+What follows from it:
+- Post Exposure does not change what blooms; light and emission do.
+- The vignette is graded too: Saturation -100 makes a red vignette gray.
+- Grain comes last and keeps its strength.
+- Saturation -100 removes the colors of Split Toning. For a tinted black and white image use the Channel Mixer: [film noir](../post-processing-recipes/style-cinematic.md).
 
-Sources: [6.7 add post-processing](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/add-post-processing), [existing pipeline](../post-processing/urp-post-pipeline.md).
+**Do not**: stack bloom, grain, fringes, blur and vignette because each looks good alone; copy all weak values of a table; tune with the Scene view (several effects are missing there); call it done without a picture.

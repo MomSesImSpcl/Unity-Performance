@@ -1,22 +1,38 @@
-# Tone mapper, physical exposure and HDR presentation
+# Brightness, tone mapper, HDR
 
-Unity 6.7 / URP 17.7. Pick display intent early; compare scene-linear light values, formed display image and final output encoding separately. [Color domain](color-science.md).
+Unity 6.7 / URP 17.7. The tone mapper turns the wide range of scene light into what a screen can show. Choose it first: changing it later changes every look.
 
-| URP mode | Intended choice |
-| --- | --- |
-| None | Deliberate no-tonemap path; values beyond display range still need valid presentation handling |
-| Neutral | Range reduction with relatively restrained hue/saturation change; useful starting point for custom grading |
-| ACES | Unity's filmic ACES approximation and its grading-space behavior; more contrast and possible hue/saturation shifts, not a whole external ACES pipeline |
-| AgX | Filmic bright-color handling with highlight desaturation/roll-off; Contrast and Mid Grey controls. Source defaults 1.193 and 0.18 are **engine defaults**, not recommended artistic presets |
+| Mode (override Tonemapping) | Result | Take it for |
+| --- | --- | --- |
+| None (default) | everything above 1 is cut off hard | UI-like 2D with colors that must stay exact |
+| Neutral | soft shoulder, colors stay close to the material; white objects turn slightly gray (1.0 shows as 0.63) | stylized, cartoon, cozy, bright games |
+| ACES | dark, contrast-rich, colors shift: bright red to orange, blue to violet | realistic, war, horror, dark fantasy; add exposure +0.2 to +0.4 |
+| AgX | bright saturated light fades softly to white | neon, fire, many strong colored lights; add saturation +10 to +20 |
 
-URP 6.7 AgX Contrast range 0.5–3, Mid Grey 0.1–0.3; its saturation is adjusted with grading tools, not an invented AgX saturation property. Tone mapper choice changes how every bright material/light looks; don't tune all materials under one and swap it casually later.
+AgX has Contrast (1.193) and Mid Grey (0.18) of its own. Neutral and AgX keep middle gray, so changing between them hardly moves the mid-tones; ACES darkens them.
 
-**Exposure paths:** URP's physical ExposureVolume supports Fixed exposure; Color Adjustments.Post Exposure is a grading-stage EV multiplier. It does not retroactively change earlier bloom/focus stages like changing the scene's radiance/camera exposure. Auto-adaptation is not a stock URP histogram override just because HDRP has one. Use HDRP Exposure where appropriate or implement a custom metering/adaptation pipeline with declared units/range/time constants.
+**Two brightness controls with opposite signs**
 
-**Custom adaptation:** meter scene luminance with exclusions/percentile policy, derive a bounded target exposure and smoothly adapt using `1-exp(-dt/tau)` for positive tau. Separate brighten/darken speeds if desired; reset/hold on cuts and menu states. A mean of final tonemapped RGB is not a physically defined exposure meter. [Compute](compute.md), [temporal state](temporal-history.md).
+| Control | Direction | Changes bloom | Needs |
+| --- | --- | --- | --- |
+| Color Adjustments > **Post Exposure** | +1 = twice as **bright** | no | nothing |
+| **Exposure** override, Fixed Exposure | +1 = half as bright (**darker**) | yes | Use Exposure in Project Settings > Graphics > URP > Lighting; off in the templates; Unlit colors do not change |
 
-**HDR output:** paper white, display peak/black, gamut mapping and PQ/scRGB conversion belong to the selected output path. Test actual display calibration; do not infer HDR correctness from an SDR PNG. URP custom passes at/after post need the versioned HDR-output conversion contract; prefer pre-post insertion for scene effects. [Existing output rules](../post-processing/custom-postfx-render-graph.md).
+For a look use Post Exposure in steps of 0.2. URP has no automatic exposure.
 
-Artistic starts: fixed exposure under a known neutral reference, then ±0.5 EV exploratory adjustments and measured display calibration where relevant. Check bright saturated ramps for smooth roll-off, shadow detail and UI brightness. A harsh flat highlight may be clipping/format/domain error; increasing bloom only spreads that damaged signal.
+**Order when the picture is too dark or too bright**
+1. Sun and ambient light: does the scene have light at all?
+2. Post Exposure.
+3. Contrast last: it turns around a mid gray, so +15 also makes the dark half darker.
 
-Sources: [Tonemapping](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/tonemapping), installed 17.7 Tonemapping.cs/ExposureVolume.cs, [existing grading authority](../post-processing/color-grading-tonemapping.md).
+**Eye adaptation by hand** (from a dark cave into the sun): local Volume in the cave with Post Exposure +0.8, Blend Distance 5 m at the exit. Or from code: `exposure += (target - exposure) * (1 - Mathf.Exp(-Time.deltaTime / tau))`, tau 0.4 s toward brighter surroundings, 1.5 s toward darker ones. Reset at camera cuts.
+
+**Values above 1**: lights, sky and emission. They exist only with HDR on in the URP Asset. Emission strength decides how a lamp looks: [glow](../post-processing-recipes/cinema-glow.md).
+
+**HDR screens** (HDR display output): paper white and peak brightness belong to the Tonemapping override and the screen, not to the look. A PNG or an SDR monitor cannot show whether it is right. Own passes after post need extra care there: [output rules](../post-processing/custom-postfx-render-graph.md).
+
+**Linear or sRGB?** Lighting and all shader math in URP are linear; the picture is converted to sRGB at the very end. Color textures: sRGB on. Masks, normals, LUTs: sRGB off. A picture that is washed out or too dark everywhere was converted twice or not at all; do not repair that with contrast.
+
+Banding, formats, cost: [grading and tone mapping](../post-processing/color-grading-tonemapping.md).
+
+Sources: URP 17.7 `ExposurePass.cs`, `UberPostProcessPass.cs`, `Tonemapping.cs`; core `Color.hlsl`.

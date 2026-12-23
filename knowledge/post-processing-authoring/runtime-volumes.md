@@ -1,26 +1,39 @@
-# Runtime profiles, overrides and clean restoration
+# Change looks from code
 
-Unity 6.7; namespaces UnityEngine.Rendering and UnityEngine.Rendering.Universal. Choose whether a script owns a dedicated profile or temporarily modifies a borrowed Volume. Do not mutate a shared project asset for player-local feedback.
+Unity 6.7 / URP 17.7. Namespaces `UnityEngine.Rendering`, `UnityEngine.Rendering.Universal`.
 
-**Create an owned runtime Volume:** create GameObject on the intended Volume layer → AddComponent<Volume> → isGlobal=true, chosen priority, weight=0 → create VolumeProfile → assign as this dedicated Volume's profile → add only required components. Cache component references once.
+**Best way for events**: a Volume in the scene with a saved profile, weight 0; code moves only the weight. The artist tunes the values, nothing has to be restored, and builds keep the shader parts.
 
 ```csharp
-VolumeProfile owned = ScriptableObject.CreateInstance<VolumeProfile>();
-volume.profile = owned;
-Vignette vignette = owned.Add<Vignette>();
-vignette.intensity.Override(0.25f); // value + overrideState
-vignette.color.Override(Color.red);
-volume.weight = 0f; // event envelope drives this later
+[SerializeField] Volume volume; // global, priority 100, own profile
+float target;
+public void Show(bool on) => target = on ? 1f : 0f;
+void Update() => volume.weight = Mathf.MoveTowards(volume.weight, target, Time.unscaledDeltaTime / (target > volume.weight ? 0.15f : 0.4f));
 ```
 
-This is a setup fragment, not a complete MonoBehaviour lifecycle. On cleanup detach/disable the dedicated Volume, release/destroy its owned component instances and profile, then its GameObject; never destroy borrowed asset components. [Lifetimes](effect-lifecycles.md). Use Destroy at runtime; Editor-only probes/generators may use DestroyImmediate appropriately.
+**One value, such as focus distance**
+```csharp
+DepthOfField focus;
+void Awake() { if (!volume.profile.TryGet(out focus)) enabled = false; } // once, not per frame
+void Aim(float meters) => focus.focusDistance.Override(meters);
+```
+- `Override(x)` sets the value and its check box. `.value = x` alone does nothing while the box is off.
+- `volume.profile` makes a copy for this Volume at the first call; destroy it in `OnDestroy` (`Destroy(volume.profile)` plus its components). `sharedProfile` is the asset: changes in the Editor stay after Play mode.
+- A copy is per Volume, not per camera: every camera that sees the Volume sees the change.
+- In Editor scripts use `sharedProfile` and a saved asset: [set-up](pipeline-setup.md).
 
-**Existing Volume:** `volume.profile` lazily instantiates a profile/component clone, affecting only that Volume; cache it rather than repeatedly asking as a lookup strategy. `sharedProfile` directly references the shared asset. A clone assigned to a Volume still affects every camera that sees that Volume. Don't assume per-camera isolation from the word instance.
+**Works in the Editor, missing in the build.** With *Strip Unused Post Processing Variants* on (Project Settings > Graphics > URP; on in the URP template) the build keeps Bloom, Tonemapping, Film Grain, Depth of Field, Motion Blur, Panini, Chromatic Aberration and Lens Distortion only if a profile **below Assets** uses them actively. A profile made in code, or one with Intensity 0 that a script raises later, does not count. Fix: keep one profile with every effect at its real value (the weight-0 Volume above does it), or switch the setting off.
 
-**Override update:** `profile.TryGet(out ColorAdjustments grade)` during setup; handle missing component explicitly. `grade.saturation.Override(-30f)` sets overrideState; changing `.value` alone does not enable a disabled override. For a borrowed parameter record value **and overrideState**, plus component active/Volume weight if changed, and restore only the state you own.
+**Profile made in code** (tools, mods):
+```csharp
+VolumeProfile owned = ScriptableObject.CreateInstance<VolumeProfile>();
+var vignette = owned.Add<Vignette>(); // throws if it is already there
+vignette.intensity.Override(0.35f);
+volume.profile = owned;               // destroy it, and its components, with the object
+```
 
-**Animate:** normalized event time → smooth envelope → dedicated Volume weight or cached numeric parameter. Use unscaled time when the effect must continue during pause/hit stop. Clamp endpoints and set exact neutral on completion/cancel/retrigger. Do not restore an old snapshot over a newer overlapping effect; resolve concurrent requests in one bounded owner. [Effect policy](effect-lifecycles.md).
+**Several events at once**: one owner per Volume. Do not save the old values and put them back at the end: the second event would restore the values of the first. One Volume per kind of event, or one script that takes the strongest request: [lifetimes](effect-lifecycles.md).
 
-For two environments, blend their **numeric overrides** with two Volumes/priorities or animate one owned profile. Texture/enum switches need a separate transition strategy. Camera-specific stacks are rendered outputs, not the source profile to edit each frame. [Volumes](volumes.md).
+**Which name?** Inspector and code differ in places: Exposure = `ExposureVolume.fixedExposure`; Gaussian Start, End, Max Radius = `gaussianStart`, `gaussianEnd`, `gaussianMaxRadius`; AgX Contrast, Mid Grey = `agxContrast`, `agxMidGrey`; Lens Dirt texture = `dirtTexture`; grain type = `FilmGrainLookup`; bloom filter = `BloomFilterMode`.
 
-Source: core 17.7 Volume.profile and VolumeProfile; [6.7 overrides](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volume-overrides). [Existing lifecycle/performance](../post-processing/postfx-cpu-side.md).
+Teardown, allocation and update cost: [CPU side](../post-processing/postfx-cpu-side.md).

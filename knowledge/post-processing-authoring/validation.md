@@ -1,18 +1,37 @@
-# Validate a post-processing look at the right level
+# Render, look, correct
 
-Unity 6.7. Separate source/API review, import/compile, functional output, visual acceptance and device acceptance. A pretty preview is not camera integration, and a compiled shader is not a validated look.
+Unity 6.7 / URP 17.7. Code that compiles and values in a profile prove nothing about the picture. Never report a look or an effect as checked without having looked at a render of it. If you cannot render, say so.
 
-1. **Contract:** record pipeline/renderer/version/API, camera/projection/stack, input/output domain/alpha, actual texture dimensions, inputs, masks, injection event and ownership. Shader Graph needs ports/connections/settings, HLSL needs wrapper/includes/states and the real resource bindings.
-2. **Compile/import:** compile the actual assets and relevant material variants; inspect warnings/errors. Use supported Editor asset paths/templates; arbitrary Graph JSON parsing is not a stable generator API. Check shader inclusion in Player separately.
-3. **Expected output:** neutral is identity; LUT identity preserves the scene; blur preserves a constant and spreads an impulse; an outline excludes a different ID; a shockwave leaves center/outside unaffected; a known feedback sequence gives expected colors and resets. Test actual camera output where integration is claimed.
-4. **Visual review:** inspect captures at gameplay size with intended artwork/lighting/UI and a fixed reference transform. Test shadow/highlight detail, palette, spatial/temporal stability, effect envelopes and readability. Primitive fixtures prove mechanisms, not production quality for all styles.
-5. **Lifetime:** repeat/cancel/retrigger, overlap, pause/unscaled time, camera swap/cut, resize, scene reload, shared/owned profiles and teardown. Check effective stacks and surviving resources, not just properties assigned.
-6. **Compatibility:** actual 2D/3D renderer, orthographic/perspective, Base/Overlay, Scene/Game View, transparent sources, render scale, SDR/HDR output and XR eyes. Explicitly document untested paths; no desktop result establishes mobile/XR compatibility.
+**Take the picture**
+```csharp
+// PostLook.cs from ../../templates in an Editor folder
+Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left without, right with the Volume; also mean brightness, black, white
+```
+- Without an open Editor: a static Editor method that opens the scene and calls it: `Unity -batchmode -projectPath <project> -executeMethod MyLooks.Render -quit -logFile <log>`. Not with `-nographics`; not into `Temp`.
+- Two or three places: a typical one, the darkest one, one toward the sky. For an event: start, peak, end.
+- Motion Blur needs Play mode. Depth of Field, Lens Distortion and Panini show in the game camera, not in the Scene view.
+- Effects with `_Time` need several pictures, or Play mode with `ScreenCapture.CaptureScreenshot`.
 
-Useful fixtures: primary/gray/HDR ramps, colored corners, depth planes, a selected mask next to a contrasting object, static/animated backgrounds and a known frame sequence. Use finite numeric tolerances tied to the source/format; don't weaken an assertion to “some pixels changed” when a specific region/output matters.
+**Say what you see before you judge** ("gray-blue ruins, one pale yellow spot, hero nearly black"), then compare with the wish. Change the worst thing, one at a time, render again.
 
-This task's [research evidence](../../research/post-processing-authoring/validation.md) records exact native checks/captures and limits. Source retrieval status is distinct from inspected content; a broad bibliography is not proof every technique was studied/run. Artistic starts and engine defaults are labeled separately.
+| Check | If not |
+| --- | --- |
+| The wish is recognizable at thumbnail size without the title | light, fog and the two colors are too weak: [visible steps](look-from-a-wish.md) |
+| Left and right differ clearly | values below the visible step, Volume not active, HDR grading off: [set-up faults](troubleshoot-setup.md) |
+| Hero, path and enemies stand out in gray | brightness of the background; fog behind them |
+| Lamps and fire glow in their color, not gray or white | emission 2 to 3, bloom tint: [glow](../post-processing-recipes/cinema-glow.md) |
+| Shadows still show shapes; nearly black under 5 to 10 % (horror, noir: 30 %) | contrast down, ambient up |
+| Nearly white under 2 % (snow, dream: 10 %) | sun or exposure down; tone mapper on |
+| Hero sharp, blur only behind | focus distance |
+| Sky without rings or bands | camera Dithering on, grain 0.15 |
+| UI sharp and in its own colors | [camera and UI](camera-ui.md) |
+| Different from the other looks of the project | change the light and the own trait |
 
-Use [existing GPU verification](../shaders/shader-verification.md) and [post-processing diagnosis](../post-processing/postfx-diagnosis.md) when performance acceptance is requested. This creation knowledge does not require a benchmark campaign before designing a simple effect.
+**For an own shader also**
+- Strength 0 gives exactly the picture without the effect; strength 1 is complete.
+- No jump, no smear at the screen border, circles stay round in 21:9, right in portrait.
+- Works when an Overlay camera is stacked; UI unchanged.
+- Start, repeat during the effect, pause, camera cut and scene change leave nothing behind.
+- A build, not only the Editor: shader included, effects not stripped: [runtime profiles](runtime-volumes.md).
 
-Sources: matching 17.7 APIs/source, [existing preservation/validation architecture](../../MIGRATION.md), [shader correctness](../shaders/shader-correctness.md).
+Say in the report which places and moments you looked at, and what you did not test (phone, VR, HDR screen).

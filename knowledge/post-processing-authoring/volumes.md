@@ -1,19 +1,37 @@
-# Volume blending and environment ownership
+# Volumes: base look, places, smooth transitions
 
-Unity 6.7. A Volume supplies parameter overrides; a camera evaluates only Volumes on its Volume Mask, around its Volume Trigger (normally camera transform). Rendering layers, camera Culling Mask and Volume Mask serve different purposes.
+Unity 6.7 / URP 17.7. A Volume holds values; every camera blends the Volumes on its Volume Mask at the position of its Volume Trigger (the camera itself, if empty; for a third-person game set it to the hero).
 
-**Baseline:** project Default Volume Profile, active URP-quality profile, then scene Volumes. Defaults are cached; animate scene/runtime profiles rather than mutating cached default settings and expecting per-frame refresh. Use a global base Volume at a deliberate low scene priority.
+**Good layout**
 
-**Local:** disable Is Global; supply a supported 3D Box/Sphere/convex collider. Blend Distance fades influence **outside** the collider, reaching full spatial influence inside. Weight [0,1] scales contribution; it is not a radius. A camera/trigger outside the blend region gets no contribution. A Collider2D is not a substitute for the Volume framework's 3D collider query.
+| Volume | Type | Priority |
+| --- | --- | --- |
+| Base look | Global | 0 |
+| Cave, forest, swamp | Local with collider | 10 |
+| Weather, time of day | Global, weight from code | 20 |
+| Damage, slow motion, dash | Global, weight 0 until needed | 100 |
+| Pause | Global, weight 0 | 200 |
 
-**Blending:** higher priority applies later; explicitly overridden parameters interpolate from the accumulated lower-priority result by influence. It is not a normalized weighted average of all profiles. Avoid depending on unspecified same-priority ties. Component active, parameter overrideState and parameter value are distinct gates.
+**Local**: Is Global off, Box, Sphere or convex Mesh Collider (3D, Is Trigger on), Blend Distance. The fade lies **outside** the collider. It is not even: at half of the blend distance the look has already 75 %, at 0.7 of it 50 %. Make the collider smaller than the room and Blend Distance 3 to 8 m. `Collider2D` does not work; in 2D use 3D box colliders at the camera's depth.
 
-**Interpolation types:** float/color/vector parameters have their class's interpolation; discrete enums/bools/textures can switch as soon as influence is nonzero. A Color Lookup texture is not smoothly crossfaded by Volume weight; only Contribution blends. Use parametric grading or two explicit sampled LUTs when a real crossfade is required. [LUT workflow](lut-authoring.md).
+**How they add up**: Volumes are applied by rising priority. Each ticked value moves from the result so far toward its own value, by weight × distance factor. It is not an average. An unticked value changes nothing. Two Volumes with the same priority have no defined order.
 
-**Custom parameter:** subclass the appropriate VolumeParameter type and override Interp only with a defined unit/domain and endpoint behavior. Linear interpolation of a wrapped angle crosses the long way; normalized directions need a guarded normalization/spherical policy. Use NoInterp parameters for intentionally discrete data. Don't write an entire new manager to animate one float.
+**What blends and what jumps**
 
-Practical layout: BaseLook (global), RegionLook (local, higher priority), PlayerFeedback (dedicated layer/Volume, controlled weight), Presentation/UI separately. For split screen assign per-camera masks/triggers and effects; a global feedback Volume visible to every player's mask affects all of them. Shared profile data still means shared values.
+| Blends | Jumps as soon as the influence is above 0 |
+| --- | --- |
+| numbers, colors, trackballs | **Color Curves**, LUT textures, tone mapper, grain type, all check boxes and modes |
 
-Tune a walk-through at known points: outside, blend boundary, halfway, inside; compare the effective camera stack, not only the Inspector's asset values. Teleports and scripted Volume update modes need explicit refresh. [Runtime](runtime-volumes.md), [camera ownership](camera-ui.md), [existing CPU/lifecycle context](../post-processing/postfx-cpu-side.md).
+So a local look must not contain Color Curves or its own tone mapper, or it pops at the outer edge. Use Split Toning, Shadows Midtones Highlights and Saturation there. For a LUT: fade Contribution to 0, change, fade up. Looks of the [recipes](../post-processing-recipes/INDEX.md) with `SaturateHues` or `ShiftHues` are base looks for that reason.
 
-Sources: [6.7 Volumes](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes), core 17.7 VolumeManager/VolumeParameter implementation.
+**Default profiles** (Project Settings, URP Asset) are read once. After changing them from code call `VolumeManager.instance.OnVolumeProfileChanged(profile)`. For animation use a Volume in the scene.
+
+**Per player or per camera**: own layer for each player's feedback Volume, and only that layer in the player's Volume Mask. A global Volume on a shared layer hits every split-screen view.
+
+**Teleport or cut**: the blend depends on position only, so a camera that jumps shows the new look at once. For a soft change drive the weight from code.
+
+**Own values** that blend: a class like [PostEffectVolume.cs](../../templates/PostEffectVolume.cs). In a build only types that are in the Default Volume Profile take part; Unity adds new types when the Editor opens the project. Angles: linear blending from 350 to 10 degrees goes the long way.
+
+Check by walking: outside, edge, half way, inside. Costs: [CPU side](../post-processing/postfx-cpu-side.md).
+
+Sources: core 17.7 `VolumeManager.cs`, `VolumeParameter.cs`, `TextureCurve.cs`.

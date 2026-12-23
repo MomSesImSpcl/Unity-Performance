@@ -1,17 +1,38 @@
-# Use bloom, dirt and lens flares with visual intent
+# Bloom and lens flares
 
-Unity 6.7 / URP 17.7. Enable camera/renderer post, compatible HDR setup and a visible Volume. Bloom spreads bright image energy; it does not light surrounding geometry. Scene emission, lighting and exposure establish the source first.
+Unity 6.7 / URP 17.7. Values per look and why lights look gray: [glow recipe](../post-processing-recipes/cinema-glow.md). Speed: [bloom cost](../post-processing/bloom.md).
 
-**Bloom:** Threshold is specified in gamma-space brightness by the Inspector; Intensity controls contribution; Scatter changes spread; Tint colors it; Clamp bounds input used for the bloom calculation. High Quality Filtering, Filter (Gaussian/Dual/Kawase), Downscale and Max Iterations alter its shape/stability. Judge tiny bright objects in motion, not only a still glow. Algorithms/cost stay in [existing bloom guidance](../post-processing/bloom.md).
+**Bloom shows light that is already there.** No glow? In this order: HDR on in the URP Asset; something brighter than the threshold (emission 2 or more); Intensity above 0 and ticked; Post Processing on at the camera. Bloom does not light walls: add a real light.
 
-Artistic start: Threshold around 1, Intensity 0.1–0.3, Scatter 0.5–0.7, then tune against actual scene values/tonemapper. These are suggestions. Installed Bloom.intensity is **MinFloatParameter >=0**, although the manual describes a 0–1 range; do not invent a hard maximum. A threshold of 0 can soften the whole image; this may suit diffusion but can reduce readability.
+| Control | Meaning | Start |
+| --- | --- | --- |
+| Threshold | from which brightness (as seen, sRGB) | 1; 0.3 for haze; without HDR below 0.9 |
+| Intensity | strength, no upper limit although the manual says 1 | 0.4; 0.8 to 1 fantasy, neon |
+| Scatter | how far | 0.7; 0.5 crisp, 0.85 fog |
+| Tint | color of the glow, its brightness is ignored | color of the main light source |
+| Clamp | cuts single extreme pixels that flicker | 65472; 20 to 50 against sparkling |
+| High Quality Filtering | smoother, no blocky glow of small lights | on for PC and console |
+| Filter | Gaussian; the others spread differently | keep Gaussian; tune Scatter again after a change |
+| Lens Dirt | texture that appears in the glow | 1.5 to 4 with a dirt texture |
 
-**Dirt:** supply a lens-fixed dirt texture and intensity to modulate bloom. It should respond to bright content, not look like mud painted onto every object. Keep text/reticles readable. Anamorphic streaks/halation require extra shape/color design; ordinary isotropic bloom is not automatically a lens/film simulation. [Cinematic glow recipe](../post-processing-recipes/cinema-glow.md).
+- Post Exposure and grading come later and do not change what glows.
+- Flicker of tiny bright points in motion: Clamp down, High Quality Filtering on, or fewer specular sparkles.
+- UI glows: draw it with an Overlay canvas or camera.
+- One object only: emission for it above the threshold, everything else below. A mask or an extra pass is needed only if other things must stay equally bright without glow.
 
-**Two flare systems:** Lens Flare (SRP) component/data asset places designed elements relative to a specific source; Screen Space Lens Flare derives ghosts/streaks/warps from bright image areas and bloom filtering. Choose visibility/occlusion deliberately. Bloom settings affect the screen-space flare source. Some manual text demands nonzero Bloom intensity, but the 17.7 source/previous research schedules its pyramid for active screen-space flares even with bloom contribution zero; inspect effective state instead of relying on that sentence.
+**Lens flares, two kinds**
 
-Use a designed bright source, small restrained ghost/streak strengths, then expose source/tint/envelope controls. Selective bloom needs identity/emission masks or a separate render path when luminance alone cannot isolate objects. Runtime animate a dedicated profile/flare state; fade to exact neutral and preserve build references.
+| | Lens Flare (SRP) | Screen Space Lens Flare |
+| --- | --- | --- |
+| What | designed flare on one light: component plus data asset | made from everything bright in the picture |
+| For | sun, headlight, magic orb | streaks and ghosts for many lights |
+| Set-up | [steps](../authoring/post-processing-grading.md) | Volume override, Intensity above 0 |
 
-Verify dark/bright backgrounds, offscreen/occluded source, emissive textures, exposure changes, camera motion and UI. Huge haze often means global brightness/threshold mismatch; no glow can mean absent HDR source, inactive override or unsupported active camera/renderer. [Setup](pipeline-setup.md), [existing flare/pipeline contract](../post-processing/urp-post-pipeline.md).
+- **Streaks Intensity is 0** at the start: raise it for anamorphic streaks.
+- Its strength is multiplied by the Bloom intensity: with Bloom 0.3 a flare of 1 arrives as 0.3. With Bloom at 0 it still runs, and then also shows a glow nobody asked for.
+- Both kinds can be switched off in the URP Asset (Post-processing > Lens flare check boxes): look there if nothing appears.
+- A flare that shines through walls: Occlusion on in the component, with a radius of the lamp's size.
 
-Sources: [Bloom reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/bloom), [screen-space flares](https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/lens-flares/lens-flare/post-processing-screen-space).
+A flare says "camera". Good for racing, cutscenes and science fiction, odd in first person.
+
+Sources: URP 17.7 `Bloom.shader`, `PostProcess.cs`, `ScreenSpaceLensFlare.cs`, `LensFlareScreenSpaceCommon.hlsl`.

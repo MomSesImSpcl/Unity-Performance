@@ -1,21 +1,29 @@
-# Vignette, chromatic fringes, grain and lens geometry
+# Vignette, grain, color fringes, lens distortion
 
-Unity 6.7 / URP 17.7. Use matching Volume overrides with changed parameters enabled. These effects change the image globally unless masked/customized; keep semantic colors, text and camera comfort in view. [Camera/UI ownership](camera-ui.md).
+Unity 6.7 / URP 17.7. Small cues that hold a look together. One or two of them, never all.
 
-| Override | Artist controls / use |
-| --- | --- |
-| Vignette | Color, Center (0.5,0.5 default center), Intensity, Smoothness and Rounded. Draw attention or indicate low health; off-center effects need a meaningful target |
-| Chromatic Aberration | Intensity [0,1]. Simulates colored fringes; subtle peripheral use for lens flavor, short stronger envelope for deliberate feedback |
-| Film Grain | Type/preset or Custom Texture, Intensity, Response. Higher Response reduces grain in bright regions. Choose grain scale/contrast at final output size |
-| Lens Distortion | Signed Intensity, X/Y multipliers, Center, Scale. Barrel/pincushion-like warps; Scale crops invalid edges. Zero axis multiplier disables that axis |
-| Panini Projection | Distance and Crop To Fit; intended for wide perspective fields of view, preserving selected line behavior. It is not orthographic correction or a general fisheye lens |
+| Override | Start | What it says | Watch out |
+| --- | --- | --- | --- |
+| **Vignette** | Intensity 0.3, Smoothness 0.45 | attention to the middle, night, danger | below 0.2 invisible; graded afterwards, so its color changes with saturation |
+| **Film Grain** | Medium or Thin type, 0.2 to 0.3, Response 0.8 | film, age, unrest; hides color steps | 0.03 is invisible; Response 0.8 keeps bright areas clean |
+| **Chromatic Aberration** | 0.2; events 0.5 to 1 | cheap lens, dizzy, hit, digital | nothing in the middle, 20 pixels at the border at 0.2; colored lines on text |
+| **Lens Distortion** | -0.2 to -0.3 (barrel), Scale 1.05 | helmet, camera, drunk | shows black or stretched borders without Scale |
+| **Panini Projection** | Distance 0.5, Crop To Fit 1 | straightens people at the border of wide views | only above 70 degrees field of view, perspective |
 
-Suggested artistic starts: Vignette intensity 0.1/smoothness 0.4; grain 0.03; chromatic aberration 0.02; distortion 0 unless a deliberate lens cue is required. These are not measured defaults, comfort guarantees or a required cinematic stack. Increase one at a time.
+**Vignette that is not a black ring**
+- Color of the shadows (dark violet, blue-green) instead of black: the border sinks into the scene.
+- White corners for dreams: color above 1 (`look.Edges(0.3f, 0.6f, "#FFF2E0", 1.6f)`).
+- Center on the hero: `center.Override(viewport position)`; Rounded for a scope.
+- The Edges are where enemies come from: keep it under 0.35 in play.
 
-**Interactions:** vignette can hide navigation/dark enemies; chromatic fringes alter UI/outline color; grain can mask slight final-output banding but cannot repair low-precision damage upstream; distortion and Panini crop the image and affect apparent UI alignment if UI is inside the pass. Cropping cannot recover offscreen data. [Existing per-pixel guidance](../post-processing/per-pixel-effects.md).
+**Grain that looks like film**: moves by itself; more in dark areas; at 4K a bigger type (Medium instead of Thin), or it disappears. Custom type: texture without sRGB, value in alpha, 0.5 = no change.
 
-Animate feedback through bounded envelopes with exact neutral endpoints; film grain uses a defined temporal seed/phase, not an unconstrained intensity flicker. A stable display CRT mask and moving film grain are different texture meanings. [Film recipe](../post-processing-recipes/cinema-film.md), [CRT/VHS](../post-processing-recipes/crt-vhs.md).
+**Fringes** split the scene, not the bloom. For a hit: 0.7 down to 0 in 0.25 s. As a permanent value above 0.25 players think their screen is broken.
 
-Use custom masks when a direction/region should be affected, or a sharp UI/presentation layer later. HDRP/Built-In controls and injection order differ; do not copy override types across pipelines. Verify edges, aspect ratios, output resolutions, bright/dark content, moving text and accessibility intensity/off options. XR lens distortion is owned by the XR presentation system; arbitrary extra camera warps need deliberate device validation.
+**Distortion as an event**: Lens Distortion as a slow sine of ±0.12 for poison, 0.4 for 0.1 s for an impact. X and Y Multiplier 0 switches an axis off. The UI on an Overlay canvas stays straight, so a crosshair no longer points exactly where the shot goes at the border; in the middle it still does.
 
-Sources: [effect reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list), [Vignette](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/vignette), [Panini](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/panini-projection).
+**Not visible in the Scene view**: Lens Distortion and Panini. **Dithering** on the camera is no lens effect, but do it always: it removes rings in skies and vignettes.
+
+Scratches, dust, light leaks: [film](../post-processing-recipes/cinema-film.md). Drops and dirt: [lens weather](../post-processing-recipes/environment-lens-weather.md). CRT and tape: [screen styles](../post-processing-recipes/screen-styles.md). Offer players a switch for fringes, distortion and grain: [comfort](accessibility.md).
+
+Sources: URP 17.7 `UberPost.shader`, `UberPostProcessPass.cs`; core `Color.hlsl`.
