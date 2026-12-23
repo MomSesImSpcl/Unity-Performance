@@ -1,17 +1,49 @@
-# Sprite shaders and atlas-safe coordinates
+# Shaders for sprites (SpriteRenderer, Tilemap)
 
-Unity 6.7. Use the actual 2D Renderer and appropriate Sprite Lit/Unlit/Custom Lit target. Keep SpriteRenderer tint/alpha, flips, Sprite Mask behavior and secondary texture names. 3D lights do not replace 2D lighting's renderer inputs.
+Unity 6.7 / URP 17.7. Open for the host rules: which target, tint, flip, light, values per sprite. Coordinates inside an atlas: [atlas UV](../shader-techniques/atlas-uv.md). Sprites on a Canvas (Image) follow [Canvas rules](ui-canvas.md).
 
-Distinguish three coordinates: **atlas UV** samples the packed image; **sprite-local UV** describes a logical 0–1 sprite rectangle; **object/world position** describes geometry and can behave differently under batching, pivot changes or transforms. [Existing measured 2D guidance](../2d/2d-rendering.md) takes precedence over older tutorials' batching assumptions.
+**Choose the target** (Create > Shader Graph > URP)
 
-For a deliberately axis-aligned rectangular, non-rotated/non-tight packed sprite, a known atlas rect `(offset,size)` gives `localUV=(atlasUV-offset)/size`. Recover sample UV as `offset+localUV*size`. Guard zero size and refresh the metadata when the sprite or loaded atlas changes. `sprite.textureRect` can be unsuitable or fail for tightly packed sprites; a simple rect does not encode every packing rotation/trim/flip.
+| Look | Graph | Notes |
+| --- | --- | --- |
+| flash, outline, dissolve, recolor, glow | Sprite Unlit | works with the 2D and the Universal Renderer |
+| normal 2D light | Sprite Lit | needs the 2D Renderer and a Light 2D, otherwise black |
+| light bands, emission in the dark | Sprite Custom Lit | you add the light with **Sample Light Texture** (Input > 2D): [sprite lighting](../shader-recipes/sprite-lighting.md) |
 
-For general packing, use actual sprite vertices/UV correspondence to establish a valid affine mapping, or author a custom mesh with a separate local-coordinate channel. Preserve the pivot and trimmed bounds explicitly. Do not assume Position(Object)+0.5 works for every sprite, nor that Renderer.bounds yields coordinates rotating with the sprite.
+**Handwritten**: copy `UrpSprite.shader` with `SpriteUvRect.cs` ([templates](templates.md)).
 
-**Outline/glow sampling**: measure offsets in atlas texels using the actual texture dimensions. Neighbor samples must be constrained to this sprite's valid region; texture Clamp only clamps the whole atlas. Padding/extrusion, bilinear filtering and mip levels matter. Tight sprite geometry can clip a desired external outline before the fragment runs; use suitable full-rect/expanded geometry or a separate draw. [Outline family](../shader-recipes/sprite-outlines.md).
+**Texture**: the property needs the Reference name `_MainTex`; the SpriteRenderer fills it. Secondary textures `_NormalMap` and `_MaskTex` are assigned in the Sprite Editor > Secondary Textures and must have the same layout as the sprite.
 
-Normal/mask secondary textures require the expected atlas names and matching packing. Use the Sprite Lit/Custom Lit integration for 2D lights, then add recolor/dissolve/gradient math to its surface inputs. A material preview cannot prove normal maps, sorting, Sprite Mask or atlas isolation.
+**Tint once.** The Graph targets multiply by the SpriteRenderer color themselves. Multiply by Vertex Color in the graph as well and the tint and fade are squared. For an effect that must ignore the tint (white hit flash on a red sprite), turn on Graph Settings > **Disable Color Tint** and place the Vertex Color yourself.
 
-Verify neighboring sprites with contrasting opaque colors, rotated/flipped sprites, multiple pivots, trimmed/full-rect meshes, runtime atlas loading and animation frame changes. A metadata/property assignment is not evidence that the atlas render is correct.
+**Flip and color in a handwritten shader** arrive per renderer, not in the mesh. Without these lines Flip X, Flip Y and Color do nothing:
 
-Sources: [sprite-local UV source study](https://www.cyanilux.com/tutorials/sprite-local-uv/) (2024 assumptions qualified above), [6.7 Sprite Custom Lit](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp/sprite-custom-lit), [atlas engine guidance](../2d/2d-renderer-asset-atlases.md).
+```hlsl
+#include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+// vertex function
+output.positionCS = TransformObjectToHClip(UnityFlipSprite(input.positionOS, unity_SpriteProps.xy));
+output.color = input.color * _Color * unity_SpriteColor;
+```
+
+**State**: queue Transparent, `Cull Off` (flipping mirrors the mesh), `ZWrite Off`, `Blend One OneMinusSrcAlpha` with color multiplied by alpha, or `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` with straight color. Sprite Mask needs nothing in the shader; set Mask Interaction on the renderer.
+
+**Import settings that decide the result**
+
+| Setting | Why |
+| --- | --- |
+| Mesh Type **Full Rect** | Tight cuts off outline, glow and displaced pixels |
+| transparent border as wide as the glow | nothing is drawn outside the mesh |
+| Sprite Atlas: Allow Rotation off, Tight Packing off | the local 0 to 1 rectangle is only then true |
+| Alpha Is Transparency on | no dark or white fringe |
+
+**Values per sprite**: `MaterialPropertyBlock`, or an own `new Material`; for one number or a small packed color `spriteRenderer.SetShaderUserValue(uint)` (namespace `UnityEngine.U2D`), read as `unity_RendererUserValue`. Every animation frame has another rect in the atlas; `SpriteUvRect.cs` follows it.
+
+**What goes wrong**
+- Neighbor sprites appear at the edge: a sample left the sprite's rect; clamp alpha to `_SpriteRect` as the template does.
+- Effect is larger or shifted on some frames: raw atlas UV instead of the local one.
+- Pattern jumps between batched sprites: object position is not reliable for sprites that Unity batches; use the local UV or the world position.
+- Object looks right in the material preview and wrong in the game: the preview has no atlas, no tint and no 2D light.
+
+Recipes: [outline](../shader-recipes/sprite-outlines.md), [color](../shader-recipes/sprite-color.md), [surface](../shader-recipes/sprite-surface.md).
+
+Sources: URP `Shaders/2D/Sprite-Unlit-Default.shader`, `SpriteUnlitPass.hlsl`, `SpriteSubTargetUtility.cs`; Manual `urp/SecondaryTextures`.
