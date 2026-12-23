@@ -1,17 +1,49 @@
-# SRA-16: Toon, cel and anime lighting
+# Toon, cel and anime
 
-Follow [conventions](conventions.md). Forward/Forward+ supported custom-lighting target/sample; normals, shadow/light inputs and optional ramp/mask textures. Suitable for anime, cartoon, tactical minis or restrained stylization. An Unlit NdotL preview alone is not integrated lighting.
+Unity 6.7 / URP 17.7. Open for flat two-tone characters, anime faces, low-poly worlds.
 
-**Controls:** `_LitColor`/`_ShadowColor`, `_Threshold` [0,1], `_Feather` >0, `_SpecularWidth`, `_RimPower` >0 and `_Ramp` color texture. Suggested threshold 0.5/feather 0.02 are artistic starts. State whether ramps are colored or scalar and how shadow attenuation enters.
+**Start from**
+- HLSL: UrpToon in [templates](../shader-authoring/templates.md): two tones, rim, outline of constant pixel width, shadows, all lights.
+- Graph: Create > Shader Graph > From Template > **Custom Lighting Toon** (sample Custom Lighting). Its sub graph LightToon sends half-Lambert through Posterize, Steps 4; Steps 2 is the classic cel look. Own ramp: sub graph LightStylized with a Fixed gradient.
+- Both light the surface themselves: Forward and Forward+, not the deferred light pass.
 
-**Graph:** Normal World and negated URP 17.7 Main Light Direction → Dot → Saturate → Smoothstep(Threshold-Feather,Threshold+Feather) → Lerp ShadowColor/LitColor; multiply appropriate light/base color. Sample model inputs from supported custom-lighting workflow; apply shadow/attenuation by the chosen equation. Add specular band from guarded half-vector NdotH and a masked Fresnel rim. [Direction/sign contract](../shader-authoring/custom-lighting.md).
+**Build in this order, look after each step**
 
-**HLSL:** `band=smoothstep(lo,hi,saturate(dot(N,light.direction)))`; combine per-light contribution, distance/shadow attenuation and defined indirect fill. Use versioned Forward/Forward+ loops/keywords, not a fixed extra-light count. Sample GI/fog and shadow coordinates if required. A face-specific shadow map may use head-local light direction and mirrored masks; document the face basis and mirrored side.
+```hlsl
+// N, V, L unit length in world space, L toward the light; shadow = shadowAttenuation 0..1
+float ndl  = dot(N, L);                                             // no saturate before the smoothstep
+float lit  = smoothstep(-0.02, 0.02, ndl - 0.05) * shadow;          // 1. one hard edge
+float high = smoothstep(-0.02, 0.02, ndl - 0.45) * shadow;          // 2. optional third tone
+float3 col = lerp(albedo * float3(0.42, 0.36, 0.62), albedo * 0.85, lit);  // 3. shade is colored, not black
+col = lerp(col, albedo * 1.1, high);
+float spec = smoothstep(0, 0.01, dot(N, normalize(L + V)) - 0.985);  // 4. small round highlight
+float rim  = smoothstep(0.68, 0.72, (1 - dot(N, V)) * pow(saturate(ndl), 0.2));  // 5. only on the lit side
+col = (col + (spec * 0.7 + rim * 0.4) * lit) * lightColor;
+```
 
-**Variations:** cel hard bands, soft cartoon broad bands, anime face masks/painted highlights, low-poly faceted normals, hand-painted diffuse with limited extra lighting, stylized highlights controlled by masks. Quantizing the final scene color also quantizes textures/UI; material lighting bands preserve more control. Outlines are [a separate choice](outlines-selection.md).
+6. [Outline](outlines-selection.md): 2 pixels at 1080, a dark version of the surface color.
 
-Low route: one directional band plus bounded fill; richer: authored ramps, face/hair-specific masks, additional lights and consistent shadows. Runtime animates only intended states (damage, rim, highlight), not random thresholds. Keep shader shadow silhouette/alpha consistent.
+Highlight: 0.985 gives 1/6 of a sphere's width, 0.95 a broad 1/3. Paint the base texture flat, without shading or fine detail; silhouette and the one shadow edge carry the picture.
 
-Verify the single main light first, then additional lights, shadows, Forward+, rotation and face normal maps. Shadow direction reversed suggests double negation between Graph and HLSL. Gray/washed bands often come from tone mapping, ramp import or adding ambient twice. [Existing correctness](../shaders/shader-correctness.md).
+**Anime face**: real face normals give ugly nose and cheek shadows. Copy the normals of a ball around the head to the face mesh, or use a gray map `_FaceMap`, painted for light that turns from the front to the character's right: white = lit to the end, black = dark first.
 
-Sources: [Unity custom lighting](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/custom-lighting/introduction), [NiloCat study](https://github.com/ColinLeung-NiloCat/UnityURPToonLitShaderExample).
+```hlsl
+float2 h = normalize(float2(dot(L, _HeadRight), dot(L, _HeadForward)));   // from C#: head bone axes, world space
+float2 fuv = h.x > 0 ? uv : float2(1 - uv.x, uv.y);                     // light from the left: needs symmetric UV
+float turn = acos(clamp(h.y, -1, 1)) / 3.14159;                         // 0 light in front, 1 behind
+float litFace = smoothstep(turn - 0.02, turn + 0.02, SAMPLE_TEXTURE2D(_FaceMap, sampler_FaceMap, fuv).r);
+```
+
+Import the map with sRGB off. Hair shine: hair strand row in [lighting models](../shader-techniques/lighting-models.md) through a smoothstep.
+
+**Low-poly**: `n = normalize(cross(ddy(posWS), ddx(posWS))); n *= sign(dot(n, V));`, one flat normal per triangle. Graph: sub graph **Face Normal** of the Shader Graph package. 3 to 5 hues in the whole scene.
+
+**What goes wrong**
+- Shadow on the wrong side: the node Main Light Direction points away from the light, `Light.direction` does not. Negate only in the graph.
+- Whole dark side gray: Saturate before Smoothstep.
+- Bands washed out: ambient light too strong; use Neutral tone mapping.
+- Restless picture: only hit flash and rim may pulse, never the shadow edge.
+
+[Ink, halftone, paint](illustration.md), [values](../shader-authoring/look-values.md).
+
+Sources: Shader Graph 17.7 sample Custom Lighting, `Face Normal.shadersubgraph`; formulas rendered with D3D11 outside Unity.

@@ -1,22 +1,42 @@
-# Select the shader target and renderer
+# Which pipeline, target and shader type
 
-Unity 6.7. Inspect Graphics/Quality pipeline assets, camera renderer, package lockfile and target graphics APIs before implementation.
+Unity 6.7. Open when it is unclear what the project renders with. Find out first:
 
-| Environment | Creation route and boundary |
+| Question | Where to look |
 | --- | --- |
-| Built-in | Built-In Lit/Unlit Graph target or ShaderLab with Built-in includes. Surface Shader generation belongs to this pipeline |
-| URP 17.7 3D | Lit/Unlit Graph or [URP HLSL](urp-hlsl.md); Forward, Forward+, Deferred and Deferred+ have different lighting/pass contracts |
-| URP 2D Renderer | Sprite Lit/Unlit/Custom Lit targets for sprite rendering; 2D lights and secondary textures differ from 3D lights |
-| HDRP 17.7 | Start with the matching Graph material model or versioned HDRP template. Lit/StackLit and specialized surface models supply different inputs; a URP Lighting.hlsl function is not an HDRP lighting implementation |
-| uGUI | Canvas Graph or a compatible UI shader preserving vertex tint, clipping, stencil and alpha conventions |
-| UI Toolkit | UI Shader Graph and MaterialDefinition; use Filter Shader Graph separately for subtree image filters |
-| Fullscreen | Pipeline-specific fullscreen pass/material and explicit source/depth/normal requirements |
-| Compute | .compute kernel plus owned buffers/textures and a graphics consumer; verify device/API support |
+| Pipeline | `Packages/manifest.json`: `com.unity.render-pipelines.universal` or `.high-definition`; active asset in Project Settings > Graphics and in every Quality level |
+| Renderer | the URP Asset's Renderer List: Universal Renderer or 2D Renderer |
+| Rendering path | Universal Renderer asset: Forward, Forward+, Deferred, Deferred+ |
+| Extras a shader depends on | URP Asset: Depth Texture, Opaque Texture, HDR; Renderer: Depth Priming Mode, Renderer Features |
 
-ShaderLab chooses a compatible SubShader, then the renderer selects supported passes. URP uses `"RenderPipeline"="UniversalPipeline"`; HDRP uses `"HDRenderPipeline"`. A matching tag alone does not port transforms, lighting, depth conventions or render states. Some effects need renderer features, scene textures or a different geometry path as well as a shader.
+| Host | Graph (Create > Shader Graph) | HLSL start |
+| --- | --- | --- |
+| 3D object, URP | URP > Lit or Unlit | [templates](templates.md): `UrpUnlit`, `UrpLit`, `UrpToon` |
+| Sprite, 2D Renderer | URP > Sprite Unlit, Sprite Lit, Sprite Custom Lit | `UrpSprite` |
+| uGUI on a Canvas | URP > Canvas | `UguiEffect` |
+| UI Toolkit | URP > UI | no supported handwritten route |
+| Particles | From Template > Particle Unlit, Particle Lit | `UrpParticle` |
+| Full screen | URP > Fullscreen | `UrpFullscreen` |
+| Decal, terrain | URP > Decal, Terrain Lit | use the graph |
+| Texture or buffer computed on the GPU | none | [compute](compute.md) |
 
-Use the project's package version. Built-in `UnityCG.cginc`, URP `Core.hlsl`, and HDRP shader libraries have distinct contracts. Prefer generated/versioned HDRP passes over reconstructing its light loop from a small unlit example.
+**URP HLSL**: tag `"RenderPipeline" = "UniversalPipeline"`, include `Core.hlsl`; never `UnityCG.cginc` in the same pass, both define the same names. Own lighting needs the pass tag `UniversalForwardOnly`, otherwise the object is missing or wrongly lit in Deferred: [passes](passes.md).
 
-For portability, write an explicit fallback: cubemap instead of scene refraction, alpha card instead of volume, mesh/sprite instead of unsupported compute/geometry stages. A shader model number is only one part of feature support. [Existing compatibility table](../shaders/unity-shader-features.md), [XR contracts](../platforms/xr-shaders.md).
+**HDRP 17.7**: tag `"HDRenderPipeline"`. Use a Lit, Unlit, StackLit, Hair, Fabric or Eye graph. A handwritten lit HDRP shader needs many generated passes; the URP templates and `Lighting.hlsl` do not work there. The math of the techniques and recipes does, inside a Custom Function.
 
-Sources: [Unity shader creation](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders), [SG custom lighting limits](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Custom-Lighting-Introduction.html).
+**Built-in pipeline**: deprecated in Unity 6.7, still supported through the 6.7 LTS lifetime. `UnityCG.cginc`, Surface Shaders (`#pragma surface`), `GrabPass` and `OnRenderImage` exist only there; a shader that uses them is magenta or without effect in URP. UI Shader Graph and Filter Shader Graph do not exist for it. For new work suggest URP.
+
+**Convert Built-in code to URP**
+
+| Built-in | URP |
+| --- | --- |
+| `UnityObjectToClipPos(v.vertex)` | `TransformObjectToHClip(input.positionOS.xyz)` |
+| `sampler2D _MainTex; tex2D(_MainTex, uv)` | `TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);` `SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv)` |
+| `fixed4` | `half4` |
+| `_WorldSpaceLightPos0`, `_LightColor0` | `GetMainLight()` |
+| `GrabPass` | Scene Color, Opaque Texture on |
+| `OnRenderImage` | [Full Screen Pass](fullscreen.md) |
+
+Feature support per device: [compatibility](../shaders/unity-shader-features.md); headsets: [XR](../platforms/xr-shaders.md).
+
+Sources: Manual, render pipelines and Built-in Render Pipeline deprecation notes; URP `Core.hlsl`, `SpaceTransforms.hlsl`.

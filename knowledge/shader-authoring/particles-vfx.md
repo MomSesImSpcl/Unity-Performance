@@ -26,9 +26,9 @@ float scene = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(positio
 alpha *= saturate((scene - positionCS.w) / max(_SoftDistance, 1e-4)); // start with 0.5 units
 ```
 
-**Mesh particles with GPU instancing** ignore vertex streams. In a graph use the nodes **Particle Color**, **Particle Transforms**, **Particle Texcoords** and write `instancing_options procedural:ParticleInstancingSetup` into Graph Settings > Preprocessor Directives; the plain Vertex Color node misses the particle color there. Own data needs an instance struct, see `CustomParticleData.hlsl` in the sample. Simpler: turn off Enable Mesh GPU Instancing in the Renderer module.
+**Mesh particles with GPU instancing** ignore vertex streams. In a graph use the nodes **Particle Color**, **Particle Transforms**, **Particle Texcoords** and write `instancing_options procedural:ParticleInstancingSetup` into Graph Settings > Preprocessor Directives; the plain Vertex Color node misses the particle color there. Simpler: turn off Enable Mesh GPU Instancing in the Renderer module.
 
-**VFX Graph**: turn on Graph Settings > **Support VFX Graph** in the Shader Graph and assign it to the output's **Shader Graph** slot; exposed properties become ports of the output. The old Visual Effect target is deprecated. Color and depth of the camera (operator **Main Camera**) work in URP too, with the picture of the previous frame; the normal buffer is HDRP only.
+**VFX Graph**: turn on Graph Settings > **Support VFX Graph** in the Shader Graph and assign it to the output's **Shader Graph** slot; exposed properties become its ports. The old Visual Effect target is deprecated. Color and depth of the camera (operator **Main Camera**) work in URP too, with the picture of the previous frame; the normal buffer is HDRP only.
 
 **What goes wrong**
 - Square cards: texture alpha not connected, or it does not reach 0 at the edge.

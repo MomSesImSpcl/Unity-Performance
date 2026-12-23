@@ -1,17 +1,47 @@
-# SRA-17: Halftone, hatching, sketch and painted looks
+# Comic, ink, pencil, watercolor, oil paint
 
-Follow [conventions](conventions.md). Choose material-space illustration or fullscreen treatment; this decides whether patterns follow objects or the camera. Inputs: luminance/lighting scalar, pattern/paper/brush textures, stable UV/world/screen basis and optional depth/normal edges.
+Unity 6.7 / URP 17.7. Open for halftone, cross-hatching, sketch, painted looks. Decide first: **whole screen** (one Full Screen Pass, fits any scene) or **material** (stays on the object, UI stays clean).
 
-**Controls:** `_PatternScale` units/repeat, `_InkColor`, `_PaperColor`, `_Thresholds` ordered scalar values, `_Wobble` amplitude and `_Seed`. Artistic start: halftone cells about 6 output pixels; test at the actual display resolution. Paper color texture can be sRGB; scalar coverage/index patterns are linear.
+**Start from**: sample Production Ready Shaders, `PostProcessHalfTone` (one dot grid each for red, green, blue) and `PostProcessEdgeDetection` (ink lines), both URP Fullscreen graphs. HLSL: UrpFullscreen in [templates](../shader-authoring/templates.md); below, `SampleSource(uv)` is its function, `S = _ScreenParams.xy * 1080 / _ScreenParams.y` and `px = uv * S`.
 
-**Graph halftone:** light/luminance scalar → inverted ink coverage; repeated centered UV cell → Length → compare to a radius driven by coverage → antialiased dot mask → Lerp paper/ink. In HLSL, derive radius from desired area where possible (circle area pi*r²), but overlapping cell disks/saturation need explicit limits. [Patterns/derivative smoothing](../shader-techniques/patterns.md).
+`float Bright(float3 c) { return pow(dot(c, float3(0.2126, 0.7152, 0.0722)), 0.4545); }` gives perceived brightness; thresholds on linear light crush everything into black.
 
-**Hatching:** project stable UV into multiple rotated stripe sets; threshold each by successively darker luminance bands; combine masks with max. Cross-hatch uses distinct directions; sketch/pencil adds stable stroke variation and paper grain. Do not generate a new random offset every frame. For hand-painted looks keep authored brushwork in base color and use controlled [toon lighting](toon.md), not high-frequency screen noise over everything.
+**Comic halftone**: flat color + dots + ink lines
 
-**Paint/watercolor:** low route uses a palette/ramp, paper texture, low-frequency pigment variation and edge darkening from a chosen mask. Fullscreen oil/brush filtering can use local directional/region filtering; preserve depth boundaries when required. These produce style cues, not physical pigment diffusion. A richer pigment simulation is a separate temporal compute/texture system with defined state.
+```hlsl
+const float2x2 R = { 0.707, -0.707, 0.707, 0.707 };
+float2 g = mul(R, px) / 8, cell = floor(g) + 0.5;                       // 45 degrees, one dot per 8 pixels
+float2 cuv = mul(transpose(R), cell * 8) / S;                           // the dot center on the screen
+float dark = saturate(0.95 - Bright(SampleSource(cuv).rgb));
+float dots = saturate(0.5 - (length(g - cell) - sqrt(dark / 3.14159) * 1.1) * 8);   // dot area = darkness
+float3 flatColor = pow(floor(pow(SampleSource(uv).rgb, 0.4545) * 4 + 0.5) / 4, 2.2);
+float3 col = lerp(lerp(flatColor, 1, 0.25), float3(0.05, 0.03, 0.12), dots);
+```
 
-HLSL follows the same mask/ramp operations in the declared host template. Fullscreen input sampling uses [owning pass](../shader-authoring/fullscreen.md); material lighting scalar needs actual light integration. Runtime changes palette/style strength or bounded stroke phase; keep text/UI exempt where legibility matters.
+**Pencil and cross-hatch**: one stroke direction per darkness step
 
-Check static camera, moving objects, camera pans, minification, tiny cells, shadow bands and varied backgrounds. Swimming hatching means screen-space anchoring was chosen unintentionally; flicker means unresolved frequencies or unstable random seed. Low: baked pattern/ramp; richer: authored direction fields, edge-aware brush filtering. [Existing sampling](../shaders/texture-sampling.md).
+```hlsl
+float Hatch(float2 p, float2 dir, float dark)                            // p = px / 5
+{
+    float2 q = float2(dot(p, dir), dot(p, float2(-dir.y, dir.x))); float row = floor(q.y);
+    float press = GradientNoise(float2(q.x * 0.25 + HashInt1((int)row).x * 90, row));   // pencil pressure
+    float wobble = (GradientNoise(float2(q.x * 0.15, row * 3.7)) - 0.5) * 0.25;
+    return saturate((saturate(dark) * (0.35 + 0.3 * press) - abs(frac(q.y) - 0.5 + wobble)) * 5) * (0.45 + 0.55 * press);
+}
+float ink = max(Hatch(p, float2(0.71, 0.71), (0.75 - b) * 3), Hatch(p, float2(0.78, -0.62), (0.5 - b) * 3)); // b = Bright(scene)
+col = lerp(_Paper.rgb, _Pencil.rgb, saturate(ink * 0.8 + edge));         // paper 0.93 0.90 0.82, edge from outlines
+```
 
-Sources: [Book of Shaders patterns](https://thebookofshaders.com/09/), [shapes](https://thebookofshaders.com/07/), [color](../shader-techniques/color-gradients.md).
+On an object use its UV or object position × 40 instead of px, otherwise strokes swim. New strokes 8 times per second (add `floor(_Time.y * 8)` to the row hash) look hand-animated.
+
+**Watercolor**: wobble the sample position with noise (7 cells, 0.025 UV) → 5 soft steps → multiply pigment
+`dens = 1 + (Fbm(uv * 4, 5, 0.6) - 0.5) * 1.4 + saturate(edge * 4) * 0.9 + (paperGrain - 0.5) * 0.5; col = paper * pow(col, dens * 0.75);`
+Pigment gathers at the edges and in the grain: those two terms make the look.
+
+**Oil paint** (Kuwahara): four 5 × 5 squares that touch the pixel; take mean and variance of each, output the mean of the calmest one. Sample step 1.5 pixels, 100 samples. Then × `1 + 0.5 * (Fbm(px / float2(34, 9), 3, 0.5) - 0.5)` for brush strokes. Hand-painted props: brush strokes belong in the base map, light with [toon](toon.md).
+
+**What goes wrong**: dots crawl (scene sampled per pixel, not per dot); text unreadable (inject before UI); pattern too fine at 4K (missing 1080 scale); gray mush (more than two patterns on one surface).
+
+[Outlines](outlines-selection.md), [full-screen setup](../shader-authoring/fullscreen.md).
+
+Sources: Shader Graph 17.7 `Production-Ready-Post`; formulas rendered with D3D11 outside Unity.

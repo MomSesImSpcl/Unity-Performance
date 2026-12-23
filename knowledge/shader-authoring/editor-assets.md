@@ -1,16 +1,59 @@
-# Generate shader assets through supported workflows
+# Create shaders, graphs and materials from a script or as an agent
 
-Unity 6.7. Separate Editor-time asset authoring from runtime property/resource control. Use predictable project-owned paths and stable shader/property names; inspect existing assets and project conventions before updating them.
+Unity 6.7. Open when files are written from outside the Editor or an Editor script builds materials and prefabs.
 
-1. Choose a handwritten ShaderLab/HLSL source or a version-matched Graph/template. For Graph topology, author in the Editor or duplicate a compatible existing graph with its dependencies. GraphData/internal serialization is not a stable public graph-building API; do not promise arbitrary JSON generation across versions.
-2. Generate original text/texture/mesh data into owned paths. Import with AssetDatabase.ImportAsset or Refresh as appropriate. Resolve Shader/Texture/Mesh assets after imports complete; a text file on disk is not yet a compiled shader.
-3. Check compiler messages and compatibility. Use ShaderUtil.ShaderHasError/GetShaderMessages in Editor tooling where available, then force the intended material/pass through an actual scene render. Warnings and missing dependencies need explicit treatment.
-4. Create a material from the resolved shader, assign typed values/textures and save with AssetDatabase.CreateAsset. On rerun update the existing owned material rather than delete/recreate its GUID. Preserve unrelated properties/assets and user overrides; fail clearly on unexpected types/path ownership.
-5. Build the renderer/prefab with matching geometry, materials and required components. Register scene-object creation/changes with Undo; asset-file writes have a separate lifetime and are not automatically undone with the hierarchy. Save prefabs through PrefabUtility, checking success.
-6. Release temporary materials/meshes/textures and unload prefab contents in finally. Save modified assets. If batching imports with StartAssetEditing, always StopAssetEditing in finally; deferred imports can change when results become available.
+**Shader file**: write the `.shader` or `.hlsl` into `Assets/` ([templates](templates.md)). Unity compiles it on the next import; a file on disk proves nothing. Then render it: [render, look, fix](validation.md).
 
-For Shader Graph samples, Package Manager imports versioned sample content. Keep its licensing and dependencies intact in the project; read-only research of nodes/edges is different from distributing copied assets. Adapt exposed material properties and project-owned Sub Graphs first. Inspect generated HLSL when needed, but editing that generated output does not maintain the original graph.
+**Shader Graph**: do not write or edit the JSON of a `.shadergraph` by hand; its format is not documented and a wrong id breaks the asset. Instead:
+1. Copy a graph template to `Assets/`, as the template browser does. Templates of the package: `Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/` (`0_Lit Basic`, `1_Lit Full`, `Unlit Simple`, `0_Particle Unlit`, `UGUI Canvas Basic`, `UGUI Canvas Meter` and others); for sprites, full screen and UI Toolkit `Packages/com.unity.render-pipelines.universal/Editor/ShaderGraph/GraphTemplates/`.
+2. Put the effect into one HLSL function as a [reflected node](subgraphs-functions.md).
+3. Tell the user which node to add and which ports to connect, by exact names. Say that these steps are open.
 
-A practical generator exposes palette, scale, timing, masks and quality choices; it also records what it owns so a second run is reviewable. Validate import, rerun/GUID stability, prefab references, scene Undo and Player shader inclusion. [Material inspectors](shadergui.md), [validation](validation.md), [existing asset workflow](../authoring/asset-pipeline-prefabs.md).
+If nobody can connect nodes, write a ShaderLab shader instead.
 
-Sources: [AssetDatabase](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetDatabase.html), [PrefabUtility](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PrefabUtility.html), [17.7 sample import](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/ShaderGraph-Samples-Import.html).
+**Material and graph from an Editor script**
+
+```csharp
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+public static class FoilAssets
+{
+    const string ShaderPath = "Assets/Foil/Foil.shader";
+    const string MaterialPath = "Assets/Foil/Foil.mat";
+    const string Template = "Packages/com.unity.shadergraph/GraphTemplates/Cross Pipeline/Unlit Simple.shadergraph";
+
+    [MenuItem("Tools/Foil/Create Material")]
+    static void CreateMaterial()
+    {
+        AssetDatabase.ImportAsset(ShaderPath, ImportAssetOptions.ForceSynchronousImport);
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
+        foreach (ShaderMessage message in ShaderUtil.GetShaderMessages(shader))
+            Debug.Log($"{message.severity} {message.file}:{message.line} {message.message}");
+
+        var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+        if (material == null) // keep an existing asset: its GUID is referenced elsewhere
+            AssetDatabase.CreateAsset(material = new Material(shader), MaterialPath);
+        material.SetFloat("_Strength", 0.5f);
+        EditorUtility.SetDirty(material);
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("Tools/Foil/Create Graph")]
+    static void CreateGraph()
+    {
+        const string target = "Assets/Foil/Foil.shadergraph";
+        if (File.Exists(target)) return;
+        File.WriteAllText(target, File.ReadAllText(Path.GetFullPath(Template)));
+        AssetDatabase.ImportAsset(target);
+    }
+}
+```
+
+- Run it without a window: `Unity -batchmode -quit -projectPath <project> -executeMethod Class.Method`; the method must be static, and errors are in the log file.
+- Materials used by a prefab must be saved assets; a `new Material` in memory is lost when the prefab is saved.
+- Textures: write the PNG, `ImportAsset`, then set `TextureImporter` fields (`sRGBTexture`, `textureType`, `wrapMode`) and `SaveAndReimport()`.
+- Keywords and blend state of URP/Lit materials: [materials](materials.md). Prefabs and import rules: [asset pipeline](../authoring/asset-pipeline-prefabs.md).
+
+Sources: Shader Graph `GraphUtil.cs` (`NewGraphFromTemplateAction`); Scripting Reference `AssetDatabase`, `ShaderUtil.GetShaderMessages`.

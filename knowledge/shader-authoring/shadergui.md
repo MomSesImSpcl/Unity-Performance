@@ -1,17 +1,48 @@
-# Build a useful material inspector
+# Material Inspector for a shader
 
-Unity 6.7. Use an inspector to explain the shader's controls, validate combinations and preserve editing behavior. Defaults/ranges belong to a clear property contract; an inspector should not silently convert a project's art direction or overwrite unrelated assets.
+Unity 6.7. Open when a material needs readable controls, options that show and hide, or keywords that follow a toggle. Attributes in the `Properties` block are usually enough ([list](shaderlab.md)): `[Header(Glow)]`, `[Space]`, `Range`, `[Toggle(_GLOW)]`, `[KeywordEnum(Off, Edge, Full)]`, `[Enum(UnityEngine.Rendering.CullMode)]`, `[HDR]`.
 
-For handwritten shaders, `CustomEditor "Namespace.MaterialInspector"` names a ShaderGUI type in an Editor assembly. Override `OnGUI(MaterialEditor, MaterialProperty[])`, find properties by stable reference names and use MaterialEditor/MaterialProperty controls for multi-selection, mixed values and Undo. Keep pipeline-owned state/keywords synchronized through that pipeline's supported GUI validation path when applicable.
+**Write labels with unit and neutral value**: `"Outline width, pixels"`, `"Tone edge, 0 is the middle"`. Group by purpose: base, effect, motion, detail.
 
-A MaterialPropertyDrawer handles an individual property's UI; a decorator can add a label/help box without replacing the property's control. The installed 17.7 Custom Material Property Drawers sample demonstrates a Remap drawer and HelpBox decorator. Inspect its actual attribute/property setup rather than assuming a copied drawer name is built into Unity.
+**Shader Graph**: Blackboard categories become foldouts; order there is the order in the Inspector. Set per property in Graph Inspector > Node Settings: Tooltip, Range, Show in Inspector, **Custom Attributes**. For example attribute `Remap` with values draws a Vector2 as min/max slider and `HelpBox` draws a note; both scripts are in the Shader Graph sample **Custom Material Property Drawers**. They are project scripts, not part of Unity.
 
-Group artist controls by purpose: base surface, masks, motion, response and optional detail. Show units (UV fraction, pixels, meters, seconds, IOR), explain neutral values, and expose color/texture references where artists need them. Clamp dangerous denominators/domains in the shader as well; an inspector range does not constrain values written by C#.
+**Own GUI class**, in an Editor folder. Name it in the shader with `CustomEditor "FoilGui"`, or in Graph Settings > Custom Editor GUI:
 
-Changing a UI label should not rename a serialized property reference. Keep migration paths for renamed properties; do not break existing materials/prefabs by regenerating a shader with unrelated references. Material Variants inherit from their parent, so explain which controls are overridden or locked. [Existing variant workflow](../authoring/shaders-decals-materials.md).
+```csharp
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
 
-For Graph shaders, use Blackboard categories, property descriptions/ranges and the target's available custom-inspector settings. Keep the graph's generated shader/target validation as the authority for pipeline render-state setup. A generic SurfaceType toggle in a custom GUI does not automatically implement all transparent/depth/shadow keywords and passes.
+public sealed class FoilGui : ShaderGUI
+{
+    public override void OnGUI(MaterialEditor editor, MaterialProperty[] properties)
+    {
+        editor.ShaderProperty(FindProperty("_FoilColor", properties), "Foil color");
+        MaterialProperty glow = FindProperty("_UseGlow", properties);
+        editor.ShaderProperty(glow, "Glow");
+        if (glow.floatValue > 0.5f)
+            editor.ShaderProperty(FindProperty("_GlowColor", properties), "Glow color", 1);
+        editor.RenderQueueField();
+    }
 
-Test single/multiple materials, Undo/Redo, domain reload, variant inheritance and scene/asset reload. Validate a generated material without requiring a user to click every Inspector control; default serialized values and runtime setters must establish a coherent state too.
+    // Runs on load, on import and after every change in the Inspector.
+    public override void ValidateMaterial(Material material)
+    {
+        CoreUtils.SetKeyword(material, "_GLOW", material.GetFloat("_UseGlow") > 0.5f);
+    }
+}
+```
 
-Sources: [ShaderGUI](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ShaderGUI.html), [MaterialPropertyDrawer](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/MaterialPropertyDrawer.html), [17.7 drawer samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Custom-Material-Property-Drawers.html).
+- `editor.ShaderProperty` brings Undo, multi-selection and Material Variant overrides. Drawing with `EditorGUILayout.Slider` and `material.SetFloat` loses all three.
+- Set keywords, blend state and queue in `ValidateMaterial`, not in `OnGUI`: otherwise a material made by script stays wrong until somebody clicks on it.
+- For a shader with the property names of URP/Lit call `BaseShaderGUI.SetMaterialKeywords` there: [materials](materials.md).
+
+**Own drawer for one property**: class `RemapDrawer : MaterialPropertyDrawer` is used as `[Remap(0, 1)]`; a class ending in `Decorator` draws an extra line, such as `[HelpBox(Text)]`. The suffix is left out in the shader.
+
+**Keep names stable.** Materials store values by Reference name. Rename the label freely; a changed Reference sets all materials back to the default, unless the old property stays in the shader with `[HideInInspector]` and an Editor script copies its value. A Range limits only the Inspector: guard divisions in the shader with `max(x, 1e-4)`.
+
+**What goes wrong**
+- Inspector falls back to the standard look: wrong class name (include the namespace) or a compile error in the Editor folder.
+- Toggle changes nothing: the keyword in the attribute and the one in `#pragma shader_feature_local` differ.
+
+Sources: Scripting Reference `ShaderGUI`, `ShaderGUI.ValidateMaterial`, `MaterialPropertyDrawer`; Shader Graph sample Custom Material Property Drawers.
