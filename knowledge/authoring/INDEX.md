@@ -31,6 +31,6 @@ Content and editor how-to, opened by area (request words or edited asset type). 
 - [URP HLSL](shaders-urp-hlsl.md): by hand, porting
 - [Renderer Features](shaders-urp-features.md): full-screen, stencil, render graph
 - [Water, refraction](shaders-water-refraction.md): glass, water, flow maps, noise
-- [VFX authoring](vfx-authoring.md): Particle System, VFX Graph
+- [VFX authoring](vfx-authoring.md): particles, graphs, recipes
 - [VFX in gameplay](vfx-gameplay-urp.md): play from code or Timeline, URP outputs
 - [VFX Graph techniques](vfx-graph-techniques.md): strips, mesh sampling, flipbooks, collision

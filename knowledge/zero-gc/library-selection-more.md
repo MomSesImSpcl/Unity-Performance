@@ -15,7 +15,7 @@ Core picks (UniTask, TMP `SetText`, LinqGen, MemoryPack, R3): [library selection
 | **YetAnotherHttpHandler** | `HttpClient`'s handler (no HTTP/2 in Unity) | HTTP/2 for gRPC (grpc-dotnet) and asset downloads; drop-in handler | 2021.3+; NuGetForUnity plus git package |
 | **UnitGenerator** | primitive IDs and units (`int`, `Guid`) | `readonly struct` value objects: type-safe, arithmetic and serialization generated; generated `==` is slow | 2022.3.12f1+, NuGetForUnity |
 
-Unity 6.6 costs and limits: [messaging and data](library-selection-more-costs.md), [logging, I/O and memory](library-selection-more-io-costs.md).
+Measured costs and limits: [messaging and data](library-selection-more-costs.md), [logging, I/O and memory](library-selection-more-io-costs.md).
 
 Utf8StringInterpolation (ZString's UTF-8 successor) reaches Unity only through ZLogger; for UTF-16 text keep ZString.
 

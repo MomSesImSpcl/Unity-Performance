@@ -6,10 +6,10 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [The pool family](pool-family.md): one entry point, leak protection
 - [Three-tier buffer strategy](three-tier-buffers.md): stackalloc, pools, resident buffers
 - [Allocation-free events and callbacks](allocation-free-events.md): event bus, interface callbacks, no closures
-- [Event costs](event-costs.md): measured pick (cached Action, interface list, R3), UnityEvent, deferred calls
+- [Event costs](event-costs.md): measured pick (cached Action, interface list, R3), UnityEvent, deferred calls, command routers
 - [The string system](string-system.md): cached and pooled text, a large GC source
 - [Serialization and network packets](serialization-packets.md): all-Span pipeline
-- [Serialization libraries](serialization-packets-libraries.md): JSON (System.Text.Json), FlatSharp modes, `UnityNativeArray` vectors, protobuf-net on IL2CPP
+- [Serialization libraries](serialization-packets-libraries.md): JSON (System.Text.Json), YAML (VYaml), FlatSharp modes, `UnityNativeArray` vectors, protobuf-net on IL2CPP
 - [Frame data structures](frame-data-structures.md): double buffers, generation IDs, NativeArray reuse, async boxes
 - [Mopping up remaining spikes](mopping-up-spikes.md): third-party SDKs, deliberate GC windows, soak acceptance
 - [Library adoption discipline](library-adoption.md): rules before adopting a zero-alloc library

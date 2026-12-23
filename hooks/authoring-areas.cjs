@@ -17,6 +17,20 @@ const { OVERRIDES_FILE, readOverrides, describe } = require('./package-overrides
  * @property {string[]} ext Lower-case asset file extensions, with the dot, that point to the area.
  */
 
+/** Things a visual effect shows. Alone they are ambiguous ("explosion damage", "web portal"), see {@link EFFECT_REQUEST}. */
+const EFFECT = '(?:(?:camp|bon)?fires?(?! (?:rate|button|mode|input|point|event))|torch(?:es)?|flames?|embers?|smoke|steam|exhaust|sparks?|sparkles?|glitter|confetti|fireworks?|fireballs?'
+  + '|explosions?|shockwaves?|debris|muzzle flash(?:es)?|lightning|electricity|rain(?:ing|drops?)?|snow(?:ing|flakes?)?|blizzards?|hail|(?:sand)?storms?|tornado(?:e?s)?'
+  + '|fog|mist|dust|clouds?(?! (?:save|build|code|service))|splash(?:es)?|waterfalls?|bubbles|fireflies|leaves fall\\w*|falling (?:leaves|petals)|ash(?:es)?|novas?|burst(?:s|ing)? (?:of|with)|auras?|glow(?:ing|s)?|portals?|slash(?:es)?|swoosh(?:es)?|trails?'
+  + '|beams?|lasers?|holograms?|force ?fields?|shield (?:bubble|hit|impact|ripple)s?|swarms?|black holes?|nebulas?|galax(?:y|ies)|magic(?:al)?|spells?|disintegrat\\w+|(?<!status |sound |side |audio |processing |screen )effects?)';
+
+/** Requests to create or judge an effect: a clear VFX term, a creation verb with an effect, an effect that looks wrong, or items flying to the UI. */
+const EFFECT_REQUEST = new RegExp([
+  `\\b(?:vfx|visual effects?|particles?|(?<!audio |sound )emitters?|sub[- ]?emitters?|texture sheet animation|trails? renderer|flipbooks?|${EFFECT} (?:vfx|(?:visual )?effects?))\\b`,
+  `\\b(?:creat\\w*|add|adding|mak(?:e|ing)|build|design|generate|give|show|spawn|put|needs?|want|improve|polish)\\b(?![^.?!\\n]*\\b(?:damage|cooldowns?|calculat\\w*|class|enum|interface|tests?|charts?|dashboard|login|authentication|payments?|sav(?:e|es|ing)|sounds?|audio|types?|stats?|costs?|data)\\b)[^.?!\\n]{0,60}?\\b${EFFECT}\\b`,
+  `\\b${EFFECT}\\b[^.?!\\n]{0,40}\\b(?:looks?|pops?|flickers?|disappears?)\\b`,
+  '\\b(?:coins?|gems?|stars|hearts|xp|orbs?)\\b[^.?!\\n]{0,30}\\b(?:fly|flies|flying|float|travel)\\b',
+].join('|'), 'i');
+
 /**
  * Every area with its topic files, request words and asset extensions.
  * @type {Area[]}
@@ -61,8 +75,10 @@ const AREAS = [
   { name: 'camera stacking and captures', files: ['cameras-stacking-capture.md'],
     words: /\b(camera stack\w*|overlay cameras?|base camera|first[- ]person hands|weapon camera|viewmodel|screenshots?|screen grabs?|photo mode|submitrenderrequest|render textures?)\b/i,
     ext: ['.rendertexture'] },
-  { name: 'VFX authoring', files: ['vfx-authoring.md'], packages: ['com.unity.visualeffectgraph'],
-    words: /\b(vfx|visual effects?|vfx graph|particle systems?|particles?|emitters?|sub[- ]?emitters?|texture sheet animation|trails? renderer|flipbooks?|smoke|explosions?|sparks?)\b/i,
+  // The three indexes let the agent pick the pages; naming single effects here would miss most requests.
+  { name: 'creating visual effects (pick pages from the indexes)', packages: ['com.unity.visualeffectgraph'],
+    files: ['vfx-authoring.md', 'particle-recipes/INDEX.md', 'particle-techniques/INDEX.md', 'particle-authoring/INDEX.md'],
+    words: EFFECT_REQUEST,
     ext: ['.vfx', '.vfxoperator', '.vfxblock'] },
   { name: 'VFX from gameplay and URP', files: ['vfx-gameplay-urp.md'],
     words: /\b(sendevent|vfxeventattribute|event binders?|property binders?|output events?|play (?:an? |the )?(?:vfx|effect|particles?)|six[- ]way|onparticlecollision)\b/i,

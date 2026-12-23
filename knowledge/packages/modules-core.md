@@ -14,7 +14,7 @@ Open to check for built-in features.
 - [`com.unity.modules.director`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.DirectorModule.html): PlayableDirector for Playables.
 - [`com.unity.modules.hierarchy`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.HierarchyModule.html): Hierarchy view UI (HierarchyView).
 - [`com.unity.modules.hierarchycore`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.HierarchyCoreModule.html): Fast tree-node Hierarchy container.
-- [`com.unity.modules.imageconversion`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.ImageConversionModule.html): Texture to PNG/JPG/EXR/TGA.
+- [`com.unity.modules.imageconversion`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.ImageConversionModule.html): Load PNG/JPG/EXR bytes into textures (EXR: PC, Mac, Linux only); encode textures to PNG/JPG/EXR/TGA.
 - [`com.unity.modules.imgui`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.IMGUIModule.html): Immediate-mode GUI, OnGUI.
 - [`com.unity.modules.jsonserialize`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.JSONSerializeModule.html): JsonUtility object/JSON conversion; the JSON pick is System.Text.Json except for Unity-serializable objects read in place.
 - [`com.unity.modules.localizationruntime`](https://docs.unity3d.com/6000.7/Documentation/ScriptReference/UnityEngine.LocalizationRuntimeModule.html): Built-in localization (`Unity.Localization`): locales, string and asset tables; on by default in new projects.
