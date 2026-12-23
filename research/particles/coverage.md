@@ -35,7 +35,7 @@ Measured in 6000.7.1f1 (Editor, D3D12, linear color space):
 - Death sub-emitters with `InheritLifetime`: no child alive 0.05 s after the parent's death.
 - Vertex stream packing and the garbage after a gap in the mesh UV list, read back through a debug shader. Listing `UV2` made the invisible layer of the spell appear.
 - Both URP material snippets, fading per blend mode, brightness above 1.
-- `EffectCapture.cs` on three effect prefabs in a lit URP scene with bloom; the scene stayed unmodified.
+- `EffectCapture.cs` on three effect prefabs in a lit URP scene with bloom; the scene stayed unmodified. Its command line entry ran on one of them as written on the render check page.
 
 ## Not tested
 
