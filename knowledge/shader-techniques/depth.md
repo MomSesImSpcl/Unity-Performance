@@ -1,17 +1,55 @@
-# Depth comparisons and world reconstruction
+# Depth: soft edges, contact lines and world position
 
-Unity 6.7. Record whether each value is raw device depth, NDC depth, linear01 depth, positive eye distance or world distance. Comparing unlike representations causes inverted fades and moving bands. Reversed-Z and projection conventions are platform-dependent. [Coordinates](../shader-authoring/coordinates.md).
+Unity 6.7 / URP 17.7. Open for soft particles, shoreline foam, shield contact glow, water depth, height fog, scans. Needs **Depth Texture** in the URP asset (or on the camera) and a transparent material. [Coordinates](../shader-authoring/coordinates.md).
 
-**Graph soft fade:** Screen Position Default XY → Scene Depth Eye → Subtract surface positive eye distance → Divide `_FadeDistance` (>0) → Saturate. Surface distance can come from negated view-position Z under Unity's usual camera convention; verify the selected graph/node path. Multiply the result by original coverage. Scene Depth must exist and contain the objects intended to occlude the effect.
+```hlsl
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-**URP HLSL:** include the pipeline depth declaration, sample with `SampleSceneDepth(uv)` and use the matching linearization helpers with `_ZBufferParams`. Orthographic cameras need an orthographic-aware conversion; a perspective-only formula can be wrong. Prefer package helpers/source for the actual projection. Request Depth input via renderer settings/pass, and use scaled/stereo-safe UVs.
+float SceneEye(float2 uv)                       // meters along the view axis
+{
+    float raw = SampleSceneDepth(uv);
+    return IsPerspectiveProjection() ? LinearEyeDepth(raw, _ZBufferParams)
+                                     : LinearEyeDepthOrtho(raw, _ProjectionParams.y, _ProjectionParams.z);
+}
+float Behind(float4 positionCS, float3 posWS)   // free distance behind this surface
+{
+    return SceneEye(GetNormalizedScreenSpaceUV(positionCS)) - LinearEyeDepth(posWS, UNITY_MATRIX_V);
+}
+float3 SceneWorldPosition(float2 uv)            // point of the scene under this pixel
+{
+    float raw = SampleSceneDepth(uv);
+    #if !UNITY_REVERSED_Z
+        raw = lerp(UNITY_NEAR_CLIP_VALUE, 1, raw);
+    #endif
+    return ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP);
+}
+```
 
-**World reconstruction:** use the pipeline's `ComputeWorldSpacePosition(uv,ndcDepth,UNITY_MATRIX_I_VP)` path with the API-correct NDC depth conversion. On non-reversed APIs the sample may require interpolation from `UNITY_NEAR_CLIP_VALUE` to 1; reversed depth follows the matching package example. HDRP may return camera-relative coordinates; explicitly convert if a stable absolute-world pattern is required. Do not divide already-normalized screen UV by W again.
+With `b = Behind(...)`:
 
-**Thickness/contact:** `max(sceneEye-surfaceEye,0)` is a camera-ray depth interval. Useful for shoreline foam, soft particles, contact scans and water tint; it is not solid thickness for an arbitrary gem. Fade invalid/background samples and reject foreground intersections when the effect requires it. World height from reconstruction enables height fog or world-anchored grids but requires depth from the same camera/matrices.
+| Effect | Expression | Start |
+| --- | --- | --- |
+| Soft particle, soft water edge | `alpha *= saturate(b / _Fade)` | 0.3 to 1 m |
+| Glowing contact line, foam | `line = 1 - saturate(b / _Width)` | 0.2 to 0.5 m; `step` with noise for foam |
+| Water color | `exp(-density * b)` | [absorption](reflection-refraction.md) |
+| Ground fog | `saturate((_Top - SceneWorldPosition(uv).y) / _Range)` | range 2 to 5 m |
+| Scan wave | `d = distance(SceneWorldPosition(uv), _Origin)`; ring `saturate(1 - abs(d - radius) / 0.5)` | 15 to 30 m/s |
 
-An opaque texture copy and depth copy can occur at different events. Transparent surfaces commonly do not contribute to the sampled depth. Alpha-clipped geometry must have consistent clipping in its depth pass. Custom render textures/camera stacking can select the wrong source if ownership is implicit. [Passes](../shader-authoring/passes.md), [fullscreen integration](../shader-authoring/fullscreen.md).
+Force field that is cut by a wall and shows a line there: `ZTest LEqual`, `Cull Off`, line × HDR color + rim.
 
-Debug raw depth, linear distance and reconstructed world checker as separate views. Test near/far planes, a known-distance plane, orthographic/perspective, reversed-Z APIs, dynamic resolution and XR. If changing the far plane changes a meter-sized fade, inspect depth representation first. [Existing correctness](../shaders/shader-correctness.md).
+**b is a distance along the view, not the depth of the water.** At a flat angle it grows. For a true depth: `posWS.y - SceneWorldPosition(uv).y`.
 
-Sources: [Scene Depth](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Scene-Depth-Node.html), [URP world reconstruction](https://docs.unity3d.com/6000.7/Documentation/Manual/urp/writing-shaders-urp-reconstruct-world-position.html).
+**Graph**: Scene Depth (Sampling **Eye**, works for both projections) minus own depth. Own depth: Position, Space View → Split → B → **Negate**; or Screen Position Raw → W in perspective. Build the subtraction yourself: the node **Scene Depth Difference** in mode Eye subtracts the straight distance to the camera, which is wrong towards the screen edges, and changes its sign on OpenGL. Linear01 is not valid for orthographic cameras.
+
+**Sky**: empty pixels return the far plane. Exclude them: `SceneEye(uv) < 0.99 * _ProjectionParams.z`.
+
+**What goes wrong**
+- Effect everywhere or nowhere: Depth Texture off; a full-screen pass must request Depth in its Requirements.
+- **An object is missing in the depth**: its shader has no DepthOnly and DepthNormals pass. With a depth prepass there is no foam around it, and with Depth Priming it can disappear altogether. [Passes](../shader-authoring/passes.md), [templates](../shader-authoring/templates.md).
+- The surface finds itself (b = 0): material in the opaque queue.
+- Transparent objects, particles and sprites never appear in the depth texture.
+- Pattern swims in HDRP: the position is camera-relative; convert to absolute.
+
+[Transparency](transparency.md), [full-screen](../shader-authoring/fullscreen.md).
+
+Sources: URP 17.7 `DeclareDepthTexture.hlsl`; core `Common.hlsl`; Shader Graph 17.7 `SceneDepthDifferenceNode.cs`; [world position](https://docs.unity3d.com/6000.7/Documentation/Manual/urp/writing-shaders-urp-reconstruct-world-position.html).

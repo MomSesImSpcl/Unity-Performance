@@ -1,6 +1,6 @@
 # Shader recipes: effects by name
 
-Unity 6.7. Pick the one or two rows that match the requested look; each links its [techniques](../shader-techniques/INDEX.md). Shared terms: [conventions](conventions.md). [Look values](../shader-authoring/look-values.md), [templates](../shader-authoring/templates.md).
+Unity 6.7. Open the one or two rows that match the look. Terms: [conventions](conventions.md). [Look values](../shader-authoring/look-values.md), [templates](../shader-authoring/templates.md).
 
 **Materials**
 - [gold, steel, copper, chrome, rust](metals.md)
@@ -41,11 +41,15 @@ Unity 6.7. Pick the one or two rows that match the requested look; each links it
 - [sprite dissolve, wobble, freeze](sprite-surface.md)
 - [sprite lighting, emission](sprite-lighting.md)
 - [foil, holographic card](card-foil.md)
-- [card tilt, parallax, pop-out](card-depth.md)
+- [gold, silver, glitter foil](card-metal-glitter.md)
+- [card tilt, hover, selected](card-tilt-interaction.md)
+- [parallax layers, pop-out, flip](card-depth.md)
 - [card frame, rarity, running light](card-borders.md)
 - [card burn, freeze, reveal](card-transitions.md)
-- [bars, buttons, cooldown](ui-controls.md)
-- [glass panel, text effects](ui-surfaces-text.md)
+- [buttons, selection, reward](ui-controls.md)
+- [health bar, cooldown, loading](ui-meters.md)
+- [glass panel, backgrounds](ui-surfaces-text.md)
+- [text glow, outline, gradient](text-effects.md)
 
 **Screen and procedural**
 - [CRT, VHS, night vision, damage](fullscreen-stylization.md)

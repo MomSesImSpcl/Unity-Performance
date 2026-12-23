@@ -1,17 +1,52 @@
 # Normal detail, reconstruction and deformation
 
-Unity 6.7. A normal must be a direction in a declared basis. Transform normals with the appropriate inverse-transpose path under non-uniform scale; directions transformed like positions give wrong lighting. [Coordinates](../shader-authoring/coordinates.md).
+Unity 6.7. Open for bumps, embossing, ripples, brushed or cracked surfaces, facets. A changed normal changes only the light; the outline stays. [Coordinates](../shader-authoring/coordinates.md).
 
-**Texture normals:** import as Normal Map; Graph Sample Texture 2D Type Normal outputs decoded values. Feed tangent-space normal into a tangent-space Normal block, or Transform Tangent→World before a world-space block. HLSL uses the package's unpack helper (including platform packing), then a tangent basis with mesh tangent sign and odd-negative-scale handling. Normalize after interpolation/transformation. Do not decode twice or treat encoded RGB as a color.
+**Normal map to world** (import Texture Type Normal map)
 
-**Height normals:** for a plane parameterized by x/y and height h, use slopes `dx=(h(p+sx)-h(p-sx))/(2*sx)` and equivalent dy, then `normalize(float3(-dx,-dy,1))`. Units and texture-axis orientation matter. Graph Normal From Height uses screen derivatives; Normal From Texture samples height. Neither creates geometric silhouette. Normal intensity is not a universal texel-independent height scale.
+```hlsl
+// normalWS and tangentWS interpolated; tangentWS.w = tangentOS.w * GetOddNegativeScale()
+float3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
+float3 bitangent = tangentWS.w * cross(normalWS, tangentWS.xyz);
+float3 N = normalize(nTS.x * tangentWS.xyz + nTS.y * bitangent + nTS.z * normalWS);
+```
 
-**Blend:** use Graph Normal Blend with its chosen mode, or a tested reoriented-normal blend. Lerp decoded normals then normalize is a controllable approximation; it flattens/opposes detail differently from reorientation. Never blend encoded RGB with ordinary layer weights and assume the result is a unit vector. [Triplanar](mapping.md) requires all projections in a common reoriented basis.
+**Normal from any height function** (noise, distance, waves), no texture needed
 
-**Displacement:** changing position changes the geometric normal. For analytic height y=f(x,z), normal is proportional to `(-df/dx,1,-df/dz)`. For general deformation, transform tangent directions by the deformation Jacobian or reconstruct from deformed neighbors and cross them in the declared orientation. Fragment DDX/DDY position can supply a flat geometric normal, with face orientation handled explicitly; it is not interpolated smooth shading.
+```hlsl
+float Height(float2 uv) { return ValueNoise(uv * 12); }        // your function, 0..1
+float3 NormalFromHeight(float2 uv, float strength)             // tangent space
+{
+    float e = 0.004, h = Height(uv);
+    float2 slope = float2(Height(uv + float2(e, 0)) - h, Height(uv + float2(0, e)) - h) / e;
+    return normalize(float3(-slope * strength, 1));            // slope is large: start with strength 0.02 to 0.05
+}
+```
 
-**Two-sided surfaces:** decide whether backfaces flip normal/tangent according to the selected target's double-sided mode. Hair, leaves, cloth and glass need deliberate backface behavior. A negative object scale can invert handedness; verify it with a directional normal test.
+White = high. Dents instead of bumps: change the sign of strength.
 
-Test a neutral sphere/plane with a moving light; rotate the object 90 degrees, mirror it, scale axes differently and compare tangent debug colors. Inverted dents suggest a channel/UV-axis mismatch; seams suggest tangent basis/import or atlas padding; dark surfaces can come from unnormalized/opposing normals. [Existing correctness rules](../shaders/shader-correctness.md).
+- **Embossed shape or bevel**: height = `saturate(1 + d / bevel)` with a distance d. [Shapes](sdf-shapes.md).
+- **Ripple** from a hit: height = `sin((r - time * speed) * 40) * exp(-r * 6) * exp(-age * 2)`.
+- **Facets, low poly, crystal**: `n = normalize(cross(ddy(posWS), ddx(posWS))); n *= sign(dot(n, V));` one flat normal per triangle; the sign makes it independent of the graphics API.
+- **Brushed metal**: noise stretched 1 : 50 along the brushing direction.
 
-Sources: [Normal From Height](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Normal-From-Height-Node.html), [Normal Blend](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Normal-Blend-Node.html).
+**Combine two normals**: `BlendNormalRNM(base, detail)`, both decoded and in tangent space (`CommonMaterial.hlsl` in the core package). Adding the xy parts and normalizing is enough for small details. Never mix the raw texture colors. Weaker: `normalize(float3(n.xy * s, n.z))`, not `n * s`.
+
+**After moving vertices** calculate the normal again: neighbors in [vertex deformation](vertex-deformation.md); for a height field y = f(x, z): `normalize(float3(-dfdx, 1, -dfdz))`. Object to world: `TransformObjectToWorldNormal`, not the matrix for positions, otherwise a stretched ball is lit wrong.
+
+**Back faces** (leaves, cloth): fragment input `FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC`, then `N *= IS_FRONT_VFACE(face, 1, -1)`. Graph: Render Face Both; the Lit target flips by itself, for Unlit use Is Front Face → Branch.
+
+**Graph**
+- Sample Texture 2D with Type **Normal**, Space Tangent → Normal (Tangent Space) block.
+- **Normal From Height**: Strength starts at 0.01; it uses screen derivatives and shows 2 × 2 pixel steps close up. **Normal From Texture**: smoother, samples the height map three times; Offset 0.5, Strength 8.
+- **Normal Blend**: Mode Reoriented for detail maps. **Normal Strength** 0 to 2.
+
+**What goes wrong**
+- Light comes from the wrong side vertically: green channel of the map made for the other convention; Flip Green Channel in the import settings.
+- Seams or black spots: mesh without tangents, or a mirrored part without the sign in tangentWS.w.
+- Surface looks flat: strength multiplied into all three components, or the map imported as Default.
+- Sparkling at a distance: bumps finer than a pixel; lower strength and smoothness with distance.
+
+[Triplanar normals](mapping.md), [lighting](lighting-models.md).
+
+Sources: core 17.7 `Packing.hlsl`, `CommonMaterial.hlsl`; Shader Graph 17.7 `NormalFromTextureNode.cs`, `NormalFromHeightNode.cs`.

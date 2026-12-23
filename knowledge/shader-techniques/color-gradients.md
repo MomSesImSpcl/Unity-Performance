@@ -1,25 +1,41 @@
 # Color transforms, ramps and palettes
 
-Unity 6.7. Perform lighting and radiance blending in linear space. Color textures use intended sRGB decoding; numeric palettes/index maps require an explicit encoding. HDR output can exceed 1 before display processing. [Material conventions](../shader-authoring/materials.md).
+Unity 6.7, linear color space. Open for color ramps, rainbow palettes, hue shift, recoloring, indexed sprites, glow colors.
 
-**Graph:** scalar field → Saturate → Sample Gradient or Sample Texture 2D at `(t,0.5)` → Base Color/Emission. Set ramp wrap Clamp, provide edge padding and select filtering deliberately. Gradient keys, an authored ramp and a cosine spectrum produce different art directions. Do not silently clamp an HDR ramp.
+```hlsl
+// rainbow or custom palette without a texture; t repeats every 1
+float3 rainbow = 0.5 + 0.5 * cos(TWO_PI * (t + float3(0, 0.33, 0.67)));
+float3 sunset  = float3(0.5, 0.3, 0.3) + float3(0.5, 0.3, 0.2) * cos(TWO_PI * (t * 0.5 + float3(0, 0.1, 0.25)));
+// ramp texture, wrap Clamp: half a texel away from both ends
+float u = (saturate(t) * (_RampTex_TexelSize.z - 1) + 0.5) * _RampTex_TexelSize.x;
+float3 ramp = SAMPLE_TEXTURE2D(_RampTex, sampler_RampTex, float2(u, 0.5)).rgb;
+// adjustments
+float3 c = color * exp2(_Stops);                                      // exposure: +1 = twice as bright
+c = lerp(Luminance(c).xxx, c, _Saturation);                           // 0 gray, 1 unchanged, 1.3 vivid
+c = max(0, (c - 0.2176) * _Contrast + 0.2176);                        // turns around middle gray
+float3 hsv = RgbToHsv(saturate(c)); hsv.x = frac(hsv.x + _HueShift);  // 0.5 = opposite color
+c = HsvToRgb(hsv);
+```
 
-**HLSL:** piecewise `lerp(c0,c1,saturate((x-a)/(b-a)))` for distinct endpoints; or sample a ramp with its declared sampler. A periodic artistic palette can use `a+b*cos(2*pi*(c*t+d))`. That is a stylized spectrum, not physical thin-film interference. [Thin film](thin-film.md).
+**Fire ramp**: `float3 fire = saturate(float3(t * 3, t * 3 - 1, t * 3 - 2)) * lerp(1, 4, t);` runs from black over red and orange to white. In general go from dark and saturated to bright and pale, and change the hue on the way: shadows towards blue or violet, light towards yellow. A ramp that only changes brightness looks like plastic.
 
-| Operation | Contract |
-| --- | --- |
-| Brightness / exposure | Additive offset versus multiplication by `exp2(stops)`; label which |
-| Contrast | Scale around a declared pivot; decide if HDR/negative values are allowed |
-| Saturation | Lerp linear luminance-gray toward color; choose luminance coefficients appropriate to the working primaries |
-| HSV hue | Convert → add wrapped hue → convert back; HSV is an artistic color transform, not linear energy blending |
-| Palette lookup | Point-filtered linear index map → integer index → palette texel center; keep source indices exact |
-| Quantization | Round/floor to n defined levels or find a nearest palette color in a stated comparison space |
-| Selective replacement | Distance to a target color → smooth tolerance mask → Lerp replacement; lighting/compression can change that distance |
+**Keep the hue of a glow**: a color of (4, 0.2, 0.1) turns into orange or white under tone mapping. Raise the intensity only in the core and keep the falloff at 1 to 2. A color glows when its brightest part exceeds the **Threshold** of the Bloom override (default 0.9) and Bloom **Intensity** is above 0 (default 0). Color property: `[HDR]`, Graph Mode HDR. [Look values](../shader-authoring/look-values.md).
 
-For indexed sprites encode `i/(N-1)` and recover `round(r*(N-1))`, or encode bytes and recover `round(r*255)`; these encodings are different. Sample palette texel `(i+0.5)/N`. Disable lossy compression/mips for indices where exact IDs matter. A shaded final color is no longer an exact source index. Preserve original alpha and renderer tint.
+**Recolor one color** (team color, skin): distance to the source color, soft tolerance, keep the shading:
+`k = 1 - smoothstep(_Range, _Range + _Softness, distance(tex.rgb, _From.rgb)); c = lerp(tex.rgb, _To.rgb * Luminance(tex.rgb) / Luminance(_From.rgb), k);` A painted mask is safer than a color distance on compressed textures.
 
-**Blending:** Lerp is a mask blend; Add accumulates radiance; Multiply modulates. Screen/overlay-style blends are artistic operators with declared input ranges, not lighting equations. Premultiplied layers need their [matching alpha contract](transparency.md).
+**Layer blending**, base a, layer b, both 0 to 1: Multiply `a * b` darkens; Add `a + b` light; Screen `1 - (1 - a) * (1 - b)` lightens without clipping; Overlay `a < 0.5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b)` raises contrast. Values above 1 break Screen and Overlay.
 
-Expose named palette/ramp, exposure, saturation and mask strength. Animate a bounded phase or transition t; keep gameplay/readability colors legible in grayscale and against varied backgrounds. Test linear/gamma import mistakes with a neutral ramp before judging the look through bloom/tonemapping. [Existing sampling rules](../shaders/texture-sampling.md).
+**Indexed sprite**: texture stores the index as `i / (N - 1)`, sRGB off, Filter Point, no compression, no mip maps.
+`index = round(r * (N - 1)); palette = SAMPLE_TEXTURE2D(_Palette, sampler_PointClamp, float2((index + 0.5) / N, 0.5));` Swap the palette texture or row for variants; shift the index over time for retro water and fire.
 
-Sources: [Book of Shaders colors](https://thebookofshaders.com/06/), [Filament color conventions](https://google.github.io/filament/main/materials.html).
+**Graph nodes**: Sample Gradient, Hue (Range Degrees or Normalized), Saturation, Contrast, Replace Color, Channel Mixer, Colorspace Conversion (RGB, Linear, HSV), Blackbody (Kelvin: 1500 ember, 3000 lamp, 6500 white, 9000 blue), Blend (Screen, Overlay, Soft Light and more, with Opacity), Posterize. A Gradient property cannot be exposed in the material: use a ramp texture for that.
+
+**What goes wrong**
+- Ramp shows the last color at the start: Wrap Mode Repeat.
+- Colors washed out or too dark: a data texture imported as sRGB, or a color texture without it.
+- Hue shift does nothing: gray has no hue; colorize with Lerp.
+
+[Thin film](thin-film.md), [transparency](transparency.md).
+
+Sources: core 17.7 `Color.hlsl`; Shader Graph 17.7 Artistic nodes; URP `Bloom.cs`.

@@ -1,60 +1,51 @@
-# Minimal textured URP HLSL template
+# What a complete URP shader needs
 
-Unity 6.7 / URP 17.7. Original opaque unlit starting point; companion lighting/shadow/depth/motion passes are selected separately in [passes](passes.md). Rename the shader and properties for the project.
+Unity 6.7 / URP 17.7. Open when writing or repairing a handwritten URP shader. One color pass compiles and looks right in an empty scene, then the object vanishes or loses its shadow in a real project. Copy `UrpUnlit.shader` or, for a surface that moves, is cut out or lit, `UrpLit.shader` from the [templates](templates.md); this topic explains their passes.
+
+| `LightMode` | What you see without it |
+| --- | --- |
+| `SRPDefaultUnlit` (unlit) or `UniversalForwardOnly` (lit) | no color. With both in one shader the object is drawn twice |
+| `DepthOnly` | **invisible object**, no error, with Depth Priming Mode Forced, or Auto outside mobile (Forward, Forward+, MSAA off): opaque color is then drawn with `ZTest Equal` against the prepass |
+| `DepthNormalsOnly` | missing in the depth and normals textures as soon as a feature needs normals, as SSAO does by default: no soft particles, water depth, fog or outline reacts to the object. With depth priming also invisible |
+| `ShadowCaster` | casts no shadow |
+| `MotionVectors` | a moving object smears with TAA or motion blur |
+
+**Shape and alpha come only from the mesh**: use URP's own files, one pass each, in this form:
 
 ```shaderlab
-Shader "Creation/URP/TexturedUnlit"
+Pass
 {
-    Properties
-    {
-        _BaseMap("Color", 2D) = "white" {}
-        _BaseColor("Tint", Color) = (1,1,1,1)
-    }
-    SubShader
-    {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
-        Pass
-        {
-            Tags { "LightMode"="SRPDefaultUnlit" }
-            HLSLPROGRAM
-            #pragma target 3.0
-            #pragma vertex Vert
-            #pragma fragment Frag
-            #pragma multi_compile_instancing
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST;
-                float4 _BaseColor;
-            CBUFFER_END
-            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
-            // Mesh input; instancing setup precedes object transforms.
-            struct A { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            // Raster position and interpolated texture coordinates.
-            struct V { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
-            // Produces clip position and material-transformed UVs.
-            V Vert(A input)
-            {
-                V output;
-                UNITY_SETUP_INSTANCE_ID(input);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
-                return output;
-            }
-            // Samples color once; alpha remains opaque in this template.
-            half4 Frag(V input) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                return half4(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb, 1);
-            }
-            ENDHLSL
-        }
-    }
+    Tags { "LightMode" = "DepthOnly" }
+    ColorMask R
+    HLSLPROGRAM
+    #pragma vertex DepthOnlyVertex
+    #pragma fragment DepthOnlyFragment
+    #pragma multi_compile_instancing
+    #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+    ENDHLSL
 }
 ```
 
-Save as .shader, wait for import, create a material and assign it to UV-mapped geometry. `_BaseMap_ST` carries tiling/offset; texture/sampler declarations remain outside the material constant buffer. This establishes a surface for UV/mask/color techniques, rather than a complete Lit implementation.
+| Pass | File in `Shaders/` | Functions | Extra lines |
+| --- | --- | --- | --- |
+| `DepthNormalsOnly` | `UnlitDepthNormalsPass.hlsl` | `DepthNormalsVertex`, `DepthNormalsFragment` | `#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT`, `#include_with_pragmas` of `ShaderLibrary/RenderingLayers.hlsl`; no `ColorMask` |
+| `ShadowCaster` | `ShadowCasterPass.hlsl` | `ShadowPassVertex`, `ShadowPassFragment` | `#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW`; `ColorMask 0` |
+| `MotionVectors` | none | none | `UsePass "Hidden/Universal Render Pipeline/ObjectMotionVectorFallback/MOTIONVECTORS"` |
 
-For transparent output, configure the [blend/depth/queue contract](../shader-techniques/transparency.md) and alpha together. For vertex color, add COLOR through both structures and multiply intentionally. Additional passes must retain the same material layout and surface logic. Instancing/stereo macros are integration scaffolding; actual instanced/XR rendering still requires validation.
+**The shader moves vertices or uses `clip()`**: URP's files do not know that, so shadow and depth keep the old shape. Write one vertex and one clip function in the SubShader's `HLSLINCLUDE` and call them in every pass, as `UrpLit.shader` does. Previous-frame motion: [passes](passes.md).
 
-Source: [URP shader structure](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom-shaders-urp/writing-shaders-urp/basic-unlit-structure), [URP Core source](https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/ShaderLibrary).
+**SRP Batcher**: put `CBUFFER_START(UnityPerMaterial)` with every property that is not a texture into that same `HLSLINCLUDE`, so all passes share one layout. Textures and samplers stay outside. The shader's Inspector shows whether it is compatible.
+
+**Fog** in the color pass, with the `SV_POSITION` value and no interpolator:
+
+```hlsl
+#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+color = BlendDistanceFog(color, input.positionCS); // last step
+```
+
+**GPU Resident Drawer and Entities Graphics** also need `#include_with_pragmas` of `ShaderLibrary/DOTS.hlsl` in each pass; without it the object is drawn the ordinary way.
+
+Transparent shaders (queue above 2500) take no part in depth priming and need none of the depth passes: [transparency](../shader-techniques/transparency.md).
+
+Sources: Manual `urp/writing-shaders-urp-depth-only`, `urp/features/motion-vectors-custom-shader`; URP `Shaders/Unlit.shader`. Depth priming and the fix were rendered in 6000.7.1f1.

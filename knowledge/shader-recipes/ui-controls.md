@@ -49,4 +49,6 @@ Give keyboard and gamepad focus the same look as hover.
 
 **Rarity**: background gradient in the rarity color, plus a symbol or number of stars. Color alone fails for color-blind players.
 
+Hand-written uGUI shader: keep the template's `_Stencil` properties, `_ClipRect` code and keyword `UNITY_UI_CLIP_RECT`, or Mask and RectMask2D stop working.
+
 Host details: [uGUI](../shader-authoring/ui-canvas.md), [UI Toolkit](../shader-authoring/ui-toolkit.md).

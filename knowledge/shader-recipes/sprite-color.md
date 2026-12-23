@@ -1,6 +1,6 @@
 # Sprite flash, palette, gradient, dither and pixel looks
 
-Start: Sprite Unlit or Sprite Lit Shader Graph (URP), texture property `_MainTex`; hand-written: the sprite file in [templates](../shader-authoring/templates.md).
+Start: Sprite Unlit or Sprite Lit Shader Graph (URP), texture property `_MainTex`; hand-written: the sprite file in [templates](../shader-authoring/templates.md). Flip and SpriteRenderer color arrive per renderer: without `UnityFlipSprite(positionOS, unity_SpriteProps.xy)` and `color * _Color * unity_SpriteColor` (include `Core2D.hlsl`) they do nothing.
 
 **Tint once.** The Sprite Unlit, Lit and Custom Lit targets multiply the graph result by the SpriteRenderer color, rgb and alpha, after your nodes. A second multiply in the graph squares the tint and turns a 0.5 fade into 0.25. Two correct setups:
 - Default: no tint in the graph. Alpha = texture alpha times your masks. A white flash comes out in the tint color.

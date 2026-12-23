@@ -1,24 +1,57 @@
-# Coverage, blending and transparent depth
+# Transparency, blending, cutout and dither
 
-Unity 6.7. Choose what alpha means before connecting it. Coverage, transmission, particle lifetime and an artistic fade are different quantities. A transparent surface is not automatically physically refractive.
+Unity 6.7. Decide first what alpha means: how much of the surface covers the background. Fade, shape, vertex color and lifetime are multiplied into it.
 
-| Contract | Typical ShaderLab state / output |
+| Look | ShaderLab | Graph Blending Mode | Color to output |
+| --- | --- | --- | --- |
+| Paint, smoke, UI | `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` | Alpha | unchanged |
+| Fire with smoke, glass, glowing panel | `Blend One OneMinusSrcAlpha` | Premultiply | `color * a + glow` |
+| Beam, spark, hologram | `Blend SrcAlpha One` | Additive | unchanged, fades to black |
+| Shadow blob, stain, tinted film | `Blend DstColor Zero` | Multiply | white = invisible |
+| Leaves, fences, hair cards | opaque, `clip(a - 0.5)` | Alpha Clipping | hard edge, writes depth |
+
+Transparent passes: `Tags { "Queue"="Transparent" }`, `ZWrite Off`. [Render state](../shaders/shaderlab-render-state.md).
+
+**Premultiplied mixes both worlds**: with a = 0 the glow is purely added, with a = 1 it covers. One material can show dark smoke and bright flame. An Unlit graph with Premultiply does **not** multiply for you: Base Color = color × alpha + glow. Multiplying twice gives dark fringes.
+
+**Dither**: looks half transparent, but stays opaque (no sorting problems, casts shadows). For fading walls in front of the camera and LOD changes.
+
+```hlsl
+float Bayer4(uint2 pixel)                    // threshold between 0 and 1
+{
+    const float m[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+    return (m[(pixel.y & 3) * 4 + (pixel.x & 3)] + 0.5) / 16;
+}
+float FadeOut(float alpha, float4 positionCS)
+{
+    clip(alpha - Bayer4(uint2(positionCS.xy)));  // 0 removes all, 1 keeps all
+    return 1;
+}
+```
+
+Graph: Dither node (In = fade, Screen Position Default) → Alpha, **Alpha Clip Threshold 0**. The node already returns fade minus threshold; with 0.5 half of the picture is missing.
+
+**Soft edges**
+- Particle or water against the ground: `a *= saturate((sceneEye - surfaceEye) / 0.5)`. [Depth](depth.md).
+- Fade near the camera: `a *= saturate((surfaceEye - 0.5) / 1.5)`.
+- Leaf edges smoother: MSAA with `AlphaToMask On` and `a = saturate((a - 0.5) / fwidth(a) + 0.5)`.
+
+**Order problems**
+
+| Problem | Remedy |
 | --- | --- |
-| Straight alpha | `Blend SrcAlpha OneMinusSrcAlpha`; unmultiplied RGB and alpha |
-| Premultiplied | `Blend One OneMinusSrcAlpha`; RGB already multiplied by coverage exactly once |
-| Additive | Often `Blend SrcAlpha One` or `One One`; match whether RGB carries alpha |
-| Multiplicative | Often `Blend DstColor Zero`; identity RGB=1 outside the effect; define alpha-channel writes separately |
-| Cutout | Opaque depth writing plus `clip(coverage-cutoff)`; no soft coverage without another mechanism |
-| Ordered dither | Compare coverage to a screen/object anchored threshold pattern and clip; visible stipple, temporal AA changes the result |
+| Closed body shows its back faces in random order | two passes or materials: Cull Front first, Cull Back second |
+| Ghost shows arms and teeth inside the body | extra pass before it: `ZWrite On`, `ColorMask 0`, then the color with `ZTest LEqual` |
+| Two intersecting glass objects | sorted by object center only; set Sorting Priority, or cut the meshes |
+| Water in front of glass flips with the camera | Sorting Priority or a higher queue for one of them |
 
-Graph surface/blend settings may perform premultiplication inside generated code. Follow that target's input contract; multiplying twice darkens edges. Use the supported target, then inspect generated output when debugging. Transparent objects usually use ZWrite Off and depth testing, but queues/sort order must match the intended composite. See [authoritative render state](../shaders/shaderlab-render-state.md).
+**What goes wrong**
+- Dark or white fringe on cut-out artwork: colors under transparent pixels; enable Alpha Is Transparency on import.
+- Visible rectangle: alpha never reaches 0, or it was not connected.
+- Additive effect invisible on a white background: use Premultiply with some alpha.
+- Object keeps its shadow while fading: fade the shadow with the same dither in the shadow pass.
+- Object vanishes at alpha 0 but still hides others: ZWrite is on; disable the renderer.
 
-**Graph:** sampled alpha × vertex/renderer tint alpha × lifetime/fade × shape coverage → Alpha. For clipping also connect Alpha Clip Threshold. In HLSL do the same arithmetic and configure the wrapper states; blend factors alone do not compute coverage. A fragment returning zero alpha can still write depth if that pass enables it.
+[Dissolve](erosion.md), [masks](masks.md), [glass](../shader-recipes/glass.md).
 
-Soft intersections: sample valid scene depth, linearize scene and surface depth into the same positive eye-distance units, then `fade=saturate((sceneEye-surfaceEye)/max(distance,epsilon))`. Multiply coverage. This fades contact with participating depth geometry, not transparent objects absent from that depth texture. [Depth](depth.md).
-
-Dither example uses a small ordered threshold table with `(rank+0.5)/count`; coverage 0 must discard all, coverage 1 retain all. A fixed pixel pattern may shimmer under motion; a temporal pattern requires history/reconstruction, not just random noise. Alpha-to-coverage requires MSAA and supported rendering paths; it is not a universal substitute.
-
-Check alpha over black/white/checker backgrounds, overlapping cards/particles, front/back faces, shadows, fog and sorting at intersections. Black fringes often mean incorrect premultiplication or unpadded RGB; opaque rectangles often mean missing alpha/lifetime. Colored transmission needs a [glass model](../shader-recipes/glass.md), not a new blend mode alone.
-
-Sources: [ShaderLab Blend](https://docs.unity3d.com/6000.7/Documentation/Manual/SL-Blend.html), [17.7 Graph settings](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Graph-Settings-Menu.html).
+Sources: URP 17.7 `UniversalTarget.cs`, `UnlitPass.hlsl`; Shader Graph 17.7 `DitherNode.cs`; [ShaderLab Blend](https://docs.unity3d.com/6000.7/Documentation/Manual/SL-Blend.html), [Graph settings](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Graph-Settings-Tab.html).

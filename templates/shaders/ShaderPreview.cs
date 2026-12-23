@@ -23,11 +23,17 @@ using Object = UnityEngine.Object;
 /// <summary>Renders a contact sheet of a material or shader and reports its compile messages.</summary>
 public static class ShaderPreview
 {
+    /// <summary>Path of the menu item.</summary>
     private const string MenuPath = "Assets/Render Shader Preview";
+    /// <summary>Folder of the sheets without an own output path, relative to the project.</summary>
     private const string DefaultFolder = "Logs/ShaderPreview";
+    /// <summary>Width and height of one cell in pixels.</summary>
     private const int CellSize = 256;
 
-    // Rows of the sheet from top to bottom. Halos, dark fringes and wrong alpha show on one of them, rarely on all.
+    /// <summary>
+    /// Backgrounds of the rows from top to bottom. <br/>
+    /// <i>Halos, dark fringes and wrong alpha show on one of them, rarely on all.</i>
+    /// </summary>
     private static readonly Color[] Backgrounds =
     {
         new Color(0.05f, 0.05f, 0.07f), new Color(0.45f, 0.45f, 0.45f), new Color(0.92f, 0.92f, 0.90f)
@@ -64,10 +70,10 @@ public static class ShaderPreview
         /// <summary>The object that the material is rendered on.</summary>
         public Shape Shape { get; set; }
 
-        /// <summary>Path of the PNG, absolute or relative to the project; empty for Logs/ShaderPreview/(name).png.</summary>
+        /// <summary>Path of the PNG, absolute or relative to the project; empty for <c>Logs/ShaderPreview/(name).png</c>.</summary>
         public string OutputPath { get; set; }
 
-        /// <summary>Values of _Time.y in seconds, one group of columns each.</summary>
+        /// <summary>Values of <c>_Time.y</c> in seconds, one group of columns each.</summary>
         public float[] Times { get; set; } = { 0f, 0.7f, 1.4f };
 
         /// <summary>Turns of the object around its vertical axis in degrees, one column per time each.</summary>
@@ -78,7 +84,7 @@ public static class ShaderPreview
     }
 
     /// <summary>
-    /// Renders the contact sheet and writes a text file with the same name next to it.<br/>
+    /// Renders the contact sheet and writes a text file with the same name next to it. <br/>
     /// Leaves no object, asset or scene change behind; the given material is copied, not changed.
     /// </summary>
     /// <param name="materialOrShader">A material, or a shader that is rendered with its default values.</param>
@@ -127,7 +133,7 @@ public static class ShaderPreview
         }
     }
 
-    /// <summary>Entry point for -executeMethod. In batch mode it ends the Editor with exit code 0 or 1.</summary>
+    /// <summary>Entry point for <c>-executeMethod</c>. In batch mode it ends the Editor with exit code 0 or 1.</summary>
     public static void RenderFromCommandLine()
     {
         var settings = new Settings
@@ -290,7 +296,7 @@ public static class ShaderPreview
     }
 
     /// <summary>Parses a comma-separated list with a dot as the decimal separator, whatever the system language is.</summary>
-    /// <param name="list">The list, for example "0,0.5,1", or <see langword="null"/>.</param>
+    /// <param name="list">The list, for example <c>0,0.5,1</c>, or <see langword="null"/>.</param>
     /// <returns>The numbers, or <see langword="null"/> without a list.</returns>
     private static float[] ParseNumbers(string list) =>
         list?.Split(',').Select(number => float.Parse(number, CultureInfo.InvariantCulture)).ToArray();
@@ -298,19 +304,31 @@ public static class ShaderPreview
     /// <summary>A preview scene with camera, light and one object. It is separate from all open scenes.</summary>
     private sealed class Stage : IDisposable
     {
+        /// <summary>Distance from the camera to the object in units.</summary>
         private const float CameraDistance = 3.2f;
+        /// <summary>Side of the Canvas in UI units.</summary>
         private const float CanvasSize = 200f;
+        /// <summary>Width of a playing card divided by its height.</summary>
         private const float CardAspect = 63f / 88f;
+        /// <summary>Side of one cubemap face in pixels; gives the 7 mipmaps that URP uses for roughness.</summary>
         private const int EnvironmentSize = 64;
+        /// <summary>Side of the test sprite in pixels.</summary>
         private const int TestSpriteSize = 64;
 
+        /// <summary>Ambient light and reflection from above.</summary>
         private static readonly Color Sky = new Color(0.55f, 0.66f, 0.82f);
+        /// <summary>Ambient light and reflection from below.</summary>
         private static readonly Color Ground = new Color(0.24f, 0.22f, 0.20f);
 
+        /// <summary>The preview scene, closed in <see cref="Dispose"/>.</summary>
         private readonly Scene _scene;
+        /// <summary>Everything that <see cref="Dispose"/> has to destroy.</summary>
         private readonly List<Object> _owned = new List<Object>();
 
-        // URP writes _Time at the start of a camera and again after the shadow maps.
+        /// <summary>
+        /// Set the shader time of a cell. <br/>
+        /// <i>Several, because URP writes <c>_Time</c> at the start of a camera and again after the shadow maps.</i>
+        /// </summary>
         private readonly TimePass[] _timePasses =
         {
             new TimePass(RenderPassEvent.BeforeRenderingShadows),
@@ -318,10 +336,15 @@ public static class ShaderPreview
             new TimePass(RenderPassEvent.BeforeRenderingOpaques)
         };
 
+        /// <summary>The camera that renders the cells.</summary>
         private Camera _camera;
+        /// <summary>The object that shows the material.</summary>
         private Transform _subject;
+        /// <summary>The material to render.</summary>
         private Material _material;
+        /// <summary>Receives one rendered cell.</summary>
         private RenderTexture _cell;
+        /// <summary>Tilt of <see cref="_subject"/> in degrees.</summary>
         private float _pitch;
 
         /// <summary>Opens the preview scene and directs <see cref="RenderSettings"/> to it.</summary>
@@ -397,12 +420,17 @@ public static class ShaderPreview
             return sheet.EncodeToPNG();
         }
 
+        /// <summary>Renders the current state into <see cref="_cell"/>.</summary>
         private void RenderCell()
         {
             Canvas.ForceUpdateCanvases();
             RenderPipeline.SubmitRenderRequest(_camera, new RenderPipeline.StandardRequest { destination = _cell });
         }
 
+        /// <summary>Copies <see cref="_cell"/> into the sheet.</summary>
+        /// <param name="sheet">The texture that receives the pixels.</param>
+        /// <param name="x">Left edge of the target area in pixels.</param>
+        /// <param name="y">Lower edge of the target area in pixels.</param>
         private void CopyCell(Texture2D sheet, int x, int y)
         {
             RenderTexture previous = RenderTexture.active;
@@ -411,6 +439,9 @@ public static class ShaderPreview
             RenderTexture.active = previous;
         }
 
+        /// <summary>Adds <see cref="_timePasses"/> to the renderer of <see cref="_camera"/>.</summary>
+        /// <param name="context">Not used.</param>
+        /// <param name="camera">The camera that URP is about to render.</param>
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
             if (camera != _camera)
@@ -425,6 +456,8 @@ public static class ShaderPreview
             }
         }
 
+        /// <summary>Creates the camera with depth and opaque texture.</summary>
+        /// <param name="hasToneMapping">True to add neutral tone mapping, false to show colors unchanged.</param>
         private void CreateCamera(bool hasToneMapping)
         {
             _camera = CreateObject<Camera>("Camera");
@@ -450,6 +483,7 @@ public static class ShaderPreview
             volume.sharedProfile = profile;
         }
 
+        /// <summary>Creates sun, fill light, ambient light and reflection, independent of the project and the open scene.</summary>
         private void CreateLighting()
         {
             Light sun = CreateObject<Light>("Sun");
@@ -505,6 +539,9 @@ public static class ShaderPreview
             return cubemap;
         }
 
+        /// <summary>Creates the object that shows the material.</summary>
+        /// <param name="shape">The object to create, not <see cref="Shape.Auto"/>.</param>
+        /// <returns>The transform that the sheet turns.</returns>
         private Transform CreateSubject(Shape shape)
         {
             switch (shape)
@@ -526,6 +563,10 @@ public static class ShaderPreview
             }
         }
 
+        /// <summary>Creates an object with one of the meshes that ship with Unity.</summary>
+        /// <param name="builtinMesh">Resource name of the mesh.</param>
+        /// <param name="scale">Size of the object.</param>
+        /// <returns>The transform that the sheet turns.</returns>
         private Transform CreateMesh(string builtinMesh, Vector3 scale)
         {
             MeshRenderer renderer = CreateObject<MeshRenderer>("Mesh");
@@ -535,6 +576,8 @@ public static class ShaderPreview
             return renderer.transform;
         }
 
+        /// <summary>Creates a world space Canvas that is an image itself.</summary>
+        /// <returns>The transform that the sheet turns.</returns>
         private Transform CreateUguiImage()
         {
             Canvas canvas = CreateObject<Canvas>("Canvas");
@@ -549,6 +592,8 @@ public static class ShaderPreview
             return rect;
         }
 
+        /// <summary>Creates a sprite that is 1 unit large on its longer side.</summary>
+        /// <returns>The transform that the sheet turns.</returns>
         private Transform CreateSprite()
         {
             Texture2D texture = FindMainTexture();
@@ -565,6 +610,8 @@ public static class ShaderPreview
             return renderer.transform;
         }
 
+        /// <summary>Reads the texture that the user assigned to the material.</summary>
+        /// <returns>The texture, or <see langword="null"/> if there is none.</returns>
         private Texture2D FindMainTexture() =>
             _material.HasTexture("_MainTex") ? _material.GetTexture("_MainTex") as Texture2D : null;
 
@@ -587,6 +634,10 @@ public static class ShaderPreview
             return texture;
         }
 
+        /// <summary>Creates an object in the preview scene.</summary>
+        /// <param name="name">Name of the object.</param>
+        /// <typeparam name="T">The component to add.</typeparam>
+        /// <returns>The added component.</returns>
         private T CreateObject<T>(string name) where T : Component
         {
             // Hidden from the start, so that the open scene is not marked as changed.
@@ -596,6 +647,10 @@ public static class ShaderPreview
             return created.GetComponent<T>();
         }
 
+        /// <summary>Registers an object that is not a <see cref="GameObject"/> for <see cref="Dispose"/>.</summary>
+        /// <param name="created">The object to destroy later.</param>
+        /// <typeparam name="T">Type of the object.</typeparam>
+        /// <returns>The same object.</returns>
         private T Own<T>(T created) where T : Object
         {
             created.hideFlags = HideFlags.HideAndDontSave;
@@ -607,9 +662,13 @@ public static class ShaderPreview
     /// <summary>Replaces the time that URP gives to all shaders.</summary>
     private sealed class TimePass : ScriptableRenderPass
     {
+        /// <summary>Id of <c>_Time</c>.</summary>
         private static readonly int TimeId = Shader.PropertyToID("_Time");
+        /// <summary>Id of <c>_SinTime</c>.</summary>
         private static readonly int SinTimeId = Shader.PropertyToID("_SinTime");
+        /// <summary>Id of <c>_CosTime</c>.</summary>
         private static readonly int CosTimeId = Shader.PropertyToID("_CosTime");
+        /// <summary>Id of <c>_TimeParameters</c>.</summary>
         private static readonly int TimeParametersId = Shader.PropertyToID("_TimeParameters");
 
         /// <summary>Creates the pass.</summary>
@@ -619,7 +678,7 @@ public static class ShaderPreview
             renderPassEvent = passEvent;
         }
 
-        /// <summary>The value of _Time.y.</summary>
+        /// <summary>The value of <c>_Time.y</c>.</summary>
         public float Seconds { get; set; }
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -641,7 +700,7 @@ public static class ShaderPreview
         /// <summary>Carries the time from recording to execution.</summary>
         private sealed class PassData
         {
-            /// <summary>The value of _Time.y.</summary>
+            /// <summary>The value of <c>_Time.y</c>.</summary>
             public float Seconds { get; set; }
         }
     }

@@ -1,24 +1,35 @@
-# Keep color, shadows, depth and motion consistent
+# LightMode tags, matching passes, queue and stencil
 
-Unity 6.7. Choose passes by the active pipeline/renderer and features. Graph-generated passes supply much of the integration; handwritten shaders must implement it deliberately. [Pipeline choice](pipelines.md), [render state](../shaders/shaderlab-render-state.md).
+Unity 6.7 / URP 17.7. Graph targets generate their passes. A handwritten shader declares them; code and include files: [complete URP shader](unlit-template.md). Render state names: [ShaderLab render state](../shaders/shaderlab-render-state.md).
 
-| Consumer | Required surface agreement |
+| `LightMode` | Drawn by URP |
 | --- | --- |
-| Forward color | The selected renderer's LightMode, lighting model and material/render state |
-| Deferred/GBuffer | Correct packing and material flags for that pipeline; arbitrary toon lighting cannot be encoded just by renaming a Forward pass |
-| ShadowCaster | Same vertex displacement and alpha clipping; shadow bias/light direction use pipeline helpers |
-| DepthOnly | Visible geometry and cutouts agree with color; required when the camera/feature draws a depth prepass rather than relying on a copy |
-| Depth normals | Normal space/encoding and pass tag match the consumer; URP paths can require DepthNormals or DepthNormalsOnly |
-| Motion vectors | Current and previous transforms/deformation, with the correct camera/object motion contract; external animated globals need previous values too |
-| Meta/lightmapping | Albedo/emission supplied for baking where applicable; animated noise should not accidentally bake an arbitrary frame |
-| Selection/picking | Editor interaction matches the intended geometry; check when custom passes replace normal rendering |
+| `UniversalForward` | Forward and Forward+. In Deferred it needs a `UniversalGBuffer` pass beside it |
+| `UniversalForwardOnly` | every rendering path, always with its own lighting |
+| `SRPDefaultUnlit`, or no tag | every rendering path and the 2D Renderer. Together with one of the two above the object is drawn twice |
+| `UniversalGBuffer` | Deferred and Deferred+, lit later by URP's light loop |
+| `ShadowCaster` | shadow maps |
+| `DepthOnly` | depth prepass and depth priming |
+| `DepthNormals`, `DepthNormalsOnly` | prepass with normals. Deferred draws only `DepthNormalsOnly` there |
+| `MotionVectors`, `XRMotionVectors` | object motion for TAA, motion blur, Application SpaceWarp |
+| `Meta` | light baking |
+| `Universal2D`, `NormalsRendering` | 2D Renderer: color and light normals |
 
-Share alpha/deformation functions in HLSLINCLUDE or includes instead of maintaining slightly different copies. For Graph, connect deformation to Vertex Position and inspect generated passes; custom code depending on time, buffers or global properties still needs a previous-frame policy. A shadow can follow geometry while its normal/velocity data remains wrong.
+**Toon or other own lighting in a Deferred renderer**: tag the color pass `UniversalForwardOnly` and add `DepthNormalsOnly`, `DepthOnly` and `ShadowCaster`. The object is then lit forward, beside the deferred ones. A G-buffer pass cannot carry a custom light response.
 
-URP `UsePass` can reuse a compatible pass only if its property names, constant-buffer layout, clipping and deformation assumptions agree. A generic Lit ShadowCaster is not a correct shadow for a custom waving/dissolving surface. Adapt the versioned target template when those assumptions differ.
+**Same shape in every pass.** Position and `clip()` must give identical results in color, shadow, depth, normals and motion; share the functions in `HLSLINCLUDE`. A `UsePass` of URP Lit's shadow on a waving or dissolving surface casts the undeformed shadow. Shadow vertex:
 
-Render queues schedule draws; ZWrite/ZTest/Blend/Cull/Stencil configure how they affect buffers. Transparent depth writes are an effect-specific choice and can change sorting/intersection results. Stencil bits may be reserved by the renderer; use its documented masks, not every value from the storage type's full range.
+```hlsl
+float3 biased = ApplyShadowBias(positionWS, normalWS, lightDirectionWS); // Shadows.hlsl
+output.positionCS = ApplyShadowClamping(TransformWorldToHClip(biased));
+```
 
-Verify with a receiving plane, a depth/normal debug view, moving camera/object and clipping extremes. Use Frame Debugger to confirm actual pass selection and feature order; a successful color screenshot alone cannot establish companion-pass correctness.
+**Motion of an animated vertex.** Graph: Graph Settings > Additional Motion Vectors = Time-Based when the movement depends only on the Time node, Custom when a script drives it. HLSL: compute the offset a second time with `_LastTimeParameters.x` instead of `_Time.y`, transform it with `UNITY_PREV_MATRIX_M` and `_PrevViewProjMatrix`; values set by script need a second property with last frame's value. URP writes no motion for transparent materials.
 
-Sources: [ShaderLab pass reference](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/reference/sl-reference/sl-sub-shader-pass), [URP shader implementations](https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/Shaders).
+**Queue decides what a shader can read.** Up to 2500 (Geometry 2000, AlphaTest 2450) URP draws the object as opaque; above it (Transparent 3000) after the skybox and the copy of the opaque color. A shader that samples Scene Color or Scene Depth belongs in the Transparent queue, and other transparent objects are missing in both textures. The queue sets no `Blend` or `ZWrite`; set all three: [transparency](../shader-techniques/transparency.md).
+
+**Stencil.** Bits 0 to 3 are free: `Ref` 1 to 15 with `ReadMask 15` and `WriteMask 15`. Bits 4 to 7 belong to the deferred renderer, which also overwrites the stencil settings of opaque materials; use Forward or Forward+ for stencil effects. uGUI masks need the stencil properties of the [Canvas contract](ui-canvas.md).
+
+**Check** in the Frame Debugger that the object appears in the shadow map, the depth prepass and the color pass, and that its shadow has the deformed or cut shape.
+
+Sources: URP `Runtime/UniversalRenderer.cs`, `Runtime/StencilUsage.cs`, `Shaders/Lit.shader`; Manual `urp/features/motion-vectors-shader-support`.
