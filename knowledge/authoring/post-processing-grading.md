@@ -21,7 +21,7 @@ if (volume.profile.TryGet(out Vignette vignette))
 - For flashes and fades (damage, underwater), animate `volume.weight` of a dedicated Volume instead of changing many parameters.
 
 **LUT color grading**
-1. URP Asset > Post-processing: Grading Mode, **LUT Size** 32 (1024x32 strip) or 16 (256x16). Use one size project-wide: Volumes blend LUTs only if sizes match.
+1. URP Asset > Post-processing: Grading Mode, **LUT Size** 32 (1024x32 strip) or 16 (256x16). A Lookup Texture must match it (else it is off) and snaps between Volumes.
 2. Screenshot the scene, grade it in Photoshop, Krita or similar using only global color adjustment layers (curves, levels, gradient map, hue/saturation); blur or local edits cannot live in a LUT.
 3. Copy those adjustment layers onto the neutral LUT image of the same size (Photoshop: Duplicate Layer); save as PNG.
 4. Import: **sRGB (Color Texture) off**, Compression None, no mipmaps.

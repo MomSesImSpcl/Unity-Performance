@@ -24,6 +24,33 @@
   fixtures, a real masked/fading Canvas sample and untested device/production paths.
   Source inventory records retrieval separately from inspection and licensing.
 
+## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
+
+- 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
+  GTX 1080 Ti). Four new topics: `jobs-burst-dots/ecs-library-choice.md` (Entities `IJobEntity` against Arch),
+  `jobs-burst-dots/ecs-bulk-changes.md` (spawning and destroying many entities; the EntityCommandBuffer rules
+  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (a Lua
+  engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
+  (BurstTriangulator, quadratic refinement).
+- New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
+  ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
+  time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),
+  `ICollisionEventsJob`, chunk culling.
+- Package catalog: descriptions checked against the 6.7 docs and the bundled `package.json` files, two packages
+  added (AI Assistant, Player Accounts), four replacement rows (HDRP, Advertisement Legacy, Cloud Diagnostics,
+  Economy), and where to find an installed package's offline docs.
+
+## Thirtieth follow-up: post-processing and full-screen effects
+
+- 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
+  the top index): review checklist, pass architecture, the URP 17.7 post pipeline, custom Render Graph effects,
+  CPU side, bandwidth and formats, blur and resampling filters, half resolution, compute or fragment, bloom,
+  depth of field and motion blur, per-pixel effects, screen-space effects, temporal AA and upscaling, grading,
+  platforms, diagnosis. A prompt route opens the checklist and architecture topics. Effect costs measured on one
+  desktop GPU carry their rig; the rest is source-read or cited. Existing post, SSAO, Render Graph, URP settings,
+  warm-up and stripping lines corrected from the 17.7 source.
 
 ## Twenty-ninth follow-up: knowledge and helper search
 

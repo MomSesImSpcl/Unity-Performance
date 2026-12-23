@@ -314,6 +314,8 @@ if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) 
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' }).includes('platforms/xr')) errors.push('prompt-route: a game quest opened XR topics');
+for (const [i, prompt] of ['Implement an efficient mobile bloom effect', 'Create a bandwidth-efficient background blur', 'Choose an appropriate format for an HDR intermediate', 'Optimize a temporal effect without excessive ghosting'].entries())
+  if (!runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-postfx${i}`, prompt }).includes('postfx-review-checklist.md')) errors.push(`prompt-route: no post-processing topics for "${prompt}"`);
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add footstep sounds' }).includes('audio-profiler-memory.md')) errors.push('prompt-route: no audio topics for a sound request');
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');

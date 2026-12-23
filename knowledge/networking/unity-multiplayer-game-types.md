@@ -4,7 +4,7 @@ Library-agnostic rules stay in [tick, bandwidth, interest](tick-bandwidth-intere
 
 ### Delivery mode
 
-- Unity Transport supports reliable and unreliable delivery. Choose per data type: reliable for state that must arrive, unreliable where occasional loss is acceptable.
+- Unity Transport supports reliable and unreliable delivery. Choose per data type: reliable for state that must arrive, unreliable where occasional loss is acceptable. On servers size `receiveQueueCapacity` above the packets expected per update: with the default 512 a server took only 256 of 320 packets per tick, without an error or warning, and all of them with 2,048 (Unity Transport 6.7.0, 6000.7.1f1; cause not isolated).
 
 ### Per game type
 

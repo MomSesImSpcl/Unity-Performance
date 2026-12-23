@@ -22,7 +22,8 @@ Pooling acceptance: warm-up (fill during loading; on 2022.3.20+ use bulk `Object
 
 `ObjectPool<T>` details:
 
-- **Double release check** (Editor only): `collectionCheck: true` throws when an object already in the pool is released again, scanning the pool on every `Release`. No player CoreModule, development or release, contains the check, so it costs and catches nothing in players; add an own debug-only check if players must detect double releases.
+- **The pick, measured** (6000.7.1f1 IL2CPP Master, i7-5930K): `ObjectPool<T>` and a hand `Stack<T>` tie at 19-40 ns per get and release. For GameObjects `SetActive` over the hierarchy decides (0.65 µs with 1 child, 1.1 µs with 10, 5.4 µs with 100), so keep pooled hierarchies small instead of tuning the pool.
+- **Double release check** (Editor only): `collectionCheck: true` throws when an object already in the pool is released again, scanning the pool on every `Release`. No player CoreModule, development or release, contains the check, so it costs and catches nothing in players (6000.7.1f1 Mono and IL2CPP players hand an object released twice to two callers without an exception); add an own debug-only check if players must detect double releases.
 - **Self-releasing objects**: `createFunc` hands the new object its pool (`var b = Instantiate(bulletPrefab); b.Pool = _pool; return b;`, with the field typed `IObjectPool<Bullet>`); the object calls `Pool.Release(this)` when done, instead of searching for its owner.
 - **`actionOnDestroy`** runs when a `Release` would exceed `maxSize` (and on `Clear`/`Dispose`); destroy the GameObject there, or the surplus leaks.
 - **Release at every opportunity**: return an object as soon as it can't be seen or matter (off-screen, hidden behind an explosion), not only at the end of its natural life.

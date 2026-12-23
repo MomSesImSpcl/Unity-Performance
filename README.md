@@ -85,9 +85,9 @@ distinguish construction guidance from compile, visual and device acceptance.
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 6 optional, one line each (2.7 KB)
+knowledge/INDEX.md               top index: 19 categories + 7 optional, one line each (2.7 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.93 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.97 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/guides/                step-by-step project guides, on request only
@@ -109,10 +109,11 @@ Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
 
 ### Optional content
 
-Six categories serve only some projects or tasks: `2d`, `platforms` (open
+Seven categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
-compute and GPU execution), `authoring` and `packages`.
+compute and GPU execution), `post-processing` (full-screen effects),
+`authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run

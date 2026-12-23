@@ -27,11 +27,10 @@ Optional, only when the task is about them:
 - [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [shaders](shaders/INDEX.md): HLSL, ShaderLab, compute, GPU architecture, Shader Graph cost; shader or GPU work only
-- [shader-authoring](shader-authoring/INDEX.md): creation, Graph/HLSL, renderer integration
-- [shader-techniques](shader-techniques/INDEX.md): composable math and visual building blocks
-- [shader-recipes](shader-recipes/INDEX.md): materials, environments, VFX, sprites, cards, UI
-- [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
+- Shader creation: [shader-recipes](shader-recipes/INDEX.md) (effects and materials by name), [shader-techniques](shader-techniques/INDEX.md) (building blocks), [shader-authoring](shader-authoring/INDEX.md) (setup, code templates)
+- [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; embedded scripting; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
 - [packages](packages/INDEX.md): Unity packages; check before new systems
+- [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.
