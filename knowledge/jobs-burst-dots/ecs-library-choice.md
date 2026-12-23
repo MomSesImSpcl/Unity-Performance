@@ -14,7 +14,7 @@ Entities leads at 10,000 entities on both backends and at 100,000 on IL2CPP; the
 
 - **Fixed data without structural changes, on the hottest path**: the hand-written job over `NativeArray`s takes 12-23% less time than Entities.
 - **Keep the job plain**: `[EntityIndexInQuery]` together with a per-entity `if` took up to 2x as long on IL2CPP (68.1 against 34.7 µs at 100,000).
-- **One thread at 1,000,000 entities**: libraries that hand out whole chunk spans led on IL2CPP (2.6 ms against 4.0 ms for `IJobEntity.Run`): schedule in parallel at that size.
+- **One thread at 1,000,000 entities**: a managed loop over whole chunk spans led (Barrage 0.0.3: 2.6-2.7 ms against 4.0-4.1 ms for `IJobEntity.Run`): schedule in parallel at that size.
 - **Structural changes** (per entity, at 10,000): Entities is fastest for batches (create 7.0-9.0 ns, add a tag by query 1.6 ns); one-by-one add, remove and destroy are 1.4-2x faster in Arch on IL2CPP and 5.8-7.6x on CoreCLR. In Entities change whole queries or toggle [enableable components](ecs-chunk-design.md).
 - **[Arch](https://github.com/genaray/Arch) (Apache-2.0) instead** only where Burst or source generators are not an option (it needs neither), or where one-by-one structural changes dominate and cannot be batched. Its component storage is managed arrays on the GC heap.
 - **Arch.Unity's Burst chunk jobs do not close the gap**: 0.2.0 fails the Burst build on 6.7 (BC1045) without a patch, and scheduling costs 1.2-3.8 µs per chunk on IL2CPP, 0.5-1.0 µs on CoreCLR.
