@@ -27,7 +27,7 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 - Verify: Player.log after quitting a Development player with the feature and an empty material field.
 - Evidence: E4 (runtime: IL2CPP Development player on the rig, `templateMat=null` logged at start, exception and stack in `<scratchpad>/pp/out/chk.player.log` at quit; source L36-37, L68-72)
 - Sources: URP `Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt` L28-37, L68-72
-- Overlaps: bug-reports.md C1 (open) -> confirmed. Draft report text at the end of this file. Repro project scaffolded, not yet opened or verified: `<scratchpad>/pp/r22` (fresh project files: the two templates, `Assets/Editor/ReproSetup.cs` menu Repro > Setup and Build Player, `Assets/README.txt`); not copied to `<Bug Repros>\` because it is unverified.
+- Overlaps: bug-reports.md C1 (open) -> confirmed. Repro project `Bug Repros/22-urp-post-template-dispose-nre` verified 2026-12-23: fresh project, CoreCLR Development player, same exception and stack at quit (`<scratchpad>/pp/out/r22.player.log`).
 
 ### PRB-F02: C4 confirmed (small): Kawase bloom jumps between Scatter 0.998 and 0.999 because the blend uses the remapped Scatter
 - Topics: bloom-blur, unity-compat
@@ -43,15 +43,15 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 
 ### PRB-F03: C5 found inverted: Bokeh DoF keys its kernel cache on `VolumeComponent.GetHashCode()`, which no longer hashes parameters, so blade changes at runtime are ignored
 - Topics: dof, unity-compat
-- Claim: `depthOfField.GetHashCode()` on the DoF component stays the same over 10 static frames and after Blade Count changes from 5 to 8 (logged in both `chk` runs), so the pass's cache key never changes: the kernel is not rebuilt every frame (URR-F39's worry) but never, until the Bokeh max radius (frame height) or aspect changes. The image check is inconclusive: the same captures also show no difference between DoF off and DoF on (`C5b` line), so DoF itself was not visible in those screenshots (see open questions).
+- Claim: `depthOfField.GetHashCode()` on the DoF component stays the same over 10 static frames and after Blade Count changes from 5 to 8 (logged in both `chk` runs), so the pass's cache key never changes: the kernel is not rebuilt every frame (URR-F39's worry) but never, until the Bokeh max radius (frame height) or aspect changes. The first image check was inconclusive because its settings blur nothing (PRB-F10); the repro project shows it (Overlaps line).
 - Mechanism: `DepthOfFieldBokehProcessPass` compares `depthOfField.GetHashCode()` with `m_BokehHash`. Core 17.7 moved the parameter hash to `VolumeComponent.GetStateHash()` (its doc says to use `object.GetHashCode` for stable keys), so `GetHashCode` is the object identity of the stack component: constant for the life of the stack.
 - Conditions: Blade Count, Blade Curvature and Blade Rotation edits after the first Bokeh frame (Volume blending, scripted changes, Inspector edits in Play mode) take effect only after a resolution or aspect change.
 - Applies to: URP; all GPUs and APIs.
 - Unity 6.7: built in (Depth of Field Bokeh, 17.7.0); fix: `depthOfField.GetStateHash()`.
 - Verify: screenshot before and after a blade change; then change Render Scale and back, which rebuilds the kernel.
-- Evidence: E4 (source read; runtime hash check on the rig, `chk` and `chk_b2` runs, logs `<scratchpad>/pp/out/chk.txt`, `chk_b2.txt`). Repro project scaffolded but not yet opened or verified: `<scratchpad>/pp/r23` (fresh project files, CoreCLR Development build, `-autotest` logs DoF off vs on and blade 3 vs 9 before and after a window resize).
+- Evidence: E4 (source read; runtime hash check on the rig, `chk` and `chk_b2` runs, logs `<scratchpad>/pp/out/chk.txt`, `chk_b2.txt`; image check in the repro project, CoreCLR Development player).
 - Sources: URP `Runtime/Passes/PostProcess/DepthOfFieldBokehProcessPass.cs` L15, L95-110; core `Runtime/Volume/VolumeComponent.cs` L345-362
-- Overlaps: bug-reports.md C5 (open; it suspected a rebuild every frame) -> the opposite defect; confirmed by source and hash, image proof pending (r23).
+- Overlaps: bug-reports.md C5 (open; it suspected a rebuild every frame) -> the opposite defect, confirmed visibly 2026-12-23 with `Bug Repros/23-urp-bokeh-blade-change-ignored` (fresh project, CoreCLR Development player, 960x540, focus 1 m, 150 mm, f/1): 3 to 9 blades changes 0 of 518,400 pixels, after a window resize 40,943; the same resize at 3 blades changes 0. Log `<scratchpad>/pp/out/r23.player.log`, images `<scratchpad>/pp/r23/Builds/blades*.png`.
 
 ### PRB-F04: no per-frame managed allocation from post-processing with Bloom and DoF on
 - Topics: cpu, measurement
@@ -233,35 +233,6 @@ so 1440p and 4K internal resolutions use a 1920x1080 borderless window (`-popupw
 ## Discovered sources
 - none
 
-## Bug report drafts (for the coordinator to move to bug-reports.md)
+## Bug report drafts
 
-### Draft: URP post-processing template feature throws NullReferenceException in Dispose (C1)
-Package: Universal RP 17.7.0 (Unity 6000.7.1f1). File: `Editor/RendererFeatures/NewPostProcessRendererFeature.cs.txt`.
-A renderer feature created from Create > Scripting > URP Post-process Volume Scripts builds its pass only when the
-material is set (`if (m_Material) m_FullScreenPass = new CustomPostRenderPass(...)`), but `Dispose(bool)` calls
-`m_FullScreenPass.Dispose()` unconditionally. With the material field empty in a build, every pipeline teardown
-(player quit, URP Asset switch, renderer data change) logs NullReferenceException at
-`<Feature>.Dispose(Boolean)` <- `ScriptableRendererFeature.Dispose()` <- `ScriptableRenderer.Dispose()` <-
-`UniversalRenderPipelineAsset.DestroyRenderers()` <- `OnDisable()`. The Editor hides it because `Create()` refills an
-empty field from `FullscreenInvertColors.mat`. Expected: no exception. Fix: `m_FullScreenPass?.Dispose();`.
-Repro: `<scratchpad>/pp/r22` (to become `<Bug Repros>\22-urp-post-template-dispose-nre` once verified).
-
-### Draft: Bokeh Depth of Field ignores blade settings changes at runtime (C5)
-Package: Universal RP 17.7.0 with core 17.7.0. `DepthOfFieldBokehProcessPass.RecordRenderGraph` rebuilds the bokeh
-kernel only when `depthOfField.GetHashCode()`, the max radius or the aspect changes. Core 17.7 moved the parameter
-hash to `VolumeComponent.GetStateHash()`; `GetHashCode()` is now the object identity of the volume stack component,
-so Blade Count, Blade Curvature and Blade Rotation changes after the first Bokeh frame (scripted, blended or edited in
-Play mode) are ignored until the frame height or aspect changes. Expected: the kernel follows the settings. Fix: key on
-`depthOfField.GetStateHash()`. Repro: `<scratchpad>/pp/r23` (to become `23-urp-bokeh-blade-change-ignored` once verified).
-
-### Draft: Kawase bloom blend uses the remapped Scatter (C4)
-Package: Universal RP 17.7.0, `Shaders/PostProcessing/Bloom.shader` `FragKawase`: the centre-tap blend is gated by
-`KawaseScatter < 0.999` but lerps by `Scatter` (`lerp(0.05, 0.95, scatter)`) instead of `KawaseScatter`, so the
-blend range is 0.05-0.95 and the image jumps between Scatter 0.998 and 0.999 (mean 0.19-0.20, max 4 levels in 8-bit;
-neighbouring steps 0.05). Low impact. Fix: lerp by `KawaseScatter`.
-
-### Draft: TemporalAA.hlsl `else` without `#` (C3)
-Package: Universal RP 17.7.0, `Shaders/PostProcessing/TemporalAA.hlsl` L13-19: inside `#if UNITY_NO_LINEAR_COLORSPACE`
-the line `else` lacks `#`. Wherever that built-in define is set, the include fails ("syntax error: unexpected token
-'else'" on D3D; Vulkan vertex too) and `TAA_GAMMA_SPACE_POST` is redefined to 0. Gamma color space on D3D12/Vulkan does
-not set the define, so most projects never see it. Fix: `#else`.
+Moved to `../bug-reports.md` (C1-C6).
