@@ -1,23 +1,28 @@
-# Diagnose shader integration and platform differences
+# Works here, not there: UI, build, renderer, device
 
-Unity 6.7. Reproduce in the actual renderer/camera/UI/Player path, then narrow the first missing contract. [Surface diagnostics](troubleshoot-surface.md), [validation](validation.md).
+Unity 6.7 / URP 17.7. Open when the same shader is right in one place and wrong in another. Wrong everywhere: [surface](troubleshoot-surface.md).
 
-| Symptom | Diagnostic and corrective route |
-| --- | --- |
-| Editor works, Player fails | Check included shader/keyword variants, asset references and initialization order; Shader.Find success in Editor does not include that shader in a build |
-| Desktop works, device fails | Check API, shader model/features, texture/render-target formats, precision and compiler messages on that device; provide a supported fallback |
-| Forward works, Forward+ fails | Inspect light-loop/cluster keywords and additional-light path in the installed URP version; custom lighting needs the correct path, not a copied old keyword name |
-| URP 3D works, 2D fails | Verify Sprite target, 2D light/mask/normal bindings and active renderer; 3D lighting/depth sources are not a 2D contract |
-| Depth/scene color absent | Request the actual resource and check injection time/camera; transparent objects may be missing from opaque color/depth |
-| Refraction samples wrong region | Display source UV/corners, check view/screen spaces, scale/bias, render-target orientation and stereo macros; [screen mapping](../shader-techniques/screen-mapping.md) |
-| Shadows/depth/motion disagree | Confirm selected passes and shared cutout/deformation; external animated globals need previous state for velocity |
-| UI ignores tint/fade/mask | Verify Canvas vs UI Toolkit target, vertex/render-type color/alpha, stencil/clip and material-modifier lifecycle; test a real hierarchy |
-| UI Toolkit text becomes distorted | Restrict image/background math to its Render Type Branch and preserve font/default branches; element texture may be a font atlas |
-| Sprite atlas leaks or animation shifts | Inspect actual packed UV/trim/rotation, filtering and changed frame metadata; a whole-texture Clamp sampler cannot isolate a sprite |
-| Parameter changes have no effect | Check exact property reference/type, live assigned instance, runtime keyword variant and another system resetting it; UI may render a modified material |
-| XR/dynamic resolution breaks | Check each eye, source texture/viewport size and pipeline helpers; monitor bounds/geometry and avoid mono screen assumptions |
-| Buffer output corrupt | Compare CPU/HLSL layout, counts, bounds, format and synchronization; use the [existing buffer contract](../shaders/gpu-memory-layout.md) |
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Right in the Editor, wrong or missing in the build | keyword variant or shader stripped | reference the material from a scene or `Resources`; Multi Compile for keywords that only scripts set; Always Included Shaders for `Shader.Find` |
+| Tint or fade applied twice (too dark, fades too fast) | graph multiplies by Vertex Color although Canvas and Sprite targets do it | remove the Multiply, or turn on Graph Settings > Disable Color Tint |
+| UI ignores fade, Mask or scroll view | not a Canvas shader | [Canvas contract](ui-canvas.md) |
+| UI value does not change under a Mask | Mask renders a copy of the material | set values through `IMaterialModifier`: `UiEffectSize.SetFloat` |
+| UI Toolkit: children or text show the effect | `-unity-material` is inherited; text input connected | `-unity-material: none` on the children; [Render Type Branch](ui-toolkit.md) |
+| Script changes nothing | wrong Reference name, another material instance, or property block and Animator override it | `material.HasProperty`; [runtime control](runtime-control.md) |
+| All objects change together | shared material written | `new Material` per object |
+| Effect sits differently on each sprite | atlas UV used directly | [atlas UV](../shader-techniques/atlas-uv.md) |
+| Sprite black in 2D | Sprite Lit without a Light 2D, or a 3D Lit shader in the 2D Renderer | [sprites](sprites-atlases.md) |
+| Additional lights missing in Forward+ or Deferred+ | no cluster keyword or no light loop macro | `#pragma multi_compile _ _CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN`: [lighting](custom-lighting.md). The old name `_FORWARD_PLUS` still works with a warning |
+| Object missing or unlit in Deferred | own lighting under the tag `UniversalForward` | tag `UniversalForwardOnly` and a DepthNormalsOnly pass |
+| Scene Color gray, Scene Depth empty | Opaque Texture or Depth Texture off, in this Quality level's URP Asset | turn on; the material must be in the Transparent queue |
+| Transparent objects missing in refraction | Scene Color is copied before them | expected; draw them later or fake it |
+| No glow in the build or on one camera | HDR off, Post Processing off on the camera, no Bloom override | check all three |
+| Different look on the phone | `half` overflow above 65504 or too coarse for UV × large number, other compression | `float` for UV, time, position; test the texture format |
+| One eye wrong in VR | full-screen or screen UV without stereo macros | `UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX`, `SAMPLE_TEXTURE2D_X`: [XR](../platforms/xr-shaders.md) |
+| Picture upside down in a render texture | flipped projection on Direct3D, Metal, Vulkan | use `GetNormalizedScreenSpaceUV`, not own math |
+| Ghosting behind waving objects with TAA or motion blur | no motion vectors for the vertex movement | Additional Motion Vectors > Time Based, or a MotionVectors [pass](passes.md) |
 
-Use Frame Debugger for pass/resource order, shader messages for compilation and targeted intermediate outputs for data. Do not infer platform or UI acceptance from successful import, assigned properties, a nonzero mesh count or pixels changing somewhere in the frame.
+**Which pass or material is really drawn?** Window > Analysis > Frame Debugger: select the draw call; it names shader, pass, keywords, blend state and textures. For the build: Project Settings > Player > Other Settings > Strict shader variant matching logs a missing variant and shows it in magenta.
 
-Sources: [Shader feature support](../shaders/unity-shader-features.md), [UGUI samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-UGUI-Shaders.html), [UI Shader Graph](https://docs.unity.com/en-us/engine/6000.7/manual/uitoolkits/uielements/uie-uss/ui-shader-graph/introduction-to).
+Sources: URP `Core.hlsl`, `RealtimeLights.hlsl`, `CanvasPass.hlsl`; Manual `class-PlayerSettingsAndroid`.

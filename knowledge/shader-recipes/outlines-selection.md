@@ -1,23 +1,50 @@
-# SRA-19: Outlines, selection and X-ray visibility
+# Outlines, selection and X-ray
 
-Follow [conventions](conventions.md). Choose the geometry/data source rather than treating all outlines as one shader. [Sprite silhouettes](sprite-outlines.md) use a different local/atlas sampling path.
+Unity 6.7 / URP 17.7. Open for ink lines, a highlight around the picked object, silhouettes behind walls. [Sprite outlines](sprite-outlines.md) and [toon light](toon.md) are separate.
 
-| Route | Contract and reconstruction |
+| Look | Route |
 | --- | --- |
-| Inverted hull | Extra pass/renderer: front culling, expand along chosen smooth normals; object/world width changes with distance |
-| Clip/screen extrusion | Project a valid normal/tangent direction, normalize in screen units, offset clip XY by pixelWidth*2/viewport*clipW; handle degenerate projections |
-| Screen edges | Depth/normal/color source → neighborhood differences → threshold/smooth mask → composite outline |
-| Selected object mask | Render selected geometry into owned mask/ID/depth → dilate/edge → composite with explicit visible/occluded policy |
-| X-ray | Own selected-object pass with deliberate ZTest against scene and mask/depth; limit effect to intended occluded regions |
+| Outline on some objects | second pass or material: back faces pushed outward |
+| Ink lines on everything | one full-screen pass on depth and normals |
+| Thick outline around the selected object, also behind walls | mask of the object, then a full-screen pass |
+| Colored silhouette behind walls | Renderer Feature Render Objects |
 
-**Graph:** geometry route adds converted normal offset in Vertex Position and sets supported culling/depth; screen route uses Fullscreen target, offsets neighbor UV by actual input texel size, compares decoded depth/normals, then Lerp scene/outlineColor. A renderer feature/custom pass is needed when the target cannot express the extra draw/data source. [Integration](../shader-authoring/fullscreen.md).
+**1. Pushed-out back faces.** HLSL: pass Outline of UrpToon in [templates](../shader-authoring/templates.md), constant pixel width. Graph: Unlit, Render Face **Back**, Position = Position (Object) + Normal × 0.02, as second material. 2 to 3 pixels, 4 for selection. Gaps at hard edges: store smoothed normals in a UV channel and push along those. Depth Priming off.
 
-**HLSL edge example:** `edge=max(abs(depthR-depthL),abs(depthU-depthD))`; use linear depth and distance-aware thresholds when the width/contrast must be stable. Normal edges compare vectors in one space. Color edges also detect painted texture detail. Sobel/Roberts neighborhood shape changes the result. Depth/normal silhouettes cannot distinguish every object without IDs.
+**2. Ink lines on the whole screen.** Shipped graph `PostProcessEdgeDetection`, sample Production Ready Shaders (Edge Thickness 2, Depth Step 0.01, Normal Step 0.2), in a **Full Screen Pass Renderer Feature**, Requirements Depth and Normal, Before Rendering Post Processing. HLSL body for the full-screen template:
 
-**Controls:** `_OutlineColor`, `_WidthPixels` >=0, `_DepthThreshold` positive matching units, `_NormalThreshold` [0,2] dot/difference convention, selected ID/mask. Artistic start: 2 px outline, tune at actual resolution. Runtime owns selection membership and masks; stencil must reserve bits with other passes/cards.
+```hlsl
+// include DeclareDepthTexture.hlsl and DeclareNormalsTexture.hlsl of the URP ShaderLibrary
+float Eye(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
+float Edge(float2 uv, float2 px)                                         // px = width / _ScreenParams.xy, width 1 to 2
+{
+    float2 a = uv + px * 0.5, b = uv - px * 0.5, c = uv + px * float2(0.5, -0.5), d = uv - px * float2(0.5, -0.5);
+    float4 e = float4(Eye(a), Eye(b), Eye(c), Eye(d));
+    float depth  = length(e.xz - e.yw) / min(min(e.x, e.y), min(e.z, e.w));   // relative: same line near and far
+    float normal = length(float2(distance(SampleSceneNormals(a), SampleSceneNormals(b)),
+                                 distance(SampleSceneNormals(c), SampleSceneNormals(d))));
+    return max(smoothstep(0.05, 0.1, depth), smoothstep(0.4, 0.6, normal));
+}
+```
 
-Low route: hull with authored smooth extrusion normals; richer: ID/depth-aware screen outline, occlusion styling and stable anti-aliasing. Hard-normal hulls crack; smoothing extrusion data or topology addresses the cause. Lines changing width with distance indicate world-width extrusion. Transparent/missing-depth objects need a separate source.
+`col = lerp(scene, ink, Edge(uv, px))`. Floors at a flat angle turn black: raise 0.05 and leave the work to the normals.
 
-Verify overlapping selected objects, hard edges, thin meshes, camera distance, MSAA/TAA, dynamic resolution and both XR eyes. X-ray/highlight behavior should respect the game's intended visibility design. [Existing render-state guidance](../shaders/shaderlab-render-state.md).
+**3. Selection outline**
+1. Renderer Feature: draw the selected renderers white (Unlit) into an own R8 texture of the screen size. Without depth test the outline shows through walls.
+2. Full-screen pass: `m` = mask at the pixel, `g` = largest mask in 8 directions at the width (3 to 5 pixels) and at half of it.
+3. `outline = saturate(g - m)` in the accent color, HDR 1 to 1.5; add `m * 0.08` inside.
 
-Sources: [Daniel Ilett fullscreen outlines](https://danielilett.com/2023-03-21-tut7-1-fullscreen-outlines/), [existing outline recipe](../authoring/shaders-recipes.md).
+Skeleton: [Renderer Features](../authoring/shaders-urp-features.md). If walls may hide it, route 1 as a second material is enough. HDRP ships `HighlightFullscreen` in Fullscreen Samples.
+
+**4. Silhouette behind walls** (Render Objects, no code)
+1. Layer `Hero`; remove it from the renderer's Opaque Layer Mask.
+2. Render Objects A: Event AfterRenderingOpaques, layer Hero, Overrides: Material = flat Unlit color, Depth Test **Greater**, Write Depth off.
+3. Render Objects B below A: same layer, no overrides. In the other order the arm shows through the chest.
+
+Dotted version: sample URP Package Samples, OcclusionEffect (`Dither_Graph`).
+
+**Colors**: one meaning each, such as selected = warm yellow, enemy = red, ally = blue; hover 60 % of the selected width.
+
+**What goes wrong**: transparent objects have no line (no depth or normals: route 3); lines flicker (inject before post-processing so that anti-aliasing smooths them).
+
+Sources: Shader Graph 17.7 `PostProcessEdgeDetection`; URP 17.7 `RenderObjects.cs`.

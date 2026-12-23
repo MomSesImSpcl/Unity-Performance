@@ -1,23 +1,42 @@
-# Coordinate spaces, normals and depth
+# Which coordinates for a pattern, and how to convert
 
-Unity 6.7. Name intermediate values by space (`positionWS`, `viewTS`, `screenUV`). Convert once at an explicit boundary; adding values from different spaces does not become valid because their dimensions match.
+Unity 6.7 / URP 17.7. Open when a pattern swims, stretches or sits on the wrong side, or when a direction is mixed up.
 
-| Space | Typical use / conversion |
-| --- | --- |
-| Object/local | Attached patterns, deformation, card-local masks; respect mesh pivot, scale and orientation |
-| World | Aligned terrain/weather/noise; HDRP camera-relative values may need `GetAbsolutePositionWS` for a stable absolute pattern |
-| View | Camera-aligned normals, depth and refraction offsets; directions have no translation |
-| Clip | Homogeneous vertex position; keep float4 until rasterization, use the pipeline transform helpers |
-| NDC/screen UV | Divide clip XY by W once, then apply the pipeline's convention/scale/stereo helpers; pixel SV_POSITION is already raster-space data |
-| Tangent | Normal maps, anisotropy and card foil; basis includes normal, tangent and handedness, including mirrored transform signs |
-| UV | Texture coordinates may be tiled or atlas subrects; they are not automatically sprite-local or aspect-correct |
+| The pattern should | Use | HLSL | Graph |
+| --- | --- | --- | --- |
+| follow the texture layout | UV | `input.uv` | UV |
+| stick to the object, no UVs needed | object position | `positionOS` passed to the fragment | Position, Space Object |
+| continue over neighboring objects | world position | `TransformObjectToWorld(positionOS)` | Position, Space Absolute World |
+| stay fixed on the screen | screen UV | `GetNormalizedScreenSpaceUV(positionCS)` | Screen Position, Default |
+| move when the object is tilted (foil, parallax) | view direction in tangent space | below | View Direction, Space Tangent |
+| react to distance | eye depth | `positionCS.w` (perspective) | Screen Position Raw, W |
 
-URP examples: `TransformObjectToHClip`, `TransformObjectToWorld`, `TransformWorldToView`, `GetVertexPositionInputs`, `GetVertexNormalInputs`. Use normal transforms for normals, direction transforms for directions. Under non-uniform scale a normal needs inverse-transpose handling; simply multiplying it like a position tilts highlights incorrectly. Normalize after interpolation/normal blending as required by the shading model.
+**Keep it undistorted**
+- Object position grows with the mesh, not with Transform scale. For a constant density multiply by the scale: `positionOS * float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), length(UNITY_MATRIX_M._m02_m12_m22))`; in a graph the Object node, Scale.
+- UV on a stretched quad: multiply x by width / height, then circles stay round.
+- Screen UV: multiply x by `_ScreenParams.x / _ScreenParams.y`.
+- Static batching merges meshes: object position and pivot are then those of the combined mesh. Turn batching off for the object, or use world position.
 
-Construct a tangent basis consistently and compare vectors in that basis. A flat card's tangent-space view direction changes as it tilts; a world-space view direction also changes with the card's global orientation. Choose intentionally. Graph **Main Light Direction** in inspected URP 17.7 returns the opposite sign of HLSL `GetMainLight().direction`; [lighting](custom-lighting.md) states the conversion.
+**Directions**: name every vector by its space (`normalWS`, `viewWS`, `viewTS`) and combine only equal endings.
 
-Raw scene depth is non-linear and API-dependent, often reversed-Z. Use the pipeline's `LinearEyeDepth`/world reconstruction helpers with its `_ZBufferParams` and inverse VP matrix. Orthographic cameras need their supported path too. Never subtract raw device depth from world Y. [Depth reconstruction](../shader-techniques/depth.md), [screen mapping](../shader-techniques/screen-mapping.md).
+```hlsl
+float3 normalWS = normalize(input.normalWS);            // TransformObjectToWorldNormal in the vertex function
+float3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS); // surface to camera
+float3 bitangentWS = cross(normalWS, input.tangentWS.xyz) * input.tangentWS.w;
+float3 viewTS = float3(dot(viewWS, input.tangentWS.xyz), dot(viewWS, bitangentWS), dot(viewWS, normalWS));
+```
 
-For all effects test perspective/orthographic, non-uniform and negative scale, camera motion, and the actual atlas/UI renderer. Existing [numerical constraints](../shaders/shader-numerics.md) cover large coordinates and degenerate normalization.
+- Normals use `TransformObjectToWorldNormal`, not the position matrix: with uneven scale the highlight tilts otherwise. Set `tangentWS.w` with `input.tangentOS.w * GetOddNegativeScale()`, else mirrored objects show dents instead of bumps.
+- Normalize again in the fragment function.
+- The graph node **Main Light Direction** points from the light to the surface: Negate it before the Dot Product. HLSL `GetMainLight().direction` already points to the light.
+- A card facing the camera has `viewTS.xy` near 0. `viewTS.xy / viewTS.z` is the slope that [card foil](../shader-recipes/card-foil.md) and [parallax](../shader-techniques/parallax.md) use; limit it to about 1.
 
-Sources: [URP source](https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/ShaderLibrary), [SG Position](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Position-Node.html).
+**Clip position**: in the fragment function `SV_POSITION.xy` is already the pixel, `.w` the eye depth. Do not divide by w again. Depth textures are not linear: [depth](../shader-techniques/depth.md), [screen UV](../shader-techniques/screen-mapping.md).
+
+**HDRP**: world position is relative to the camera. Use `GetAbsolutePositionWS` or Absolute World, else patterns slide with the camera.
+
+**Large worlds**: some kilometers from the origin small patterns begin to jitter. Take `frac` of the coordinate before multiplying, or use object position. [Numerics](../shaders/shader-numerics.md).
+
+**Check**: return the coordinate as color, `half4(frac(p), 1)`. Smooth ramps that stick to the object are right; a jump at an edge is a seam.
+
+Sources: URP `SpaceTransforms.hlsl`, `ShaderVariablesFunctions.hlsl`; Shader Graph `Position-Node`, `Object-Node`, `MainLightDirectionNode.cs`.

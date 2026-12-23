@@ -5,7 +5,7 @@ Unity 6.7. For armor, vehicles, coins, tools. Painted metal on cards and UI: [go
 **In this order**
 1. **Lit** graph or `UrpLit.shader` ([templates](../shader-authoring/templates.md)), opaque, **Metallic 1**.
 2. Base Color from the node **Metal Reflectance** ([values](../shader-authoring/look-values.md)). No painted light in it.
-3. Give it something to reflect: a Reflection Probe or an HDRI sky with a bright window or strip **and** a dark floor. Even gray surroundings turn every metal into gray plastic. Flat floors: renderer feature **Screen Space Reflection** plus the Volume override of the same name.
+3. Give it something to reflect: a Reflection Probe or an HDRI sky with a bright window or strip **and** a dark floor. Even gray surroundings turn metal into plastic. Flat floors: renderer feature **Screen Space Reflection** plus the Volume override of the same name.
 4. Vary **Smoothness** by ±0.15 with noise of 4 to 6 patches per object width; leave the color alone.
 5. Bevel the edges in the model. Without a bevel there is no bright edge line.
 
@@ -50,10 +50,10 @@ baseColor = lerp(float3(0.30, 0.31, 0.33) * lerp(0.55, 1.15, grime), 0.62, cut);
 smoothness = lerp(lerp(0.42, 0.72, smoothstep(0.35, 0.6, grime)), 0.8, cut);
 ```
 
-More wear on edges: multiply `groups` by a baked curvature mask. Paint, rust, flakes: [coated materials](coated-materials.md).
+Worn edges: multiply `groups` by a baked curvature mask. Paint, rust, flakes: [coated materials](coated-materials.md).
 
 **What goes wrong**
-- Black: nothing to reflect, or the probe is not baked.
+- Black: nothing to reflect, or probe not baked.
 - Yellow plastic instead of gold: Metallic below 1, or light painted into the color.
 - Streaks flicker far away: thinner than a pixel; fade `s` or use a texture with mipmaps.
 

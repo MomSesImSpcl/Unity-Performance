@@ -32,10 +32,12 @@ Drive `_Amount` higher at edges, joints and below screws; pull streaks down with
 ```hlsl
 float2 p = uv * 20, cell = floor(p), f = frac(p) - 0.5;              // 20 bundles per object width
 bool warp = frac((cell.x + cell.y) / 4 + 0.001) < 0.5;
-float round = sqrt(saturate(1 - 3.6 * pow(warp ? f.x : f.y, 2)));    // each bundle is a small cylinder
-float3 G = warp ? B : T;                                             // fiber direction, world tangent frame
+float a = warp ? f.x : f.y;
+float bundle = sqrt(saturate(1 - 3.6 * a * a));                      // each bundle is a small cylinder
+float3 G = warp ? B : T;                                             // fiber direction (world tangents)
+N = normalize(N + (warp ? T : B) * a * 0.5);
 ```
-Base Color 0.02 to 0.04, Metallic 0, stretched highlight along `G` (F0 0.25, roughness 0.45, aniso 0.8) × `round` from [directional highlights](directional-highlights.md), then coat 1 / 0.97. A checker of two grays without the changing highlight looks like cloth.
+Base Color 0.02 to 0.04, Metallic 0, stretched highlight along `G` (F0 0.25, roughness 0.45, aniso 0.8) × `bundle` from [directional highlights](directional-highlights.md), then coat 1 / 0.97. A checker of two grays without the changing highlight looks like cloth.
 
 **What goes wrong**
 - Rust shines: smoothness map inverted, or Metallic 1 in the rust.

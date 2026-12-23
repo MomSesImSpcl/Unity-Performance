@@ -1,16 +1,47 @@
-# Reconstruct a Shader Graph deliberately
+# Build or describe a Shader Graph
 
-Unity 6.7 / Shader Graph 17.7. Select the [target](pipelines.md), then its Graph Settings: material model, surface, blend, render face, alpha clipping, depth and applicable stencil/pass overrides. Lit and Unlit have different Master Stack inputs.
+Unity 6.7 / Shader Graph 17.7. Open when the result is a graph, or when you explain one to the user node by node. Create it from a template (Create > Shader Graph > From Template), not from an empty graph: the template already has the right target, texture and tint. From a script: [editor assets](editor-assets.md).
 
-1. Define Blackboard properties with stable Reference names, types, units, defaults and useful artist ranges. Expose values needing material control; keep internal constants inside the graph. Use named categories for surface, motion, masks and quality.
-2. Supply vertex Position/Normal/Tangent only for deliberate geometry changes. Connect final object-space Position to the Vertex stack. A fragment-only offset changes a texture, not the silhouette or shadow geometry.
-3. Work in named groups: coordinates → sample/pattern → mask → shading → output. Record connections as `source.output → destination.input`, including coordinate modes and texture Type. For example `UV0 → Tiling And Offset.UV`, `Time.Time × _ScrollSpeed → Offset`, transformed UV → Sample Texture 2D.UV, RGB × tint → Base Color.
-4. For transparent Unlit, send the intended straight/premultiplied color and alpha to the target's matching blend configuration. For clipping, Alpha and Alpha Clip Threshold define visibility; use the same material logic in generated depth/shadow passes.
-5. For Lit, route albedo to Base Color, normal data through the correct normal interpretation, metallic/specular/smoothness to their intended blocks and glow to Emission. A numeric mask is linear data; a painted color is usually sRGB. [Material inputs](materials.md).
-6. Reuse [Sub Graphs/Custom Functions](subgraphs-functions.md), give them explicit input spaces/units, and check generated code for uncertain behavior. Preview lighting/resources differ from the actual scene.
+**Graph Settings** (Graph Inspector, URP)
 
-Precision is a graph/node contract, not an artistic quality slider. Read existing [precision](../shaders/hlsl-precision.md) when large coordinates, depth or small mask edges need it. Boolean properties, Branch nodes and keywords are distinct; [existing Graph semantics](../shaders/shader-graph-performance.md) explain them without requiring new optimization rules.
+| Setting | Typical |
+| --- | --- |
+| Material | Lit, Unlit, Decal, Sprite …, Canvas, UI, Fullscreen; can be changed later |
+| Surface Type | Opaque. Transparent shows Alpha and Blending Mode (Alpha, Premultiply, Additive, Multiply) |
+| Alpha Clipping | on for dissolve, leaves, fences; adds Alpha Clip Threshold |
+| Render Face | Both for cards, leaves, banners |
+| Override Depth | off. On to set Depth Test Always (visible through walls) or Write Depth on for a transparent shell |
+| Cast Shadows, Receive Shadows | off for glow and holograms |
+| Additional Motion Vectors | Time Based when the vertices move by Time |
+| Allow Material Override | on to choose surface and blend per material |
 
-Use the installed Node Reference and Feature Examples to inspect a node's actual ports and defaults. Graph asset JSON/record layouts are implementation details; author through the Editor or adapt a versioned template via supported asset/material APIs. [Generation](editor-assets.md).
+**Where results go**
+- Surface color: Base Color. In a Lit graph glow goes to **Emission** (HDR color × mask), never to Base Color. Unlit has no Emission: add the glow to Base Color.
+- Shape movement: Position (Object space) in the Vertex block. Its pass-through is Position node, Space Object. Correct the normal too: [vertex motion](../shader-techniques/vertex-deformation.md).
+- Normal map: Sample Texture 2D with **Type Normal** → Normal Strength → Normal (Tangent Space).
 
-Sources: [Shader Graph creation](https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/shaders/writing-custom/shader-graph), [Node Reference samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Node-Reference.html).
+**Properties**: set the Reference in Node Settings by hand (`_Dissolve`), it is what scripts use. Slider mode with range, HDR mode for glow colors. Group in Blackboard categories. For sprites and Canvas images the texture Reference must be `_MainTex`.
+
+**Describe a graph so that somebody can rebuild it**: one line per chain, with node names from the Create Node menu, port names and values.
+
+```text
+UV → Tiling And Offset (Tiling 4,4; Offset = Time × _Speed) → Gradient Noise (Scale 6) → A
+A, _Dissolve → Step (Edge = _Dissolve, In = A) → Alpha
+A - _Dissolve → Divide by _EdgeWidth → Saturate → One Minus → Multiply _EdgeColor → Emission
+```
+
+Then list Graph Settings, properties with default, and where the parts are connected in the Master Stack.
+
+**More than about 25 nodes of math**: write one [Custom Function or reflected node](subgraphs-functions.md); it is easier to check and to change.
+
+**Differences from the preview**: the node preview has no scene lights beyond a main light, no camera textures, no atlas and no UI tint. Scene Depth and Scene Color need Depth Texture and Opaque Texture in the URP Asset.
+
+**What goes wrong**
+- Change is not visible in the scene: Save Asset not pressed.
+- Pattern stands still in the Scene view: turn on Always Refresh in its effects menu.
+- Alpha has no effect: Surface Type Opaque and Alpha Clipping off.
+- Pink node: port types do not fit, or a Custom Function has an error; hover over the badge.
+
+Costs of nodes and keywords: [graph performance](../shaders/shader-graph-performance.md). Ready graphs: Package Manager > Shader Graph > Samples: Feature Examples, Production Ready Shaders, Node Reference (one graph per node).
+
+Sources: URP `UniversalTarget.cs`, `UniversalLitSubTarget.cs`; Shader Graph `Graph-Settings-Tab`, `Create-Node-Menu`.

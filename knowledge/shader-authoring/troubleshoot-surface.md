@@ -1,22 +1,31 @@
-# Diagnose a shader's visible surface
+# The shader looks wrong: symptom, cause, fix
 
-Unity 6.7. Isolate geometry/coordinates, sampling, masks and shading using temporary debug outputs. Keep a known-good material and a controlled camera/light alongside the effect. [Integration failures](troubleshoot-integration.md).
+Unity 6.7. Open for wrong color, shape or edges. The picture is technically right but looks poor: [render, look, fix](validation.md). Fault only in the UI, the build or on a device: [integration](troubleshoot-integration.md).
 
-| Symptom | Cause → diagnostic → correction |
-| --- | --- |
-| Pink | Unsupported target/pass or compile/import failure → inspect actual pipeline and shader messages → choose compatible target/includes; do not treat material reimport as a universal repair |
-| Black | Zero alpha/color, absent reflection/light, reversed normal, missing texture or invalid math → output constant color, then normals/masks → fix the first broken layer; metal needs reflected surroundings |
-| White | Saturation, wrong data/color import, emission/exposure or default texture → view unclamped intermediate and neutralize post effects → correct range/color space before reducing every value |
-| Stretched/swimming pattern | Wrong coordinates, aspect or transform → output UV/local/world grids while moving host/camera → choose stable space and explicit mapping |
-| Reversed highlights | Mixed spaces, normal convention, mirrored tangent basis or light sign → debug normals and a single known light → use matching normal/direction transforms and tangent handedness |
-| Hard-edge outline cracks | Split normals, insufficient geometry or varying scale → inspect mesh/normal extrusion → use authored smooth extrusion data or a screen-space method |
-| Outline disappears at sprite edge | Geometry/atlas region clips samples → use a contrasting neighboring sprite and show UV bounds → provide valid padding/geometry and sprite-local sample guards |
-| Dissolve flicker | Hard threshold, noisy mip/derivative discontinuity or depth disagreement → show mask/distance and inspect companion passes → antialias the threshold and share clipping logic |
-| Transparent sorting/intersection | Queue, depth write, multi-shell sorting or missing scene data → isolate draw order/depth → change representation/compositing contract rather than blindly adding passes |
-| Procedural shimmer | Subpixel frequencies, discontinuous UV derivatives or long/large float coordinates → change distance/time and inspect grid → filter/bake where appropriate and use stable coordinates |
-| Flat vertex-deformed lighting | Old normals/tangents remain after displacement → compare normal debug before/after → derive/update a consistent normal model and shadow/motion data |
-| Shape changes on resize | UV-based radius/width lacks aspect/unit contract → compare wide/tall UI rects → supply current dimensions and distinguish local units from pixels |
+**Find the broken step**: return one intermediate value as color and look at it: `return half4(frac(uv), 0, 1);`, `return half4(normalWS * 0.5 + 0.5, 1);`, `return half4(mask.xxx, 1);`. In a graph connect it to Base Color, Material Unlit. Start at the coordinates and stop at the first wrong picture.
 
-For numeric artifacts follow the existing [numerics](../shaders/shader-numerics.md) rather than inventing platform-independent NaN behavior. For unusual sampled textures follow [sampling](../shaders/texture-sampling.md). A masking or normal debug view often reveals more than tweaking final colors.
+| Symptom | Usual cause | Fix |
+| --- | --- | --- |
+| Magenta | compile error, or a shader for another pipeline | read the messages in the shader's Inspector; URP needs the tag `"RenderPipeline" = "UniversalPipeline"` |
+| Cyan | variant is still compiling in the Editor | wait; it is not a fault |
+| Invisible, no error | Depth Priming on and the shader has no DepthOnly or DepthNormals pass; or alpha 0, or faces culled | add the [passes](passes.md); test with `Cull Off` and alpha 1 |
+| Black | metal without reflections, no light, NaN from `pow` of a negative number or `normalize` of 0 | Reflection Probe or skybox; `pow(max(x, 1e-4), p)`; `SafeNormalize` |
+| White, no detail | sum above 1 and bloom, or an unassigned texture (default white) | lower the additive strengths, see [look values](look-values.md); assign the texture |
+| Too bright or washed out masks | mask texture imported as sRGB | turn sRGB off |
+| Square outline around the shape | alpha not connected, Surface Type Opaque, or the effect does not reach 0 at the edge | Transparent; multiply by a mask that ends before UV 0 and 1 |
+| Dark or white fringe | color outside the shape is black or white | Alpha Is Transparency on import, or premultiplied blend |
+| Circles are ellipses | UV without aspect | multiply x by width / height, or pass the size |
+| Pattern stretched on balls and slopes | UV or one-axis projection | [mapping](../shader-techniques/mapping.md): triplanar, object position |
+| Visible seam line in a polar or tiled pattern | mip jump at the UV wrap | `SAMPLE_TEXTURE2D_GRAD` or fixed mip; whole number of repeats |
+| Highlight on the wrong side | Main Light Direction sign, normal map green channel, mirrored tangent | Negate in the graph; flip green on import; `tangentWS.w` |
+| Shading stays flat on a moved surface | old normals | recompute from two shifted points: [vertex motion](../shader-techniques/vertex-deformation.md) |
+| Object vanishes at the screen edge | vertices moved outside the bounds | larger bounds: `renderer.localBounds` |
+| Outline torn at hard edges | split normals | smooth normals in the mesh, or a screen-space outline |
+| Shadow does not follow dissolve or motion | ShadowCaster and DepthOnly without the same clip or offset | share one function in all passes |
+| Shimmering when small or moving | features below one pixel, `step` edges | `smoothstep` with `fwidth`, fade fine detail, mipmaps |
+| Transparent parts in wrong order | no depth write, sorting by object center | separate objects, Sorting Priority, or depth pre-pass: [transparency](../shader-techniques/transparency.md) |
+| Jitter or steps after minutes, or far from the origin | large float values, `half` for time or position | `float`; `frac(_Time.y * speed)` before use |
 
-Sources: [17.7 Node Reference](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Node-Reference.html), [sprite UV study](https://www.cyanilux.com/tutorials/sprite-local-uv/).
+Numbers and precision: [numerics](../shaders/shader-numerics.md). Texture sampling: [sampling](../shaders/texture-sampling.md).
+
+Sources: Manual `AsynchronousShaderCompilation-introduction`; URP pass sources; Shader Graph `Main-Light-Direction-Node`.

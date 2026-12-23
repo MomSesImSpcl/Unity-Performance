@@ -1,25 +1,47 @@
-# Compose an original shader from smaller techniques
+# Combine several effects into one look
 
-Unity 6.7. Begin with a visual hierarchy, then make the layer contracts explicit. The same process applies to a vehicle coating, a platformer character, a strategy-game highlight, a procedural planet or an animated card.
+Unity 6.7. Open when a request has more than one effect: worn painted metal, freezing character, legendary card. Numbers for brightness and pattern size: [look values](look-values.md).
 
-For every layer record its coordinate space, source data, scalar mask, color/normal contribution and timing. A practical order is coordinates/deformation → surface sampling → material masks → light response → emission/detail → visibility. Compute the final alpha/clip decision deliberately; summing several alpha masks can expose an entire rectangle.
+**Plan first, in three lines**: what is the subject, what is the one eye-catcher, what stays quiet. Two or three layers are enough for most looks. Leave a layer out when the picture is as good without it.
 
-Examples:
+**Order in the shader**
+1. coordinates and movement
+2. base surface: color, normal, smoothness
+3. masks: where does each layer apply
+4. layers over the base, from large and calm to small and bright
+5. light
+6. glow, then visibility (alpha, clip)
 
-| Request | Decomposition |
+**How to put a layer on top**
+
+| Layer | Operation |
 | --- | --- |
-| Worn painted vehicle | Metal substrate + dielectric paint coverage + scratches + roughness variation + clear coat; preserve physical layer meaning |
-| Freezing character | Character surface + directional/fresnel ice mask + crystal normal/detail + restrained rim + timed reveal; keep shadow/motion agreement |
-| Stylized interactive landscape | World mapping + height/slope blends + wind rooted by vertex data + interaction field + weather mask; retain local species/material differences |
-| Holographic card | Readable artwork/text + local/parallax layers + masked tangent-view foil + border sweep + optional dissolve; choose per-card masking strategy |
-| Tactical selection | Existing surface + world/local range mask + screen/world-width outline + short pulse; signal selection without changing gameplay authority |
+| covers the base (paint, rust, snow, ice) | `lerp(base, layer, mask)` for color, smoothness **and** metallic with the same mask |
+| shines on top (foil, sweep, rim) | `base + layer * mask * strength` |
+| darkens (dirt, vignette, cavity) | `base * lerp(1, layer, mask)` |
+| second normal map | Normal Blend node or `BlendNormalRNM`, never a lerp of the RGB values |
+| glow | add at the end, after the light |
 
-Use lerp for a coverage blend, additive contribution for emission, and the shading model's layer combination for coat/sheens/normals. Do not mix normal vectors as arbitrary RGB colors or tint metal diffuse/specular as if both were independent paint layers. [Materials](materials.md), [masks](../shader-techniques/masks.md), [normal blending](../shader-techniques/normals.md).
+Additive layers over a light base turn white. Hold back: `color = base + layer * (1 - base) * strength` keeps the artwork visible.
 
-Keep parameter meanings independent: foil density controls pattern spacing; a uniform view/pivot term can move the pattern without stretching it. A dissolve threshold controls visibility; an edge width controls the surviving band. Share samples/calculations only when spaces, filtering and channel interpretation agree.
+**Protect the subject.** One mask for face, artwork center or text (1 = protect) multiplies the strength of every effect: `strength *= lerp(1, 0.2, protect)`. Foil at full strength over the subject makes it unreadable. Without a painted mask use a soft ellipse or the darkness of the artwork.
 
-Prefer one coherent material when the layers share geometry/state. Use separate geometry/passes/cameras when they need different sorting, masking, depth or lighting. Multiple stencil windows can reveal each other's objects; multiple transparent shells can sort incorrectly. Every additional pass has an explicit compositing purpose and renderer contract.
+**Examples**
 
-Develop with debug outputs for one mask/layer at a time, then inspect the combined effect at real viewing size. Preserve silhouette, artwork/text clarity and color accessibility. [Troubleshooting](troubleshoot-surface.md), [existing render-state constraints](../shaders/shaderlab-render-state.md).
+| Request | Layers |
+| --- | --- |
+| worn painted metal | metal (Metallic 1, smoothness 0.5) → paint over it with an edge and noise mask (Metallic 0, smoothness 0.7) → fine scratches only in smoothness |
+| freezing character | character → ice mask from top or feet, border broken by noise → ice color and normal → narrow bright rim at the border. `_Freeze` 0 to 1 |
+| holographic card | artwork → foil in the frame and at 0.15 to 0.25 over the figure → running light on the border → text as its own object on top |
+| magic shield | faint pattern → strong rim → contact line where it touches the scene → ripple on hit |
+| selected unit | unchanged unit → outline or ground ring, slow pulse |
 
-Sources: [Production Ready composition tutorial](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Production-Ready-Tutorial.html), [holofoil layer study](https://danielilett.com/2025-10-13-tut11-01-holofoil-cards/).
+**Share values**: one noise sample can drive the dissolve edge, its glow and small distortions, then the parts belong together. One phase value drives all timed parts; offset the second by 0.1 to 0.2 s.
+
+**One material or several?** One, when all layers lie on the same mesh and side. A second object for text, for a glow larger than the mesh, and for what must sort between other things.
+
+**Build it in steps**: render after each layer, not only at the end. If the result is muddy, switch layers off one by one and keep those that are missed: [render, look, fix](validation.md).
+
+Masks: [layer masks](../shader-techniques/masks.md). Normals: [normal blending](../shader-techniques/normals.md). Draw order: [transparency](../shader-techniques/transparency.md).
+
+Sources: Shader Graph sample Production Ready Shaders (Lit, Weather); Core `CommonMaterial.hlsl`.
