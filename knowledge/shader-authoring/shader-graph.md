@@ -1,6 +1,6 @@
 # Build or describe a Shader Graph
 
-Unity 6.7 / Shader Graph 17.7. Open when the result is a graph, or when you explain one to the user node by node. Create it from a template (Create > Shader Graph > From Template), not from an empty graph: the template already has the right target, texture and tint. From a script: [editor assets](editor-assets.md).
+Unity 6.7 / Shader Graph 17.7. Open when the result is a graph, or when you explain one to the user node by node. Create it from a template (Create > Shader Graph > From Template), not from an empty graph: the template already has the right target, texture and tint. From a script: [editor assets](editor-assets.md). Ready Sub Graphs come with the package: Depth Fade, SoftParticles, Particle Distortion, HeightMask, FlowMap Sample, Sample Flipbook.
 
 **Graph Settings** (Graph Inspector, URP)
 
