@@ -52,9 +52,9 @@ smoothness = lerp(0.2, 0.5, grain);
 ```hlsl
 float2 g = abs(frac(float2(uv.x + uv.y, uv.x - uv.y) * 25) - 0.5), c = frac(uv * 4) - 0.5;
 float r = length(c), a = atan2(c.y, c.x), petal = 0.36 * (0.72 + 0.28 * cos(6 * a));
-float rib = smoothstep(0.06, 0.02, abs(frac(a * 1.9099) - 0.5) * r);
+float rib = 1 - smoothstep(0.02, 0.06, abs(frac(a * 1.9099) - 0.5) * r);
 alpha = r < petal ? rib : smoothstep(0.36, 0.42, max(g.x, g.y));
-alpha = max(alpha, smoothstep(0.03, 0.015, abs(r - petal)));
+alpha = max(alpha, 1 - smoothstep(0.015, 0.03, abs(r - petal)));
 ```
 
 **What goes wrong**: moire far away (fade the pattern to its mean below 2 pixels per thread); silk set to Metallic; velvet bright in the middle, dark at the edge (Sheen missing). Moving cloth: [vertex work](../shader-techniques/vertex-deformation.md).

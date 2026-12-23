@@ -40,7 +40,7 @@ float3 Eye(float2 e, float3 v, float3 l, float pupil, float3 inner, float3 outer
     iris *= 1 - 0.75 * smoothstep(0.8, 1, ri);                                    // dark outer ring
     iris *= 1 + 1.6 * t * saturate(dot(d, -normalize(l.xy + 1e-4)));              // bright opposite the light
     iris *= smoothstep(pupil - 0.03, pupil + 0.05, ri);
-    float3 white = float3(0.78, 0.74, 0.70) * lerp(float3(0.95, 0.75, 0.70), 1, smoothstep(2.4, 1.2, r));
+    float3 white = float3(0.78, 0.74, 0.70) * lerp(1, float3(0.95, 0.75, 0.70), smoothstep(1.2, 2.4, r));
     return lerp(iris, white, smoothstep(0.93, 1.08, r));                          // soft border
 }
 ```
@@ -49,6 +49,6 @@ Start: iris radius 0.42 of the eyeball radius, pupil 0.36 (sun 0.25, dark room 0
 
 **What goes wrong**: face glows in the dark (light color missing); dead eyes (no reflection probe, no highlight).
 
-[Lighting models](../shader-techniques/lighting-models.md), noise: [templates](../shader-authoring/templates.md).
+Noise: [templates](../shader-authoring/templates.md).
 
 Sources: HDRP 17.7 `eyes.md`, `Material-Type.md`, graph templates.

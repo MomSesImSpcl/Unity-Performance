@@ -1,20 +1,20 @@
 # Gems, crystals and ice
 
-Unity 6.7 / URP 17.7. Facets need hard edges in the mesh or in the formula. A smooth ball with a tint is never a gem.
+Unity 6.7 / URP 17.7. Facets need hard edges. A smooth tinted ball is never a gem.
 
 | Object | Build |
 | --- | --- |
-| Cut gem: diamond, ruby | `Gem` below: follows the light through the stone; hero objects |
-| Many small gems | flat-shaded mesh, opaque Lit, Metallic 1, Smoothness 0.95, gem color; a cubemap with small bright lights |
-| See-through crystal | flat-shaded mesh, `Refracted()` with strength 0.3 → Emission, Base Color black, × absorption; [reflection and refraction](../shader-techniques/reflection-refraction.md) |
-| Ice | layers below, or graph **IceShader** in the Shader Graph sample Production Ready Shaders |
+| Cut gem, seen close | `Gem` below: follows the light through the stone |
+| Many small gems | flat-shaded mesh, Lit, Metallic 1, Smoothness 0.95 |
+| See-through crystal | flat-shaded mesh, `Refracted()` with strength 0.3 × absorption → Emission, Base Color black: [refraction](../shader-techniques/reflection-refraction.md) |
+| Ice | layers below, or **IceShader** (sample Production Ready Shaders) |
 
-Reflection node: In = **Negate**(View Direction); without Negate the reflections point inwards.
+Reflection and Refract nodes: In = **Negate**(View Direction).
 
-**Cut gem**: cube mesh, opaque, ray in object space × 2.4 (`BoxRay` in [ray marching](../shader-techniques/raymarching.md)). First `Cut(p, d, t, nIn, nOut)`: discard if `t.x > t.y`, start at `p + d * t.x` with `n = nIn`.
+**Cut gem**: cube mesh, object-space ray × 2.4 (`BoxRay`, [ray marching](../shader-techniques/raymarching.md)). First `Cut(p, d, t, nIn, nOut)`: discard if `t.x > t.y`, call `Gem` with `p + d * t.x` and `nIn`.
 
 ```hlsl
-float4 Facet(int i)                                              // brilliant cut: 26 planes, normal and distance
+float4 Facet(int i)                          // 26 planes: normal, distance
 {
     if (i == 0) return float4(0, 1, 0, 0.42);
     if (i == 25) return float4(0, -1, 0, 1);
@@ -38,7 +38,7 @@ float3 Gem(float3 p, float3 d, float3 n, float ior, float3 density, float disper
     float f0 = pow((ior - 1) / (ior + 1), 2), f = f0 + (1 - f0) * pow(1 - saturate(dot(-d, n)), 5);
     float3 sum = f * Sky(reflect(d, n)), light = 1 - f;
     d = refract(d, n, 1 / ior);
-    for (int b = 0; b < 6; b++)                                  // inner reflections
+    for (int b = 0; b < 6; b++)
     {
         float2 t; float3 nIn; Cut(p, d, t, nIn, n);
         p += d * t.y; light *= exp(-density * t.y);
@@ -55,7 +55,7 @@ float3 Gem(float3 p, float3 d, float3 n, float ior, float3 density, float disper
 }
 ```
 
-`Sky(dir)` = a cubemap sample at LOD 0 with the direction in world space. Sparkle comes from this cubemap: dark, with 10 to 20 small lights of brightness 2 to 4. An even sky gives gray glass.
+`Sky(dir)` = your cubemap, LOD 0, direction in world space. The sparkle comes from it: dark, with 10 to 20 small lights of brightness 2 to 4. An even sky gives gray glass.
 
 | Stone | ior | density | dispersion |
 | --- | --- | --- | --- |
@@ -64,3 +64,18 @@ float3 Gem(float3 p, float3 d, float3 n, float ior, float3 density, float disper
 | Sapphire | 1.77 | 2.4 1.1 0.06 | 0.01 |
 | Emerald | 1.58 | 2.2 0.12 1.2 | 0.01 |
 | Amethyst | 1.55 | 0.5 0.95 0.12 | 0.01 |
+
+**Ice**: opaque Lit; cracks, cloud, bubbles at different depths, frost on top
+
+```hlsl
+float2 s = -viewTS.xy / max(viewTS.z, 0.3);
+float3 v = Voronoi(uv * 2 + s * 0.1 + Fbm(uv * 3, 3, 0.5) * 0.6, 1), b = Voronoi(uv * 11 + s * 0.9, 1);
+float cloud = smoothstep(0.45, 0.8, Fbm(uv * 3 + s * 0.6, 4, 0.5));
+float white = 0.55 * (1 - smoothstep(0, 0.035, v.y - v.x)) + 0.35 * step(0.75, b.z) * step(b.x, 0.1);
+float frost = smoothstep(0.55, 0.75, Fbm(uv * 6, 4, 0.5) + 0.35 * pow(1 - NdotV, 2));
+color = lerp(float3(0.02, 0.16, 0.26), float3(0.30, 0.60, 0.72), cloud) + white * float3(0.7, 0.9, 1);
+color = lerp(color, float3(0.55, 0.68, 0.75), 0.7 * frost);
+baseColor = 0.55 * color;  emission = 0.25 * color;  smoothness = lerp(0.93, 0.45, frost);
+```
+
+Sources: Shader Graph 17.7 `RefractNode.cs`, sample IceShader.

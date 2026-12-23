@@ -1,6 +1,6 @@
 # Hologram, scan, wireframe, cloak, X-ray
 
-Unity 6.7 / URP 17.7. Open for projections, scanners, glitches, invisibility, seeing through walls, heat vision of one object.
+Unity 6.7 / URP 17.7. Open for projections, scanners, glitches, invisibility, seeing through walls, heat of one object.
 
 **Start from**: UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent, Additive. First draw the mesh once with ColorMask 0 and ZWrite On (extra pass or material), otherwise arms shine through the chest.
 
@@ -42,12 +42,12 @@ float3 hidden = SampleSceneColor(screenUV - normalVS.xy * 0.05 + wave * 0.02) * 
 float3 col = lerp(hidden, body, smoothstep(0, 0.02, d)) + exp(-abs(d) * 45) * float3(0.1, 0.8, 1) * 3;
 ```
 
-Standing still: wave × 0.3; moving or hit: × 2 and more rim, so that the player can see it. Transparent objects behind it vanish, they are not in the opaque texture. Graph: Scene Color node.
+Standing still: wave × 0.3; moving or hit: × 2 and more rim. Transparent objects behind it vanish, they are not in the opaque texture. Graph: Scene Color node.
 
 **X-ray, see through walls**: Render Objects with Depth Test Greater, steps in [outlines](outlines-selection.md); use the hologram material as override. HDRP ships `SG_GummyBear_Xray` (Transparent Samples).
 
 **Heat of one object**: `heat = 0.35 + 0.65 * dot(N, V)`, hot spots from a painted mask, then the thermal ramp in [screen looks](fullscreen-stylization.md).
 
-[Shield](energy.md), [dissolve in cells](dissolve-burning.md).
+[Shield](energy.md), [digital dissolve](dissolve-burning.md).
 
 Sources: URP 17.7 samples, Shader Graph 17.7 `Scene-Color-Node.md`.
