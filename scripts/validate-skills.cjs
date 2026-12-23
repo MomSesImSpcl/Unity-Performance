@@ -337,6 +337,37 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+/** Creation prompts from the post-authoring brief, with their narrow required topic. */
+const postCreationCases = [
+  ['Create a dark fantasy post-processing profile', 'post-processing-recipes/style-fantasy.md'],
+  ['Implement a custom underwater effect', 'post-processing-recipes/environment-underwater.md'],
+  ['Create a pause menu with a blurred background', 'post-processing-recipes/menu-blur.md'],
+  ['Make enemies visible through walls with an outline', 'post-processing-recipes/selection-occlusion.md'],
+  ['Implement a customizable CRT effect', 'post-processing-recipes/crt-vhs.md'],
+  ['Create an animated shockwave after an explosion', 'post-processing-recipes/shockwave.md'],
+  ['Create a cinematic depth-of-field system', 'post-processing-authoring/builtin-dof-motion.md'],
+  ['Implement a low-health screen effect', 'post-processing-recipes/gameplay-damage.md'],
+  ['Create a night vision mode', 'post-processing-recipes/vision.md'],
+  ['Build a custom color grading LUT', 'post-processing-authoring/lut-authoring.md'],
+  ['Create a smooth transition between two environments', 'post-processing-authoring/volumes.md'],
+  ['Implement a stylized pixel-art post-processing stack', 'post-processing-recipes/pixel-palette.md'],
+  ['Create a custom Volume-controlled fullscreen effect', 'post-processing-authoring/renderer-volume.md'],
+  ['Reproduce a described visual style with lighting, shaders and post-processing', 'post-processing-authoring/workflow.md'],
+  ['Create a cozy post-processing look', 'post-processing-recipes/style-cozy-cartoon.md'],
+];
+for (const [prompt, topic] of postCreationCases) {
+  const result = routeIn(prompt, tmpProject);
+  if (!result.includes(path.join(...topic.split('/')))) errors.push(`post creation route: ${prompt} missing ${topic}`);
+  if (result.includes('postfx-review-checklist.md')) errors.push(`post creation route: ordinary authoring opened a GPU review for ${prompt}`);
+  if (result.includes(path.join('post-processing-recipes', 'INDEX.md'))) errors.push(`post creation route: whole recipe category for ${prompt}`);
+  if (/low-health/.test(prompt)) for (const unrelated of ['environment-underwater.md', 'crt-vhs.md', 'style-fantasy.md']) if (result.includes(unrelated)) errors.push(`post creation route: health effect opened unrelated ${unrelated}`);
+}
+if (routeIn('Fix the null reference in Checkout.cs', tmpProject).includes('post-processing')) errors.push('post creation route: unrelated C# opened post knowledge');
+if (routeIn('Add a fantasy item to the inventory', tmpProject).includes('style-fantasy.md')) errors.push('post creation route: theme word alone opened an artistic recipe');
+/** Dedicated session exercises once-per-session selective disclosure. */
+const postOnce = `${routeSession}-post-once`;
+if (!runRoute('hooks/prompt-route.cjs', { session_id: postOnce, prompt: 'Create a customizable CRT effect' }).includes('crt-vhs.md')) errors.push('post creation route: first CRT request missing');
+if (runRoute('hooks/prompt-route.cjs', { session_id: postOnce, prompt: 'Adjust the customizable CRT effect' })) errors.push('post creation route: repeated CRT area');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));

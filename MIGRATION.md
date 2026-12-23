@@ -1,5 +1,29 @@
 # Skill structure migration
 
+## Post-processing creation and visual-use expansion
+
+- 2.20.0: two optional flat categories: `post-processing-authoring` (30 topics) and
+  `post-processing-recipes` (29 consolidated effect/style families plus conventions).
+  Unity 6000.7.1f1 / graphics 17.7; generally applicable across games/art styles.
+- Built-in controls, Volume ownership/blending/restoration, color/LUT workflow,
+  Graph/HLSL/Render Graph, masks/depth, filters/history/compute, composition,
+  accessibility and symptom-based troubleshooting. Reuse existing algorithms/costs;
+  no second optimization rule library or production effect framework.
+- [Coverage](research/post-processing-authoring/coverage.md) maps 411 explicit
+  Phase 3–5 brief bullets. [Source notes](research/post-processing-authoring/source-notes.md)
+  retain version corrections, pinned/licensed scopes and retrieval/review distinctions.
+- Routes point to narrow creation families. GPU review routing now requires cost,
+  optimization or diagnostic intent; ordinary profile/style creation does not load it.
+  All 14 completion examples plus selectivity/unrelated/deduplication checks added;
+  existing performance examples retained. Codex uses the updated unity-authoring skill.
+- [Native evidence](research/post-processing-authoring/validation.md) separates
+  real Universal/2D camera output, Volumes, original custom Render Graph, LUT,
+  compute/image math and selected Graph compilation from untested production/device paths.
+- Size budgets and all preservation records unchanged. Existing topic content remains;
+  top/authoring/post index navigation and README/manifests updated. Pending particle
+  2.18.0 and shader 2.19.0 branches were not silently imported.
+
+
 ## Thirtieth follow-up: post-processing and full-screen effects
 
 - 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in

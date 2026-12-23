@@ -1,0 +1,5 @@
+Unity=6000.7.1f1
+GPU=NVIDIA GeForce GTX 1080 Ti
+API=Direct3D12
+ColorSpace=Linear
+Renderer=Renderer2DData

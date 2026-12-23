@@ -1,0 +1,2879 @@
+[
+  {
+    "id": "C001",
+    "section": "1. Post-processing fundamentals",
+    "item": "What post-processing can and cannot achieve",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C002",
+    "section": "1. Post-processing fundamentals",
+    "item": "When to use post-processing",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C003",
+    "section": "1. Post-processing fundamentals",
+    "item": "When to use material shaders instead",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C004",
+    "section": "1. Post-processing fundamentals",
+    "item": "When to use lighting instead",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C005",
+    "section": "1. Post-processing fundamentals",
+    "item": "When to use particles instead",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C006",
+    "section": "1. Post-processing fundamentals",
+    "item": "When to use UI overlays instead",
+    "topic": "knowledge/post-processing-authoring/camera-ui.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C007",
+    "section": "1. Post-processing fundamentals",
+    "item": "Render pipeline differences",
+    "topic": "knowledge/post-processing-authoring/pipeline-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C008",
+    "section": "1. Post-processing fundamentals",
+    "item": "HDR versus SDR",
+    "topic": "knowledge/post-processing-authoring/color-science.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C009",
+    "section": "1. Post-processing fundamentals",
+    "item": "Linear versus gamma color space",
+    "topic": "knowledge/post-processing-authoring/color-science.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C010",
+    "section": "1. Post-processing fundamentals",
+    "item": "Scene-referred versus display-referred effects",
+    "topic": "knowledge/post-processing-authoring/color-science.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C011",
+    "section": "1. Post-processing fundamentals",
+    "item": "Rendering order",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C012",
+    "section": "1. Post-processing fundamentals",
+    "item": "Injection points",
+    "topic": "knowledge/post-processing-authoring/workflow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C013",
+    "section": "1. Post-processing fundamentals",
+    "item": "Depth texture availability",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C014",
+    "section": "1. Post-processing fundamentals",
+    "item": "Normal texture availability",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C015",
+    "section": "1. Post-processing fundamentals",
+    "item": "Motion vector availability",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C016",
+    "section": "1. Post-processing fundamentals",
+    "item": "Screen-space coordinate systems",
+    "topic": "knowledge/post-processing-authoring/distortion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C017",
+    "section": "1. Post-processing fundamentals",
+    "item": "World position reconstruction",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C018",
+    "section": "1. Post-processing fundamentals",
+    "item": "Camera-relative rendering",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C019",
+    "section": "1. Post-processing fundamentals",
+    "item": "Orthographic versus perspective cameras",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C020",
+    "section": "1. Post-processing fundamentals",
+    "item": "Transparent object limitations",
+    "topic": "knowledge/post-processing-authoring/camera-ui.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C021",
+    "section": "1. Post-processing fundamentals",
+    "item": "UI inclusion and exclusion",
+    "topic": "knowledge/post-processing-authoring/camera-ui.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C022",
+    "section": "1. Post-processing fundamentals",
+    "item": "Dynamic resolution",
+    "topic": "knowledge/post-processing-authoring/validation.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C023",
+    "section": "1. Post-processing fundamentals",
+    "item": "XR compatibility",
+    "topic": "knowledge/post-processing-authoring/validation.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C024",
+    "section": "2. Unity Volume system",
+    "item": "Global Volumes",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C025",
+    "section": "2. Unity Volume system",
+    "item": "Local Volumes",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C026",
+    "section": "2. Unity Volume system",
+    "item": "Volume profiles",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C027",
+    "section": "2. Unity Volume system",
+    "item": "Volume priorities",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C028",
+    "section": "2. Unity Volume system",
+    "item": "Blend distances",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C029",
+    "section": "2. Unity Volume system",
+    "item": "Volume weights",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C030",
+    "section": "2. Unity Volume system",
+    "item": "Volume layers",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C031",
+    "section": "2. Unity Volume system",
+    "item": "Volume masks",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C032",
+    "section": "2. Unity Volume system",
+    "item": "Camera triggers",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C033",
+    "section": "2. Unity Volume system",
+    "item": "Default profiles",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C034",
+    "section": "2. Unity Volume system",
+    "item": "Runtime profile instances",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C035",
+    "section": "2. Unity Volume system",
+    "item": "Shared profile modification",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C036",
+    "section": "2. Unity Volume system",
+    "item": "Custom Volume components",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C037",
+    "section": "2. Unity Volume system",
+    "item": "Custom parameter interpolation",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C038",
+    "section": "2. Unity Volume system",
+    "item": "Smooth transitions",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C039",
+    "section": "2. Unity Volume system",
+    "item": "Combining multiple environmental effects",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C040",
+    "section": "2. Unity Volume system",
+    "item": "Temporary gameplay effects",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C041",
+    "section": "2. Unity Volume system",
+    "item": "Per-camera effects",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C042",
+    "section": "2. Unity Volume system",
+    "item": "Multiplayer and split-screen handling",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C043",
+    "section": "2. Unity Volume system",
+    "item": "Creating a Volume at runtime",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C044",
+    "section": "2. Unity Volume system",
+    "item": "Accessing an existing Volume",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C045",
+    "section": "2. Unity Volume system",
+    "item": "Changing an override",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C046",
+    "section": "2. Unity Volume system",
+    "item": "Smoothly animating effect parameters",
+    "topic": "knowledge/post-processing-authoring/runtime-volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C047",
+    "section": "2. Unity Volume system",
+    "item": "Blending between different profiles",
+    "topic": "knowledge/post-processing-authoring/volumes.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C048",
+    "section": "2. Unity Volume system",
+    "item": "Temporarily applying an effect",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C049",
+    "section": "2. Unity Volume system",
+    "item": "Restoring the previous state",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C050",
+    "section": "2. Unity Volume system",
+    "item": "Managing overlapping effects",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C051",
+    "section": "3. Built-in Unity effects",
+    "item": "Bloom",
+    "topic": "knowledge/post-processing-authoring/builtin-bloom-flares.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C052",
+    "section": "3. Built-in Unity effects",
+    "item": "Depth of field",
+    "topic": "knowledge/post-processing-authoring/builtin-dof-motion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C053",
+    "section": "3. Built-in Unity effects",
+    "item": "Motion blur",
+    "topic": "knowledge/post-processing-authoring/builtin-dof-motion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C054",
+    "section": "3. Built-in Unity effects",
+    "item": "Vignette",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C055",
+    "section": "3. Built-in Unity effects",
+    "item": "Chromatic aberration",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C056",
+    "section": "3. Built-in Unity effects",
+    "item": "Film grain",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C057",
+    "section": "3. Built-in Unity effects",
+    "item": "Lens distortion",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C058",
+    "section": "3. Built-in Unity effects",
+    "item": "Lens flares",
+    "topic": "knowledge/post-processing-authoring/builtin-bloom-flares.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C059",
+    "section": "3. Built-in Unity effects",
+    "item": "Panini projection",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C060",
+    "section": "3. Built-in Unity effects",
+    "item": "White balance",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C061",
+    "section": "3. Built-in Unity effects",
+    "item": "Color adjustments",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C062",
+    "section": "3. Built-in Unity effects",
+    "item": "Color curves",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C063",
+    "section": "3. Built-in Unity effects",
+    "item": "Color lookup",
+    "topic": "knowledge/post-processing-authoring/lut-authoring.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C064",
+    "section": "3. Built-in Unity effects",
+    "item": "Channel mixer",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C065",
+    "section": "3. Built-in Unity effects",
+    "item": "Lift, gamma and gain",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C066",
+    "section": "3. Built-in Unity effects",
+    "item": "Shadows, midtones and highlights",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C067",
+    "section": "3. Built-in Unity effects",
+    "item": "Split toning",
+    "topic": "knowledge/post-processing-authoring/builtin-color-tools.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C068",
+    "section": "3. Built-in Unity effects",
+    "item": "Tone mapping",
+    "topic": "knowledge/post-processing-authoring/tone-exposure.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C069",
+    "section": "3. Built-in Unity effects",
+    "item": "Visual purpose",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C070",
+    "section": "3. Built-in Unity effects",
+    "item": "Appropriate situations",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C071",
+    "section": "3. Built-in Unity effects",
+    "item": "Required Unity settings",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C072",
+    "section": "3. Built-in Unity effects",
+    "item": "Important parameters",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C073",
+    "section": "3. Built-in Unity effects",
+    "item": "Parameter interactions",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C074",
+    "section": "3. Built-in Unity effects",
+    "item": "Practical starting values",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C075",
+    "section": "3. Built-in Unity effects",
+    "item": "Common effect combinations",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C076",
+    "section": "3. Built-in Unity effects",
+    "item": "Common mistakes",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C077",
+    "section": "3. Built-in Unity effects",
+    "item": "Troubleshooting",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C078",
+    "section": "3. Built-in Unity effects",
+    "item": "Performance references",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C079",
+    "section": "3. Built-in Unity effects",
+    "item": "Pipeline limitations",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C080",
+    "section": "4. Custom post-processing implementation",
+    "item": "Fullscreen Shader Graph",
+    "topic": "knowledge/post-processing-authoring/fullscreen-graph.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C081",
+    "section": "4. Custom post-processing implementation",
+    "item": "Full Screen Pass Renderer Feature",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C082",
+    "section": "4. Custom post-processing implementation",
+    "item": "Custom ScriptableRendererFeature",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C083",
+    "section": "4. Custom post-processing implementation",
+    "item": "Custom ScriptableRenderPass",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C084",
+    "section": "4. Custom post-processing implementation",
+    "item": "Unity 6.7 Render Graph",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C085",
+    "section": "4. Custom post-processing implementation",
+    "item": "HLSL fullscreen shaders",
+    "topic": "knowledge/post-processing-authoring/fullscreen-hlsl.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C086",
+    "section": "4. Custom post-processing implementation",
+    "item": "ShaderLab",
+    "topic": "knowledge/post-processing-authoring/fullscreen-hlsl.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C087",
+    "section": "4. Custom post-processing implementation",
+    "item": "Custom Volume components",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C088",
+    "section": "4. Custom post-processing implementation",
+    "item": "Compute shaders",
+    "topic": "knowledge/post-processing-authoring/compute.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C089",
+    "section": "4. Custom post-processing implementation",
+    "item": "Multi-pass rendering",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C090",
+    "section": "4. Custom post-processing implementation",
+    "item": "Persistent history textures",
+    "topic": "knowledge/post-processing-authoring/temporal-history.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C091",
+    "section": "4. Custom post-processing implementation",
+    "item": "Sampling scene color",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C092",
+    "section": "4. Custom post-processing implementation",
+    "item": "Sampling depth",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C093",
+    "section": "4. Custom post-processing implementation",
+    "item": "Sampling normals",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C094",
+    "section": "4. Custom post-processing implementation",
+    "item": "Sampling motion vectors",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C095",
+    "section": "4. Custom post-processing implementation",
+    "item": "Reconstructing world positions",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C096",
+    "section": "4. Custom post-processing implementation",
+    "item": "Reconstructing view positions",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C097",
+    "section": "4. Custom post-processing implementation",
+    "item": "Using screen-space UVs correctly",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C098",
+    "section": "4. Custom post-processing implementation",
+    "item": "Handling reversed Z",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C099",
+    "section": "4. Custom post-processing implementation",
+    "item": "Depth linearization",
+    "topic": "knowledge/post-processing-authoring/depth-world.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C100",
+    "section": "4. Custom post-processing implementation",
+    "item": "Camera texture inputs",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C101",
+    "section": "4. Custom post-processing implementation",
+    "item": "Render texture creation",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C102",
+    "section": "4. Custom post-processing implementation",
+    "item": "Intermediate textures",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C103",
+    "section": "4. Custom post-processing implementation",
+    "item": "Material parameters",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C104",
+    "section": "4. Custom post-processing implementation",
+    "item": "Blitting",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C105",
+    "section": "4. Custom post-processing implementation",
+    "item": "Pass scheduling",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C106",
+    "section": "4. Custom post-processing implementation",
+    "item": "Runtime activation",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C107",
+    "section": "4. Custom post-processing implementation",
+    "item": "Resource cleanup",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C108",
+    "section": "4. Custom post-processing implementation",
+    "item": "Camera filtering",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C109",
+    "section": "4. Custom post-processing implementation",
+    "item": "Scene View and Game View behavior",
+    "topic": "knowledge/post-processing-authoring/renderer-volume.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C110",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Cinematic color grading",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C111",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Filmic tone mapping",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C112",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Film grain",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C113",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Film halation",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C114",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Diffusion",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C115",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Soft glow",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C116",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Bloom",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C117",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Cinematic bloom",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C118",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Anamorphic bloom",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C119",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Lens dirt",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C120",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Lens flares",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C121",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Anamorphic lens flares",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C122",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Light streaks",
+    "topic": "knowledge/post-processing-recipes/cinema-glow.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C123",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Chromatic aberration",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C124",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Lens distortion",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C125",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Barrel distortion",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C126",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Pincushion distortion",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C127",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Depth of field",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C128",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Bokeh",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C129",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Tilt shift",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C130",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Rack focus",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C131",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Camera exposure adaptation",
+    "topic": "knowledge/post-processing-authoring/tone-exposure.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C132",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Motion blur",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C133",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Shutter effects",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C134",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Vignette",
+    "topic": "knowledge/post-processing-authoring/builtin-lens.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C135",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Letterboxing",
+    "topic": "knowledge/post-processing-recipes/cinema-optics.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C136",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Sharpening",
+    "topic": "knowledge/post-processing-authoring/spatial-filters.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C137",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Film scratches",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C138",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Film flicker",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C139",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Light leaks",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C140",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Lens condensation",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C141",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Water droplets",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C142",
+    "section": "5. Cinematic and photographic effects",
+    "item": "Frosted lenses",
+    "topic": "knowledge/post-processing-recipes/cinema-film.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C143",
+    "section": "6. Stylized and artistic effects",
+    "item": "Pixelation",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C144",
+    "section": "6. Stylized and artistic effects",
+    "item": "Pixel-perfect screen effects",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C145",
+    "section": "6. Stylized and artistic effects",
+    "item": "Retro console rendering",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C146",
+    "section": "6. Stylized and artistic effects",
+    "item": "CRT",
+    "topic": "knowledge/post-processing-recipes/crt-vhs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C147",
+    "section": "6. Stylized and artistic effects",
+    "item": "VHS",
+    "topic": "knowledge/post-processing-recipes/crt-vhs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C148",
+    "section": "6. Stylized and artistic effects",
+    "item": "Scanlines",
+    "topic": "knowledge/post-processing-recipes/crt-vhs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C149",
+    "section": "6. Stylized and artistic effects",
+    "item": "RGB separation",
+    "topic": "knowledge/post-processing-recipes/crt-vhs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C150",
+    "section": "6. Stylized and artistic effects",
+    "item": "Color quantization",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C151",
+    "section": "6. Stylized and artistic effects",
+    "item": "Palette mapping",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C152",
+    "section": "6. Stylized and artistic effects",
+    "item": "Posterization",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C153",
+    "section": "6. Stylized and artistic effects",
+    "item": "Ordered dithering",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C154",
+    "section": "6. Stylized and artistic effects",
+    "item": "Bayer dithering",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C155",
+    "section": "6. Stylized and artistic effects",
+    "item": "Blue-noise dithering",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C156",
+    "section": "6. Stylized and artistic effects",
+    "item": "Halftone",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C157",
+    "section": "6. Stylized and artistic effects",
+    "item": "Comic book rendering",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C158",
+    "section": "6. Stylized and artistic effects",
+    "item": "Manga rendering",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C159",
+    "section": "6. Stylized and artistic effects",
+    "item": "Ink outlines",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C160",
+    "section": "6. Stylized and artistic effects",
+    "item": "Depth discontinuity outlines",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C161",
+    "section": "6. Stylized and artistic effects",
+    "item": "Normal discontinuity outlines",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C162",
+    "section": "6. Stylized and artistic effects",
+    "item": "Sobel edge detection",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C163",
+    "section": "6. Stylized and artistic effects",
+    "item": "Scharr edge detection",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C164",
+    "section": "6. Stylized and artistic effects",
+    "item": "Cel shading through image processing",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C165",
+    "section": "6. Stylized and artistic effects",
+    "item": "Watercolor",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C166",
+    "section": "6. Stylized and artistic effects",
+    "item": "Oil painting",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C167",
+    "section": "6. Stylized and artistic effects",
+    "item": "Kuwahara filtering",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C168",
+    "section": "6. Stylized and artistic effects",
+    "item": "Pencil sketch",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C169",
+    "section": "6. Stylized and artistic effects",
+    "item": "Crosshatching",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C170",
+    "section": "6. Stylized and artistic effects",
+    "item": "Paper texture",
+    "topic": "knowledge/post-processing-recipes/illustration.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C171",
+    "section": "6. Stylized and artistic effects",
+    "item": "Stippling",
+    "topic": "knowledge/post-processing-recipes/ascii-mosaic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C172",
+    "section": "6. Stylized and artistic effects",
+    "item": "Monochrome",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C173",
+    "section": "6. Stylized and artistic effects",
+    "item": "Sepia",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C174",
+    "section": "6. Stylized and artistic effects",
+    "item": "Duotone",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C175",
+    "section": "6. Stylized and artistic effects",
+    "item": "Selective color",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C176",
+    "section": "6. Stylized and artistic effects",
+    "item": "Gradient mapping",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C177",
+    "section": "6. Stylized and artistic effects",
+    "item": "Color inversion",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C178",
+    "section": "6. Stylized and artistic effects",
+    "item": "Low-color retro styles",
+    "topic": "knowledge/post-processing-recipes/pixel-palette.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C179",
+    "section": "6. Stylized and artistic effects",
+    "item": "ASCII rendering",
+    "topic": "knowledge/post-processing-recipes/ascii-mosaic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C180",
+    "section": "6. Stylized and artistic effects",
+    "item": "Mosaic effects",
+    "topic": "knowledge/post-processing-recipes/ascii-mosaic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C181",
+    "section": "6. Stylized and artistic effects",
+    "item": "Glitch effects",
+    "topic": "knowledge/post-processing-recipes/glitch.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C182",
+    "section": "6. Stylized and artistic effects",
+    "item": "Datamoshing",
+    "topic": "knowledge/post-processing-recipes/glitch.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C183",
+    "section": "6. Stylized and artistic effects",
+    "item": "Digital interference",
+    "topic": "knowledge/post-processing-recipes/glitch.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C184",
+    "section": "6. Stylized and artistic effects",
+    "item": "Holographic screen effects",
+    "topic": "knowledge/post-processing-recipes/glitch.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C185",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Damage flash",
+    "topic": "knowledge/post-processing-recipes/gameplay-damage.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C186",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Directional damage indicators",
+    "topic": "knowledge/post-processing-recipes/gameplay-damage.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C187",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Low-health vignette",
+    "topic": "knowledge/post-processing-recipes/gameplay-damage.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C188",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Blood overlays",
+    "topic": "knowledge/post-processing-recipes/gameplay-damage.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C189",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Healing effects",
+    "topic": "knowledge/post-processing-recipes/gameplay-damage.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C190",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Poison",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C191",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Burning",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C192",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Freezing",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C193",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Electrocution",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C194",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Stun",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C195",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Blindness",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C196",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Confusion",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C197",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Intoxication",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C198",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Hallucinations",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C199",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Fear",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C200",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Sanity loss",
+    "topic": "knowledge/post-processing-recipes/gameplay-status.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C201",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Adrenaline",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C202",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Slow motion",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C203",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Time stop",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C204",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Time rewind",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C205",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Speed boost",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C206",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Dash effects",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C207",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Impact frames",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C208",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Hit stop presentation",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C209",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Shockwaves",
+    "topic": "knowledge/post-processing-recipes/shockwave.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C210",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Explosion distortion",
+    "topic": "knowledge/post-processing-recipes/shockwave.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C211",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Screen pulses",
+    "topic": "knowledge/post-processing-recipes/shockwave.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C212",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Radial blur",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C213",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Zoom blur",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C214",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Speed lines",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C215",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Tunnel vision",
+    "topic": "knowledge/post-processing-recipes/speed-impact.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C216",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Focus mode",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C217",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Target acquisition",
+    "topic": "knowledge/post-processing-recipes/gameplay-time.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C218",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Enemy highlighting",
+    "topic": "knowledge/post-processing-recipes/selection-occlusion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C219",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Object highlighting",
+    "topic": "knowledge/post-processing-recipes/selection-occlusion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C220",
+    "section": "7. Gameplay and feedback effects",
+    "item": "Interaction highlighting",
+    "topic": "knowledge/post-processing-recipes/selection-occlusion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C221",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Distance fog",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C222",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Height fog",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C223",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Depth-based fog",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C224",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Gradient fog",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C225",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Atmospheric perspective",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C226",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Underwater rendering",
+    "topic": "knowledge/post-processing-recipes/environment-underwater.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C227",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Underwater distortion",
+    "topic": "knowledge/post-processing-recipes/environment-underwater.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C228",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Underwater light absorption",
+    "topic": "knowledge/post-processing-recipes/environment-underwater.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C229",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Underwater caustic overlays",
+    "topic": "knowledge/post-processing-recipes/environment-underwater.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C230",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Heat haze",
+    "topic": "knowledge/post-processing-recipes/environment-lens-weather.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C231",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Heat distortion",
+    "topic": "knowledge/post-processing-recipes/environment-lens-weather.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C232",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Rain on camera",
+    "topic": "knowledge/post-processing-recipes/environment-lens-weather.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C233",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Snow accumulation overlays",
+    "topic": "knowledge/post-processing-recipes/environment-lens-weather.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C234",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Frost",
+    "topic": "knowledge/post-processing-recipes/environment-lens-weather.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C235",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Sandstorms",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C236",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Dust",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C237",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Smoke overlays",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C238",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Toxic environments",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C239",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Darkness adaptation",
+    "topic": "knowledge/post-processing-authoring/tone-exposure.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C240",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Volumetric light shafts",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C241",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "God rays",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C242",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Sun shafts",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C243",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Screen-space clouds",
+    "topic": "knowledge/post-processing-recipes/environment-fog.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C244",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Screen-space reflections",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C245",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Screen-space refraction",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C246",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Ambient occlusion",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C247",
+    "section": "8. Environmental and atmospheric effects",
+    "item": "Contact shadows",
+    "topic": "knowledge/post-processing-recipes/screen-space-lighting.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C248",
+    "section": "9. Special vision modes",
+    "item": "Night vision",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C249",
+    "section": "9. Special vision modes",
+    "item": "Thermal vision",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C250",
+    "section": "9. Special vision modes",
+    "item": "Infrared-inspired vision",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C251",
+    "section": "9. Special vision modes",
+    "item": "X-ray-inspired rendering",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C252",
+    "section": "9. Special vision modes",
+    "item": "Sonar visualization",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C253",
+    "section": "9. Special vision modes",
+    "item": "Echolocation",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C254",
+    "section": "9. Special vision modes",
+    "item": "Scanner pulses",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C255",
+    "section": "9. Special vision modes",
+    "item": "Radar sweeps",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C256",
+    "section": "9. Special vision modes",
+    "item": "Detective vision",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C257",
+    "section": "9. Special vision modes",
+    "item": "Magical vision",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C258",
+    "section": "9. Special vision modes",
+    "item": "Enemy detection",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C259",
+    "section": "9. Special vision modes",
+    "item": "Object classification masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C260",
+    "section": "9. Special vision modes",
+    "item": "Depth visualization",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C261",
+    "section": "9. Special vision modes",
+    "item": "Normal visualization",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C262",
+    "section": "9. Special vision modes",
+    "item": "Silhouette rendering",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C263",
+    "section": "9. Special vision modes",
+    "item": "Occluded object highlighting",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C264",
+    "section": "9. Special vision modes",
+    "item": "Selective outlines",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C265",
+    "section": "9. Special vision modes",
+    "item": "Selective desaturation",
+    "topic": "knowledge/post-processing-recipes/vision.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C266",
+    "section": "9. Special vision modes",
+    "item": "Depth buffers",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C267",
+    "section": "9. Special vision modes",
+    "item": "Stencil buffers",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C268",
+    "section": "9. Special vision modes",
+    "item": "Rendering layers",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C269",
+    "section": "9. Special vision modes",
+    "item": "Object ID textures",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C270",
+    "section": "9. Special vision modes",
+    "item": "Additional render passes",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C271",
+    "section": "9. Special vision modes",
+    "item": "Replacement materials",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C272",
+    "section": "9. Special vision modes",
+    "item": "Custom masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C273",
+    "section": "9. Special vision modes",
+    "item": "World-space position reconstruction",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C274",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Fade to black",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C275",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Fade to white",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C276",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Crossfade",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C277",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Dissolve",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C278",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Noise dissolve",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C279",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Directional wipe",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C280",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Radial wipe",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C281",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Iris transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C282",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Circular reveal",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C283",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Diamond reveal",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C284",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Pixelation transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C285",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Glitch transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C286",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Blur transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C287",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Zoom transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C288",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Distortion transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C289",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Portal transition",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C290",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Scene capture transitions",
+    "topic": "knowledge/post-processing-recipes/transitions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C291",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Frozen background",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C292",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Pause menu blur",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C293",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Frosted glass",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C294",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Background desaturation",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C295",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Selective UI blur",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C296",
+    "section": "10. Screen transitions and UI effects",
+    "item": "UI background dimming",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C297",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Animated gradient overlays",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C298",
+    "section": "10. Screen transitions and UI effects",
+    "item": "Selective bloom",
+    "topic": "knowledge/post-processing-recipes/menu-blur.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C299",
+    "section": "11. Advanced temporal effects",
+    "item": "Frame accumulation",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C300",
+    "section": "11. Advanced temporal effects",
+    "item": "Frame blending",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C301",
+    "section": "11. Advanced temporal effects",
+    "item": "Temporal trails",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C302",
+    "section": "11. Advanced temporal effects",
+    "item": "Afterimages",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C303",
+    "section": "11. Advanced temporal effects",
+    "item": "Long exposure",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C304",
+    "section": "11. Advanced temporal effects",
+    "item": "Motion echoes",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C305",
+    "section": "11. Advanced temporal effects",
+    "item": "Temporal feedback",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C306",
+    "section": "11. Advanced temporal effects",
+    "item": "Datamoshing",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C307",
+    "section": "11. Advanced temporal effects",
+    "item": "Frame persistence",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C308",
+    "section": "11. Advanced temporal effects",
+    "item": "Temporal noise reduction",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C309",
+    "section": "11. Advanced temporal effects",
+    "item": "Temporal reprojection",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C310",
+    "section": "11. Advanced temporal effects",
+    "item": "History-based distortion",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C311",
+    "section": "11. Advanced temporal effects",
+    "item": "Previous-frame sampling",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C312",
+    "section": "11. Advanced temporal effects",
+    "item": "Camera cut detection",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C313",
+    "section": "11. Advanced temporal effects",
+    "item": "History reset",
+    "topic": "knowledge/post-processing-recipes/temporal-art.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C314",
+    "section": "12. Artistic style recipes",
+    "item": "Photorealistic",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C315",
+    "section": "12. Artistic style recipes",
+    "item": "Cinematic",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C316",
+    "section": "12. Artistic style recipes",
+    "item": "Warm cinematic",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C317",
+    "section": "12. Artistic style recipes",
+    "item": "Cold cinematic",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C318",
+    "section": "12. Artistic style recipes",
+    "item": "Teal and orange",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C319",
+    "section": "12. Artistic style recipes",
+    "item": "Noir",
+    "topic": "knowledge/post-processing-recipes/style-cinematic.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C320",
+    "section": "12. Artistic style recipes",
+    "item": "Dark fantasy",
+    "topic": "knowledge/post-processing-recipes/style-fantasy.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C321",
+    "section": "12. Artistic style recipes",
+    "item": "High fantasy",
+    "topic": "knowledge/post-processing-recipes/style-fantasy.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C322",
+    "section": "12. Artistic style recipes",
+    "item": "Dreamlike",
+    "topic": "knowledge/post-processing-recipes/style-fantasy.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C323",
+    "section": "12. Artistic style recipes",
+    "item": "Ethereal",
+    "topic": "knowledge/post-processing-recipes/style-fantasy.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C324",
+    "section": "12. Artistic style recipes",
+    "item": "Cozy",
+    "topic": "knowledge/post-processing-recipes/style-cozy-cartoon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C325",
+    "section": "12. Artistic style recipes",
+    "item": "Pastel",
+    "topic": "knowledge/post-processing-recipes/style-cozy-cartoon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C326",
+    "section": "12. Artistic style recipes",
+    "item": "Vibrant cartoon",
+    "topic": "knowledge/post-processing-recipes/style-cozy-cartoon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C327",
+    "section": "12. Artistic style recipes",
+    "item": "Anime",
+    "topic": "knowledge/post-processing-recipes/style-cozy-cartoon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C328",
+    "section": "12. Artistic style recipes",
+    "item": "Comic book",
+    "topic": "knowledge/post-processing-recipes/style-cozy-cartoon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C329",
+    "section": "12. Artistic style recipes",
+    "item": "Horror",
+    "topic": "knowledge/post-processing-recipes/style-horror.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C330",
+    "section": "12. Artistic style recipes",
+    "item": "Psychological horror",
+    "topic": "knowledge/post-processing-recipes/style-horror.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C331",
+    "section": "12. Artistic style recipes",
+    "item": "Abandoned environments",
+    "topic": "knowledge/post-processing-recipes/style-horror.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C332",
+    "section": "12. Artistic style recipes",
+    "item": "Dystopian",
+    "topic": "knowledge/post-processing-recipes/style-horror.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C333",
+    "section": "12. Artistic style recipes",
+    "item": "Cyberpunk",
+    "topic": "knowledge/post-processing-recipes/style-neon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C334",
+    "section": "12. Artistic style recipes",
+    "item": "Neon",
+    "topic": "knowledge/post-processing-recipes/style-neon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C335",
+    "section": "12. Artistic style recipes",
+    "item": "Science fiction",
+    "topic": "knowledge/post-processing-recipes/style-neon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C336",
+    "section": "12. Artistic style recipes",
+    "item": "Retro futurism",
+    "topic": "knowledge/post-processing-recipes/style-neon.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C337",
+    "section": "12. Artistic style recipes",
+    "item": "Vintage film",
+    "topic": "knowledge/post-processing-recipes/style-retro.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C338",
+    "section": "12. Artistic style recipes",
+    "item": "VHS",
+    "topic": "knowledge/post-processing-recipes/style-retro.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C339",
+    "section": "12. Artistic style recipes",
+    "item": "Retro console",
+    "topic": "knowledge/post-processing-recipes/style-retro.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C340",
+    "section": "12. Artistic style recipes",
+    "item": "Pixel art",
+    "topic": "knowledge/post-processing-recipes/style-retro.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C341",
+    "section": "12. Artistic style recipes",
+    "item": "Underwater",
+    "topic": "knowledge/post-processing-recipes/style-environment.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C342",
+    "section": "12. Artistic style recipes",
+    "item": "Desert",
+    "topic": "knowledge/post-processing-recipes/style-environment.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C343",
+    "section": "12. Artistic style recipes",
+    "item": "Arctic",
+    "topic": "knowledge/post-processing-recipes/style-environment.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C344",
+    "section": "12. Artistic style recipes",
+    "item": "Toxic",
+    "topic": "knowledge/post-processing-recipes/style-environment.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C345",
+    "section": "12. Artistic style recipes",
+    "item": "Magical",
+    "topic": "knowledge/post-processing-recipes/style-fantasy.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C346",
+    "section": "12. Artistic style recipes",
+    "item": "Monochromatic",
+    "topic": "knowledge/post-processing-recipes/style-environment.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C347",
+    "section": "12. Artistic style recipes",
+    "item": "Intended visual impression",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C348",
+    "section": "12. Artistic style recipes",
+    "item": "Lighting prerequisites",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C349",
+    "section": "12. Artistic style recipes",
+    "item": "Appropriate color palette",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C350",
+    "section": "12. Artistic style recipes",
+    "item": "Exposure",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C351",
+    "section": "12. Artistic style recipes",
+    "item": "White balance",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C352",
+    "section": "12. Artistic style recipes",
+    "item": "Contrast",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C353",
+    "section": "12. Artistic style recipes",
+    "item": "Saturation",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C354",
+    "section": "12. Artistic style recipes",
+    "item": "Shadow treatment",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C355",
+    "section": "12. Artistic style recipes",
+    "item": "Highlight treatment",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C356",
+    "section": "12. Artistic style recipes",
+    "item": "Tone mapping",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C357",
+    "section": "12. Artistic style recipes",
+    "item": "Recommended effect stack",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C358",
+    "section": "12. Artistic style recipes",
+    "item": "Effect ordering",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C359",
+    "section": "12. Artistic style recipes",
+    "item": "Suggested parameter starting points",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C360",
+    "section": "12. Artistic style recipes",
+    "item": "Optional custom effects",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C361",
+    "section": "12. Artistic style recipes",
+    "item": "Common mistakes",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C362",
+    "section": "12. Artistic style recipes",
+    "item": "Performance considerations",
+    "topic": "knowledge/post-processing-recipes/conventions.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C363",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Screen-space masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C364",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Radial masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C365",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Directional masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C366",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Depth masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C367",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Luminance masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C368",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Color masks",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C369",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Object masks",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C370",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Edge detection",
+    "topic": "knowledge/post-processing-authoring/spatial-filters.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C371",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Noise",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C372",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "UV distortion",
+    "topic": "knowledge/post-processing-authoring/distortion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C373",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Polar coordinates",
+    "topic": "knowledge/post-processing-authoring/distortion.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C374",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Gradient mapping",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C375",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Color remapping",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C376",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Convolution kernels",
+    "topic": "knowledge/post-processing-authoring/spatial-filters.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C377",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Thresholding",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C378",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Soft thresholds",
+    "topic": "knowledge/post-processing-authoring/color-math.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C379",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Fresnel-inspired screen effects",
+    "topic": "knowledge/post-processing-authoring/masks-inputs.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C380",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Texture sampling",
+    "topic": "knowledge/post-processing-authoring/spatial-filters.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C381",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Blur pyramids",
+    "topic": "knowledge/post-processing-authoring/spatial-filters.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C382",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Temporal feedback",
+    "topic": "knowledge/post-processing-authoring/temporal-history.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C383",
+    "section": "Phase 4: Reusable effect building blocks",
+    "item": "Animated envelopes",
+    "topic": "knowledge/post-processing-authoring/effect-lifecycles.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C384",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Post-processing having no visible effect",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C385",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Incorrect Volume blending",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C386",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Effects affecting the UI",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C387",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Effects affecting the wrong camera",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C388",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Effects applying multiple times",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C389",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Missing depth textures",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C390",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Missing normal textures",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C391",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Incorrect depth reconstruction",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C392",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Incorrect orthographic behavior",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C393",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Pink shaders",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C394",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Black screen output",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C395",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Incorrect UV orientation",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C396",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Resolution-dependent artifacts",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C397",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Dynamic resolution artifacts",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C398",
+    "section": "Phase 5: Troubleshooting",
+    "item": "HDR clipping",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C399",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Washed-out colors",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C400",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Excessive saturation",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C401",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Color banding",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C402",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Bloom affecting unintended objects",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C403",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Outline artifacts",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C404",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Temporal ghosting",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C405",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Transparent object limitations",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C406",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Scene View differences",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C407",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Editor versus build differences",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C408",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Shader stripping",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C409",
+    "section": "Phase 5: Troubleshooting",
+    "item": "XR rendering problems",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-image.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C410",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Render Graph validation errors",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  },
+  {
+    "id": "C411",
+    "section": "Phase 5: Troubleshooting",
+    "item": "Material and texture resource leaks",
+    "topic": "knowledge/post-processing-authoring/troubleshoot-setup.md",
+    "evidence": "construction guidance; native scope in validation.md"
+  }
+]

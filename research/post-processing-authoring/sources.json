@@ -1,0 +1,672 @@
+{
+  "brief": [
+    {
+      "id": "B001",
+      "url": "https://github.com/MomSesImSpcl/Unity-Performance",
+      "access": "local audit",
+      "inspection": "see scope",
+      "scope": "Fresh main f5ff0e4 and current repository sources."
+    },
+    {
+      "id": "B002",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/add-post-processing",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "camera/Volume enable and mask setup",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B003",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B004",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "global/local/default profiles and cached baseline",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B005",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volume-overrides",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B006",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/with-volume",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "current template workflow; malformed example rejected",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B007",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/custom-effect-low-code",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "exact Fullscreen grayscale node wiring and feature setup",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B008",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "Fetch Color versus opaque Color, injection events and bindings",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B009",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/materials-and-shaders/built-in/shaders-in-universalrp/prebuilt-shader-graphs-urp/fullscreen",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B010",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/color-lookup",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "Color Lookup controls; source supplies actual size/format contract",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B011",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/cameras/urp/multiple/camera-stacking-concepts",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B012",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/customizing-urp/urp-renderer-feature/feature",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B013",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/customizing-urp/render-graph/introduction",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B014",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B015",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/high-definition-render-pipeline",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B016",
+      "url": "https://github.com/Unity-Technologies/Graphics",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B017",
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B018",
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/Shaders/PostProcessing",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B019",
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/Runtime",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B020",
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.render-pipelines.universal/Samples~",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B021",
+      "url": "https://github.com/Unity-Technologies/Graphics/tree/6000.7/staging/Packages/com.unity.shadergraph",
+      "access": "installed 17.7 counterpart",
+      "inspection": "see scope",
+      "scope": "Scoped templates, overrides, helpers and five post Graphs; not the entire tree."
+    },
+    {
+      "id": "B022",
+      "url": "https://github.com/Unity-Technologies/UniversalRenderingExamples",
+      "access": "pinned scoped study",
+      "inspection": "scoped code/README/structure study",
+      "scope": "Revision 9ee7adab35ab42ae42f63e9127de9944dc3858fd; repository license metadata not declared; selected files only, see source-notes.md."
+    },
+    {
+      "id": "B023",
+      "url": "https://github.com/Unity-Technologies/UniversalRenderingExamples/wiki/Gradient-Fog",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B024",
+      "url": "https://catlikecoding.com/unity/tutorials/custom-srp/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B025",
+      "url": "https://catlikecoding.com/unity/tutorials/custom-srp/post-processing/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B026",
+      "url": "https://catlikecoding.com/unity/tutorials/custom-srp/hdr/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B027",
+      "url": "https://catlikecoding.com/unity/tutorials/custom-srp/color-grading/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B028",
+      "url": "https://catlikecoding.com/unity/tutorials/custom-srp/fxaa/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B029",
+      "url": "https://learnopengl.com/Advanced-OpenGL/Framebuffers",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B030",
+      "url": "https://learnopengl.com/Advanced-Lighting/HDR",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B031",
+      "url": "https://learnopengl.com/Advanced-Lighting/Bloom",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B032",
+      "url": "https://learnopengl.com/Guest-Articles/2022/Phys.-Based-Bloom",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "selected thresholdless bloom/filter/composite discussion",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B033",
+      "url": "https://learnopengl.com/Advanced-Lighting/SSAO",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B034",
+      "url": "https://lettier.github.io/3d-game-shaders-for-beginners/index.html",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B035",
+      "url": "https://lettier.github.io/3d-game-shaders-for-beginners/chromatic-aberration.html",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "RGB offset sampling and radial direction",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B036",
+      "url": "https://lettier.github.io/3d-game-shaders-for-beginners/pixelization.html",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "cell-center pixelization construction",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B037",
+      "url": "https://github.com/keijiro/SimplePostEffects",
+      "access": "pinned scoped study",
+      "inspection": "scoped code/README/structure study",
+      "scope": "Revision 6410ef51532691b9bd7d85782ad5fc6a9d7fa463; repository license metadata Unlicense; selected files only, see source-notes.md."
+    },
+    {
+      "id": "B038",
+      "url": "https://github.com/keijiro",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B039",
+      "url": "https://www.cyanilux.com/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B040",
+      "url": "https://github.com/Cyanilux",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B041",
+      "url": "https://github.com/Cyanilux/URP_RetroCRTShader",
+      "access": "pinned scoped study",
+      "inspection": "scoped code/README/structure study",
+      "scope": "Revision ccd515c616f409e7aabda4fd02a46fa97317de10; repository license metadata MIT; selected files only, see source-notes.md."
+    },
+    {
+      "id": "B042",
+      "url": "https://roystan.net/articles/outline-shader/",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "selected depth/normal neighbor/edge construction, old host not reused",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B043",
+      "url": "https://danielilett.com/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B044",
+      "url": "https://github.com/daniel-ilett",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B045",
+      "url": "https://danielilett.com/2020-10-09-tut5-11-urp-mystery-dungeon/",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "selected screen/object hatching and old outline workaround; modern target differs",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B046",
+      "url": "https://github.com/8izips/PostProcessingURP",
+      "access": "pinned scoped study",
+      "inspection": "scoped code/README/structure study",
+      "scope": "Revision 48529b3a54fc781e093899804436049533ee7f1e; repository license metadata MIT; selected files only, see source-notes.md."
+    },
+    {
+      "id": "B047",
+      "url": "https://chrisbrejon.com/cg-cinematography/chapter-1-color-management/",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "selected scene-linear/display-linear/tone mapping passages",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B048",
+      "url": "https://chrisbrejon.com/articles/what-makes-a-good-picture-formation/",
+      "access": "fetched",
+      "inspection": "selected text reviewed",
+      "scope": "selected tonality/gamut picture-formation discussion, author viewpoint",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B049",
+      "url": "https://acescentral.com/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B050",
+      "url": "https://github.com/ampas/aces-core",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B051",
+      "url": "https://opencolorio.org/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B052",
+      "url": "https://google.github.io/filament/Filament.html",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B053",
+      "url": "https://github.com/google/filament",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B054",
+      "url": "https://thebookofshaders.com/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B055",
+      "url": "https://iquilezles.org/articles/",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B056",
+      "url": "https://www.shadertoy.com/",
+      "access": "blocked",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 403,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B057",
+      "url": "https://github.com/patriciogonzalezvivo/lygia",
+      "access": "cataloged only",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed."
+    },
+    {
+      "id": "B058",
+      "url": "https://developer.nvidia.com/gpugems/gpugems/contributors",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "earlier shader task; not re-fetched"
+    },
+    {
+      "id": "B059",
+      "url": "https://developer.nvidia.com/gpugems/gpugems2/contributors",
+      "access": "unavailable",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 404,
+      "cacheOrigin": "current retrieval"
+    },
+    {
+      "id": "B060",
+      "url": "https://developer.nvidia.com/gpugems/gpugems3/contributors",
+      "access": "fetched",
+      "inspection": "see scope",
+      "scope": "Locator/landing page; no separate full-content review claimed.",
+      "httpStatus": 200,
+      "cacheOrigin": "current retrieval"
+    }
+  ],
+  "additional": [
+    {
+      "id": "D001",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/bloom",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D002",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/channel-mixer",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D003",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/chromatic-aberration",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D004",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/color-adjustments",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D005",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/color-curves",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D006",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D007",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp/volume-override",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D008",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp/volume-override-reference",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D009",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/film-grain",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D010",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/lens-distortion",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D011",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/lift-gamma-gain",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D012",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/motion-blur",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D013",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/panini-projection",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D014",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/shadows-midtones-highlights",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D015",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/split-toning",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D016",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/tonemapping",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D017",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/vignette",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D018",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/white-balance",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D019",
+      "url": "https://docs.unity.com/en-us/engine/6000.7/manual/visual-effects/lens-flares/lens-flare/post-processing-screen-space",
+      "access": "fetched",
+      "inspection": "control/body sections reviewed",
+      "scope": "Official 6.7 effect controls; landing-page and truncated/HDR sections not claimed exhaustive."
+    },
+    {
+      "id": "D020",
+      "url": "https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ComputeShader.html",
+      "access": "reference locator",
+      "inspection": "local source equivalent or reference only",
+      "scope": "No separate web inspection claimed."
+    }
+  ],
+  "pinned": [
+    {
+      "name": "keijiro/SimplePostEffects",
+      "revision": "6410ef51532691b9bd7d85782ad5fc6a9d7fa463",
+      "licenseMetadata": "Unlicense"
+    },
+    {
+      "name": "Cyanilux/URP_RetroCRTShader",
+      "revision": "ccd515c616f409e7aabda4fd02a46fa97317de10",
+      "licenseMetadata": "MIT"
+    },
+    {
+      "name": "8izips/PostProcessingURP",
+      "revision": "48529b3a54fc781e093899804436049533ee7f1e",
+      "licenseMetadata": "MIT"
+    },
+    {
+      "name": "Unity-Technologies/UniversalRenderingExamples",
+      "revision": "9ee7adab35ab42ae42f63e9127de9944dc3858fd",
+      "licenseMetadata": "not declared"
+    }
+  ]
+}

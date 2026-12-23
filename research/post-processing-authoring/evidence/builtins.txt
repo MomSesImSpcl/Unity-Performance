@@ -1,0 +1,8 @@
+Unity=6000.7.1f1
+API=Direct3D12
+GPU=NVIDIA GeForce GTX 1080 Ti
+Neutral=RGBA(0.303, 0.404, 0.152, 1.000)
+ExposurePlusOne=RGBA(0.602, 0.804, 0.302, 1.000)
+VignetteCenter=RGBA(0.303, 0.404, 0.152, 1.000)
+VignetteEdge=RGBA(0.000, 0.001, 0.001, 1.000)
+Passed: real camera post exposure/vignette, profile clone isolation, local priority/weight, overrideState and camera layer mask.

@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  453 topic files (median 2.96 KB), one technique or rule each, under
+  513 topic files (median 3.00 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -61,6 +61,15 @@ and a warning when the project is on a Unity version the rules do not target.
   [Package overrides](#package-overrides-optional)).
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
+
+For designing and using post-processing across game genres/art styles, open
+[visual authoring](knowledge/post-processing-authoring/INDEX.md) and one matching
+[effect/style family](knowledge/post-processing-recipes/INDEX.md). The 60 new topics
+cover built-ins, Volumes, color/LUTs, custom Graph/HLSL/Render Graph, gameplay,
+environment/vision/UI/temporal effects and artistic stacks. Existing
+[post-processing algorithms/performance](knowledge/post-processing/INDEX.md) remain
+separate. [Research coverage, sources, native checks and limits](research/post-processing-authoring/README.md)
+distinguish artistic starts, compile checks and real camera output from device/production acceptance.
 
 ## Skills
 

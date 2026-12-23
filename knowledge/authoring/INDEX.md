@@ -1,6 +1,6 @@
 # Authoring
 
-Content and editor how-to, opened by area (request words or edited asset type). Open only the matching topic. 2D and XR: [2d](../2d/INDEX.md), [platforms](../platforms/INDEX.md).
+Open only the matching topic. [2D](../2d/INDEX.md), [XR](../platforms/INDEX.md), [post creation](../post-processing-authoring/INDEX.md).
 
 - [Animator setup](animation-animator-setup.md): states, transitions, blend trees
 - [Cinemachine, Recorder](animation-cameras-recorder.md): cameras, video, FBX

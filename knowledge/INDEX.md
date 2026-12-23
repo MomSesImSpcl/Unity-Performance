@@ -31,5 +31,7 @@ Optional, only when the task is about them:
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
 - [packages](packages/INDEX.md): Unity packages; check before new systems
 - [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
+- [post-processing-authoring](post-processing-authoring/INDEX.md): visual design, setup, integration
+- [post-processing-recipes](post-processing-recipes/INDEX.md): effect families and art styles
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.
