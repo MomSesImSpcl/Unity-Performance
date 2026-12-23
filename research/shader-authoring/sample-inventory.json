@@ -1,0 +1,250 @@
+[
+  {
+    "asset": "Common/Subgraphs/UI/SDFs/Pill.shadersubgraph",
+    "nodes": 49,
+    "edges": 65,
+    "scope": "structure-inspected",
+    "targets": [],
+    "properties": [
+      "_Stroke_Thickness",
+      "_Stroke_Thickness_Relative",
+      "_Edge_Min",
+      "_Edge_Max",
+      "_UV",
+      "_Size",
+      "_Width",
+      "_Width_Height",
+      "_Keep_Aspect_Ratio"
+    ]
+  },
+  {
+    "asset": "CustomLighting/Custom Lighting Toon.shadergraph",
+    "nodes": 17,
+    "edges": 19,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget"
+    ],
+    "properties": [
+      "_BaseMap",
+      "_BumpMap",
+      "_MetallicGlossMap",
+      "_EmissionMap",
+      "_EmissionColor"
+    ]
+  },
+  {
+    "asset": "CustomMaterialPropertyDrawers/RemapDrawerExample.shadergraph",
+    "nodes": 19,
+    "edges": 16,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInUnlitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget"
+    ],
+    "properties": [
+      "_InnerColor",
+      "_OuterColor",
+      "_Range",
+      "_NoiseRange"
+    ]
+  },
+  {
+    "asset": "FeatureExamples/Custom Interpolator/CustomInterpolatorUVScrolling.shadergraph",
+    "nodes": 30,
+    "edges": 20,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInLitSubTarget",
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDLitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget"
+    ],
+    "properties": [
+      "_InFragStage"
+    ]
+  },
+  {
+    "asset": "NodeReference/UV/Triplanar.shadergraph",
+    "nodes": 13,
+    "edges": 5,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.BuiltIn.ShaderGraph.BuiltInUnlitSubTarget",
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDUnlitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget"
+    ],
+    "properties": []
+  },
+  {
+    "asset": "ParticleShaders/Shader Graphs/Soft Particles.shadergraph",
+    "nodes": 16,
+    "edges": 13,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDUnlitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUnlitSubTarget"
+    ],
+    "properties": [
+      "Texture2D_8FEEBB68",
+      "Vector2_4F8D01F9"
+    ]
+  },
+  {
+    "asset": "ProceduralPatterns/Spiral.shadersubgraph",
+    "nodes": 23,
+    "edges": 26,
+    "scope": "structure-inspected",
+    "targets": [],
+    "properties": [
+      "_tiling",
+      "_position",
+      "_number",
+      "_width",
+      "_separation"
+    ]
+  },
+  {
+    "asset": "ProductionReady/Lit/URPLit.shadergraph",
+    "nodes": 98,
+    "edges": 108,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget"
+    ],
+    "properties": [
+      "_BaseMap",
+      "_BaseColor",
+      "_Smoothness",
+      "_Metallic",
+      "_MetallicGlossMap",
+      "_SpecColor",
+      "_SpecGlossMap",
+      "_BumpScale",
+      "_BumpMap",
+      "_Parallax",
+      "_ParallaxMap",
+      "_OcclusionStrength",
+      "_OcclusionMap",
+      "_EmissionColor",
+      "_EmissionMap",
+      "_DetailMask",
+      "_DetailAlbedoMapScale",
+      "_DetailAlbedoMap",
+      "_DetailNormalMapScale",
+      "_DetailNormalMap",
+      "_Cutoff",
+      "_SmoothnessTextureChannel",
+      "_AddPrecomputedVelocity",
+      "_EnvironmentReflections",
+      "_SpecularHighlights"
+    ]
+  },
+  {
+    "asset": "ProductionReady/Environment/Water/WaterLake.shadergraph",
+    "nodes": 64,
+    "edges": 63,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDLitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalLitSubTarget"
+    ],
+    "properties": [
+      "_DepthColor",
+      "_OpaqueDepth",
+      "_RippleScale",
+      "_RippleSpeed",
+      "_RefractionStrength",
+      "_Color"
+    ]
+  },
+  {
+    "asset": "Terrain/Shaders/CNM Simple Height.shadergraph",
+    "nodes": 25,
+    "edges": 35,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.TerrainLitSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTerrainLitSubTarget"
+    ],
+    "properties": [
+      "_UV_Scale"
+    ]
+  },
+  {
+    "asset": "UGUIShaders/Examples/Buttons/Simple Button.shadergraph",
+    "nodes": 13,
+    "edges": 14,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDCanvasSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalCanvasSubTarget"
+    ],
+    "properties": [
+      "_Shadow_Color",
+      "_Outline_Color",
+      "_Dimensions"
+    ]
+  },
+  {
+    "asset": "UGUIShaders/Examples/Indicators/Dial Meter.shadergraph",
+    "nodes": 6,
+    "edges": 4,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.HighDefinition.ShaderGraph.HDCanvasSubTarget",
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalCanvasSubTarget"
+    ],
+    "properties": [
+      "_Color"
+    ]
+  },
+  {
+    "asset": "UITKShaders/Examples/Buttons/Simple Button.shadergraph",
+    "nodes": 16,
+    "edges": 19,
+    "scope": "structure-inspected",
+    "targets": [
+      "UnityEditor.Rendering.Universal.ShaderGraph.UniversalUISubTarget"
+    ],
+    "properties": [
+      "_NormalColor",
+      "_HoverColor",
+      "_PressedColor",
+      "_DisabledColor",
+      "_State"
+    ]
+  },
+  {
+    "asset": "holo-card",
+    "nodes": 65,
+    "edges": 58,
+    "scope": "structure-inspected",
+    "properties": [
+      "_Holo_Noise_Scale",
+      "_Holo_Mask",
+      "_BaseColor",
+      "_Holo_Anim_Speed",
+      "_Holo_Offset",
+      "_BaseMap",
+      "_Holo_Density",
+      "_Holo_Direction",
+      "_Heightmap_Strength",
+      "_Holo_Color",
+      "_Heightmap",
+      "_Smoothness",
+      "_Holo_Color_Ramp",
+      "_Holo_Rotation_Scroll_Speed"
+    ]
+  },
+  {
+    "asset": "sprite-outline",
+    "nodes": 34,
+    "edges": 43,
+    "scope": "structure-inspected",
+    "properties": [
+      "_MainTex",
+      "_OutlineColor",
+      "_OutlineWidth"
+    ]
+  }
+]

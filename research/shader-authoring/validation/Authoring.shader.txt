@@ -1,0 +1,30 @@
+// Original unlit probe; pipeline substitutions are made before import.
+Shader "ShaderProbe/Authoring"
+{
+    Properties { _Tint("Tint", Color) = (0.2,0.7,1,1) }
+    SubShader
+    {
+        Tags { PIPELINE_TAG "RenderType"="Opaque" }
+        Pass
+        {
+            Tags { "LightMode"="LIGHT_MODE" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.0
+            SHADER_INCLUDES
+            CBUFFER_START(UnityPerMaterial)
+            float4 _Tint;
+            CBUFFER_END
+            // Vertex input and perspective-correct interpolated coordinates.
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            // Transforms object geometry without mixing clip and UV coordinates.
+            Varyings Vert(Attributes input) { Varyings output; output.positionCS = TRANSFORM_POSITION; output.uv = input.uv; return output; }
+            // Produces a deterministic original gradient for the first import check.
+            float4 Frag(Varyings input) : SV_Target { return float4(_Tint.rgb * lerp(0.2, 1.0, input.uv.x), _Tint.a); }
+            ENDHLSL
+        }
+    }
+}

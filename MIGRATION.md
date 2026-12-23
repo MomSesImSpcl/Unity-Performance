@@ -1,5 +1,30 @@
 # Skill structure migration
 
+## Shader creation expansion
+
+- 2.19.0: 89 new topics in three optional flat categories: `shader-authoring` (24),
+  `shader-techniques` (25) and `shader-recipes` (39 families plus shared conventions).
+  General across genres/art styles; Unity 6000.7.1f1 / graphics packages 17.7.
+- Foundations include complete original URP unlit and compute examples, Graph/HLSL
+  contracts, materials, lighting, passes, sprites/atlases, Canvas/UITK, particles,
+  runtime/Editor integration, composition and symptom-based troubleshooting.
+- Families consolidate variants rather than adding one file per color/material.
+  A [coverage matrix](research/shader-authoring/coverage.md) maps all 362 explicit
+  recipe/host bullets. Existing performance topics remain the authority; no new
+  GPU optimization rule library or post-processing renderer implementation.
+- Hooks point to small matching families, never the entire recipe/technique index.
+  Tests exercise representative creation requests, unrelated C#/card-game logic,
+  sword selectivity and session deduplication. Codex uses the updated unity-authoring
+  entry point; the existing knowledge-index marker already covers the new folders.
+- Top/category/topic/skill budgets and preservation checks are unchanged. Existing
+  shader overview files/links remain accessible; only authoring-index navigation
+  wording was shortened to fit its existing budget.
+- [Research evidence](research/shader-authoring/validation.md) separates 15 graph
+  structure inspections, selected default-pass compilation, original mathematical
+  fixtures, a real masked/fading Canvas sample and untested device/production paths.
+  Source inventory records retrieval separately from inspection and licensing.
+
+
 ## Twenty-ninth follow-up: knowledge and helper search
 
 - 2.17.13: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional

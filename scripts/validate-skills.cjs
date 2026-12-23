@@ -335,6 +335,43 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+// Representative creation requests exercise actual hooks and reject unrelated family expansion.
+/** Creation prompt, required topic and optional extra required topic. */
+const shaderCreationCases = [
+  ['Create a holographic trading card', 'shader-recipes/card-foil.md'],
+  ['Create a legendary animated card border', 'shader-recipes/card-borders.md'],
+  ['Create a burning card dissolve', 'shader-recipes/card-transitions.md'],
+  ['Create a 2D sprite outline compatible with sprite atlases', 'shader-recipes/sprite-outlines.md'],
+  ['Create a sprite hit-flash shader', 'shader-recipes/sprite-color.md'],
+  ['Create a pixel-perfect palette swapping shader', 'shader-recipes/sprite-color.md'],
+  ['Create a UGUI progress bar with rounded corners', 'shader-recipes/ui-controls.md'],
+  ['Create an animated UI button highlight', 'shader-recipes/ui-controls.md'],
+  ['Create a physically plausible brushed metal', 'shader-recipes/metals.md'],
+  ['Create a stylized water shader', 'shader-recipes/water.md'],
+  ['Create a transparent refractive crystal', 'shader-recipes/gems-ice.md'],
+  ['Create a magical portal', 'shader-recipes/portals-runes.md'],
+  ['Create an animated energy shield', 'shader-recipes/energy.md'],
+  ['Create a soft particle shader', 'shader-recipes/particle-trails.md'],
+  ['Create a custom toon lighting model', 'shader-recipes/toon.md'],
+  ['Create an interactive grass shader', 'shader-recipes/vegetation.md'],
+  ['Create an animated procedural sky', 'shader-recipes/sky-atmosphere.md'],
+  ['Create a full-screen edge detection effect', 'shader-recipes/outlines-selection.md'],
+  ['Create a procedural texture using a compute shader', 'shader-authoring/compute.md'],
+  ['Create a shader supporting multiple quality levels', 'shader-authoring/workflow.md'],
+  ['Create a glowing animated sword for a mobile URP game', 'shader-recipes/energy.md', 'shader-recipes/particle-trails.md'],
+];
+for (const [prompt, ...required] of shaderCreationCases) {
+  const result = routeIn(prompt, tmpProject);
+  for (const topic of required) if (!result.includes(path.join(...topic.split('/')))) errors.push(`shader creation route: ${prompt} missing ${topic}`);
+  if (result.includes(path.join('shader-recipes', 'INDEX.md')) || result.includes(path.join('shader-techniques', 'INDEX.md'))) errors.push(`shader creation route: ${prompt} opened a whole category`);
+  if (/sword/.test(prompt)) for (const topic of ['terrain-weather.md', 'skin-eyes-hair.md', 'ui-controls.md', 'sky-atmosphere.md']) if (result.includes(topic)) errors.push(`shader creation route: sword opened unrelated ${topic}`);
+}
+if (routeIn('Fix the null reference in Checkout.cs', tmpProject).includes('shader-')) errors.push('shader creation route: unrelated C# opened shader knowledge');
+if (routeIn('Shuffle the card deck and save its order', tmpProject).includes('shader-recipes')) errors.push('shader creation route: card game logic opened visual recipes');
+/** Fresh shader-only session checks once-per-session disclosure. */
+const shaderRouteSession = `${routeSession}-shader-once`;
+if (!runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Create a holographic trading card' }).includes('card-foil.md')) errors.push('shader creation route: first foil request missing');
+if (runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Adjust the holographic trading card' })) errors.push('shader creation route: foil family repeated in one session');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));

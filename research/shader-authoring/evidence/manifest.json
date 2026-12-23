@@ -1,0 +1,147 @@
+{
+  "unity": "6000.7.1f1",
+  "graphicsPackages": "17.7",
+  "api": "Direct3D12",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "exactDocumentationBlocks": [
+    "URPTemplate.shader",
+    "Fill.compute"
+  ],
+  "files": [
+    {
+      "path": "evidence/atlas-outline.png",
+      "bytes": 1845,
+      "sha256": "e2d10f13c8f2b666a0521152ccc30ffd400d0f654e01ced147ee1f9cedcd8aff"
+    },
+    {
+      "path": "evidence/canvas-faded.png",
+      "bytes": 1320,
+      "sha256": "4ad910b2a4e55ce484a205eeedd361ab6ff5c277d23686f190ba711d6889dde9"
+    },
+    {
+      "path": "evidence/canvas-full.png",
+      "bytes": 1343,
+      "sha256": "c9738c33022840e2d472d9fe47173f024e8093de3ba126cd1fdad6c7dfb020a4"
+    },
+    {
+      "path": "evidence/canvas.txt",
+      "bytes": 259,
+      "sha256": "2b1f906a1cba3228337c3d97643f8e7902fba4dc91c04f37394c0d127f8481c4"
+    },
+    {
+      "path": "evidence/compute.png",
+      "bytes": 119,
+      "sha256": "618b9ffe0ee721f0f5ced72937c32916047a7d38e8a2f5d0555fe258c31ec918"
+    },
+    {
+      "path": "evidence/compute.txt",
+      "bytes": 161,
+      "sha256": "cb56915f851fc78e7b1529e3871c65d52efa1243b836fe093eaa04e7b1a9b149"
+    },
+    {
+      "path": "evidence/foil-a.png",
+      "bytes": 4974,
+      "sha256": "2cc2e8f5713c546edaf90e7f5ba266b200d33c1e22a663a448f167d76ad59315"
+    },
+    {
+      "path": "evidence/foil-b.png",
+      "bytes": 5029,
+      "sha256": "eb28825b724d1f376a5b104fe108c8c59224d49256dd5fdbef92db0551813aa5"
+    },
+    {
+      "path": "evidence/hdrp-gradient.png",
+      "bytes": 13690,
+      "sha256": "8675141f0149e4f4138ec668629d02a4f8a381ca4a07c56b7893bfeaa7e4ea2f"
+    },
+    {
+      "path": "evidence/mechanisms.txt",
+      "bytes": 227,
+      "sha256": "e614043f16f6eef3881c4dd68a3e1acceeb444e68cb2261abfadb52b9c5b63a8"
+    },
+    {
+      "path": "evidence/palette.png",
+      "bytes": 1852,
+      "sha256": "dc817701b83a252cc949809005ac8d0fd0e343a76190d71bac97d1c225a39f64"
+    },
+    {
+      "path": "evidence/rounded-progress.png",
+      "bytes": 3279,
+      "sha256": "1b1f4cb14ed5cf83b9c25c1ef942340a53d440591615789936d082eb8cbf0055"
+    },
+    {
+      "path": "evidence/sample-compilation.json",
+      "bytes": 13066,
+      "sha256": "7c96fe40d0ffa9aaf793beeec2db6c70cd91a10c1b5c1a96eaf49a6b7f7d5c44"
+    },
+    {
+      "path": "evidence/urp-gradient.png",
+      "bytes": 1973,
+      "sha256": "5bd6ae355366340a502b1d10b5ad95c08a9f31dfed88e328ed4670c67d3b6d41"
+    },
+    {
+      "path": "validation/Authoring.shader.txt",
+      "bytes": 1289,
+      "sha256": "09e5125258ce1a3554cd56bf937c973a8b7342c5d47ba17a2aa273bd131b6822"
+    },
+    {
+      "path": "validation/Fill.compute",
+      "bytes": 330,
+      "sha256": "98da582e9d6466ebc3870447f93b6430c3c985d4c5c51e9164c317defffb2691"
+    },
+    {
+      "path": "validation/Mechanisms.shader",
+      "bytes": 2088,
+      "sha256": "9921b111cc9bcfe571af850f5fb0e875e4cd27a0b3c518ee7af2030fc76efb26"
+    },
+    {
+      "path": "validation/README.md",
+      "bytes": 4072,
+      "sha256": "9264df0895d335cf2b5735c64eae02aa2fa3ebf012a166128feb0cae9379a7d9"
+    },
+    {
+      "path": "validation/sample-dependencies.json",
+      "bytes": 4467,
+      "sha256": "f6ee08ab97f74bff2e8e3c841f6401e74cdd7e7b9c7062aa6c06ca24b1be63e0"
+    },
+    {
+      "path": "validation/sample-selection.txt",
+      "bytes": 935,
+      "sha256": "fb03df1aeb323c260e216a861f659aae598e2388f168fb7c3b26c55d9fce4c91"
+    },
+    {
+      "path": "validation/ShaderProbeBootstrap.cs",
+      "bytes": 2557,
+      "sha256": "4c0cb91154e6cf7712fa018cafb6d8a84268488694db19ac01978660a71d23d8"
+    },
+    {
+      "path": "validation/ShaderProbeCanvas.cs",
+      "bytes": 5007,
+      "sha256": "42d320d670aa72f0e83b4d0bf977c78a1cb05f908e5b2db87c37e3967554054f"
+    },
+    {
+      "path": "validation/ShaderProbeCompute.cs",
+      "bytes": 2886,
+      "sha256": "a1e77bf78cb76ed112d613a222c18c5c691e955f56092b4ce24b79921910bcbf"
+    },
+    {
+      "path": "validation/ShaderProbeMechanisms.cs",
+      "bytes": 4844,
+      "sha256": "0622e83246a1687a0799e16e22e6dc43727aa9e03f71cca2c5438e3c16e9a997"
+    },
+    {
+      "path": "validation/ShaderProbeRender.cs",
+      "bytes": 3333,
+      "sha256": "6ab4b7d2395e62346859f5cbef76002ce6b714faeeae0be76e4046282e50ee87"
+    },
+    {
+      "path": "validation/ShaderProbeSamples.cs",
+      "bytes": 4791,
+      "sha256": "f49dffe917ae6a4d2ec3d5e9060966c2a42259c5b78c44ab213a2abdc6bf1b4d"
+    },
+    {
+      "path": "validation/URPTemplate.shader",
+      "bytes": 1936,
+      "sha256": "bdc3739a5bdd0e0d449f5988beba630baa30b77bb0b923a150256443ac8d8893"
+    }
+  ]
+}

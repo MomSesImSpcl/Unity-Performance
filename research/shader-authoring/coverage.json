@@ -1,0 +1,2174 @@
+[
+  {
+    "section": "A. Realistic materials",
+    "item": "Gold",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Silver",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Copper",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Platinum",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Brushed steel",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Stainless steel",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Chrome",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Aluminum",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Titanium",
+    "topic": "knowledge/shader-recipes/metals.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Anodized metal",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Rusted metal",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Painted metal",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Car paint",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Carbon fiber",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Plastic",
+    "topic": "knowledge/shader-recipes/dielectrics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Rubber",
+    "topic": "knowledge/shader-recipes/dielectrics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Ceramic",
+    "topic": "knowledge/shader-recipes/dielectrics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Porcelain",
+    "topic": "knowledge/shader-recipes/dielectrics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Leather",
+    "topic": "knowledge/shader-recipes/cloth-leather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Fabric",
+    "topic": "knowledge/shader-recipes/cloth-leather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Velvet",
+    "topic": "knowledge/shader-recipes/cloth-leather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Silk",
+    "topic": "knowledge/shader-recipes/cloth-leather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Denim",
+    "topic": "knowledge/shader-recipes/cloth-leather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Wood",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Marble",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Granite",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Concrete",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Asphalt",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Brick",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Stone",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Sand",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Mud",
+    "topic": "knowledge/shader-recipes/wood-stone.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Wet surfaces",
+    "topic": "knowledge/shader-recipes/coated-materials.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Wax",
+    "topic": "knowledge/shader-recipes/dielectrics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Skin",
+    "topic": "knowledge/shader-recipes/skin-eyes-hair.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Eyes",
+    "topic": "knowledge/shader-recipes/skin-eyes-hair.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Hair",
+    "topic": "knowledge/shader-recipes/skin-eyes-hair.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "A. Realistic materials",
+    "item": "Fur",
+    "topic": "knowledge/shader-recipes/skin-eyes-hair.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Clear glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Frosted glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Colored glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Stained glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Cracked glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Distorted glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Refractive glass",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Glass thickness",
+    "topic": "knowledge/shader-recipes/glass.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Crystal",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Ice",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Diamond",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Ruby",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Sapphire",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Emerald",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Faceted gemstones",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Iridescent surfaces",
+    "topic": "knowledge/shader-recipes/iridescence.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Pearlescent materials",
+    "topic": "knowledge/shader-recipes/iridescence.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Thin-film interference",
+    "topic": "knowledge/shader-recipes/iridescence.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Simulated dispersion",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "B. Glass, crystals and gemstones",
+    "item": "Fake internal reflections",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Ocean",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Lake",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "River",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Stream",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Waterfall",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Stylized water",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Realistic water",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Underwater rendering",
+    "topic": "knowledge/shader-recipes/underwater-caustics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Shoreline foam",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Wave foam",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Ripples",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Caustics",
+    "topic": "knowledge/shader-recipes/underwater-caustics.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Water distortion",
+    "topic": "knowledge/shader-recipes/water.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Flowing liquids",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Liquid containers",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Slime",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Gel",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Oil",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Acid",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Lava",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "C. Water and liquids",
+    "item": "Magical liquids",
+    "topic": "knowledge/shader-recipes/liquids.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Terrain",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Terrain texture blending",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Grass",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Interactive grass",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Foliage",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Wind",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Trees",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Leaves",
+    "topic": "knowledge/shader-recipes/vegetation.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Snow",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Snow accumulation",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Dynamic footprints",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Rain",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Wetness",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Puddles",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Ice accumulation",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Sand",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Dust",
+    "topic": "knowledge/shader-recipes/terrain-weather.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Fog",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Height fog",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Volumetric fog",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Clouds",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Volumetric clouds",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Skyboxes",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Sun and moon",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Stars",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Aurora",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Day/night transitions",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "D. Environment and weather",
+    "item": "Dynamic weather transitions",
+    "topic": "knowledge/shader-recipes/sky-atmosphere.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Toon shading",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Cel shading",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Anime shading",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Comic book shading",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Halftone",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Cross-hatching",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Sketch",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Pencil drawing",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Watercolor",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Oil painting",
+    "topic": "knowledge/shader-recipes/illustration.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Hand-painted shading",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Low-poly",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Pixel art",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Dithering",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Retro console rendering",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Affine texture distortion",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Vertex snapping",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Limited color palettes",
+    "topic": "knowledge/shader-recipes/retro.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Cartoon shadows",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Stylized highlights",
+    "topic": "knowledge/shader-recipes/toon.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Stylized outlines",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Inverted-hull outlines",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Screen-space outlines",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "E. Stylized rendering",
+    "item": "Object selection outlines",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Magical portals",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Magical circles",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Animated runes",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Force fields",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Energy shields",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Shield impacts",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Spell projectiles",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Energy orbs",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Healing effects",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Enchantment effects",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Magical items",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Glowing weapons",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Sword trails",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Weapon slashes",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Dissolve",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Disintegration",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Materialization",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Teleportation",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Summoning",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Soul effects",
+    "topic": "knowledge/shader-recipes/portals-runes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Black holes",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Gravity distortion",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Magical fire",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Ice magic",
+    "topic": "knowledge/shader-recipes/gems-ice.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "F. Magic and fantasy",
+    "item": "Lightning magic",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Holograms",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Holographic displays",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Scanning effects",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Scanlines",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Energy beams",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Plasma",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Lasers",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Electrical arcs",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Lightning",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Energy shields",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Force fields",
+    "topic": "knowledge/shader-recipes/energy.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Cloaking",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Invisibility",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Refraction camouflage",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Digital distortion",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Glitch effects",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Digital disintegration",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Wireframe rendering",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "X-ray visualization",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Object highlighting",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Heat signatures",
+    "topic": "knowledge/shader-recipes/hologram-cloak.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Thrusters",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Warp effects",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "G. Science fiction",
+    "item": "Hyperspace",
+    "topic": "knowledge/shader-recipes/beams-cosmic.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Flames",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Smoke",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Explosions",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Embers",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Sparks",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Heat haze",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Distortion",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Shockwaves",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Burning surfaces",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Burning edges",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Animated erosion",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Impact effects",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Damage effects",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Surface cracks",
+    "topic": "knowledge/shader-recipes/dissolve-burning.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Liquid splashes",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Particle shaders",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Trail shaders",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "H. Fire and physical effects",
+    "item": "Ribbon shaders",
+    "topic": "knowledge/shader-recipes/particle-trails.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite outlines",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Inner outlines",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Outer outlines",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite glow",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Inner glow",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Drop shadows",
+    "topic": "knowledge/shader-recipes/sprite-outlines.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite recoloring",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Palette swapping",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Hit flashes",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Damage flashes",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Invincibility flashing",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite dissolve",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite burning",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite freezing",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite distortion",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite deformation",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite wobble",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite wind",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Pixel-perfect rendering",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Pixelation",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Dithering",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite reflections",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite masking",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite lighting",
+    "topic": "knowledge/shader-recipes/sprite-lighting.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite normal mapping",
+    "topic": "knowledge/shader-recipes/sprite-lighting.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite emission",
+    "topic": "knowledge/shader-recipes/sprite-lighting.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite refraction",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite trails",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite gradients",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite texture transitions",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Grayscale effects",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Selective color",
+    "topic": "knowledge/shader-recipes/sprite-color.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "I. Dedicated 2D sprite shaders",
+    "item": "Sprite atlas-compatible shaders",
+    "topic": "knowledge/shader-recipes/sprite-surface.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Holographic cards",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Rainbow foil",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Gold foil",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Silver foil",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Prismatic foil",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Glitter foil",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Metallic cards",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Iridescent cards",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Embossed cards",
+    "topic": "knowledge/shader-recipes/card-foil.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Engraved borders",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Gold borders",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Animated borders",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Glowing borders",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Legendary rarity effects",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Animated card artwork",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Parallax card artwork",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Multi-layer artwork",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Depth-based artwork",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Artwork extending beyond the card frame",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Animated backgrounds",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card tilt",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Perspective card deformation",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card flipping",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card shine",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Animated light sweeps",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card selection",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card hover",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card highlighting",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card upgrades",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card enchantment",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card corruption",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card burning",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card freezing",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card cracking",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card dissolving",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card destruction",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card reveal",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card summon effects",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Card merging",
+    "topic": "knowledge/shader-recipes/card-transitions.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "Animated rarity symbols",
+    "topic": "knowledge/shader-recipes/card-borders.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "MeshRenderer cards",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "SpriteRenderer cards",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "World-space cards",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "UGUI cards",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "J. Dedicated card shaders",
+    "item": "UI Toolkit cards where supported",
+    "topic": "knowledge/shader-recipes/card-depth.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Button hover",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Button press",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Button glow",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Animated borders",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Rounded rectangles",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Procedural gradients",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Glassmorphism",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Background blur",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Animated backgrounds",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Animated icons",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Progress bars",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Radial progress",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Loading indicators",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Health bars",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Mana bars",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Cooldown indicators",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Health damage overlays",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Selection indicators",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Reward reveals",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Item rarity",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Moving highlights",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Text effects",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Text gradients",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Text distortion",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Text outlines",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Text glow",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "TextMeshPro effects",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "UI masking",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "UI dissolve",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "UI transitions",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Screen wipes",
+    "topic": "knowledge/shader-recipes/ui-surfaces-text.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "K. UI shaders",
+    "item": "Procedural interface elements",
+    "topic": "knowledge/shader-recipes/ui-controls.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Gaussian blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Box blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Kawase blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Dual-filter blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Bloom",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Depth of field",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Motion blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Chromatic aberration",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Lens distortion",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Vignette",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Film grain",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Color grading",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Tone mapping",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Sharpening",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Screen-space outlines",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Edge detection",
+    "topic": "knowledge/shader-recipes/outlines-selection.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Pixelation",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Posterization",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "CRT rendering",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "VHS effects",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Scanlines",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Screen glitches",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Heat distortion",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Underwater distortion",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Speed lines",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Radial blur",
+    "topic": "knowledge/shader-recipes/fullscreen-filtering.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Damage feedback",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Night vision",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Thermal visualization",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Monochrome vision",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Screen transitions",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Fade effects",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "L. Full-screen and post-processing effects",
+    "item": "Camera-based distortion",
+    "topic": "knowledge/shader-recipes/fullscreen-stylization.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural patterns",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural textures",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Fractals",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Mathematical artwork",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Mandelbrot sets",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Julia sets",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Signed distance field scenes",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Ray marching",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Sphere tracing",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Volumetric rendering",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural planets",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural galaxies",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Nebulae",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural stars",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Cosmic effects",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural landscapes",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Infinite grids",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Interior mapping",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Parallax occlusion mapping",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural mesh deformation",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  },
+  {
+    "section": "M. Procedural and experimental rendering",
+    "item": "Procedural animated backgrounds",
+    "topic": "knowledge/shader-recipes/procedural-scenes.md",
+    "evidence": "construction guidance; native scope is in validation.md"
+  }
+]

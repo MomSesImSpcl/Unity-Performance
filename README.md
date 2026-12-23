@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  433 topic files (median 2.93 KB), one technique or rule each, under
+  522 topic files (median 2.89 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -61,6 +61,15 @@ and a warning when the project is on a Unity version the rules do not target.
   [Package overrides](#package-overrides-optional)).
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
+
+Shader creation for Unity 6.7 is separate from the existing GPU/performance rules:
+[foundations](knowledge/shader-authoring/INDEX.md),
+[composable techniques](knowledge/shader-techniques/INDEX.md) and
+[39 recipe families](knowledge/shader-recipes/INDEX.md) cover materials, characters,
+environments, stylization, VFX, sprites, cards and UI across game genres and art styles.
+Read only the matching topic and its required techniques. Artistic starting values
+are labeled; [coverage, sources and scoped Unity checks](research/shader-authoring/README.md)
+distinguish construction guidance from compile, visual and device acceptance.
 
 ## Skills
 

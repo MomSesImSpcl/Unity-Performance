@@ -1,0 +1,13 @@
+Assets/ProbeSamples/Common/Subgraphs/UI/SDFs/Pill.shadersubgraph
+Assets/ProbeSamples/CustomLighting/Custom Lighting Toon.shadergraph
+Assets/ProbeSamples/CustomMaterialPropertyDrawers/RemapDrawerExample.shadergraph
+Assets/ProbeSamples/FeatureExamples/Custom Interpolator/CustomInterpolatorUVScrolling.shadergraph
+Assets/ProbeSamples/NodeReference/UV/Triplanar.shadergraph
+Assets/ProbeSamples/ParticleShaders/Shader Graphs/Soft Particles.shadergraph
+Assets/ProbeSamples/ProceduralPatterns/Spiral.shadersubgraph
+Assets/ProbeSamples/ProductionReady/Lit/URPLit.shadergraph
+Assets/ProbeSamples/ProductionReady/Environment/Water/WaterLake.shadergraph
+Assets/ProbeSamples/Terrain/Shaders/CNM Simple Height.shadergraph
+Assets/ProbeSamples/UGUIShaders/Examples/Buttons/Simple Button.shadergraph
+Assets/ProbeSamples/UGUIShaders/Examples/Indicators/Dial Meter.shadergraph
+Assets/ProbeSamples/UITKShaders/Examples/Buttons/Simple Button.shadergraph
