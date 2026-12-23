@@ -10,7 +10,7 @@ Open when a Unity Web build uses WebGPU or GPU-driven features, or its shaders i
 
 ### Graphics settings (6.7 Manual)
 - Most projects: Lightmap and Fog Modes Automatic, Instancing Variants Strip Unused, BRG variants "Strip if Entities Graphics Package is not installed", Video "Include if referenced", unused Always Included Shaders removed. Smallest build: Lightmap and Fog Modes Custom with every box cleared, Instancing and BRG variants Strip All, Video Don't Include, an empty Always Included list.
-- URP: enable Strip Runtime Debug Shaders, Strip Unused Post Processing Variants And Resources, Strip Unused Variants and Strip Screen Coord Override Variants; disable Include Terrain Shaders and GPU Resident Drawer in every URP asset, and Post-processing and unused Renderer Features in every Universal Renderer the build uses.
+- URP: enable Strip Runtime Debug Shaders, Strip Unused Post Processing Variants And Resources (drops effects enabled only at runtime), Strip Unused Variants and Strip Screen Coord Override Variants; disable Include Terrain Shaders and GPU Resident Drawer in every URP asset, and Post-processing and unused Renderer Features in every Universal Renderer the build uses.
 - Strip only what the project does not use, then test rendering. Size per setting not measured.
 
 ### GPU choice

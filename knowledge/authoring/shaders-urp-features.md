@@ -2,11 +2,11 @@
 
 Open when: adding a custom post effect or full-screen shader, x-ray/silhouette or stencil effects, or writing a Renderer Feature in C#.
 
-Features live on the active Universal Renderer Data asset (Add Renderer Feature). Costs: [Post-processing](../rendering-engine/post-processing.md), framebuffer fetch and pass merging: [URP settings](../rendering-engine/urp-settings.md). Decals and materials: [Decals and materials](shaders-decals-materials.md).
+Features live on the active Universal Renderer Data asset (Add Renderer Feature). Costs: [Post-processing](../rendering-engine/post-processing.md), framebuffer fetch and pass merging: [URP settings](../rendering-engine/urp-settings.md). [Decals and materials](shaders-decals-materials.md).
 
 **Full-screen effect, no code** (urp p145–146)
 1. Create > Shader Graph > URP > Fullscreen Shader Graph. URP Sample Buffer node: Blit Source = current color; also Normal World Space, Motion Vectors.
-2. Add **Full Screen Pass Renderer Feature**: Pass Material, Injection Point, Requirements (Depth, Normal, Motion when sampled).
+2. Add **Full Screen Pass Renderer Feature**: Pass Material, Injection Point, Requirements (Depth, Normal, Motion when sampled); Fetch Color Buffer adds a copy pass.
 - Edge outline (shadersvfx p41–43): sample normals and color at ±(`Thickness` ÷ Screen size) around Screen Position, sum the Length of the differences, Step against thresholds, Saturate, Lerp to `OutlineColor`.
 
 **Render Objects: character silhouette behind walls** (urp p107–108)

@@ -30,5 +30,6 @@ Optional, only when the task is about them:
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
 - [packages](packages/INDEX.md): Unity packages; check before new systems
+- [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
 
 [Workflows](workflows/INDEX.md) (reviews, diagnosis, zero-GC plans) when the task calls for one; [guides](guides/INDEX.md) (Git, project settings, netcode, templates) only on request.
