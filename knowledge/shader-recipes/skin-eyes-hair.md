@@ -7,7 +7,7 @@ Unity 6.7 / URP 17.7. Hair, beard, fur: [hair and fur](hair-fur.md). Drawn faces
 **Skin**, in this order
 1. Base Color without painted light: (0.55 0.30 0.21) light, (0.16 0.07 0.04) dark. More red on cheeks, nose, ears; gray-blue on the beard area. One even tone looks like a doll.
 2. Smoothness 0.4 cheeks, 0.55 forehead, nose, 0.65 lips. Pores: normal detail, about 90 per face width, strength 0.1.
-3. Soft light: at the shadow edge the light turns red. That line makes skin.
+3. Soft light: at the shadow edge the light turns red. This makes skin.
 4. Light through the ears, from a thickness map (white = thick).
 
 ```hlsl

@@ -134,6 +134,9 @@ Shader "Templates/UrpUnlit"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/UnlitDepthNormalsPass.hlsl"
             ENDHLSL
         }
+
+        // Without this pass a moving object smears with TAA or motion blur.
+        UsePass "Hidden/Universal Render Pipeline/ObjectMotionVectorFallback/MOTIONVECTORS"
     }
 
     FallBack "Hidden/Universal Render Pipeline/FallbackError"

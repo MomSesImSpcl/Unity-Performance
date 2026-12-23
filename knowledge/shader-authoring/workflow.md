@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP. Open first for every request that creates or restyles a shader. For cost and frame rate: [GPU topics](../shaders/INDEX.md).
 
-**Open few topics**: one recipe, the one or two techniques it links, one host topic, [look values](look-values.md). About five files. More reading did not give better pictures in a test; rendering and correcting does.
+**Open few topics**: one recipe, the one or two techniques it links, one host topic, [look values](look-values.md). About five files. In a test, opening 24 to 35 topics did not give better pictures; spend the effort on rendering and correcting.
 
 **1. What is it drawn on?**
 
@@ -26,7 +26,7 @@ Not stated? Look at the scene, the prefab or the existing shaders. Pipeline uncl
 
 **5. Build.** Copy the [template](templates.md), replace its effect function, keep its passes and properties. Give every property a label with unit and a default that already looks good. Two or three layers first.
 
-**6. Render, look, fix**: [how](validation.md). Two or three rounds. This step decides the quality; do not skip it.
+**6. Render, look, fix**: [how](validation.md). Two or three rounds; compiling says nothing about the look.
 
 **7. Connect it**: material asset, component or script that sets size, progress or tilt: [runtime control](runtime-control.md).
 

@@ -1,6 +1,6 @@
 # Hologram, scan, wireframe, cloak, X-ray
 
-Unity 6.7 / URP 17.7. Open for projections, scanners, digital glitches, invisibility, seeing through walls, heat vision of one object.
+Unity 6.7 / URP 17.7. Open for projections, scanners, glitches, invisibility, seeing through walls, heat vision of one object.
 
 **Start from**: UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent, Additive. First draw the mesh once with ColorMask 0 and ZWrite On (extra pass or material), otherwise arms shine through the chest.
 
@@ -16,7 +16,7 @@ float alpha = ((0.12 + 0.9 * rim) * lines * flicker + bar * 0.45) * smoothstep(0
 float3 col = lerp(hue, 1, bar * 0.5) * alpha * 2;
 ```
 
-Lines need at least 4 screen pixels each, or they turn into moiré: fade them with `saturate(2 - fwidth(pos.y * 40) * 4)`. Faces and text: multiply the base map's brightness into alpha, lines at 0.7 instead of 0.35. Add a cone of light below (additive, alpha 0.1).
+Lines need at least 4 screen pixels each, or they turn into moiré: fade them with `saturate(2 - fwidth(pos.y * 40) * 4)`. Faces and text: multiply the base map into alpha, lines at 0.7 instead of 0.35. Below it a cone of light, alpha 0.1.
 
 **Glitch**: rows jump sideways for 0.1 s, in 40 % of the time slots
 
@@ -26,11 +26,11 @@ float3 h = HashInt2(int2(row, slot));
 float jump = (HashInt1(slot).x > 0.6) * (h.x > 0.85) * (h.y - 0.5) * 0.25;   // vertex stage: posWS.x += jump
 ```
 
-In the vertex stage it moves the outline too, but only as finely as the mesh; on a flat picture shift the UV per pixel. Color split: read red with jump × 1.5, blue with × 0.5. Whole screen: GlitchEffect in the URP Package Samples.
+The vertex stage moves the outline too, as finely as the mesh; on a picture shift the UV per pixel, red × 1.5, blue × 0.5. Whole screen: GlitchEffect in URP Package Samples.
 
 **Scan pulse through the world**: full-screen pass, `d = distance(worldPos, origin) - t * 20; exp(-max(-d, 0) * 0.6) * step(d, 0)` plus a thin line at d = 0; world position from [depth](../shader-techniques/depth.md).
 
-**Wireframe**: needs a corner number per vertex. In an editor script split all triangles (no shared vertices), write (1,0,0), (0,1,0), (0,0,1) into the vertex color; then `float3 e = smoothstep(0, 1, b / fwidth(b) / 1.5); wire = 1 - min(e.x, min(e.y, e.z));`. Hide a diagonal of a quad: add 1 to the corner value opposite of it on all three vertices.
+**Wireframe**: needs a corner number per vertex. In an editor script split all triangles (no shared vertices), write (1,0,0), (0,1,0), (0,0,1) into a UV channel; then `float3 e = smoothstep(0, 1, b / fwidth(b) / 1.5); wire = 1 - min(e.x, min(e.y, e.z));`. Hide the diagonal of a quad: the component that is 0 along it gets + 1 on all three vertices.
 
 **Cloak** (Transparent queue, Alpha 1, Opaque Texture on)
 
@@ -42,7 +42,7 @@ float3 hidden = SampleSceneColor(screenUV - normalVS.xy * 0.05 + wave * 0.02) * 
 float3 col = lerp(hidden, body, smoothstep(0, 0.02, d)) + exp(-abs(d) * 45) * float3(0.1, 0.8, 1) * 3;
 ```
 
-Standing still: wave × 0.3; moving or hit: × 2 and more rim, so that the player can see it. Other transparent objects behind it vanish: they are not in the opaque texture. Graph: Scene Color node.
+Standing still: wave × 0.3; moving or hit: × 2 and more rim, so that the player can see it. Transparent objects behind it vanish, they are not in the opaque texture. Graph: Scene Color node.
 
 **X-ray, see through walls**: Render Objects with Depth Test Greater, steps in [outlines](outlines-selection.md); use the hologram material as override. HDRP ships `SG_GummyBear_Xray` (Transparent Samples).
 
@@ -50,4 +50,4 @@ Standing still: wave × 0.3; moving or hit: × 2 and more rim, so that the playe
 
 [Shield](energy.md), [dissolve in cells](dissolve-burning.md).
 
-Sources: URP 17.7 samples, Shader Graph 17.7 `Scene-Color-Node.md`; code rendered outside Unity.
+Sources: URP 17.7 samples, Shader Graph 17.7 `Scene-Color-Node.md`.
