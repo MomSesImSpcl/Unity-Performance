@@ -1,5 +1,17 @@
 # Skill structure migration
 
+## Thirty-third follow-up: creating particle effects
+
+- 2.18.0: three new optional categories for Unity 6.7, about how to create effects; cost rules stay in `knowledge/vfx/`.
+  `particle-authoring/` (modules, look, materials, generation, troubleshooting), `particle-techniques/` (building
+  blocks) and `particle-recipes/` (25 effect families with suggested starting values).
+- One broad prompt route names the three indexes for any request to create or judge an effect, and the agent picks
+  the pages. Effect words in programming requests ("explosion damage") no longer open the VFX topic.
+- `templates/EffectCapture.cs` renders a particle prefab at several times into one picture and flags layers that
+  draw nothing; [render check](knowledge/particle-authoring/render-check.md) explains how to use and judge it.
+- Corrected in existing topics: the URP 17.7 Universal Renderer does give VFX Graph the camera's depth and color.
+- What was tested and what was not: [coverage](research/particles/coverage.md).
+
 ## Thirty-second follow-up: post-processing bug notes checked
 
 - 2.17.16: research notes only, no change to topics, skills or hooks. The three post-processing bug drafts that had no

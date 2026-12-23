@@ -29,6 +29,9 @@ Optional, only when the task is about them:
 - [shaders](shaders/INDEX.md): HLSL, ShaderLab, compute, GPU architecture, Shader Graph cost; shader or GPU work only
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua rules; embedded scripting; protocol contracts
 - [authoring](authoring/INDEX.md): content and editor how-to, opened by area
+- [particle-recipes](particle-recipes/INDEX.md): effects: fire, weather, magic, combat, UI
+- [particle-techniques](particle-techniques/INDEX.md): building blocks
+- [particle-authoring](particle-authoring/INDEX.md): modules, art, materials
 - [packages](packages/INDEX.md): Unity packages; check before new systems
 - [post-processing](post-processing/INDEX.md): full-screen effects, bandwidth, blur, temporal, grading; post work only
 

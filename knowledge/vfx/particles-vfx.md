@@ -1,6 +1,6 @@
 # Particles and VFX Graph
 
-Graph data, events and collisions: [VFX Graph data and events](particles-vfx-graph.md). Particle System module and shader cost: [Particle System cost](particle-system-cost.md). Overdraw in general: [GPU load](../rendering-engine/gpu-load.md).
+Graph data, events and collisions: [VFX Graph data and events](particles-vfx-graph.md). Particle System module and shader cost: [Particle System cost](particle-system-cost.md). Overdraw in general: [GPU load](../rendering-engine/gpu-load.md). Particles inside uGUI: [UI cost](../ui/ui-gpu-cost.md).
 
 ## Which system
 
