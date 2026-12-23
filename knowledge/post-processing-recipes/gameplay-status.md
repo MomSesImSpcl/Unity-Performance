@@ -1,24 +1,39 @@
-# PPA-10: Poison, frost, stun and altered perception
+# Status effects: poison, frost, fire, drunk, fear, stealth
 
-Follow [conventions](conventions.md). Goal: distinct bounded status feedback with redundant gameplay/UI cues. Inputs: player-local status intensity/time and optional lens/mask textures; depth/object data only when the design requires scene-local interaction.
+Unity 6.7 / URP 17.7. One state = one color plus one movement or texture. If two states share both, players confuse them.
 
-**Controls:** `_Status` [0,1], `_Tint`, `_DistortionPixels`, `_BlurStrength`, `_EdgeMask`, `_Phase`, attack/recovery seconds. Artistic start: 1–2 pixel peripheral distortion and low tint/blur strength, then test readability. Do not stack every listed operation by default.
+| State | Grade (Volume, blended by weight) | Second cue |
+| --- | --- | --- |
+| Poisoned | temperature 10, tint -40, contrast 10 | Lens Distortion ±0.12 as a sine, 0.4 per second |
+| Burning | temperature 35, bloom +0.4, vignette `#7A2400` 0.35 | heat haze at the lower border: [distortion](../post-processing-authoring/distortion.md) |
+| Frozen | temperature -40, saturation -30 | frost from the border (below), slower motion |
+| Drunk, dizzy | saturation 12, bloom 0.8 | screen waves 0.004 to 0.015, focus that drifts by 2 s |
+| Fear | saturation -45, exposure -0.4, vignette 0.45 | vignette that breathes with the heartbeat, 1.2 per second |
+| Rage | contrast 25, temperature 20, vignette `#500000` 0.3 | slight zoom, field of view -4 |
+| Stealth | saturation -40, temperature -15, exposure -0.2 | only the borders change; enemies keep their color |
+| Holy, power-up | bloom +0.8, tint `#FFE9B0`, exposure +0.3 | 0.5 s only, then 30 % of it |
+| Fainting | exposure to -4, blur ([pause blur](menu-blur.md)) | two slow blinks: [iris transition](transitions.md) |
 
-| State family | Construction / limit |
-| --- | --- |
-| Poison/toxic | Restrained palette shift + edge pattern/pulse; use icon/shape so color isn't the only cue |
-| Burning/freezing | Warm ember edge or cold frost/crack mask; actual flames/ice on scene objects need particles/materials/geometry |
-| Electrocution/stun | Short sparse edge arcs/contrast/tint envelope; rapid full-screen flashes are optional and user-adjustable |
-| Blindness | Deliberate brightness/occlusion overlay with recovery envelope; retain required navigation/interface cues |
-| Confusion/intoxication/hallucination | Bounded peripheral wave/UV distortion, optional limited double image/blur; avoid uncontrolled full-screen oscillation |
-| Fear/sanity loss | Controlled vignette/desaturation/texture cue; scene lighting/audio/animation carry much of the effect |
+**Timing**: in over 0.3 s, out over 0.6 s, both smooth. The state may last minutes, so after 2 s fall back to about half the strength; the icon in the UI carries the rest.
 
-**Graph:** source → optional [masked distortion](../post-processing-authoring/distortion.md)/filtered branch → Lerp original/processed by Status × EdgeMask; grade/tint in declared domain. HLSL uses the same masks and image branches. A BlurStrength property does not create a blur without a real filtered input. [Filter block](../post-processing-authoring/spatial-filters.md).
+**Several at once**: one Volume per state with its own weight. Same parameters do not add up: the Volume with the higher priority wins by its weight. Give the more dangerous state the higher priority.
 
-Runtime owns each status channel and one resolved visual output. Define priority/composition, pause/retrigger policy and exact recovery to base. “Restore previous values” must not overwrite a newer effect. [Lifecycle](../post-processing-authoring/effect-lifecycles.md). Per-player Volumes/materials/histories need separate ownership.
+**Frost** in the [PostEffect template](conventions.md):
 
-Low: dedicated Volume/UI mask/tint; richer: authored lens mask, short local distortion and scene-specific particles/material changes. Expose reduced-motion/flash intensity; keep effects distinguishable with UI/state icons.
+```hlsl
+// Before post
+float3 Effect(float2 uv)
+{
+    float2 p = Centered(uv);
+    float reach = length(p) + 0.35 * (Noise(p * 6) - 0.5) + 0.2 * (Noise(p * 24) - 0.5);
+    float ice = smoothstep(1.05 - 0.6 * _Strength, 1.3 - 0.6 * _Strength, reach + 0.2) * _Strength;
+    float2 bend = float2(Noise(p * 45), Noise(p * 45 + 9)) - 0.5;
+    float3 color = Source(uv + bend * 0.035 * ice);
+    float grain = 0.55 + 0.45 * Noise(p * 70);
+    return lerp(color, float3(0.5, 0.72, 0.95) * grain, ice * 0.75);
+}
+```
+Strength 0.4 is a cold corner, 1 leaves only the middle free. Let it grow over 2 to 4 s; melting is faster than freezing.
 
-Verify overlapping poison/frost/damage, status expiry, death/respawn, scene transition, text and bright/dark backgrounds. Inability to read a necessary threat is a design fault even if the shader math is correct. [Accessibility](../post-processing-authoring/accessibility.md), [existing per-pixel guidance](../post-processing/per-pixel-effects.md).
-
-Sources: [Unity effect reference](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list), [composition](../post-processing-authoring/composition.md).
+- Too strong to play: halve the second cue first; movement tires more than color. Give waves and distortion an off switch.
+- State does not end: weight must reach exactly 0 on death, scene change and respawn: [lifetimes](../post-processing-authoring/effect-lifecycles.md).

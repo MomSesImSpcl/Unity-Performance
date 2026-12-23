@@ -1,17 +1,36 @@
-# PPA-01: Cinematic bloom, diffusion, halation and streaks
+# Glow, halos, streaks, light that looks bright
 
-Follow [conventions](conventions.md). Goal: bright-light spread and lens/film character while retaining subject contrast. Needs HDR scene radiance, a defined tone/exposure path, optional dirt/mask and separate normalized filter targets. Use [built-in bloom/flares](../post-processing-authoring/builtin-bloom-flares.md) before writing a replacement.
+Unity 6.7 / URP 17.7. A screen cannot show "very bright"; the glow around a light tells the eye. The light itself should be nearly white, the glow carries its color.
 
-**Controls:** `_GlowStrength` >=0, `_RadiusPixels` >=0, `_Threshold` in declared domain, `_HalationColor`, `_DirtTexture`, `_StreakAxis` and aspect/width. Artistic start: glow 0.1–0.3, moderate spread; optional halation much lower than base bloom. Real scene highlights/emission supply the input; glow doesn't illuminate nearby geometry.
+**Why a flame or a neon tube looks gray or pale**
 
-**Graph/custom flow:** scene color → declared bright/luminance soft-threshold → normalized downsample/blur → add scaled glow to original **before tone mapping**. For diffusion blend a broadly filtered image rather than only bright extraction; contrast reduces unless the composition compensates deliberately. HLSL sampling/weights follow [spatial filters](../post-processing-authoring/spatial-filters.md) and [existing bloom algorithms](../post-processing/bloom.md).
+| Emission (brightest channel) | What the camera sees |
+| --- | --- |
+| 1 | a painted surface, no glow |
+| 2 to 3 | keeps its color, soft glow: crystals, screens, neon |
+| 5 to 8 | center turns white: right for flames and lamps, wrong for colored neon |
+| 20 and more | sun, welding, lightning |
 
-**Anamorphic/streak:** directional blur/anisotropic pyramid with explicit axis and source dimensions; the same isotropic kernel at a different intensity is not an anamorphic simulation. Screen-space flare/streak source can reuse supported flare controls. Lens dirt modulates the glow in lens-fixed coordinates. Halation adds a masked warm/red halo around high-exposure boundaries; distinguish this art approximation from a measured film-stock spectral model.
+A white center without colored glow looks gray. So for flames: Bloom **Tint** in the light's color, threshold 1, intensity 0.6 to 1, scatter 0.7, plus a real light next to the flame that colors the wall. A flame that is one bright ellipse stays a bright ellipse: give it a [flame particle](../particle-recipes/INDEX.md).
 
-**Selective bloom:** identity/emission mask → bright-source branch → blur; preserve the full original image for composite. A brightness threshold alone cannot exclude another equally bright object/UI. Move sharp UI later or use an owned source/mask path. [Camera/UI](../post-processing-authoring/camera-ui.md).
+| Look | Bloom: threshold / intensity / scatter |
+| --- | --- |
+| Clean, modern | 1.1 / 0.25 / 0.55 |
+| Film | 1 / 0.4 / 0.65 |
+| Fantasy, neon | 0.9 / 0.8 to 1 / 0.72 |
+| Dream, haze | 0.3 / 0.6 / 0.8, contrast -16 |
+| Holy light, heat stroke | 0.6 / 1.5 / 0.85, one to two seconds only |
 
-Low route: built-in Bloom plus restrained dirt; richer: designed directional/halation layers and explicit masks. Runtime drives a dedicated strength/envelope rather than changing the project's base grade on each event. Avoid multiple glows washing out the same text/highlight.
+- HDR must be on in the URP Asset, or nothing is above 1.
+- Everything glows, picture milky: threshold up first, then intensity down.
+- White walls glow: exposure of the scene too high; lower the sun, not the bloom.
 
-Verify a constant/impulse source, tiny bright points in motion, saturated lights, edge-of-screen highlights, exposure changes and UI. Huge haze suggests threshold/source brightness or repeated processing; hard cut highlights need domain/format fixes before more glow. [Existing filters](../post-processing/downsample-upsample-filters.md).
+**Streaks** (anamorphic): Volume override **Screen Space Lens Flare**, Intensity 0.3, the four flare intensities 0.2, **Streaks Intensity 0.6** (starts at 0), Streaks Length 0.7, Threshold 0.5. It uses the bloom picture: with Bloom at 0 it still runs, but then shows glow at the flare's intensity.
 
-Sources: [6.7 Bloom](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/bloom), [physically based bloom study](https://learnopengl.com/Guest-Articles/2022/Phys.-Based-Bloom) (technique reference, not a Unity API).
+**Sun or lamp with ghosts**: component Lens Flare (SRP) on the light: [set-up](../authoring/post-processing-grading.md). One flare per picture; it says "camera", so not in first person without a helmet.
+
+**Halation** (film: red halo around bright edges): Bloom Tint `#FF8A5A`, threshold 1.2, scatter 0.5, intensity 0.5. It replaces the normal glow; Unity has one bloom.
+
+**Only some objects glow**: emission above the threshold for them, everything else below 1. If white clouds or snow glow too, raise the threshold to 1.5 and the emission with it.
+
+**Pulse**: `1 + 0.25 * sin(t * 2)` on the emission of the object, never on the bloom: the whole scene would pulse.

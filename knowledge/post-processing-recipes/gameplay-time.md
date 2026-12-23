@@ -1,17 +1,37 @@
-# PPA-11: Slow motion, time stop, rewind and focus state
+# Slow motion, time stop, rewind, focus mode
 
-Follow [conventions](conventions.md). Goal: communicate a gameplay time/perception change. Inputs: actual gameplay state, chosen scaled/unscaled clock, optional selected-object mask and owned scene/history capture. A post image cannot rewind simulation or freeze physics.
+Unity 6.7 / URP 17.7. The effect must say "time changed" at the first frame, then get out of the way.
 
-**Controls:** `_StateBlend` [0,1], `_Saturation`, `_EdgeStrength`, `_PulseRadius`, `_Retention`, attack/hold/release seconds. Artistic start: a brief desaturation/edge pulse with readable center; no mandatory full-screen blur/flash. Keep UI that communicates time state clear.
+| Mode | Look | Timing (unscaled time) |
+| --- | --- | --- |
+| Slow motion, bullet time | saturation -30, contrast 12, temperature -10, fringes 0.35, vignette 0.3 | in 0.12 s, out 0.35 s |
+| Time stop | world loses color behind a growing front (below) | front reaches everything in 1 to 1.5 s, back in 0.4 s |
+| Rewind | [video tape look](style-retro.md), [glitch rows](glitch.md) 0.3 | hard cut in, 0.2 s out |
+| Hit stop | nothing for 0.05 to 0.1 s of stopped time; then the [impact](speed-impact.md) | |
+| Focus, aim | background blur 0.5, saturation -20 except targets | in 0.2 s |
 
-**Graph:** source → modest grade/edge-mask branch → Lerp by StateBlend; optional stable world/screen scan mask establishes the onset. HLSL uses the same [color](../post-processing-authoring/color-math.md)/[mask](../post-processing-authoring/masks-inputs.md) blocks. Slow-motion/adrenaline can add a limited peripheral tint or [speed cue](speed-impact.md); it need not add motion blur that hides action.
+- Drive every value with `Time.unscaledDeltaTime`; with a scaled clock the effect freezes together with the game.
+- URP's Motion Blur gets weaker in slow motion on its own because things move less per frame. That is right; do not add a fake one.
+- Rewind and time stop need stored game state. Post only shows them.
 
-**Time stop:** freeze selected visual/camera state or use a saved image only when that matches product intent. Camera movement through a frozen world requires actual frozen geometry/state; panning a screenshot is not equivalent. **Rewind:** gameplay owns prior transforms/actions; visual echoes/reversed grade/scan cue merely indicate it. History-based image playback also needs explicit bounded storage, seek/reset and per-camera ownership.
+**Time stop** in the [PostEffect template](conventions.md). Set `_Event` = hero position, w = seconds since the start; run w backwards to end it.
 
-**Focus/target acquisition:** selective desaturation outside an object mask, restrained outline/tint on intended targets and optional tunnel mask. Semantic classification needs explicit data; color alone cannot identify enemies. [Vision](vision.md), [selection](selection-occlusion.md).
+```hlsl
+// Before post, Inputs: Depth
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv), position;
+    bool surface = WorldPosition(uv, position);
+    float radius = 80 * (1 - exp(-1.3 * _Event.w * _Event.w));
+    float d = surface ? distance(position, _Event.xyz) : 70;      // the sky turns last
+    float inside = smoothstep(radius, radius - 0.6, d);
+    float front = exp(-abs(d - radius) * 2.2);
+    float3 frozen = Luminance(color) * float3(0.72, 0.9, 1.2);
+    return lerp(color, frozen, inside * 0.92 * _Strength) + front * float3(0.25, 0.7, 1.4) * _Strength;
+}
+```
+0.92 keeps a rest of color, so that red enemies stay different from green plants. The front color is above 1 and blooms.
 
-Runtime state transitions own input/time changes separately from visual weight. Choose unscaled time so an onset/recovery can continue at timeScale=0; record/cancel cleanly and don't restore an old time/profile snapshot over a newer owner. [Effect policy](../post-processing-authoring/effect-lifecycles.md), [temporal resources](../post-processing-authoring/temporal-history.md).
-
-Low route: dedicated numeric grade/vignette; richer: selected masks, scene-state-aware echoes and explicit captured-history playback. Verify pause, nested hit stop/slow motion, rapid cancel/retrigger, camera motion, UI timers, scene load and player isolation. Stuck tint/history after resume is usually ownership/reset, not the color formula. [Accessibility](../post-processing-authoring/accessibility.md), [existing temporal guidance](../post-processing/temporal-aa-upscaling.md).
-
-Sources: [6.7 Volumes](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes), [temporal-art recipe](temporal-art.md).
+- Only some things stay colored (hero, clues): draw them later with an Overlay camera, or give them a [mask](../post-processing-authoring/masks-inputs.md).
+- Front invisible outdoors: raise 2.2 to 0.8 (wider). Depth-less objects such as glass and particles take the color of what is behind them.
+- 2D or orthographic: use a circle on the screen, `length(Centered(uv) - Centered(_Event.xy))`, instead of the depth.

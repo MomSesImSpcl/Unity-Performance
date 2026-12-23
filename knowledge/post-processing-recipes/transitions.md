@@ -1,17 +1,34 @@
-# PPA-20: Fades, wipes, reveals and captured-scene transitions
+# Transitions: fade, iris, wipe, burn
 
-Follow [conventions](conventions.md). Goal: controlled transition between visual states/scenes. Inputs: current image and optionally owned old/new capture, reveal field/mask, exact progress [0,1] and intended UI inclusion. Match dimensions, color/output domain, alpha and orientation.
+Unity 6.7 / URP 17.7. Out 0.35 s, hold until the scene is ready but at least 0.1 s, in 0.5 s. Out accelerates (`t * t`), in slows down (`1 - (1 - t) * (1 - t)`).
 
-**Graph:** scalar reveal field f (directional dot, radial distance, circle/diamond SDF or linear noise) → threshold/soft width against Progress → mask → Lerp old/new (or image/fade color). HLSL same Lerp with explicit full-old/full-new endpoint branches. `clip(0)` survives and a normalized noise field can include exact 1, so a naïve threshold does not guarantee fully hidden endpoints.
+| Wish | Use |
+| --- | --- |
+| Plain fade | a black UI Image over everything, alpha 0 to 1: no post needed, covers the UI too |
+| Fade that feels like film | Post Exposure to -10 on a Volume: lamps go last |
+| Fade to white, memory | Post Exposure +4 with bloom +1, then a white UI Image |
+| Iris, wipe, burn | code below |
+| From one picture to the next | `ScreenCapture.CaptureScreenshotIntoRenderTexture` at the end of the frame, show it as a UI RawImage above the new scene, fade its alpha |
 
-**Controls:** `_Progress`, `_Feather` >0 field units, `_Direction`/`_Center`, `_FadeColor`, `_DistortionPixels`, `_LogicalSize` and `_DurationSeconds`. Artistic start: 0.3–0.6 s reveal with restrained feather; chosen timing belongs to game flow, not a universal preset.
+[PostEffect template](conventions.md); `_Strength` 0 = open, 1 = covered. Both ends are exact, no pixel is left over.
 
-Variations: fade black/white; directional wipe; radial/pie/iris/circular/diamond reveal; noise dissolve; pixelation/glitch/blur/zoom/distortion transition. Each richer branch needs its actual filtered/warped source, not a renamed scalar. Portal transitions may require a real destination camera/render texture and world clip/framing; a wipe through a destination picture is a lower route.
-
-**Crossfade:** two valid images → `lerp(A,B,t)` in the declared compositing domain. Capturing an already-graded image and grading it again changes its look; choose capture/injection stage deliberately. Frozen background owns a capture until replaced/closed; keep new menu text out of old world capture. [Menu blur](menu-blur.md).
-
-Runtime stages capture/readiness/scene change/progress/resource release with cancellation policy. A transition continuing at pause uses unscaled time. Stop input/hit targets according to product state, not just because alpha reached zero. Multiple cameras/players may require separate captures or a deliberate shared presentation layer.
-
-Low route: UI overlay fade; richer: source-aware mask crossfade, blur/warp and staged real scene capture. Verify t=0/1, direction/center, scene load failure/cancel, resize, camera/viewport changes, transparent layers, sharp UI and resource cleanup. Smears/UV flips mean capture-domain/coordinate mismatch; remnants mean endpoint/coverage logic. [Existing capture setup](../authoring/cameras-stacking-capture.md).
-
-Sources: [Full Screen Pass](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass), [simple iris/transition references](https://github.com/keijiro/SimplePostEffects).
+```hlsl
+// After post
+float3 Effect(float2 uv)
+{
+    const float soft = 0.03;
+    float iris = 1 - length(Centered(uv)) / length(Centered(1));   // closes from the border to the middle
+    float wipe = uv.x;                                             // from left to right
+    float burn = Noise(uv * 7) * 0.7 + Noise(uv * 23) * 0.3;       // eats holes
+    float field = iris;                                            // choose one of the three
+    float edge = lerp(-soft, 1, _Strength);
+    float open = smoothstep(edge, edge + soft, field);
+    float rim = open * (1 - open) * 4;                             // glowing border for burn
+    return lerp(float3(0, 0, 0), Source(uv), open) + rim * float3(1.6, 0.4, 0.05) * step(0.5, field == burn);
+}
+```
+- Iris on the hero: use `Centered(uv) - Centered(_Event.xy)` and divide by the longest distance to a corner.
+- Slanted wipe: `field = saturate((uv.x + uv.y * 0.3) / 1.3)`. Blinds: `frac(uv.x * 12) * 0.3 + uv.x * 0.7`.
+- UI must be covered as well: this pass does not reach an Overlay canvas. Fade the UI with a CanvasGroup at the same time.
+- Load the scene while covered, and wait one extra frame: the first frame of a new scene often stutters.
+- Clock: unscaled time, or a paused game never opens again. On a cancel, continue from the current strength.

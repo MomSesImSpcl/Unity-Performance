@@ -1,17 +1,50 @@
-# PPA-02: Focus, tilt shift, shutter and lens geometry
+# Focus, depth of field, miniature look
 
-Follow [conventions](conventions.md). Goal: guide attention with focus/motion/lens cues. Use [built-in DoF/motion](../post-processing-authoring/builtin-dof-motion.md) and [lens controls](../post-processing-authoring/builtin-lens.md). Required data varies: depth for focus, motion for object blur, source color and camera/lens state.
+Unity 6.7 / URP 17.7. Blur says "look here". In play, blur only what the player does not need; strong focus belongs to cutscenes, dialogs, aiming and photo mode.
 
-**Focus setup:** choose Bokeh for supported photographic-looking focus or Gaussian for far-only artistic blur. Meter-scale artistic start: focus on subject plane, 50 mm focal length, aperture 4–5.6. Rack focus animates cached Focus Distance between intended targets with a bounded smooth envelope; a target-pivot/raycast needs occlusion/fallback/damping. Don't blur the entire foreground clue/UI by accident.
+**Depth of Field, mode Bokeh**: radius of the background blur in pixels at 1080p; below 3 nobody sees it, 14 is the maximum.
 
-**Tilt shift approximation Graph:** normalized screen Y or an oriented plane distance → Absolute distance to focus band → Smoothstep(inner,outer) → Lerp original/blurred image. HLSL equivalent masks a separately filtered image. This is a designed band blur; a genuine tilted focus plane needs the chosen optical/geometric model. Blur must exist in a separate input, not a material property named Radius alone.
+| Focus distance | 50 mm f/5.6 | 50 mm f/2 | 85 mm f/2.8 | 135 mm f/2.8 |
+| --- | --- | --- | --- | --- |
+| 1 m | 7 | 14 | 14 | 14 |
+| 3 m | 2 | 6 | 12 | 14 |
+| 5 m | 1 | 4 | 7 | 14 |
+| 10 m | 1 | 2 | 4 | 9 |
 
-**Bokeh/shutter:** blade shape/intensity requires the correct CoC/filter model. Long exposure/frame accumulation and frame blending are [temporal-art choices](temporal-art.md), not automatically shutter-integrated motion blur. Camera-and-Objects mode needs valid moving/deformed object vectors. A shutter-like temporal mask changes time presentation; it doesn't reconstruct intermediate physical states.
+- Third person, hero at 4 to 5 m: 85 mm, f/2.8. Close dialog at 1.5 m: 50 mm, f/2.8. Wide landscape: none.
+- More blur: smaller f-number, longer focal length, nearer focus. The focal length of the override is independent of the camera's field of view.
+- **Mode Gaussian**: only the far side blurs, from Start to End in meters: Start 25, End 80, Max Radius 1.5. Cheap, safe for gameplay.
+- Not visible in the Scene view, wrong with orthographic cameras. Transparent objects take the blur of what is behind them.
 
-**Distortion:** built-in signed lens distortion/Panini for the intended perspective lens; crop/scale hides invalid borders. Custom barrel/pincushion/chromatic offsets follow [UV distortion](../post-processing-authoring/distortion.md). Letterboxing belongs in a controlled presentation/UI layer with resize/safe-area policy, not the physical camera FOV unless intended.
+**Moving the focus**
+```csharp
+[SerializeField] Transform target; [SerializeField] Volume volume; [SerializeField] Camera view;
+DepthOfField focus; float speed;
+void Start() => volume.profile.TryGet(out focus);
+void LateUpdate()
+{
+    float wanted = Vector3.Dot(target.position - view.transform.position, view.transform.forward);
+    focus.focusDistance.value = Mathf.SmoothDamp(focus.focusDistance.value, Mathf.Max(wanted, 0.1f), ref speed, 0.25f);
+}
+```
+Distance along the view direction, to the eyes and not to the feet. 0.25 s feels like a hand on the lens; a cut needs a jump.
 
-Low route: supported single focus/lens override; richer: per-shot focus tracking, valid velocities and carefully designed composition. Runtime owns shot/transition state and resets on cuts/teleports. Expose blur/distortion intensity/off options.
+**Miniature (tilt shift)** in the [PostEffect template](conventions.md); camera high, 35 to 50 degrees down, saturation +25:
 
-Verify near/in-focus/far targets, depthless glass/sprites, camera pan versus object motion, focus transitions, cut/pause, screen borders and UI. Halos suggest depth/foreground reconstruction; jumping focus suggests unstable target selection. [Existing DoF/motion algorithms](../post-processing/dof-motion-blur.md).
-
-Sources: [6.7 DoF](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/depth-of-field-urp), [Motion Blur](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/motion-blur).
+```hlsl
+// Before post
+float3 Effect(float2 uv)
+{
+    float radius = smoothstep(0.08, 0.42, abs(uv.y - 0.45)) * 0.018 * _Strength;   // sharp band at 45 % height
+    float turn = InterleavedGradientNoise(uv * _ScreenSize.xy, 0) * TWO_PI;
+    float2 round = float2(_ScreenSize.y / _ScreenSize.x, 1);
+    float3 sum = 0;
+    for (int i = 0; i < 20; i++)
+    {
+        float angle = turn + i * 2.4;
+        sum += Source(uv + float2(cos(angle), sin(angle)) * round * sqrt((i + 0.5) / 20) * radius);
+    }
+    return sum / 20;
+}
+```
+Bars for widescreen: two black UI images, height `(1 - 1.7778 / 2.39) / 2` = 12.8 % each on a 16:9 screen; no shader needed.

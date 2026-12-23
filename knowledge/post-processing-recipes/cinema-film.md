@@ -1,17 +1,42 @@
-# PPA-03: Film texture, scratches, leaks and lens surfaces
+# Film grain, scratches, dust, light leaks, flicker
 
-Follow [conventions](conventions.md). Goal: photographic/aged presentation or deliberate story feedback. Inputs: color image, optional grain/scratch/leak/drop masks and stable lens-space UV. Grade/film response and surface contamination are distinct layers.
+Unity 6.7 / URP 17.7. Grain makes flat surfaces alive and hides color steps in the sky. Damage tells a time: use it for memories, archives and title screens, not for hours of play.
 
-**Controls:** `_GrainStrength`, `_ScratchStrength`, `_LeakColor`, `_LeakEnvelope`, `_FlickerAmount`, `_Phase`, `_LensNormal`, `_BlurMask`. Artistic starts: grain 0.03, subtle exposure variation within ±0.05 stop; stronger flicker is a deliberate user-adjustable effect, not a required film look. Use supported Film Grain Type/Intensity/Response where suitable.
+**Grain** (Volume override Film Grain)
 
-**Graph:** source → chosen [grade/tone path](../post-processing-authoring/tone-exposure.md); lens-fixed noise/scratches → mask × intensity → controlled blend/add; leak texture × HDR/tinted envelope → composite in the declared scene/display domain. HLSL uses sampled/independently generated fields with a stable event seed. Scratches are sparse elongated masks, not full-strength white noise across text.
+| Look | Type | Intensity | Response |
+| --- | --- | --- | --- |
+| Barely there | Thin1 | 0.15 | 0.8 |
+| Modern film | Thin2 | 0.3 | 0.7 |
+| Pushed night film, horror | Medium3 | 0.35 | 0.5 |
+| Old, coarse | Large01 | 0.4 to 0.6 | 0.3 |
 
-**Flicker:** bounded low-frequency exposure/brightness variation with specified time base; don't randomly reroll intensity per pixel/frame. Grain is a high-frequency texture/photographic cue; it can be monochrome or colored by art direction. A display-encoded overlay and scene-radiance addition behave differently under tone mapping. Preserve original alpha.
+Below 0.1 nobody sees it. Response 0.8 keeps bright areas clean. Large types look like noise from a bad video at small intensity: use Thin or Medium there.
 
-**Condensation/droplets/frost:** lens-fixed mask/normal → local UV distortion plus masked blur/tint, with border handling and drainage/growth envelope. Use [weather lens recipe](environment-lens-weather.md) for spatial construction. A camera overlay cannot accumulate actual snow on world geometry or scatter light through physical glass.
+**Color of the time**: [vintage film look](style-retro.md), [noir](style-cinematic.md).
 
-Low route: built-in grain/vignette plus an authored leak overlay; richer: masked multi-scale texture, local blur/refraction and controlled exposure envelope. Runtime owns noise/mask assets and effect lifetime; don't regenerate textures/materials every frame just to shift phase. Film halation/diffusion is [a separate glow design](cinema-glow.md).
+**Scratches, dust, leak** in the [PostEffect template](conventions.md):
 
-Verify dark/bright scenes, uniform gradients, paused/replayed clocks, text, multiple resolutions and rapid repeated events. Grain isn't a cure for upstream banding; flicker/glare can undermine readability/comfort. [Accessibility](../post-processing-authoring/accessibility.md), [existing per-pixel rules](../post-processing/per-pixel-effects.md).
+```hlsl
+// After post
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv);
+    float frame = floor(_Time.y * 16);                                                  // 16 pictures per second
+    float place = 0.15 + 0.7 * Hash(float2(floor(frame / 5), 1));                       // one scratch, jumps 3 times per second
+    float wobble = 0.004 * Noise(float2(uv.y * 5, frame));
+    float scratch = smoothstep(0.0012, 0.0004, abs(uv.x - place - wobble)) * smoothstep(0.35, 0.6, Noise(float2(uv.y * 3, frame)));
+    float speck = Noise(Centered(uv) * 22 + frame * 13.7) * Noise(Centered(uv) * 60 + frame * 7.3);
+    float dust = smoothstep(0.80, 0.86, speck);
+    float leak = pow(saturate(0.9 - uv.x * 1.6 + 0.7 * (Noise(float2(uv.y * 2, _Time.y * 0.5)) - 0.5)), 3);
+    float3 film = lerp(color, 0.8, scratch * 0.6) * (1 - 0.85 * dust);
+    film = film * (0.95 + 0.1 * Hash(float2(frame, 9))) + leak * float3(0.9, 0.28, 0.06);   // flicker of 5 %, leak
+    return lerp(color, film, _Strength);
+}
+```
+- One scratch and five to ten specks per picture look like film; twenty look like rain.
+- Light leak only for 1 to 2 s at a cut: fade the strength.
+- Real film also stands unsteadily: shift the picture by 1 to 2 pixels per film frame, `uv + (float2(Hash(frame), Hash(frame + 3)) - 0.5) * 0.002`.
+- Flicker above 5 to 8 % tires; never between 3 and 30 strong changes per second.
 
-Sources: [6.7 Film Grain](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/film-grain), [color/picture formation](https://chrisbrejon.com/articles/what-makes-a-good-picture-formation/).
+**Own grain texture** (Type Custom): the effect reads the alpha channel, 0.5 = no change, sRGB off.

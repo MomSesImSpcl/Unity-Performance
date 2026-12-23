@@ -1,17 +1,36 @@
-# PPA-12: Dash, impact frames, speed lines and radial blur
+# Speed, dash, impact, explosion
 
-Follow [conventions](conventions.md). Goal: directional energy/impact while retaining aim/navigation. Inputs: source, screen center/direction and gameplay event envelope; velocity/depth only for a genuine motion-dependent implementation.
+Unity 6.7 / URP 17.7. Speed = the borders stretch and the middle stays sharp. Impact = one bright, short moment, then silence.
 
-**Controls:** `_Center` normalized UV, `_BlurLength` pixels/source fraction, `_Strength` [0,1], `_LineDensity`, `_LineColor`, attack/release seconds. Artistic start: short 0.1–0.2 s envelope and small peripheral blur, center protected. Values are design starts, not comfort guarantees.
+| Moment | Values | Timing |
+| --- | --- | --- |
+| Sprint | zoom blur 0.25, field of view +6 | in 0.4 s, out 0.3 s |
+| Dash, boost | zoom blur 0.8, field of view +12, fringes 0.4 | in 0.05 s, hold 0.12 s, out 0.25 s |
+| Heavy hit | hit stop 0.06 s, exposure +0.6 for 0.05 s, fringes 0.7, vignette 0.3 | fringes gone after 0.25 s |
+| Explosion close by | exposure +1.2, bloom +1, [shockwave](shockwave.md) | flash 0.08 s, smoke and saturation -40 for 1 to 2 s |
+| Car, flight | Motion Blur Camera And Objects, intensity 0.6, clamp 0.08 | always |
 
-**Radial/zoom blur:** vector from center to pixel → sample a finite set along scaled vector → weighted average → mask/Lerp with original. HLSL `sum += weight[i]*Sample(uv + direction*offset[i])`, then divide weights. Graph uses explicit offset/sample branches or a bounded Custom Function. Guard center and borders. Directional blur uses one fixed/projected direction; it is not object motion blur without valid motion data. [Filters](../post-processing-authoring/spatial-filters.md).
+Curves: fast in, slow out: `x = 1 - age / length; strength = x * x`. Two values that move together (field of view and blur) sell the speed far better than one strong one.
 
-**Speed lines:** aspect-correct polar angle/radius → stable stripe/noise field → radial/edge fade → color/alpha contribution. Keep the center and important UI clear. Source textures or procedural fields both need filtering and a bounded phase; changing seed every frame can shimmer. Camera shake is a separate transform effect, not implied by a screen warp.
+**Zoom blur** in the [PostEffect template](conventions.md):
 
-**Impact frames/hit stop:** a brief designed contrast/palette/silhouette substitution with an exact event envelope. If game time stops, use the intended unscaled visual clock; avoid leaving a bright flash on screen indefinitely. Strong white/black alternation is optional/user-adjustable, with another cue available. [Lifecycle](../post-processing-authoring/effect-lifecycles.md), [accessibility](../post-processing-authoring/accessibility.md).
+```hlsl
+// Before post
+float3 Effect(float2 uv)
+{
+    float free = smoothstep(0.12, 0.75, length(Centered(uv)));    // sharp middle
+    float2 reach = (0.5 - uv) * 0.18 * free * _Strength;
+    float jitter = InterleavedGradientNoise(uv * _ScreenSize.xy, 0);
+    float3 sum = 0;
+    for (int i = 0; i < 8; i++) sum += Source(uv + reach * (i + jitter) / 8);
+    return sum / 8;
+}
+```
+- Point the center at the place you move to, not always at the screen center: replace 0.5 by a viewport position.
+- Grain in the blur: temporal anti-aliasing removes it; without it use 12 samples.
+- Drawn speed lines for anime and comics: [screen looks](../shader-recipes/fullscreen-stylization.md).
+- URP Motion Blur works only in Play mode and not in the Scene view; Camera And Objects needs motion vectors and does nothing in the 2D Renderer.
 
-Variations: dash edge streaks, boost tunnel, adrenaline sharpen/desaturate, directional impact tint or selective object silhouette. Low: UI overlay/speed texture; richer: source-aware radial filtering and object masks. A narrow field of view/zoom also changes camera framing and belongs to camera design.
-
-Verify zero strength, center/edge behavior, opposite directions, viewport/aspect, pause/retrigger and moving targets/text. Bands in low-sample blur need a chosen filtering/sample policy; more contrast doesn't remove them. Shared-source/duplicate camera processing can amplify the effect. [Existing directional blur authority](../post-processing/blur-backgrounds-ui.md).
-
-Sources: [existing filter guidance](../post-processing/downsample-upsample-filters.md), [simple post examples](https://github.com/keijiro/SimplePostEffects) (legacy renderer host not reused).
+- Nausea: field of view changes and camera shake need an off switch; keep the horizon still.
+- A white flash hides the thing that hit the player: let exposure peak at +0.6 indoors and keep silhouettes.
+- Hit feels weak: first the hit stop and the sound, then more post.

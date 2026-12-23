@@ -1,17 +1,50 @@
-# PPA-08: Digital interference, holographic screens and datamosh
+# Glitch: broken signal, hacked display, teleport
 
-Follow [conventions](conventions.md). Goal: readable designed digital failure/scan cues. Source color, optional classification mask and owned history/flow are distinct inputs. Glitch does not automatically imply a temporal codec simulation.
+Unity 6.7 / URP 17.7. A glitch is a short exception. Rows jump, colors separate, then everything is normal again. Constant noise is not a glitch, it is a bad picture.
 
-**Controls:** `_Strength` [0,1], `_RowScale`, `_CellScale`, `_OffsetPixels`, `_RGBOffsetPixels`, `_EventSeed`, `_Phase`, `_HistoryRetention`. Artistic start: sparse event gates and 1–3 pixel row offsets; stronger global motion/flash needs user intensity controls.
+**Rhythm**: bursts of 0.08 to 0.25 s, pauses of 1 to 6 s with random length; one strong burst (1), then one or two weak ones (0.3) within half a second.
 
-**Graph:** pixel row/cell ID → stable hash/noise → bounded event-time gate → X displacement before source sample. Add masked RGB separation, sparse dropout/palette blocks or scanline pattern as separate layers. HLSL equivalent uses stable row IDs and explicit source dimensions/border policy. Multiplying offsets by a mask is different from fading the already-distorted result; choose the desired transition.
+```csharp
+IEnumerator Burst(Volume volume) // unscaled, so that it also runs in menus
+{
+    foreach (float strength in new[] { 1f, 0f, 0.35f, 0f, 0.2f, 0f })
+    {
+        volume.weight = strength;
+        yield return new WaitForSecondsRealtime(Random.Range(0.05f, 0.14f));
+    }
+}
+```
 
-**Holographic screen:** stable scan bands + tint/limited palette + optional edge/rim-like mask + timed noise. A surface Fresnel term needs normals/view vectors; a radial screen vignette is a different facing-inspired cue. Display text often needs a protected mask or later UI layer. [Masks](../post-processing-authoring/masks-inputs.md).
+[PostEffect template](conventions.md):
 
-**Datamosh-inspired:** owned previous image sampled through intentional flow/block offsets and mixed with current image; decay/reset policy prevents stale frame lock. It is an artistic history effect, not genuine codec motion-vector/datablock corruption unless a codec is actually involved. [Temporal state](../post-processing-authoring/temporal-history.md). Avoid reading/writing one history target in place.
+```hlsl
+// After post
+float3 Effect(float2 uv)
+{
+    const float rate = 12;                                         // new pattern 12 times per second
+    float t = floor(_Time.y * rate);
+    float thick = floor(uv.y * 14), thin = floor(uv.y * 90);
+    float jump = step(1 - 0.35 * _Strength, Hash(float2(thick, t))) * (Hash(float2(thick, t + 50)) - 0.5) * 0.12;
+    jump += step(1 - 0.15 * _Strength, Hash(float2(thin, t + 9))) * (Hash(float2(thin, t + 70)) - 0.5) * 0.05;
+    float2 block = floor(uv * float2(9, 7));
+    float broken = step(1 - 0.08 * _Strength, Hash(block + t * 3.1));
+    uv.x += jump + broken * 0.08;
+    float split = 0.004 * _Strength + abs(jump) * 0.25;
+    float3 color = float3(Source(uv + float2(split, 0)).r, Source(uv).g, Source(uv - float2(split, 0)).b);
+    float3 bits = floor(color * 5 + 0.5) / 5;
+    return lerp(color, bits.gbr * 1.3, broken) * (1 - 0.12 * _Strength * step(0.5, frac(uv.y * 180)));
+}
+```
 
-Low: sparse current-frame row offsets; richer: flow/history regions, object masks and controlled chroma filtering. Runtime seeds an event once, drives its envelope and cleans up/resets on cut/disable/resize. Per-camera state prevents one player's corruption leaking into another view.
+| Wish | Change |
+| --- | --- |
+| Broken camera, drone | rate 8, blocks off, add [grain](cinema-film.md) 0.4 and saturation -60 |
+| Digital, hacker | blocks 0.15, split 0.008, tint cyan and magenta |
+| Magic, reality tears | thick rows only, rate 6, split 0.015, no lines |
+| Old tape | [CRT and tape](../shader-recipes/fullscreen-stylization.md) |
 
-Verify strength 0 identity, sparse gate/row boundaries, exact reset, known history sequence, text, aspect and all source edges. Full-screen jitter often means every row uses one global random offset; persistent ghosts mean invalid history ownership/reset. [Existing temporal/per-pixel authority](../post-processing/temporal-aa-upscaling.md), [accessibility](../post-processing-authoring/accessibility.md).
-
-Sources: [Cyanilux CRT](https://github.com/Cyanilux/URP_RetroCRTShader), [8izips scoped study](https://github.com/8izips/PostProcessingURP) (source review, no imported migration acceptance).
+- Only an object glitches (robot, ghost): do it in its material; ready graph `GlitchEffect` in the URP Package Samples draws chosen layers.
+- Looks random and cheap: fewer, bigger rows; leave 60 % of the picture untouched.
+- Text must be read: end the burst before the text appears.
+- **Datamosh** (old pixels are pushed on) needs the previous picture: [feedback](temporal-art.md).
+- Flashing: no more than three strong light changes per second; offer an off switch.

@@ -1,17 +1,43 @@
-# PPA-16: Rain, droplets, frost, haze and weather lenses
+# Drops, dirt and dust on the lens
 
-Follow [conventions](conventions.md). Goal: camera/lens/environment contact cues. Choose lens-fixed overlay versus world-local heat/fog/particles; they should move differently. Inputs: scene color, optional filtered image, linear mask/normal/flow textures and environment state.
+Unity 6.7 / URP 17.7. These say "there is a camera". They fit chase cams, racing, helmets and first person; in a game without a visible camera they feel wrong.
 
-**Controls:** `_Wetness`/`_Frost` [0,1], `_OffsetPixels`, `_BlurStrength`, `_Tint`, `_DropScale`, `_FlowSpeed`, `_Phase`. Artistic start: low coverage with 1–2 pixel local displacement, then tune. Numeric masks/flow must use linear import; authored color textures use intended decoding.
+| Effect | Route | Start |
+| --- | --- | --- |
+| Rain on the lens | graph `PostProcessRainOnLens`, Shader Graph sample Production Ready Shaders; or the code below | 0.5 in rain, 1 for 2 s after diving |
+| Dirt that shows in bright light | Bloom > Lens Dirt: any smudge texture | intensity 1.5 to 4 |
+| Frost | [frost](gameplay-status.md) | 0.4 |
+| Dust storm | color `#E8C48E` fog, [desert look](style-environment.md), particles close to the camera | |
+| Heat haze | [distortion](../post-processing-authoring/distortion.md) at the lower third | 0.002 |
+| Snow, falling rain | particles, never post: they need depth | |
 
-**Graph droplet/condensation:** stable lens UV → drop cell/noise or authored coverage → normal/slope field → masked source UV offset; Lerp clear/blurred source by a separate fogged-region mask. HLSL equivalent guard-normalizes gradients, samples the correct current color and preserves alpha. A mask alone doesn't produce blur without a real filtered input. [Filter](../post-processing-authoring/spatial-filters.md), [distortion](../post-processing-authoring/distortion.md).
+**Drops** in the [PostEffect template](conventions.md): each drop is a small lens that shows the scene upside down.
 
-**Frost/snow:** edge-growing crack/noise/distance mask → pale tint/blur/highlight, with readable center and recovery envelope. This simulates a lens/screen layer; world snow accumulation/footprints need scene material/geometry/persistent field. Rain streak particles, airborne dust and smoke similarly require a scene system when parallax/occlusion matters.
+```hlsl
+// Before post
+float2 Drops(float2 p, float cells, float seed)
+{
+    p = p * cells + seed;
+    float2 cell = floor(p);
+    float size = Hash(cell + 7), life = frac(_Time.y * 0.12 + Hash(cell + 3));
+    float2 center = 0.5 + 0.35 * (float2(Hash(cell + 17), Hash(cell + 31)) - 0.5);
+    center.y += 0.25 * (0.5 - life);                              // slides down while it dries
+    float radius = 0.32 * size * (1 - life) * step(0.45, size);   // half of the cells stay empty
+    float2 d = p - cell - center;
+    d.y *= 0.85;
+    return -d / cells * smoothstep(radius, radius * 0.7, length(d));
+}
+float3 Effect(float2 uv)
+{
+    float2 p = Centered(uv);
+    float2 bend = Drops(p, 7, 3) + Drops(p, 15, 40) + 0.6 * Drops(p, 31, 90);
+    float wet = saturate(length(bend) * 60);
+    return Source(uv + bend * 3.5 * _Strength) * (1 + 0.15 * wet * _Strength);
+}
+```
+3.5 is the strength of the lens: above 2 the picture inside a drop is mirrored, which is what makes it look like water.
 
-**Heat haze:** a local world/object/vector mask displaces relevant background; full-screen heat shimmer is an art approximation. Foreground may be pulled into the background because screen sampling doesn't know the hidden image. Opaque-only source misses transparents; choose current image/event or a separate owned distortion buffer deliberately.
-
-**Weather transition:** blend environment Volume density/palette, lens coverage and scene weather state together without forcing every camera to share one wetness history. Mask/phase should persist across ordinary frame updates and reset on teleport/scene/state changes when intended. [Lifecycle](../post-processing-authoring/effect-lifecycles.md).
-
-Low: authored overlay/tint; richer: coherent droplet field, filtered refraction and world weather/particles. Verify movement anchor, mask endpoints, sharp text, source edges, bright lights, camera cut/resize and concurrent statuses. Static lens droplets moving with world geometry indicate the wrong space. [Existing haze/UI blur authority](../post-processing/blur-backgrounds-ui.md).
-
-Sources: installed 17.7 Production Ready RainOnLens sample (scoped structure study); [existing water/refraction](../authoring/shaders-water-refraction.md).
+- Looks like bubbles: smaller cells count more; keep large drops rare and never in the middle third while the player aims.
+- Rain that streams: stretch p.y by 0.4 and let the center move by a full cell per second.
+- Under a roof: fade the strength to 0 in 1.5 s; drops that stay indoors look like a bug.
+- Drops over the menu: run the effect on the game camera only, UI on an Overlay camera.

@@ -1,17 +1,49 @@
-# PPA-09: Damage, low health, blood and healing feedback
+# Damage, low health, healing
 
-Follow [conventions](conventions.md). Goal: communicate health/impact without hiding threats/UI. Inputs: player-local health/event direction, camera basis, optional blood mask; no depth needed for a simple overlay. Prefer a dedicated Volume/UI overlay when built-in vignette/tint suffices.
+Unity 6.7 / URP 17.7. The player must notice it at the edge of the eye and still see what hit them: keep the middle 60 % of the screen clear.
 
-**Controls:** `_Damage` [0,1], `_LowHealth` [0,1], `_Direction` screen Vector2, `_EdgeWidth`, `_Tint`, `_BloodMask`, attack/hold/release seconds. Artistic start: 0.03 s attack, 0.15 s release, modest edge strength 0.2; not a universal feedback or accessibility threshold.
+| Moment | Strength over time |
+| --- | --- |
+| Hit | up in 0.04 s, hold 0.06 s, down in 0.45 s; peak 0.35 for a scratch, 1 for a third of the health |
+| Low health | starts at 35 %, full at 10 %; pulse of 25 % about once per second |
+| Healing | 0.6 s, soft green-gold edge `#7ACB6A`, no dark corners |
+| Death | saturation to -100 in 1 s, exposure -1.5 in 2 s |
 
-**Graph:** aspect-correct centered screen distance → soft outer vignette; normalized direction dot radial direction → directional sector with guarded center; multiply event envelope → controlled color/mask blend. HLSL same masked Lerp/add with original alpha. A world attacker direction must be projected into the current camera/view basis; reject behind/undefined cases or choose a separate indicator.
+**Without own shader**: a global Volume with priority 100, weight 0 and this look, driven by code. The vignette runs before the grade, so saturation -100 turns its red gray; stay above -40.
 
-Low health is sustained from a smoothed health fraction; damage is a short pulse; blood is an authored edge mask with a decay/clear policy; healing can be a restrained edge tint/pulse plus a redundant UI indicator. Do not encode poison/burning/healing only as hue. [Status recipe](gameplay-status.md).
+```csharp
+look.Edges(0.45f, 0.5f, "#6A0008"); look.Fringes(0.5f); // plus Color Adjustments: Saturation -30, Contrast 12
+```
+```csharp
+[SerializeField] Volume volume;
+[Range(0, 1)] public float health = 1;
+float hit;
+public void Hit(float shareOfHealth) => hit = Mathf.Max(hit, Mathf.Clamp01(0.35f + 2 * shareOfHealth));
+void Update()
+{
+    hit = Mathf.MoveTowards(hit, 0, Time.unscaledDeltaTime / 0.45f);
+    float low = Mathf.InverseLerp(0.35f, 0.1f, health) * (0.75f + 0.25f * Mathf.Sin(Time.time * 6));
+    volume.weight = Mathf.Max(hit * hit, 0.7f * low);
+}
+```
+The strongest request wins; adding them up blinds the player in a fight.
 
-Use unscaled time if hit stop/pause should not freeze a flash indefinitely. Resolve overlap once (strongest/refresh/add-clamp by design), rather than multiple coroutines restoring old profile values. Separate environment/base look from feedback. [Volume runtime](../post-processing-authoring/runtime-volumes.md), [lifetime](../post-processing-authoring/effect-lifecycles.md).
+**With direction**: [PostEffect template](conventions.md), `_Event.xy` = direction of the attacker on the screen.
 
-Low route: vignette/color overlay; richer: directional/blood masks and short masked distortion. Keep center, enemies, reticles and text legible. User settings can reduce flash/motion while retaining icon/direction cues.
+```hlsl
+// Before post
+float3 Effect(float2 uv)
+{
+    float2 p = Centered(uv);
+    float edge = smoothstep(0.32, 0.9, length(p) + 0.3 * (Noise(uv * 9) - 0.5));
+    float side = smoothstep(-0.2, 0.8, dot(normalize(p + 1e-5), normalize(_Event.xy + 1e-5)));
+    float amount = edge * lerp(0.35, 1, side) * _Strength;
+    float3 color = Source(uv);
+    color = lerp(color, Luminance(color).xxx, amount * 0.6);
+    return lerp(color, float3(0.16, 0, 0.006), amount * 0.85);
+}
+```
 
-Verify health endpoints, repeat/overlap, attacker around/behind camera, camera rotation, split-screen isolation, pause/cancel and clean reset. Effect persisting after respawn suggests pooled/lifetime state, not the vignette formula. An entire image tinted red suggests missing edge/direction mask. [Existing per-pixel guidance](../post-processing/per-pixel-effects.md), [accessibility](../post-processing-authoring/accessibility.md).
-
-Sources: [6.7 Vignette](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/effect-list/vignette), [mask/envelope blocks](../post-processing-authoring/masks-inputs.md).
+- Looks like a flat red frame: more noise, less smooth edge. Blood drops with a pulse: [damage mask](../shader-recipes/fullscreen-stylization.md).
+- Red on a red level is invisible: use a dark edge and desaturate the scene instead.
+- Color-blind players and dark rooms: add a sound or an icon; offer a strength setting. No full-screen white or red flash more than three times per second.

@@ -1,17 +1,42 @@
-# PPA-14: Distance, height and gradient atmosphere
+# Fog, mist, depth haze
 
-Follow [conventions](conventions.md). Goal: depth/scale/mood while preserving readable silhouettes. Use supported scene fog/volumetric systems when they meet the goal; a fullscreen depth tint is an approximation, not volumetric light transport.
+Unity 6.7 / URP 17.7. Fog is the cheapest way to depth: near, middle and far must have three clearly different brightnesses. URP 17.7 has no volumetric fog feature: its code is in the package but switched off.
 
-**Inputs/controls:** camera source/depth/matrices, `_Density` >=0 inverse meters, `_FogColor`/`_FogRamp`, `_ReferenceHeight` meters, `_HeightFalloff` inverse meters, `_Strength` [0,1]. Artistic start: density 0.01 inverse meters for a suitably scaled outdoor scene; scene range determines useful values.
+| Wish | Use |
+| --- | --- |
+| Air with distance | Lighting window > Fog, Exponential Squared; density 0.006 clear day, 0.02 mist, 0.05 thick |
+| Mist on the ground, valley under clouds | height fog below |
+| Beams, moving clouds of mist | [light shafts](screen-space-lighting.md), or large soft particles |
+| Fog in one room only | local Volume that raises the strength of the height fog |
 
-**Graph:** reconstruct world/view position → chosen ray distance L or eye-distance by declared convention → `T=exp(-density*L)` → Lerp fog color/source by T. HLSL same bounded extinction/transmittance formula. Gradient fog maps distance/height to an authored ramp; numeric masks and color ramps have different import encoding. [Depth/world](../post-processing-authoring/depth-world.md).
+**Color**: take it from the sky just above the horizon, or the far edge shows a line. Warmer toward the sun, cooler away from it. Fog in the color of the shadows makes a scene dark, in the color of the light it makes it bright.
 
-**Height integration:** for density rho(y)=rho0*exp(-k*(y-reference)), integrate along the camera ray segment. With endpoint height difference dy, optical depth is `rho(y0)*L*(1-exp(-k*dy))/(k*dy)`; use its limit `rho(y0)*L` near k*dy=0 and keep exponent/range finite. A midpoint density sample is a simpler labeled approximation. T=exp(-opticalDepth). Separate atmospheric scattering color/light from pure absorption.
+**Height fog** in the [PostEffect template](conventions.md):
 
-Sky/background, transparent objects and camera-relative positions require explicit policy. Depth-only fog can miss glass/sprites or fog an entire sky incorrectly. Genuine fog volumes, light shafts and shadowed scattering need volumetric scene data, lights and occlusion; prefer the matching supported pipeline system/feature rather than claiming a radial blur is physical atmosphere.
+```hlsl
+// Before post, Inputs: Depth
+static const float DENSITY = 0.09, FALLOFF = 0.55, GROUND = 0, START = 3;   // per meter, per meter, height, meters
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv), eye = GetCameraPositionWS(), position;
+    bool surface = WorldPosition(uv, position);
+    float3 ray = position - eye;
+    float meters = length(ray);
+    if (!surface) { ray *= 150 / meters; meters = 150; }                    // the sky counts as 150 m
+    float x = clamp(FALLOFF * ray.y, -60, 60);
+    float layer = abs(x) < 1e-3 ? 1 : (1 - exp(-x)) / x;
+    float fog = 1 - exp(-DENSITY * exp(-FALLOFF * (eye.y - GROUND)) * layer * max(meters - START, 0));
+    float sunward = pow(saturate(dot(ray / meters, _MainLightPosition.xyz)), 6);
+    float3 fogColor = lerp(float3(0.20, 0.25, 0.33), float3(0.95, 0.62, 0.36), sunward);
+    return lerp(color, fogColor, min(fog, 0.95) * _Strength);
+}
+```
+FALLOFF 0.55 = a layer about 2 m high; 0.1 = 10 m. START keeps the hero clear. Colors are linear, not sRGB. 0.95 leaves a trace of the farthest shapes.
 
-Variations: atmospheric perspective lowers distant contrast/shifts palette; toxic/dust/sand/smoke can use a designed tint/height mask plus particles/volume density; screen-space clouds are a camera layer and not a complete traversable cloud volume. Weather transitions blend numeric density/colors with local/global Volume ownership.
+- Everything gray: too dense near the camera; raise START, not the color.
+- Moving mist: multiply DENSITY by `0.6 + 0.8 * Noise(position.xz * 0.15 + _Time.y * 0.2)`.
+- Glass, particles and sprites are not in the depth and get the fog of what is behind them; use scene fog for them.
+- Orthographic camera: the ray does not start at the camera position; use the height alone: `fog = saturate((top - position.y) / thickness)`.
+- Night: fog darker than the lamps, never lighter than the sky.
 
-Low: depth/gradient fog; richer: integrated height profile, world volumes and supported volumetric lighting. Runtime keeps units/world origin stable and camera membership correct. Verify known distances, horizontal/vertical rays, ortho/perspective, near/far changes, sky/transparent policy and smooth region boundaries. [Existing fog/screen-space authority](../post-processing/screen-space-effects.md).
-
-Sources: [Unity Gradient Fog study](https://github.com/Unity-Technologies/UniversalRenderingExamples/wiki/Gradient-Fog) (legacy host), [depth/correctness](../shaders/shader-correctness.md).
+Look values with fog: [dark fantasy](style-fantasy.md), [horror](style-horror.md), [desert, arctic, toxic](style-environment.md).

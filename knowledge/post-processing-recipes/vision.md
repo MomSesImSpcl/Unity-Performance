@@ -1,17 +1,40 @@
-# PPA-18: Night, thermal, sonar and detective vision
+# Scanner, detective mode, night and heat vision
 
-Follow [conventions](conventions.md). Goal: a clear alternative information mode. Define what the mode is allowed to reveal and which data it actually has. Final color alone cannot classify enemies or measure temperature.
+Unity 6.7 / URP 17.7. A vision mode answers a question ("where are clues, enemies, heat?"). Dim everything else first, then show the answer in one bright color.
 
-**Inputs/controls:** source color, declared luminance/depth/normals, optional object ID/classification/temperature-like mask, `_Strength` [0,1], `_Palette`, `_ScanOrigin` world position, `_Radius` meters and `_BandWidth` >0. Artistic start: restrained noise/edge contrast and an explicit on/off blend; palette choice is art direction.
+| Mode | World | Answer | Extra |
+| --- | --- | --- | --- |
+| Scanner pulse | unchanged | ring runs over surfaces (below); found things keep a mark for 5 s | sound when the ring passes |
+| Detective | saturation -85, exposure -0.4, temperature -20 | [outline or silhouette](../shader-recipes/outlines-selection.md) in one color | vignette 0.4 |
+| Night vision | [green ramp](../shader-recipes/fullscreen-stylization.md), Before post, gain 22 at night | eyes and lamps white | grain, round border |
+| Heat | [heat ramp](../shader-recipes/fullscreen-stylization.md) | living things from a mask, not from brightness | light blur |
+| Sin City: only red stays | no shader: saturation curve per hue | red | contrast 20 |
 
-**Graph night vision:** luminance → designed green/monochrome ramp → optional bounded gain/grain/vignette → Lerp original/mode by Strength. Low-light sensor noise/adaptation requires its own calibrated model; ordinary false-color grading is “night-vision-inspired.” Thermal/infrared palettes map a supplied temperature/material value or, if using luminance, must be labeled luminance false color. [Color math](../post-processing-authoring/color-math.md).
+**Only one color stays**, built in:
+```csharp
+look.SaturateHues((0, .7f), (.04f, .5f), (.07f, 0), (.5f, 0), (.93f, 0), (.96f, .5f)); // red; add .33 to all hues for green
+```
 
-**Sonar/echolocation/scanner:** reconstruct world position → distance to world origin → narrow expanding distance band × decay; use band to reveal outlines/palette/classification. Radar sweep uses a declared world plane/angle mask with wrapped-angle/endpoints. These are visualizations, not acoustic/radar propagation simulations. HLSL uses the same [depth/world](../post-processing-authoring/depth-world.md) and mask equations.
+**Scanner pulse** in the [PostEffect template](conventions.md); `_Event` = origin, w = seconds:
 
-**Detective/magical/target modes:** object ID/selection masks choose palette/outline and selective desaturation elsewhere; normals/depth can provide readable surface shape. Enemy detection/object classification needs gameplay-authored/rendered semantic data. Occluded highlighting requires [an extra selected-object path](selection-occlusion.md); it cannot be inferred from the visible scene depth.
+```hlsl
+// Before post, Inputs: Depth
+float3 Effect(float2 uv)
+{
+    float3 color = Source(uv), position;
+    if (!WorldPosition(uv, position)) return color;
+    float d = distance(position, _Event.xyz), radius = 16 * _Event.w;     // 16 m per second
+    float trail = smoothstep(radius - 6, radius, d) * step(d, radius);
+    float front = exp(-abs(d - radius) * 6);
+    float level = frac(position.y * 2);
+    float lines = smoothstep(0.1, 0.03, min(level, 1 - level));           // one height line per 0.5 m
+    float fade = saturate(1 - radius / 60) * _Strength;
+    return color * (1 - 0.4 * trail * fade) + (front * 1.5 + trail * (0.12 + 0.8 * lines)) * fade * float3(0.05, 0.65, 1);
+}
+```
 
-**Debug modes:** show decoded depth, world normals, silhouettes and IDs separately before styling. Keep backgrounds/sky and missing depth explicit. Camera/output basis, event origin and radius units must remain stable in orthographic/perspective views.
-
-Low route: supported monochrome/color grade and explicit visible-object highlight; richer: owned IDs/depth/semantic buffers and world scan. Runtime isolates per-player state, smooth transition/envelopes and history resets. Verify known classifications, behind-wall policy, source missing/background, camera cuts, overlap and UI/readability. [Existing screen-space/per-pixel guidance](../post-processing/screen-space-effects.md).
-
-Sources: [6.7 renderer inputs](https://docs.unity.com/en-us/engine/6000.7/manual/post-processing-and-full-screen-effects/urp/custom-post-processing/renderer-feature-full-screen-pass), [mask source contract](../post-processing-authoring/masks-inputs.md).
+- Modes switch in 0.15 to 0.25 s; keep the last 20 % of the original color, or players lose their orientation.
+- Two answers (enemy and clue) need two shapes, not only two colors.
+- Ring looks flat: it must bend over steps and walls. If it does not, Depth is missing in the feature's Inputs.
+- Stripes flicker far away: fade the lines out beyond 25 m.
+- A mode that is always useful is always on: limit it by time, by movement or by making it dark.
