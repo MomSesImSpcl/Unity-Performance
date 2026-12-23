@@ -1,17 +1,52 @@
-# SRA-14: Grass, leaves, trees and interaction
+# Grass, leaves and trees: color, wind, light through leaves
 
-Follow [conventions](conventions.md). Lit/cutout mesh target; two-sided foliage normals, root anchors, alpha texture, wind scale and shared silhouette passes. Trees need separate trunk/branch/leaf masks; grass needs anchored roots. This transfers from realistic worlds to simplified puzzle/strategy art.
+Unity 6.7 / URP 17.7. Green cards become plants by three things: dark roots with light tips, wind in **gusts**, and light that shines through the leaf.
 
-**Properties:** `_WindDirection` normalized world vector, `_WindAmplitude` meters, `_WindFrequency` world inverse length, `_Phase`, `_RootMask` vertex-color channel and optional interaction texture/center/radius. Suggested 0.1 m tip offset/3 s period suits only a roughly meter-sized plant. Stable per-instance seed varies phase.
+**Start with a sample**: Shader Graph > Production Ready Shaders, folder Environment/Details (Grass, Nettle, Ferns, clover), sub graph **FoliageWind**. SpeedTree models bring their own URP and HDRP shader with wind and billboards. By hand: `UrpLit.shader` ([templates](../shader-authoring/templates.md)), Render Face **Both**, Alpha Clipping 0.4, texture import **Preserve Coverage**.
 
-**Graph:** Position World XZ → Dot(wave vector) + phase → Sine → multiply amplitude and root weight → world direction → add to world position → Transform World→Object → Vertex Position. Add a smaller higher-frequency leaf flutter, separately masked. Normal output must follow the chosen deformation; a moving silhouette with static normals looks rigid. [Vertex deformation](../shader-techniques/vertex-deformation.md).
+**Grass**, in this order
+1. Color: root (0.02 0.05 0.01) → tip (0.18 0.30 0.05) over the height; patches of 5 to 10 m mixed 30 % with dry yellow (0.35 0.30 0.08).
+2. Normal 70 % towards up `(0, 1, 0)`: the meadow is lit as one surface instead of flickering cards.
+3. Light from behind, then wind, then [actors that push it aside](../shader-techniques/interaction-fields.md).
 
-**HLSL:** the same shared displacement function in color, shadow, depth and motion passes; evaluate previous motion with previous phase/matrices. Sample [interaction field](../shader-techniques/interaction-fields.md) or an actor radial influence, then add a root-weighted bend. Expand CPU bounds. Material shading samples base/normal/coverage, clips consistently and uses supported foliage/backlighting or a labeled wrapped-light approximation.
+```hlsl
+// vertex stage, world space. weight 0 root, 1 tip; height = vertex above the root in meters
+float3 Wind(float3 posWS, float3 N, float weight, float height, float flutter, float time)
+{
+    float2 dir = normalize(_WindDir.xz);
+    float gust = ValueNoise((posWS.xz - dir * time * 4) * 0.12);                   // 8 m patches, 4 m/s
+    gust = smoothstep(0.2, 0.9, gust);
+    float phase = TWO_PI * HashInt2(int2(floor(posWS.xz * 2))).x;
+    float lean = weight * weight * _WindAmount * (0.15 + gust + 0.3 * gust * sin(time * 2.5 + phase));
+    posWS.xz += dir * lean;
+    posWS.y -= height - sqrt(max(height * height - lean * lean, 0));                // blade keeps its length
+    return posWS + N * flutter * gust * 0.02 * sin(time * 9 + dot(posWS, 7));       // leaf edges
+}
+// fragment: light through a leaf; N faces the viewer. × light color × shadow → Emission
+float3 LeafGlow(float3 N, float3 V, float3 L, float thickness)
+{
+    float behind = saturate(-dot(N, L)) + pow(saturate(dot(V, -L)), 4);
+    return float3(0.45, 0.75, 0.08) * exp(-3 * thickness) * behind;
+}
+```
 
-**Variations:** grass broad bend plus tip flutter; leaves pivot around attachment; trees use hierarchical branch weights; wind gust field changes amplitude coherently; interactive grass bends away from actor/stamps. GPU vertex animation does not update colliders, navigation or harvest state. Billboards need explicit camera-facing basis and multi-camera policy.
+`_WindAmount` 0.35 for grass of 0.6 m, 0.1 light breeze. Waves that run over the field are the wind; swinging on the spot looks like water plants. Thickness 0.35, on the veins 0.85: they stay dark against the sun. Side veins without a texture: `abs(frac((p.y - abs(p.x) * 0.7) * 5) - 0.5) < 0.1`, p from -1 to 1, y along the stem. HDRP: Lit, Material Type **Translucent**.
 
-Low route: anchored sinusoid and ordinary Lit; richer: hierarchical pivot data, correct analytic normals, interactions and target-supported transmission. Avoid making a geometry-shader fur/grass source a general platform recommendation. SpeedTree/VAT assets have their own encoding and shaders.
+**Trees move in three layers**, added up, weights painted into vertex colors:
 
-Verify roots stay fixed, wind direction under object rotation, non-uniform/negative scales, bounds at maximum gust, contact footprints, shadows and temporal motion. Whole plants sliding suggests missing anchor weights; disappearing tips suggest bounds; inverted backlighting suggests normal orientation. [Existing stage constraints](../shaders/shader-stages-interpolators.md).
+| Layer | Weight | Period | Amplitude, tree of 8 m |
+| --- | --- | --- | --- |
+| Trunk | (height / 8)² | 5 s | 0.15 m at the top |
+| Branch | G: 0 at the trunk, 1 at the end | 1.8 s, phase from B (random per branch) | 0.08 m, mostly up and down |
+| Leaf | R: 0 at the stalk, 1 at the tip | 0.35 s | 0.02 m |
 
-Sources: [Cyanilux soft foliage](https://www.cyanilux.com/tutorials/soft-foliage-shader-breakdown/), [Unity production samples](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.7/manual/Shader-Graph-Sample-Production-Ready.html).
+All three × gust. The branch weight must be equal where a leaf joins its branch, or leaves tear off. Leaf cards: normals from a ball around the crown, then the tree reads as one volume; inner leaves × 0.4 darker (AO in A).
+
+**Far away**: shorten blades to 0 between 40 and 60 m instead of cutting them off; trees as upright billboards ([formula](../shader-techniques/vertex-deformation.md)) in an LOD Group with Cross Fade.
+
+**What goes wrong**
+- Whole plant slides: weight not 0 at the root.
+- Shadow stands still: shadow and depth passes without the same wind.
+- Leaves black from behind: back faces without flipped normal.
+
+Sources: Shader Graph 17.7 sample graphs; HDRP 17.7 `Material-Type.md`.

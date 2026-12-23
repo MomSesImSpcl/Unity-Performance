@@ -4,7 +4,7 @@ Unity 6.7 / URP 17.7. Color that changes with the viewing angle. Formulas: [thin
 
 **The rule for all of them**: the color belongs to the **reflection**, not to the surface. Multiply it with the reflected surroundings and the highlight; a rainbow in Base Color or a plain glow looks like printed foil. Two or three neighboring hues, not the whole rainbow.
 
-**HDRP**: Lit graph, Material Type **Iridescence**, blocks **Iridescence Mask** (1) and **Iridescence Thickness**. **URP** has no such type, but the same function is in the Core package. Lit graph, Workflow Mode **Specular**, this Custom Function → **Specular** block, Base Color black for metal:
+**HDRP**: Lit graph, Material Type **Iridescence**, blocks **Iridescence Mask** (1) and **Iridescence Thickness**. **URP** has no such type, but the same function is in the Core package. Lit graph, Workflow Mode **Specular**, this Custom Function → block **Specular Color**, Base Color black for metal:
 
 ```hlsl
 void FilmSpecular_float(float3 N, float3 V, float3 F0, float Thickness, float Mask, out float3 Specular)

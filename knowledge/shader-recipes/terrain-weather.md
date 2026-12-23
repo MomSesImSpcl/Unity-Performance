@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP 17.7. Sand, mud, asphalt: [ground](ground-masonry.md).
 
-**Terrain**: Create > Shader Graph > URP (or HDRP) > **Terrain Lit Shader Graph**, assign in Terrain Settings > Material. Nodes **Terrain Texture** and **Terrain Properties** read the painted layers. Copy from the sample **Terrain Shaders**: `CNM Simple Height` (height blend), `CNM Hex Height` (hides the tiling), `CSNOH Auto Material Simple` (grass, dirt, rock, snow by slope and altitude).
+**Terrain**: Create > Shader Graph > URP > **Terrain Lit Shader Graph** (HDRP: TerrainLit), assign in Terrain Settings > Material. Nodes **Terrain Texture** and **Terrain Properties** read the painted layers. Copy from the sample **Terrain Shaders**: `CNM Simple Height` (height blend), `CNM Hex Height` (hides the tiling), `CSNOH Auto Material Simple` (grass, dirt, rock, snow by slope and altitude).
 
 **By slope**: `rock = smoothstep(0.25, 0.4, 1 - N.y + 0.2 * (noise - 0.5))` starts at 41°. Without noise the border looks like a bathtub line. Join layers by [height blend](../shader-techniques/masks.md), width 0.1, not by a soft fade.
 
@@ -45,6 +45,6 @@ float2 RainRings(float2 p, float time, float amount)            // slope of the 
 
 **Change of weather**: global values (`Shader.SetGlobalFloat`) for all materials, sky and fog. Clouds first (30 s), then rain: damp in 20 s, puddles in 60 s. Drying takes three times as long. Snow 60 to 120 s.
 
-**What goes wrong**: snow under roofs (needs a mask or a depth image from above); snow turns with the object (N in object space).
+**What goes wrong**: snow under roofs (needs a mask or depth from above); snow turns with the object (N in object space).
 
 Sources: Shader Graph 17.7 samples Terrain Shaders, Production Ready Shaders.

@@ -5,7 +5,7 @@ Unity 6.7 / URP 17.7. Hair needs a highlight **across** the strands, fur needs d
 **Start**: HDRP: Create > Shader Graph > From Template > **Hair Approximate** (cards) or **Hair Physical**; blocks Hair Strand Direction, Specular Tint, Specular Shift, Secondary Specular Shift. Examples: sample Material Samples, scene Hair. URP: Lit graph plus `StrandSpecular` from [directional highlights](directional-highlights.md).
 
 **Hair on cards, URP**
-1. Alpha Clipping with threshold 0.4, Render Face **Both**. In the texture import turn on **Preserve Coverage** for the mipmaps, otherwise the hair gets thin far away. Softer edges: Alpha To Coverage with MSAA.
+1. Alpha Clipping with threshold 0.4, Render Face **Both**. In the texture import turn on **Preserve Coverage** for the mipmaps, otherwise the hair gets thin far away. Softer edges: MSAA; URP then uses Alpha To Coverage by itself.
 2. Strand direction G along the card, root to tip: usually the Bitangent Vector; if the highlight runs lengthwise, use the Tangent Vector.
 3. Variation per strand in color and highlight, roots darker:
 ```hlsl
