@@ -369,6 +369,67 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+// Representative creation requests exercise actual hooks and reject unrelated family expansion.
+/** Creation prompt, required topic and optional extra required topic. */
+const shaderCreationCases = [
+  ['Create a holographic trading card', 'shader-recipes/card-foil.md'],
+  ['Create a legendary animated card border', 'shader-recipes/card-borders.md'],
+  ['Create a burning card dissolve', 'shader-recipes/card-transitions.md'],
+  ['Create a 2D sprite outline compatible with sprite atlases', 'shader-recipes/sprite-outlines.md'],
+  ['Create a sprite hit-flash shader', 'shader-recipes/sprite-color.md'],
+  ['Create a pixel-perfect palette swapping shader', 'shader-recipes/sprite-color.md'],
+  ['Create a UGUI progress bar with rounded corners', 'shader-recipes/ui-meters.md'],
+  ['Create an animated UI button highlight', 'shader-recipes/ui-controls.md'],
+  ['Create a physically plausible brushed metal', 'shader-recipes/metals.md'],
+  ['Create a stylized water shader', 'shader-recipes/water.md'],
+  ['Create a transparent refractive crystal', 'shader-recipes/gems-ice.md'],
+  ['Create a magical portal', 'shader-recipes/portals-runes.md'],
+  ['Create an animated energy shield', 'shader-recipes/energy.md'],
+  ['Create a soft particle shader', 'shader-recipes/particle-trails.md'],
+  ['Create a custom toon lighting model', 'shader-recipes/toon.md'],
+  ['Create an interactive grass shader', 'shader-recipes/vegetation.md'],
+  ['Create an animated procedural sky', 'shader-recipes/sky-atmosphere.md'],
+  ['Create a full-screen edge detection effect', 'shader-recipes/outlines-selection.md'],
+  ['Create a procedural texture using a compute shader', 'shader-authoring/compute.md'],
+  ['Create a shader supporting multiple quality levels', 'shader-authoring/workflow.md'],
+  ['Create a glowing animated sword for a mobile URP game', 'shader-recipes/energy.md'],
+  // Everyday wording without the word "shader".
+  ['make the water look better', 'shader-recipes/water.md', 'shader-recipes/INDEX.md'],
+  ['add foam where the water meets the shore', 'shader-recipes/water.md'],
+  ['make a lava river', 'shader-recipes/liquids.md'],
+  ['give the character a toon look', 'shader-recipes/toon.md'],
+  ['add an outline to the selected enemy', 'shader-recipes/outlines-selection.md'],
+  ['make my trading cards shiny like a rare card when you tilt them', 'shader-recipes/card-foil.md'],
+  ['when a card gets destroyed it should burn away from the bottom', 'shader-recipes/dissolve-burning.md', 'shader-recipes/card-transitions.md'],
+  ['enemies should blink white for a moment when they get hit', 'shader-recipes/sprite-color.md'],
+  ['the ability icon needs a cooldown overlay that sweeps around', 'shader-recipes/ui-meters.md'],
+  ['cards should tilt when I hover them', 'shader-recipes/card-tilt-interaction.md'],
+  ['make the title text glow gold', 'shader-recipes/text-effects.md'],
+  ['make the play button shimmer every few seconds', 'shader-recipes/ui-controls.md'],
+  ['the robot armor should look like real scratched steel', 'shader-recipes/metals.md'],
+  ['I want see-through crystals that bend what is behind them', 'shader-recipes/gems-ice.md'],
+  ['build a swirling gateway the player can step into', 'shader-recipes/portals-runes.md'],
+  ['add a bubble shield around the ship that ripples where bullets hit', 'shader-recipes/energy.md'],
+  ['the smoke has hard lines where it touches the ground, fix that', 'shader-techniques/depth.md'],
+  ['grass should bend away when the player walks through it', 'shader-recipes/vegetation.md'],
+  ['I want a sky with moving clouds that goes from day to night', 'shader-recipes/sky-atmosphere.md'],
+  ['draw black ink lines around everything on screen', 'shader-recipes/outlines-selection.md'],
+  ['the character should fade in as a flickering blue hologram', 'shader-recipes/hologram-cloak.md'],
+];
+for (const [prompt, ...required] of shaderCreationCases) {
+  const result = routeIn(prompt, tmpProject);
+  for (const topic of required) if (!result.includes(path.join(...topic.split('/')))) errors.push(`shader creation route: ${prompt} missing ${topic}`);
+  if (/sword/.test(prompt)) for (const topic of ['terrain-weather.md', 'skin-eyes-hair.md', 'ui-controls.md', 'sky-atmosphere.md']) if (result.includes(topic)) errors.push(`shader creation route: sword opened unrelated ${topic}`);
+}
+/** Requests that use the same nouns for code, data or documents. */
+const notShaderCases = ['Fix the null reference in Checkout.cs', 'Shuffle the card deck and save its order', 'Rename the Portal class to Gateway in all scripts',
+  'The glass bottle prefab has the wrong pivot, fix it', 'Add an outline of the quest system to the design doc', 'Write a unit test for the shield cooldown timer',
+  'Add a gold currency counter to the save file', 'Save the water level of the tank between scenes', 'UI button navigation is broken with the gamepad, fix the selection order'];
+for (const prompt of notShaderCases) if (routeIn(prompt, tmpProject).includes('shader-')) errors.push(`shader creation route: unrelated request opened shader knowledge: ${prompt}`);
+/** Fresh shader-only session checks once-per-session disclosure. */
+const shaderRouteSession = `${routeSession}-shader-once`;
+if (!runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Create a holographic trading card' }).includes('card-foil.md')) errors.push('shader creation route: first foil request missing');
+if (runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Adjust the holographic trading card' })) errors.push('shader creation route: foil family repeated in one session');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));

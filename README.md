@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  457 topic files (median 2.97 KB), one technique or rule each, under
+  622 topic files (median 3.11 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -62,6 +62,15 @@ and a warning when the project is on a Unity version the rules do not target.
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
+Shader creation for Unity 6.7 is separate from the GPU and performance rules:
+[recipes by effect name](knowledge/shader-recipes/INDEX.md) (materials, nature, toon, magic,
+sprites, cards, UI, full screen), the [techniques](knowledge/shader-techniques/INDEX.md) they
+combine, and [foundations](knowledge/shader-authoring/INDEX.md) with start values for a good
+look and a render, look, fix routine. Ask in everyday words ("make the lake look cartoony with
+foam at the shore"); the hook opens the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
+cover URP lit, unlit, toon, sprite, particle, Canvas UI and full screen. What was checked in Unity
+and what was not: [research notes](research/shader-authoring/README.md).
+
 ## Skills
 
 | Skill | Triggers on | What it does |
@@ -76,17 +85,21 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 10 optional, one line each (under 3 KB)
+knowledge/INDEX.md               top index: 19 categories + 13 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.97 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 3.11 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
 knowledge/particle-techniques/   composable VFX building blocks
 knowledge/particle-recipes/      25 effect families with labeled starting configurations
+knowledge/shader-authoring/      build shaders for any look: setup, templates, look values, render checks
+knowledge/shader-techniques/     building blocks: noise, masks, distortion, lighting models
+knowledge/shader-recipes/        50 effects by everyday name
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
+templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
@@ -120,12 +133,13 @@ prefab at several times. What was tested: [coverage](research/particles/coverage
 
 ### Optional content
 
-Ten categories serve only some projects or tasks: `2d`, `platforms` (open
+Thirteen categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
 compute and GPU execution), `post-processing` (full-screen effects),
-`authoring`, `packages`, and `particle-authoring`,
-`particle-techniques` and `particle-recipes` (how to create visual effects).
+`shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
+`particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
+effects with particles), `authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run

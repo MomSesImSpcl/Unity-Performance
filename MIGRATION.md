@@ -1,5 +1,24 @@
 # Skill structure migration
 
+## Thirty-fifth follow-up: creating shaders
+
+- 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (26 foundations), `shader-techniques` (25) and `shader-recipes` (50). They say how to build a
+  good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
+- The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
+  first, then the formula, visible start values and the usual mistakes.
+- `templates/shaders/`: copy-ready URP shaders (unlit, lit, toon, sprite, particle, Canvas UI, full screen), a noise
+  include, small control scripts and `ShaderPreview.cs`, which renders a shader to pictures. `templates.md` describes them.
+- New `look-values.md` (brightness, contrast against the subject, pattern sizes, motion, metal colors) and a render,
+  look, fix routine in `validation.md`.
+- Prompt routing for shader looks works by everyday nouns plus a look word instead of effect names. On 24 everyday
+  requests that were not used for tuning, the right recipe opened for 22 (2 with the routes of 2.17.15); false alarms
+  on 35 unrelated requests fell from 3 to 1. Validator cases cover both directions.
+- Corrected on the way: the direction into Refract in `shaders-water-refraction.md`, and URP volumetric fog in
+  `screen-space-effects.md` (its code is not compiled as shipped).
+- [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
+  test pictures and probe code stay in the Git history only.
+
 ## Thirty-fourth follow-up: ObjectPool limit
 
 - 2.18.1: the core rule on `ObjectPool<T>` now says that `maxSize` caps idle objects only. Active objects are not
