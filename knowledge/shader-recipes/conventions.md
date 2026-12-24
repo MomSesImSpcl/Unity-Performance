@@ -4,7 +4,7 @@ Unity 6.7 / Shader Graph and URP 17.7. Open when a name, unit or value in a reci
 
 **Use a recipe like this**
 1. Take the start it names: a sample graph, a graph template or a file of the [templates](../shader-authoring/templates.md).
-2. Paste the code where the template says "replace" and pass `_Time.y` as `t`. In a graph: Custom Function node, Type File, same inputs and outputs. [Sub graphs and functions](../shader-authoring/subgraphs-functions.md).
+2. Paste the code where the template says "replace" and pass `_Time.y` as `t`. Arrays go into `UnityPerMaterial` too. In a graph: Custom Function node, Type File, same inputs and outputs. [Sub graphs and functions](../shader-authoring/subgraphs-functions.md).
 3. Keep the start values for the first picture. Render, look, change one value at a time. [Render, look, fix](../shader-authoring/validation.md).
 
 | Name | Meaning |
@@ -15,7 +15,7 @@ Unity 6.7 / Shader Graph and URP 17.7. Open when a name, unit or value in a reci
 | `n`, `h` | noise value 0 to 1; random values 0 to 1 of a cell |
 | `t`, `age` | seconds; 0 to 1 over the life of one effect |
 | `N`, `V`, `L` | unit vectors: surface normal, surface to camera, surface to light; same space |
-| `posOS`, `posWS`, `viewTS` | endings OS object, WS world, VS view, TS tangent space |
+| `posOS`, `posWS`, `viewTS` | endings OS object, WS world, VS view, TS tangent space. In UrpUnlit: `posOS = TransformWorldToObject(positionWS)`, `screenUV = ComputeNormalizedDeviceCoordinates(positionWS, UNITY_MATRIX_VP)` |
 | `hue` | saturated base color, brightest channel 1 |
 | `mask`, `rim` | 0 to 1; `pow(1 - saturate(dot(N, V)), 3)` |
 

@@ -4,32 +4,32 @@ Unity 6.7 / URP 17.7. Open for glass, water, ice, gems, lenses, heat haze. V poi
 
 **Reflection**: `R = reflect(-V, N)`. HLSL, with probes in Forward and Forward+: `GlossyEnvironmentReflection(R, posWS, roughness, 1, screenUV, true)` (keywords `_REFLECTION_PROBE_BLENDING`, `_REFLECTION_PROBE_BOX_PROJECTION`, `_REFLECTION_PROBE_ATLAS`, `_CLUSTER_LIGHT_LOOP`). Graph: View Direction → **Negate** → Reflection.In, then sub graph **SampleReflectionProbes** (sample Feature Examples) or Sample Cubemap. The Reflection Probe node is deprecated: in Forward+ and Deferred+ it returns only the sky.
 
-**Refraction direction**: `refract(-V, N, 1 / 1.5)` when entering glass, 1.33 water, 1.31 ice, 2.42 diamond. HLSL returns 0 on total reflection. Graph **Refract**: Incident = Negate(View Direction), IOR Source 1, IOR Medium 1.5; on total reflection in mode Safe the output **Intensity** is 0, so test that and not the vector.
+**Refraction direction**: `refract(-V, N, 1 / 1.5)` when entering glass, 1.33 water, 1.31 ice, 2.42 diamond. HLSL returns 0 on total reflection. Graph **Refract**: Incident = Negate(View Direction), IOR Source 1, IOR Medium 1.5; on total reflection in mode Safe **Intensity** is 0: test that, not the vector.
 
-**Screen refraction**, the usual glass and water in URP. Transparent queue, Opaque Texture on in the URP Asset, [scene depth](depth.md) on:
+**Screen refraction**, the usual glass and water in URP. Transparent queue; Opaque Texture on in the URP Asset, Depth Texture on with Depth Texture Mode After Opaques ([depth](depth.md)):
 
 ```hlsl
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-float3 Refracted(float4 positionCS, float3 posWS, float3 N, float strength)
+float3 Refracted(float4 positionCS, float3 posWS, float3 N, float strength)   // strength: shift in meters
 {
     float2 uv = GetNormalizedScreenSpaceUV(positionCS);
     float eye = LinearEyeDepth(posWS, UNITY_MATRIX_V);
-    float2 offset = TransformWorldToViewNormal(N).xy * strength / eye;   // same bend at any distance
+    float2 offset = TransformWorldToViewNormal(N).xy * strength / eye * abs(UNITY_MATRIX_P._m11) * 0.5;
     offset.x *= _ScreenParams.y / _ScreenParams.x;
     float behind = LinearEyeDepth(SampleSceneDepth(uv + offset), _ZBufferParams);
-    if (behind < eye) offset = 0;                                        // would show something in front
+    if (behind < eye) offset = 0;                                        // something in front
     return SampleSceneColor(uv + offset);
 }
 ```
 
-Start: strength 0.1 to 0.3 for a pane with a normal map, 0.5 for a solid ball seen from 5 m. Plus makes the background smaller (bubble), minus enlarges it (lens). Orthographic camera: [depth](depth.md).
+Start: strength 0.1 to 0.3 for a pane with a normal map or water, minus 1.5 × diameter for a solid ball: background upside down and smaller, as in real glass. Level water: pass `N - float3(0, 1, 0)`, otherwise everything shifts. Orthographic camera: [depth](depth.md).
 
 **Putting it together** (unlit transparent, alpha 1, because the background is already in the color):
-`color = lerp(refracted * absorption, reflection, fresnel) + specular`, fresnel with F0 0.04. In a Lit graph put the refracted color into **Emission** with Base Color black; Base Color would light it a second time. [Fresnel](fresnel-matcap.md).
+`color = lerp(refracted * absorption, reflection, fresnel) + specular`, fresnel with F0 0.04. Lit graph: refracted color into **Emission**, Base Color black, otherwise it is lit twice. [Fresnel](fresnel-matcap.md).
 
-**Absorption**: `exp(-density.rgb * distance)`, density per meter. Water start (0.6, 0.12, 0.08), distance = scene depth minus surface depth. Solid ball: `dot(N, V) * diameter`. A 5 mm pane needs about 60 per meter to lose a quarter of the light.
+**Absorption**: `exp(-density.rgb * distance)`, density per meter. Water start (0.6, 0.12, 0.08), distance = scene depth minus surface depth. Solid ball: `dot(N, V) * diameter`.
 
 **Variations**: frosted = average of 8 to 16 samples on a small disc, or a blurred copy; lower alpha does not blur. Dispersion = three samples with strength × 0.95, 1, 1.05. Ice and gems = add a second, parallax-shifted inner layer. [Parallax](parallax.md).
 

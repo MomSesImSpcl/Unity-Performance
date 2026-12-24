@@ -2,7 +2,7 @@
 
 Unity 6.7. Open for pictures and places made from formulas. Planets, galaxies, stars: [space scenes](space-scenes.md).
 
-**Start from**: quad with UrpUnlit in [templates](../shader-authoring/templates.md), `EffectColor`. Shipped graphs: `BlockoutGrid` (Production Ready Shaders) for grids on geometry, `InteriorCubemapping` (Feature Examples) for rooms, sample Procedural Patterns for tiles.
+**Start from**: quad with UrpUnlit in [templates](../shader-authoring/templates.md), `return half4(col, 1)` in `EffectColor`; `pos` is its `positionWS`. Shipped graphs: `BlockoutGrid` (Production Ready Shaders) for grids, `InteriorCubemapping` (Feature Examples) for rooms, Procedural Patterns for tiles.
 
 **Fractal**: Mandelbrot, and Julia, the same loop with a fixed c
 

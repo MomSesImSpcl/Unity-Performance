@@ -18,7 +18,7 @@ for (int i = 0; i < _ActorCount; i++)                      // float4 _Actors[8]:
 **Hits on a shield**: rings that run over the ball, several at once
 
 ```hlsl
-float HitRings(float3 posOS)                               // float4 _Hits[8]: xyz local hit point, w start time
+float HitRings(float3 posOS)                               // float4 _Hits[8] in UnityPerMaterial: xyz local hit point, w start
 {
     float sum = 0; float3 dir = normalize(posOS);
     for (int i = 0; i < 8; i++)
@@ -55,7 +55,8 @@ float FieldUpdate(float2 uv)
 
 **What goes wrong**
 - Ring starts at the wrong place: world point compared with an object position.
-- Works for one object only: material shared; use an instance or a MaterialPropertyBlock.
+- No ring at all: the array of a material stands outside `UnityPerMaterial`.
+- Works for one object only: material shared; use an instance.
 - Trail moves with the player: `_PrevOrigin` missing or its sign swapped.
 - Later hits missing: the array was first set with a smaller length; always send all 8.
 

@@ -1,6 +1,6 @@
 # Black hole, gravity lens, warp speed
 
-Unity 6.7 / URP 17.7. Open for black holes, bent space, wormholes, hyperspace jumps. Pictures, not physics. Orbiting dust: [particle cosmic](../particle-recipes/cosmic.md).
+Unity 6.7 / URP 17.7. Open for black holes, bent space, wormholes, hyperspace jumps. Orbiting dust: [particle cosmic](../particle-recipes/cosmic.md).
 
 **Black hole on one camera-facing quad.** Unlit, Transparent, Alpha 1, Opaque Texture on. Black circle, bent background, bright disk, and its far side folded over the top: without that arc it is a planet with a ring.
 
@@ -40,9 +40,9 @@ float3 Warp(float2 uv, float aspect, float speed, float t)               // spee
     for (int i = 0; i < 3; i++)
     {
         float n = 90 + 60 * i; float3 h = HashInt2(int2((int)floor(a * n), i));
-        float head = pow(frac(h.x + t * (0.6 + 0.6 * h.y)), 2.5) * 2.2;  // slow far away, then fast
-        float tail = head * lerp(0.97, 0.55, speed);  // point becomes a line
-        float s = smoothstep(tail, head, r) * step(r, head) * saturate(1 - abs(frac(a * n) - 0.5) * 2) * (h.z > 0.45);
+        float f = frac(h.x + t * (0.6 + 0.6 * h.y)), head = f * f * 2.2;  // slow, then fast
+        float tail = head * lerp(0.95, 0.55, speed), off = abs(frac(a * n) - 0.5) * 6.2832 * r / n;
+        float s = smoothstep(tail, head, r) * smoothstep(head * 1.03 + 0.01, head, r) * saturate(1.5 - off / (0.002 + 0.003 * r)) * (h.z > 0.45);
         col += s * lerp(float3(0.3, 0.5, 1), 1, s) * 3 * saturate(r * 3);
     }
     return col;

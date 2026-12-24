@@ -2,7 +2,7 @@
 
 Unity 6.7. Open for beams, electric arcs, tractor beams, engine flames. Path and sparks: [beams](../particle-recipes/beams.md), [chain lightning](../particle-recipes/lightning.md). Space: [stars, planets](space-scenes.md), [black hole, warp speed](black-hole-warp.md).
 
-**Start from**: Line Renderer with 2 points (Alignment View, Texture Mode Stretch: uv.x 0 to 1 along the line, uv.y across), UrpUnlit in [templates](../shader-authoring/templates.md) or an Unlit graph, Transparent, Additive. Line 6 to 10 times as wide as the core: the halo needs room.
+**Start from**: Line Renderer with 2 points (Alignment View, Texture Mode Stretch: uv.x 0 to 1 along the line, uv.y across), UrpUnlit in [templates](../shader-authoring/templates.md), Transparent, `return half4(Laser(...), 0)`, or an Unlit graph, Additive. Line 6 to 10 times as wide as the core.
 
 **Laser**
 
@@ -59,4 +59,4 @@ float3 col = lerp(float3(0.05, 0.25, 1), float3(0.75, 0.9, 1), body * body) * bo
 
 **What goes wrong**: glowing sausage (core over 15 % of the width); visible quad edge (halo not 0 there).
 
-[Heat haze](particle-trails.md), [brightness](../shader-authoring/look-values.md). Code rendered outside Unity.
+[Brightness](../shader-authoring/look-values.md). Code rendered outside Unity.

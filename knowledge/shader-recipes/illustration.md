@@ -4,18 +4,19 @@ Unity 6.7 / URP 17.7. Open for halftone, cross-hatching, sketch, painted looks. 
 
 **Start from**: sample Production Ready Shaders, `PostProcessHalfTone` (one dot grid each for red, green, blue) and `PostProcessEdgeDetection` (ink lines), both URP Fullscreen graphs. HLSL: UrpFullscreen in [templates](../shader-authoring/templates.md); below, `SampleSource(uv)` is its function, `S = _ScreenParams.xy * 1080 / _ScreenParams.y` and `px = uv * S`.
 
-`float Bright(float3 c) { return pow(dot(c, float3(0.2126, 0.7152, 0.0722)), 0.4545); }` gives perceived brightness; thresholds on linear light crush everything into black.
+`float Bright(float3 c) { return pow(saturate(dot(c, float3(0.2126, 0.7152, 0.0722))), 0.4545); }` gives perceived brightness; linear thresholds crush everything into black.
 
-**Comic halftone**: flat color + dots + ink lines
+**Comic halftone**: light = colored dots on paper, dark = black dots on solid color; ink lines
 
 ```hlsl
 const float2x2 R = { 0.707, -0.707, 0.707, 0.707 };
-float2 g = mul(R, px) / 8, cell = floor(g) + 0.5;                       // 45 degrees, one dot per 8 pixels
-float2 cuv = mul(transpose(R), cell * 8) / S;                           // the dot center on the screen
-float dark = saturate(0.95 - Bright(SampleSource(cuv).rgb));
-float dots = saturate(0.5 - (length(g - cell) - sqrt(dark / 3.14159) * 1.1) * 8);   // dot area = darkness
-float3 flatColor = pow(floor(pow(SampleSource(uv).rgb, 0.4545) * 4 + 0.5) / 4, 2.2);
-float3 col = lerp(lerp(flatColor, 1, 0.25), float3(0.05, 0.03, 0.12), dots);
+float2 g = mul(R, px) / 8, cell = floor(g) + 0.5;   // 45 degrees, one dot per 8 pixels
+float2 cuv = mul(transpose(R), cell * 8) / S;   // dot center
+float dark = 1 - Bright(SampleSource(cuv).rgb);
+float2 area = saturate(float2(dark * 1.8, dark * 2.4 - 1.4));   // color, black
+float2 dots = saturate(0.5 - (length(g - cell) - sqrt(area) * 0.72) * 8);
+float3 ink = max(SampleSource(uv).rgb, 0.001); ink = 0.7 * ink / max(ink.r, max(ink.g, ink.b));
+float3 col = lerp(lerp(float3(0.92, 0.88, 0.76), ink, dots.x), float3(0.03, 0.02, 0.06), dots.y);
 ```
 
 **Pencil and cross-hatch**: one stroke direction per darkness step
@@ -35,7 +36,7 @@ col = lerp(_Paper.rgb, _Pencil.rgb, saturate(ink * 0.8 + edge));         // pape
 On an object use its UV or object position × 40 instead of px, otherwise strokes swim. New strokes 8 times per second (add `floor(_Time.y * 8)` to the row hash) look hand-animated.
 
 **Watercolor**: wobble the sample position with noise (7 cells, 0.025 UV) → 5 soft steps → multiply pigment
-`dens = 1 + (Fbm(uv * 4, 5, 0.6) - 0.5) * 1.4 + saturate(edge * 4) * 0.9 + (paperGrain - 0.5) * 0.5; col = paper * pow(col, dens * 0.75);`
+`dens = 1 + (Fbm(uv * 4, 5, 0.6) - 0.5) * 1.4 + saturate(edge * 4) * 0.9 + (paperGrain - 0.5) * 0.5; col = paper * pow(max(col, 0), dens * 0.75);`
 Pigment gathers at the edges and in the grain: those two terms make the look.
 
 **Oil paint** (Kuwahara): four 5 × 5 squares that touch the pixel; take mean and variance of each, output the mean of the calmest one. Sample step 1.5 pixels, 100 samples. Then × `1 + 0.5 * (Fbm(px / float2(34, 9), 3, 0.5) - 0.5)` for brush strokes. Hand-painted props: brush strokes belong in the base map, light with [toon](toon.md).
