@@ -2,7 +2,7 @@
 
 Open when: placing light probes or APVs, day/night Lighting Scenarios, light leaks, reflection probes, or limiting lights to some objects.
 
-Costs: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md).
+Costs: [probes/APV](../lighting/probe-performance.md), [reflections](../lighting/reflection-performance.md).
 
 **Choose**: Light Probe Group: hand-placed, one probe per object (large objects light wrong), movable at runtime. APV: auto grid, per pixel, no lightmap UVs, scenarios, streaming; fixed grid. Set URP Asset > Lighting > **Light Probe System** to match.
 
@@ -27,7 +27,7 @@ Costs: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, li
 
 **Sky occlusion**: any baker but Progressive CPU; enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe at runtime, but URP updates it live only in Color or Gradient mode: animate that color with your sky.
 
-**Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (always on with Forward+). Interiors: enable **Box Projection** and match Box Size to the room.
+**Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (off by default). Interiors: enable **Box Projection** and match Box Size to the room.
 
 **Rendering Layers** (lights, decals, shadows)
 1. URP Asset > Lighting, Advanced Properties > **Use Rendering Layers**; name layers in Project Settings > Tags and Layers > Rendering Layers.

@@ -1,6 +1,6 @@
 # URP settings that cost performance
 
-Platform-specific choices: [URP settings](urp-settings.md). Lights and shadows: [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md).
+Platform-specific choices: [URP settings](urp-settings.md). Lights and shadows: [what to change first, with measured effects](../lighting/lighting-profiling.md).
 
 Unity's list of settings to adjust after profiling. Some do little on some projects or platforms; lower only as far as the look allows.
 

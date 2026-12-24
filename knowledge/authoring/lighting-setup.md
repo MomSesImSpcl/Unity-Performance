@@ -2,10 +2,10 @@
 
 Open when: lighting a new scene, choosing light modes, setting up ambient light or shadows, or baking lightmaps.
 
-Costs and limits: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md). Probes: [Light probes and GI](lighting-probes-gi.md).
+Costs: [lights and shadows](../lighting/lighting-profiling.md), [lightmaps](../lighting/lighting-lightmaps.md). [Probes and GI](lighting-probes-gi.md).
 
 **New URP scene**
-1. Renderer (Forward, Forward+, Deferred): pick per [URP settings](../rendering-engine/urp-settings.md) and the render path rule in Cameras, lights and shadows.
+1. Renderer (Forward, Forward+, Deferred): pick per [paths](../lighting/rendering-path-selection.md).
 2. Window > Rendering > Lighting > Scene > **New Lighting Settings**: swapping the asset swaps all bake settings.
 3. Environment tab: set **Sun Source** (the main light is the brightest Directional light otherwise). Environment Lighting Source: **Skybox** needs Generate Lighting to update the ambient probe (Unity 6 gives new scenes a default Lighting Data Asset; change the sky and you must rebake); **Gradient** and **Color** update at runtime.
 4. Light types: Directional (one main light), Spot, Point (6 shadow maps), Area (**[URP]** baked only).

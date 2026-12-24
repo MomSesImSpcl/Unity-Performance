@@ -1,12 +1,32 @@
 # Lighting
 
-Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md).
+Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md). 2D lights: [2D](../2d/2d-lights-profiling.md).
 
-- [Cameras, lights and shadows](cameras-lights-shadows.md): camera cost, cull distances, render path, casters, reflection probes, Rendering Layers
-- [Light probe updates](light-probe-updates.md): tetrahedralization after loads, sync and async cost, runtime probes
-- [URP shadow cost](urp-shadows.md): cascades, additional-light atlas, soft shadows on tile GPUs
-- [Lighting and lightmaps](lighting-lightmaps.md): mixed lighting modes, Shadowmask limits, lightmap size, APV, light caps per camera
-- [GI systems, lightmap formats](gi-systems-lightmap-formats.md): one GI system, Light Mode cost, encoding, bits per pixel
-- [Surface Cache GI](surface-cache-gi.md): URP runtime GI, requirements, limits, custom shaders
-- [Surface Cache GI costs and tuning](surface-cache-gi-tuning.md): measured GPU and memory cost, cost halves, tuning order, State, toggling the feature
-- [Shadow, probe, BiRP light cost](shadows-reflections-birp-lights.md): casters, time slicing, pixel lights
+- [**Slow lights or shadows: start here**](lighting-profiling.md)
+
+Realtime lights
+- [Choose a rendering path](rendering-path-selection.md)
+- [Cost of a light: range, overlap, cookies](light-assignment.md)
+- [Many lights: city, dungeon, headlights](many-lights.md)
+- [Fake a light or shadow](lighting-approximations.md)
+- [Cameras and light basics](cameras-lights-shadows.md)
+- [Built-In lights, shadows, probes](shadows-reflections-birp-lights.md)
+
+Shadows
+- [URP shadow settings](urp-shadows.md)
+- [Too many shadow casters](shadow-casters.md)
+- [Blocky lamp shadows, shadow atlas](shadow-atlas.md)
+- [Blocky sun shadows, cascades](shadow-cascades.md)
+- [Stripes and floating shadows, bias](shadow-bias-precision.md)
+- [Soft shadows and their cost](shadow-filtering-pcf.md)
+- [Cached lamp shadows, contact hardening](custom-shadows.md)
+
+Baked light, probes, reflections
+- [Mixed modes and lightmaps](lighting-lightmaps.md)
+- [Lightmap memory and bake time](lightmap-memory.md)
+- [GI systems and formats](gi-systems-lightmap-formats.md)
+- [Probe and APV cost](probe-performance.md)
+- [Probe update measurements](light-probe-updates.md)
+- [Reflection probes](reflection-performance.md)
+- [Surface Cache GI](surface-cache-gi.md)
+- [Surface Cache measured cost](surface-cache-gi-tuning.md)

@@ -2,6 +2,8 @@
 
 GPU-side levers: [GPU load](../rendering-engine/gpu-load.md). Batching: [DrawCalls and batching](../rendering-engine/drawcalls-batching.md). URP shadow settings: [URP shadow cost](urp-shadows.md).
 
+Deeper decisions: [lighting paths](rendering-path-selection.md), [assignment](light-assignment.md), [many-light budgets](many-lights.md), [lighting diagnosis](lighting-profiling.md).
+
 - **Every enabled camera costs culling and rendering CPU**, even when it draws nothing; the cost weighs most on low-end mobile, so measure it per device. Keep only the cameras you need: for a weapon or overlay view use a URP Render Objects renderer feature or an HDRP Custom Pass Volume instead of camera stacking.
 - **Fullscreen UI**: when a pause or start screen covers the scene, disable the 3D scene camera and any hidden Canvases behind it (and consider a lower `Application.targetFrameRate`).
 - **Per-layer cull distances**: `Camera.layerCullDistances` (32 entries, one per layer; 0 = use the far clip plane) culls small objects sooner. With very large object counts, split the world into sectors and disable sectors outside the frustum.

@@ -9,7 +9,7 @@ URP 2D Renderer: sprites, tilemaps, 2D lights. Light batch breakers and 2D profi
 - **[2D]** Lights batch only when contiguous Sorting Layers share the same lighting setup. Keep the number of Sorting Layers and blend styles on screen low (switching between them costs), and check batches with the **2D Light Batching Debugger**.
 - **[2D]** Few shadow-casting lights on screen: switching to draw shadows is not cheap.
 - **[2D]** With normal maps, set the light's normal-map **Quality** to Fast, not Accurate.
-- **[2D]** **Max Light Render Textures** / **Max Shadow Render Textures**: higher values are faster (up to a limit) but use more memory; tune per project.
+- **[2D]** **Max Light Render Textures** / **Max Shadow Render Textures** do nothing in URP 17.7, whatever the manual says (`Renderer2DData.cs:59-82`).
 - **[2D]** One **Global Light 2D** per blend style per Sorting Layer; use it as the base light.
 - **[2D]** Use the 2D Renderer with **Render Graph**: it merges render passes and skips resources the frame doesn't use.
 
