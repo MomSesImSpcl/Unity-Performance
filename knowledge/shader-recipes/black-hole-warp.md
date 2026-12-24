@@ -12,7 +12,7 @@ float3 Disk(float dr, float angle, float side, float t)                  // dr =
     float n = saturate(Fbm(float3(cos(turn) * 1.2, sin(turn) * 1.2, dr * 16), 3, 0.55) * 1.8 - 0.4);
     float heat = smoothstep(R * 1.25, R * 1.5, dr) * exp(-(dr - R * 1.4) * 3.2) * (0.35 + 1.2 * n);
     heat *= 1 - 0.75 * side;                                             // left side brighter
-    return lerp(float3(1, 0.25, 0.04), float3(1, 0.85, 0.6), saturate(heat)) * heat * 2.4;
+    return lerp(float3(1, 0.25, 0.04), float3(1, 0.85, 0.6), saturate(heat)) * heat * 1.4;
 }
 float3 BlackHole(float2 uv, float2 screenUV, float2 screenPerQuad, float t)
 {
@@ -26,7 +26,7 @@ float3 BlackHole(float2 uv, float2 screenUV, float2 screenPerQuad, float t)
 }
 ```
 
-`screenPerQuad = float2(ddx(screenUV.x) / ddx(uv.x), ddy(screenUV.y) / ddy(uv.y))` for a quad that is not rolled. Only a [star sky](space-scenes.md) or another busy background shows the bending.
+`screenPerQuad = float2(ddx(screenUV.x) / ddx(uv.x), ddy(screenUV.y) / ddy(uv.y))` for a quad that is not rolled. Only a [star sky](space-scenes.md) or another busy background shows it.
 
 **Gravity lens alone** (time bubble, wormhole mouth): only the `bend` part and a thin rim in one color.
 
@@ -53,4 +53,4 @@ The outer end is bright and sharp, the tail points to the center. **Jump**: 1. g
 
 **What goes wrong**: gray hole (additive instead of alpha 1); streaks look like rain (no slow start in the center).
 
-Code rendered outside Unity.
+Code rendered in Unity 6000.7.

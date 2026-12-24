@@ -53,4 +53,4 @@ Damage also takes 60 % of the color; beat `pow(saturate(sin(t * 5.5)), 6)`; a hi
 
 **What goes wrong**: moiré in CRT lines (under 4 pixels each, or Render Scale below 1).
 
-Code rendered outside Unity.
+Code block rendered in Unity 6000.7.

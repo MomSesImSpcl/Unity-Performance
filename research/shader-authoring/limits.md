@@ -2,6 +2,8 @@
 
 The knowledge is intended for all kinds of games and art styles. Targeting Unity 6000.7.1f1 / graphics packages 17.7 does not make every technique available in every renderer/API/device. Distinguish transferable math, supported target integration and measured native behavior.
 
+This table describes the first native checks. Later, the templates and 37 recipe scenes were rendered and looked at in URP, including cards, water, sprites, uGUI and full-screen looks: [validation](validation.md).
+
 | Area | Evidence / practical boundary |
 | --- | --- |
 | URP/HDRP basic shader | Original unlit gradient imported/rendered through both pipelines, Windows D3D12; not full Lit/pass/variant coverage |

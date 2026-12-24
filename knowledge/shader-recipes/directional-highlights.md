@@ -1,6 +1,6 @@
 # Directional highlights in URP: brushed metal, silk, velvet, hair
 
-Unity 6.7 / URP 17.7. URP Lit has only a round highlight. These lobes run in a **Custom Function** node (Type File) of a Lit graph and go to **Emission**, on top of the round one. HDRP: Lit with Material Type Anisotropy, Fabric, Hair.
+Unity 6.7 / URP 17.7. URP Lit has only a round highlight. These lobes: **Custom Function** node (Type File) in a Lit graph, into **Emission**, on top of the round one. HDRP: Lit with Material Type Anisotropy, Fabric, Hair.
 
 ```hlsl
 // G = unit direction of the scratches, threads or strands in world space
@@ -42,7 +42,7 @@ void Directional_float(float3 PositionWS, float3 N, float3 G, float3 V, float3 F
 | --- | --- |
 | Brushed metal | StretchedSpecular × 0.6, F0 = metal color, roughness 0.35, aniso 0.85; Metallic 1, Smoothness 0.65; scratches |
 | Silk, satin | StretchedSpecular, F0 = cloth color × 0.5, roughness 0.45, aniso 0.8, Smoothness 0.4 |
-| Velvet | Sheen, color = cloth color × 4, at most 1, roughness 0.35; plus `color * SampleSH(N) * pow(1 - NdotV, 3)`; base color dark, Smoothness 0 |
+| Velvet | Sheen, color = cloth color × 4, at most 1, roughness 0.35; plus `color * SampleSH(N) * pow(1 - NdotV, 3)`; dark base color, Smoothness 0, Workflow Mode Specular with black |
 | Hair | StrandSpecular, G from root to tip; [hair and fur](hair-fur.md) |
 
 **Scratches** make it brushed metal instead of chrome. Before the call: `N = normalize(N + cross(G, N) * (ValueNoise(uv * float2(6, 150)) - 0.5) * 0.25)`; 6 along G (here U), 150 across; a scratch needs 2 pixels.
@@ -50,7 +50,7 @@ void Directional_float(float3 PositionWS, float3 N, float3 G, float3 V, float3 F
 `aniso` 0 = round, 0.85 = clear line across G. For more lights repeat the call in the [additional light loop](../shader-authoring/custom-lighting.md).
 
 **What goes wrong**
-- Highlight turned by 90°: G is the direction of the threads, not across them.
+- Highlight turned by 90°: G runs along the threads.
 - Highlight breaks at a UV seam: build G from an object axis, `normalize(axis - N * dot(axis, N))`.
 - Undeclared `D_Charlie`: Unlit graph; use Lit or include `Lighting.hlsl`.
 

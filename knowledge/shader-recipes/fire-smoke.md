@@ -24,7 +24,7 @@ float4 Flame(float2 uv, float t, float seed)
 }
 ```
 
-Candle: noise and sway × 0.3, width 0.35, blue foot `+ float3(0.02, 0.1, 0.6) * saturate(1 - uv.y * 7)`. Magic fire: other [three colors](magic-spells.md). Cartoon: `floor(heat * 3) / 3`. Add a warm Point Light, ± 12 % at 8 Hz noise.
+Candle: noise and sway × 0.3, width 0.35, blue foot `lerp(color, float3(0.05, 0.2, 1), saturate(1 - uv.y * 7))`. Magic fire: other [three colors](magic-spells.md). Cartoon: `floor(heat * 3) / 3`. Add a warm Point Light, ± 12 % at 8 Hz noise.
 
 **Round smoke**: density a second time toward the light
 

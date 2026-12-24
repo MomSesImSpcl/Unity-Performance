@@ -16,13 +16,42 @@ Executed in **Unity 6000.7.1f1**, URP/HDRP/Shader Graph **17.7**, linear project
 
 Two external Graph assets were inspected structurally only (15 total structures). No external Graph assets entered repository deliverables. Public API signature checked against UnityCsReference 6000.7.1f1; graph material/pass/property names come from the actual imported assets.
 
+## Templates and recipes rendered in URP
+
+Same machine and versions; Universal Renderer in Forward+, HDR, 4x MSAA, Bloom threshold 1, Neutral tone mapping. The recipe code was taken from the topics by a script, so the pictures show the printed code. Every picture was opened and looked at, and the topics were corrected until the picture matched the text.
+
+| Rendered | Observed |
+| --- | --- |
+| Six templates (`UrpUnlit`, `UrpLit`, `UrpToon`, `UrpSprite`, `UrpParticle`, `UguiEffect`) and `UrpFullscreen` | All passes compile, among them shadow, depth, normals and motion vectors; SRP Batcher compatible (the five surface shaders). Unlit, Lit and Toon in Forward+, Deferred and with Depth Priming, where the Toon outline disappears; sprites with the Universal and the 2D Renderer; UI with Mask, RectMask2D and CanvasGroup |
+| 37 recipe scenes | Brushed metal, silk, velvet, hair, fur, glass balls and panes, gems, ice, liquids, lava, ocean, shore, waterfall, skies, flame, smoke, fireball, shield, hologram, cloak, portals, stencil room, weapon glow, card frame, grass, leaf, black hole, six full-screen looks |
+| `CardTilt.cs` | `_Tilt` equals the slope of the view for three pointer positions |
+
+**With and without the knowledge.** Two makers per task got the same request, one with these topics; two other reviewers per round marked the pictures from 1 to 10 without knowing which was which. One try per side is a hint, not proof. Card, portal and the first lake used an earlier state of the topics.
+
+| Task | With, reviewer 1 / 2 | Without, reviewer 1 / 2 |
+| --- | --- | --- |
+| Holographic card | 8.5 / 7.5 | 8 / 8 |
+| Magic portal | 8.5 / 8 | 8 / 8.5 |
+| Calm lake, first round | 6 / 5.5 | 7.5 / 8 |
+| Calm lake, new maker with the corrected water recipe, two new reviewers | 8 / 8 | 6 / 6 (the same lake as before) |
+
+Card and portal are ties. The first lake made with the knowledge was clearly worse: wide white highlights and foam scraps on open water made it look choppy. The water recipe now names both, and the lake made from it was clearly better. The marks of the unchanged lake moved by 1.5 to 2 between the rounds: compare within a round only.
+
+**Two faults of the test set-up** made earlier pictures wrong, and both can happen in any project:
+- Depth Texture Mode After Transparents, the default of a newly created Universal Renderer, gives transparent shaders an empty depth texture.
+- A camera that renders into an ARGB32 texture cuts light above 1 before Bloom and tone mapping, because URP takes the format of the target. The knowledge now asks for a half-float target.
+
+**Not rendered**: hair cards, wireframe, scan pulse, X-ray, a portal with a second camera, the opening of the magic circle, rivers, and the recipes that say "rendered outside Unity"; nothing in HDRP, on Metal, Vulkan or mobile, or in a Player build.
+
 ## Captures actually viewed
+
+Of the native checks above:
 
 - [Atlas outline](evidence/atlas-outline.png): cyan interior, white dilation, no magenta neighbor
 - [Canvas full](evidence/canvas-full.png), [faded](evidence/canvas-faded.png): real clipped red Image, visibly darker inherited fade
 - Not kept: two pipeline gradients, rainbow stripes, color bars, a progress bar and a compute gradient
 
-The captures are deliberately simple mechanism fixtures. They do not prove professional artwork quality, physical material calibration, text readability, shader variant inclusion in Player or broad renderer/device compatibility. [Remaining gaps](limits.md).
+These captures are deliberately simple mechanism fixtures. They do not prove professional artwork quality, physical material calibration, text readability, shader variant inclusion in Player or broad renderer/device compatibility. [Remaining gaps](limits.md).
 
 ## Repository checks
 
