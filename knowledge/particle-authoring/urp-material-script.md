@@ -44,7 +44,7 @@ material.SetColor("_BaseColor", glow);
 ```
 
 - **The same glow for all particles**: `_EmissionColor` with `EnableKeyword("_EMISSION")`. It is linear (4 adds 4) and ignores the particle's color; alpha still fades it.
-- How much: enough to pass the bloom threshold, little enough that the core keeps its color. Overlapping additive layers add up. Suggested start: 2–4 with a threshold of 1; decide by [looking](render-check.md).
+- How much: enough to pass the bloom threshold, little enough that the core keeps its color. Suggested start with a threshold of 1: 2–4 for thin or single cards (cores, sparks, rings, a flash), but 1 for flames and fireballs. Their overlapping additive cards add up on their own; at 4 they rendered as a white area. Decide by [looking](render-check.md).
 
 ## Fading
 
