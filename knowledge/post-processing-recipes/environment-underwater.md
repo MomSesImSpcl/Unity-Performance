@@ -4,7 +4,7 @@ Unity 6.7 / URP 17.7. The picture needs three things: red disappears with distan
 
 ## Underwater
 ```csharp
-look.Scene(sun: "#8FE0E0", intensity: 1.1f, ambient: "#1F5A68", fog: "#0F5566", density: 0.055f, sky: 0.35f);
+look.Scene(sun: "#8FE0E0", intensity: 1.1f, ambient: "#1F5A68", fog: "#0F5566", density: 0.055f, sky: 0);
 look.Tone(ACES, exposure: 0.3f, temperature: -22, tint: -8, contrast: 8, saturation: -6);
 look.Mixer((45, 12, 0), (6, 92, 8), (0, 22, 88));
 look.Split("#3E6A86", "#7A9C90");

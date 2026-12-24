@@ -26,13 +26,14 @@ float3 Effect(float2 uv)
     float thick = floor(uv.y * 14), thin = floor(uv.y * 90);
     float jump = step(1 - 0.35 * _Strength, Hash(float2(thick, t))) * (Hash(float2(thick, t + 50)) - 0.5) * 0.12;
     jump += step(1 - 0.15 * _Strength, Hash(float2(thin, t + 9))) * (Hash(float2(thin, t + 70)) - 0.5) * 0.05;
-    float2 block = floor(uv * float2(9, 7));
+    float2 block = floor(uv * float2(16, 12));
     float broken = step(1 - 0.08 * _Strength, Hash(block + t * 3.1));
     uv.x += jump + broken * 0.08;
+    uv = lerp(uv, (floor(uv * float2(96, 54)) + 0.5) / float2(96, 54), broken); // broken tiles are coarse
     float split = 0.004 * _Strength + abs(jump) * 0.25;
     float3 color = float3(Source(uv + float2(split, 0)).r, Source(uv).g, Source(uv - float2(split, 0)).b);
     float3 bits = floor(color * 5 + 0.5) / 5;
-    return lerp(color, bits.gbr * 1.3, broken) * (1 - 0.12 * _Strength * step(0.5, frac(uv.y * 180)));
+    return lerp(color, bits.gbr, 0.6 * broken) * (1 - 0.12 * _Strength * step(0.5, frac(uv.y * 180)));
 }
 ```
 

@@ -5,8 +5,8 @@ Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions
 ## Cyberpunk
 Night. Teal shadows, hot pink and cyan light, haze that catches the color.
 ```csharp
-look.Scene(sun: "#6A7CFF", intensity: 0.5f, ambient: "#322C5E", fog: "#3A2A6E", density: 0.025f, sky: 0.15f);
-look.Tone(ACES, exposure: 0.3f, temperature: -14, tint: 10, contrast: 20, saturation: 18);
+look.Scene(sun: "#6A7CFF", intensity: 0.5f, ambient: "#453B82", fog: "#3A2A6E", density: 0.025f, sky: 0.15f);
+look.Tone(ACES, exposure: 0.45f, temperature: -14, tint: 10, contrast: 20, saturation: 18);
 look.Split("#3873B8", "#C780AD", -6);
 look.Regions(("#CCEBFF", 0), ("#FFE6FF", 0), ("#FFB4FF", 0));
 look.ShiftHues((0, .44f), (.07f, .36f), (.17f, .33f), (.23f, .68f), (.35f, .66f), (.5f, .5f), (.58f, .47f), (.66f, .41f), (.75f, .46f), (.83f, .5f));
@@ -15,7 +15,7 @@ look.Edges(0.36f, 0.45f, "#0D001F");
 look.Fringes(0.3f);
 ```
 - Own trait: warm lights turn pink. Remove `ShiftHues` when the scene already has pink and cyan lamps.
-- Needs small, strong emitters (emission 2 to 6) and wet, smooth ground that mirrors them. Without lamps the picture is only dark violet.
+- Needs small, strong emitters (colored tubes 1.5 to 2, white lamps 5) and wet, smooth ground that mirrors them. Without lamps the picture is only dark violet.
 - Must stay readable: skin, and red against pink. Rings in the sky: keep dithering on, and fog instead of a smooth empty sky.
 - Too much of one color: saturation 8, fog closer to gray.
 

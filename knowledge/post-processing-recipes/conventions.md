@@ -20,7 +20,7 @@ Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left witho
 | `Regions` | Shadows Midtones Highlights: color, brightness slider |
 | `ShiftHues`, `SaturateHues` | Color Curves: Hue vs Hue, Hue vs Sat |
 | `Glow`, `Edges`, `Grain`, `Fringes`, `Focus` | Bloom, Vignette, Film Grain, Chromatic Aberration, Depth of Field (Bokeh) |
-| `Scene` | main light, Environment Lighting, fog, skybox exposure |
+| `Scene` | main light, Environment Lighting, fog, skybox exposure; `sky: 0` fills the sky with the fog color, because scene fog does not touch a skybox |
 
 ## An effect (all other pages)
 1. Copy [PostEffectFeature.cs](../../templates/PostEffectFeature.cs), [PostEffectVolume.cs](../../templates/PostEffectVolume.cs) and [PostEffect.shader](../../templates/PostEffect.shader).

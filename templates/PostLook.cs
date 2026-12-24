@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Rendering;
@@ -14,6 +15,9 @@ public sealed class PostLook
 {
     /// <summary>The profile asset that holds the look.</summary>
     readonly VolumeProfile profile;
+
+    /// <summary>Color that replaces the skybox, or null to leave the camera's background alone.</summary>
+    Color? fill;
 
     /// <summary>Opens or creates the profile.</summary>
     /// <param name="assetPath">Path below Assets: builds keep only effects that a profile there uses.</param>
@@ -123,7 +127,9 @@ public sealed class PostLook
     /// Leave it out when the light must stay as it is; the grade alone then gives a weaker version of the look.
     /// </summary>
     /// <param name="density">Density of the Exponential Squared fog per meter; 0 turns the fog off.</param>
-    /// <param name="sky">Factor on the skybox exposure; works on a copy of the material.</param>
+    /// <param name="sky">Factor on the skybox exposure; works on a copy of the material. 0 = <see cref="Apply"/> fills
+    /// the camera's background with the fog color: for thick fog, water and storms. Scene fog does not touch a skybox, so far towers would
+    /// stand in front of it like cutouts. Undo, or the camera's Background Type, brings the skybox back.</param>
     public void Scene(string sun, float intensity, string ambient, string fog, float density, float sky = 1f)
     {
         if (RenderSettings.sun != null)
@@ -138,9 +144,15 @@ public sealed class PostLook
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogColor = Hex(fog);
         RenderSettings.fogDensity = density;
-        if (sky == 1f || RenderSettings.skybox == null || !RenderSettings.skybox.HasFloat("_Exposure")) return;
+        fill = sky == 0f ? Hex(fog) : null;
+        if (sky == 0f || RenderSettings.skybox == null || !RenderSettings.skybox.HasFloat("_Exposure")) return;
+        // The copy remembers the first exposure, or every further run would multiply the factor again.
+        string first = RenderSettings.skybox.GetTag("LookSky", false, string.Empty);
+        if (sky == 1f && first.Length == 0) return;
+        float exposure = first.Length == 0 ? RenderSettings.skybox.GetFloat("_Exposure") : float.Parse(first, CultureInfo.InvariantCulture);
         var copy = new Material(RenderSettings.skybox);
-        copy.SetFloat("_Exposure", copy.GetFloat("_Exposure") * sky);
+        copy.SetOverrideTag("LookSky", exposure.ToString("R", CultureInfo.InvariantCulture));
+        copy.SetFloat("_Exposure", exposure * sky);
         RenderSettings.skybox = copy;
     }
 
@@ -163,6 +175,12 @@ public sealed class PostLook
         UniversalAdditionalCameraData data = camera.GetUniversalAdditionalCameraData();
         data.renderPostProcessing = true;
         data.dithering = true;
+        if (fill.HasValue)
+        {
+            Undo.RecordObject(camera, "Look sky");
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = fill.Value;
+        }
         data.volumeLayerMask |= 1;
 
         GameObject owner = GameObject.Find("Look Volume");

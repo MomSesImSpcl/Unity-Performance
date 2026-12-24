@@ -20,7 +20,7 @@ Unity 6.7 / URP 17.7. Open when someone describes a mood and no [recipe](../post
 | Temperature | 10 | 25 | 45; **cold works twice as strongly**: -12 equals +25 |
 | Vignette | 0.1 | 0.25 to 0.3 | 0.45 |
 | Bloom intensity at threshold 1 | 0.1 | 0.4 | 1; only if something is brighter than 1 |
-| Film Grain | 0.05 | 0.2 | 0.5 |
+| Film Grain | 0.1 | 0.3 | 0.6 |
 | Chromatic Aberration | 0.05 | 0.2, only at the border | 0.6 |
 | Fog density (squared) | 0.004 | 0.015 | 0.04 |
 | Depth of Field | 50 mm f/5.6 at 5 m | 85 mm f/2.8 at 4 m | 135 mm f/2.8 |

@@ -20,7 +20,7 @@ Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left witho
 | The wish is recognizable at thumbnail size without the title | light, fog and the two colors are too weak: [visible steps](look-from-a-wish.md) |
 | Left and right differ clearly | values below the visible step, Volume not active, HDR grading off: [set-up faults](troubleshoot-setup.md) |
 | Hero, path and enemies stand out in gray | brightness of the background; fog behind them |
-| Lamps and fire glow in their color, not gray or white | emission 2 to 3, bloom tint: [glow](../post-processing-recipes/cinema-glow.md) |
+| Lamps and fire have a colored glow; neon and crystals a colored body | emission 1.5 to 2 for colored bodies, bloom tint: [glow](../post-processing-recipes/cinema-glow.md) |
 | Shadows still show shapes; nearly black under 5 to 10 % (horror, noir: 30 %) | contrast down, ambient up |
 | Nearly white under 2 % (snow, dream: 10 %) | sun or exposure down; tone mapper on |
 | Hero sharp, blur only behind | focus distance |

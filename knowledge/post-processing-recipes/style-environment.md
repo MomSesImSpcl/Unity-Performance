@@ -5,16 +5,17 @@ Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions
 ## Desert
 Scorching sun through dust: everything drifts to sand and ochre, far shapes dissolve.
 ```csharp
-look.Scene(sun: "#FFE0A8", intensity: 2.6f, ambient: "#A08A6E", fog: "#E8C48E", density: 0.016f, sky: 1.1f);
-look.Tone(Neutral, exposure: 0.2f, temperature: 34, tint: 4, contrast: 26, saturation: 12);
-look.Mixer((100, 5, 10), (10, 88, 5), (16, 30, 28));
-look.ShiftHues((0, .52f), (.10f, .49f), (.20f, .40f), (.30f, .32f), (.45f, .40f), (.8f, .5f));
-look.Glow(threshold: 0.8f, intensity: 0.35f, scatter: 0.8f, tint: "#FFD18C");
-look.Edges(0.22f, 0.5f, "#8C4014");
+look.Scene(sun: "#FFE3B0", intensity: 2.6f, ambient: "#A39A96", fog: "#EBD3AA", density: 0.014f, sky: 1.6f);
+look.Tone(Neutral, exposure: 0.25f, temperature: 12, tint: 2, contrast: 18, saturation: 8);
+look.Split("#8A7A76", "#A38F62");
+look.ShiftHues((0, .52f), (.09f, .49f), (.15f, .44f), (.22f, .38f), (.32f, .31f), (.45f, .45f), (.61f, .44f), (.8f, .5f));
+look.SaturateHues((0, .42f), (.08f, .5f), (.16f, .42f), (.3f, .3f), (.5f, .6f), (.61f, .62f), (.8f, .4f));
+look.Glow(threshold: 0.8f, intensity: 0.4f, scatter: 0.8f, tint: "#FFD9A0");
+look.Edges(0.22f, 0.5f, "#8C5A2A");
 ```
-- Own trait: the Mixer takes the blue out of the sky.
+- Own trait: a pale turquoise sky over sand; every green turns to ochre.
 - Must stay readable: water, plants and other goals; they are the only cool spots.
-- One yellow wash: temperature 20, ambient cooler "#8C90A0". Heat haze: [distortion](../post-processing-authoring/distortion.md) near the ground only.
+- One yellow wash, gray sky: temperature lower, not higher; the sand color comes from sun and fog. Heat haze: [distortion](../post-processing-authoring/distortion.md) near the ground only.
 
 ## Arctic
 Ice light: greens bleached to frost, blue shadows, corners bright as snow glare.
@@ -34,10 +35,10 @@ look.Edges(0.3f, 0.5f, "#AAD5FF", light: 2);
 ## Toxic
 Yellow-green air, dirty shadows, a warning color that glows.
 ```csharp
-look.Scene(sun: "#D8E07A", intensity: 1.1f, ambient: "#4C5638", fog: "#8C9A3E", density: 0.032f, sky: 0.5f);
-look.Tone(ACES, exposure: 0.3f, temperature: 12, tint: -30, contrast: 18, saturation: 4);
+look.Scene(sun: "#D8E07A", intensity: 1.1f, ambient: "#4C5638", fog: "#7E8A48", density: 0.032f, sky: 0);
+look.Tone(ACES, exposure: 0.3f, temperature: 12, tint: -20, contrast: 18, saturation: 0);
 look.Split("#6A6480", "#94A04C", -10);
-look.SaturateHues((0, .5f), (.1f, .5f), (.22f, .8f), (.33f, .7f), (.5f, .35f), (.61f, .25f), (.8f, .5f));
+look.SaturateHues((0, .5f), (.1f, .5f), (.22f, .45f), (.33f, .4f), (.5f, .35f), (.61f, .25f), (.8f, .5f));
 look.Glow(threshold: 0.9f, intensity: 0.6f, scatter: 0.75f, tint: "#D6FF6A");
 look.Edges(0.34f, 0.5f, "#1C2208");
 ```

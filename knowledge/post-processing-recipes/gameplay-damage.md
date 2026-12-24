@@ -37,7 +37,7 @@ float3 Effect(float2 uv)
     float2 p = Centered(uv);
     float edge = smoothstep(0.32, 0.9, length(p) + 0.3 * (Noise(uv * 9) - 0.5));
     float side = smoothstep(-0.2, 0.8, dot(normalize(p + 1e-5), normalize(_Event.xy + 1e-5)));
-    float amount = edge * lerp(0.35, 1, side) * _Strength;
+    float amount = edge * lerp(0.35, 1, side) * _Strength * (2 - _Strength); // half strength must look like half
     float3 color = Source(uv);
     color = lerp(color, Luminance(color).xxx, amount * 0.6);
     return lerp(color, float3(0.16, 0, 0.006), amount * 0.85);

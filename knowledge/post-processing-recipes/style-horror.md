@@ -5,19 +5,19 @@ Unity 6.7 / URP 17.7. How to run the code, and the Inspector names: [conventions
 ## Horror
 Sick green gloom in which only blood red keeps its color. Light exists only around lamps.
 ```csharp
-look.Scene(sun: "#9DB8AE", intensity: 0.45f, ambient: "#2C3833", fog: "#2F3D38", density: 0.035f, sky: 0.2f);
-look.Tone(ACES, exposure: 0.35f, temperature: -8, tint: -28, contrast: 20, saturation: -12);
+look.Scene(sun: "#9DB8AE", intensity: 0.6f, ambient: "#4E6057", fog: "#45564F", density: 0.035f, sky: 0);
+look.Tone(ACES, exposure: 0.6f, temperature: -8, tint: -28, contrast: 14, saturation: -12);
 look.Mixer((92, 5, -6), (20, 82, -4), (16, 40, 24));
 look.Split("#5C8773", "#7D9166", -10);
 look.SaturateHues((0, 1), (.05f, .75f), (.12f, .35f), (.33f, .36f), (.48f, .16f), (.65f, .12f), (.9f, .7f));
 look.Glow(threshold: 1.1f, intensity: 0.5f, scatter: 0.65f, tint: "#E2FFB8");
-look.Edges(0.42f, 0.5f);
+look.Edges(0.38f, 0.5f);
 look.Grain(FilmGrainLookup.Medium3, 0.3f, 0.5f);
 look.Fringes(0.2f);
 ```
 - Own trait: red is the only color; use it for things that matter.
 - Must stay readable: the way out, the enemy's shape, anything the player can pick up. Light them; do not raise the exposure for them.
-- Too dark on a normal monitor: ambient "#3A4842" first, then exposure +0.2. Not scary, only green: tint -14 and a darker sun.
+- Too dark on a normal monitor: ambient "#5F7268" first, then exposure +0.2. Not scary, only green: tint -14 and a darker sun.
 - Rules of taste: fear comes from what is hidden and from sound; keep strong changes ([glitch](glitch.md), [status](gameplay-status.md)) for single moments.
 
 ## Wasteland

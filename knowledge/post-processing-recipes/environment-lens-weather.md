@@ -15,24 +15,25 @@ Unity 6.7 / URP 17.7. These say "there is a camera". They fit chase cams, racing
 
 ```hlsl
 // Before post
-float2 Drops(float2 p, float cells, float seed)
+// xy = how far the picture is bent, z = dark upper and bright lower rim
+float3 Drops(float2 p, float cells, float seed)
 {
     p = p * cells + seed;
     float2 cell = floor(p);
     float size = Hash(cell + 7), life = frac(_Time.y * 0.12 + Hash(cell + 3));
-    float2 center = 0.5 + 0.35 * (float2(Hash(cell + 17), Hash(cell + 31)) - 0.5);
-    center.y += 0.25 * (0.5 - life);                              // slides down while it dries
-    float radius = 0.32 * size * (1 - life) * step(0.45, size);   // half of the cells stay empty
-    float2 d = p - cell - center;
-    d.y *= 0.85;
-    return -d / cells * smoothstep(radius, radius * 0.7, length(d));
+    float2 center = 0.5 + 0.25 * (float2(Hash(cell + 17), Hash(cell + 31)) - 0.5);
+    center.y += 0.2 * (0.5 - life);                                     // slides down while it dries
+    float radius = max(0.22 * size * (1 - life * life), 1e-3);
+    float2 d = (p - cell - center) * float2(1, 0.8) * (0.8 + 0.5 * Noise(p * 5)); // no perfect circles
+    float r = length(d) / radius;
+    float inside = smoothstep(1, 0.7, r) * step(0.45, size);            // half of the cells stay empty
+    return float3(-d / cells, -0.7 * r * d.y / radius) * inside;
 }
 float3 Effect(float2 uv)
 {
     float2 p = Centered(uv);
-    float2 bend = Drops(p, 7, 3) + Drops(p, 15, 40) + 0.6 * Drops(p, 31, 90);
-    float wet = saturate(length(bend) * 60);
-    return Source(uv + bend * 3.5 * _Strength) * (1 + 0.15 * wet * _Strength);
+    float3 drop = Drops(p, 5, 3) + Drops(p, 11, 40) + Drops(p, 23, 90);
+    return Source(uv + drop.xy * 3.5 * _Strength) * (1 + drop.z * _Strength);
 }
 ```
 3.5 is the strength of the lens: above 2 the picture inside a drop is mirrored, which is what makes it look like water.

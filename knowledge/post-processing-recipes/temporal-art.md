@@ -21,7 +21,7 @@ size.depthStencilFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.None
 size.msaaSamples = 1;
 cut |= RenderingUtils.ReAllocateHandleIfNeeded(ref history, size, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_History");
 block.SetTexture(HistoryId, history);
-block.SetFloat(KeepId, cut ? 0f : Mathf.Exp(-Time.deltaTime / 0.35f)); // 0.35 s, the same at every frame rate
+block.SetFloat(KeepId, cut ? 0f : Mathf.Exp(-Time.unscaledDeltaTime / 0.35f)); // 0.35 s at every frame rate, also while the game is paused
 cut = false;
 graph.AddBlitPass(color, graph.ImportTexture(history), Vector2.one, Vector2.zero, passName: "Post Effect Keep");
 ```

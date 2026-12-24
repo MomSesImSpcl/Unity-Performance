@@ -8,7 +8,7 @@ Unity 6.7 / URP 17.7. Switch overrides off one by one until the fault goes; then
 | --- | --- |
 | Gray, washed out | fog or bloom threshold too low; blacks lifted; color texture imported without sRGB. Not: more saturation |
 | Dark areas are black holes | Contrast above 15, ACES without more exposure; ambient light too low |
-| Lamps, fire, crystals gray or white | emission too high for its color: 2 to 3 plus bloom Tint: [glow](../post-processing-recipes/cinema-glow.md) |
+| Neon, crystals white instead of colored | emission above 2 burns out: 1.5 to 2, deeper color, more bloom. Gray without glow: HDR off or 8-bit target: [glow](../post-processing-recipes/cinema-glow.md) |
 | Everything glows | threshold below 0.9, or scene too bright |
 | Bright areas flat, without shape | tone mapper None; Grading Mode Low Dynamic Range |
 | Whole picture has one tint | White Balance used for style: Split Toning instead |

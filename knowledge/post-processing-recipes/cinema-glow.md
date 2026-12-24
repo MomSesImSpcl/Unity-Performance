@@ -1,17 +1,20 @@
 # Glow, halos, streaks, light that looks bright
 
-Unity 6.7 / URP 17.7. A screen cannot show "very bright"; the glow around a light tells the eye. The light itself should be nearly white, the glow carries its color.
+Unity 6.7 / URP 17.7. A screen cannot show "very bright"; the glow around a light tells the eye. **The brighter the light, the whiter its body; only the glow keeps the color.** Every tone mapper does this, ACES earliest.
 
-**Why a flame or a neon tube looks gray or pale**
+Rendered with threshold 1, intensity 0.6, for a cyan and a red ball:
 
-| Emission (brightest channel) | What the camera sees |
-| --- | --- |
-| 1 | a painted surface, no glow |
-| 2 to 3 | keeps its color, soft glow: crystals, screens, neon |
-| 5 to 8 | center turns white: right for flames and lamps, wrong for colored neon |
-| 20 and more | sun, welding, lightning |
+| Emission (brightest channel) | ACES, AgX | Neutral | Use for |
+| --- | --- | --- | --- |
+| 1 | own color, no glow | own color, trace of glow | painted surface |
+| 1.5 to 2 | paler; faint glow | own color, soft glow | crystals, screens, neon |
+| 3 | nearly white (red: salmon), colored glow | light tint, colored glow | small neon, magic |
+| 5 to 8 | white, strong colored glow | pale to white, strong glow | flames, lamps |
+| 20 | white, glow fills the area | the same | sun, welding, lightning |
 
-A white center without colored glow looks gray. So for flames: Bloom **Tint** in the light's color, threshold 1, intensity 0.6 to 1, scatter 0.7, plus a real light next to the flame that colors the wall. A flame that is one bright ellipse stays a bright ellipse: give it a [flame particle](../particle-recipes/INDEX.md).
+- **Colored body** (neon, crystal, relic): emission 1.5 to 2, a deep color (the weakest channel near 0: `#0090FF`, not `#59CCFF`), Neutral or Saturation +15; then more bloom, not more emission.
+- **Flame, lamp**: emission 5 to 8, Bloom **Tint** in the light's color, intensity 0.6 to 1, scatter 0.7, plus a real light next to it that colors the wall. A flame that is one bright ellipse stays one: give it a [flame particle](../particle-recipes/INDEX.md).
+- **Gray or dull light, no glow at all**: brightness above 1 is lost before bloom. HDR off in the URP Asset, or the camera renders into an 8-bit Render Texture; use R16G16B16A16_SFloat.
 
 | Look | Bloom: threshold / intensity / scatter |
 | --- | --- |
@@ -21,7 +24,6 @@ A white center without colored glow looks gray. So for flames: Bloom **Tint** in
 | Dream, haze | 0.3 / 0.6 / 0.8, contrast -16 |
 | Holy light, heat stroke | 0.6 / 1.5 / 0.85, one to two seconds only |
 
-- HDR must be on in the URP Asset, or nothing is above 1.
 - Everything glows, picture milky: threshold up first, then intensity down.
 - White walls glow: exposure of the scene too high; lower the sun, not the bloom.
 

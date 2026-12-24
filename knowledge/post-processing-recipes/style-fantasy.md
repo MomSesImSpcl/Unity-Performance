@@ -23,7 +23,7 @@ Golden light, violet-blue shadows, rich greens, a sky that glows at the horizon.
 look.Scene(sun: "#FFE2A6", intensity: 2, ambient: "#7484B4", fog: "#C4D4F0", density: 0.008f);
 look.Tone(Neutral, exposure: 0.3f, temperature: 6, tint: 3, contrast: 12, saturation: 20);
 look.Split("#7074A6", "#A68F63", -10);
-look.SaturateHues((0, .55f), (.12f, .6f), (.3f, .58f), (.61f, .62f), (.8f, .55f));
+look.SaturateHues((0, .42f), (.12f, .55f), (.3f, .58f), (.61f, .62f), (.8f, .55f));
 look.Glow(threshold: 0.9f, intensity: 0.7f, scatter: 0.75f, tint: "#FFE3A8");
 look.Edges(0.2f, 0.6f, "#2A2050");
 ```

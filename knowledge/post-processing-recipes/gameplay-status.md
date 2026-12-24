@@ -22,15 +22,28 @@ Unity 6.7 / URP 17.7. One state = one color plus one movement or texture. If two
 
 ```hlsl
 // Before post
+// One ice star with six bent arms per cell, random place and direction. 0 to 1.
+float Stars(float2 p)
+{
+    p += 0.45 * (float2(Noise(p * 2), Noise(p * 2 + 9)) - 0.5);
+    float best = 0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+    {
+        float2 cell = floor(p) + float2(x, y);
+        float2 d = p - cell - float2(Hash(cell), Hash(cell + 71));
+        float arm = abs(frac(atan2(d.y, d.x) / (PI / 3) + Hash(cell + 13)) - 0.5) * PI / 3;
+        best = max(best, 1 - saturate(length(d) * (0.9 + 9 * sin(arm))));
+    }
+    return best;
+}
 float3 Effect(float2 uv)
 {
     float2 p = Centered(uv);
-    float reach = length(p) + 0.35 * (Noise(p * 6) - 0.5) + 0.2 * (Noise(p * 24) - 0.5);
-    float ice = smoothstep(1.05 - 0.6 * _Strength, 1.3 - 0.6 * _Strength, reach + 0.2) * _Strength;
-    float2 bend = float2(Noise(p * 45), Noise(p * 45 + 9)) - 0.5;
-    float3 color = Source(uv + bend * 0.035 * ice);
-    float grain = 0.55 + 0.45 * Noise(p * 70);
-    return lerp(color, float3(0.5, 0.72, 0.95) * grain, ice * 0.75);
+    float star = max(Stars(p * 6), 0.7 * Stars(p * 15 + 5));
+    float reach = length(p) + 0.25 * (Noise(p * 5) - 0.5) + 0.2 * star;
+    float ice = smoothstep(1 - 0.6 * _Strength, 1.35 - 0.6 * _Strength, reach) * saturate(_Strength * 2);
+    float3 color = Source(uv + (star - 0.3) * 0.03 * ice);
+    return lerp(color, lerp(float3(0.3, 0.5, 0.7), float3(0.75, 0.9, 1), star), ice * (0.6 + 0.35 * star));
 }
 ```
 Strength 0.4 is a cold corner, 1 leaves only the middle free. Let it grow over 2 to 4 s; melting is faster than freezing.
