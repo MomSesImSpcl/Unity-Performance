@@ -37,11 +37,13 @@ Same machine and versions; Universal Renderer in Forward+, HDR, 4x MSAA, Bloom t
 
 Card and portal are ties. The first lake made with the knowledge was clearly worse: wide white highlights and foam scraps on open water made it look choppy. The water recipe now names both, and the lake made from it was clearly better. The marks of the unchanged lake moved by 1.5 to 2 between the rounds: compare within a round only.
 
+**`UrpUnlit` as a sky.** With its `LightMode` tag `SRPDefaultUnlit` nothing is drawn; without the tag the sky appears. Tested with all five passes and with the color pass alone, in Forward, Forward+, Forward+ with Depth Priming, Deferred and Deferred+: only the tag decides. As an object the file draws the same pixels with and without the tag in these five. It keeps its tag, because the same test in the 2D Renderer gave black pictures, even for Unity's own sky, and so proves nothing. The sky recipe says to delete the tag; its three pictures were made that way. The Unlit graph writes no tag unless Keep Lighting Variants is on (URP 17.7 source; no graph was rendered as a sky). In the night picture a fine dot pattern stays in the low aurora.
+
 **Two faults of the test set-up** made earlier pictures wrong, and both can happen in any project:
 - Depth Texture Mode After Transparents, the default of a newly created Universal Renderer, gives transparent shaders an empty depth texture.
 - A camera that renders into an ARGB32 texture cuts light above 1 before Bloom and tone mapping, because URP takes the format of the target. The knowledge now asks for a half-float target.
 
-**Not rendered**: hair cards, wireframe, scan pulse, X-ray, a portal with a second camera, the opening of the magic circle, rivers, and the recipes that say "rendered outside Unity"; nothing in HDRP, on Metal, Vulkan or mobile, or in a Player build.
+**Not rendered**: `UrpUnlit` in the 2D Renderer, hair cards, wireframe, scan pulse, X-ray, a portal with a second camera, the opening of the magic circle, rivers, and the recipes that say "rendered outside Unity"; nothing in HDRP, on Metal, Vulkan or mobile, or in a Player build.
 
 ## Captures actually viewed
 

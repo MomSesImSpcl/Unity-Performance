@@ -1,8 +1,8 @@
 # Sky: day and night, clouds, moon, aurora, fog
 
-Unity 6.7 / URP 17.7. **HDRP**: Volume overrides **Physically Based Sky**, **Cloud Layer**, **Volumetric Clouds**, **Fog**. URP:
+Unity 6.7 / URP 17.7. **HDRP**: Volume overrides Physically Based Sky, Cloud Layer, Volumetric Clouds, Fog. URP:
 
-1. Unlit graph, opaque, one Custom Function (Single precision). Assign: Window > Rendering > Lighting > Environment > **Skybox Material**.
+1. Unlit graph, opaque, one Custom Function (Single precision, else no sun disc). By hand: [UrpUnlit](../shader-authoring/templates.md), **delete its Forward `LightMode` tag**, else no sky. Assign: Lighting window > Environment > **Skybox Material**.
 2. `d` = **Negate**(Normalize(View Direction, World)), not the mesh UV. `sun` = Negate(Main Light Direction).
 3. Order: `Sky`, [stars, nebula](space-scenes.md), moon, aurora, clouds.
 
@@ -18,19 +18,19 @@ float CloudNoise(float2 p) { return Fbm(p + 0.35 * Fbm(p * 2, 3, 0.5), 6, 0.5); 
 float3 Clouds(float3 c, float3 d, float3 sun, float time)
 {
     if (d.y < 0.01) return c;
-    float2 p = d.xz / (d.y + 0.12) * 1.1 + time * float2(0.01, 0.004); // flat layer
+    float2 p = d.xz / (d.y + 0.12) * 1.1 + time * float2(0.01, 0.004);
     float n = CloudNoise(p), cover = smoothstep(_Cover, _Cover + 0.16, n);
     float lit = saturate(0.5 + 3.2 * (n - CloudNoise(p + normalize(sun.xz + 1e-4) * 0.12)));
     return lerp(c, lerp(_CloudDark.rgb, _CloudLight.rgb, lit), cover * smoothstep(0.02, 0.18, d.y));
 }
 float3 Moon(float3 c, float3 d, float3 moon, float3 sun)
 {
-    float3 q = (d - moon * dot(d, moon)) / 0.04; // size; phase follows the sun
+    float3 q = (d - moon * dot(d, moon)) / 0.04; // size
     float r = dot(q, q);
     if (dot(d, moon) < 0 || r > 1) return c;
     float light = saturate(3 * dot(q - moon * sqrt(1 - r), sun));
     light *= lerp(1.2, 0.6, smoothstep(0.45, 0.6, Fbm(q * 2 + 4, 4, 0.5)));
-    return lerp(c, light, saturate((1 - r) * 12)); // soft edge
+    return lerp(c, light, saturate((1 - r) * 12));
 }
 // add it; dither = InterleavedGradientNoise(positionCS.xy, 0)
 float3 Aurora(float3 d, float time, float dither)
@@ -64,6 +64,4 @@ float fog = 1 - exp(-amount * (abs(k) > 0.001 ? (1 - exp(-k)) / k : 1));
 ```
 Fog color = horizon color. Clouds to fly through: [ray marching](../shader-techniques/raymarching.md).
 
-**What goes wrong**: no sun disc (Half precision).
-
-Source: Manual `skybox-shaders.html`.
+**What goes wrong**: fine dots in the low aurora.

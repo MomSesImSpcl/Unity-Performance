@@ -6,7 +6,7 @@ Unity 6.7 / URP 17.7. Graph targets generate their passes. A handwritten shader 
 | --- | --- |
 | `UniversalForward` | Forward and Forward+. In Deferred it needs a `UniversalGBuffer` pass beside it |
 | `UniversalForwardOnly` | every rendering path, always with its own lighting |
-| `SRPDefaultUnlit`, or no tag | every rendering path and the 2D Renderer, **in addition** to one of the two above: a fault for a second color pass, the way to add an outline pass on purpose |
+| `SRPDefaultUnlit`, or no tag | every rendering path and the 2D Renderer, **in addition** to one of the two above: a fault for a second color pass, the way to add an outline pass on purpose. A skybox draws only with no tag |
 | `UniversalGBuffer` | Deferred and Deferred+, lit later by URP's light loop |
 | `ShadowCaster` | shadow maps |
 | `DepthOnly` | depth prepass and depth priming |
