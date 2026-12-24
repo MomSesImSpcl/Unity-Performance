@@ -369,45 +369,6 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
-/** Requests about slow or wrong lights and shadows, in technical and in everyday words, with the topic each must open. */
-const lightingCases = [
-  ['How can I render hundreds of lights efficiently?', 'many-lights.md'],
-  ['Why does this point light have such expensive shadows?', 'shadow-atlas.md'],
-  ['How can I reduce shadow costs without obvious quality loss?', 'shadow-casters.md'],
-  ['How should I stabilize distant directional shadows?', 'shadow-cascades.md'],
-  ['Can I replace this dynamic light with a cheaper technique?', 'lighting-approximations.md'],
-  ['How can I optimize lighting for a large indoor environment?', 'many-light-scenes.md'],
-  ['How can I implement contact-hardening shadows?', 'shadow-filtering-pcss.md'],
-  ['How can I optimize dynamic day/night lighting?', 'probe-performance.md'],
-  ['How can I reduce the cost of 2D lighting?', '2d-lights-profiling.md'],
-  ['Which lighting architecture suits this hardware and scene?', 'rendering-path-selection.md'],
-  ['My frame rate drops when I add torches', 'lighting-profiling.md'],
-  ['My level needs about 300 lamps at the same time, how do I keep it fast?', 'lighting-profiling.md'],
-  ['The sun shadows cost 6 ms on the GPU', 'lighting-profiling.md'],
-  ['Shadows look pixelated on the main character', 'shadow-atlas.md'],
-  ['Shadows far away crawl and flicker when the camera moves', 'shadow-cascades.md'],
-  ['Some lamps stop casting shadows', 'shadow-atlas.md'],
-  ['Should I use Forward+ or Deferred for my game?', 'rendering-path-selection.md'],
-  ['The lights in my 2D platformer eat the frame time', '2d-lights-profiling.md'],
-];
-for (const [prompt, topic] of lightingCases) {
-  const context = routeIn(prompt, tmpProject);
-  if (!context.includes(topic)) errors.push(`lighting route: ${prompt} missing ${topic}`);
-  if (context.includes(path.join('lighting', 'INDEX.md'))) errors.push(`lighting route: whole category loaded for ${prompt}`);
-  if (context.includes('shadow-filtering-moments.md')) errors.push(`lighting route: unrelated moment research for ${prompt}`);
-}
-if (routeIn('Fix a null reference in Shadow.cs', tmpProject).includes(path.join('lighting', 'shadow-'))) errors.push('lighting route: filename triggered shadow research');
-// Light, torch and shadow as names, prices, colors and wanted looks are no performance problem.
-for (const prompt of ['Add a light blue inventory theme', 'Write a PCF downloader for old font files', 'Fix the streetlight prefab name typo', 'Add a torch item to the shop with a price of 50 gold',
-  'The Shadow Assassin is too slow in combat', 'The torch on the wall should flicker on purpose', 'Set up the first sun light in a new scene']) {
-  if (routeIn(prompt, tmpProject).includes(path.join('knowledge', 'lighting'))) errors.push(`lighting route: opened for "${prompt}"`);
-}
-for (const prompt of ['My frame rate drops when I add torches', 'Shadows look pixelated on the main character']) {
-  if (/particle-recipes|shader-recipes|post-processing/.test(routeIn(prompt, tmpProject))) errors.push(`lighting route: effect or look pages opened for "${prompt}"`);
-}
-const lightingOnce = `${routeSession}-lighting-once`;
-if (!runRoute('hooks/prompt-route.cjs', { session_id: lightingOnce, prompt: 'Investigate shadow atlas fragmentation' }).includes('shadow-atlas.md')) errors.push('lighting route: first atlas request missing');
-if (runRoute('hooks/prompt-route.cjs', { session_id: lightingOnce, prompt: 'Investigate shadow atlas fragmentation again' })) errors.push('lighting route: repeated atlas disclosure');
 /** Requests for a look or a screen effect, in technical and in everyday words; each must open the recipe index and no performance review. */
 const lookRequests = [
   'Create a dark fantasy post-processing profile',

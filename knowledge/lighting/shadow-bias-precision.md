@@ -1,8 +1,13 @@
-# Shadow precision, bias and pancaking
+# Stripes, floating or missing shadow parts: shadow bias
 
-Use when acne, detached contact, bleeding or clipping prevents reducing shadow resolution. Unity 6.7 / URP first. Bias hides finite resolution errors; it does not add geometric detail.
+Unity 6.7 / URP 17.7. Bias hides the error of a coarse shadow map; it adds no detail. First give the shadow more texels: shorter Max Distance, [cascades](shadow-cascades.md), [tier or atlas](shadow-atlas.md).
 
-Reduce the light's depth range and useful shadow distance first; URP's shadow maps are always 16-bit. Orthographic directional depth and perspective punctual depth distribute precision differently. Reversed-Z changes comparison/bias conventions; use pipeline helpers rather than copying signs from an OpenGL paper. Keep world/light clip positions and depth arithmetic in float until the validated comparison; half may lose distant detail.
+| You see | Change |
+| --- | --- |
+| Stripes or dots on lit surfaces (acne) | Depth Bias up a little, then Normal Bias |
+| The shadow floats away from the feet (peter-panning) | both biases down; harder shadow or a finer map |
+| Shadow thinner than the object, light through thin walls | Normal Bias down; thicker wall, or Cast Shadows: Two Sided |
+| Holes in the sun shadow of very large triangles | Near Plane of the light up, or split that mesh |
 
 **Depth Bias Mode** (Project Settings > Graphics > URP > Shadows, new in 6.7) changes what the number means:
 
@@ -11,15 +16,14 @@ Reduce the light's depth range and useful shadow distance first; URP's shadow ma
 | Depth Bias | 0–1, larger values do nothing; the default 1 is already the maximum | 0–10 |
 | Start | 0.1, then Normal Bias for the acne that is left | the default 1 |
 
-Both biases are counted in shadow texels times the soft-shadow radius (hard 1, Low 1.5, Medium 2.5, High 3.5): a smaller map, a longer distance or softer shadows push shadows further away although the number stays. Normal Bias does nothing on point lights. Bias per light counts only with `UniversalAdditionalLightData.usePipelineSettings = false`.
+- Both biases count in shadow texels times the radius of the soft shadow (hard 1, Low 1.5, Medium 2.5, High 3.5). A smaller map, a longer distance or softer shadows push the shadow further away although the number stays: set the bias **last**.
+- Normal Bias does nothing on point lights.
+- Values per light count only with `UniversalAdditionalLightData.usePipelineSettings = false`.
+- URP's shadow maps are always 16-bit. A shorter light range or depth range gives more precision.
+- Two Sided costs more fill and can add wrong shadows inside.
 
-- Constant/raster slope bias offsets stored/comparison depth to avoid self-shadow. High slopes need more protection, but large values detach shadows (peter-panning).
-- URP Normal Bias offsets casters using normal/light angle and shadow texel size; excessive values narrow silhouettes or leak through thin walls. Tune at the final cascade/resolution/filter settings. Two-sided casting may fill holes but adds cost and can create incorrect interior shadows.
-- Receiver-plane bias derives shadow-depth gradients from screen derivatives, adjusting each sample's expected depth. A custom shader must handle degenerate Jacobians and derivative discontinuities; clamp/fallback. One biased reference for a hardware bilinear comparison cannot independently bias its four underlying comparisons.
-- Shadow pancaking clamps directional casters to the light near plane to retain off-screen occluders and depth precision. Very large triangles crossing that plane can deform; changing near-plane placement or tessellating only offending geometry is a quality/work trade-off, not a global fix.
+**Own shaders**: apply the bias in the ShadowCaster pass, after the same vertex motion and cutout as the visible pass. Use URP's helper (`ApplyShadowBias`), not signs from an OpenGL article: Unity's depth is reversed on most APIs. Keep positions and depth in `float`; `half` loses far detail. Receiver-plane bias needs a fallback where the derivatives break off.
 
-Receiver-plane filtering and alternate depth projections require shader/renderer work. A custom normal offset belongs in the shadow caster path consistent with vertex deformation/alpha clipping, not only the visible pass.
+Check a thin wall, a surface at a flat angle, leaves, a low sun, a moving character and the borders between cascades. A hole in the map (caster missing) is another fault than a wrong comparison: look at the map in the Frame Debugger.
 
-Verify a thin wall, grazing surface, foliage, large triangle, low sun, moving character and cascade transition. Inspect the map and receiver independently: missing depth is different from a wrong comparison. Tune minimum stable bias, then inspect contact and light leaks while moving. Never optimize away off-screen casters solely because their meshes fail the main camera frustum.
-
-Sources: ShadowUtils.cs, URPShadowBiasSettings.cs; [Microsoft shadow depth techniques](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps), [MJP](https://therealmjp.github.io/posts/shadow-maps/), [source findings](../../research/lighting-shadow-performance/findings.md).
+Sources: ShadowUtils.cs, URPShadowBiasSettings.cs, Shadows.hlsl; [Microsoft on shadow depth](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/common-techniques-to-improve-shadow-depth-maps), [MJP](https://therealmjp.github.io/posts/shadow-maps/)

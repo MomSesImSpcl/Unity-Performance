@@ -5,6 +5,7 @@ Working material behind [knowledge/lighting](../../knowledge/lighting/INDEX.md) 
 - [measurements.md](measurements.md): what was measured, on which PC, and how.
 - [findings.md](findings.md): facts read in the installed URP source, with file and line.
 - [repositories.md](repositories.md): outside code that was studied, pinned to a commit.
+- [custom-renderers.md](custom-renderers.md): notes for people who write their own renderer; general knowledge, not tested in Unity.
 - [coverage.md](coverage.md): which page answers which question, and what no page answers.
 
 ## Sources: read and not read

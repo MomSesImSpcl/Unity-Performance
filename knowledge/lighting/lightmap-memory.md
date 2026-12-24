@@ -1,4 +1,4 @@
-# Lightmap memory, sampling and residency
+# Lightmaps: too much memory, or baking takes too long
 
 Unity 6.7. Apply when baked lighting increases GPU/storage memory, streaming hitches or sampling bandwidth. Retain the platform encoding table in [GI formats](gi-systems-lightmap-formats.md).
 
@@ -14,4 +14,6 @@ Switching complete lightmap sets can temporarily require both in memory; crossfa
 
 Verify Memory Profiler/GPU capture residency and formats, cold/warm traversal, scene transitions, mips, seams, directional response and Shadowmask. Keep estimated bytes separate from measured resident/peak memory.
 
-Sources: [Unity technical formats](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmap-data/lightmaps-technical-information), [bake cost](lightmap-bake-cost.md).
+**Shorter bakes**: preview with a low Lightmap Resolution and few samples, raise only what still shows noise. Take thin and tiny objects out of GI (Contribute GI off) and lower their Scale In Lightmap. Keep the GI cache. The Compute Light Baker needs **Hardware Ray Tracing** on in the Lighting window; without it Unity calls it slower than Progressive GPU. Very large scenes: bake regions apart, but bounce light at the borders is then missing. Backends and setup: [bake backends](../authoring/lighting-bake-backends.md).
+
+Sources: [Unity technical formats](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/direct-and-indirect-lighting/lightmap-data/lightmaps-technical-information).

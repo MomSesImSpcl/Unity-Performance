@@ -10,17 +10,19 @@ Unity 6.7 / URP 17.7. Start here for slow torches, lamps, sun shadows or many li
 | --- | --- | --- | --- |
 | Thousands of casters, CPU-bound | GPU Resident Drawer and small-mesh culling per cascade: [casters](shadow-casters.md) | frame 6.1 → 3.4 ms, GPU 2.9 → 3.1 | small far shadows go |
 | Shadows of point lights | Spot light (1 map, not 6), shorter Range, Cast Shadows off on small props | 8 lights: 742 → 72 shadow draws, added frame time 2.7 → 0.45 ms | a cone instead of a sphere |
-| Many lamps, GPU-bound | Range before count; Rendering Debugger > Lighting Complexity shows overlap | 64 lights: 30 m 4.1 ms, 8 m 0.9; 225 lights at 8 m 1.7 | smaller pools of light |
-| Many wide lights | Deferred+ or Forward+, not Deferred: [path](rendering-path-selection.md) | 64 lights: 3.2, 4.1 and 10.0 ms | none seen |
+| Many lamps, GPU-bound | Range before count; Rendering Debugger > Lighting Complexity shows overlap | GPU frame with 64 lights: 30 m 4.1 ms, 8 m 0.9; 225 lights at 8 m 1.7; none 0.6 | smaller pools of light |
+| Many wide lights | Deferred+ or Forward+, not Deferred: [path](rendering-path-selection.md) | GPU frame with 64 lights: 3.2, 4.1 and 10.0 ms | none seen |
 | Sun shadows | Max Distance, then cascades: [settings](urp-shadows.md) | 200 / 80 / 30 m: 1,184 / 719 / 123 casters; 4 → 1 cascades −0.13 ms | far shadows end, near ones get coarser |
 | Soft shadows, GPU-bound | Quality High → Low per light: [filtering](shadow-filtering-pcf.md) | extra cost 0.22 → 0.09 ms | harder, stepped edge |
-| Lamps that never move | Draw static casters once, redraw only what moves: [caching](shadow-caching.md) (own code) | 40 torches: 7.4 → 3.0 ms | none if bias and size match URP |
+| Lamps that never move | Draw static casters once, redraw only what moves: [cached shadows](custom-shadows.md) (own code) | 40 torches: 7.4 → 3.0 ms | none if bias and size match URP |
 | Lamp shadows blocky, blurry, detached or changing while walking; "Reduced additional punctual light shadows resolution" | [Atlas](shadow-atlas.md) | | |
 
 Little effect in the test: shadow map 8192 → 1024 (−0.08 ms). Slower: the Screen Space Shadows feature (+0.24 ms), it still draws the shadow map.
 
 Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; single settings at 3840×2160, whole scenes at 1920×1080. Not measured on phones. Use the direction; the numbers belong to those scenes ([conditions](../../research/lighting-shadow-performance/measurements.md)).
 
-**Other symptoms**: [CPU light setup](light-assignment.md), [reflection spikes](reflection-performance.md), [probe and APV spikes](probe-performance.md), [lightmap memory](lightmap-memory.md), [2D lights](../2d/2d-lights-profiling.md), [phones getting hot](lighting-hardware.md).
+**Other symptoms**: [CPU light setup](light-assignment.md), [reflection spikes](reflection-performance.md), [probe and APV spikes](probe-performance.md), [lightmap memory](lightmap-memory.md), [2D lights](../2d/2d-lights-profiling.md), [own shadows and contact shadows](custom-shadows.md).
 
 **Markers**: search the Profiler for `MainLightShadow`, `AdditionalLightsShadow` and `Inl_Forward+ Setup` (`Complete`, `Upload`). For markers at near-release speed build with the Instrumented managed variant.
+
+**Phones and XR**: tile-based GPUs pay for extra depth, screen-space and G-buffer passes: [tile-based GPUs](../shaders/gpu-tile-based.md). Measure after the device is warm, with Android GPU Inspector, Arm tools or Xcode.

@@ -1,8 +1,8 @@
 # Skill structure migration
 
-## Thirty-ninth follow-up: lighting and shadow performance
+## Forty-first follow-up: lighting and shadow performance
 
-- 2.22.0: 25 new topics in `lighting/` for Unity 6.7 / URP 17.7: rendering paths, many lights, the shadow atlas, casters,
+- 2.23.0: 14 new topics in `lighting/` for Unity 6.7 / URP 17.7: rendering paths, many lights, the shadow atlas, casters,
   cascades, bias, soft and cached shadows, cheaper light cues, lightmap memory, probes and reflections.
 - `lighting/lighting-profiling.md` is the way in: a table from what you see to the setting to change, its measured effect
   and the risk for the picture. Measured in 6000.7.1f1 players on one desktop (i7-5930K, GTX 1080 Ti), not on phones. In a
@@ -14,9 +14,14 @@
   of light draws.
 - New in the pages: Depth Bias Mode of 6.7 (0 to 1 in new projects, 0 to 10 in upgraded ones) and the reason why one point
   light with default settings already loses half its shadow resolution.
-- Everyday words such as torch, lamp or blocky shadows now open the lighting pages, not effect or look recipes. Prices,
-  names and wanted flicker do not.
 - Sources, measurements and what was not read: [research](research/lighting-shadow-performance/README.md).
+
+## Thirty-ninth follow-up: sub-emitters in the effect capture
+
+- 2.21.2: `templates/EffectCapture.cs` draws the children of sub-emitters. `ParticleSystem.Simulate` on the parent creates
+  them, but leaves their renderers without anything to draw, so the capture counted them, reported them INVISIBLE and
+  framed the effect too tightly. Checked in 6000.7.1f1 with a Death and a Birth sub-emitter; pictures of effects without
+  sub-emitters are unchanged.
 
 ## Thirty-eighth follow-up: glow of the particle recipes
 

@@ -18,10 +18,10 @@ Unity 6.7 / URP 17.7. "Script" can be set at runtime on the URP Asset; "Inspecto
 
 - **Light mode**: Per Vertex turns the shadows of additional lights off, Disabled turns those lights off, in Forward+ too. The manual says Forward+ ignores the setting; it ignores only per-vertex shading and the Per Object Limit (source, and seen in a player).
 - **Atlas size** for lights of one tier: tier × 1 for 1 map, × 2 for 2–4, × 4 for 5–16. A spot needs 1 map, a point 6; additional directional lights cast none. If it does not fit, URP halves all maps and in the end drops lights: [atlas](shadow-atlas.md).
-- **[mobile]** Avoid shadows of additional lights or keep them to very few, no point lights; suggest them with [light cookies](light-cookies-attenuation.md). Soft Shadows may cost much on tile-based GPUs (mobile, untethered XR): profile there.
+- **[mobile]** Avoid shadows of additional lights or keep them to very few, no point lights; suggest them with [light cookies](light-assignment.md). Soft Shadows may cost much on tile-based GPUs (mobile, untethered XR): profile there.
 - **End the last cascade at the last caster.** Each cascade draws its casters again.
 - **Shadow-casting lights by distance**: turn realtime lights off from script (`Light.enabled`) when far from the camera, and fade `intensity` to hide the pop.
 
-Details: [cascades](shadow-cascades.md), [casters](shadow-casters.md), [filtering](shadow-filtering-pcf.md), [bias](shadow-bias-precision.md), [caching](shadow-caching.md).
+Details: [cascades](shadow-cascades.md), [casters](shadow-casters.md), [filtering](shadow-filtering-pcf.md), [bias](shadow-bias-precision.md), [cached and contact shadows](custom-shadows.md).
 
 Sources: https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/shadows/shadow-realtime/shadow-cascades/performance, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp

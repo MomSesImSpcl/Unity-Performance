@@ -1,15 +1,26 @@
-# Light assignment, limits and overlap
+# What a realtime light costs: range, overlap, layers, cookies
 
-Unity 6.7 / URP 17.7. Apply when CPU light setup or GPU light loops grow. [Path selection](rendering-path-selection.md) separates their costs.
+Unity 6.7 / URP 17.7. For lamps that are slow on the GPU, a high `Forward+ Setup` time, missing lights, or light cookies. How many lights at all: [many lights](many-lights.md). Which path: [rendering path](rendering-path-selection.md).
 
-URP Forward+ uses CPU jobs in ForwardLights: light/probe depth ranges, Z bins, tile ranges and tile-mask expansion. Perspective depth uses logarithmic bins; orthographic uses linear bins. It completes and uploads lists before shading. It is not a GPU depth-buffer light-list builder. Inspect `Inl_Forward+ Setup`, `Inl_Forward+ Complete`, `Inl_Forward+ Upload` and `Inl_Setup Light Constants` (a `ProfilerRecorder` needs the `Inl_`); a completion wait can include unfinished jobs and contention, not just the wait instruction.
+**Range and overlap decide, not the count.** Every pixel shades each light whose range covers it: with 225 lights of 8 m the GPU frame took 1.7 ms, with 64 of 30 m 4.1 ms, with none 0.6 ([conditions](../../research/lighting-shadow-performance/measurements.md)). Rendering Debugger > Lighting > **Lighting Complexity** shows the overlap.
 
-Bound light ranges/cones to useful surfaces, remove invisible lights through a conservative world/room query, and cap expensive shadow lights independently. A smaller radius reduces spatial overlap and often shadow-caster coverage; it also changes falloff, specular and fog cues. Rendering Layers can reject evaluation on receivers, but aren't a replacement for conservative visibility/culling. GameObject layers/culling masks and Rendering Layers have different roles.
+| Change | How | Risk |
+| --- | --- | --- |
+| Shorter range, narrower spot | `Light.range`, `Light.spotAngle`; raise the intensity a little | a visible edge if the range is tiny and the light strong |
+| Fewer extra **directional** lights | every pixel shades them, they are in no list | |
+| Lights off when nobody sees their light | `Light.enabled = false`; intensity 0 is not a safe switch | a hidden lamp can still light a visible wall: test the lit area, not the lamp |
+| Forward only: fewer lights per object | URP Asset > Per Object Limit (`maxAdditionalLightsCount`, 0–8, default 4) | lights drop out on big meshes |
 
-The Forward per-object cap is distinct from camera limits. Installed `maxVisibleAdditionalLights` selects 16 on low-end GLES, 32 on mobile/OpenGL Core/GLES/WebGPU, 256 on other desktop/console configurations. In clustered paths the main light counts inside that limit. To change it, embed the package `com.unity.render-pipelines.universal-config`. Do not promise unlimited camera lights because a path removes the per-object limit. Inspect actual compiled configuration before raising caps; buffers, variants, uploads and worst-case lists grow.
+**Limits per camera**: 256 on desktop and console, 32 on mobile, WebGL, WebGPU and OpenGL, 16 with OpenGL ES 3.0 as minimum. In Forward+ and Deferred+ the main light counts inside. To change them, embed the package `com.unity.render-pipelines.universal-config`. Lights above the limit are gone without an error.
 
-For multiple cameras, account for visibility/list setup and shadows for each actual view; portal, minimap, reflection and XR views can multiply work. Keep main-thread selection data cached; update dirty movers or bounded cells instead of scanning the whole world per light. Do not use camera occlusion of a light's source as proof its illumination is invisible.
+**Forward+ on the CPU**: jobs sort all visible lights into tiles and depth slices each frame and for each camera. Markers: `Inl_Forward+ Setup`, `Inl_Forward+ Complete`, `Inl_Forward+ Upload` (a `ProfilerRecorder` needs the `Inl_`). More visible lights and probes, a higher resolution or a very long far plane make the tiles coarser, and each pixel then tests more lights. Minimaps and mirrors pay it again.
 
-Verify equal visible count with Lighting Complexity and a GPU capture; sweep count *and* range/overlap. Record CPU jobs, upload and GPU lighting separately. More lights with disjoint coverage cost less than fewer wide ones: 225 lights of 8 m took 1.7 ms, 64 of 30 m took 4.1 ms ([conditions](../../research/lighting-shadow-performance/measurements.md)). Every pixel also shades each extra **directional** light. [Scheduling](many-lights.md), [own light loop and keywords](../shader-authoring/custom-lighting.md).
+**Rendering Layers** skip only the material calculation of a light; its list entry, shadow map and shadow read stay. In Deferred they add a render target.
 
-Sources: installed ForwardLights.cs, UniversalRenderPipeline.cs; [findings](../../research/lighting-shadow-performance/findings.md), [limits](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp).
+**Light cookies** are cheaper than shadows for a fixed pattern (window bars, lamp grid) and do not follow moving objects.
+- All cookies share one atlas (URP Asset > Lighting, default 2048, Color High). When it is too full, URP shrinks **all** cookies and then drops some with a warning. Use Color Low and the smallest good size.
+- The atlas has no mips: small far cookies flicker. A point light needs a cube cookie, which takes 2 × 2 faces of space.
+
+**Own shader**: loop, keywords and why lights are missing in Forward+: [custom lighting](../shader-authoring/custom-lighting.md). Use URP's attenuation; a plain `1/d` changes the picture.
+
+Sources: ForwardLights.cs, UniversalRenderPipeline.cs, LightCookieManager.cs; [light limits](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp); [findings](../../research/lighting-shadow-performance/findings.md)

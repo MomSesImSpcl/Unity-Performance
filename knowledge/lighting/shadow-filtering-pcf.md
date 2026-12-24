@@ -1,4 +1,4 @@
-# PCF and hardware comparison filtering
+# Soft shadows: quality, cost and filtering (PCF)
 
 Unity 6.7 / URP 17.7. Apply when receiver shadow sampling dominates. PCF averages binary depth comparisons, not depths: `visibility = Σ w_i * compare(receiverDepth, storedDepth_i)`, weights summing to one. Filtering depth first gives a different, incorrect edge.
 
@@ -8,7 +8,9 @@ Installed URP kernels: hard = one comparison instruction; Low soft = 4; Medium =
 
 In a custom fixed filter, exploit bilinear weighted pairs rather than brute-force every tap. Keep UVs/weights and depth references precise enough; clamp filter support inside an atlas slot with padding, not the whole atlas. Recompute bias for kernel width. Larger filters hide aliasing but blur small shadows and cost bandwidth. Uniform fixed kernels are predictable; Poisson/rotated-disc sampling trades structured banding for noise and less coherent access. Blue-noise or interleaved-gradient sequences redistribute error; they don't remove the need for samples or valid temporal reconstruction.
 
-Avoid broad kernel increases when missing caster geometry or poor cascade allocation caused the artifact. A lower-resolution filtered map can fit a soft style, but compare contact and motion rather than calling it equal quality. For contact hardening use [PCSS](shadow-filtering-pcss.md); for prefilterable alternatives use [moments](shadow-filtering-moments.md).
+**Screen Space Shadows** (Renderer Feature) is no cheaper shadow: it still draws the sun's shadow map, then resolves it into a full-size texture for opaque receivers; transparent ones read the map as before. In the desktop test it cost 0.24 ms more than it saved; on tile-based GPUs its pass cannot merge with others. It pays only where many layers of opaque surfaces read soft shadows.
+
+Sharp at the feet and soft further away, contact shadows, blurred maps: [own shadows](custom-shadows.md).
 
 Verify GPU receiver-pass cost with caster maps fixed; inspect generated target shader/capture and variant selection. Test atlas edges, thin shadows, grazing receivers and moving noise. [Evidence](../../research/lighting-shadow-performance/findings.md).
 

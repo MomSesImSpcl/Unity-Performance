@@ -1,15 +1,34 @@
-# Budget and schedule many lights
+# Many lights: city at night, dungeon torches, headlights
 
-Apply to hundreds of authored lights when few need full realtime treatment. Unity 6.7 / URP first. [Assignment](light-assignment.md) owns renderer limits.
+Unity 6.7 / URP 17.7. For scenes with more lamps than may be realtime. First try shorter ranges and shadows only where they show: [what to change first](lighting-profiling.md). Limits per camera: [light cost](light-assignment.md).
 
-Keep authored emitters separate from a bounded active Light pool. Query spatial cells/rooms near relevant views, then score conservative receiver coverage, gameplay importance, luminance, range and movement. Reserve slots for headlights/player threats. Select the best K candidates with a bounded heap rather than sorting the entire world every frame; expected work is O(C log K), C = candidates, K = active budget. Use cached arrays/IDs, no per-frame Instantiate, LINQ or temporary lists. A scan can be simpler for small C; profile selection overhead.
+**There is no safe number for every device.** On the test PC (GTX 1080 Ti, 4K) the whole GPU frame took 1.7 ms with 225 lights of 8 m range without shadows, and 0.6 ms with none. Shadows cost more than light: give them their own, much smaller budget, and count a point light as 6 shadow maps, a spot as 1.
 
-Use separate budgets for lit emitters, shadow-casting lights, shadow faces/texels, and updates. Point shadows require six faces; a count-only budget treats points and spots incorrectly. Quality tiers can reduce shadow resolution/distance/filtering before disabling all light. Preserve emissive sources when direct lights are simplified.
+| Scene | Keep realtime | Replace |
+| --- | --- | --- |
+| Street, night city | the nearest lamps, moving headlights | far lamps: emissive bulb and a baked or painted pool of light |
+| Shop, large interior | short ranges per aisle or room | static lamps baked; objects lit by probes |
+| Torches in a dungeon | the near ones, shadows on one to three | flicker by intensity; far ones only flame and baked glow |
+| Explosions, muzzle flashes | one short light without shadows per group | emissive particles for the rest |
+| Headlights, flashlight | spots with a cookie; reserve shadow space for them | |
+| Players carrying lights | own and near players | others: emissive lamp, a small light without shadow |
 
-Stability is part of the algorithm: separate enter/exit distances, a minimum dwell time, and an incumbent bonus prevent thrashing near thresholds. Retain ownership until fade-out completes; blend intensities over elapsed time, not frame count. A hard pool ceiling requires reserved transition capacity or coordinated crossfades. A light at intensity zero is not proof that its renderer work stops; disable it or its shadows when the transition is complete and verify passes.
+**Pool with priorities**, when lamps still exceed the budget:
 
-Do not periodically toggle an ordinary URP shadow light expecting its previous map to remain sampleable: [shadow caching](shadow-caching.md) needs persistent storage and invalidation. Stagger *selection* or reflection updates where valid, not required realtime shadow maps. Dynamic quality tiers need hysteresis and sustained overload detection rather than reacting to one spike.
+```csharp
+// Lamps: positions of all authored lamps; _pool: a fixed number of Light components.
+for (var i = 0; i < _lamps.Length; i++)
+    _order[i] = (_lamps[i].position - eye).sqrMagnitude * (_active[i] ? 0.8f : 1f); // bonus: no flicker at the border
+Array.Sort(_order, _index);                      // reset _index to 0..n-1 before; below 1,000 lamps, 4 times a second
+```
 
-Verify a recorded traversal, threshold oscillation, camera cuts, rapid emitter spawns and multiplayer arrivals. Log active count/face/texel budgets, transitions, CPU selection time, GPU lighting and p95/p99 frame times. Inspect flicker and missing gameplay cues as well as mean cost. No fixed active-light count is a hardware-independent safe limit.
+- Give the first lamps of `_index` a light of the pool. Fade intensity over 0.2–0.5 s when a lamp changes hands, then disable the light. Move a lamp's light only while it is dark.
+- Judge by the **lit area**, not by the lamp: a lamp behind the camera can light the wall in view. Rooms and doors help as groups.
+- Reserve places for lights that matter for play (own flashlight, a warning lamp).
+- Do not switch shadows on and off in turns to save time: URP keeps no old shadow map, the shadow is gone. For lamps that stand still: [cached shadows](custom-shadows.md).
 
-Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization), [scene cases](many-light-scenes.md), [measurements](../../research/lighting-shadow-performance/measurements.md).
+Day and night: bake or blend the indirect light ([probes](probe-performance.md)), keep one realtime sun. Mixed lights still cost realtime light and shadows.
+
+Check a walk through the fullest place: no pop at the border, shadows stay on the important lamps, worst frame and not only the average.
+
+Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization); [measurements](../../research/lighting-shadow-performance/measurements.md). The budget split and fade times are starting points, not measured.

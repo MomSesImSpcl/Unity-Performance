@@ -92,6 +92,13 @@ public static class EffectCapture
             void Seek(float time)
             {
                 foreach (ParticleSystem root in roots) root.Simulate(time, true, true, true);
+                // Simulate fills sub-emitter children but leaves them undrawn and without bounds; writing the particles back repairs both.
+                foreach (ParticleSystem child in systems.Except(roots))
+                {
+                    var particles = new ParticleSystem.Particle[child.particleCount];
+                    child.GetParticles(particles);
+                    child.SetParticles(particles);
+                }
             }
 
             var bounds = new Bounds(position, Vector3.one * 0.1f);

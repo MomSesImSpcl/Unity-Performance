@@ -1,17 +1,31 @@
-# Probe, APV and changing-lighting cost
+# Light probes and APV: memory, streaming spikes, day and night
 
-Unity 6.7. Preserve measured [tetrahedralization/runtime-probe results](light-probe-updates.md); don't substitute estimates for those figures. [Surface Cache GI tuning](surface-cache-gi-tuning.md) retains its original measured configuration.
+Unity 6.7 / URP. Setup: [probes and GI](../authoring/lighting-probes-gi.md). Measured cost of moving and rebuilding probes: [probe updates](light-probe-updates.md).
 
-Light Probe Groups store low-frequency diffuse SH sampled through tetrahedra; they don't replace view-dependent specular or moving direct shadows. Keep a volumetric layout, denser near lighting changes and sparse in uniform areas. Loading/unloading probe-bearing scenes requires the appropriate tetrahedralization update; batch scene changes and choose sync/async behavior using the existing evidence. Updating every object's probe topology each frame is a different and usually wasteful workload.
+| Problem | Change |
+| --- | --- |
+| APV takes too much memory | **Memory Budget** (URP Asset > Lighting): Low about 17 MiB, Medium (default) 68, High 272 with L1; twice that with L2 |
+| Two baked lightings blended | Scenario Blending adds a second pool: switch it off if nothing blends |
+| APV slow on the GPU | Leak Reduction **Performance** (one sample) instead of Quality (default, one to three); L1 instead of L2 |
+| Spike when a region loads | load cells ahead of the movement; fewer cells per frame; test a teleport from a cold start |
+| Spike when a scene with Light Probe Groups loads | the tetrahedra are rebuilt: load scenes together, then update once |
+| Bake too large | density: twice as fine on all three axes is about eight times the probes |
 
-**APV memory** is set by Memory Budget (URP Asset > Lighting), whatever the scene loads: Low about 17 MiB, Medium (default) 68, High 272 for L1, twice that for L2 (calculated from the pool size). Scenario blending adds a second pool. Doubling a uniformly sampled region's density on all three axes can multiply probes by about eight. L1 versus L2 SH, per-vertex versus per-pixel evaluation and leak reduction trade directional/spatial detail for bandwidth/ALU. Leak Reduction **Quality** is the default and samples one to three times; Performance samples once: try it first.
+The memory comes from the size of the pool, whatever the scene loads (calculated, not measured). Probes hold soft, diffuse light: no moving direct shadows and no reflections.
 
-Budget disk→CPU and CPU→GPU streaming separately; preload cells for expected movement, test cold storage/camera teleports and cap upload work. Scenario blending can hold extra data and process cells over multiple frames: fewer blended cells per frame reduces spikes while increasing transition latency. Scenarios need compatible bake layouts; they interpolate baked states, not arbitrary new geometry. Sky occlusion can support changing sky light, but adds bake/runtime data and has defined limitations.
+**Day and night** needs four parts, and changing one does not change the others:
 
-For dynamic day/night, separate direct sun/shadows, diffuse indirect/scenario/sky, specular probes and exposure. Updating one doesn't update the others. Throttle expensive reflection/ambient updates with dirty tracking and maximum latency. Do not call DynamicGI/probe rebuild APIs per frame expecting free dynamic GI; Enlighten is deprecated in 6.7.
+1. sun and its shadows: realtime;
+2. bounce light: APV scenarios (same probe layout, other light), or sky occlusion for a changing sky;
+3. reflections: refresh in steps, see [reflections](reflection-performance.md);
+4. sky, fog and exposure.
 
-Surface Cache GI uses per-frame patch tracing and screen filtering, replaces opaque lightmap/APV indirect and has a significant scene-data memory footprint. Its override State Disabled stops work; intensity zero doesn't. Use the existing source/measurement limits before adopting it.
+- Fewer blended cells per frame lower the spike and make the change take longer.
+- A scenario blends baked states; it cannot follow moved walls.
+- Do not rebuild probes or call `DynamicGI` every frame. Enlighten realtime GI is deprecated in 6.7.
 
-Verify CPU topology/update work, APV GPU sampling, loaded cells/scenarios, memory peak and p95 streaming spikes, alongside leaks, seams and transition latency.
+**Surface Cache GI** gives bounce light without a bake, but needs compute shaders and a lot of memory, and replaces lightmaps and APV on opaque surfaces: [limits](surface-cache-gi.md), [measured cost](surface-cache-gi-tuning.md). Its State **Disabled** stops the work, intensity 0 does not.
 
-Sources: [APV options](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/probevolumes/options-override-reference), [source findings](../../research/lighting-shadow-performance/findings.md).
+Check loaded cells, the memory peak, the slowest frame while streaming, light leaks and the seams between regions.
+
+Sources: ProbeReferenceVolume.cs, ProbeBrickPool.cs; [APV options](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/probevolumes/options-override-reference); [findings](../../research/lighting-shadow-performance/findings.md)
