@@ -51,8 +51,9 @@ and a warning when the project is on a Unity version the rules do not target.
 - **Content and editor how-to, by area.** `knowledge/authoring/` covers
   animation, Timeline, Cinemachine, shaders, lighting, post-processing, VFX,
   2D, XR, level design, NPC navigation, Input System, game feel, editor tools,
-  the asset pipeline and Build Profiles. Hooks open only the area a request or
-  an edited asset touches (see [Authoring hooks](#authoring-hooks-claude-code)).
+  the asset pipeline and Build Profiles. Hooks have Claude search the topics
+  with each request in a Unity project, and open the area an edited asset
+  touches (see [Authoring hooks](#authoring-hooks-claude-code)).
 - **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
   checklist, choosing netcode, script templates) opens only when asked for.
 - **Package catalog and project overrides.** `knowledge/packages/` lists every
@@ -67,7 +68,7 @@ Shader creation for Unity 6.7 is separate from the GPU and performance rules:
 sprites, cards, UI, full screen), the [techniques](knowledge/shader-techniques/INDEX.md) they
 combine, and [foundations](knowledge/shader-authoring/INDEX.md) with start values for a good
 look and a render, look, fix routine. Ask in everyday words ("make the lake look cartoony with
-foam at the shore"); the hook opens the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
+foam at the shore"); Claude searches for the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
 cover URP lit, unlit, toon, sprite, particle, Canvas UI and full screen. What was checked in Unity
 and what was not: [research notes](research/shader-authoring/README.md).
 
@@ -129,17 +130,16 @@ runtime and Editor generation, pooling, quality tiers and symptom-based fixes.
 Recipes label suggested settings and assumptions; they are not universal
 production presets. Existing performance rules remain authoritative.
 
-A request to create or judge an effect ("make it snow", "the explosion looks
-flat") names the three indexes, and the agent picks the pages it needs. Effect
-words in programming requests ("explosion damage") do not open them. Effects are
+Ask in everyday words ("make it snow", "the explosion looks flat"); Claude
+searches for the pages it needs. Effects are
 checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
 prefab at several times. What was tested: [coverage](research/particles/coverage.md).
 
 ### Looks and screen effects
 
-"Make it look moodier", "the colours are washed out" or "the screen should go
-red when I am hit" opens the [recipes](knowledge/post-processing-recipes/INDEX.md)
-and the [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
+For "make it look moodier", "the colours are washed out" or "the screen should go
+red when I am hit" there are [recipes](knowledge/post-processing-recipes/INDEX.md)
+and [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
 gives light, fog and colour values that are visible, one own trait, and what to
 change if the picture is too much of something. [PostLook.cs](templates/PostLook.cs)
 builds a look and takes a picture, so the agent looks at the result and corrects
@@ -334,13 +334,17 @@ not declare the server for Codex. Codex users can run the same search in a shell
 `node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
 index like the server does).
 
-### Knowledge search with knowledge-index (optional)
+### Knowledge search with knowledge-index (recommended)
 
 `knowledge-index.json` at the plugin root marks `knowledge/` for the
 [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server. When that server is
 installed, Claude can search the knowledge topics by section with `search_knowledge` and gets only the
-matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files. Without it
-nothing changes: the indexes and the hooks above work as before.
+matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files.
+
+It is recommended: the search line of the [authoring hooks](#authoring-hooks-claude-code) sends Claude to this
+search with every request. Without it the same line sends Claude to `knowledge/INDEX.md`, and Claude opens the
+category index and the topic itself. That works less well: in a small test the right topic was used in 4 of 6
+runs instead of 10 of 12, with 5.2 instead of 3.3 turns per run.
 
 ### Code-standards hook (Claude Code)
 
@@ -372,39 +376,37 @@ once-per-session full message and later one-line reminder.
 
 ### Authoring hooks (Claude Code)
 
-Content and editor tasks often involve no `.cs` file, so two more hooks route
-them, both reading the area table in `hooks/authoring-areas.cjs`:
+Without a reminder Claude mostly answers from memory, even with the knowledge
+installed. Two more hooks point it to the topics:
 
-- `hooks/prompt-route.cjs` (`UserPromptSubmit`) checks each request for area
-  words (animator, shader, lightmap, VFX Graph, ProBuilder, NavMesh, ...).
+- `hooks/prompt-route.cjs` (`UserPromptSubmit`) adds one line to every request
+  in a Unity project: search the topics with `search_knowledge` first, or open
+  `knowledge/INDEX.md` if that tool is missing (see [Knowledge
+  search](#knowledge-search-with-knowledge-index-recommended)). Outside a Unity
+  project it adds no such line.
 - `hooks/asset-route.cjs` (`PostToolUse`) reacts to edits of Unity asset files
-  such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions`.
+  such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions` and
+  names the topic files of that area, at most once per area and session (marker
+  file in the system temp folder). Its table is `hooks/authoring-areas.cjs`: a
+  bare file name is an authoring topic; a path with a folder is relative to
+  `knowledge/`.
 
-The same table also routes performance topics by narrower words (rigidbody,
-audio clip, LOD, SRP Batcher, Android, WebGL, foveated, UI Toolkit, ...), so a
-request about one area opens only that area's rules. In the table, a bare file
-name is an authoring topic; a path with a folder is relative to `knowledge/`.
-
-On a match, Claude gets one line naming only that area's one or two topic
-files; with no match, nothing is added. Each area is announced at most once per
-session (marker file in the system temp folder). Codex does not run them; there,
-the `unity-authoring` skill opens the authoring index.
+Codex does not run them; there, the `unity-authoring` skill opens the authoring
+index.
 
 ### Package catalog and project overrides
 
 `knowledge/packages/` lists every Unity built-in module and registry package with
 one line and its docs, in 15 group files, so Claude checks for an existing
 package before writing a new system. A request for new functionality ("add a
-crafting system") gets one line pointing to the catalog, once per session; area
-words (localization, leaderboards, Addressables, OpenXR, ...) open only the
-matching group.
+crafting system") gets one line pointing to the catalog, once per session.
 
 A project can replace a Unity package with its own choice (for example Rewired
 instead of the Input System): copy `templates/package-overrides.md` to
 `.unity-perf/package-overrides.md` in the project, commit it, and add rows with
-your own docs links. The hooks read that file and name the override, with its
-link, whenever they point to that package; a row without a link makes Claude ask
-for one. The file lives in your project, so plugin updates never touch it, and no
+your own docs links. The hooks read that file: the catalog line names every
+override, and an asset edit names those for its area, each with its link; a row
+without a link makes Claude ask for one. The file lives in your project, so plugin updates never touch it, and no
 hook writes it (the validator checks this).
 
 ## Also works with Codex
@@ -438,8 +440,8 @@ against the bundle with the C# fixture project in `test/fixtures/`.
 Content preservation compares every line of the pre-split reference files,
 recorded as hashes in `evals/content-preservation.json`, with the current docs.
 If you change a rule's wording on purpose, the check names the file; update the
-record in the same change. Routing is tested by the validator (sample requests
-that must open, or must not open, given topics).
+record in the same change. The validator also runs the hooks: the search
+line (sent in a Unity project, silent elsewhere) and sample asset edits.
 
 Name, version and description live in four files: `plugin.config.json`,
 `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and the plugin entry
