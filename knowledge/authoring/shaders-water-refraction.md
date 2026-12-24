@@ -7,7 +7,7 @@ Graph basics: [Shader Graph basics](shaders-shader-graph.md). Other effects: [Sh
 **Screen-space refraction** (shadersvfx p93–101)
 1. URP Asset: Opaque Texture on. Opaque Downsampling is cheaper and slightly blurs, but on mobile it blocks pass merging.
 2. Lit graph, Surface Type Transparent (Scene Color only works on transparent materials).
-3. Offset UV: Refract(Normalize(View Direction), Normalize(Normal World), `IOR`) → Transform World → Tangent (Direction); Add Screen Position → Scene Color UV.
+3. Offset UV: Refract(Negate(Normalize(View Direction World)), Normalize(Normal World), `IOR`; Refract wants the direction from the camera to the surface, View Direction points the other way) → Transform World → Tangent (Direction); Add Screen Position → Scene Color UV.
 4. Add a normal map (Sample Texture 2D, Type Normal → Normal Strength) to the offset; a flat plane otherwise just shows a shifted image.
 5. Tint: Lerp(Scene Color, `Color`, `Opacity`) → Base Color.
 - Shows only opaque objects; transparent ones behind vanish. Objects in front can bleed in at edges: compare Scene Depth at the offset UV and fall back to the unshifted UV when closer.

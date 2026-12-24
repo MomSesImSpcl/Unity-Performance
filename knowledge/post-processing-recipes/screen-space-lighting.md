@@ -6,7 +6,7 @@ Unity 6.7 / URP 17.7. These bring the scene's light closer to reality. They only
 | --- | --- | --- |
 | Soft dark corners and contacts | Renderer Feature Screen Space Ambient Occlusion ([set-up](../authoring/post-processing-grading.md)) | radius 0.3 m, intensity 0.8; radius above 1 m gives dirty halos |
 | Sun beams through trees, windows, ruins | light shafts below | 0.3 |
-| Beam of one lamp or window | a cone mesh with a soft transparent material; stays when the lamp is outside the picture | alpha 0.08 |
+| Beam of one lamp or window | a cone mesh with a [soft transparent material](../shader-techniques/depth.md); stays when the lamp is outside the picture | alpha 0.08 |
 | Wet floor, polished stone | screen space reflections plus a reflection probe for everything off screen: [routes](../rendering-engine/urp-ao-ssr.md) | |
 | Water, glass, ice | [refraction in the material](../authoring/shaders-water-refraction.md) | |
 | Heavy mist with beams | [height fog](environment-fog.md) plus shafts | |

@@ -14,7 +14,7 @@ Rendered with threshold 1, intensity 0.6, for a cyan and a red ball:
 
 - **Colored body** (neon, crystal, relic): emission 1.5 to 2, a deep color (the weakest channel near 0: `#0090FF`, not `#59CCFF`), Neutral or Saturation +15; then more bloom, not more emission.
 - **Flame, lamp**: emission 5 to 8, Bloom **Tint** in the light's color, intensity 0.6 to 1, scatter 0.7, plus a real light next to it that colors the wall. A flame that is one bright ellipse stays one: give it a [flame particle](../particle-recipes/INDEX.md).
-- **Gray or dull light, no glow at all**: brightness above 1 is lost before bloom. HDR off in the URP Asset, or the camera renders into an 8-bit Render Texture; use R16G16B16A16_SFloat.
+- **Gray or dull light, no glow at all**: brightness above 1 is lost before bloom. HDR off in the URP Asset, or the camera renders into an 8-bit [Render Texture](../authoring/cameras-stacking-capture.md).
 
 | Look | Bloom: threshold / intensity / scatter |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Blur, sharpen, edges: effects that read neighbors
 
-Unity 6.7 / URP 17.7. All need filtered samples: [`Source(uv)`](renderer-volume.md), in Shader Graph the [custom function](fullscreen-graph.md). One pixel is `1 / _ScreenSize.xy`; think in 1080p pixels and multiply by `_ScreenSize.y / 1080`, or the effect is half as big in 4K.
+Unity 6.7 / URP 17.7. All need filtered samples: [`Source(uv)`](renderer-volume.md), in Shader Graph the [custom function](../shader-authoring/fullscreen.md). One pixel is `1 / _ScreenSize.xy`; think in 1080p pixels and multiply by `_ScreenSize.y / 1080`, or the effect is half as big in 4K.
 
 **Small blur in one pass** (8 to 20 samples on a spiral, up to about 20 pixels radius):
 ```hlsl

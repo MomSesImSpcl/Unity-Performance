@@ -8,8 +8,8 @@ Scorching sun through dust: everything drifts to sand and ochre, far shapes diss
 look.Scene(sun: "#FFE3B0", intensity: 2.6f, ambient: "#A39A96", fog: "#EBD3AA", density: 0.014f, sky: 1.6f);
 look.Tone(Neutral, exposure: 0.25f, temperature: 12, tint: 2, contrast: 18, saturation: 8);
 look.Split("#8A7A76", "#A38F62");
-look.ShiftHues((0, .52f), (.09f, .49f), (.15f, .44f), (.22f, .38f), (.32f, .31f), (.45f, .45f), (.61f, .44f), (.8f, .5f));
-look.SaturateHues((0, .42f), (.08f, .5f), (.16f, .42f), (.3f, .3f), (.5f, .6f), (.61f, .62f), (.8f, .4f));
+look.ShiftHues((0, .52f), (.09f, .49f), (.15f, .44f), (.22f, .38f), (.32f, .31f), (.45f, .47f), (.61f, .47f), (.8f, .5f));
+look.SaturateHues((0, .42f), (.08f, .5f), (.16f, .42f), (.3f, .3f), (.5f, .4f), (.61f, .48f), (.8f, .4f));
 look.Glow(threshold: 0.8f, intensity: 0.4f, scatter: 0.8f, tint: "#FFD9A0");
 look.Edges(0.22f, 0.5f, "#8C5A2A");
 ```

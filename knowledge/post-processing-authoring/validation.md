@@ -8,7 +8,7 @@ Unity 6.7 / URP 17.7. Code that compiles and values in a profile prove nothing a
 Debug.Log(PostLook.Capture(Camera.main, volume, "Logs/look.png")); // left without, right with the Volume; also mean brightness, black, white
 ```
 - Without an open Editor: a static Editor method that opens the scene and calls it: `Unity -batchmode -projectPath <project> -executeMethod MyLooks.Render -quit -logFile <log>`. Not with `-nographics`; not into `Temp`.
-- Own capture script: camera target R16G16B16A16_SFloat, then `Graphics.Blit` into an sRGB texture for the PNG. An 8-bit target cuts off everything above 1 before bloom, so lamps look gray and nothing glows.
+- Own capture script: a half-float target, or lamps look gray and nothing glows: [capture](../authoring/cameras-stacking-capture.md).
 - Two or three places: a typical one, the darkest one, one toward the sky. For an event: start, peak, end.
 - Motion Blur needs Play mode. Depth of Field, Lens Distortion and Panini show in the game camera, not in the Scene view.
 - Effects with `_Time` need several pictures, or Play mode with `ScreenCapture.CaptureScreenshot`.

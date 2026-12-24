@@ -38,6 +38,6 @@ Size by distance: multiply reach, width and push by `Mathf.Clamp(8 / view.z, 0.2
 **On the ground or through the room** (a wave that hugs walls): use the world distance from [time stop](gameplay-time.md) instead of the screen ring.
 
 - Looks like a glass bubble: ring too wide or too slow; the first third of the way must take a tenth of a second.
-- Blocky steps in Shader Graph: the URP Sample Buffer node does not filter: [full-screen graph](../post-processing-authoring/fullscreen-graph.md).
+- Blocky steps in Shader Graph: the URP Sample Buffer node does not filter: [function that does](../shader-authoring/fullscreen.md).
 - UI bends too: draw it with an Overlay canvas or an Overlay camera.
 - Only one object should shimmer (hot engine, portal): a material with [distortion on particles](../particle-techniques/erosion-distortion.md), not the whole screen.

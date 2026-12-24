@@ -20,6 +20,7 @@ Scene: one courtyard with a brick wall and torches, towers, trees, a hero with a
 - Emission against color, in ACES, Neutral and AgX: the table in [cinema-glow.md](../../knowledge/post-processing-recipes/cinema-glow.md).
 - One setting at a time: the table of visible steps in [look-from-a-wish.md](../../knowledge/post-processing-authoring/look-from-a-wish.md). Temperature -12 changes the picture as much as +25 (mean 9.1 and 8.9 of 255).
 - `PostLook` run twice with the same sky factor gives the same sky.
+- Which pages a request opens, looks or shaders: 28 fresh everyday requests, 23 went where expected, none opened both sides. The other five: three look requests opened nothing, one opened the particle pages, one unrelated request opened a shader page.
 
 ## Read in the source, not tried
 Statements about URP order, defaults and limits come from the installed 17.7 source. The pages name the files.
@@ -27,6 +28,6 @@ Statements about URP order, defaults and limits come from the installed 17.7 sou
 ## Not checked
 - A player build, phones, consoles, VR, HDR monitors, other GPUs and graphics APIs, portrait and 21:9 pictures.
 - Moving pictures: rhythm of glitches, pulses and flicker, fades of the pause look, Motion Blur, TAA.
-- The C# snippets that drive effects over time (damage, status, transitions) compile only as far as they are part of the templates; the short ones in the recipes were read, not run.
+- The short C# examples in the pages compile, but were not run in a game.
 - HDRP and the Built-in Render Pipeline.
 - Frame time of the effects.

@@ -1,12 +1,12 @@
 # Fog, mist, depth haze
 
-Unity 6.7 / URP 17.7. Fog is the cheapest way to depth: near, middle and far must have three clearly different brightnesses. URP 17.7 has no volumetric fog feature: its code is in the package but switched off.
+Unity 6.7 / URP 17.7. Fog is the cheapest way to depth: near, middle and far must have three clearly different brightnesses. URP has no usable [volumetric fog](../post-processing/screen-space-effects.md).
 
 | Wish | Use |
 | --- | --- |
 | Air with distance | Lighting window > Fog, Exponential Squared; density 0.006 clear day, 0.02 mist, 0.05 thick |
 | Mist on the ground, valley under clouds | height fog below |
-| Beams, moving clouds of mist | [light shafts](screen-space-lighting.md), or large soft particles |
+| Beams, moving clouds of mist | [light shafts](screen-space-lighting.md), or large [soft particles](../shader-techniques/depth.md) |
 | Fog in one room only | local Volume that raises the strength of the height fog |
 
 **Color**: take it from the sky just above the horizon, or the far edge shows a line. Warmer toward the sun, cooler away from it. Fog in the color of the shadows makes a scene dark, in the color of the light it makes it bright.

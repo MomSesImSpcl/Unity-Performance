@@ -11,10 +11,31 @@
 - `templates/PostLook.cs` builds a look as a Volume Profile and takes a picture. `templates/PostEffect.shader`,
   `PostEffectVolume.cs` and `PostEffectFeature.cs` are one own effect to copy; each recipe gives only its own part.
 - One broad prompt route names the recipe and creation indexes for any request about the look of the picture, in
-  technical or everyday words. The performance review opens only if the request is about speed.
-- Corrected in existing topics: replacing `cameraColor` in a renderer feature breaks camera stacks; Volumetric Fog is
-  not usable in URP 17.7; the menu entry is Create > Scripting > URP Renderer Feature Script.
+  technical or everyday words. The performance review opens only if the request is about speed. Look pages and shader
+  pages share everyday words, so a request opens one side: the shader pages for an object or a surface, the look pages
+  for the whole picture. On 28 fresh requests 23 went where expected and none opened both sides.
+- Corrected in existing topics: replacing `cameraColor` in a renderer feature breaks camera stacks; the menu
+  entry is Create > Scripting > URP Renderer Feature Script.
 - What was rendered and what was not: [coverage](research/post-processing-authoring/coverage.md).
+
+## Thirty-fifth follow-up: creating shaders
+
+- 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (26 foundations), `shader-techniques` (25) and `shader-recipes` (50). They say how to build a
+  good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
+- The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
+  first, then the formula, visible start values and the usual mistakes.
+- `templates/shaders/`: copy-ready URP shaders (unlit, lit, toon, sprite, particle, Canvas UI, full screen), a noise
+  include, small control scripts and `ShaderPreview.cs`, which renders a shader to pictures. `templates.md` describes them.
+- New `look-values.md` (brightness, contrast against the subject, pattern sizes, motion, metal colors) and a render,
+  look, fix routine in `validation.md`.
+- Prompt routing for shader looks works by everyday nouns plus a look word instead of effect names. On 24 everyday
+  requests that were not used for tuning, the right recipe opened for 22 (2 with the routes of 2.17.15); false alarms
+  on 35 unrelated requests fell from 3 to 1. Validator cases cover both directions.
+- Corrected on the way: the direction into Refract in `shaders-water-refraction.md`, and URP volumetric fog in
+  `screen-space-effects.md` (its code is not compiled as shipped).
+- [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
+  test pictures and probe code stay in the Git history only.
 
 ## Thirty-fourth follow-up: ObjectPool limit
 

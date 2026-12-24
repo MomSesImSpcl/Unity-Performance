@@ -25,7 +25,7 @@ Unity 6.7 / URP 17.7. Switch overrides off one by one until the fault goes; then
 | Circles are eggs | not corrected for the aspect: `Centered(uv)` |
 | Shockwave sucks inward | sign: [distortion](distortion.md) |
 | Picture folds or tears | shift too strong for its width |
-| Warp moves in steps | URP Sample Buffer node does not filter: [graph](fullscreen-graph.md) |
+| Warp moves in steps | URP Sample Buffer node does not filter: [function that does](../shader-authoring/fullscreen.md) |
 | Stretched pixels at the border | shift reads outside: zoom in 3 % |
 | Halo around the hero | blur or distortion takes pixels from the hero: compare depth |
 | Hero is blurred | focus distance wrong; hero transparent, so without depth |

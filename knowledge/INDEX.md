@@ -5,30 +5,31 @@ One file per topic. Open the matching category index, then only the topics you n
 - [csharp-rules](csharp-rules/INDEX.md): write-time hard rules, XML docs, static reset
 - [gc-allocation](gc-allocation/INDEX.md): allocation sources and fixes, coroutines, GC modes
 - [zero-gc](zero-gc/INDEX.md): tiers, zero-alloc patterns, guardrails
-- [algorithms](algorithms/INDEX.md): complexity, data structures, space budgets, anti-patterns A1–A12
+- [algorithms](algorithms/INDEX.md): complexity, data structures, anti-patterns A1–A12
 - [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update loop, scenes, serialization, time
 - [memory-layout](memory-layout/INDEX.md): memory cost, struct layout, SoA, false sharing
 - [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, IL2CPP, generics, unsafe, AOT
-- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency and async, parsing
+- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency, async, parsing
 - [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, scheduling
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
 - [lighting](lighting/INDEX.md): lightmaps, GI, shadows, probes, light cost
-- [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, lines and trails
-- [physics](physics/INDEX.md): stepping, colliders, rigidbodies, queries, 2D physics
-- [audio](audio/INDEX.md): import settings, load types, mixer, voices, video playback
+- [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, trails
+- [physics](physics/INDEX.md): stepping, colliders, rigidbodies, queries, 2D
+- [audio](audio/INDEX.md): import settings, load types, mixer, voices, video
 - [ui](ui/INDEX.md): uGUI, TextMeshPro, UI Toolkit
 - [networking](networking/INDEX.md): authority, tick rate, bandwidth, prediction, tests, NGO
-- [animation](animation/INDEX.md): Animator cost, rigs, clips and curves, skinning, rebinding
+- [animation](animation/INDEX.md): Animator cost, rigs, clips, curves, skinning, rebinding
 - [measurement](measurement/INDEX.md): targets, budgets, diagnosis, profiling, benchmarks
 - [design](design/INDEX.md): cohesion, coupling, patterns, ScriptableObjects, reuse, naming
 
 Optional, only when the task is about them:
 
-- [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps; 2D projects only
+- [2d](2d/INDEX.md): 2D Renderer, sprites, atlases, tilemaps
 - [platforms](platforms/INDEX.md): mobile, Android, XR, web, console, PC; targets only
 - [shaders](shaders/INDEX.md): shader speed: HLSL, compute, GPU, Shader Graph cost
+- Create shaders: [recipes](shader-recipes/INDEX.md), [techniques](shader-techniques/INDEX.md), [setup](shader-authoring/INDEX.md)
 - [other-languages](other-languages/INDEX.md): Go, C++, Java, Lua; embedded scripting; protocols
-- [authoring](authoring/INDEX.md): content and editor how-to, opened by area
+- [authoring](authoring/INDEX.md): content and editor how-to
 - Create particles: [recipes](particle-recipes/INDEX.md), [techniques](particle-techniques/INDEX.md), [setup](particle-authoring/INDEX.md)
 - [packages](packages/INDEX.md): Unity packages; check before new systems
 - [post-processing](post-processing/INDEX.md): full-screen cost: bandwidth, blur, temporal

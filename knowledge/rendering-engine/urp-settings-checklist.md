@@ -39,7 +39,7 @@ More from Unity's Configure for better performance page:
 | Terrain Holes | Off |
 | Intermediate Texture (Universal Renderer) | Auto |
 | Depth Priming Mode (Forward, Forward+) | Auto or Forced on PC and console; Disabled on mobile |
-| Depth Texture Mode | After Transparents |
+| Depth Texture Mode | After Transparents; After Opaques when a transparent shader reads the depth (soft particles, water foam) |
 | Native RenderPass | On with Vulkan, Metal or DirectX 12 |
 
 - Opaque Downsampling and Render Graph pass merging on mobile: [URP settings](urp-settings.md).
