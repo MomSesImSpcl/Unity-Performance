@@ -5,7 +5,7 @@ Unity 6.7 / URP 17.7. Needs a **2D Renderer** in the URP asset and sprites with 
 ## First steps
 1. GameObject > Light > **Global Light 2D**. Without any 2D light sprites show at full brightness; after the first torch every sorting layer that no light reaches is black. The Global light is the ambient light.
 2. Set its intensity to the darkness you want, between 0.15 (dungeon) and 1 (day). Light 1 = the colors of the sprite.
-3. GameObject > Light > **Spot Light 2D** for each lamp. Radius Outer starts at **1 unit**: set 5 to 9 for a room.
+3. GameObject > Light > **Spot Light 2D** for each lamp. Radius Outer starts at **1 unit**: set 5 to 9 for a room. It is the end of the light: half way there only 13 % is left (Falloff Strength 0.6).
 4. Give characters their own sorting layer and a brighter Global light only for it, so that they stay readable.
 5. Bloom: a Volume, and Post Processing on the camera.
 

@@ -18,6 +18,8 @@ look.Glow(threshold: 1f, intensity: 0.45f, scatter: 0.65f, tint: "#FFFFFF");
 look.Edges(0.2f, 0.5f);
 ```
 `fire`: 0.4 m in front of and above the logs, not inside the chimney. `lanterns`, `candles`: middle of the flames. The fire is the main light, lanterns only fill, each candle lights just its own table. The blue window shows how warm the room is.
+- Black plates on the ceiling above the lanterns: Cast Shadows Off on their caps and frames.
+- The cool white balance (-12 to -14) fits a room full of warm lamps. With a single lamp and blue ambient light it turns the lamplight gray: 0 to -4.
 
 ## Only candles: cellar, crypt, ritual
 ```csharp

@@ -38,7 +38,7 @@ light.Shine("#FFFFFF", 1.6f, signGlass);
 look.Tone(Neutral, exposure: 0.2f, temperature: -4, tint: 0, contrast: 8, saturation: 6);
 look.Glow(threshold: 1.2f, intensity: 0.25f, scatter: 0.6f, tint: "#FFFFFF");
 ```
-`track`: for each lamp its place and the goods it points at. Even light everywhere, goods twice as bright: customers look at the brightest thing. Jewels and metal need a Reflection Probe, else they are dull.
+`track`: for each lamp its place and the goods it points at. Goods twice as bright as the rest: customers look at the brightest thing. Light the back wall too. Jewels and metal need a Reflection Probe, else they are dull.
 
 ## Hospital, office, school
 ```csharp

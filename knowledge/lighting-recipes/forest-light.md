@@ -32,7 +32,7 @@ look.Tone(Neutral, exposure: 0.6f, temperature: -6, tint: 0, contrast: 14, satur
 look.Glow(threshold: 0.9f, intensity: 0.5f, scatter: 0.75f, tint: "#CFE0FF");
 look.Edges(0.3f, 0.5f);
 ```
-Also for swamps and graveyards. The moon is as strong as a sun and the exposure is up, so shadows stay visible; only the color says night. Path too dark: a paler ground texture helps more than more light.
+Also for swamps and graveyards. The moon is far stronger than in a [street](outdoor-hours.md), because the crowns take most of it and the camera sees the dark side of the trunks. Only the color says night. A second view with the moon behind the camera looks flat: give it a `Spot` from the side. Path too dark: a paler ground texture helps more than more light.
 
 - One figure in a color that nothing else has (red coat) is seen at once.
 - Leaves let light through: material Alpha Clipping on, both sides rendered. Light from behind then makes them glow only with a shader for it: [foliage](../shader-recipes/INDEX.md).

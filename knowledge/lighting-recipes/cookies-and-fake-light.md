@@ -12,7 +12,7 @@ Sun stronger than without pattern (5 instead of 3.5), because half of it is held
 ```csharp
 LightLook.Cookie(light.Spot("Blinds", face + new Vector3(-2.2f, 0.9f, -2.6f), face + new Vector3(0.3f, -0.2f, 0f), "#FFE0B8", brightness: 2.5f, angle: 50, edge: 0.95f), (x, y) => Mathf.Repeat(y * 12f, 1f) < 0.6f ? 1f : 0.03f);
 ```
-`y * 8f` = eight slats per `meters`. For a detective office: one Spot instead of the sun, ambient a tenth.
+`y * 12f` = twelve slats over the whole pattern. For a detective office: one Spot instead of the sun, ambient a tenth.
 
 ## Window on the wall, without a window
 ```csharp

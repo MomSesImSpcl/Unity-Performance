@@ -19,7 +19,7 @@ static class MyLight
     {
         var light = new LightLook(Camera.main); // takes the "before" picture
         var look = new PostLook("Assets/Looks/My light.asset");
-        Vector3[] lamps = LightLook.Places("Lantern");      // objects whose name starts with this
+        Vector3[] lamps = LightLook.Places("Lantern");      // objects with this name, also Lantern (1)
         Renderer[] lampGlass = LightLook.Parts("Lantern");
         // lines of the recipe
         look.Apply(Camera.main);
@@ -40,7 +40,7 @@ static class MyLight
 | --- | --- |
 | Cozy, warm | lamps 2200 to 2700 K, dark blue ambient, brightest at the table or fire |
 | Cold, sterile | even light, 5000 K or more, nearly no shadows |
-| Mysterious | one lamp, ambient a tenth of it, fog |
+| Mysterious | one lamp, moon through a window: [night in a house](dark-but-playable.md) |
 | Dramatic | light from the side or behind, shadows full, few lamps |
 | Friendly, for children | bright ambient, soft shadows, strength 0.6 |
 | More depth | background brighter or bluer than the figure |

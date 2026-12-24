@@ -37,9 +37,9 @@ public sealed class LightLook
         Undo.RegisterCreatedObjectUndo(root.gameObject, name);
     }
 
-    /// <summary>All meshes and sprites whose object name starts with this text, for <see cref="Shine"/>.</summary>
-    public static Renderer[] Parts(string name) =>
-        Array.FindAll(UnityEngine.Object.FindObjectsByType<Renderer>(), part => part.name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>All meshes and sprites with this name, for <see cref="Shine"/>. "Lamp" also finds Lamp (1) and Lamp_2, but not LampPole.</summary>
+    public static Renderer[] Parts(string name) => Array.FindAll(UnityEngine.Object.FindObjectsByType<Renderer>(), part =>
+        part.name.StartsWith(name, StringComparison.OrdinalIgnoreCase) && (part.name.Length == name.Length || !char.IsLetter(part.name[name.Length])));
 
     /// <summary>The middle of each of these <see cref="Parts"/>: the places for lamps.</summary>
     public static Vector3[] Places(string name) => Array.ConvertAll(Parts(name), part => part.bounds.center);

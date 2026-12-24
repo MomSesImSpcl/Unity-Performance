@@ -27,7 +27,7 @@ Unity 6.7 / URP 17.7, 3D, light falloff Inverse Squared (default). URP lights ha
 A dark scene with exposure +0.3 to +1 looks better than lamps of 10 times the brightness: these burn out next to the lamp first.
 
 ## Range
-It only cuts the edge; it does not make the light brighter or the pool wider. At half the range 88 % is left, at 80 % only 35 %. A longer range costs more and shines through more walls.
+It only cuts the edge; it does not make the light brighter or the pool wider. At half the range 88 % is left, at 80 % only 35 %. A longer range costs more and shines through more walls. Only one or two lamps in a large room: let them reach the far wall, `light.Lamp(...).range = 10f;`, else the room ends in the dark.
 
 ## Size of a Spot pool
 Radius = distance × tan(angle / 2). Per meter: 30° 0.27, 60° 0.58, 90° 1, 120° 1.73. A new Spot (30°) 3 m above the floor lights a circle of only 0.8 m radius: use 80 to 120° for a ceiling lamp. Inner angle near the outer one = hard theatre edge, half of it = soft pool.
