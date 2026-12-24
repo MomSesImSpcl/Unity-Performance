@@ -41,6 +41,22 @@ IL2CPP Master, frame time in ms:
 - **Market**: both fixed the broken shadows and merged casters per cell of 8 and 16 m: all draws 1,287 → 546 and 260, casters 972 → 233 and 179.
 - **Forest**: both built their own simpler casters and switched LOD Cross Fade on. GPU time rose from 2.9 to 4.2 and 3.7 ms. Which of the two costs the time was not isolated.
 
+## Whole scenes, repeated with the corrected pages
+
+Three new agents, one per scene, had only the task, the corrected pages, the Unity documentation and the source of URP. Same scenes and rules, one try each. **The pages contain results from these three scenes**, so this shows that agents apply the pages, not that the advice carries over to other games. All solutions, old and new, ran again side by side: Release players, 1920×1080, three rounds, medians. Frame time in ms, CoreCLR / IL2CPP Master:
+
+| Scene | Before | Corrected pages | First version of the pages | Without pages |
+| --- | --- | --- | --- | --- |
+| Hall | 7.2 / 6.9 | 3.4 / 3.3 | 3.1 / 3.0 | 2.8 / 2.8 |
+| Market | 3.1 / 3.2 | 2.9 / 3.1 | 3.1 / 3.2 | 3.1 / 3.0 |
+| Forest | 5.5 / 6.4 | 2.3 / 2.4 | 4.5 / 4.5 | 4.2 / 3.8 |
+
+Two new judges ranked the pictures without knowing their origin:
+
+- **Hall**: "corrected" first for one judge, level with the original and "first version" for the other; "without" last for both. The faster solution "without" filters more softly, and URP uses 512 instead of 256 texels per shadow map near the end of the path, which "corrected" copies and pays for on the GPU (3.2 against 2.7 ms).
+- **Market**: "corrected" and "first version" share the first place, then "without", a plain 8192 atlas, and the original with its broken shadows last. The three solutions and the original take the same time within the scatter of the rounds (up to 0.7 ms): the gain is the picture.
+- **Forest**: no difference that a player would notice. "Corrected" switched the GPU Resident Drawer and small-mesh culling on first (3.1 ms with these two settings alone in the same rounds), then added Mesh LODs made at start-up (2.3 ms).
+
 ## Forest with settings only
 
 CoreCLR Release player, three rounds, medians. Shadow draws: `Shadow Casters Count`.
