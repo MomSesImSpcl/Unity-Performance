@@ -179,7 +179,9 @@ public sealed class PostLook
     /// <returns>Mean brightness and the share of nearly black and nearly white pixels, before and after.</returns>
     public static string Capture(Camera camera, Volume volume, string path, int width = 1280, int height = 720)
     {
-        var target = new RenderTexture(width, height, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        // URP gives its color buffer the format of the target: an 8-bit target would cut off everything above 1 before bloom.
+        var target = new RenderTexture(width, height, 32, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+        var shown = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
         var sheet = new Texture2D(width * 2, height, TextureFormat.RGB24, false);
         RenderTexture oldTarget = camera.targetTexture, oldActive = RenderTexture.active;
         string report = path;
@@ -189,7 +191,8 @@ public sealed class PostLook
             var request = new RenderPipeline.StandardRequest { destination = target };
             // The first of the two frames settles the Volume stack.
             for (int i = 0; i < 2; i++) RenderPipeline.SubmitRenderRequest(camera, request);
-            RenderTexture.active = target;
+            Graphics.Blit(target, shown);
+            RenderTexture.active = shown;
             sheet.ReadPixels(new Rect(0, 0, width, height), width * side, 0);
 
             float sum = 0f, black = 0f, white = 0f;
@@ -209,6 +212,7 @@ public sealed class PostLook
         File.WriteAllBytes(path, sheet.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(sheet);
         UnityEngine.Object.DestroyImmediate(target);
+        UnityEngine.Object.DestroyImmediate(shown);
         return report;
     }
 

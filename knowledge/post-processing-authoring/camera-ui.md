@@ -22,7 +22,7 @@ Unity 6.7 / URP 17.7. Decide which picture an effect belongs to: the world, one 
 
 **Split screen**: each player's camera gets its own layer for feedback Volumes in the Volume Mask, plus the shared layer with the base look. `Shader.SetGlobalVector` and material values are the same for all players: pass them through the Volume, or set them in `RenderPipelineManager.beginCameraRendering` for that camera. `uv` runs from 0 to 1 per view.
 
-**Mini map, portrait, security camera** (Render Texture): own camera; Post Processing off there, or its own renderer. The Volume Mask decides whether it gets the world's look. The texture is already tone mapped if post was on; do not grade it again on screen.
+**Mini map, portrait, security camera** (Render Texture): own camera; Post Processing off there, or its own renderer. The Volume Mask decides whether it gets the world's look. The texture is already tone mapped if post was on; do not grade it again on screen. URP gives its color buffer the format of the target texture, whatever HDR says: in an 8-bit texture everything above 1 is cut off before bloom, so nothing glows. With bloom use R16G16B16A16_SFLOAT.
 
 **Screenshot or frozen background**: capture at the end of the frame (`WaitForEndOfFrame`), hide the UI before. [Menu blur](../post-processing-recipes/menu-blur.md), [transitions](../post-processing-recipes/transitions.md).
 

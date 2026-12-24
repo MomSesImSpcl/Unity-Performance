@@ -8,7 +8,7 @@ Unity 6.7 / URP 17.7. Test with one loud value: Saturation -100. Picture wrong i
 | Everything is on, only weak | value below the [visible step](look-from-a-wish.md); grading mode Low; two Volumes fight |
 | Nothing in the Scene view | Depth of Field, Motion Blur, Lens Distortion and Panini never show there; effects drop-down |
 | Motion Blur missing | only in Play mode; Camera Only and the camera stands still |
-| No glow | HDR off in the URP Asset; nothing brighter than the threshold; Intensity not ticked |
+| No glow | HDR off in the URP Asset; nothing brighter than the threshold; Intensity not ticked; camera draws into an 8-bit Render Texture: [camera and UI](camera-ui.md) |
 | Exposure override does nothing | Use Exposure off (Project Settings > Graphics > URP > Lighting); use Post Exposure |
 | LUT does nothing | size, sRGB: [LUT](lut-authoring.md) |
 | Ambient occlusion missing | needs the Renderer Feature **and** the Volume override with Intensity above 0: [set-up](../authoring/post-processing-grading.md) |
