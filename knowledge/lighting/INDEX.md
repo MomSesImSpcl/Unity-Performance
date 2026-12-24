@@ -2,11 +2,37 @@
 
 Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md).
 
-- [Cameras, lights and shadows](cameras-lights-shadows.md): camera cost, cull distances, render path, casters, reflection probes, Rendering Layers
-- [Light probe updates](light-probe-updates.md): tetrahedralization after loads, sync and async cost, runtime probes
-- [URP shadow cost](urp-shadows.md): cascades, additional-light atlas, soft shadows on tile GPUs
-- [Lighting and lightmaps](lighting-lightmaps.md): mixed lighting modes, Shadowmask limits, lightmap size, APV, light caps per camera
-- [GI systems, lightmap formats](gi-systems-lightmap-formats.md): one GI system, Light Mode cost, encoding, bits per pixel
-- [Surface Cache GI](surface-cache-gi.md): URP runtime GI, requirements, limits, custom shaders
-- [Surface Cache GI costs and tuning](surface-cache-gi-tuning.md): measured GPU and memory cost, cost halves, tuning order, State, toggling the feature
-- [Shadow, probe, BiRP light cost](shadows-reflections-birp-lights.md): casters, time slicing, pixel lights
+- [Cameras and light basics](cameras-lights-shadows.md)
+- [Probe update measurements](light-probe-updates.md)
+- [URP shadow settings](urp-shadows.md)
+- [Mixed modes and lightmaps](lighting-lightmaps.md)
+- [GI systems and formats](gi-systems-lightmap-formats.md)
+- [Surface Cache GI](surface-cache-gi.md)
+- [Surface Cache measured cost](surface-cache-gi-tuning.md)
+- [Shadow/probe/Built-In basics](shadows-reflections-birp-lights.md)
+- [Choose a rendering path](rendering-path-selection.md)
+- [Light assignment and overlap](light-assignment.md)
+- [Attenuation/layers/cookies](light-cookies-attenuation.md)
+- [Many-light budgets](many-lights.md)
+- [Many-light scene patterns](many-light-scenes.md)
+- [Custom many-light algorithms](many-light-algorithms.md)
+- [Shadow atlas allocation](shadow-atlas.md)
+- [Stable cascades and SDSM](shadow-cascades.md)
+- [Bias and depth precision](shadow-bias-precision.md)
+- [Caster proxies and LOD](shadow-casters.md)
+- [Shadow caching/scheduling](shadow-caching.md)
+- [PCF comparison filtering](shadow-filtering-pcf.md)
+- [PCSS contact hardening](shadow-filtering-pcss.md)
+- [VSM/ESM/EVSM/MSM](shadow-filtering-moments.md)
+- [Contact/screen/temporal shadows](shadow-temporal-contact.md)
+- [Virtual/irregular/RT shadows](shadow-architectures.md)
+- [Light replacements](lighting-approximations.md)
+- [Bounce/reflection/glow cues](approximation-cues.md)
+- [Lightmap memory](lightmap-memory.md)
+- [Bake time and working memory](lightmap-bake-cost.md)
+- [Probe/APV/runtime GI cost](probe-performance.md)
+- [Reflection capture and residency](reflection-performance.md)
+- [Custom GI algorithms](gi-algorithms.md)
+- [Hardware and sustained power](lighting-hardware.md)
+- [2D lighting cost](lighting-2d-cost.md)
+- [Lighting diagnosis](lighting-profiling.md)

@@ -1,0 +1,106 @@
+{
+  "unity": "6000.7.1f1",
+  "engineRevision": "d6f3d73be958",
+  "authority": "Installed built-in packages; hashes identify read bytes, not a fabricated release Git commit",
+  "stagingCommit": "6de268e9fa9bf600de3ffa992d780c231f32915e",
+  "files": [
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/ForwardLights.cs",
+      "sha256": "31725db0e4387d70bff11f00e85865cfe86c54121ce4c71b6d73debd6f4a3858",
+      "bytes": 49351
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/UniversalRenderPipeline.cs",
+      "sha256": "4ec245c2001033ba7ab7f4a63de443211e68abc2d12961ab28bad56859d557d0",
+      "bytes": 165198
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/UniversalRenderer.cs",
+      "sha256": "89a646d738259462968dc429b3db42181005231a3786420714085b7ef3db3c9b",
+      "bytes": 53060
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/UniversalRendererData.cs",
+      "sha256": "056642c9179a44f671562fd8fd7a93891b34c09c70c0eeb9a0271cf51e9cd27f",
+      "bytes": 17252
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/FrameData/UniversalShadowData.cs",
+      "sha256": "639ef497e357c7b160619979843074cf49ae8cc263b4b0c0962da7aedca70f3f",
+      "bytes": 5347
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/Data/UniversalRenderPipelineAsset.cs",
+      "sha256": "d38d3c08684ea67e7d5c341b3bc52df79da0f03aa60250b4a87c1da92832766c",
+      "bytes": 90654
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/Passes/MainLightShadowCasterPass.cs",
+      "sha256": "6a5dd810bc17fcfb087353e54e1776f55f160135bf3a80d3e2ebcc9e53e74b8b",
+      "bytes": 31233
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/Passes/AdditionalLightsShadowCasterPass.cs",
+      "sha256": "1dae8bb7eee3342a2cba1718a45c62611a19465bd1a657401599ecd57b8aa4db",
+      "bytes": 79687
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/Passes/AdditionalLightsShadowAtlasLayout.cs",
+      "sha256": "90ec7048a3176ca62dd5dcd7949aa6429cf6ab4c26a9ebba83b6f0f972f00eeb",
+      "bytes": 21808
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/ShadowUtils.cs",
+      "sha256": "6f9cddd193ddd106675ff1b48e2bae5d3c997de1c3e4c539ff0d7e1e32b8abc8",
+      "bytes": 56573
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "Runtime/RendererFeatures/ScreenSpaceShadows.cs",
+      "sha256": "5e88864bb71a6c62c1eb9703bf2ffb5ba9cb18df9ccdda668965f86bca1dac31",
+      "bytes": 14085
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "ShaderLibrary/Shadows.hlsl",
+      "sha256": "8a9f5f743a703b5230122aa1eac21850080d24257b0c9764469219b96f9466f0",
+      "bytes": 35938
+    },
+    {
+      "package": "com.unity.render-pipelines.universal",
+      "version": "17.7.0",
+      "path": "ShaderLibrary/RealtimeLights.hlsl",
+      "sha256": "8c7a6c2c2d4d0cd8a24ac501f5bd95914da82f6678ad052120760a4808baefd5",
+      "bytes": 12661
+    },
+    {
+      "package": "com.unity.render-pipelines.core",
+      "version": "17.7.0",
+      "path": "ShaderLibrary/Shadow/ShadowSamplingTent.hlsl",
+      "sha256": "77e2d61fdcfa891d5164653d6e0b3fd0666987189aa9d67a826209c457144a9b",
+      "bytes": 16348
+    }
+  ]
+}

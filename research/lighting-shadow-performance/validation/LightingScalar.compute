@@ -1,0 +1,27 @@
+#pragma kernel Check
+RWStructuredBuffer<float> Results;
+// Original scalar examples only; this does not implement a full shadow renderer.
+float PenumbraWidth(float receiver, float blocker, float lightWidth)
+{
+    return lightWidth * max(receiver - blocker, 0.0) / max(blocker, 1e-5);
+}
+float VarianceVisibility(float mean, float secondMoment, float receiver)
+{
+    if (receiver <= mean) return 1.0;
+    float variance = max(secondMoment - mean * mean, 1e-5);
+    float delta = receiver - mean;
+    return variance / (variance + delta * delta);
+}
+[numthreads(1,1,1)]
+void Check(uint3 id : SV_DispatchThreadID)
+{
+    Results[0] = PenumbraWidth(4.0,2.0,0.5);
+    Results[1] = PenumbraWidth(2.0,2.0,0.5);
+    Results[2] = PenumbraWidth(1.0,2.0,0.5);
+    Results[3] = PenumbraWidth(1.0,0.0,0.0);
+    Results[4] = VarianceVisibility(0.5,0.3,0.4);
+    Results[5] = VarianceVisibility(0.5,0.3,0.75);
+    Results[6] = VarianceVisibility(0.5,0.25,0.75);
+    uint blockers = 0;
+    Results[7] = blockers == 0 ? 1.0 : 0.0;
+}

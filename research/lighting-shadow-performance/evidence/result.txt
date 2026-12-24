@@ -1,0 +1,7 @@
+Unity=6000.7.1f1
+URP=17.7.0
+GPU=NVIDIA GeForce GTX 1080 Ti
+API=Direct3D12
+Main/point/spot neutral-vs-hard pixel differences passed; 8 captures
+8 scalar PCSS/variance/guard results passed
+No frame-time or production filter acceptance

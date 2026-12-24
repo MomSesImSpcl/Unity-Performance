@@ -369,6 +369,30 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+/** Completion examples from the lighting brief route to a small relevant topic. */
+const lightingCases = [
+  ['How can I render hundreds of lights efficiently?', 'many-lights.md'],
+  ['Why does this point light have such expensive shadows?', 'shadow-atlas.md'],
+  ['How can I reduce shadow costs without obvious quality loss?', 'shadow-casters.md'],
+  ['How should I stabilize distant directional shadows?', 'shadow-cascades.md'],
+  ['Can I replace this dynamic light with a cheaper technique?', 'lighting-approximations.md'],
+  ['How can I optimize lighting for a large indoor environment?', 'many-light-scenes.md'],
+  ['How can I implement contact-hardening shadows?', 'shadow-filtering-pcss.md'],
+  ['How can I optimize dynamic day/night lighting?', 'probe-performance.md'],
+  ['How can I reduce the cost of 2D lighting?', 'lighting-2d-cost.md'],
+  ['Which lighting architecture suits this hardware and scene?', 'rendering-path-selection.md'],
+];
+for (const [prompt, topic] of lightingCases) {
+  const context = routeIn(prompt, tmpProject);
+  if (!context.includes(path.join('lighting', topic))) errors.push(`lighting route: ${prompt} missing ${topic}`);
+  if (context.includes(path.join('lighting', 'INDEX.md'))) errors.push(`lighting route: whole category loaded for ${prompt}`);
+  if (context.includes('shadow-filtering-moments.md')) errors.push(`lighting route: unrelated moment research for ${prompt}`);
+}
+if (routeIn('Fix a null reference in Shadow.cs', tmpProject).includes(path.join('lighting', 'shadow-'))) errors.push('lighting route: filename triggered shadow research');
+if (routeIn('Add a light blue inventory theme', tmpProject).includes(path.join('lighting', 'many-lights.md'))) errors.push('lighting route: color triggered many lights');
+const lightingOnce = `${routeSession}-lighting-once`;
+if (!runRoute('hooks/prompt-route.cjs', { session_id: lightingOnce, prompt: 'Investigate shadow atlas fragmentation' }).includes('shadow-atlas.md')) errors.push('lighting route: first atlas request missing');
+if (runRoute('hooks/prompt-route.cjs', { session_id: lightingOnce, prompt: 'Investigate shadow atlas fragmentation again' })) errors.push('lighting route: repeated atlas disclosure');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));

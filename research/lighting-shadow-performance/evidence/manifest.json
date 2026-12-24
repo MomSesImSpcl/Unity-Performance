@@ -1,0 +1,143 @@
+{
+  "unity": "6000.7.1f1",
+  "urp": "17.7.0",
+  "api": "Direct3D12",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "checksumConvention": "PNG raw bytes; UTF-8 text normalized to LF with final-newline state retained",
+  "viewedCaptures": 8,
+  "acceptedPlayerTimingBlocks": 0,
+  "files": [
+    {
+      "path": "evidence/build.txt",
+      "normalizedText": true,
+      "bytesHashed": 67,
+      "sha256": "9c313d7fc043251e0f80d6038b35f30a8179496051a23d7f1c5503c8f74e9e83"
+    },
+    {
+      "path": "evidence/main-hard-c1.png",
+      "normalizedText": false,
+      "bytesHashed": 18988,
+      "sha256": "24232ec28ed518769747d559ab8de77a5ca05c1d26244111527b8f13262709f5"
+    },
+    {
+      "path": "evidence/main-hard-c4.png",
+      "normalizedText": false,
+      "bytesHashed": 18880,
+      "sha256": "f35ff976bf5387c7e5a1b68474015785e34eaa29e7eb71b53da999a29fb818b0"
+    },
+    {
+      "path": "evidence/main-none.png",
+      "normalizedText": false,
+      "bytesHashed": 16860,
+      "sha256": "d4298dbb4f107dccbd66427a1abfaf8f685aebf9565fde45f4acd4a1da5ca1f7"
+    },
+    {
+      "path": "evidence/main-soft-high.png",
+      "normalizedText": false,
+      "bytesHashed": 20317,
+      "sha256": "f200563dff42fbe40213f6b65ee4318630052e1c41ffa10aca6789d9a97e2c52"
+    },
+    {
+      "path": "evidence/pixels.txt",
+      "normalizedText": true,
+      "bytesHashed": 199,
+      "sha256": "c2e6b3e9c806faa2515aaac8207c26113d40f65f92c314e78b54eed75e5733f8"
+    },
+    {
+      "path": "evidence/player-environment.txt",
+      "normalizedText": true,
+      "bytesHashed": 267,
+      "sha256": "4952091e9b0fc527b726031df27a14e982da8fc3b4c0473bdea0a704ae1b85e3"
+    },
+    {
+      "path": "evidence/point-hard.png",
+      "normalizedText": false,
+      "bytesHashed": 43820,
+      "sha256": "20f699caab9488fb02dec60697d81ddbb07981d4b8b9aa495b448f5f352e5aed"
+    },
+    {
+      "path": "evidence/point-none.png",
+      "normalizedText": false,
+      "bytesHashed": 41820,
+      "sha256": "4bff898592039a7e162ad1ed7fe4196973e441e23a54a0d0b067704300519185"
+    },
+    {
+      "path": "evidence/prepare.txt",
+      "normalizedText": true,
+      "bytesHashed": 89,
+      "sha256": "8aba670af8cda1dac4588a7a3b393fd85538664db84b33da200bb04b5920eb8e"
+    },
+    {
+      "path": "evidence/result.txt",
+      "normalizedText": true,
+      "bytesHashed": 232,
+      "sha256": "cc5d3089244fa8bff27d412931179996d3f4cb907694d7e0917d6f16dbb07844"
+    },
+    {
+      "path": "evidence/scalars.txt",
+      "normalizedText": true,
+      "bytesHashed": 36,
+      "sha256": "7ab3968abf0c15f6394ea157731ee87285f124e0124a3b433b94bd1360425380"
+    },
+    {
+      "path": "evidence/spot-hard.png",
+      "normalizedText": false,
+      "bytesHashed": 25154,
+      "sha256": "2c31c750d75b3d6d4bb219b234b408d51a4b640480b746c5ca56e448f2741644"
+    },
+    {
+      "path": "evidence/spot-none.png",
+      "normalizedText": false,
+      "bytesHashed": 24932,
+      "sha256": "4a9915437b3e22e06ac5bd044e70d22b230ba59f542f283c9afd2a35e65063a9"
+    },
+    {
+      "path": "evidence/timing-diagnostic.txt",
+      "normalizedText": true,
+      "bytesHashed": 528,
+      "sha256": "d288dc80f62264cf674963be95a1a58e9e8a2dad99bcc413bc39986e2989ea5e"
+    },
+    {
+      "path": "validation/LightingBench.cs",
+      "normalizedText": true,
+      "bytesHashed": 14407,
+      "sha256": "9d6137e01f4ffbc694de85dd2507945a7401b1e89e3e0e46c2e49e9906ed6d5a"
+    },
+    {
+      "path": "validation/LightingNativeChecks.cs",
+      "normalizedText": true,
+      "bytesHashed": 6745,
+      "sha256": "ff038c6da9483e10e051cf336f2266db44ee8d1f00a9fb909a5475eeee3bd9d8"
+    },
+    {
+      "path": "validation/LightingProbeBootstrap.cs",
+      "normalizedText": true,
+      "bytesHashed": 5253,
+      "sha256": "226fdb4d46ab89666dbc55f71e0845d081078de5d3ba981362ac798becc5146a"
+    },
+    {
+      "path": "validation/LightingScalar.compute",
+      "normalizedText": true,
+      "bytesHashed": 1013,
+      "sha256": "86afa9635415f7a723563f8315afb39c0bd8b108bdfad750cfd16447a3b1b141"
+    },
+    {
+      "path": "validation/README.md",
+      "normalizedText": true,
+      "bytesHashed": 2719,
+      "sha256": "d052f6d2160938557a312ddabe0ef1c3457af67a9002e3a1e0e624e686195606"
+    },
+    {
+      "path": "validation/check-evidence.cjs",
+      "normalizedText": true,
+      "bytesHashed": 3086,
+      "sha256": "aac5b9312baa91b5e80397cf41fe7943e625142a3e1c060674eaa78a32c9fea3"
+    },
+    {
+      "path": "validation/prepare-project.cjs",
+      "normalizedText": true,
+      "bytesHashed": 1291,
+      "sha256": "6e01adaa9cf8e01e4a98d8e91a5088d03edd267141b5c3be735135e55f934e92"
+    }
+  ]
+}

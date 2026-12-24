@@ -2,6 +2,8 @@
 
 Light cost basics and sprite batching: [2D rendering and lights](2d-rendering.md).
 
+Lighting-specific geometry/attachment trade-offs: [2D lighting cost](../lighting/lighting-2d-cost.md).
+
 - **[2D]** **Light batches**: sorting layers share one light texture and one shadow texture only when they need exactly the same lights. Align the **Target Sorting Layers** of the lights and of the Shadow Caster 2D components to merge batches; the **Light Batching Debugger** lists what differs. A light texture exists per blend style per group of sorting layers: use one or two blend styles.
 - **[2D]** **Normal maps** add a depth pre-pass per layer batch into a full-size render texture, so their cost grows with the batch count.
 - **[2D]** A **shadow caster** is drawn once per 2D light that lights it. **Use Rendering Layers** (URP asset) for 2D lights can slightly reduce GPU performance.

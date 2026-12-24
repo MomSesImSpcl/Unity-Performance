@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  457 topic files (median 2.97 KB), one technique or rule each, under
+  547 topic files (median 2.85 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -61,6 +61,14 @@ and a warning when the project is on a Unity version the rules do not target.
   [Package overrides](#package-overrides-optional)).
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
+
+Lighting and shadow performance now has [26 additional compact topics](knowledge/lighting/INDEX.md):
+rendering paths and assignment, many-light budgets, atlas/cascade/caster/filter/cache
+decisions, approximations, GI/lightmap/probe residency, hardware and diagnosis.
+[Research, source scopes and native evidence](research/lighting-shadow-performance/README.md)
+separate exposed Unity 6.7 controls from custom-renderer research. Native shadow/scalar
+checks passed; the hidden Player returned no usable GPU timings, so new performance
+rankings remain unmeasured. Existing verified measurements are retained.
 
 ## Skills
 

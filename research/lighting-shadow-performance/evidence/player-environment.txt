@@ -1,0 +1,15 @@
+Unity=6000.7.1f1
+URP=17.7.0
+Backend=CoreCLR Development
+GPU=NVIDIA GeForce GTX 1080 Ti
+CPU=Intel(R) Core(TM) i7-5930K CPU @ 3.50GHz
+API=Direct3D12
+Resolution=1280x720
+Color=Linear
+MSAA=1
+VSync=0
+Warmup=120
+Samples=240
+Casters=256
+DrawCounter=True
+TriangleCounter=True

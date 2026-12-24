@@ -1,5 +1,26 @@
 # Skill structure migration
 
+## Lighting and shadow performance expansion
+
+- 2.21.0: extend the existing lighting category with 26 independently retrievable topics
+  for Unity 6000.7.1f1 / URP 17.7.0. Paths/assignment/cookies, many-light scenes and budgets,
+  atlas/cascade/bias/caster/filter/cache decisions, approximations, lightmap/bake/probe/GI/
+  reflection costs, hardware, 2D and diagnosis. No new category or budget increase.
+- Refine atlas overflow (scaling, minimum resolution and whole-light removal), Forward's
+  additional-light mode qualification and mixed-lighting cost conditions. Existing Surface
+  Cache GI/probe measurements remain unchanged. Setup and 2D pages link to performance topics.
+- Narrow hook routing covers the ten completion examples, unrelated programming/color
+  cases and per-session deduplication; Codex's performance skill gains explicit discovery.
+- [Research](research/lighting-shadow-performance/README.md) records exact brief coverage,
+  82 supplied URLs, additional references and six pinned code studies, with review limits.
+  Custom GPU algorithms and experimental shadows/GI remain distinct from stock Unity controls.
+- Four-path CoreCLR Development player compiled. Hidden runs yielded no usable GPU/render
+  timings or captures; no benchmark ratios/rankings accepted. Explicit off-screen main/point/
+  spot checks, eight viewed captures and eight original GPU scalar checks passed. Mobile/XR,
+  production custom algorithms and unexecuted benchmark procedures are explicitly limited.
+- README count/median recomputed across all 547 topics, including particle authoring.
+  Pending shader/post-authoring branches are inspected separately, not silently imported.
+
 ## Thirty-fourth follow-up: ObjectPool limit
 
 - 2.18.1: the core rule on `ObjectPool<T>` now says that `maxSize` caps idle objects only. Active objects are not

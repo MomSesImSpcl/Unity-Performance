@@ -10,6 +10,7 @@ Knowledge lives in small topic files behind a two-level index. Read [the knowled
 ## Choose the task
 
 - **Focused explanation or technique question:** read only the matching topic. Add [runtime compatibility](../../knowledge/compiler-runtime/runtime-compatibility.md) when the answer depends on runtime or compiler support.
+- **Lighting/shadow performance:** use the [lighting index](../../knowledge/lighting/INDEX.md) and only the matching path, assignment, caster/atlas/filter, residency or diagnosis topic. Separate exposed Unity settings from custom-renderer research; retain existing measurements and distinguish source/math/compile/visual checks from target Player timings. [Native scope and unmeasured paths](../../research/lighting-shadow-performance/benchmarks.md).
 - **Symptom diagnosis, device acceptance, live incidents, or review/optimization of project code:** follow the matching workflow: [symptom diagnosis](../../knowledge/workflows/diagnosis.md), [device acceptance or live incidents](../../knowledge/workflows/device-acceptance.md), or [performance review](../../knowledge/workflows/perf-review.md) for project code (scale the report to the target as its execution rules require).
 
 Conceptual answers do not constitute project findings or acceptance. Do not initiate a project review for a conceptual question. Once making project-specific findings, proposing code changes or claiming a path is clean, apply the full relevant evidence, validation and reporting rules of the matching workflow.

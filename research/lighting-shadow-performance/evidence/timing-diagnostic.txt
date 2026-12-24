@@ -1,0 +1,10 @@
+player-instrumented.log
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+LIGHTING_TIMING_DIAGNOSTIC latest=1 stamp=10472496092154 cpu=0.1813 render=0 gpu=0 counters=True,True,True valuesNs=174900,0,0
+LIGHTING_TIMING_TIMEOUT
+
+player-windowed-instrumented.log
+GfxDevice: creating device client; kGfxThreadingModeSplitJobs
+LIGHTING_TIMING_DIAGNOSTIC latest=1 stamp=10473364411557 cpu=0.4209 render=0 gpu=0 counters=True,True,True valuesNs=624600,0,0
+LIGHTING_TIMING_TIMEOUT
+No accepted lighting-performance samples.
