@@ -373,7 +373,8 @@ public static class ShaderPreview
         public void Build(Material material, Shape shape)
         {
             _material = material;
-            _cell = Own(new RenderTexture(CellSize, CellSize, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+            // URP gives its color buffer the format of this texture: with ARGB32, light above 1 is lost before tone mapping.
+            _cell = Own(new RenderTexture(CellSize, CellSize, 32, RenderTextureFormat.ARGBHalf)
             {
                 antiAliasing = 4
             });
@@ -434,9 +435,12 @@ public static class ShaderPreview
         private void CopyCell(Texture2D sheet, int x, int y)
         {
             RenderTexture previous = RenderTexture.active;
-            RenderTexture.active = _cell;
+            RenderTexture display = RenderTexture.GetTemporary(CellSize, CellSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Graphics.Blit(_cell, display);
+            RenderTexture.active = display;
             sheet.ReadPixels(new Rect(0f, 0f, CellSize, CellSize), x, y, false);
             RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(display);
         }
 
         /// <summary>Adds <see cref="_timePasses"/> to the renderer of <see cref="_camera"/>.</summary>

@@ -2,6 +2,11 @@
 // Replace: EffectVertex and EffectClip (every pass calls them, so shadows and depth follow the shape) and the lines
 // marked EFFECT in ForwardFragment.
 // Needs: ShaderNoise.hlsl in the same folder. Property names match URP Lit, so its textures survive a shader switch.
+// Both sides visible (leaf, cloth, inside of a dissolved shell): "Cull Off" below the SubShader Tags. Back faces need a
+// turned normal: fragment input "FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC", normal *= IS_FRONT_VFACE(face, 1, -1).
+// Water, glass (paints the bent background itself): Queue Transparent, isSurfaceTypeTransparent true, Cast Shadows Off.
+// Real alpha, in addition: in ForwardLit "Blend One OneMinusSrcAlpha" and "ZWrite Off", useAlphaPremultiply true, set
+// surface.alpha and return it in place of the 1.
 Shader "Templates/UrpLit"
 {
     Properties

@@ -1,11 +1,11 @@
 # How to read the recipes
 
-Unity 6.7 / Shader Graph and URP 17.7. Open when a name, unit or value in a recipe is unclear.
+Unity 6.7 / Shader Graph and URP 17.7. Open when a name or unit is unclear.
 
 **Use a recipe like this**
 1. Take the start it names: a sample graph, a graph template or a file of the [templates](../shader-authoring/templates.md).
-2. Paste the code where the template says "replace" and pass `_Time.y` as `t`. Arrays go into `UnityPerMaterial` too. In a graph: Custom Function node, Type File, same inputs and outputs. [Sub graphs and functions](../shader-authoring/subgraphs-functions.md).
-3. Keep the start values for the first picture. Render, look, change one value at a time. [Render, look, fix](../shader-authoring/validation.md).
+2. Replace the marked function of the template: loose lines go inside it, functions above it; `t` is `_Time.y`. Arrays: also in `UnityPerMaterial`. In a graph: Custom Function node, Type File, same inputs and outputs. [Sub graphs and functions](../shader-authoring/subgraphs-functions.md).
+3. Keep the start values for the first picture, then change one at a time. [Render, look, fix](../shader-authoring/validation.md).
 
 | Name | Meaning |
 | --- | --- |
