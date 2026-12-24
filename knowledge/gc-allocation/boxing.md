@@ -31,6 +31,4 @@ A struct without its own `Equals`/`GetHashCode` used as a key (`Dictionary`, `Ha
 
 In `Dictionary` a struct key without `IEquatable<T>` boxes the argument per hash-matching entry (hashing bypasses the comparer); a key with only `Equals(object)` boxes per compared entry.
 
-### Generic value cast to an interface
-
-`value is IFoo f` or `(IFoo)(object)value` (IL `box !T`, then `isinst` or `castclass`) allocates on every call on Mono and IL2CPP, even when `T` is a struct (a struct-functor LINQ library: 32-64 B and 99-226 ns per element). Call through a constrained type parameter instead (`where TFunc : struct, IFunc<T>`): no box. `if (typeof(T) == typeof(int)) { int v = (int)(object)value; }` is folded and does not box.
+Generic value casts to an interface (`value is IFoo f`): [extension methods on hot paths](extension-methods-hot-paths.md).

@@ -235,13 +235,13 @@ if (!start.includes('find_helper') || start.includes('com.example')) errors.push
 for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
 // Project profile: backends set per platform, packages, and a warning when the Unity version is not the rules' target.
 if (!start.includes('Unity unknown; scripting backend at each platform default; no Burst or Entities')) errors.push('session-start: wrong profile for an empty project');
-fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.7.1f1\n');
+fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.11f1\n');
 fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectSettings.asset'), 'PlayerSettings:\n  scriptingBackend:\n    Android: 1\n    Standalone: 0\n  il2cppCompilerConfiguration: {}\n');
 fs.writeFileSync(path.join(promoProject, 'Packages', 'packages-lock.json'), '{ "dependencies": { "com.unity.burst": {} } }');
-/** The session-start message for a 6.7 project with backends set and Burst. */
+/** The session-start message for a 6.6 project (not the target) with backends set and Burst. */
 const profiled = runStart(promoProject);
-if (!profiled.includes('Unity 6000.7.1f1; scripting backend set for Android: IL2CPP, Standalone: Mono') || !profiled.includes('Burst installed') || !profiled.includes('not verified')) errors.push('session-start: wrong profile for a 6.7 project');
-fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), `m_EditorVersion: ${manifests['plugin.config.json'].unity.version}.11f1\n`);
+if (!profiled.includes('Unity 6000.6.11f1; scripting backend set for Android: IL2CPP, Standalone: Mono') || !profiled.includes('Burst installed') || !profiled.includes('not verified')) errors.push('session-start: wrong profile for a 6.6 project');
+fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), `m_EditorVersion: ${manifests['plugin.config.json'].unity.version}.1f1\n`);
 if (runStart(promoProject).includes('not verified')) errors.push('session-start: version warning on the target version');
 fs.rmSync(path.join(promoProject, 'Packages', 'packages-lock.json'));
 if (!runStart(promoProject, userOn).includes('com.example.utilities is not installed in this project')) errors.push('session-start: no setup suggestion for a missing package');
@@ -314,10 +314,45 @@ if (!anim.includes('animation-animator-setup.md') || anim.includes('shaders-')) 
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add another animation clip' })) errors.push('prompt-route: repeated an area in one session');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Fix the null reference in Checkout.cs' })) errors.push('prompt-route: reacted to an unrelated request');
 if (runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add a quest log to the save system' }).includes('platforms/xr')) errors.push('prompt-route: a game quest opened XR topics');
+for (const [i, prompt] of ['Implement an efficient mobile bloom effect', 'Create a bandwidth-efficient background blur', 'Choose an appropriate format for an HDR intermediate', 'Optimize a temporal effect without excessive ghosting'].entries())
+  if (!runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-postfx${i}`, prompt }).includes('postfx-review-checklist.md')) errors.push(`prompt-route: no post-processing topics for "${prompt}"`);
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Add footstep sounds' }).includes('audio-profiler-memory.md')) errors.push('prompt-route: no audio topics for a sound request');
 if (!runRoute('hooks/prompt-route.cjs', { session_id: routeSession, prompt: 'Replace Guid with something faster for item IDs' }).includes('library-selection-more.md')) errors.push('prompt-route: no library topic for a Guid request');
 if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/FX/Hit.vfx' } }).includes('vfx-authoring.md')) errors.push('asset-route: no VFX topic for a .vfx edit');
+if (!runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/Sim/Sort.compute' } }).includes('compute-dispatch.md')) errors.push('asset-route: no compute topic for a .compute edit');
 if (runRoute('hooks/asset-route.cjs', { session_id: routeSession, tool_input: { file_path: 'Assets/A.cs' } })) errors.push('asset-route: reacted to a .cs file');
+// Requests to create a visual effect reach the particle indexes, in everyday words too; the agent picks the pages.
+/** Requests that must name the particle indexes. */
+const effectPrompts = [
+  'Create a stylized magical fireball with a spiral trail for a mobile URP game',
+  'Create an effect without external textures',
+  'Make it snow in my level',
+  'Add dust when the character lands',
+  'The sword needs a cool swoosh when the player attacks',
+  'Coins should fly to the score display when I collect them',
+  'The explosion looks too small and flat',
+  'Particles show up as squares',
+];
+for (const prompt of effectPrompts) {
+  const context = runRoute('hooks/prompt-route.cjs', { prompt });
+  for (const c of ['particle-recipes', 'particle-techniques', 'particle-authoring']) if (!context.includes(path.join(c, 'INDEX.md'))) errors.push(`effect routing: no ${c} index for ${prompt}`);
+}
+/** Programming requests with effect words that must stay silent. */
+const nonEffectPrompts = [
+  'Fix the explosion damage calculation in Grenade.cs',
+  'Implement a web portal with user authentication',
+  'Optimize cloud save and memory streams',
+  'Add a waterfall chart to the analytics dashboard',
+  'Create an enum for lightning damage',
+  'Make this job Burst compatible',
+];
+for (const prompt of nonEffectPrompts) if (/particle-(?:authoring|recipes|techniques)[\\/]/.test(runRoute('hooks/prompt-route.cjs', { prompt }))) errors.push(`effect routing: reacted to unrelated programming: ${prompt}`);
+/** Recipe identity, evidence conventions and construction details stay discoverable. */
+const recipeFolder = path.join(K, 'particle-recipes');
+for (const file of (fs.existsSync(recipeFolder) ? fs.readdirSync(recipeFolder) : []).filter(f => !['INDEX.md', 'reading-recipes.md'].includes(f))) {
+  const text = read(path.join(recipeFolder, file));
+  if (!/^ID: fx\.[a-z0-9-]+\./m.test(text) || !text.includes('[Conventions](reading-recipes.md)') || !text.includes('Sources:')) errors.push(`particle recipe: missing identity, conventions or sources: ${file}`);
+}
 /** The authoring areas module. */
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
@@ -334,6 +369,96 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+/** Requests for a look or a screen effect, in technical and in everyday words; each must open the recipe index and no performance review. */
+const lookRequests = [
+  'Create a dark fantasy post-processing profile',
+  'Create a smooth transition between two environments',
+  'Create a custom Volume-controlled fullscreen effect',
+  'Set up SSAO and lens flares',
+  'make it look moodier',
+  'the colours are washed out',
+  'give the scene a warm sunset feeling',
+  'blur the background when the inventory is open',
+  'the screen edges should go red when I have little life left',
+  'Make my game look like an old tube TV',
+];
+for (const prompt of lookRequests) {
+  const result = routeIn(prompt, tmpProject);
+  if (!result.includes(path.join('post-processing-recipes', 'INDEX.md'))) errors.push(`look route: no recipe index for "${prompt}"`);
+  if (result.includes('postfx-review-checklist.md')) errors.push(`look route: performance review opened for "${prompt}"`);
+}
+for (const prompt of ['Fix the null reference in Checkout.cs', 'Add a fantasy item to the inventory', 'Add a volume slider for the music', 'Make this class look like the others']) {
+  if (routeIn(prompt, tmpProject).includes('post-processing')) errors.push(`look route: opened for "${prompt}"`);
+}
+if (!routeIn('The game lags with bloom on', tmpProject).includes('postfx-review-checklist.md')) errors.push('look route: a slow effect must open the performance review');
+// Look pages and shader pages share everyday words: one request opens one side, the picture as a whole or an object.
+for (const [prompt, side] of [['make the whole game look more colorful', 'post-processing-recipes'], ['write a full screen shader that makes the edges freeze', 'post-processing-recipes'],
+  ['make the trees in my game look better', 'shader-recipes'], ['give the sword a neon look', 'shader-recipes'], ['make the water look better', 'shader-recipes']]) {
+  const result = routeIn(prompt, tmpProject);
+  const other = side === 'shader-recipes' ? 'post-processing-' : 'shader-';
+  if (!result.includes(side) || result.includes(path.join('knowledge', other))) errors.push(`look or shader route: "${prompt}" must open ${side} only`);
+}
+// Representative creation requests exercise actual hooks and reject unrelated family expansion.
+/** Creation prompt, required topic and optional extra required topic. */
+const shaderCreationCases = [
+  ['Create a holographic trading card', 'shader-recipes/card-foil.md'],
+  ['Create a legendary animated card border', 'shader-recipes/card-borders.md'],
+  ['Create a burning card dissolve', 'shader-recipes/card-transitions.md'],
+  ['Create a 2D sprite outline compatible with sprite atlases', 'shader-recipes/sprite-outlines.md'],
+  ['Create a sprite hit-flash shader', 'shader-recipes/sprite-color.md'],
+  ['Create a pixel-perfect palette swapping shader', 'shader-recipes/sprite-color.md'],
+  ['Create a UGUI progress bar with rounded corners', 'shader-recipes/ui-meters.md'],
+  ['Create an animated UI button highlight', 'shader-recipes/ui-controls.md'],
+  ['Create a physically plausible brushed metal', 'shader-recipes/metals.md'],
+  ['Create a stylized water shader', 'shader-recipes/water.md'],
+  ['Create a transparent refractive crystal', 'shader-recipes/gems-ice.md'],
+  ['Create a magical portal', 'shader-recipes/portals-runes.md'],
+  ['Create an animated energy shield', 'shader-recipes/energy.md'],
+  ['Create a soft particle shader', 'shader-recipes/particle-trails.md'],
+  ['Create a custom toon lighting model', 'shader-recipes/toon.md'],
+  ['Create an interactive grass shader', 'shader-recipes/vegetation.md'],
+  ['Create an animated procedural sky', 'shader-recipes/sky-atmosphere.md'],
+  ['Create a full-screen edge detection effect', 'shader-recipes/outlines-selection.md'],
+  ['Create a procedural texture using a compute shader', 'shader-authoring/compute.md'],
+  ['Create a shader supporting multiple quality levels', 'shader-authoring/workflow.md'],
+  ['Create a glowing animated sword for a mobile URP game', 'shader-recipes/energy.md'],
+  // Everyday wording without the word "shader".
+  ['make the water look better', 'shader-recipes/water.md', 'shader-recipes/INDEX.md'],
+  ['add foam where the water meets the shore', 'shader-recipes/water.md'],
+  ['make a lava river', 'shader-recipes/liquids.md'],
+  ['give the character a toon look', 'shader-recipes/toon.md'],
+  ['add an outline to the selected enemy', 'shader-recipes/outlines-selection.md'],
+  ['make my trading cards shiny like a rare card when you tilt them', 'shader-recipes/card-foil.md'],
+  ['when a card gets destroyed it should burn away from the bottom', 'shader-recipes/dissolve-burning.md', 'shader-recipes/card-transitions.md'],
+  ['enemies should blink white for a moment when they get hit', 'shader-recipes/sprite-color.md'],
+  ['the ability icon needs a cooldown overlay that sweeps around', 'shader-recipes/ui-meters.md'],
+  ['cards should tilt when I hover them', 'shader-recipes/card-tilt-interaction.md'],
+  ['make the title text glow gold', 'shader-recipes/text-effects.md'],
+  ['make the play button shimmer every few seconds', 'shader-recipes/ui-controls.md'],
+  ['the robot armor should look like real scratched steel', 'shader-recipes/metals.md'],
+  ['I want see-through crystals that bend what is behind them', 'shader-recipes/gems-ice.md'],
+  ['build a swirling gateway the player can step into', 'shader-recipes/portals-runes.md'],
+  ['add a bubble shield around the ship that ripples where bullets hit', 'shader-recipes/energy.md'],
+  ['the smoke has hard lines where it touches the ground, fix that', 'shader-techniques/depth.md'],
+  ['grass should bend away when the player walks through it', 'shader-recipes/vegetation.md'],
+  ['I want a sky with moving clouds that goes from day to night', 'shader-recipes/sky-atmosphere.md'],
+  ['draw black ink lines around everything on screen', 'shader-recipes/outlines-selection.md'],
+  ['the character should fade in as a flickering blue hologram', 'shader-recipes/hologram-cloak.md'],
+];
+for (const [prompt, ...required] of shaderCreationCases) {
+  const result = routeIn(prompt, tmpProject);
+  for (const topic of required) if (!result.includes(path.join(...topic.split('/')))) errors.push(`shader creation route: ${prompt} missing ${topic}`);
+  if (/sword/.test(prompt)) for (const topic of ['terrain-weather.md', 'skin-eyes-hair.md', 'ui-controls.md', 'sky-atmosphere.md']) if (result.includes(topic)) errors.push(`shader creation route: sword opened unrelated ${topic}`);
+}
+/** Requests that use the same nouns for code, data or documents. */
+const notShaderCases = ['Fix the null reference in Checkout.cs', 'Shuffle the card deck and save its order', 'Rename the Portal class to Gateway in all scripts',
+  'The glass bottle prefab has the wrong pivot, fix it', 'Add an outline of the quest system to the design doc', 'Write a unit test for the shield cooldown timer',
+  'Add a gold currency counter to the save file', 'Save the water level of the tank between scenes', 'UI button navigation is broken with the gamepad, fix the selection order'];
+for (const prompt of notShaderCases) if (routeIn(prompt, tmpProject).includes('shader-')) errors.push(`shader creation route: unrelated request opened shader knowledge: ${prompt}`);
+/** Fresh shader-only session checks once-per-session disclosure. */
+const shaderRouteSession = `${routeSession}-shader-once`;
+if (!runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Create a holographic trading card' }).includes('card-foil.md')) errors.push('shader creation route: first foil request missing');
+if (runRoute('hooks/prompt-route.cjs', { session_id: shaderRouteSession, prompt: 'Adjust the holographic trading card' })) errors.push('shader creation route: foil family repeated in one session');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
 if (routeIn('Add rebinding to the input actions', tmpProject).includes('Project overrides')) errors.push('prompt-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-perf'));

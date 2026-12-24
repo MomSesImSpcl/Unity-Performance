@@ -43,7 +43,7 @@ For each dimension, ask yourself "did I bring all of my knowledge to bear at thi
 
 **Parallelism and pushing work down**: for large volumes of homogeneous computation (pathfinding, batched raycasts, procedural generation, large unit counts), proactively recommend Job System + Burst + NativeArray, and don't be afraid to recommend ECS where it fits.
 
-**Frontier and ecosystem**: community-proven zero-allocation and high-performance libraries (UniTask, ZString, ZLinq, MemoryPack, LitMotion, and newer options) should be introduced proactively where they fit, with the selection rationale stated. Each has its own version, IL2CPP/AOT and C# version conditions: check them in the [library selection table](../zero-gc/library-selection.md) before recommending one.
+**Frontier and ecosystem**: community-proven zero-allocation and high-performance libraries (one measured pick per job: UniTask, LinqGen, MemoryPack, R3, PrimeTween, VContainer, and newer options) should be introduced proactively where they fit, with the selection rationale stated. Each has its own version, IL2CPP/AOT and C# version conditions: check them in the [library selection table](../zero-gc/library-selection.md) before recommending one.
 
 If the user asked only about A but you can see significant opportunities in dimensions B and C in the code, you must raise those too, labeled as proactive findings and kept distinct from what was asked.
 

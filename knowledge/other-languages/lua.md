@@ -7,3 +7,4 @@
 5. **[DEFAULT] Hoist frequently accessed library functions and table fields into locals** (`local sqrt = math.sqrt`), and lift multi-level lookups (`a.b.c.d`) out of hot loops.
 6. **[DEFAULT] Hot-update discipline**: a hot-updatable module must not hand out copies of function references at load time for others to hold long-term (old references don't update after a hot patch) — cross-module calls go through the `M.func()` table-lookup form. Separate module-level state from logic so a hot update swaps only the logic table while the state table is retained and migrated.
 7. Error handling: at the boundaries (network callbacks, UI event entry points) use a uniform `pcall` / `xpcall` + traceback report; don't nest pcall through the inner logic (it swallows errors and allocates). Pre-build `error` context strings on cold paths.
+8. Which engine to embed: [embedded scripting engines](embedded-scripting.md).

@@ -6,7 +6,7 @@
 4. Strings: any concatenation, interpolation, or ToString? Does the logging have `[Conditional]`?
 5. Boxing: does a value type go through object / an interface / a non-generic API?
 6. Are all return paths for pooled objects covered? Does the exception path (try/finally) return too? Are reference fields cleared?
-7. New async points: will they most often complete synchronously? Is it UniTask/Awaitable or Task?
+7. New async points: will they most often complete synchronously? Is it UniTask (`Awaitable` only where its idle-cost or allocation edge decides) rather than Task?
 8. Event subscription: any runtime `+=` with an anonymous method? Is unsubscription symmetric?
 9. Third-party calls: is this SDK function clean in the Profiler (checking once is enough — record it)?
 10. Guardrails: where is the allocation assertion or Analyzer coverage for this change?

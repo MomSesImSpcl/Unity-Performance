@@ -26,7 +26,7 @@ Capacity, bounds, events, SDF collisions: [Particles and VFX](particles-vfx.md),
 
 ## Platform limits
 
-- Compute shaders needed: Metal (macOS, iOS), Vulkan or GLES3 (Linux, Windows). Android: only a subset of high-end devices, URP only. In URP, VFX Graph does not support gamma color space.
+- Compute shaders needed: Metal (macOS, iOS), Vulkan (Linux, Windows); VFX Graph 17.7 does not support OpenGL ES. Android: only a subset of high-end devices, URP only. In URP, VFX Graph does not support gamma color space.
 - **[HDRP]** Ray tracing works with quad, triangle and octagon outputs, not mesh or strip outputs.
 
-Sources: https://unity.com/resources/creating-advanced-vfx-unity6 (p11, p13, p30, p69, p83-p84, p92, p109, p112, p139-p145, p149-p150, p162-p163)
+Sources: https://unity.com/resources/creating-advanced-vfx-unity6 (p11, p13, p30, p69, p83-p84, p92, p109, p112, p139-p145, p149-p150, p162-p163), https://docs.unity3d.com/Packages/com.unity.visualeffectgraph@17.7/manual/System-Requirements.html

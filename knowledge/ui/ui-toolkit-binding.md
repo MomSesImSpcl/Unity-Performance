@@ -2,25 +2,37 @@
 
 ## MVP: a presenter updates the UI on change
 
-A presenter MonoBehaviour references the `UIDocument` and the model (a ScriptableObject) through serialized fields, queries elements once, and redraws only when the model raises its event:
+A presenter MonoBehaviour references the `PanelRenderer` (the runtime UI component; UI Document still works but sits under Component > UI Toolkit > Legacy) and the model (a ScriptableObject) through serialized fields, queries elements once, and redraws only when the model raises its event. The root is not ready in `Awake` or `OnEnable`: register the versioned reload callback in `Awake`. Disabling the Panel Renderer keeps its elements (not rendered, no input or events) and re-enabling reuses them without a new version, so set up once per version:
 
 ```csharp
 public sealed class HealthPresenter : MonoBehaviour
 {
-    [SerializeField] private UIDocument _document;
+    [SerializeField] private PanelRenderer _panel;
     [SerializeField] private HealthModel _model;
     private ProgressBar _bar;
+    private int _version = -1;
 
-    private void OnEnable()
+    // The root is not ready in Awake or OnEnable: set up in the reload callback.
+    private void Awake() => _panel.RegisterUIReloadCallback(OnUIReload);
+
+    private void OnDestroy() => _panel.UnregisterUIReloadCallback(OnUIReload);
+
+    private void OnUIReload(PanelRenderer panel, VisualElement root, int version)
     {
-        _bar = _document.rootVisualElement.Q<ProgressBar>("health-bar"); // Query once, never per frame.
-        _model.HealthChanged += UpdateUI;
+        if (version == _version) return; // Same tree as before: already set up.
+        _version = version;
+        _bar = root.Q<ProgressBar>("health-bar"); // Query once, never per frame.
         UpdateUI();
     }
 
+    private void OnEnable() => _model.HealthChanged += UpdateUI;
+
     private void OnDisable() => _model.HealthChanged -= UpdateUI;
 
-    private void UpdateUI() => _bar.value = _model.CurrentHealth;
+    private void UpdateUI()
+    {
+        if (_bar != null) _bar.value = _model.CurrentHealth;
+    }
 }
 ```
 
@@ -44,15 +56,7 @@ Bind in code when the target is an inner part UI Builder cannot select (a Progre
 
 - Shared converters: build a `ConverterGroup`, `AddConverter` per output type, and `ConverterGroups.RegisterConverterGroup` it from a static method marked `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` for players, plus `[UnityEditor.InitializeOnLoadMethod]` behind `#if UNITY_EDITOR` so UI Builder sees it.
 
-## Binding cost
-
-- Mark bound properties `[CreateProperty]` and the source type `[GeneratePropertyBag]`: generated property bags avoid reflection.
-- Bindings update every frame by default. Implement `INotifyBindablePropertyChanged` (raise `propertyChanged` from the setter) and `IDataSourceViewHashProvider` (`GetViewHashCode` returns a value that changes only when the data does) so `BindingUpdateTrigger.OnSourceChanged` can skip unchanged frames; `EveryUpdate` ignores them. Check each binding's `updateTrigger`.
-- Bindable members: `[SerializeField, DontCreateProperty]` backing field plus a `[CreateProperty]` property. Otherwise reflection builds the property bag on first access.
-- `dataSource` is an `object`: a struct source boxes on each conversion. Measure before choosing structs.
-- Converters: no allocations in the delegate; precompute plain conversions (a formatted percentage) as source properties; converters only for UI-only transforms.
-- `BindingMode.ToTargetOnce` for values that never change. `updateTrigger = BindingUpdateTrigger.WhenDirty` plus `MarkDirty()` for rare changes.
-- Don't bind static or event-driven elements: assign the value directly. Define a binding in UXML or C#, never both.
+Binding cost (property bags, paths, update triggers, converters): [binding cost](ui-toolkit-binding-cost.md).
 
 ## Setup
 

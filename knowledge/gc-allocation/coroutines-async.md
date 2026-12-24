@@ -5,15 +5,14 @@
 // ✓ Cache it: var wait = new WaitForSeconds(0.1f); while(true){ yield return wait; }
 // The same goes for yield return 0 and new WaitForEndOfFrame(); yield return null allocates nothing
 
-// Frontier options (a project convention: pick one as the default; a coroutine may still
-// yield return an Awaitable, but not an Awaitable<T>):
-// Unity 6+: Awaitable — officially pooled async/await replacing coroutines, with
-//           Awaitable.BackgroundThreadAsync() (not pooled) to move coarse work to a
-//           background thread and Awaitable.MainThreadAsync() to return to the main thread
-// Unity 2018.4+, universal: UniTask (Cysharp) — async/await, 0 B when awaited, driven by the
-//           PlayerLoop, with the most mature ecosystem
-// Both add what coroutines lack, return values and exception propagation; per-frame
-// waits are not cheaper than a coroutine's
+// The async pick: UniTask (Cysharp, Unity 2018.4+): 0 B when awaited, PlayerLoop-driven,
+// 25-36x faster than Awaitable per synchronous completion, 3x per suspend-resume (6.7 players).
+// Awaitable (Unity 6+, pooled) only where it decides: no idle per-frame cost, fewer bytes per
+//           dropped result, 0 B per same-frame resume on IL2CPP; BackgroundThreadAsync()
+//           (not pooled) and MainThreadAsync() switch threads. A coroutine may yield return
+//           an Awaitable, but not an Awaitable<T>.
+// Both add what coroutines lack, return values and exception propagation; per frame,
+// UniTask.Yield costs less than a coroutine's yield, Awaitable.NextFrameAsync more
 ```
 
 Costs in 6.6, per await or call:

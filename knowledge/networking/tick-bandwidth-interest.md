@@ -5,6 +5,7 @@ Library-agnostic. Packet encoding and 0 B send/receive: [serialization and netwo
 ### Tick rate
 
 - **Server tick rate** (state updates per second), **client send/update rate** (how often data is exchanged) and **client frame rate** are separate settings with separate purposes; they do not need to match. Don't tie the simulation tick to the render frame.
+- **Pacing a dedicated server's loop**: `Application.targetFrameRate` (60 gave 59.7 updates per second on IL2CPP and CoreCLR; Windows server players, 6000.7.1f1). [LogicLooper](https://github.com/Cysharp/LogicLooper) 1.7.0 (MIT; 56.6 / 60.6) only for several independent loops off the main thread; pass each the measured elapsed time, its ticks are no clock.
 - **[DEFAULT] Tick rate by genre**: fast FPS ≥60 Hz, RTS ~30 Hz, large-scale MMO/strategy ~10 Hz (more concurrent players). A higher rate improves responsiveness at the cost of server CPU and bandwidth; pick the lowest rate the design tolerates.
 
 ### Latency budget (round-trip time, RTT)

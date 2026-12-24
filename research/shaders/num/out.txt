@@ -1,0 +1,127 @@
+== 1. Unity FastACos / FastASin (Common.hlsl), input [-1,1] ==
+ [f32] n=200003
+  Unity FastACos                     maxabs 8.183e-04 @x=0.17255      maxrel 6.262e-04 @x=0.76535    formatfloor 1.2e-07
+  Unity FastASin                     maxabs 8.182e-04 @x=-0.17255     maxrel 1.092e-02 @x=-0.00266   formatfloor 6.0e-08
+  Lagarde/Eberly P1 acos (12 FR)     maxabs 9.013e-03 @x=0.36114      maxrel 7.837e-03 @x=0.46314    formatfloor 1.2e-07
+  Lagarde/Eberly P3 acos (16 FR)     maxabs 8.805e-05 @x=0.10077      maxrel 6.497e-05 @x=0.87179    formatfloor 1.2e-07
+  Drobot acosFast4 (A&S 4.4.45)      maxabs 6.766e-05 @x=-2e-05       maxrel 4.774e-05 @x=0.99999    formatfloor 1.2e-07
+ [f16] n=30721
+  Unity FastACos                     maxabs 2.646e-03 @x=-0.464111    maxrel 1.910e-03 @x=0.804199   formatfloor 9.8e-04
+  Unity FastASin                     maxabs 2.162e-03 @x=-0.464111    maxrel 5.988e-01 @x=-0.00122166 formatfloor 4.9e-04
+  Lagarde/Eberly P1 acos (12 FR)     maxabs 1.131e-02 @x=-0.429932    maxrel 8.722e-03 @x=0.464111   formatfloor 9.8e-04
+  Lagarde/Eberly P3 acos (16 FR)     maxabs 2.646e-03 @x=-0.464111    maxrel 1.453e-03 @x=0.391357   formatfloor 9.8e-04
+  Drobot acosFast4 (A&S 4.4.45)      maxabs 2.579e-03 @x=-0.498291    maxrel 1.920e-03 @x=0.436279   formatfloor 9.8e-04
+  specials FastACos f32: {1.0: 0.0, -1.0: 3.1415927410125732, 0.0: 1.570796012878418, 1.0000001192092896: nan, nan: nan}
+  acos(1)-> 0.0  FastASin(0)-> 3.5762786865234375e-07 (exact 0)
+== 2. Unity FastATan / FastAtan2 ==
+ [f32] n=48003
+  Unity FastATan                     maxabs 1.351e-03 @x=-1.11301     maxrel 2.955e-03 @x=-0.463447  formatfloor 6.0e-08
+ [f16] n=63487
+  Unity FastATan                     maxabs 2.655e-03 @x=-1.99512     maxrel 3.425e-03 @x=-0.461182  formatfloor 4.9e-04
+  Drobot atanFast4 [-1,1] f32        maxabs 1.508e-03 @x=-0.47698     maxrel 3.010e-02 @x=-1e-05     formatfloor 3.0e-08
+  Unity FastAtan2 f32 max abs err over circle (r=1e-3,1,1e3): 1.351e-03
+  Atan2Robust (octant-reduced, same poly) f32 max abs err over circle: 1.351e-03
+   FastAtan2(0.0,0.0) = +nan  robust = +0.000000  atan2 = +0.000000
+   FastAtan2(1.0,0.0) = +1.570796  robust = +1.570796  atan2 = +1.570796
+   FastAtan2(1.0,-0.0) = -1.570796  robust = +1.570796  atan2 = +1.570796
+   FastAtan2(-1.0,-0.0) = +1.570796  robust = -1.570796  atan2 = -1.570796
+   FastAtan2(0.0,-1.0) = +3.141593  robust = +3.141593  atan2 = +3.141593
+   FastAtan2(-0.0,-1.0) = +3.141593  robust = -3.141593  atan2 = -3.141593
+   FastAtan2(1.0,inf) = +0.000000  robust = +0.000000  atan2 = +0.000000
+   FastAtan2(inf,inf) = +nan  robust = +nan  atan2 = +0.785398
+== 3. Unity FastSRGBToLinear / FastLinearToSRGB (Color.hlsl) ==
+ [f32]
+  FastSRGBToLinear all [0,1]         maxabs 1.671e-03 @x=0.08205      maxrel 8.381e-01 @x=1e-05      formatfloor 3.0e-08
+  FastSRGBToLinear c>=0.04045        maxabs 1.671e-03 @x=0.08205      maxrel 4.751e-01 @x=0.04046    formatfloor 3.0e-08
+   max error expressed in 8-bit sRGB codes: 4.98
+   8-bit codes not round-tripping (fast decode, exact re-encode): 55/256
+   FastLinearToSRGB max error 2.73 8-bit codes at c=0.00083
+   8-bit sRGB codes changed by FastLinearToSRGB(exact decode): 6/256
+   fast encode then fast decode (UberPost LDR LUT path) max error 4.98 8-bit codes
+ [f16]
+  FastSRGBToLinear all [0,1]         maxabs 1.675e-03 @x=0.0822754    maxrel 1.000e+00 @x=5.96046e-08 formatfloor 2.4e-04
+  FastSRGBToLinear c>=0.04045        maxabs 1.675e-03 @x=0.0822754    maxrel 4.751e-01 @x=0.0404663  formatfloor 2.4e-04
+   max error expressed in 8-bit sRGB codes: 4.98
+   8-bit codes not round-tripping (fast decode, exact re-encode): 55/256
+   FastLinearToSRGB max error 2.76 8-bit codes at c=0.000836849
+   8-bit sRGB codes changed by FastLinearToSRGB(exact decode): 6/256
+   fast encode then fast decode (UberPost LDR LUT path) max error 5.05 8-bit codes
+   FastSRGBToLinear(1)= 1.0  (2.0)= 5.196178436279297 exact 4.953845751592042
+== 4. FastTonemap round trip ==
+  [f32] first c where invert(tonemap(c)) is off by >1%: None
+  [f16] first c where invert(tonemap(c)) is off by >1%: 49.34375
+  f16 FastTonemap(65504)= 0.99951171875  Invert(1.0)= inf
+== 5. Hash outputs and float conversion ==
+  Random.hlsl Hash(): uint values whose float(s)*2^-32 == 1.0 under RNE utof: 128 of 2^32
+  ConstructFloat max = 0.9999998807907104 (1 - 2^-23 = 0.9999998807907104)
+  avalanche pcg (JCGT/O'Neill)           mean flip prob 0.500 (ideal 0.5) worst bit-pair bias 0.082, input bits 0-15 only 0.041
+  avalanche Unity Hash() uint part       mean flip prob 0.500 (ideal 0.5) worst bit-pair bias 0.398, input bits 0-15 only 0.041
+  avalanche Unity JenkinsHash (1 round)  mean flip prob 0.472 (ideal 0.5) worst bit-pair bias 0.500, input bits 0-15 only 0.393
+  avalanche xorshift32 single step       mean flip prob 0.148 (ideal 0.5) worst bit-pair bias 0.500, input bits 0-15 only 0.500
+  avalanche pcg3d .x (y=z=0)             mean flip prob 0.441 (ideal 0.5) worst bit-pair bias 0.500, input bits 0-15 only 0.183
+  sin-hash coords 0..256: outputs changed >0.01 by fused-vs-unfused dot: 8.9%; changed >0.001 by 1-ulp sin difference: 59.9%
+  sin-hash coords 4096..4352: outputs changed >0.01 by fused-vs-unfused dot: 6.8%; changed >0.001 by 1-ulp sin difference: 60.9%
+== 6. Cancellation: 1 - NoH^2 vs |n x h|^2 (Filament D_GGX mediump form) ==
+  [f16] theta=0.001  max rel err sin^2: 1-NoH^2 1.954e+03 | cross 1.205e+00 ; D_GGX(r=0.089) rel err: 9.989e-01 | 3.649e-02
+  [f16] theta=0.01   max rel err sin^2: 1-NoH^2 2.053e+01 | cross 1.343e-01 ; D_GGX(r=0.089) rel err: 5.736e+00 | 1.616e-01
+  [f16] theta=0.05   max rel err sin^2: 1-NoH^2 6.090e-01 | cross 2.186e-02 ; D_GGX(r=0.089) rel err: 5.063e+00 | 4.318e-02
+  [f16] theta=0.2    max rel err sin^2: 1-NoH^2 4.743e-02 | cross 5.925e-03 ; D_GGX(r=0.089) rel err: 1.019e-01 | 1.267e-02
+  [f32] theta=0.001  max rel err sin^2: 1-NoH^2 1.921e-01 | cross 1.138e-04 ; D_GGX(r=0.089) rel err: 6.000e-03 | 3.668e-06
+  [f32] theta=0.01   max rel err sin^2: 1-NoH^2 2.185e-03 | cross 1.512e-05 ; D_GGX(r=0.089) rel err: 2.690e-03 | 1.879e-05
+  [f32] theta=0.05   max rel err sin^2: 1-NoH^2 5.009e-05 | cross 2.761e-06 ; D_GGX(r=0.089) rel err: 9.766e-05 | 5.499e-06
+  [f32] theta=0.2    max rel err sin^2: 1-NoH^2 5.471e-06 | cross 7.517e-07 ; D_GGX(r=0.089) rel err: 1.080e-05 | 1.398e-06
+== 7. fp16 / fp32 range and precision facts ==
+  half max 65504.0, 65520 -> inf, min normal 6.1035e-05, min subnormal 5.9605e-08, ulp(1) 9.7656e-04
+  half 2049 -> 2048.0 (integers exact to 2048)
+   uv in [0.5,1) half ulp = 4.88e-04 = 0.125 texels of a 256-wide texture
+   uv in [0.5,1) half ulp = 4.88e-04 = 0.500 texels of a 1024-wide texture
+   uv in [0.5,1) half ulp = 4.88e-04 = 1.000 texels of a 2048-wide texture
+   uv in [0.5,1) half ulp = 4.88e-04 = 2.000 texels of a 4096-wide texture
+  half dot(v,v) for |v|=300: inf; rsqrt -> 0.0; normalize -> 0.0
+  half 255.9^2 = 65472.0, 256^2 = inf
+  exp overflow: half exp(x) at x>11.090, exp2 at x>15.999; f32 exp at x>88.72
+  f32 FTZ underflow: exp(x)->0 for x<-87.34; exp2(x)->0 for x<-126
+  roughness: perceptual r with r^4 >= HALF_MIN(6.10e-5): r >= 0.0884; Unity HALF_MIN_SQRT=0.0078125
+   time t=     60s: f32 ulp 3.81e-06s  f16 ulp 0.0312s
+   time t=   1000s: f32 ulp 6.10e-05s  f16 ulp 0.5s
+   time t=   3600s: f32 ulp 2.44e-04s  f16 ulp 2s
+   time t=  86400s: f32 ulp 7.81e-03s  f16 ulp infs
+   time t= 604800s: f32 ulp 6.25e-02s  f16 ulp infs
+   sin(2pi f t) f=3.3Hz t~1e+02s: max |err| vs exact-on-f32-t: naive 2.30e-04, frac-wrapped 9.54e-05; error from storing t as f32 alone 7.71e-05
+   sin(2pi f t) f=3.3Hz t~1e+03s: max |err| vs exact-on-f32-t: naive 2.23e-03, frac-wrapped 1.28e-03; error from storing t as f32 alone 1.25e-03
+   sin(2pi f t) f=3.3Hz t~1e+04s: max |err| vs exact-on-f32-t: naive 2.43e-02, frac-wrapped 1.17e-02; error from storing t as f32 alone 8.97e-03
+   sin(2pi f t) f=3.3Hz t~1e+05s: max |err| vs exact-on-f32-t: naive 2.59e-01, frac-wrapped 7.07e-02; error from storing t as f32 alone 4.15e-02
+   sin(2pi f t) f=3.3Hz t~1e+06s: max |err| vs exact-on-f32-t: naive 1.75e+00, frac-wrapped 8.02e-01; error from storing t as f32 alone 2.67e-02
+   noise input |p|=1e+02: f32 spacing 7.63e-06 -> 131072 distinct frac values per unit cell
+   noise input |p|=1e+03: f32 spacing 6.10e-05 -> 16384 distinct frac values per unit cell
+   noise input |p|=1e+04: f32 spacing 9.77e-04 -> 1024 distinct frac values per unit cell
+   noise input |p|=1e+05: f32 spacing 7.81e-03 -> 128 distinct frac values per unit cell
+   noise input |p|=1e+06: f32 spacing 6.25e-02 -> 16 distinct frac values per unit cell
+== 8. pow in half: exp2(y*log2 x) vs repeated squaring, y=64 ==
+  f16 max rel err pow(x,64): exp2/log2 2.903e-03; 6 squarings 1.722e-02 (x in [0.5,1), result normal)
+  f32 max rel err pow(x,64): exp2/log2 1.370e-06; 6 squarings 3.024e-06 (correctly rounded log2/exp2 assumed)
+  pow(0,0) via exp2(0*log2 0) = nan; pow(-2,2) = nan; pow(0,3) = 0.0
+== 9. smooth min (IQ) ==
+  max(min - smin) with k=1: quadratic 0.2500 (k/4), cubic 0.1667 (k/6)
+   [f32-FTZ] exp smin a=1.0 b=1.2 k=0.1: naive 0.96781  stable 0.96781  exact 0.96781
+   [f32-FTZ] exp smin a=5.0 b=5.5 k=0.1: naive 4.9956  stable 4.9956  exact 4.9956
+   [f32-FTZ] exp smin a=13.0 b=13.0 k=0.1: naive inf  stable 12.9  exact 12.9
+   [f32-FTZ] exp smin a=3.0 b=3.0 k=0.1: naive 2.9  stable 2.9  exact 2.9
+   [f16] exp smin a=1.0 b=1.2 k=0.1: naive 0.96777  stable 0.96777  exact 0.96781
+   [f16] exp smin a=5.0 b=5.5 k=0.1: naive inf  stable 4.9961  exact 4.9956
+   [f16] exp smin a=13.0 b=13.0 k=0.1: naive inf  stable 12.898  exact 12.9
+   [f16] exp smin a=3.0 b=3.0 k=0.1: naive inf  stable 2.9004  exact 2.9
+== 10. Drobot ShaderFastLibs bit-trick rcp/rsqrt/sqrt (f32), x in [2^-20, 2^20] ==
+  fastRcpSqrtNR0 3.436e-02 (stated ~3.4e-2)
+  fastRcpSqrtNR1 1.751e-03 (stated ~2e-3)
+  fastRcpSqrtNR2 4.679e-06 (stated ~4.6e-6)
+  fastSqrtNR0    4.473e-02 (stated <7e-3)
+   mean rel err: rcpNR0 3.204e-02, sqrtNR0 1.532e-02, rsqNR0 2.298e-02
+  fastRcpNR0     5.051e-02 (stated <4e-3)
+  fastRcpNR1     2.551e-03 (stated <2e-4)
+  fastRcpNR2     6.583e-06 (stated <5e-7)
+   x=       0.0: rsqNR0 1.321e+19  sqrtNR0 8.009e-20  rcpNR0 1.615e+38  (exact rsqrt inf)
+   x=      -1.0: rsqNR0 3.288e+38  sqrtNR0 -3.365e+38  rcpNR0 -0.9495  (exact rsqrt nan)
+   x=       inf: rsqNR0 5.238e-20  sqrtNR0 1.824e+19  rcpNR0 -3.231e+38  (exact rsqrt 0.0)
+   x=7.346839692639297e-40: rsqNR0 1.292e+19  sqrtNR0 8.179e-20  rcpNR0 1.562e+38  (exact rsqrt 3.6893488147419103e+19)
+   x=       nan: rsqNR0 4.56e-20  sqrtNR0 2.264e+19  rcpNR0 -2.38e+38  (exact rsqrt nan)

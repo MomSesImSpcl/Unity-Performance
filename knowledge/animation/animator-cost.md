@@ -8,13 +8,13 @@
 ## Rigs
 
 - **Generic over humanoid rigs.** Humanoid rigs compute inverse kinematics and animation retargeting every frame, even when unused, and cost 30–50% more CPU than the equivalent generic rig. Use humanoid only when you need retargeting or its built-in IK.
-- Humanoid animation that you keep: add an **Avatar Mask** that removes IK goals and finger animation you don't need.
+- Humanoid animation that you keep: add an **Avatar Mask** that removes IK goals and finger animation you don't need. Humanoid **Translate DoF** adds a retargeting step: enable it only when clips animate bone translations.
 - Generic rigs: root motion costs more than no root motion. If the clips don't use root motion, don't specify a root bone.
 - Keep the bone weight count (bones per vertex) as low as the look allows.
 
 ## Curves
 
-- **Avoid scale curves**: animating scale is more expensive than translation and rotation. Constant curves (the same value for the whole clip) are optimized and cheaper than normal curves, so a constant scale curve is fine.
+- **Avoid scale curves**: animating scale is more expensive than translation and rotation. Constant curves (the same value for the whole clip) are optimized and cheaper than normal curves, and are not written each frame when equal to the scene's default value, so a constant scale curve is fine.
 
 ## Constraints and rigging
 

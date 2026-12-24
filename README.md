@@ -11,10 +11,11 @@ to one platform are tagged and live in their own topics, so a PC project never
 loads mobile budgets and a mobile project gets thermal throttling, IL2CPP
 constraints and memory budgets on low-end hardware.
 
-**Unity version:** the rules describe Unity 6000.6 (Unity 6.6, C# 9), named in
-`plugin.config.json` under `unity`. The target moves to a newer Unity version only
-after its rules are rechecked against the sources in `research/sources.md`, by
-the owner's decision, not automatically with each Unity release. At session start
+**Unity version:** the rules describe Unity 6000.7 (Unity 6.7, C# 9.0), named in
+`plugin.config.json` under `unity`; v2.16.0 is the last release for Unity 6.6.
+The target moves to a newer Unity version only after its rules are rechecked
+against the sources in `research/sources.md`, by the owner's decision, not
+automatically with each Unity release. At session start
 the plugin gives Claude a one-line project profile: the project's Unity version,
 the scripting backend set per platform, whether Burst and Entities are installed,
 and a warning when the project is on a Unity version the rules do not target.
@@ -22,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  358 topic files (median 2.75 KB), one technique or rule each, under
+  677 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -61,6 +62,15 @@ and a warning when the project is on a Unity version the rules do not target.
 
 Details and measurements: [MIGRATION.md](MIGRATION.md).
 
+Shader creation for Unity 6.7 is separate from the GPU and performance rules:
+[recipes by effect name](knowledge/shader-recipes/INDEX.md) (materials, nature, toon, magic,
+sprites, cards, UI, full screen), the [techniques](knowledge/shader-techniques/INDEX.md) they
+combine, and [foundations](knowledge/shader-authoring/INDEX.md) with start values for a good
+look and a render, look, fix routine. Ask in everyday words ("make the lake look cartoony with
+foam at the shore"); the hook opens the matching recipe. [Copy-ready shaders and scripts](templates/shaders/)
+cover URP lit, unlit, toon, sprite, particle, Canvas UI and full screen. What was checked in Unity
+and what was not: [research notes](research/shader-authoring/README.md).
+
 ## Skills
 
 | Skill | Triggers on | What it does |
@@ -75,14 +85,26 @@ Details and measurements: [MIGRATION.md](MIGRATION.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 5 optional, one line each (2.5 KB)
+knowledge/INDEX.md               top index: 19 categories + 13 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 2.75 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 3.02 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
+knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
+knowledge/particle-techniques/   composable VFX building blocks
+knowledge/particle-recipes/      25 effect families with labeled starting configurations
+knowledge/post-processing-recipes/    looks and screen effects with values
+knowledge/post-processing-authoring/  from a wish to values, set-up, own effects, faults
+knowledge/shader-authoring/      build shaders for any look: setup, templates, look values, render checks
+knowledge/shader-techniques/     building blocks: noise, masks, distortion, lighting models
+knowledge/shader-recipes/        50 effects by everyday name
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
 templates/package-overrides.md   template for a project's own package choices
+templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
+templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
+templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
+templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
@@ -97,11 +119,44 @@ csharp-zero-gc.
 
 Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
 
+### Particle and VFX creation (Unity 6.7)
+
+Start with the matching [effect recipe](knowledge/particle-recipes/INDEX.md),
+then open only its linked [techniques](knowledge/particle-techniques/INDEX.md)
+and [authoring details](knowledge/particle-authoring/INDEX.md). The library
+covers Shuriken modules, VFX Graph 17.7, art direction, textures/materials/meshes,
+runtime and Editor generation, pooling, quality tiers and symptom-based fixes.
+Recipes label suggested settings and assumptions; they are not universal
+production presets. Existing performance rules remain authoritative.
+
+A request to create or judge an effect ("make it snow", "the explosion looks
+flat") names the three indexes, and the agent picks the pages it needs. Effect
+words in programming requests ("explosion damage") do not open them. Effects are
+checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
+prefab at several times. What was tested: [coverage](research/particles/coverage.md).
+
+### Looks and screen effects
+
+"Make it look moodier", "the colours are washed out" or "the screen should go
+red when I am hit" opens the [recipes](knowledge/post-processing-recipes/INDEX.md)
+and the [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
+gives light, fog and colour values that are visible, one own trait, and what to
+change if the picture is too much of something. [PostLook.cs](templates/PostLook.cs)
+builds a look and takes a picture, so the agent looks at the result and corrects
+it. Own effects start from the tested files `templates/PostEffect*`. What was
+rendered: [coverage](research/post-processing-authoring/coverage.md).
+
 ### Optional content
 
-Five categories serve only some projects or tasks: `2d`, `platforms` (open
+Fifteen categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
-Lua rules, cross-language protocol contracts), `authoring` and `packages`.
+Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
+compute and GPU execution), `post-processing` (cost of full-screen effects),
+`post-processing-recipes` and `post-processing-authoring` (creating looks and
+screen effects),
+`shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
+`particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
+effects with particles), `authoring` and `packages`.
 Installed as-is each costs only its line in `knowledge/INDEX.md`; Claude opens
 it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/WeTest, Bugly/CrashSight
 field practice) was removed in this fork. To remove an optional category, delete its folder and run
@@ -240,9 +295,10 @@ It indexes every type, method, property and field (private and protected ones
 marked `private`; `include_private: false` leaves them out) in the
 Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
 and Unity's `~` folders skipped), with its signature, `<summary>` text and
-`file:line`, and ranks them by BM25 keyword search over name, signature and
-summary. Claude then confirms a match with LSP hover (if a C# language server,
-such as a code-intel plugin, is installed) and reads the file.
+`file:line`, and ranks them by BM25 keyword search over name, signature,
+summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
+(searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,
+such as the `csharp-lsp` plugin of [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index#language-servers), is installed) and reads the file.
 
 - **Where the index lives:** `Library/UnityPerfIndex/index.json` in the Unity
   project, so it stays per machine and out of Git (Unity's `.gitignore` excludes
@@ -251,6 +307,7 @@ such as a code-intel plugin, is installed) and reads the file.
 - **Duplicate warning:** once the index exists, the `.cs` hook updates the edited
   file's entries and names any added method whose signature and summary closely
   match an existing method ("Probable duplicate helper: ... closely matches ...").
+  It compares name, signature and summary only, the text its threshold was measured on.
 - **Project root:** the server looks for `Assets/` and `ProjectSettings/` at or
   above its working directory, else one folder below it. Without a Unity project,
   `find_helper` says so and Claude falls back to grep.
@@ -258,7 +315,9 @@ such as a code-intel plugin, is installed) and reads the file.
   entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
   search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
-  with an index and 0.16 s without.
+  with an index and 0.16 s without. Indexing `<remarks>`, `<param>` and
+  `<returns>` made the index 11% larger on another project (5,328 files, 20.4 to
+  22.7 MB) and left the build time unchanged (about 21 s).
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
   `find_helper` is in Claude's tool list from the start instead of behind tool
   search. A `SessionStart` hook (`hooks/session-start.cjs`) adds one line in a
@@ -274,6 +333,14 @@ Codex docs name no plugin-folder variable for MCP commands, so this plugin does
 not declare the server for Codex. Codex users can run the same search in a shell:
 `node <plugin>/dist/helper-index.cjs find "<query>" [projectDir]` (it writes the
 index like the server does).
+
+### Knowledge search with knowledge-index (optional)
+
+`knowledge-index.json` at the plugin root marks `knowledge/` for the
+[knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server. When that server is
+installed, Claude can search the knowledge topics by section with `search_knowledge` and gets only the
+matching sections, within a token budget, instead of opening `INDEX.md` and whole topic files. Without it
+nothing changes: the indexes and the hooks above work as before.
 
 ### Code-standards hook (Claude Code)
 

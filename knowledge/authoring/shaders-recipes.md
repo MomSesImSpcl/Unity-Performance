@@ -25,7 +25,8 @@ Graph basics: [Shader Graph basics](shaders-shader-graph.md). Water, refraction,
 1. Gradient Noise or a noise texture → `n`. Enable Alpha Clipping; Alpha = `n`, Alpha Clip Threshold = `Cutoff`.
 2. Edge glow: Step(`n`, `Cutoff` + `EdgeWidth`) − Step(`n`, `Cutoff`), × `EdgeColor` (HDR) → Emission.
 3. Animate `Cutoff` 0 → 1 from code or Timeline. Shadows clip with it.
-- Alpha clip disables early depth rejection on tile-based mobile GPUs: swap the dissolve material in only while dissolving.
+- Alpha clip delays the draw's own depth write and costs it hidden surface removal on mobile GPUs; earlier opaques still reject its fragments ([discard](../shaders/gpu-tile-based-shaders.md)). Swap the dissolve material in only while dissolving.
+- Leave Alpha Clipping off on graphs whose Alpha and Alpha Clip Threshold are constant: Unity's URP graph reference warns of artifacts and needless MSAA cost.
 
 **Vertex animation** (wind, flags, bobbing; vfx p118)
 - Vertex Position = Position + offset, offset = Sine(Time × `Speed` + Position.x × `Frequency`) × `Amplitude` × mask. Mask from vertex color or UV.y keeps roots still.

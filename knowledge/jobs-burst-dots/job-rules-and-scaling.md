@@ -9,7 +9,7 @@ Source: Unity's DOTS e-book, 2022 LTS edition; check names against your Unity 6 
 - Many engine features use the job system too, so the Profiler shows more worker jobs than your own.
 
 ### Collection kinds (Collections package)
-- `Native*` safety checks (dispose tracking, errors for data used unsafely across jobs) exist only where `ENABLE_UNITY_COLLECTIONS_CHECKS` is defined, which is the Editor; in players, Development builds included, `Native*` and `Unsafe*` run the same unchecked code. `Unsafe*` types have no safety handle but keep the bounds and capacity checks wherever `ENABLE_UNITY_COLLECTIONS_CHECKS` or `UNITY_DOTS_DEBUG` is defined; in Burst these checks also follow Burst's safety-check setting ([Native over Unsafe](job-system.md)).
+- `Native*` safety checks (dispose tracking, errors for data used unsafely across jobs) run only in the Editor; in players, Development builds and the Checked and Debug managed code variants included, `Native*` and `Unsafe*` run the same unchecked code. `Unsafe*` types have no safety handle but keep the bounds and capacity checks in the Editor; in Burst these checks also follow Burst's safety-check setting ([Native over Unsafe](job-system.md)).
 - The remaining types are small pointer-free structs: nothing allocated, no `Dispose`, no thread-safety issue.
 - Unmanaged collections add no GC pressure, but every one you create must be disposed.
 - `Allocator.Persistent`: costlier than `Temp`, lives until disposed, can be large and passed into jobs. `Temp` and the others: [job system](job-system.md), [ECS systems](ecs-systems.md).

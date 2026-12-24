@@ -1,10 +1,10 @@
 # Input System: actions, maps, PlayerInput, rebinding
 
-Open when: adding input actions or controls, switching action maps, upgrading from the old Input Manager, or building a rebinding screen. Feel and feedback: [game feel](game-feel.md).
+Open when: adding input actions or controls, switching action maps, upgrading from the old Input Manager, or building a rebinding screen. Feel and feedback: [game feel](game-feel.md). Update Mode, event merging, read cost: [input timing](input-timing.md).
 
 ## Set up
 
-- Install the Input System package; set Player Settings > Active Input Handling to Input System Package (or Both while migrating; the Editor restarts). Choosing only the new system disables the `Input` class.
+- In 6.7 the Input System is a core package versioned with the Editor (6.7.0, not 1.x). Set Player Settings > Active Input Handling to Input System Package (or Both while migrating; the Editor restarts). Choosing only the new system disables the `Input` class.
 - Actions asset: Assets > Create > Input Actions (Unity 6 also has project-wide actions in Project Settings > Input System Package, read via `InputSystem.actions`).
 - **Action maps** group actions by context (Player, Vehicle, UI, Menu); enabling a map enables all its actions. **Actions** are logical operations (Move, Jump, Fire) with an action type: Button, Value (sticks, triggers) or Pass Through. **Bindings** link controls to an action; a 2D Vector composite turns WASD into one Move value. Group bindings into **control schemes** (Keyboard&Mouse, Gamepad, Touch).
 - Interactions (Hold, Tap, Multi Tap) and processors (Dead Zone, Normalize, Invert, Scale) live on the binding or action, not in gameplay code.

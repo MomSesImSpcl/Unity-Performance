@@ -4148,14 +4148,23 @@ var require_parse = __commonJS2({
       text = text.replace(/\s+/g, " ").replace(/[\s;]+$/, "").trim();
       return text.length > 240 ? `${text.slice(0, 237)}...` : text;
     }
-    function summaryOf(node) {
+    var DETAIL_TAGS = /<(remarks|returns)>([\s\S]*?)<\/\1>|<param\s+name="([^"]*)"\s*>([\s\S]*?)<\/param>/g;
+    function plainText(xml, max) {
+      const text = xml.replace(/<(?:see|seealso)\s+(?:cref|href|langword)="(?:[A-Z]:)?([^"]*)"\s*\/>/g, "$1").replace(/<(?:paramref|typeparamref)\s+name="([^"]*)"\s*\/>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+      return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+    }
+    function docOf(node) {
       const lines = [];
       for (let s = node.previousSibling; s?.type === "comment" && s.text.startsWith("///"); s = s.previousSibling) lines.unshift(s.text);
-      if (!lines.length) return "";
+      if (!lines.length) return { summary: "", details: "" };
       const xml = lines.map((l) => l.replace(/^\s*\/\/\/ ?/, "")).join(" ");
-      const summary = (xml.match(/<summary>([\s\S]*?)<\/summary>/) || [null, /<inheritdoc/.test(xml) ? "" : xml])[1];
-      const text = summary.replace(/<(?:see|seealso)\s+(?:cref|href|langword)="(?:[A-Z]:)?([^"]*)"\s*\/>/g, "$1").replace(/<(?:paramref|typeparamref)\s+name="([^"]*)"\s*\/>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-      return text.length > 300 ? `${text.slice(0, 297)}...` : text;
+      const summary = (xml.match(/<summary>([\s\S]*?)<\/summary>/) || [null, /<inheritdoc/.test(xml) ? "" : xml.replace(DETAIL_TAGS, " ")])[1];
+      const parts2 = { remarks: [], param: [], returns: [] };
+      for (const m of xml.matchAll(DETAIL_TAGS)) {
+        if (m[1]) parts2[m[1]].push(m[2]);
+        else parts2.param.push(`${m[3]} ${m[4]}`);
+      }
+      return { summary: plainText(summary, 300), details: plainText([...parts2.remarks, ...parts2.param, ...parts2.returns].join(" "), 600) };
     }
     function fieldVariables(node) {
       const decl = node.children.find((c) => c.type === "variable_declaration");
@@ -4181,14 +4190,18 @@ var require_parse = __commonJS2({
           const memberKind = MEMBER_KINDS[node.type];
           if (!typeKind && !memberKind) continue;
           const isPrivate = hidden || !isVisible(node, parentKind);
-          const add = (name2, nameNode, kind, variable) => entries.push({
-            name: [ns, ...typePath, name2].filter(Boolean).join("."),
-            kind,
-            signature: signatureOf(node, variable),
-            summary: summaryOf(node),
-            line: (nameNode ?? node).startPosition.row + 1,
-            ...isPrivate && { private: true }
-          });
+          const add = (name2, nameNode, kind, variable) => {
+            const { summary, details } = docOf(node);
+            entries.push({
+              name: [ns, ...typePath, name2].filter(Boolean).join("."),
+              kind,
+              signature: signatureOf(node, variable),
+              summary,
+              ...details && { details },
+              line: (nameNode ?? node).startPosition.row + 1,
+              ...isPrivate && { private: true }
+            });
+          };
           if (memberKind === "field") {
             for (const v of fieldVariables(node)) {
               const n = v.childForFieldName("name") ?? v.firstChild;
@@ -4225,19 +4238,20 @@ var require_bm25 = __commonJS2({
       }
       return out2;
     }
-    function entryTokens(e) {
+    function entryTokens(e, details = true) {
       const dot = e.name.lastIndexOf(".");
       const type = dot > 0 ? e.name.slice(e.name.lastIndexOf(".", dot - 1) + 1, dot) : "";
-      return tokenize(`${e.name.slice(dot + 1)} ${type} ${e.signature} ${e.summary}`);
+      return tokenize(`${e.name.slice(dot + 1)} ${type} ${e.signature} ${e.summary} ${details ? e.details ?? "" : ""}`);
     }
     var K1 = 1.2;
     var B = 0.75;
     var Bm252 = class {
       /**
        * Indexes the entries.
-       * @param {Array<{name: string, signature: string, summary: string}>} entries The entries, kept by reference.
+       * @param {Array<{name: string, signature: string, summary: string, details?: string}>} entries The entries, kept by reference.
+       * @param {boolean} [details] False to index entries without their doc comment details ({@link entryTokens}); true by default.
        */
-      constructor(entries) {
+      constructor(entries, details = true) {
         this.entries = entries;
         this.lengths = new Float64Array(entries.length);
         this.postings = /* @__PURE__ */ new Map();
@@ -4245,7 +4259,7 @@ var require_bm25 = __commonJS2({
         let total = 0;
         entries.forEach((e, i2) => {
           counts.clear();
-          const tokens = entryTokens(e);
+          const tokens = entryTokens(e, details);
           for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1);
           for (const [t, tf] of counts) {
             let list = this.postings.get(t);
@@ -4304,7 +4318,7 @@ var require_store = __commonJS2({
     var { extractEntries } = require_parse();
     var { Bm25: Bm252, entryTokens } = require_bm25();
     var SCOPE = ["Assets", "Packages", path.join("Library", "PackageCache")];
-    var INDEX_VERSION = 2;
+    var INDEX_VERSION = 3;
     var isUnityRoot = (dir) => fs2.existsSync(path.join(dir, "Assets")) && fs2.existsSync(path.join(dir, "ProjectSettings"));
     function findUnityRoot(start2) {
       for (let dir = path.resolve(start2); ; dir = path.dirname(dir)) {
@@ -4414,11 +4428,11 @@ var require_store = __commonJS2({
       const added = index.files[key].entries.filter((e) => e.kind === "method" && !before.has(`${e.name}|${e.signature}`));
       if (!added.length) return [];
       const entries = allEntries(index).filter((e) => e.kind === "method");
-      const bm25 = new Bm252(entries);
+      const bm25 = new Bm252(entries, false);
       const found = [];
       for (const a of added) {
         const self2 = entries.findIndex((e) => e.file === key && e.name === a.name && e.signature === a.signature);
-        const scores = bm25.scores(entryTokens(a));
+        const scores = bm25.scores(entryTokens(a, false));
         const own = scores.get(self2) ?? 0;
         let best = -1;
         for (const [doc, score] of scores) {
@@ -4463,7 +4477,7 @@ ${e.summary ? `  ${e.summary}
 }
 var TOOL = {
   name: "find_helper",
-  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their name, signature and <summary> (BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
+  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their name, signature and doc comment (<summary>, <remarks>, <param>, <returns>; BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
   inputSchema: {
     type: "object",
     properties: {

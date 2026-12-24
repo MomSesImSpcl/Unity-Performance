@@ -1,4 +1,4 @@
-// BM25 search over index entries (name, signature and summary). Deterministic, no model download;
+// BM25 search over index entries (name, signature, summary and doc comment details). Deterministic, no model download;
 // shortcut: lexical only, so synonyms ("clamp" vs "limit") miss; add embeddings only if measured recall is poor.
 /** Words too common to help ranking; dropped from every token list. */
 const STOP = new Set(['the', 'an', 'of', 'and', 'or', 'is', 'are', 'be', 'this', 'that', 'for', 'in', 'on', 'with', 'by', 'it', 'as', 'at']);
@@ -24,14 +24,16 @@ function tokenize(text) {
 
 /**
  * The searchable text of one entry: member name, declaring type, signature (which repeats the member name, so a
- * name match outranks a summary mention) and summary. Namespaces are left out as noise.
- * @param {{name: string, signature: string, summary: string}} e The index entry.
+ * name match outranks a summary mention), summary and, unless left out, the doc comment details. Namespaces are left
+ * out as noise.
+ * @param {{name: string, signature: string, summary: string, details?: string}} e The index entry.
+ * @param {boolean} [details] False to leave out the `<remarks>`, `<param>` and `<returns>` text; true by default.
  * @returns {string[]} The entry's tokens from {@link tokenize}.
  */
-function entryTokens(e) {
+function entryTokens(e, details = true) {
   const dot = e.name.lastIndexOf('.');
   const type = dot > 0 ? e.name.slice(e.name.lastIndexOf('.', dot - 1) + 1, dot) : '';
-  return tokenize(`${e.name.slice(dot + 1)} ${type} ${e.signature} ${e.summary}`);
+  return tokenize(`${e.name.slice(dot + 1)} ${type} ${e.signature} ${e.summary} ${details ? e.details ?? '' : ''}`);
 }
 
 /** BM25 term-frequency saturation: higher values let repeated tokens add more to the score. */
@@ -43,9 +45,10 @@ const B = 0.75;
 class Bm25 {
   /**
    * Indexes the entries.
-   * @param {Array<{name: string, signature: string, summary: string}>} entries The entries, kept by reference.
+   * @param {Array<{name: string, signature: string, summary: string, details?: string}>} entries The entries, kept by reference.
+   * @param {boolean} [details] False to index entries without their doc comment details ({@link entryTokens}); true by default.
    */
-  constructor(entries) {
+  constructor(entries, details = true) {
     /** The indexed entries; a document index is a position in this list. */
     this.entries = entries;
     /** The token count of each entry, by document index. */
@@ -56,7 +59,7 @@ class Bm25 {
     let total = 0;
     entries.forEach((e, i) => {
       counts.clear();
-      const tokens = entryTokens(e);
+      const tokens = entryTokens(e, details);
       for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1);
       for (const [t, tf] of counts) {
         let list = this.postings.get(t);

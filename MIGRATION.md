@@ -1,5 +1,239 @@
 # Skill structure migration
 
+## Thirty-seventh follow-up: last measured results for Unity 6.7
+
+- 2.21.0: results measured in 6000.7.1f1 IL2CPP and CoreCLR players on one desktop (i7-5930K, GTX 1080 Ti). Two new
+  topics: `jobs-burst-dots/ecs-events.md` (events between ECS systems: buffer or list singleton, `NativeStream` for very
+  many) and `ui/ui-masks.md` (uGUI masks, a hole in a dim, per-element colour).
+- New measured picks: CsvHelper for CSV, Unio for file reads that must not block, Zmij.NET for exact `double` text,
+  BurstLinq for sums and searches over number arrays, NRandom's xoshiro struct where random quality matters,
+  `Graphics.RenderSpriteInstanced` for many sprite ghosts, `Application.targetFrameRate` for a server loop. Strings
+  that never reach TextMeshPro: ZString on IL2CPP, a cached `StringBuilder` on CoreCLR, `string.Create` where hot.
+- Corrected: on Web an awaited `Task.Run` waits forever, only blocking on it freezes the page; equal uGUI `Mask`s
+  batch, `RectMask2D`s do not; MasterMemory is for ranges, not faster than a `Dictionary`; `string.Create` is fast for text
+  with numbers. New traps: `PreserveAttribute` instances are gone at Medium stripping, a Web player without built-in
+  modules halts at start, `NativeLibrary.TryLoad` and HTTP/3 on CoreCLR.
+- `templates/EffectCapture.cs` renders into a half-float target, so brightness above 1 reaches bloom and tone mapping.
+  The particle recipes were tuned with the older, cut-off pictures; they were not rendered again.
+
+## Thirty-sixth follow-up: creating looks and screen effects
+
+- 2.20.0: two new optional categories for Unity 6.7 / URP 17.7, about how to create a look or a screen effect; cost
+  rules stay in `knowledge/post-processing/`. `post-processing-recipes/` holds looks (cozy, film noir, horror, neon,
+  old film and others) and effects (damage, underwater, transitions, shockwave, vision modes and others);
+  `post-processing-authoring/` holds set-up, the way from a wish to values, own effects and faults.
+- Every look gives light, fog and colour values that are visible, one own trait, and what to change if the picture is
+  too much of something. The last step is always: render, look, correct.
+- `templates/PostLook.cs` builds a look as a Volume Profile and takes a picture. `templates/PostEffect.shader`,
+  `PostEffectVolume.cs` and `PostEffectFeature.cs` are one own effect to copy; each recipe gives only its own part.
+- One broad prompt route names the recipe and creation indexes for any request about the look of the picture, in
+  technical or everyday words. The performance review opens only if the request is about speed. Look pages and shader
+  pages share everyday words, so a request opens one side: the shader pages for an object or a surface, the look pages
+  for the whole picture. On 28 fresh requests 23 went where expected and none opened both sides.
+- Corrected in existing topics: replacing `cameraColor` in a renderer feature breaks camera stacks; the menu
+  entry is Create > Scripting > URP Renderer Feature Script.
+- What was rendered and what was not: [coverage](research/post-processing-authoring/coverage.md).
+
+## Thirty-fifth follow-up: creating shaders
+
+- 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (26 foundations), `shader-techniques` (25) and `shader-recipes` (50). They say how to build a
+  good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
+- The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
+  first, then the formula, visible start values and the usual mistakes.
+- `templates/shaders/`: copy-ready URP shaders (unlit, lit, toon, sprite, particle, Canvas UI, full screen), a noise
+  include, small control scripts and `ShaderPreview.cs`, which renders a shader to pictures. `templates.md` describes them.
+- New `look-values.md` (brightness, contrast against the subject, pattern sizes, motion, metal colors) and a render,
+  look, fix routine in `validation.md`.
+- Prompt routing for shader looks works by everyday nouns plus a look word instead of effect names. On 24 everyday
+  requests that were not used for tuning, the right recipe opened for 22 (2 with the routes of 2.17.15); false alarms
+  on 35 unrelated requests fell from 3 to 1. Validator cases cover both directions.
+- Corrected on the way: the direction into Refract in `shaders-water-refraction.md`, and URP volumetric fog in
+  `screen-space-effects.md` (its code is not compiled as shipped).
+- [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
+  test pictures and probe code stay in the Git history only.
+
+## Thirty-fourth follow-up: ObjectPool limit
+
+- 2.18.1: the core rule on `ObjectPool<T>` now says that `maxSize` caps idle objects only. Active objects are not
+  limited: with `maxSize` 2, a test in 6000.7.1f1 had 3 active objects and kept 2 after release.
+
+## Thirty-third follow-up: creating particle effects
+
+- 2.18.0: three new optional categories for Unity 6.7, about how to create effects; cost rules stay in `knowledge/vfx/`.
+  `particle-authoring/` (modules, look, materials, generation, troubleshooting), `particle-techniques/` (building
+  blocks) and `particle-recipes/` (25 effect families with suggested starting values).
+- One broad prompt route names the three indexes for any request to create or judge an effect, and the agent picks
+  the pages. Effect words in programming requests ("explosion damage") no longer open the VFX topic.
+- `templates/EffectCapture.cs` renders a particle prefab at several times into one picture and flags layers that
+  draw nothing; [render check](knowledge/particle-authoring/render-check.md) explains how to use and judge it.
+- Corrected in existing topics: the URP 17.7 Universal Renderer does give VFX Graph the camera's depth and color.
+- What was tested and what was not: [coverage](research/particles/coverage.md).
+
+## Thirty-second follow-up: post-processing bug notes checked
+
+- 2.17.16: research notes only, no change to topics, skills or hooks. The three post-processing bug drafts that had no
+  isolated repro project (stale Volume defaults, a stray `else` in `TemporalAA.hlsl`, the Kawase bloom Scatter jump) are
+  each confirmed with one; the documentation error is reported to Unity.
+
+## Thirty-first follow-up: library comparisons and package catalog for Unity 6.7
+
+- 2.17.15: results measured in 6000.7.1f1 IL2CPP and CoreCLR players (some also Mono) on one desktop (i7-5930K,
+  GTX 1080 Ti). Four new topics: `jobs-burst-dots/ecs-library-choice.md` (Entities `IJobEntity` against Arch),
+  `jobs-burst-dots/ecs-bulk-changes.md` (spawning and destroying many entities; the EntityCommandBuffer rules
+  moved here from `ecs-chunk-design.md`), `other-languages/embedded-scripting.md` (a Lua
+  engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
+  (BurstTriangulator, quadratic refinement).
+- New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
+  ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
+  time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),
+  `ICollisionEventsJob`, chunk culling.
+- Package catalog: descriptions checked against the 6.7 docs and the bundled `package.json` files, two packages
+  added (AI Assistant, Player Accounts), four replacement rows (HDRP, Advertisement Legacy, Cloud Diagnostics,
+  Economy), and where to find an installed package's offline docs.
+
+## Thirtieth follow-up: post-processing and full-screen effects
+
+- 2.17.14: new optional category `knowledge/post-processing/` (20 topics for Unity 6.7, URP first, one line in
+  the top index): review checklist, pass architecture, the URP 17.7 post pipeline, custom Render Graph effects,
+  CPU side, bandwidth and formats, blur and resampling filters, half resolution, compute or fragment, bloom,
+  depth of field and motion blur, per-pixel effects, screen-space effects, temporal AA and upscaling, grading,
+  platforms, diagnosis. A prompt route opens the checklist and architecture topics. Effect costs measured on one
+  desktop GPU carry their rig; the rest is source-read or cited. Existing post, SSAO, Render Graph, URP settings,
+  warm-up and stripping lines corrected from the 17.7 source.
+
+## Twenty-ninth follow-up: knowledge and helper search
+
+- 2.17.13: `knowledge-index.json` at the plugin root marks `knowledge/` for the optional
+  [knowledge-index](https://github.com/MomSesImSpcl/knowledge-index) MCP server, which then searches the
+  knowledge topics by section without any setup. Without that server nothing changes. No knowledge file changes.
+  `find_helper` also searches the `<remarks>`, `<param>` and `<returns>` text of doc comments (results still
+  show the summary only; the duplicate check still compares name, signature and summary). The index format is now
+  version 3, so an existing `Library/UnityPerfIndex/index.json` is rebuilt once.
+
+## Twenty-seventh follow-up: shaders, HLSL and GPU knowledge
+
+- 2.17.11: new optional category `knowledge/shaders/` (27 topics for Unity 6.7, one line in the top index,
+  nothing loaded for C# tasks): a GPU optimization ladder G0-G6 beside the CPU ladder, a shader review
+  checklist, the compile path per graphics API (FXC, DXC, HLSLcc) with pragmas and `UNITY_DEVICE_SUPPORTS_*`
+  keywords, feature support, correctness and numerics rules, ShaderLab render state, precision, arithmetic,
+  approximations with error bounds, procedural math, control flow, GPU memory layout, texture sampling,
+  stages and interpolators, compute dispatch, groupshared memory, synchronization and atomics, wave intrinsics with their
+  fallback, parallel algorithms and sorting, desktop and tile-based GPUs, Shader Graph performance,
+  verification and code inspection. Rules state their bottleneck, conditions and counter-cases; figures
+  only with a named source.
+- Routing: `hooks/authoring-areas.cjs` adds three areas: shader performance (`.shader`, `.hlsl`, `.cginc`,
+  `.raytrace`), compute shaders (`.compute`) and Shader Graph performance (`.shadergraph`,
+  `.shadersubgraph`), each with request words; the validator checks that a `.compute` edit names
+  `compute-dispatch.md`.
+- Research behind it in `research/shaders/` (sources, findings per domain with evidence levels, rejected
+  techniques, the Unity 6.7 compatibility matrix, compile-only probes on 6000.7.1f1, open questions).
+- Existing topics corrected where the research or a probe contradicts them (absolute rankings, async compute
+  on D3D12, Shader Graph Branch and keyword cost, the DXC path, GPU Resident Drawer conditions, Intel GPA end
+  of life, `half` precision, a WebGPU depth-pyramid issue and more): one line per change, with its finding,
+  in `research/shaders/fixes-applied.md`; three `gpu-load.md` hash locks updated.
+
+## Twenty-sixth follow-up: Unity 6.7 target
+
+- 2.17.0: the rules target Unity 6000.7 (C# 9.0; `plugin.config.json` `unity`); v2.16.0 is the last
+  Unity 6.6 release. `compiler-runtime/unity66-baseline.md` is renamed `unity-baseline.md` (the file names
+  the version) and adds the iOS .NET Preview level. New topics `compiler-runtime/coreclr-player.md` (the
+  experimental CoreCLR desktop player: compile surface, GC, pinning, backend `#if` chains, profiling) and
+  `compiler-runtime/managed-stripping.md` (stripping moved out of `il2cpp-compile-time.md`, plus the 6.7
+  `link.substitutions.xml` and `link.attributes.xml`). `runtime-compatibility.md` gains a CoreCLR column,
+  `function-pointers-interop.md` adds `__InternalDynamic`. The session-start profile names CoreCLR
+  backends.
+- 2.17.1: `knowledge/packages/` names the package versions the Unity 6000.7.1f1 Editor bundles (core
+  packages 6.7 and 17.7, Addressables 4.2, Netcode for Entities 7.2 as a registry package, Netcode for
+  GameObjects 3.2, Project Auditor rules 3.2, XR Plug-in Management 6.0) and links 6000.7 docs; adds the
+  Localization Runtime, Smart Strings, Metal FX, Sprite Mask and Sprite Atlas modules, 2D Physics Core,
+  OpenXR Spatial Entities and the Figma connector; drops Oculus XR and WebGL Publisher. The module list
+  is split in three: new `knowledge/packages/modules-web-xr.md`. `guides/netcode-choice.md` and
+  `networking/ngo.md` cover Netcode for GameObjects 3.x and Netcode for Entities 7.x.
+- 2.17.2: `knowledge/rendering-engine/` and `authoring/cameras-stacking-capture.md` corrected for Unity 6.7
+  (dynamic batching advice removed, static batching off in new projects, Renderer Shader User Value,
+  baked occlusion culling deprecated, URP Scaling Mode and Upscaler Priority, GTAO, URP SSR, render
+  graph pass types, Tile-Only Deferred, `RenderMeshInstanced` structs, `backgroundLoadingPriority`,
+  texture streaming budget, PVRTC fallback dropped). New topics `gpu-resident-drawer-analysis.md`,
+  `urp-upscaling.md`, `urp-ao-ssr.md`, `shader-build-settings.md` and `asset-bundles-content.md`.
+- 2.17.3: lighting, VFX and lighting and shader authoring topics updated for Unity 6.7 (Enlighten and
+  Progressive GPU deprecated, Mixed light cost, URP light caps on Web and OpenGL Core, Shadowmask and
+  Rendering Layer limits, runtime light probes, ambient occlusion as a Volume override, Shader Graph
+  stencil overrides, terrain and Particle System cost levers). New topics `lighting/surface-cache-gi.md`
+  and `vfx/particle-system-cost.md`. Splits: `lighting/urp-shadows.md` takes the URP shadow lines of
+  `cameras-lights-shadows.md`, `authoring/level-terrain.md` the Terrain section of `level-tools.md`,
+  `authoring/shaders-urp-hlsl.md` the HLSL and porting sections of `shaders-shader-graph.md`.
+- 2.17.4: `knowledge/measurement/` corrected for Unity 6.7 (Project Auditor with bundled rules 3.2.0,
+  Critical severity, suppressed rule IDs, code reload issues, Upgrade and Migrate to CoreCLR analyses;
+  Rendering Profiler draw-call chart and per-path release counters; Rendering Debugger and render graph
+  markers need the Debug or Checked managed code variant; New Timeline job view; Memory Profiler Roots &
+  Impact and automated snapshots; native allocator settings and the 6.7 memory counters; Performance
+  Testing 6.7.0 and Test Framework 1.9.0; headless Docker Editor; `UnityScriptingBackend`; dynamic
+  resolution limits; Profiler buffer default confirmed). New topics `project-auditor-analyses.md`,
+  `profiler-modules.md` and `rendering-debug-tools.md`.
+- 2.17.5: `knowledge/platforms/`, `authoring/build-profiles.md` and `authoring/asset-pipeline-prefabs.md`
+  corrected for Unity 6.7 (Web Code Optimization measured per level, WebAssembly 2023 off deprecated,
+  PVRTC fallback dropped, Android core clusters and start records, Vulkan hardware profiles, URP XR
+  rendering path, foveation skip and support list, D3D12 filters, DirectStorage, `/MD` runtime, Dedicated
+  Server stripping, cached build callbacks, out-of-process import). New topics `build-size-modules.md`,
+  `web-graphics.md` and `xr-urp-support-tps.md`; `android-startup-jni.md` (startup section from
+  `android-runtime.md`).
+- 2.17.6: C# rules, allocation, memory, Unity API and zero-GC topics retargeted to Unity 6.7. New topics
+  `zero-gc/library-selection-tweens.md` (LitMotion row moved there; PrimeTween pool capacity and callbacks,
+  DOTween per-start allocation, vendor benchmarks), `zero-gc/library-selection-di.md` (VContainer, Reflex,
+  Extenject: resolve costs, stripping, version floors), `span-simd-concurrency/async-method-costs.md`
+  (`ValueTask` and `Awaitable` lines moved there; forwarders, rethrow per await level) and
+  `unity-api/serialization-loading.md` (serialized dictionaries, TypeTrees); the generic interface cast
+  section moved from `gc-allocation/boxing.md` to `extension-methods-hot-paths.md`. New 6.7 projects start
+  with domain reload off and the statics analyzer reports warnings; CoreCLR player tags on GC and heap lines.
+- 2.17.7: `knowledge/jobs-burst-dots/` corrected for Unity 6.7 (containers in `UnityEngine.ManagedKernelModule`
+  and `link.xml`; container checks Editor-only in every player variant; leak reports in Development players;
+  Temp, TempJob and Domain allocator limits; `TransformHandle`; `NavWorld` in jobs; Burst auto-layout structs;
+  8-byte-aligned `Entity` padding, archetype and query budgets, single-playback ECBs, managed components as
+  errors; New Timeline job view; LLVM 22). New topic `burst-math-porting.md`; `authoring/npc-navigation.md`
+  links `NavWorld`.
+- 2.17.8: UI, audio and Input System topics retargeted to Unity 6.7 (hidden-canvas costs and rebuild markers, layout-pending
+  waits, `textWrappingMode` and static text scale, Panel Renderer presenter, built-in Localization and Smart Strings,
+  Sample Rate Setting on Vorbis). New topics: `ui/localization.md` (Localization section moved from
+  `ui-toolkit-text-localization.md`), `ui/ui-toolkit-binding-cost.md` (Binding cost section moved from
+  `ui-toolkit-binding.md`), `ui/ui-toolkit-filters-materials.md`, `ui/ui-toolkit-lists-picking.md`,
+  `audio/audio-runtime-costs.md`, `audio/video-playback.md` and `authoring/input-timing.md`.
+- 2.17.9: physics, 2D and animation topics retargeted to Unity 6.7. New topics `physics/physics-core-2d.md`
+  (Physics Core 2D: definitions, batches, job-safe body and shape creation, world settings, callbacks),
+  `physics/physics-2d-bodies.md` (Rigidbody 2D cost, tilemap collider regeneration, 2D Profiler counters),
+  `physics/physics-contacts-moves.md` (contact modification, `ComputePenetration`, trigger exits, `Rigidbody.Move`)
+  and `2d/2d-lights-profiling.md` (2D light batch breakers, variant stripping, 2D Graphics Profiler). Sprite
+  batching rewritten from a 6.7 measurement: sprites still batch dynamically.
+- 2.17.10: one measured pick per job: tweens PrimeTween plus a hand easing loop for hot paths
+  (`zero-gc/library-selection-tweens.md`), DI VContainer with its source generator (`zero-gc/library-selection-di.md`,
+  re-timed on 6.7), 2D physics Physics Core 2D, async UniTask (`Awaitable` only where idle cost or allocation
+  decides), TMP text through `SetText` or a hand span writer, LINQ LinqGen, events a cached `Action` or interface
+  list with R3 as the library (new `zero-gc/event-costs.md`), binary MemoryPack behind a hand writer, JSON
+  System.Text.Json 10.0.8 (moved to `serialization-packets-libraries.md`), compression NativeCompressions;
+  `library-adoption.md` rule 1 puts the measured pick before the official API; MessagePipe, ZLinq and `Awaitable`
+  leave the selection tables. 6000.7.1f1 re-timings for copies and clears, Mono math calls, weak
+  lookups, Burst hash maps, `List<T>` predicate methods, `fixed` loops, await-chain rethrows, analyzer loading, UI
+  Toolkit bindings and Managed Stripping; IL2CPP null checks on `this`; mesh dynamic batching gone, sprites still
+  batch; the remaining Manual links point to 6000.7. CoreCLR player measured: `ENABLE_CORECLR`, `IL1009` for
+  unresolved plugin references, the `GCMode` setter throws, JIT warm-up and `AggressiveOptimization`, pin, call,
+  `Vector<T>`, `lock`, string hash and GC costs, Medium stripping dropping CoreLib's ReadyToRun code, PrimeTween's
+  capacity hitch, VContainer and ObservableCollections costs; the Balanced power plan's clock drops; IL2CPP pauses
+  with Incremental GC off. 6000.7.1f1 engine timings:
+  `TransformHandle` (no faster, never in jobs), MeshCollider cooking options and `BakeMesh` in a job, Delaunay
+  tilemap colliders and tile edits, Friction Type, `Rigidbody.Move`, Physics Core 2D against Physics 2D, light
+  probe tetrahedralization, paused and started audio sources, streamed seeks, Smart Strings, the Input System
+  update, `RenderMeshInstanced` instances per batch (454, not 511), Physics GameObject SDK None build sizes, Fast
+  Build's GPU cost, GTAO against SSAO, inactive AO overrides that keep running, Surface Cache GI GPU, memory and
+  toggling costs, Web Code Optimization CPU kernels and `Task.Delay`; audio, light probe, 2D physics and Smart
+  Strings figures re-timed under the High performance power plan. New topics
+  `algorithms/weighted-random-picks.md` (weighted random picks moved from `data-structure-costs.md`, plus prefix
+  array against alias table), `compiler-runtime/coreclr-player-costs.md` (measuring section moved from
+  `coreclr-player.md`), `jobs-burst-dots/job-transforms.md`, `lighting/light-probe-updates.md` (moved from
+  `cameras-lights-shadows.md`), `audio/audio-main-thread.md` (moved from `audio-runtime-costs.md`) and
+  `lighting/surface-cache-gi-tuning.md` (costs, tuning and runtime changes moved from `surface-cache-gi.md`).
+
 ## Twenty-fifth follow-up: Unity target and project profile
 
 - 2.16.0: `plugin.config.json` names the Unity version the rules target (`unity`: 6000.6, C# 9.0); the

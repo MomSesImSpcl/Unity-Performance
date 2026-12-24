@@ -1,6 +1,6 @@
 ## Cameras, culling, lights and shadows
 
-GPU-side levers: [GPU load](../rendering-engine/gpu-load.md). Batching: [DrawCalls and batching](../rendering-engine/drawcalls-batching.md).
+GPU-side levers: [GPU load](../rendering-engine/gpu-load.md). Batching: [DrawCalls and batching](../rendering-engine/drawcalls-batching.md). URP shadow settings: [URP shadow cost](urp-shadows.md).
 
 - **Every enabled camera costs culling and rendering CPU**, even when it draws nothing; the cost weighs most on low-end mobile, so measure it per device. Keep only the cameras you need: for a weapon or overlay view use a URP Render Objects renderer feature or an HDRP Custom Pass Volume instead of camera stacking.
 - **Fullscreen UI**: when a pause or start screen covers the scene, disable the 3D scene camera and any hidden Canvases behind it (and consider a lower `Application.targetFrameRate`).
@@ -9,7 +9,7 @@ GPU-side levers: [GPU load](../rendering-engine/gpu-load.md). Batching: [DrawCal
 - **Shadows**: turn off Cast Shadows per renderer and per light wherever possible (fewer draw calls); fake ground shadows with a blurred quad or a blob-shadow shader. A shadowed point light renders 6 shadow-map passes against 1 for a spot light: prefer spot lights, or a cubemap cookie on an unshadowed point light. **[PC]**/**[console]** HDRP High quality defaults to a 4K shadow map: lower the resolution and measure.
 - **Reflection probes**: Type Baked where possible; with low-resolution, compressed cubemaps and a culling mask. Realtime in URP: avoid Every Frame, use Time Slicing or Via Scripting. Realtime in HDRP: On Demand, and reduce Realtime Reflection quality in Frame Settings.
 - **Light Layers / culling masks**: in scenes with many lights, confine each light to the layers it must affect.
+- **[URP]** **Rendering Layers**: keep the count low and delete unused layers. Above each multiple of 8 (at 9, 17 and 25 layers) URP adds a texture channel the GPU must read; with decals more layers cost bandwidth; used for lights only in Forward, the impact is insignificant.
+- Light probe tetrahedralization after scene loads, runtime light probes and their measured costs: [Light probe updates](light-probe-updates.md).
 - **Dynamic lights**: **[mobile]** keep them few; light dynamic objects with light probes and static ones with lightmaps.
-- **[URP]** **Main light shadows**: set Max Distance to what the player actually sees (a larger value spreads the shadow map too thin); 1 cascade for small scenes, 2–3 when Max Distance is large; end the last cascade at the last shadow caster. Cost grows with casters inside the distance, visible receivers, cascade count and soft-shadow filtering; Unity 6 adds Soft Shadows Quality Low/Medium/High.
-- **[URP]** **Additional light shadows**: only Per Pixel additional lights cast shadows, additional directional lights never; a point light uses 6 maps. Atlas size = tier size ×1 for 1 map, ×2 for 2–4, ×4 for 5–16; maps that overflow the atlas all shrink and the console warns. **[mobile]** keep them off and suggest shadows with light cookies.
 - Render path details, Forward+ overrides and shader choice: [URP settings](../rendering-engine/urp-settings.md). Mixed lighting and lightmaps: [Lighting and lightmaps](lighting-lightmaps.md).
