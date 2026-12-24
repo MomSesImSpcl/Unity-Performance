@@ -12,7 +12,7 @@ Open the matching category index, then only the topics you need; never load whol
 - [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency, async, parsing
 - [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, scheduling
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
-- [lighting](lighting/INDEX.md): lightmaps, GI, shadows, probes, cost
+- [lighting](lighting/INDEX.md): paths, lights, shadows, GI/lightmap cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, trails
 - [physics](physics/INDEX.md): stepping, colliders, rigidbodies, queries, 2D
 - [audio](audio/INDEX.md): import settings, load types, mixer, voices, video

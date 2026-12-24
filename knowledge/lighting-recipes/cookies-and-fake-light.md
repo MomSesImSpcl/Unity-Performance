@@ -1,6 +1,6 @@
 # Light patterns (cookies) through leaves, blinds, windows, and cheap fake lights
 
-Unity 6.7 / URP 17.7. A cookie is a picture in front of a light: white lets light through, black holds it back. It needs no real tree or window and costs far less than their shadows: [cost](../lighting/light-cookies-attenuation.md). How to run the lines: [step by step](light-from-a-wish.md).
+Unity 6.7 / URP 17.7. A cookie is a picture in front of a light: white lets light through, black holds it back. It needs no real tree or window and costs far less than their shadows: [cost](../lighting/light-assignment.md). How to run the lines: [step by step](light-from-a-wish.md).
 
 ## Light spots under trees
 ```csharp

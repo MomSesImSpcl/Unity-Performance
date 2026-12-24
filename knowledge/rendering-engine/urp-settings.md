@@ -1,8 +1,8 @@
 ## URP settings
 
-Render path choice: [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md). Post-processing: [Post-processing](post-processing.md).
+Render path choice: [paths](../lighting/rendering-path-selection.md). Post-processing: [Post-processing](post-processing.md).
 
-- **Forward+** overrides URP Asset lighting: main and additional lights become Per Pixel, Additional Lights Per Object Limit is ignored and reflection probe blending is always on.
+- **Forward+** overrides URP Asset lighting: per-pixel shading, no Per Object Limit. Light mode Disabled still removes lights, Per Vertex the shadows of additional lights. Probe Blending stays a setting.
 - **Additional Lights Per Vertex** is the cheap mode, but works on Forward only and casts no shadows.
 - **Deferred G-buffer normals**: Quantized is cheaper but less accurate; Octahedron is accurate but can cost a lot on mobile GPUs. GPU Resident Drawer needs Forward+ or Deferred+.
 - **HDR**: the 64-bit HDR format (Quality panel) costs performance and memory; avoid it on low-end hardware.

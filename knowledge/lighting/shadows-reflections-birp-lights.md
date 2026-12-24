@@ -1,5 +1,7 @@
 ## Shadow, reflection probe and Built-In light costs
 
+Lights or shadows are slow: [what to change first](lighting-profiling.md).
+
 URP shadow settings: [URP shadow cost](urp-shadows.md). Cameras and casters: [Cameras, lights and shadows](cameras-lights-shadows.md).
 
 - **Realtime shadows** render every possible caster into the shadow map, then the receivers. Soft shadows cost more than hard shadows, but only on the GPU, with little extra CPU work.

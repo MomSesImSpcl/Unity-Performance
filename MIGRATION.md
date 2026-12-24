@@ -16,6 +16,22 @@
   Mesh2D-Lit-Default; the 2D Renderer draws URP Lit without light.
 - Cost and limits stay in `lighting/`, color grading and screen effects in `post-processing-recipes/`; the pages link there.
 
+## Forty-first follow-up: lighting and shadow performance
+
+- 2.23.0: 14 new topics in `lighting/` for Unity 6.7 / URP 17.7: rendering paths, many lights, the shadow atlas, casters,
+  cascades, bias, soft and cached shadows, cheaper light cues, lightmap memory, probes and reflections.
+- `lighting/lighting-profiling.md` is the way in: a table from what you see to the setting to change, its measured effect
+  and the risk for the picture. Measured in 6000.7.1f1 players on one desktop (i7-5930K, GTX 1080 Ti), not on phones. In a
+  forest with 13,700 shadow casters two settings (GPU Resident Drawer, small-mesh culling per cascade) beat two
+  hand-written solutions, so the rule is: one setting, measure, then code.
+- Corrected on older pages: Forward+ does not ignore the light modes (Disabled removes additional lights, Per Vertex
+  removes their shadows); Probe Blending is not always on in Forward+; APV Disk Streaming needs GPU Streaming, not the
+  other way round; Max Light and Max Shadow Render Textures of the 2D Renderer do nothing; 2D "Light Batches" is the number
+  of light draws.
+- New in the pages: Depth Bias Mode of 6.7 (0 to 1 in new projects, 0 to 10 in upgraded ones) and the reason why one point
+  light with default settings already loses half its shadow resolution.
+- Sources, measurements and what was not read: [research](research/lighting-shadow-performance/README.md).
+
 ## Fortieth follow-up: one search line instead of the request word table
 
 - 2.22.0: `hooks/prompt-route.cjs` no longer matches the words of a request. In a Unity project it adds one fixed line

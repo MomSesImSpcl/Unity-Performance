@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  677 topic files (median 3.02 KB), one technique or rule each, under
+  691 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -160,6 +160,15 @@ distance. [LightLook.cs](templates/LightLook.cs) sets the lights and saves a bef
 an after picture; [LightMotion.cs](templates/LightMotion.cs) and
 [DayNight.cs](templates/DayNight.cs) move light while the game runs. What was
 rendered and what was not: [research](research/lighting-recipes/README.md).
+
+### Slow lights and shadows
+
+"My frame rate drops when I add torches" or "the shadows get blocky" opens the
+[first steps](knowledge/lighting/lighting-profiling.md): what you see, which
+setting to change, how much it saved in a test and what it does to the picture.
+The rule is one setting, then measure, then code. The figures come from one
+desktop PC (GTX 1080 Ti); phones were not measured:
+[measurements](research/lighting-shadow-performance/measurements.md).
 
 ### Optional content
 
