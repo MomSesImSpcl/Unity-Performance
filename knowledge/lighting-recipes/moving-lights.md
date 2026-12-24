@@ -24,7 +24,7 @@ Unity 6.7 / URP 17.7. Two scripts, both for Play mode. They change only values o
 
 ## Searchlight sweep, fade out, color change from code
 ```csharp
-transform.localRotation = start * Quaternion.Euler(0f, 40f * Mathf.Sin(Time.time * 0.5f), 0f); // start: rotation in Awake
+transform.localRotation = start * Quaternion.Euler(0f, 40f * Mathf.Sin(Time.time * 0.5f), 0f); // start: as in Awake
 lamp.intensity = Mathf.MoveTowards(lamp.intensity, 0f, full / 2f * Time.deltaTime); // 2 s; full: as in Awake
 lamp.color = Color.Lerp(calm, alarm, t);
 ```
