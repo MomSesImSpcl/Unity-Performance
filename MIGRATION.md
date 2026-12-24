@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Thirty-eighth follow-up: glow of the particle recipes
+
+- 2.21.1: the glowing effects of 19 particle recipes rendered with the corrected `templates/EffectCapture.cs` in
+  6000.7.1f1 (URP 17.7, bloom threshold 1). The recipes hold no brightness numbers of their own; they use the start
+  values in `particle-authoring/urp-material-script.md`. These said 2–4 for everything, which turned flames and fireballs
+  into a white area: their overlapping cards add up. They now start at 1, everything else stays at 2–4.
+- `campfire.md` and `explosion.md` say so at the layer. The other 17 kept shape and color at 2 and at 4.
+- What was rendered and how: [coverage](research/particles/coverage.md).
+
 ## Thirty-seventh follow-up: last measured results for Unity 6.7
 
 - 2.21.0: results measured in 6000.7.1f1 IL2CPP and CoreCLR players on one desktop (i7-5930K, GTX 1080 Ti). Two new
