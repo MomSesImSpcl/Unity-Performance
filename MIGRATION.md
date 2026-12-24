@@ -1,5 +1,21 @@
 # Skill structure migration
 
+## Thirty-seventh follow-up: last measured results for Unity 6.7
+
+- 2.21.0: results measured in 6000.7.1f1 IL2CPP and CoreCLR players on one desktop (i7-5930K, GTX 1080 Ti). Two new
+  topics: `jobs-burst-dots/ecs-events.md` (events between ECS systems: buffer or list singleton, `NativeStream` for very
+  many) and `ui/ui-masks.md` (uGUI masks, a hole in a dim, per-element colour).
+- New measured picks: CsvHelper for CSV, Unio for file reads that must not block, Zmij.NET for exact `double` text,
+  BurstLinq for sums and searches over number arrays, NRandom's xoshiro struct where random quality matters,
+  `Graphics.RenderSpriteInstanced` for many sprite ghosts, `Application.targetFrameRate` for a server loop. Strings
+  that never reach TextMeshPro: ZString on IL2CPP, a cached `StringBuilder` on CoreCLR, `string.Create` where hot.
+- Corrected: on Web an awaited `Task.Run` waits forever, only blocking on it freezes the page; equal uGUI `Mask`s
+  batch, `RectMask2D`s do not; MasterMemory is for ranges, not faster than a `Dictionary`; `string.Create` is fast for text
+  with numbers. New traps: `PreserveAttribute` instances are gone at Medium stripping, a Web player without built-in
+  modules halts at start, `NativeLibrary.TryLoad` and HTTP/3 on CoreCLR.
+- `templates/EffectCapture.cs` renders into a half-float target, so brightness above 1 reaches bloom and tone mapping.
+  The particle recipes were tuned with the older, cut-off pictures; they were not rendered again.
+
 ## Thirty-sixth follow-up: creating looks and screen effects
 
 - 2.20.0: two new optional categories for Unity 6.7 / URP 17.7, about how to create a look or a screen effect; cost

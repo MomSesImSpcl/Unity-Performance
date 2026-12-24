@@ -17,9 +17,10 @@ Jobs, Burst, ECS, main-thread scheduling. Open only the topics that match the ta
 - [ECS / DOTS](ecs-dots.md): adoption test, hybrid mode
 - [Main-thread scheduling](main-thread-scheduling.md): time slicing without jobs
 - [ECS systems and data](ecs-systems.md): structural changes and chunks, ISystem + IJobEntity, parallelism per chunk, `in`/`ref`, allocators, BlobAsset/DynamicBuffer
-- [ECS baking and subscenes](ecs-baking.md): bakers, `TransformUsageFlags`, archetype budgets, subscene streaming
-- [ECS chunk design and access costs](ecs-chunk-design.md): enableable and shared components, `Entity` padding, change filters, `ComponentLookup`, chunk culling
-- [ECS bulk changes](ecs-bulk-changes.md): spawning and destroying many entities, EntityCommandBuffer
-- [ECS library choice](ecs-library-choice.md): Entities against Arch, measured
-- [Job rules and scaling limits](job-rules-and-scaling.md): main-thread Complete, collection kinds, scaling limits
+- [ECS baking and subscenes](ecs-baking.md): bakers, `TransformUsageFlags`, archetype budgets, streaming
+- [ECS chunk design, access costs](ecs-chunk-design.md): enableable and shared components, `Entity` padding, change filters, `ComponentLookup`, chunk culling
+- [ECS bulk changes](ecs-bulk-changes.md): mass spawn and destroy, EntityCommandBuffer
+- [ECS events](ecs-events.md): events between systems
+- [ECS library choice](ecs-library-choice.md): Entities or Arch
+- [Job rules and scaling limits](job-rules-and-scaling.md): main-thread Complete, collection kinds
 - [DOTS ecosystem (2022 LTS)](dots-2022-lts-ecosystem.md): animation and UI gaps, authoring vs runtime, packages

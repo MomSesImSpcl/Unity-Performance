@@ -73,7 +73,8 @@ public static class EffectCapture
         // The scene's own camera brings the project's post-processing with it.
         GameObject rig = Camera.main ? Object.Instantiate(Camera.main.gameObject) : new GameObject("Capture", typeof(Camera));
         effect.hideFlags = rig.hideFlags = HideFlags.DontSave;
-        RenderTexture target = RenderTexture.GetTemporary(Cell, Cell, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        // URP gives its color buffer the format of this target: an 8-bit one would cut brightness above 1 before bloom and tone mapping.
+        RenderTexture target = RenderTexture.GetTemporary(Cell, Cell, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
         try
         {
             ShaderUtil.allowAsyncCompilation = false; // otherwise the first pictures show placeholder shaders
@@ -200,10 +201,13 @@ public static class EffectCapture
         }
 
         RenderTexture previous = RenderTexture.active;
-        RenderTexture.active = target;
+        RenderTexture shown = RenderTexture.GetTemporary(Cell, Cell, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(target, shown);
+        RenderTexture.active = shown;
         var picture = new Texture2D(Cell, Cell, TextureFormat.RGBA32, false);
         picture.ReadPixels(new Rect(0, 0, Cell, Cell), 0, 0);
         RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(shown);
         Color32[] pixels = picture.GetPixels32();
         Object.DestroyImmediate(picture);
         for (int i = 0; i < pixels.Length; i++) pixels[i].a = 255; // additive layers leave alpha behind
