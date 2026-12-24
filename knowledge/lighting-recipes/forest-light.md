@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). Trees take most of the sun away. The picture lives from bright gaps: the path and the clearing are light, the trunks in front are dark.
 
-## Morning mist
+## Morning mist, sunbeams
 ```csharp
 light.Sun(height: 24, direction: -160, "#FFE0B0", intensity: 3f);
 light.Ambient("#8C9C9E", "#8A9690", "#4A4C40", reflections: 0.6f);
@@ -10,7 +10,7 @@ light.Fog("#CFC9B6", 0.045f, fill: true);
 look.Tone(Neutral, exposure: 0f, temperature: 2, tint: -3, contrast: 14, saturation: 0);
 look.Glow(threshold: 0.9f, intensity: 0.5f, scatter: 0.8f, tint: "#FFF4DC");
 ```
-Sun towards the camera (`direction` = the way the camera looks plus 180): trunks become dark layers in front of bright mist.
+Sun towards the camera (`direction` = the way the camera looks plus 180): trunks become dark layers in front of bright mist. Visible beams between the trunks (god rays): [sun beams](../post-processing-recipes/screen-space-lighting.md); fog in URP is not lit.
 
 ## Day under trees
 ```csharp

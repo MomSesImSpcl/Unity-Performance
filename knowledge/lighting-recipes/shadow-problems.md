@@ -8,6 +8,9 @@ Check in this order: light > Shadow Type not None; for lamps also URP asset > Li
 ## Light shines through walls and floors
 A lamp without shadows lights everything in its range. Turn its shadows on, or shorten the range, or use a Spot that does not point at the wall. After a bake: [leaks](../authoring/lighting-probes-gi.md).
 
+## A window pane blocks the sun, the room behind the glass is dark
+The pane is opaque. URP Lit: Surface Type **Transparent** casts no shadow. Shader Graph: Cast Shadows off in the material. Else Mesh Renderer > Cast Shadows Off.
+
 ## Shadows disappear at a distance, far from the camera
 URP asset > Shadows > Max Distance, 50 m by default. A low sun needs more: at 10° a 9 m house throws a shadow of 51 m.
 

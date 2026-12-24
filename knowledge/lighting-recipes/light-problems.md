@@ -22,8 +22,8 @@ Same light from all sides. Turn the main light so that it comes from the side (3
 ## A lamp or sign glows but does not light the wall
 Emission and Bloom only change the lamp itself. Put a Point or Spot light in front of it, or bake it: material Emission > Global Illumination **Baked**, then Generate Lighting.
 
-## Some lights are missing, only a few lamps work on one object
-Forward shows 4 (up to 8) lamps per mesh, so a floor made of one piece loses the fifth. Use Forward+: [which path](../lighting/rendering-path-selection.md).
+## Some lights are missing or pop on and off, only a few lamps work on one object
+Forward has a limit of additional lights per object: 4, at most 8. So a floor made of one piece loses the fifth. Use Forward+: [which path](../lighting/rendering-path-selection.md).
 
 ## A person or moving object is much darker than the room
 It cannot use the lightmap. It needs probes: [light probes and APV](../authoring/lighting-probes-gi.md).
@@ -40,5 +40,5 @@ The shader is missing or not made for URP, no light setting helps: Window > Rend
 ## The light or the reflections did not change after a new sky
 Both keep the old sky: click Generate Lighting. In a running game `DynamicGI.UpdateEnvironment()` renews the ambient light (mode Gradient does not need it); reflections need a Realtime Reflection Probe.
 
-## Right in the Editor, wrong in the build
+## Darker or different in the build than in the Editor
 The build uses another quality level with its own URP asset. Compare Additional Lights, shadows and HDR in both assets.

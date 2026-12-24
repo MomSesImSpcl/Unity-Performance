@@ -1,4 +1,4 @@
-# Neon signs, night city, science fiction corridor
+# Neon signs, night city, science fiction interior
 
 Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). Quiet street at night: [night](outdoor-hours.md). Colors only: [neon looks](../post-processing-recipes/style-neon.md).
 
@@ -23,7 +23,7 @@ look.Edges(0.25f, 0.5f);
 - Wet street: smoothness 0.85, dark color, and a Reflection Probe or [screen space reflections](../post-processing-recipes/screen-space-lighting.md).
 - Sign is white instead of colored: `Shine` strength below 4.
 
-## Science fiction corridor, space station, laboratory
+## Science fiction (sci-fi) interior: corridor, space station, laboratory
 ```csharp
 light.Sun(height: 40, direction: 30, "#FFFFFF", intensity: 0f); // no sun
 light.Ambient("#2A3A4C", "#304458", "#1C2834", reflections: 0.3f);
