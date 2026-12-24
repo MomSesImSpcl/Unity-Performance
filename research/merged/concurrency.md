@@ -62,7 +62,7 @@ Reading notes: each input finding ID has exactly one home, either in one candida
 | Mono x64, Mono ARM64, IL2CPP | E1, E4 | A19-F03 | per-backend lowering of the `volatile.` prefix; IL2CPP drops it on `cpblk`; store-then-load needs `MemoryBarrier` or `Interlocked` |
 | IL2CPP clang ARM64, MSVC x64 | E4, E1 | Z055-F05 | `Volatile.Write(a); Volatile.Read(b)` is fence, store, load, fence: no fence between store and load |
 | x86-64 hardware, Burst X64 | E1, E4 | G07-F07 | SDM TSO rules; Burst emits plain moves for `Volatile.*` and `lock or [rsp], 0` for `MemoryBarrier` |
-| Burst ARMV8A, HALFFP, ARMV9A | E1, E4 | Z163-F07 | Arm's herdtools model; ARMV8A `Interlocked` loops have no `dmb`; ARMV9A uses `ldapr` |
+| Burst ARMV8A, HALFFP, ARMV9A | E1, E4 | Z163-F07 | Arm's herdtools model; ARMV8A `Interlocked` loops have no `dmb` (Windows ARM64 has one, see the finding's correction); ARMV9A uses `ldapr` |
 | Burst ARM64 (Arm ARM text) | E1, E4 | Z386-F05 | the Arm Architecture Reference Manual confirms the row above |
 | IL2CPP ARM64 (probe design only) | E2, E0 | Z791-F02 | a message-passing and store-buffering litmus probe, not run |
 

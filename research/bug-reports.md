@@ -32,6 +32,10 @@ Retest on 6000.7.1f1 (2026-12-21): per Mark (2026-12-21), every report is sent e
 | 17 Project Auditor rules 1.0.1 stops code analysis | Unity Bug Reporter, Project Auditor | `bug-repros/17-auditor-rules-101` | yes | ready for Mark; fixed in 6000.7.1f1 (rules 3.2.0): report for 6.6 |
 | 18 Project Auditor PAC0058 `OnGUI` never reported | Unity Bug Reporter, Project Auditor | `bug-repros/18-auditor-ongui-pac0058` | yes (with 3.2.0 from a local tgz) | ready for Mark; reproduces in 6000.7.1f1 |
 | 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark; reproduces in 6000.7.1f1 |
+| 20 Checked and Debug players run no native container checks | Unity Bug Reporter, Collections (engine module; area name not checked) | `bug-repros/20-checked-player-container-checks` | yes | ready for Mark; 6000.7.1f1 bug (6000.6.11f1 comparison in the report) |
+| 21 URP Surface Cache GI "Type tracking is not enabled" errors and garbage every frame after the feature was off | Unity Bug Reporter, URP (Surface Cache GI) | `bug-repros/21-urp-surface-cache-gi-alloc` | yes | ready for Mark; 6000.7.1f1 bug (Surface Cache GI is new in 6.7) |
+| 27 CoreCLR Player `NativeLibrary.TryLoad` throws | Unity Bug Reporter, Scripting (CoreCLR) | `bug-repros/27-coreclr-nativelibrary-tryload-throws` | yes | ready for Mark; 6000.7.1f1 bug (6000.6 has no CoreCLR player) |
+| 29 Web Player without built-in module packages halts at start | Unity Bug Reporter, Scripting (code stripping) or Web | `bug-repros/29-web-contentload-stripped-halt` | yes | ready for Mark; 6000.7.1f1 bug (6000.6 not tested) |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -2296,3 +2300,656 @@ The offline Scripting API page installed with the Editor (`Data/Documentation/en
 ### Open
 
 - Other samples on the Project Auditor pages were not compiled.
+
+## 20. Collections: Windows players built with the Checked or Debug managed code variant run no native container safety checks in 6000.7.1f1, although the release notes and the Manual say these variants include them
+
+- Where to file: Unity Bug Reporter, area Collections (in 6.7 an engine module, `UnityEngine.ManagedKernelModule`; the release note lists the change under Kernel; the reporter's area name was not checked).
+- Title: 6000.7.1f1: `NativeArray` and `NativeList` index out of range and use after `Dispose` throw in the Editor but pass silently in Windows players built with the Checked or Debug managed code variant, which the 6.7 release notes and Manual say include these checks
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Collections built into the engine (`NativeList<int>` loads from `UnityEngine.ManagedKernelModule`; no package in the project); Windows x64 Mono players. Compared with 6000.6.11f1 and `com.unity.collections` 6.6.0. Host: Windows 10 19045 x64, Intel Core i7-5930K.
+- Findings: V41-F02 (first seen: 96 player runs, no check in any 6.7 Windows player configuration, IL2CPP Development plus Checked included); P01-F03 (release note) and P03-F14 (Manual); repro project built and verified 2026-12-22.
+- Documented behaviour (6.7):
+  - Release notes 6000.7.0f1, Kernel (https://unity.com/releases/editor/whats-new/6000.7.0f1): with Collections moved into `ManagedKernelModule`, `UNITY_DOTS_DEBUG` no longer turns on the `Native*`/`Unsafe*` checks in players; instead "use the Checked (or Debug) managed code variant to include those checks in player builds".
+  - Manual, Introduction to unmanaged collections, section Safety handles and checks (https://docs.unity.com/en-us/engine/6000.7/manual/analysis/performance-memory/collections/overview): the checks are always on in the Editor and in players built with the Checked variant; only a player without safety checks makes them zero-cost.
+  - Manual, Configure a build for debugging and profiling (https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/managed-code-variants): Checked adds safety checks (`UNITY_ENABLE_CHECKS`), described as runtime checks for out-of-bounds container access and concurrent writes; Debug includes everything Checked has; a Development Build no longer gives these checks, so the Checked variant must be chosen.
+- Existing reports (Unity Issue Tracker, 2026-12-22, read-only page fetches, default filters, not signed in, no cookies accepted): "Checked managed code variant" (2), "managed code variant" (7), "Checked variant" (19, mostly shader variants), "UNITY_DOTS_DEBUG" (0), "ManagedKernelModule" (6: Entities, Burst and `NativeText` crashes), "safety checks player" (1: a `TransformHandle` main-thread error, Closed), "NativeArray out of range build" (1: a Physics BVH refit crash, Open), "collections checks" (22): no match. The package filter `&product=Collections` is not recognised by the page (no filter shown, 0 results); in 6.7 Collections is part of the Editor, which the default filter covers. Verdict: no duplicate found.
+- 6000.6.11f1 comparison (same scripts in a fresh 6000.6.11f1 project with `com.unity.collections` 6.6.0 added, deleted afterwards): the Editor throws the same three exceptions; the Release, Checked and Debug players throw none either; the Development plus `UNITY_DOTS_DEBUG` player throws for the `NativeList` case only (`IndexOutOfRangeException: Index 4 is out of range in container of '4' Length.`). The report is about 6.7, where the release note moves the player checks from `UNITY_DOTS_DEBUG` to the Checked and Debug variants: in 6000.7.1f1 that Development plus `UNITY_DOTS_DEBUG` player no longer throws (as the note says), and the Checked and Debug players do not throw either (against the note).
+
+### Repro project
+
+Folder `bug-repros/20-checked-player-container-checks`. One runtime script with three container misuses, run in the Editor (control) and at player start, and an Editor script that builds Windows x64 Mono players with the Release, Checked and Debug variants. The variant is set with `PlayerSettings.SetManagedCodeVariant(NamedBuildTarget.Standalone, ...)`, the call Test Framework 1.9.0 uses for its test players (`PlayerLauncherContextSettings.cs` L103), and set back after each build. These files use LF line endings.
+
+Files:
+
+- `Assets/Scripts/ContainerChecks.cs`:
+
+```csharp
+using System;
+using Unity.Collections;
+using UnityEngine;
+
+// Three container misuses that the native container safety checks report in the Editor.
+// None of them touches memory outside an allocation the test still owns, except the read after Dispose.
+public static class ContainerChecks
+{
+    static int s_Sink;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void RunInPlayer()
+    {
+        if (Application.isEditor) return;
+        Run();
+        Application.Quit();
+    }
+
+    public static void Run()
+    {
+        string defines = "";
+#if UNITY_ENABLE_CHECKS
+        defines += "UNITY_ENABLE_CHECKS ";
+#endif
+#if ENABLE_UNITY_COLLECTIONS_CHECKS
+        defines += "ENABLE_UNITY_COLLECTIONS_CHECKS ";
+#endif
+#if UNITY_DOTS_DEBUG
+        defines += "UNITY_DOTS_DEBUG ";
+#endif
+#if DEVELOPMENT_BUILD
+        defines += "DEVELOPMENT_BUILD ";
+#endif
+        Debug.Log($"REPRO Unity {Application.unityVersion} editor={Application.isEditor} isDebugBuild={Debug.isDebugBuild} defines=[{defines.Trim()}] NativeList in {typeof(NativeList<int>).Assembly.GetName().Name}");
+
+        // NativeArray index out of range: a view of 8 elements on a 16-element allocation, so index 8 is still owned memory.
+        var backing = new NativeArray<int>(16, Allocator.Persistent);
+        var view = backing.GetSubArray(0, 8);
+        Check("NativeArray<int> view[8] = 42 (Length 8)", () => { view[8] = 42; });
+        backing.Dispose();
+
+        // NativeList index out of range: Length 4, Capacity 8, so index 4 is still owned memory.
+        var list = new NativeList<int>(8, Allocator.Persistent);
+        for (int i = 0; i < 4; i++) list.Add(i);
+        Check("NativeList<int> list[4] = 42 (Length 4)", () => { list[4] = 42; });
+        list.Dispose();
+
+        // Use after Dispose through a copy taken before Dispose (the copy still holds the freed pointer).
+        var array = new NativeArray<int>(8, Allocator.Persistent);
+        var copy = array;
+        array.Dispose();
+        Check("NativeArray<int> copy[0] read after array.Dispose()", () => { s_Sink = copy[0]; });
+    }
+
+    static void Check(string name, Action action)
+    {
+        try
+        {
+            action();
+            Debug.Log($"REPRO {name}: no exception");
+        }
+        catch (Exception e)
+        {
+            Debug.Log($"REPRO {name}: {e.GetType().Name}: {e.Message}");
+        }
+    }
+}
+```
+
+- `Assets/Editor/BuildPlayers.cs`:
+
+```csharp
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Builds Windows x64 Mono players of one empty scene into Builds/<config>/Repro.exe.
+// The variant is set the way Test Framework 1.9.0 sets it for test players (PlayerLauncherContextSettings).
+public static class BuildPlayers
+{
+    const string ScenePath = "Assets/Scenes/Empty.unity";
+
+    [MenuItem("Repro/Build Release, Checked and Debug players")]
+    public static void BuildAll()
+    {
+        Build("Release", ManagedCodeVariant.Release, BuildOptions.None, null);
+        Build("Checked", ManagedCodeVariant.Checked, BuildOptions.None, null);
+        Build("Debug", ManagedCodeVariant.Debug, BuildOptions.None, null);
+    }
+
+    // Comparison only: in 6000.6 this configuration turned on the NativeList check in players.
+    [MenuItem("Repro/Build Development + UNITY_DOTS_DEBUG player")]
+    public static void BuildDevelopmentDotsDebug()
+    {
+        Build("DevelopmentDotsDebug", ManagedCodeVariant.Release, BuildOptions.Development, new[] { "UNITY_DOTS_DEBUG" });
+    }
+
+    [MenuItem("Repro/Run checks in the Editor")]
+    public static void RunInEditor() => ContainerChecks.Run();
+
+    static void Build(string name, ManagedCodeVariant variant, BuildOptions options, string[] defines)
+    {
+        if (!File.Exists(ScenePath))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene), ScenePath);
+        }
+
+        var target = NamedBuildTarget.Standalone;
+        var previous = PlayerSettings.GetManagedCodeVariant(target);
+        PlayerSettings.SetManagedCodeVariant(target, variant);
+        try
+        {
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = $"Builds/{name}/Repro.exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = options,
+                extraScriptingDefines = defines,
+            });
+            Debug.Log($"REPRO build {name}: variant={PlayerSettings.GetManagedCodeVariant(target)} options={options} result={report.summary.result}");
+        }
+        finally
+        {
+            PlayerSettings.SetManagedCodeVariant(target, previous);
+        }
+    }
+}
+```
+
+- The `.meta` files, `Packages/manifest.json`, `Packages/packages-lock.json`, `ProjectSettings/*`. The first build creates `Assets/Scenes/Empty.unity`.
+
+Packages: none added (Collections is built into the 6.7 engine). Settings changed from a fresh project: none (scripting backend Mono and Managed Code Variant are the fresh defaults; after a build the project stores `managedCodeVariant: Standalone: 3`, Release, where a fresh project stores `{}`).
+
+Steps (Editor UI):
+
+1. Open the project in 6000.7.1f1.
+2. Repro > Run checks in the Editor. The Console shows three exceptions (control).
+3. Repro > Build Release, Checked and Debug players. Players go to `Builds/Release`, `Builds/Checked` and `Builds/Debug`.
+4. Run each `Builds/<variant>/Repro.exe -batchmode -nographics -logFile <log>`. It runs the three cases at start, logs them and quits.
+5. Optional comparison: Repro > Build Development + UNITY_DOTS_DEBUG player, then run `Builds/DevelopmentDotsDebug/Repro.exe` the same way.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.RunInEditor -logFile <log> -quit   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.BuildAll -logFile <log> -quit   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod BuildPlayers.BuildDevelopmentDotsDebug -logFile <log> -quit   (exit 0)
+<project>/Builds/<config>/Repro.exe -batchmode -nographics -logFile <player log>   (exit 0, for Release, Checked, Debug, DevelopmentDotsDebug)
+```
+
+### Expected vs actual
+
+Expected: the Checked and Debug players throw what the Editor throws, as the 6.7 release note and Manual say; or the documentation says that the player checks are not available.
+
+Actual, Editor (control):
+
+```
+REPRO Unity 6000.7.1f1 editor=True isDebugBuild=True defines=[UNITY_ENABLE_CHECKS ENABLE_UNITY_COLLECTIONS_CHECKS] NativeList in UnityEngine.ManagedKernelModule
+REPRO NativeArray<int> view[8] = 42 (Length 8): IndexOutOfRangeException: Index 8 is out of range of '8' Length.
+REPRO NativeList<int> list[4] = 42 (Length 4): IndexOutOfRangeException: Index 4 is out of range in container of '4' Length.
+REPRO NativeArray<int> copy[0] read after array.Dispose(): ObjectDisposedException: The Unity.Collections.NativeArray`1[System.Int32] has been deallocated, it is not allowed to access it
+```
+
+Build log: `REPRO build Release: variant=Release ...`, `REPRO build Checked: variant=Checked ...`, `REPRO build Debug: variant=Debug ...`, all `result=Succeeded`.
+
+Checked player (the Debug player logs the same lines; the Release player logs `defines=[]` and the same three "no exception" lines):
+
+```
+REPRO Unity 6000.7.1f1 editor=False isDebugBuild=False defines=[UNITY_ENABLE_CHECKS] NativeList in UnityEngine.ManagedKernelModule
+REPRO NativeArray<int> view[8] = 42 (Length 8): no exception
+REPRO NativeList<int> list[4] = 42 (Length 4): no exception
+REPRO NativeArray<int> copy[0] read after array.Dispose(): no exception
+```
+
+The variant reaches user code (`UNITY_ENABLE_CHECKS` is defined in the Checked and Debug players), but the containers in `UnityEngine.ManagedKernelModule` run no check. The Development plus `UNITY_DOTS_DEBUG` player also logs three "no exception" lines (`defines=[UNITY_DOTS_DEBUG DEVELOPMENT_BUILD]`), as the release note says for that define. Likely cause, from the findings and not re-checked here: every player copy of `UnityEngine.ManagedKernelModule.dll` shipped with 6000.7.1f1 has no IL call sites to the check methods (the Editor copy has 234 for `UNITY_ENABLE_CHECKS` and 524 for `ENABLE_UNITY_COLLECTIONS_CHECKS`; P01-F03), and the module copied into Release, Checked and Development plus `UNITY_DOTS_DEBUG` players was byte-identical (V41-F02).
+
+### Open
+
+- Only Windows x64 Mono players are in the project. V41-F02 saw the same in a Windows IL2CPP Development plus Checked player; CoreCLR and other platforms were not tried.
+- Job races, double `Dispose` and Burst-compiled code are not in the project. In V41-F02 the job race and double `Dispose` were silent in every player too, and Burst AOT ran with `--global-safety-checks-setting=Off` in every configuration, Checked included.
+- Whether the 6000.6 Manual makes the same claim for Checked players was not checked; in 6000.6.11f1 the Checked and Debug players did not throw either (comparison above).
+
+## 21. URP Surface Cache GI: in a player, re-enabling the renderer feature after it was off logs "Type tracking is not enabled for the system." six times per frame and allocates 50-80 KB of managed memory per frame
+
+- Where to file: Unity Bug Reporter, area Universal Render Pipeline (Surface Cache Global Illumination; the reporter's exact area name was not checked).
+- Title: 6000.7.1f1 URP 17.7.0: Surface Cache GI in a Windows player logs "Type tracking is not enabled for the system." 6 times every frame (and 50-80 KB of GC allocation per frame) after the Surface Cache Global Illumination renderer feature was disabled and enabled again at runtime
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, URP 17.7.0 (built into the Editor); Windows x64 Mono players, Release and Development, Direct3D 12, NVIDIA GeForce GTX 1080 Ti (driver 32.0.15.7640). Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 not applicable (Surface Cache GI is new in 6.7).
+- Findings: V45-F16 (repro runs), V45-F15 (larger project: the same state also threw a `NullReferenceException` every frame and rendered nothing), V45-F13 (first seen as 246 KB of managed allocation per frame); repro project built and verified 2026-12-22.
+- Existing reports: not searched (no Issue Tracker check was run for this draft; do one before sending).
+
+### Repro project
+
+Folder `bug-repros/21-urp-surface-cache-gi-alloc`. A fresh 6000.7.1f1 `-createProject` project plus URP 17.7.0; `ScgiSetup.Setup` created the URP asset (one Universal Renderer with the Surface Cache Global Illumination feature), the Volume profile with the Surface Cache GI override, `Assets/Scene.unity` (plane, cube, directional light, camera, global Volume) and the build scene list. One runtime script runs by itself in a player and writes `SCGI` lines to the Player.log.
+
+Files:
+
+- `Assets/ScgiProbe.cs`:
+
+```csharp
+// Repro: URP Surface Cache GI allocates managed memory every frame (Unity 6000.7.1f1, URP 17.7.0).
+// Runs by itself in a player: measures managed bytes per frame and logged exceptions with Surface Cache GI on, with its State set to Disabled, with the renderer feature off, and on again after each.
+// Results go to the Player.log (lines starting with "SCGI") and, with -scgi-out <file>, to that file. Development player plus -scgi-raw <file>: writes a Profiler capture with allocation callstacks.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Profiling;
+using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Scripting;
+
+public class ScgiProbe : MonoBehaviour
+{
+    static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, n); return k >= 0 && k + 1 < a.Length ? a[k + 1] : null; }
+    static string outPath;
+    static void Log(string s) { Debug.Log("SCGI " + s); if (outPath != null) File.AppendAllText(outPath, s + "\n"); }
+    static int exceptions, errors, warnings; static string firstException, firstError, firstWarning;
+    static void OnLog(string message, string stack, LogType type)
+    {
+        if (type == LogType.Exception) { exceptions++; firstException ??= message; }
+        else if (type == LogType.Error || type == LogType.Assert) { errors++; firstError ??= message; }
+        else if (type == LogType.Warning) { warnings++; firstWarning ??= message; }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if (Application.isEditor) return;
+        outPath = Arg("-scgi-out");
+        Application.logMessageReceivedThreaded += OnLog;
+        DontDestroyOnLoad(new GameObject("ScgiProbe", typeof(ScgiProbe)));
+    }
+
+    IEnumerator Start()
+    {
+        QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+        var vol = FindAnyObjectByType<Volume>();
+        vol.profile.TryGet(out SurfaceCacheGIVolumeOverride sc);
+        var asset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+        var feature = asset.rendererDataList[0].rendererFeatures.OfType<SurfaceCacheGIRendererFeature>().FirstOrDefault();
+#if ENABLE_IL2CPP
+        const string be = "il2cpp";
+#else
+        const string be = "mono";
+#endif
+        Log($"unity={Application.unityVersion} backend={be} development={Debug.isDebugBuild} gfx={SystemInfo.graphicsDeviceType} gpu={SystemInfo.graphicsDeviceName} res={Screen.width}x{Screen.height} override={(sc != null)} feature={(feature != null)}");
+        var allocBytes = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+        var allocCount = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocation In Frame Count");
+        Log($"recorders: GC Allocated In Frame valid={allocBytes.Valid}, GC Allocation In Frame Count valid={allocCount.Valid}");
+        foreach (var v in (Arg("-scgi-variants") ?? "on,stateDisabled,on,featureOff,on").Split(','))
+        {
+            sc.enabled.overrideState = true; sc.enabled.value = v != "stateDisabled";
+            feature.SetActive(v != "featureOff");
+            for (int i = 0; i < 300; i++) yield return null;
+            exceptions = errors = warnings = 0; firstException = firstError = firstWarning = null;
+            var bytes = new List<double>(); var counts = new List<double>(); var recBytes = new List<double>(); var ms = new List<double>();
+            for (int run = 0; run < 5; run++)
+            {
+                GC.Collect(); yield return null;
+                GarbageCollector.GCMode = GarbageCollector.Mode.Disabled;
+                long m0 = GC.GetTotalMemory(false);
+                var c = new double[300]; var b = new double[300]; var t = new double[300];
+                for (int f = 0; f < 300; f++) { yield return null; c[f] = allocCount.LastValue; b[f] = allocBytes.LastValue; t[f] = Time.unscaledDeltaTime * 1000.0; }
+                long m1 = GC.GetTotalMemory(false);
+                GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+                bytes.Add((m1 - m0) / 300.0); counts.Add(Median(c)); recBytes.Add(Median(b)); ms.Add(Median(t));
+            }
+            Log($"{v}\tmanaged_bytes_per_frame(GC.GetTotalMemory)={Median(bytes):F0} (runs {bytes.Min():F0}-{bytes.Max():F0})\tGC_Allocated_In_Frame={Median(recBytes):F0}\tGC_Allocation_In_Frame_Count={Median(counts):F0}\tframe_ms={Median(ms):F3}\texceptions={exceptions} errors={errors} warnings={warnings} in 1500 frames");
+            if (firstException != null) Log($"{v}\tfirst exception: {firstException}");
+            if (firstError != null) Log($"{v}\tfirst error: {firstError}");
+            if (firstWarning != null) Log($"{v}\tfirst warning: {firstWarning.Split('\n')[0]}");
+        }
+        string raw = Arg("-scgi-raw");
+        if (raw != null && Debug.isDebugBuild)
+        {
+            sc.enabled.value = true; feature.SetActive(true);
+            for (int i = 0; i < 300; i++) yield return null;
+            Profiler.logFile = raw; Profiler.enableBinaryLog = true; Profiler.enableAllocationCallstacks = true; Profiler.enabled = true;
+            for (int i = 0; i < 20; i++) yield return null;
+            Profiler.enabled = false; Profiler.enableBinaryLog = false; Profiler.logFile = "";
+            Log($"profiler capture written: {Path.GetFileName(raw)} allocationCallstacks=True frames=20");
+        }
+        allocBytes.Dispose(); allocCount.Dispose();
+        Log("done");
+        Application.Quit(0);
+    }
+
+    static double Median(IList<double> v) { var a = v.ToArray(); Array.Sort(a); int n = a.Length; return n % 2 == 1 ? a[n / 2] : 0.5 * (a[n / 2 - 1] + a[n / 2]); }
+}
+```
+
+- `Assets/Editor/ScgiSetup.cs` (scene and asset setup, batch builds, and the Profiler capture reader used for the check):
+
+```csharp
+// Builds the repro scene and players, and reads a Profiler capture for GC.Alloc samples (batch mode helpers; the project also works by hand: open Scene.unity, File > Build And Run).
+// -executeMethod ScgiSetup.Build -scgi-dir <dir> -scgi-cfg <name> [-scgi-dev 1]
+// -executeMethod ScgiSetup.Analyze -scgi-raw <capture.raw> -scgi-report <file>
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.Profiling;
+using UnityEditor.SceneManagement;
+using UnityEditorInternal;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class ScgiSetup
+{
+    const string ScenePath = "Assets/Scene.unity";
+    static string Arg(string n) { var a = Environment.GetCommandLineArgs(); int k = Array.IndexOf(a, n); return k >= 0 && k + 1 < a.Length ? a[k + 1] : null; }
+
+    public static void Setup()
+    {
+        if (!File.Exists("Assets/URP.asset"))
+        {
+            var create = typeof(UniversalRenderPipelineAsset).GetMethod("CreateRendererAsset", BindingFlags.NonPublic | BindingFlags.Static);
+            var rd = (ScriptableRendererData)create.Invoke(null, new object[] { "Assets/URP_Renderer.asset", RendererType.UniversalRenderer, false, "Renderer" });
+            var f = ScriptableObject.CreateInstance<SurfaceCacheGIRendererFeature>(); f.name = "SurfaceCacheGI";
+            AssetDatabase.AddObjectToAsset(f, rd); rd.rendererFeatures.Add(f);
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out string g, out long id);
+            var so = new SerializedObject(rd); var map = so.FindProperty("m_RendererFeatureMap");
+            map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id; so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(rd);
+            AssetDatabase.CreateAsset(UniversalRenderPipelineAsset.Create(rd), "Assets/URP.asset");
+            AssetDatabase.SaveAssets();
+        }
+        if (!File.Exists("Assets/Volume.asset"))
+        {
+            var vp = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(vp, "Assets/Volume.asset");
+            var sc = vp.Add<SurfaceCacheGIVolumeOverride>(true); sc.name = "SurfaceCacheGI"; AssetDatabase.AddObjectToAsset(sc, vp);
+            EditorUtility.SetDirty(vp); AssetDatabase.SaveAssets();
+        }
+        GraphicsSettings.defaultRenderPipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/URP.asset");
+        for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = null; }
+        if (!File.Exists(ScenePath))
+        {
+            var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.localScale = new Vector3(4, 1, 4);
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); cube.transform.position = new Vector3(0, 0.5f, 0);
+            var sun = new GameObject("Directional Light").AddComponent<Light>(); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(50, -30, 0); sun.shadows = LightShadows.Soft;
+            var cam = new GameObject("Main Camera").AddComponent<Camera>(); cam.tag = "MainCamera"; cam.transform.position = new Vector3(0, 4, -8); cam.transform.LookAt(Vector3.zero);
+            cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            var vol = new GameObject("Global Volume").AddComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Volume.asset");
+            EditorSceneManager.SaveScene(s, ScenePath);
+        }
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.productName = "ScgiRepro"; PlayerSettings.runInBackground = true;
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        AssetDatabase.SaveAssets();
+    }
+
+    public static void Build()
+    {
+        Setup();
+        string dir = Arg("-scgi-dir"), cfg = Arg("-scgi-cfg") ?? "release"; bool dev = Arg("-scgi-dev") == "1";
+        var o = new BuildPlayerOptions { scenes = new[] { ScenePath }, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = Path.Combine(dir, cfg, "ScgiRepro.exe"), options = dev ? BuildOptions.Development : BuildOptions.None };
+        var r = BuildPipeline.BuildPlayer(o);
+        var info = $"SCGIBUILD cfg={cfg} dev={dev} result={r.summary.result} time={r.summary.totalTime.TotalSeconds:F0}s size={r.summary.totalSize}";
+        Debug.Log(info); File.AppendAllText(Path.Combine(dir, "builds.txt"), info + "\n");
+        EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
+    // Sums GC.Alloc samples of the capture by thread, parent marker path and managed callstack.
+    public static void Analyze()
+    {
+        string raw = Arg("-scgi-raw"), report = Arg("-scgi-report");
+        var lines = new List<string>();
+        bool loaded = ProfilerDriver.LoadProfile(raw, false);
+        int first = ProfilerDriver.firstFrameIndex, last = ProfilerDriver.lastFrameIndex;
+        lines.Add($"loaded={loaded} frames={first}..{last}");
+        var agg = new Dictionary<string, (long bytes, int count)>();
+        var cs = new List<ulong>();
+        int frames = 0;
+        for (int fr = first; fr <= last && fr >= 0; fr++)
+        {
+            frames++;
+            for (int th = 0; ; th++)
+            {
+                using (var v = ProfilerDriver.GetRawFrameDataView(fr, th))
+                {
+                    if (v == null || !v.valid) break;
+                    var stack = new List<(int idx, int left)>();
+                    for (int i = 0; i < v.sampleCount; i++)
+                    {
+                        while (stack.Count > 0 && stack[stack.Count - 1].left == 0) stack.RemoveAt(stack.Count - 1);
+                        if (stack.Count > 0) { var t = stack[stack.Count - 1]; stack[stack.Count - 1] = (t.idx, t.left - 1); }
+                        string name = v.GetMarkerName(v.GetSampleMarkerId(i));
+                        if (name == "GC.Alloc")
+                        {
+                            long size = v.GetSampleMetadataCount(i) > 0 ? v.GetSampleMetadataAsLong(i, 0) : 0;
+                            string path = string.Join(" > ", stack.Skip(Math.Max(0, stack.Count - 5)).Select(s => v.GetMarkerName(v.GetSampleMarkerId(s.idx))));
+                            cs.Clear(); v.GetSampleCallstack(i, cs);
+                            string calls = string.Join(" < ", cs.Take(8).Select(a => { var m = v.ResolveMethodInfo(a); return string.IsNullOrEmpty(m.methodName) ? "?" : m.methodName; }));
+                            string key = $"{v.threadName}\t{path}\t{calls}";
+                            agg.TryGetValue(key, out var e); agg[key] = (e.bytes + size, e.count + 1);
+                        }
+                        stack.Add((i, v.GetSampleChildrenCount(i)));
+                    }
+                }
+            }
+        }
+        long total = agg.Values.Sum(x => x.bytes);
+        lines.Add($"frames={frames} GC.Alloc samples={agg.Values.Sum(x => x.count)} bytes={total} bytes_per_frame={(frames > 0 ? total / frames : 0)}");
+        foreach (var kv in agg.OrderByDescending(k => k.Value.bytes))
+            lines.Add($"{kv.Value.bytes / Math.Max(1, frames)} B/frame\t{kv.Value.count / (double)Math.Max(1, frames):F1} allocs/frame\t{kv.Key}");
+        File.WriteAllLines(report, lines);
+        EditorApplication.Exit(0);
+    }
+}
+```
+
+- `Assets/Scene.unity`, `Assets/URP.asset`, `Assets/URP_Renderer.asset`, `Assets/Volume.asset`, `Assets/DefaultVolumeProfile.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`, the `.meta` files, `Packages/manifest.json` (fresh manifest plus `"com.unity.render-pipelines.universal": "17.7.0"`), `Packages/packages-lock.json`, `ProjectSettings/*`.
+
+Settings changed from a fresh project (by `ScgiSetup.Setup`): Graphics default render pipeline = `Assets/URP.asset`, every Quality level's render pipeline cleared, Color Space Linear, product name ScgiRepro, Run In Background on, windowed 1280x720, scripting backend Mono, build scene list = `Assets/Scene.unity`.
+
+Steps (Editor UI):
+
+1. Open the project in 6000.7.1f1.
+2. File > Build And Run (Windows, the scene is already in the list). The player runs for under a minute and quits by itself.
+3. Open the player log (`Player.log` in `LocalLow\DefaultCompany\ScgiRepro`) and read the `SCGI` lines: five phases (on from startup, State Disabled, on, renderer feature off, on), each with managed bytes per frame and the number of errors logged.
+4. Optional: build with Development Build on and run with `-scgi-raw <file>.raw`; the player writes a 20-frame Profiler capture with allocation callstacks in the broken state, which the Profiler window (or `ScgiSetup.Analyze`) opens.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -createProject <project> -quit
+(add "com.unity.render-pipelines.universal": "17.7.0" to Packages/manifest.json, add the two scripts)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Build -scgi-dir <out> -scgi-cfg release -logFile <log>   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Build -scgi-dir <out> -scgi-cfg dev -scgi-dev 1 -logFile <log>   (exit 0)
+<out>/release/ScgiRepro.exe -screen-fullscreen 0 -scgi-out <file> -logFile <player log>   (exit 0)
+<out>/dev/ScgiRepro.exe -screen-fullscreen 0 -scgi-out <file> -scgi-raw <capture.raw> -logFile <player log>   (exit 0)
+Unity.exe -batchmode -nographics -projectPath <project> -executeMethod ScgiSetup.Analyze -scgi-raw <capture.raw> -scgi-report <file>   (exit 0)
+```
+
+### Expected vs actual
+
+Expected: Surface Cache GI works again when its renderer feature is enabled again, without errors, as it does in the Editor and as it does when only its State is set to Disabled and back.
+
+Actual, Release player (`SCGI` lines; the script's own baseline is 41 B per frame):
+
+```
+on	managed_bytes_per_frame(GC.GetTotalMemory)=1242 (runs 1229-1242)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+stateDisabled	managed_bytes_per_frame(GC.GetTotalMemory)=41 (runs 41-41)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+on	managed_bytes_per_frame(GC.GetTotalMemory)=1242 (runs 1242-1256)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+featureOff	managed_bytes_per_frame(GC.GetTotalMemory)=41 (runs 41-41)	...	exceptions=0 errors=0 warnings=0 in 1500 frames
+on	managed_bytes_per_frame(GC.GetTotalMemory)=52579 (runs 52565-52579)	...	exceptions=0 errors=9030 warnings=0 in 1500 frames
+on	first error: Type tracking is not enabled for the system.
+```
+
+During the feature-off phase the Player.log shows six warnings, one per type (MeshRenderer, Light, Material, Mesh, Terrain, TerrainData): "ObjectDispatcher hasn't collected changes for type MeshRenderer for more than 64 frames. The Type tracking will be disabled. Use 'maxDispatchHistoryFramesCount' to increase maximum number of frames of the dispatch history." Afterwards each frame logs "Type tracking is not enabled for the system." six times with the stack `ObjectDispatcher:GetTypeChangesAndClear` < `ObjectDispatcherChangeSource:CollectChanges` < `SurfaceCacheGIRendererFeature/SurfaceCacheWorldPass:RecordRenderGraph` (37 MB of Player.log in this run). Development player: same pattern, 81,087 B per frame (`GC Allocated In Frame` 72,832 B in 66 allocations) against 1,240 B in 17 allocations while working; the Profiler capture puts 62.4 KB per frame under `SurfaceCache.GameObjectChangeCollection > ObjectDispatcher.DispatchTypeChanges > LogStringToConsole > StackTraceUtility.ExtractStackTrace`.
+
+Likely cause, from the URP 17.7.0 source (`Runtime/RendererFeatures/SurfaceCacheGIRendererFeature/ObjectDispatcherChangeSource.cs`), not verified by a patched build: the constructor sets `_dispatcher.maxDispatchHistoryFramesCount = int.MaxValue;` only inside `#if UNITY_EDITOR`, so players keep the default 64-frame history and lose the type tracking for good once the pass has not collected for longer.
+
+### Open
+
+- The trigger is not just "off for more than 64 frames": a run with the feature off from startup and then on logged no error (1,283 B per frame). The five-phase sequence above reproduced in both Release and Development players.
+- In a larger project (3,600 renderers; the camera switched with `UniversalAdditionalCameraData.SetRenderer` to a renderer with the feature after about 4,000 frames on one without it), the same state also threw `NullReferenceException` in `SurfaceCacheWorldAdapter.UpdateMeshRenderers` every frame, the render graph logged "Render Graph Execution error" and the camera rendered nothing (V45-F15). This repro project does not show that part.
+- Not run: the Editor (Play mode), IL2CPP, other platforms and GPUs; whether toggling the feature in the Editor also triggers it.
+
+## 27. CoreCLR Player: `NativeLibrary.TryLoad` with a full path throws DllNotFoundException instead of returning false
+
+- Where to file: Unity Bug Reporter, area Scripting (CoreCLR; the reporter's exact area name was not checked).
+- Title: 6000.7.1f1 CoreCLR Player: NativeLibrary.TryLoad with a full path throws DllNotFoundException instead of returning false; HttpClient HTTP/3 requests fail with TypeInitializationException
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Windows x64 CoreCLR Player (marked "Experimental" in the Manual). Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 not applicable (6000.6.11f1 has no CoreCLR player).
+- Findings: V51C-F02 (first seen: `WebApplication.CreateBuilder` throws in a CoreCLR server player); repro project built and verified 2026-12-24.
+- Existing reports: none found (Issue Tracker, Discussions and web, 2026-12-23 and 24, read-only, not signed in). Related: UUM-156109 calls `msquic.dll` a non-shipping binary of the player, so the missing file itself is intended and not reported.
+
+### Repro project
+
+Folder `bug-repros/27-coreclr-nativelibrary-tryload-throws`: an empty scene in the build list, an empty package manifest, Scripting Backend CoreCLR for Standalone, and one script that runs when the player starts and quits it.
+
+- `Assets/Repro.cs`:
+
+```csharp
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// Runs once when the Player starts, writes its results to the Player log and quits.
+public static class Repro
+{
+    [RuntimeInitializeOnLoadMethod]
+    static void Run()
+    {
+        // NativeLibrary is not part of .NET Standard 2.1, so it is called by reflection.
+        // The file does not exist, so both overloads must return false.
+        var type = typeof(object).Assembly.GetType("System.Runtime.InteropServices.NativeLibrary", true);
+        var handle = typeof(IntPtr).MakeByRefType();
+        string path = Path.GetFullPath("does_not_exist.dll");
+        Log("TryLoad(path, out handle)", () => type.GetMethod("TryLoad", new[] { typeof(string), handle })
+            .Invoke(null, new object[] { path, null }));
+        Log("TryLoad(path, assembly, searchPath, out handle)", () => type.GetMethod("TryLoad", new[] { typeof(string), typeof(Assembly), typeof(DllImportSearchPath?), handle })
+            .Invoke(null, new object[] { path, typeof(Repro).Assembly, null, null }));
+
+        // The same fault through a public API. Nothing listens on this port, so both requests must fail with HttpRequestException.
+        Log("HttpClient, HTTP/1.1 request", () => Send(new Version(1, 1)));
+        Log("HttpClient, HTTP/3 request", () => Send(new Version(3, 0)));
+        Application.Quit();
+    }
+
+    static object Send(Version version)
+    {
+        using var client = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:1/") { Version = version };
+        return Task.Run(() => client.SendAsync(request)).GetAwaiter().GetResult().StatusCode;
+    }
+
+    static void Log(string what, Func<object> call)
+    {
+        string result;
+        try { result = "returned " + call(); }
+        catch (Exception e)
+        {
+            while (e is TargetInvocationException) e = e.InnerException;
+            result = "threw " + e;
+        }
+        Debug.Log("Repro27: " + what + ": " + result);
+    }
+}
+```
+
+Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Windows > Build And Run, read the `Repro27` lines in `Player.log` in `LocalLow\DefaultCompany\27-coreclr-nativelibrary-tryload-throws`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <out>/p.exe -quit -logFile <log>   (exit 0)
+<out>/p.exe -batchmode -nographics -logFile <player log>   (exit 0)
+```
+
+### Expected vs actual
+
+| call | .NET 10 console app, same script | CoreCLR Player |
+| --- | --- | --- |
+| `TryLoad(path, out handle)` | False | False |
+| `TryLoad(path, assembly, searchPath, out handle)` | False | throws `DllNotFoundException` |
+| `HttpClient`, HTTP/1.1 request to a closed port | throws `HttpRequestException` | throws `HttpRequestException` |
+| `HttpClient`, HTTP/3 request to a closed port | throws `HttpRequestException` | throws `TypeInitializationException` for `System.Net.Quic.MsQuicApi` |
+
+- Contract: the .NET documentation of `NativeLibrary.TryLoad` says "true if the native library was loaded successfully; otherwise, false" and lists only `ArgumentNullException` and `ArgumentException`.
+- An earlier version of the script also showed: a name without a path returns False with and without an assembly; a full path throws for the script assembly and for a .NET assembly; `QuicListener.IsSupported` throws instead of returning false.
+- Cause: the stack trace is `TryLoad` > `LoadLibraryByName` > `AssemblyLoadContext.GetResolvedUnmanagedDll` > `Unity.Private.Scripting.AssemblyLoader.UnityAssemblyLoadContextWrapper.LoadUnmanagedDll` > `NativeLibrary.Load(String)`. The IL of `Unity.Private.Scripting.dll` agrees: the handler of `ResolvingUnmanagedDll` calls the throwing `Load` without a try/catch. .NET's `MsQuicApi` calls `TryLoad` with the full path of `msquic.dll`, which the player does not contain, so its type initializer fails.
+- Suggested fix: `NativeLibrary.TryLoad` in the handler, and `IntPtr.Zero` when it fails.
+
+### Workaround
+
+The overload without an assembly, `NativeLibrary.TryLoad(path, out handle)`, returns False. For `HttpClient`, do not request version 3.0.
+
+### Open
+
+- Only the Windows x64 player was tested. A file that exists but cannot be loaded was not tested.
+
+## 29. Web Player of a project without built-in module packages halts at start: the linker strips `ContentLoadingSystem.ProcessResults`
+
+- Where to file: Unity Bug Reporter, area Scripting (code stripping) or Web (the reporter's exact area names were not checked).
+- Title: 6000.7.1f1: Web Player of a project without built-in module packages halts at start: "Unable to find method ProcessResults in [UnityEngine.ContentLoadModule.dll]Unity.Loading.ContentLoadingSystem", then "RuntimeError: null function"
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Web Player (IL2CPP), Chrome. Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 was not tested.
+- Findings: V51C-F05 (first seen); built and verified 2026-12-24.
+- Existing reports: none found (Issue Tracker, Discussions and web, 2026-12-23 and 24, read-only, not signed in).
+
+### Repro project
+
+Folder `bug-repros/29-web-contentload-stripped-halt`: a fresh 6000.7.1f1 project with an empty package manifest, an empty scene in the build list and one script. Settings are the defaults of a new project (Managed Stripping Level Minimal, Strip Engine Code on, WebAssembly 2023 on, Code Optimization Build Times), except Compression Format Disabled, so that every web server can host the build.
+
+- `Assets/Repro.cs`:
+
+```csharp
+using UnityEngine;
+
+// Shows whether the Player runs: one line in the browser console at frame 60.
+public class Repro : MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod]
+    static void Create() => new GameObject("Repro").AddComponent<Repro>();
+
+    void Update()
+    {
+        if (Time.frameCount == 60) Debug.Log("Repro29: frame 60, the Player runs");
+    }
+}
+```
+
+Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Web > Switch Platform, Build And Run, open the browser console.
+
+Check that was run: a scratch copy with the same files, another product name and an Editor script that calls `BuildPipeline.BuildPlayer`; the build was served from a local server and opened in headless Chrome.
+
+### Expected vs actual
+
+| variant | build | browser console | `ProcessResults` in the `.data` file |
+| --- | --- | --- | --- |
+| the project as it is | succeeded | halts at start (lines below), nothing from the script in 25 s | no |
+| plus `Assets/link.xml` that preserves `UnityEngine.ContentLoadModule` | succeeded | "Repro29: frame 60, the Player runs" | yes |
+| all 39 `com.unity.modules.*` packages in the manifest | succeeded | not started | yes |
+
+```
+Unable to find method ProcessResults in [UnityEngine.ContentLoadModule.dll]Unity.Loading.ContentLoadingSystem
+Uncaught exception from main loop:
+RuntimeError: null function
+Halting program.
+```
+
+- Cause: `ProcessResults` has `[RequiredByNativeCode]`, but the linker removes it. No `com.unity.modules` package exists for ContentLoad, so a user cannot enable the module.
+
+### Workaround
+
+`Assets/link.xml`: `<linker><assembly fullname="UnityEngine.ContentLoadModule" preserve="all"/></linker>` (tested, the Player runs).
+
+### Open
+
+- Which built-in module keeps the method, other platforms, other browsers, Gzip and Brotli compression: not tested.

@@ -14,7 +14,7 @@ Context to read first: `research/shaders/findings/PRB.md` (method, the internal 
 Same as `research/shaders/PROBE_BRIEF.md` "Shared machine rules", with your own slot line text
 `- shader session: PR2 round-2 probes (since <UTC>)` (the coordinator adds it; remove exactly that line when
 done or stopped) and your own project folder
-`C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2\Project` (you may copy scripts
+`<session scratchpad>\prb2\Project` (you may copy scripts
 from the PRB project; do not change the PRB project). CPU lock with the fairness rule for every Editor run
 and every player build. Check `get_usage` before each block; stop cleanly at 95% of the 5-hour window.
 Commit only `research/shaders/findings/PRB2.md` (`-- research/shaders/findings/PRB2.md`), never push. Kill
