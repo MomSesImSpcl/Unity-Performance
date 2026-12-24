@@ -40,6 +40,37 @@ const EFFECT_REQUEST = new RegExp([
   '\\b(?:coins?|gems?|stars|hearts|xp|orbs?)\\b[^.?!\\n]{0,30}\\b(?:fly|flies|flying|float|travel)\\b',
 ].join('|'), 'i');
 
+/** Moods and styles of a whole picture. Alone they are ambiguous ("fantasy item", "cold start"), see {@link LOOK_REQUEST}. */
+const MOOD = '(?:dark(?:er)?|grim|gritty|bleak|mood(?:y|ier)|atmospheric|dream(?:y|like)|cinematic|noir|horror|spooky|creepy|scary|fantasy|cyberpunk|neon|sci-?fi|co[sz]y|warm(?:er)?|cold(?:er)?|snowy|sunset|desert|arctic|toxic'
+  + '|vintage|retro|comic(?: book)?|anime|cartoon|pastel|pixel[- ]?art|polished|flat|dull|boring|washed[- ]out|old (?:movie|film|tv|television|tube|monitor|photo|camera|console)s?)';
+
+/** Post-processing terms and effects that always cover the screen. */
+const SCREEN_EFFECT = '\\b(?:post[- ]?process\\w*|volume profiles?|global volume|local volume|colou?r[- ]grad\\w*|graded|luts?|colou?r lookup|bloom|ssao|ambient occlusion|lens (?:flares?|distortion|dirt)|god ?rays|light shafts|motion blur|tone ?mapp\\w*|vignettes?|depth[- ]of[- ]field|bokeh|film grain|chromatic aberration|tilt[- ]shift|letterbox)\\b'
+  + '|' + '\\b(?:(?:full[- ]?)?screen (?:effects?|shaders?|pass(?:es)?)|shockwaves?|crt|vhs|scanlines?|glitch(?:es|y)? (?:effect|look|screen)|posteri[sz]\\w*|night (?:vision|goggles)|(?:thermal|heat|x-?ray|infra-?red) vision|detective (?:mode|vision)|bullet[- ]time|slow[- ]?mo(?:tion)?|speed ?lines|(?:almost|nearly) dead|near death|low[- ]health (?:screen|effect|feedback|look)|little life|drunk|dizzy|hallucinat\\w*|under ?water|time (?:stops?|freezes?))\\b';
+
+/** The whole picture as the subject of a request, not the place of an object ("the trees in my game"). */
+const PICTURE = '(?<!\\b(?:in|of|for|on) (?:my|the|our|this) (?:[23]d[- ])?)\\b(?:games?|scenes?|levels?|worlds?|pictures?|images?|screens?|everything|environments?|atmosphere|mood)';
+
+/** Requests for the look of the whole picture: a post-processing term, a mood with a look word, a picture that looks wrong, or something the screen does. */
+const LOOK_REQUEST = new RegExp([
+  SCREEN_EFFECT,
+  `\\b${MOOD}\\b[^.?!\\n]{0,40}\\b(?:looks?|moods?|feel(?:ing|s)?|atmosphere|vibes?|aesthetics?|scenes?|palettes?|visual style)\\b`,
+  `\\b(?:looks?|feels?)\\b[^.?!\\n]{0,30}\\b${MOOD}\\b`,
+  '\\b(?:make|give|want|get)\\b(?![^.?!\\n]*\\b(?:class|code|methods?|functions?|buttons?|inspector|windows?|tables?|tests?)\\b)[^.?!\\n]{0,60}\\blooks? (?:like|more|less|better|good|nice|cool)\\b',
+  '\\b(?:scene|game|level|everything|picture|image)\\b[^.?!\\n]{0,20}\\blooks? (?:different|wrong|bad|ugly|cheap|gr[ae]y)\\b',
+  '\\b(?:colou?rs?|picture|image|(?<!loading |login |home |splash |title )screen|scene|shadows|highlights|everything)\\b[^.?!\\n]{0,40}\\b(?:washed[- ]out|too (?:dark|bright|gr[ae]y|saturated|yellow|blue|green|red|orange|pink|pale|cold|warm)|desaturat\\w*|over-?exposed|blown out|black and white|gr[ae]yscale|glow\\w* too)\\b',
+  '\\b(?:lights?|lamps?|neon|everything)\\b[^.?!\\n]{0,20}\\bglow\\w*\\b',
+  '(?<!loading |login |home |splash |title )\\b(?:screen(?: edges?)?|picture|camera image|background)\\b[^.?!\\n]{0,40}\\b(?:turns?|go(?:es)? (?:red|black|dark|white|gr[ae]y)|flash(?:es)?|puls\\w+|distort\\w*|warps?|ripples?|blur\\w*|fades?|wobbl\\w*|shimmers?)\\b',
+  '\\b(?:blur\\w*|fad(?:e|es|ing)(?! (?:in|out)? ?the (?:music|sound|audio|volume))|distort\\w*|desaturat\\w*|tint|darken|ripples?)\\b[^.?!\\n]{0,40}\\b(?:screen|background|picture|scene|everything|the (?:game|rest|world)|to (?:black|white))\\b',
+  `\\b(?:make|give|want|get)\\b[^.?!\\n]{0,40}${PICTURE}\\b[^.?!\\n]{0,20}\\blooks?\\b(?! (?:at|for|up|into|through|over)\\b)`,
+  `${PICTURE}\\b[^.?!\\n]{0,20}\\blooks? like\\b|\\b(?:colou?r|light(?:ing)?) moods?\\b`,
+  '\\b(?:worlds?|scenes?|everything)\\b[^.?!\\n]{0,20}\\b(?:turns?|go(?:es)?|becomes?) (?:red|black|dark|white|gr[ae]y|blurry|colou?rless)\\b',
+  '\\b(?:haze|mist|rain|snow|dust|dirt|frost|ice|blood|cracks|drops|poison\\w*|frozen|burning|stunned|confused)\\b[^.?!\\n]{0,40}\\b(?:screen|lens)\\b|\\b(?:warp|bend|distort)\\w*[^.?!\\n]{0,15}\\bview\\b',
+  '\\bcolou?rs? (?:should |must |needs? to )?(?:change|shift|fade)\\b|\\b(?:lose|keep)s?\\b[^.?!\\n]{0,12}\\bcolou?rs?\\b',
+  '\\b(?:transition|blend)\\w*\\b[^.?!\\n]{0,30}\\b(?:environments?|biomes?|areas?|moods?|weather)\\b',
+  '\\b(?:visible|see|show|outlines?|silhouettes?)\\b[^.?!\\n]{0,40}\\b(?:through|behind) (?:the )?walls?\\b',
+].join('|'), 'i');
+
 /**
  * Every area with its topic files, request words and asset extensions.
  * @type {Area[]}
@@ -58,7 +89,7 @@ const AREAS = [
     words: /\b(cinemachine|virtual cameras?|follow camera|camera blends?|unity recorder|record (?:a )?(?:video|trailer)|image sequence|fbx exporter|export to fbx)\b/i,
     ext: [] },
   { name: 'shader creation', files: ['shader-authoring/workflow.md', 'shader-recipes/INDEX.md'], packages: ['com.unity.shadergraph'],
-    words: /\b(shaders?|shader ?graph|hlsl|shaderlab|sub ?graphs?|custom function node|shader keywords?|shader variants?|multi_compile|shader_feature|magenta|visual effects?|(?:make|give|want|needs? to|should|could)\b[^.?!\n]{0,80}\blook\b(?! (?:at|for|up|into|through|over)\b))\b/i,
+    words: /\b(shaders?|shader ?graph|hlsl|shaderlab|sub ?graphs?|custom function node|shader keywords?|shader variants?|multi_compile|shader_feature|magenta|visual effects?|(?:make|give|want|needs? to|should|could)\b(?![^.?!\n]*\b(?:class|code|methods?|functions?)\b)[^.?!\n]{0,80}\blook\b(?! (?:at|for|up|into|through|over)\b))\b/i,
     ext: ['.shadergraph', '.shadersubgraph', '.shader', '.hlsl', '.cginc'] },
   { name: 'Shader Graph construction', files: ['shader-authoring/shader-graph.md'],
     words: /\b(shader ?graph|sub ?graphs?|custom function node)\b/i,
@@ -199,8 +230,10 @@ const AREAS = [
   { name: 'probes and Rendering Layers', files: ['lighting-probes-gi.md'],
     words: /\b(light probes?|probe volumes?|apv|lighting scenarios?|day[- ]night|light leaks?|reflection probes?|box projection|rendering layers?|global illumination|gi)\b/i,
     ext: [] },
-  { name: 'post-processing and grading', files: ['post-processing-grading.md'], packages: ['com.unity.render-pipelines.universal'],
-    words: /\b(post[- ]?process\w*|volume profiles?|global volume|local volume|colou?r grading|lut|colou?r lookup|bloom|ssao|ambient occlusion|lens flares?|motion blur|tonemapping|vignette)\b/i,
+  // One area for every look and screen effect: the indexes let the agent pick the pages, single styles here would miss most requests.
+  { name: 'looks, grading and screen effects (pick pages from the indexes)', packages: ['com.unity.render-pipelines.universal'],
+    files: ['post-processing-recipes/INDEX.md', 'post-processing-authoring/INDEX.md', 'post-processing-grading.md'],
+    words: LOOK_REQUEST,
     ext: [] },
   { name: 'camera stacking and captures', files: ['cameras-stacking-capture.md'],
     words: /\b(camera stack\w*|overlay cameras?|base camera|first[- ]person hands|weapon camera|viewmodel|screenshots?|screen grabs?|photo mode|submitrenderrequest|render textures?)\b/i,
@@ -323,7 +356,7 @@ const AREAS = [
     words: /\b(urp (?:asset|settings)|pipeline asset|universal render pipeline asset|render scale)\b/i,
     ext: [] },
   { name: 'post-processing performance', files: ['post-processing/postfx-review-checklist.md', 'post-processing/postfx-architecture.md'],
-    words: /\b(post[- ]?process\w*|bloom|blur\w*|full[- ]?screen (?:pass|shader|effect)s?|uber ?post|copy ?colou?r|intermediate (?:textures?|formats?|targets?)|hdr (?:intermediates?|formats?|targets?)|(?:extra|additional|unexpected) (?:passes|blits?|copies)|(?:expensive|costly|cheaper) (?:visual |screen |full[- ]?screen )?effects?|ghosting|taa|temporal (?:aa|anti-?aliasing|effects?)|fxaa|smaa|depth of field|bokeh|chromatic aberration|film grain|tone ?mapping|downsampl\w*|upsampl\w*)\b/i,
+    words: /^(?=[\s\S]*\b(performance|optimi[sz]\w*|cost\w*|efficient|slow(?:er|ly)?|lags?|laggy|stutters?|fps|frame ?(?:rates?|times?|drops?)|heavy|faster|gpu time|bandwidth|formats?|expensive|cheap(?:er)?|profil(?:ing|ers?)|unexpected|ghosting)\b)[\s\S]*\b(post[- ]?process\w*|bloom|blur\w*|full[- ]?screen (?:pass|shader|effect)s?|uber ?post|copy ?colou?r|intermediate (?:textures?|formats?|targets?)|hdr (?:intermediates?|formats?|targets?)|(?:extra|additional|unexpected) (?:passes|blits?|copies)|(?:expensive|costly|cheaper) (?:visual |screen |full[- ]?screen )?effects?|ghosting|taa|temporal (?:aa|anti-?aliasing|effects?)|fxaa|smaa|depth of field|bokeh|chromatic aberration|film grain|tone ?mapping|downsampl\w*|upsampl\w*)\b/i,
     ext: [] },
   { name: 'tile-based GPU features', files: ['rendering-engine/urp-tile-vrs-depth-fetch.md'],
     words: /\b(variable rate shading|vrs|tile-only|framebuffer fetch|depth fetch|input attachments?)\b/i,
@@ -545,4 +578,25 @@ function featureHint(prompt, sessionId, root, cwd) {
     (own.length ? ` The project's own choices (${OVERRIDES_FILE}) win: ${own.map(describe).join('; ')}.` : '');
 }
 
-module.exports = { AREAS, unannounced, message, topicPath, featureHint };
+/** A request about the whole picture, also when it names an object. */
+const WHOLE_PICTURE = new RegExp(`${SCREEN_EFFECT}|${PICTURE}\\b|\\bblur\\w* (?:the )?background\\b`, 'i');
+
+/** Shader areas about the finished picture or shaders in general; every other one is about an object or a surface. */
+const NOT_AN_OBJECT = ['shader creation', 'full-screen looks', 'retro looks', 'underwater looks'];
+
+/**
+ * The areas a request points to. Look pages and shader pages share everyday words, so a request that matches both
+ * gets one side: the shader pages for an object or a surface, the look pages for the whole picture.
+ * @param {string} prompt The user's request.
+ * @returns {Area[]} The matching areas.
+ */
+function matchAreas(prompt) {
+  const areas = AREAS.filter(a => a.words.test(prompt));
+  const looks = areas.filter(a => a.words === LOOK_REQUEST);
+  const shader = areas.filter(a => a.files[0].startsWith('shader-'));
+  if (!looks.length || !shader.length) return areas;
+  const drop = WHOLE_PICTURE.test(prompt) || shader.every(a => NOT_AN_OBJECT.includes(a.name)) ? shader : looks;
+  return areas.filter(a => !drop.includes(a));
+}
+
+module.exports = { AREAS, matchAreas, unannounced, message, topicPath, featureHint };

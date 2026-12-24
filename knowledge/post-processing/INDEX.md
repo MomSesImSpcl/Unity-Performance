@@ -22,3 +22,5 @@ Designing, writing, reviewing or optimizing post effects for Unity 6.7 (URP firs
 - [Color grading, tone mapping](color-grading-tonemapping.md): LUT, exposure, banding
 - [Platforms](postfx-platforms.md): desktop, mobile tilers, XR, web, 2D
 - [Diagnosis](postfx-diagnosis.md): symptoms, markers, tools, fixes
+
+[Creation/use](../post-processing-authoring/INDEX.md): visual goals, Volumes, recipes and style design.

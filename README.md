@@ -93,6 +93,8 @@ knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
 knowledge/particle-techniques/   composable VFX building blocks
 knowledge/particle-recipes/      25 effect families with labeled starting configurations
+knowledge/post-processing-recipes/    looks and screen effects with values
+knowledge/post-processing-authoring/  from a wish to values, set-up, own effects, faults
 knowledge/shader-authoring/      build shaders for any look: setup, templates, look values, render checks
 knowledge/shader-techniques/     building blocks: noise, masks, distortion, lighting models
 knowledge/shader-recipes/        50 effects by everyday name
@@ -101,6 +103,8 @@ knowledge/packages/              Unity package catalog: 167 packages in 15 group
 templates/package-overrides.md   template for a project's own package choices
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
+templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
+templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
@@ -131,12 +135,25 @@ words in programming requests ("explosion damage") do not open them. Effects are
 checked by eye with [EffectCapture.cs](templates/EffectCapture.cs), which renders a
 prefab at several times. What was tested: [coverage](research/particles/coverage.md).
 
+### Looks and screen effects
+
+"Make it look moodier", "the colours are washed out" or "the screen should go
+red when I am hit" opens the [recipes](knowledge/post-processing-recipes/INDEX.md)
+and the [creation pages](knowledge/post-processing-authoring/INDEX.md). A recipe
+gives light, fog and colour values that are visible, one own trait, and what to
+change if the picture is too much of something. [PostLook.cs](templates/PostLook.cs)
+builds a look and takes a picture, so the agent looks at the result and corrects
+it. Own effects start from the tested files `templates/PostEffect*`. What was
+rendered: [coverage](research/post-processing-authoring/coverage.md).
+
 ### Optional content
 
-Thirteen categories serve only some projects or tasks: `2d`, `platforms` (open
+Fifteen categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
-compute and GPU execution), `post-processing` (full-screen effects),
+compute and GPU execution), `post-processing` (cost of full-screen effects),
+`post-processing-recipes` and `post-processing-authoring` (creating looks and
+screen effects),
 `shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
 `particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
 effects with particles), `authoring` and `packages`.

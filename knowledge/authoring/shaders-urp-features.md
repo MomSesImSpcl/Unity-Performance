@@ -19,7 +19,7 @@ Features live on the active Universal Renderer Data asset (Add Renderer Feature)
 2. Render Objects BeforeRenderingOpaques, layer Mask, Stencil Value 1, Compare Always, Pass Replace.
 3. Render Objects AfterRenderingOpaques, layer SeeThrough, Stencil Value 1, Compare Not Equal, all Keep. Equal flips it: visible only through the lens.
 
-**Render graph Renderer Feature skeleton** (Unity 6; template: Create > Rendering > URP Renderer Feature)
+**Render graph Renderer Feature skeleton** (template: Create > Scripting > URP Renderer Feature Script)
 ```csharp
 public class TintFeature : ScriptableRendererFeature {
   public Material material;
@@ -40,7 +40,7 @@ public class TintFeature : ScriptableRendererFeature {
       desc.name = "_TintTarget"; desc.clearBuffer = false;
       TextureHandle dst = g.CreateTexture(desc);
       g.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(res.activeColorTexture, dst, material, 0), "Tint");
-      res.cameraColor = dst; // later passes read dst
+      res.cameraColor = dst; // breaks camera stacks
     }
   }
 }

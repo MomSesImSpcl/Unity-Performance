@@ -369,6 +369,35 @@ let routeCall = 0;
  * @returns {string} The hook's `additionalContext`, or `''`.
  */
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
+/** Requests for a look or a screen effect, in technical and in everyday words; each must open the recipe index and no performance review. */
+const lookRequests = [
+  'Create a dark fantasy post-processing profile',
+  'Create a smooth transition between two environments',
+  'Create a custom Volume-controlled fullscreen effect',
+  'Set up SSAO and lens flares',
+  'make it look moodier',
+  'the colours are washed out',
+  'give the scene a warm sunset feeling',
+  'blur the background when the inventory is open',
+  'the screen edges should go red when I have little life left',
+  'Make my game look like an old tube TV',
+];
+for (const prompt of lookRequests) {
+  const result = routeIn(prompt, tmpProject);
+  if (!result.includes(path.join('post-processing-recipes', 'INDEX.md'))) errors.push(`look route: no recipe index for "${prompt}"`);
+  if (result.includes('postfx-review-checklist.md')) errors.push(`look route: performance review opened for "${prompt}"`);
+}
+for (const prompt of ['Fix the null reference in Checkout.cs', 'Add a fantasy item to the inventory', 'Add a volume slider for the music', 'Make this class look like the others']) {
+  if (routeIn(prompt, tmpProject).includes('post-processing')) errors.push(`look route: opened for "${prompt}"`);
+}
+if (!routeIn('The game lags with bloom on', tmpProject).includes('postfx-review-checklist.md')) errors.push('look route: a slow effect must open the performance review');
+// Look pages and shader pages share everyday words: one request opens one side, the picture as a whole or an object.
+for (const [prompt, side] of [['make the whole game look more colorful', 'post-processing-recipes'], ['write a full screen shader that makes the edges freeze', 'post-processing-recipes'],
+  ['make the trees in my game look better', 'shader-recipes'], ['give the sword a neon look', 'shader-recipes'], ['make the water look better', 'shader-recipes']]) {
+  const result = routeIn(prompt, tmpProject);
+  const other = side === 'shader-recipes' ? 'post-processing-' : 'shader-';
+  if (!result.includes(side) || result.includes(path.join('knowledge', other))) errors.push(`look or shader route: "${prompt}" must open ${side} only`);
+}
 // Representative creation requests exercise actual hooks and reject unrelated family expansion.
 /** Creation prompt, required topic and optional extra required topic. */
 const shaderCreationCases = [

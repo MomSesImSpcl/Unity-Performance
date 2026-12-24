@@ -41,6 +41,6 @@ Scene Color is not the same picture: it is the copy made before transparent obje
 - Nothing happens: feature on another Renderer asset than the camera's.
 - Colors wash out or clip: a palette effect placed before tone mapping, or an HDR effect after it.
 
-Several passes, own textures, blur: [custom effects](../post-processing/custom-postfx-render-graph.md) and [URP features](../authoring/shaders-urp-features.md).
+Blended through Volumes: [own effect](../post-processing-authoring/renderer-volume.md). Several passes, blur: [custom effects](../post-processing/custom-postfx-render-graph.md) and [URP features](../authoring/shaders-urp-features.md).
 
 Sources: URP `FullScreenPassRendererFeature.cs`, `UniversalSampleBufferNode.cs`; Core `Blit.hlsl`.

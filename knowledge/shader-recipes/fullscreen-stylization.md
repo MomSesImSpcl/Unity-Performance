@@ -1,6 +1,6 @@
 # Screen looks: CRT, VHS, night vision, speed lines, damage, wipes
 
-Unity 6.7 / URP 17.7. Open to restyle the finished picture. Setup: [full-screen effects](../shader-authoring/fullscreen.md). Bloom, grading, blur, cost: [post-processing](../post-processing/INDEX.md). [Halftone, paint](illustration.md), [pixels, palettes](retro.md).
+Unity 6.7 / URP 17.7. Open to restyle the finished picture. Setup: [full-screen effects](../shader-authoring/fullscreen.md). Moods, blur, timing of hits: [looks](../post-processing-recipes/INDEX.md). [Halftone, paint](illustration.md), [pixels, palettes](retro.md).
 
 **Use what ships first**
 

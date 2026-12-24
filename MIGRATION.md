@@ -1,5 +1,23 @@
 # Skill structure migration
 
+## Thirty-sixth follow-up: creating looks and screen effects
+
+- 2.20.0: two new optional categories for Unity 6.7 / URP 17.7, about how to create a look or a screen effect; cost
+  rules stay in `knowledge/post-processing/`. `post-processing-recipes/` holds looks (cozy, film noir, horror, neon,
+  old film and others) and effects (damage, underwater, transitions, shockwave, vision modes and others);
+  `post-processing-authoring/` holds set-up, the way from a wish to values, own effects and faults.
+- Every look gives light, fog and colour values that are visible, one own trait, and what to change if the picture is
+  too much of something. The last step is always: render, look, correct.
+- `templates/PostLook.cs` builds a look as a Volume Profile and takes a picture. `templates/PostEffect.shader`,
+  `PostEffectVolume.cs` and `PostEffectFeature.cs` are one own effect to copy; each recipe gives only its own part.
+- One broad prompt route names the recipe and creation indexes for any request about the look of the picture, in
+  technical or everyday words. The performance review opens only if the request is about speed. Look pages and shader
+  pages share everyday words, so a request opens one side: the shader pages for an object or a surface, the look pages
+  for the whole picture. On 28 fresh requests 23 went where expected and none opened both sides.
+- Corrected in existing topics: replacing `cameraColor` in a renderer feature breaks camera stacks; the menu
+  entry is Create > Scripting > URP Renderer Feature Script.
+- What was rendered and what was not: [coverage](research/post-processing-authoring/coverage.md).
+
 ## Thirty-fifth follow-up: creating shaders
 
 - 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
