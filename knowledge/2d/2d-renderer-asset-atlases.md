@@ -8,7 +8,7 @@
 - **[2D]** **Camera Sorting Layer Texture**: set Foremost Sorting Layer to Disabled if no custom shader reads `CameraSortingLayerTexture`; that skips the color buffer capture. **Downsampling** lowers the texture's resolution: 2x Bilinear (half), 4x Box or 4x Bilinear (quarter); None keeps full resolution.
 - **[2D]** **Post-processing Enabled** off when unused: Unity leaves its passes, shaders and textures out of the build.
 - **[2D]** **Default Material Type** (material for new sprites): Unlit (`2D/Sprite-Unlit-Default`, 2D lights don't affect it) or Lit (`2D/Sprite-Lit-Default`).
-- **[2D]** Defaults: light Render Scale 0.5 (of screen resolution), Max Light Render Textures 4, Max Shadow Render Textures 1.
+- **[2D]** Default of the light Render Scale: 0.5 (of screen resolution).
 - **[2D]** **HDR Emulation Scale** (platforms without HDR): set to the combined maximum light brightness; reduce it if bands of lit color show.
 
 ## Sprite Atlas organization

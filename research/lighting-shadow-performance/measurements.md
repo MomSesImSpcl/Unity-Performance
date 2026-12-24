@@ -54,7 +54,7 @@ Three new agents, one per scene, had only the task, the corrected pages, the Uni
 Two new judges ranked the pictures without knowing their origin:
 
 - **Hall**: "corrected" first for one judge, level with the original and "first version" for the other; "without" last for both. The faster solution "without" filters more softly, and URP uses 512 instead of 256 texels per shadow map near the end of the path, which "corrected" copies and pays for on the GPU (3.2 against 2.7 ms).
-- **Market**: "corrected" and "first version" share the first place, then "without", a plain 8192 atlas, and the original with its broken shadows last. The three solutions and the original take the same time within the scatter of the rounds (up to 0.7 ms): the gain is the picture.
+- **Market**: "corrected" and "first version" share the first place, then "without", a plain 8192 atlas, and the original with its broken shadows last. The three solutions and the original take the same time within the scatter of the rounds (up to 1.1 ms): the gain is the picture.
 - **Forest**: no difference that a player would notice. "Corrected" switched the GPU Resident Drawer and small-mesh culling on first (3.1 ms with these two settings alone in the same rounds), then added Mesh LODs made at start-up (2.3 ms).
 
 ## Forest with settings only
