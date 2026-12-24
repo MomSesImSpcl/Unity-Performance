@@ -8,7 +8,7 @@ Unity 6.7 / URP 17.7. The files lie in the folder `templates/shaders/` of **this
 | 3D object with light; dissolve, waves, cutout | [UrpLit.shader](../../templates/shaders/UrpLit.shader) + noise | `EffectVertex`, `EffectClip`, lines marked EFFECT | `_Dissolve` 0 to 1; maps as in URP/Lit |
 | Toon with rim and outline | [UrpToon.shader](../../templates/shaders/UrpToon.shader) | `SurfaceColor`, `Tone` | `_ShadeColor`, `_OutlineWidth` pixels; Depth Priming off |
 | Sprite: flash, outline, dissolve | [UrpSprite.shader](../../templates/shaders/UrpSprite.shader) + noise | `EffectColor(uv, local, tint)` | `_FlashAmount`, `_Dissolve`; Mesh Type Full Rect |
-| Particle: smoke to glow, soft fade | [UrpParticle.shader](../../templates/shaders/UrpParticle.shader) | `EffectColor(input)` | `_Additive` 0 smoke, 1 glow; `_SoftDistance` needs Depth Texture |
+| Particle: smoke to glow, soft fade | [UrpParticle.shader](../../templates/shaders/UrpParticle.shader) | `EffectColor(input)` | `_Additive` 0 smoke, 1 glow; `_SoftDistance` needs the [scene depth](../shader-techniques/depth.md) |
 | uGUI Image: button, bar, panel | [UguiEffect.shader](../../templates/shaders/UguiEffect.shader) + noise + `UiEffectSize.cs` | `EffectColor(local, image)` | `_Fill` 0 to 1, `_Radius`, `_BorderWidth` in UI units |
 | Whole screen | [UrpFullscreen.shader](../../templates/shaders/UrpFullscreen.shader) | `EffectColor(uv)`, read with `SampleSource(uv)` | Full Screen Pass Renderer Feature, Fetch Color Buffer on |
 

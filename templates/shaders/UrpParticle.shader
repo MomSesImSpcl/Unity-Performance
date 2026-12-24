@@ -1,7 +1,8 @@
 // Unlit transparent particle for URP 17.7: texture times vertex color, one slider from alpha to additive blending, soft
 // fade where a particle meets the scene, flipbooks with optional blending between two frames.
 // Replace: the function EffectColor and its properties. Add every new non-texture property to UnityPerMaterial too.
-// Needs: Depth Texture on in the URP Asset for the soft fade (set Soft distance to 0 without it). Frame blending needs
+// Needs for the soft fade: Depth Texture on in the URP Asset and Depth Texture Mode After Opaques in the Universal
+// Renderer (After Transparents, the default of a new one, comes too late); else Soft distance 0. Frame blending needs
 // the custom vertex streams Position, Color, UV, UV2, AnimBlend, in this order, in the Renderer module.
 Shader "Templates/UrpParticle"
 {

@@ -19,11 +19,11 @@ Unity 6.7 / Shader Graph and VFX Graph 17.7. Open when you write the shader of a
 | fire, magic | `One OneMinusSrcAlpha` | color multiplied by alpha in the shader; output alpha 1 = covers, 0 = only adds |
 | sparks, beams | `SrcAlpha One` | straight color |
 
-**Soft fade** where a particle meets the ground (perspective camera, Depth Texture on in the URP Asset):
+**Soft fade** at the ground (perspective camera, [scene depth](../shader-techniques/depth.md) on):
 
 ```hlsl
 float scene = LinearEyeDepth(SampleSceneDepth(GetNormalizedScreenSpaceUV(positionCS)), _ZBufferParams);
-alpha *= saturate((scene - positionCS.w) / max(_SoftDistance, 1e-4)); // start with 0.5 units
+alpha *= saturate((scene - positionCS.w) / max(_SoftDistance, 1e-4)); // start: 0.5 units
 ```
 
 **Mesh particles with GPU instancing** ignore vertex streams. In a graph use the nodes **Particle Color**, **Particle Transforms**, **Particle Texcoords** and write `instancing_options procedural:ParticleInstancingSetup` into Graph Settings > Preprocessor Directives; the plain Vertex Color node misses the particle color there. Simpler: turn off Enable Mesh GPU Instancing in the Renderer module.

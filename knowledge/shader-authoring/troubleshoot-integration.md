@@ -15,7 +15,7 @@ Unity 6.7 / URP 17.7. Open when the same shader is right in one place and wrong 
 | Sprite black in 2D | Sprite Lit without a Light 2D, or a 3D Lit shader in the 2D Renderer | [sprites](sprites-atlases.md) |
 | Additional lights missing in Forward+ or Deferred+ | no cluster keyword or no light loop macro | `#pragma multi_compile _ _CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN`: [lighting](custom-lighting.md). The old name `_FORWARD_PLUS` still works with a warning |
 | Object missing or unlit in Deferred | own lighting under the tag `UniversalForward` | tag `UniversalForwardOnly` and a DepthNormalsOnly pass |
-| Scene Color gray, Scene Depth empty | Opaque Texture or Depth Texture off, in this Quality level's URP Asset | turn on; the material must be in the Transparent queue |
+| Scene Color gray, Scene Depth empty | Opaque or Depth Texture off in this Quality level's URP Asset; Renderer copies depth too late | turn on; Depth Texture Mode After Opaques; the material must be in the Transparent queue |
 | Transparent objects missing in refraction | Scene Color is copied before them | expected; draw them later or fake it |
 | No glow in the build or on one camera | HDR off, Post Processing off on the camera, no Bloom override | check all three |
 | Different look on the phone | `half` overflow above 65504 or too coarse for UV × large number, other compression | `float` for UV, time, position; test the texture format |

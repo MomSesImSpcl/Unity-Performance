@@ -6,7 +6,7 @@ Unity 6.7 / URP 17.7. Open for glass, water, ice, gems, lenses, heat haze. V poi
 
 **Refraction direction**: `refract(-V, N, 1 / 1.5)` when entering glass, 1.33 water, 1.31 ice, 2.42 diamond. HLSL returns 0 on total reflection. Graph **Refract**: Incident = Negate(View Direction), IOR Source 1, IOR Medium 1.5; on total reflection in mode Safe the output **Intensity** is 0, so test that and not the vector.
 
-**Screen refraction**, the usual glass and water in URP. Transparent queue, Opaque Texture and Depth Texture enabled in the URP asset:
+**Screen refraction**, the usual glass and water in URP. Transparent queue, Opaque Texture on in the URP Asset, [scene depth](depth.md) on:
 
 ```hlsl
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
