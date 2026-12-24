@@ -2520,7 +2520,7 @@ The variant reaches user code (`UNITY_ENABLE_CHECKS` is defined in the Checked a
 
 ### Repro project
 
-Folder `bug-repros/21-urp-surface-cache-gi-alloc` (on Mark's machine `C:\Unity Projects\Bug Repros\21-urp-surface-cache-gi-alloc`). A fresh 6000.7.1f1 `-createProject` project plus URP 17.7.0; `ScgiSetup.Setup` created the URP asset (one Universal Renderer with the Surface Cache Global Illumination feature), the Volume profile with the Surface Cache GI override, `Assets/Scene.unity` (plane, cube, directional light, camera, global Volume) and the build scene list. One runtime script runs by itself in a player and writes `SCGI` lines to the Player.log.
+Folder `bug-repros/21-urp-surface-cache-gi-alloc`. A fresh 6000.7.1f1 `-createProject` project plus URP 17.7.0; `ScgiSetup.Setup` created the URP asset (one Universal Renderer with the Surface Cache Global Illumination feature), the Volume profile with the Surface Cache GI override, `Assets/Scene.unity` (plane, cube, directional light, camera, global Volume) and the build scene list. One runtime script runs by itself in a player and writes `SCGI` lines to the Player.log.
 
 Files:
 
@@ -2758,7 +2758,7 @@ Steps (Editor UI):
 
 1. Open the project in 6000.7.1f1.
 2. File > Build And Run (Windows, the scene is already in the list). The player runs for under a minute and quits by itself.
-3. Open the player log (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\ScgiRepro\Player.log`) and read the `SCGI` lines: five phases (on from startup, State Disabled, on, renderer feature off, on), each with managed bytes per frame and the number of errors logged.
+3. Open the player log (`Player.log` in `LocalLow\DefaultCompany\ScgiRepro`) and read the `SCGI` lines: five phases (on from startup, State Disabled, on, renderer feature off, on), each with managed bytes per frame and the number of errors logged.
 4. Optional: build with Development Build on and run with `-scgi-raw <file>.raw`; the player writes a 20-frame Profiler capture with allocation callstacks in the broken state, which the Profiler window (or `ScgiSetup.Analyze`) opens.
 
 Batch check:
@@ -2864,7 +2864,7 @@ public static class Repro
 }
 ```
 
-Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Windows > Build And Run, read the `Repro27` lines in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\27-coreclr-nativelibrary-tryload-throws\Player.log`.
+Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Windows > Build And Run, read the `Repro27` lines in `Player.log` in `LocalLow\DefaultCompany\27-coreclr-nativelibrary-tryload-throws`.
 
 Batch check:
 
