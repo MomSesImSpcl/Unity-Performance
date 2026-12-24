@@ -6,7 +6,7 @@ one findings file; the coordinator turns findings into knowledge topics later. D
 ## Read first
 
 1. `research/shaders/README.md`: findings format, topic tags, evidence levels E0-E5, rules.
-2. The task file `C:\Users\herdt\OneDrive\Desktop\Comprehensive Shader, HLSL and GPU Performance Knowledge for Unity-Performance.txt`:
+2. The task file `<desktop>\Comprehensive Shader, HLSL and GPU Performance Knowledge for Unity-Performance.txt`:
    sections 2, 4 (your checklist areas), 5, 6 and 7, plus the source section your prompt names.
 
 ## Target
@@ -35,7 +35,7 @@ say whether the existing text agrees, and flag any existing claim your sources c
 
 - Reading only: no Unity, no GPU runs, no sign-ins, cookies rejected, no Asset Store.
 - Clones and downloads: a new empty folder under
-  `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\clones\<name>`, a shallow or
+  `<session scratchpad>\clones\<name>`, a shallow or
   blob-less clone pinned to a named commit; run nothing inside it; Python that reads it runs with `-I`.
 - Never invent figures. A vendor or third-party figure is kept only with its source, hardware, API and
   conditions. No universal rankings: every claim names the bottleneck, when it helps and when it hurts.

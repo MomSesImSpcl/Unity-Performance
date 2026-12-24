@@ -37,6 +37,15 @@ Measured in 6000.7.1f1 (Editor, D3D12, linear color space):
 - Both URP material snippets, fading per blend mode, brightness above 1.
 - `EffectCapture.cs` on three effect prefabs in a lit URP scene with bloom; the scene stayed unmodified. Its command line entry ran on one of them as written on the render check page.
 
+## Third round: glow with HDR pictures (2026-12-24)
+
+Before 2.21.0 `EffectCapture.cs` rendered into an 8-bit target, which cut every channel at 1 before bloom and tone mapping. The glowing effects of 19 recipes were built once each with generated masks and rendered in 6000.7.1f1 with that version and with the corrected one, at material glow 1, 2 and 4. Post-processing came from the URP template project: bloom threshold 1, intensity 0.25, scatter 0.5, Neutral tone mapping. ACES and no tone mapping were checked as well, bloom intensity 1 only with the corrected values. Judged by eye by one agent.
+
+- The old pictures were not only dull, their hues were wrong: at glow 4 orange came out yellow, blue teal, violet pink. Colors up to 1 looked the same in both.
+- White area at glow 4, with every tone mapping: explosion (fireball) and campfire (base of the flames). With the rate, size and lifetime of the campfire at their upper ends already at 2. At glow 1 both keep color and shape.
+- Shape and color kept at 2 and at 4: ambient (fireflies), beams, card reveal, confetti (glitter), cosmic, disintegration, fireworks, healing, lightning, liquids (lava), magic projectile, muzzle and impact, portal, rewards, shields, smoke and exhaust, sword slash.
+- Read back as numbers: Start Color and Color over Lifetime 4 give 1, a plain `_BaseColor` 4 gives 21.1, the glow snippet 4 gives 4, `_EmissionColor` 4 adds 4.
+
 ## Not tested
 
 - Whether agents open the pages by themselves in a normal session.

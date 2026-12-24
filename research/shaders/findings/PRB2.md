@@ -6,7 +6,7 @@
   F09 done 2026-12-23: headless Chrome WebGPU run, 6 of 2000 frames wrong (mips 2 and 3).
 - In progress: nothing.
 - Next: nothing.
-- Scratch: `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb2` (`Project`, `out`, `build`, `logs`,
+- Scratch: `<session scratchpad>\prb2` (`Project`, `out`, `build`, `logs`,
   `spv.py` SPIR-V reader, `lock2.py` Lock v2 waiter).
 
 ## Method

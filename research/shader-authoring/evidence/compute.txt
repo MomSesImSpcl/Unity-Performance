@@ -1,0 +1,4 @@
+Unity=6000.7.1f1
+API=Direct3D12
+GPU=NVIDIA GeForce GTX 1080 Ti
+247 pixels checked; 19x13 dispatch; thread group=8,8,1; tolerance=0.0001; exact documented kernel.

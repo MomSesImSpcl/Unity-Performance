@@ -7,4 +7,4 @@
 5. All long lists are virtualized
 6. All text updates go through SetText / a dirty check; GC Alloc in the Profiler's UI section is 0
 7. Hidden views are `canvas.enabled = false`, not covered up and still rendering
-8. Mask → RectMask2D (unless an irregular mask is genuinely required)
+8. Mask → RectMask2D (unless an irregular mask is genuinely required or [many equal masks](ui-masks.md) sit side by side)

@@ -1,25 +1,66 @@
 # Skill structure migration
 
-## Lighting and shadow performance expansion
+## Thirty-eighth follow-up: glow of the particle recipes
 
-- 2.21.0: extend the existing lighting category with 26 independently retrievable topics
-  for Unity 6000.7.1f1 / URP 17.7.0. Paths/assignment/cookies, many-light scenes and budgets,
-  atlas/cascade/bias/caster/filter/cache decisions, approximations, lightmap/bake/probe/GI/
-  reflection costs, hardware, 2D and diagnosis. No new category or budget increase.
-- Refine atlas overflow (scaling, minimum resolution and whole-light removal), Forward's
-  additional-light mode qualification and mixed-lighting cost conditions. Existing Surface
-  Cache GI/probe measurements remain unchanged. Setup and 2D pages link to performance topics.
-- Narrow hook routing covers the ten completion examples, unrelated programming/color
-  cases and per-session deduplication; Codex's performance skill gains explicit discovery.
-- [Research](research/lighting-shadow-performance/README.md) records exact brief coverage,
-  82 supplied URLs, additional references and six pinned code studies, with review limits.
-  Custom GPU algorithms and experimental shadows/GI remain distinct from stock Unity controls.
-- Four-path CoreCLR Development player compiled. Hidden runs yielded no usable GPU/render
-  timings or captures; no benchmark ratios/rankings accepted. Explicit off-screen main/point/
-  spot checks, eight viewed captures and eight original GPU scalar checks passed. Mobile/XR,
-  production custom algorithms and unexecuted benchmark procedures are explicitly limited.
-- README count/median recomputed across all 547 topics, including particle authoring.
-  Pending shader/post-authoring branches are inspected separately, not silently imported.
+- 2.21.1: the glowing effects of 19 particle recipes rendered with the corrected `templates/EffectCapture.cs` in
+  6000.7.1f1 (URP 17.7, bloom threshold 1). The recipes hold no brightness numbers of their own; they use the start
+  values in `particle-authoring/urp-material-script.md`. These said 2–4 for everything, which turned flames and fireballs
+  into a white area: their overlapping cards add up. They now start at 1, everything else stays at 2–4.
+- `campfire.md` and `explosion.md` say so at the layer. The other 17 kept shape and color at 2 and at 4.
+- What was rendered and how: [coverage](research/particles/coverage.md).
+
+## Thirty-seventh follow-up: last measured results for Unity 6.7
+
+- 2.21.0: results measured in 6000.7.1f1 IL2CPP and CoreCLR players on one desktop (i7-5930K, GTX 1080 Ti). Two new
+  topics: `jobs-burst-dots/ecs-events.md` (events between ECS systems: buffer or list singleton, `NativeStream` for very
+  many) and `ui/ui-masks.md` (uGUI masks, a hole in a dim, per-element colour).
+- New measured picks: CsvHelper for CSV, Unio for file reads that must not block, Zmij.NET for exact `double` text,
+  BurstLinq for sums and searches over number arrays, NRandom's xoshiro struct where random quality matters,
+  `Graphics.RenderSpriteInstanced` for many sprite ghosts, `Application.targetFrameRate` for a server loop. Strings
+  that never reach TextMeshPro: ZString on IL2CPP, a cached `StringBuilder` on CoreCLR, `string.Create` where hot.
+- Corrected: on Web an awaited `Task.Run` waits forever, only blocking on it freezes the page; equal uGUI `Mask`s
+  batch, `RectMask2D`s do not; MasterMemory is for ranges, not faster than a `Dictionary`; `string.Create` is fast for text
+  with numbers. New traps: `PreserveAttribute` instances are gone at Medium stripping, a Web player without built-in
+  modules halts at start, `NativeLibrary.TryLoad` and HTTP/3 on CoreCLR.
+- `templates/EffectCapture.cs` renders into a half-float target, so brightness above 1 reaches bloom and tone mapping.
+  The particle recipes were tuned with the older, cut-off pictures; they were not rendered again.
+
+## Thirty-sixth follow-up: creating looks and screen effects
+
+- 2.20.0: two new optional categories for Unity 6.7 / URP 17.7, about how to create a look or a screen effect; cost
+  rules stay in `knowledge/post-processing/`. `post-processing-recipes/` holds looks (cozy, film noir, horror, neon,
+  old film and others) and effects (damage, underwater, transitions, shockwave, vision modes and others);
+  `post-processing-authoring/` holds set-up, the way from a wish to values, own effects and faults.
+- Every look gives light, fog and colour values that are visible, one own trait, and what to change if the picture is
+  too much of something. The last step is always: render, look, correct.
+- `templates/PostLook.cs` builds a look as a Volume Profile and takes a picture. `templates/PostEffect.shader`,
+  `PostEffectVolume.cs` and `PostEffectFeature.cs` are one own effect to copy; each recipe gives only its own part.
+- One broad prompt route names the recipe and creation indexes for any request about the look of the picture, in
+  technical or everyday words. The performance review opens only if the request is about speed. Look pages and shader
+  pages share everyday words, so a request opens one side: the shader pages for an object or a surface, the look pages
+  for the whole picture. On 28 fresh requests 23 went where expected and none opened both sides.
+- Corrected in existing topics: replacing `cameraColor` in a renderer feature breaks camera stacks; the menu
+  entry is Create > Scripting > URP Renderer Feature Script.
+- What was rendered and what was not: [coverage](research/post-processing-authoring/coverage.md).
+
+## Thirty-fifth follow-up: creating shaders
+
+- 2.19.0: 101 new topics in three optional categories for Unity 6000.7.1f1 and the 17.7 graphics packages:
+  `shader-authoring` (26 foundations), `shader-techniques` (25) and `shader-recipes` (50). They say how to build a
+  good looking shader for any kind of game; the existing GPU topics stay the authority for performance.
+- The recipe index lists effects by everyday names. Each recipe names the matching Unity node, setting or shipped sample
+  first, then the formula, visible start values and the usual mistakes.
+- `templates/shaders/`: copy-ready URP shaders (unlit, lit, toon, sprite, particle, Canvas UI, full screen), a noise
+  include, small control scripts and `ShaderPreview.cs`, which renders a shader to pictures. `templates.md` describes them.
+- New `look-values.md` (brightness, contrast against the subject, pattern sizes, motion, metal colors) and a render,
+  look, fix routine in `validation.md`.
+- Prompt routing for shader looks works by everyday nouns plus a look word instead of effect names. On 24 everyday
+  requests that were not used for tuning, the right recipe opened for 22 (2 with the routes of 2.17.15); false alarms
+  on 35 unrelated requests fell from 3 to 1. Validator cases cover both directions.
+- Corrected on the way: the direction into Refract in `shaders-water-refraction.md`, and URP volumetric fog in
+  `screen-space-effects.md` (its code is not compiled as shipped).
+- [Research notes](research/shader-authoring/README.md) keep the source findings, limits and Unity checks; raw lists,
+  test pictures and probe code stay in the Git history only.
 
 ## Thirty-fourth follow-up: ObjectPool limit
 
