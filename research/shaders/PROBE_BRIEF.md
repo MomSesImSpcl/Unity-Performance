@@ -6,14 +6,14 @@ player builds unless a claim needs one. Write `research/shaders/findings/PRB.md`
 
 ## Shared machine rules (mandatory)
 
-- Unity slot: add your line to `C:\Users\herdt\AppData\Local\Temp\claude\s\570657354667\scratchpad\probes67\slots.md`
+- Unity slot: add your line to `<session scratchpad>\probes67\slots.md`
   (`- shader session: PRB compile-only probes (since <UTC>)`) only when fewer than 3 lines are there;
   remove it when done or stopped.
 - CPU lock: take `...\570657354667\scratchpad\probes67\cpu.lock` for each compile block, following
   `...\570657354667\scratchpad\checkpoint-rules.md` including "Lock fairness" (release after each block,
   wait 20 s, never chain blocks).
-- Never touch `C:\Unity Projects\6.7Test` or `...\scratchpad\probes67\v4*`.
-- Your project: a new folder `C:\Users\herdt\AppData\Local\Temp\claude\s\891347701769\scratchpad\prb\Project`
+- Never touch `<Mark's test project>` or `...\scratchpad\probes67\v4*`.
+- Your project: a new folder `<session scratchpad>\prb\Project`
   created with Unity 6000.7.1f1 (`-batchmode -createProject`), URP and Shader Graph 17.7.0 from the
   Editor's built-in packages. No downloads, no Asset Store, no sign-ins.
 - Check `mcp__ccd_session_mgmt__get_usage` before each compile block; at 95% of the 5-hour window save,
