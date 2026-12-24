@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Thirty-ninth follow-up: sub-emitters in the effect capture
+
+- 2.21.2: `templates/EffectCapture.cs` draws the children of sub-emitters. `ParticleSystem.Simulate` on the parent creates
+  them, but leaves their renderers without anything to draw, so the capture counted them, reported them INVISIBLE and
+  framed the effect too tightly. Checked in 6000.7.1f1 with a Death and a Birth sub-emitter; pictures of effects without
+  sub-emitters are unchanged.
+
 ## Thirty-eighth follow-up: glow of the particle recipes
 
 - 2.21.1: the glowing effects of 19 particle recipes rendered with the corrected `templates/EffectCapture.cs` in
