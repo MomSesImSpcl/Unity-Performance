@@ -38,7 +38,7 @@ static class MyLight
 
 | Wish | Change |
 | --- | --- |
-| Cozy, warm | lamps 2200 to 2700 K, dark blue ambient, brightest at the table or fire |
+| Cozy, warm | lamps 2200 to 2700 K, dark gray-brown ambient, blue only from the window, brightest at the table or fire; [bake the room](baked-room.md) |
 | Cold, sterile | even light, 5000 K or more, nearly no shadows |
 | Mysterious | one lamp, moon through a window: [night in a house](dark-but-playable.md) |
 | Dramatic | light from the side or behind, shadows full, few lamps |

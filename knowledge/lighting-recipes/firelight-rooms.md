@@ -37,4 +37,4 @@ Each candle reaches 1 to 1.5 m, people at the table are visible, the rest is a g
 **Forge**: Tavern with fire "1900K", brightness 3, no lanterns and candles. Castle hall, church, dungeon, cave: [stone rooms](castle-church-dungeon.md).
 
 - Everything is orange? The lamps are right, the balance is not: temperature -14 to -20, saturation -5, and keep one blue place.
-- The corners are black? Raise the ambient light by a third. Never the fire: it burns out first.
+- Walls gray instead of warm: [bake the room](baked-room.md). Without a bake and with black corners: raise the ambient light by a third. Never the fire: it burns out first.

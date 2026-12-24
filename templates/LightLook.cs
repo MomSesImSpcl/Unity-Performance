@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -202,6 +204,49 @@ public sealed class LightLook
             lit.SetColor("_EmissionColor", Hex(color).linear * strength);
             part.sharedMaterial = lit;
         }
+    }
+
+    /// <summary>
+    /// Bakes the light that floor and walls throw back, and a reflection of the room for metal and glass. Call it after the last lamp.
+    /// Walls, floor and furniture must be Static and the scene saved; people and movable things get their light from probes.
+    /// </summary>
+    /// <param name="room">Inside of the room.</param>
+    /// <param name="strength">1 = as in reality. 2 for a room with many lamps, 4 for a dark room with few.</param>
+    /// <returns>The number of lightmaps, or what is missing.</returns>
+    public string Bounce(Bounds room, float strength = 1f)
+    {
+        if (string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path)) return "Not baked: save the scene first";
+        MeshRenderer[] still = Array.FindAll(UnityEngine.Object.FindObjectsByType<MeshRenderer>(), part => GameObjectUtility.AnyStaticEditorFlagsSet(part.gameObject, StaticEditorFlags.ContributeGI));
+        if (still.Length == 0) return "Not baked: set walls, floor and furniture to Static";
+        foreach (MeshRenderer part in still)
+            part.receiveGI = part.bounds.size.magnitude > 1f && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(VertexAttribute.TexCoord1) ? ReceiveGI.Lightmaps : ReceiveGI.LightProbes;
+        foreach (Light lamp in UnityEngine.Object.FindObjectsByType<Light>()) lamp.lightmapBakeType = LightmapBakeType.Mixed;
+
+        var points = new List<Vector3>();
+        for (float x = room.min.x + 0.3f; x < room.max.x; x += 1.2f)
+            for (float z = room.min.z + 0.3f; z < room.max.z; z += 1.2f)
+                for (float y = room.min.y + 0.2f; y < room.max.y; y += 0.8f) points.Add(new Vector3(x, y, z));
+        Child("Light Probes").AddComponent<LightProbeGroup>().probePositions = points.ToArray();
+
+        ReflectionProbe mirror = Child("Reflection").AddComponent<ReflectionProbe>();
+        mirror.transform.position = room.center;
+        mirror.size = room.size;
+        mirror.boxProjection = true;
+
+        Lightmapping.lightingSettings = new LightingSettings
+        {
+            name = "Room", bakedGI = true, realtimeGI = false, mixedBakeMode = MixedLightingMode.IndirectOnly, directionalityMode = LightmapsMode.NonDirectional,
+            lightmapper = LightingSettings.Lightmapper.UnityComputeGPU, lightmapResolution = 16f, lightmapMaxSize = 1024, indirectSampleCount = 256, maxBounces = 4, indirectScale = strength,
+        };
+        return Lightmapping.Bake() ? LightmapSettings.lightmaps.Length + " lightmaps" : "The bake failed: see the console";
+    }
+
+    /// <summary>A new object of this look.</summary>
+    GameObject Child(string name)
+    {
+        var child = new GameObject(name);
+        child.transform.SetParent(root, false);
+        return child;
     }
 
     /// <summary>Renders the scene and writes it (right) next to the picture from before this run (left). Look at the picture before calling the light done.</summary>

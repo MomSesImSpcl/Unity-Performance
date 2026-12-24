@@ -17,7 +17,7 @@ No light and no ambient, or a camera that draws nothing. Check Environment Light
 - URP has no automatic exposure; brightness never adapts by itself.
 
 ## The scene looks flat, dull, without depth
-Same light from all sides. Turn the main light so that it comes from the side (30 to 60° from the camera direction), lower the ambient light until the shadow side has about a quarter of the light, give shadows another color than light (warm lamp, blue ambient), and make one place clearly brighter than the rest.
+Same light from all sides. Turn the main light so that it comes from the side (30 to 60° from the camera direction), lower the ambient light until the shadow side has about a quarter of the light, give shadows another color than light (blue outside, gray-brown in a room: [bake it](baked-room.md)), and make one place clearly brighter than the rest.
 
 ## A lamp or sign glows but does not light the wall
 Emission and Bloom only change the lamp itself. Put a Point or Spot light in front of it, or bake it: material Emission > Global Illumination **Baked**, then Generate Lighting.

@@ -1,6 +1,6 @@
 # Light rooms: day through windows, living room in the evening, shop, hospital, office
 
-Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). With fire: [tavern and candles](firelight-rooms.md). Lamps do not bounce: without [baked or real-time GI](../authoring/lighting-probes-gi.md) the ambient light has to replace the light from walls and floor.
+Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). With fire: [tavern and candles](firelight-rooms.md). Lamps do not bounce: here the ambient light replaces the light from walls and floor. Better for a room that never changes: [bake it](baked-room.md), one line more.
 
 ## Room by day
 ```csharp
@@ -38,7 +38,7 @@ light.Shine("#FFFFFF", 1.6f, signGlass);
 look.Tone(Neutral, exposure: 0.2f, temperature: -4, tint: 0, contrast: 8, saturation: 6);
 look.Glow(threshold: 1.2f, intensity: 0.25f, scatter: 0.6f, tint: "#FFFFFF");
 ```
-`track`: for each lamp its place and the goods it points at. Goods twice as bright as the rest: customers look at the brightest thing. Light the back wall too. Jewels and metal need a Reflection Probe, else they are dull.
+`track`: for each lamp its place and the goods it points at. Goods twice as bright as the rest: customers look at the brightest thing. Light the back wall too. Jewels and metal are dull without the bake.
 
 ## Hospital, office, school
 ```csharp
