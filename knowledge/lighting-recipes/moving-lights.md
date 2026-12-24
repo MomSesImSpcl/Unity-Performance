@@ -22,10 +22,10 @@ Unity 6.7 / URP 17.7. Two scripts, both for Play mode. They change only values o
 
 **At most three flashes in one second**, and an option "reduce flashing" that sets flicker to 0.05 and replaces flashes by a slow pulse. Large, bright, red flashes are the worst for people with epilepsy.
 
-## Searchlight that sweeps, fade out, change a color from code
+## Searchlight sweep, fade out, color change from code
 ```csharp
 transform.localRotation = start * Quaternion.Euler(0f, 40f * Mathf.Sin(Time.time * 0.5f), 0f); // start: rotation in Awake
-lamp.intensity = Mathf.MoveTowards(lamp.intensity, 0f, full / 2f * Time.deltaTime); // 2 s; full: intensity in Awake
+lamp.intensity = Mathf.MoveTowards(lamp.intensity, 0f, full / 2f * Time.deltaTime); // 2 s; full: as in Awake
 lamp.color = Color.Lerp(calm, alarm, t);
 ```
 In `Update`, without LightMotion on that lamp: it writes the intensity every frame.
