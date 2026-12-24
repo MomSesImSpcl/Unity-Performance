@@ -1,0 +1,60 @@
+# 2D light moods: torches, night, evening, day, haunted, alarm
+
+Unity 6.7 / URP 17.7, 2D Renderer. First: [2D light set-up](2d-light-setup.md); how to run the lines: [step by step](light-from-a-wish.md). Values for a view of 13 units height. Walls and crates carry a Shadow Caster 2D.
+
+## Dungeon with torches
+```csharp
+light.Global2D("#6A80C8", 0.35f);
+foreach (Vector2 lamp in flames) light.Lamp2D("Torch", lamp, "#FF9E50", intensity: 1.4f, radius: 6.5f);
+light.Lamp2D("Crystal", crystal, "#58C8FF", intensity: 1f, radius: 3.5f, shadow: 0f);
+light.Lamp2D("Around the hero", hero, "#FFE6C8", intensity: 0.5f, radius: 2.5f, shadow: 0f);
+look.Tone(Neutral, exposure: 0f, temperature: 0, tint: 0, contrast: 8, saturation: 6);
+look.Glow(threshold: 0.9f, intensity: 0.5f, scatter: 0.6f, tint: "#FFFFFF");
+```
+`flames`: just below the fire, `hero`: the player (put this lamp below the player object). Cold and dim everywhere, warm where people were.
+
+## Night outside
+```csharp
+light.Global2D("#7C9AE6", 0.5f);
+light.Lamp2D("Moon", new Vector2(-9f, 9f), "#C4D6FF", intensity: 0.7f, radius: 26f, shadow: 0.6f, falloff: 0.2f);
+look.Tone(Neutral, exposure: 0f, temperature: -6, tint: 0, contrast: 10, saturation: -6);
+```
+One very large lamp outside the picture acts as the moon: all shadows point the same way.
+
+## Evening
+```csharp
+light.Global2D("#C08FA8", 0.6f);
+light.Lamp2D("Low sun", new Vector2(-15f, 3f), "#FFA858", intensity: 1.1f, radius: 34f, shadow: 0.7f, falloff: 0.2f);
+look.Tone(Neutral, exposure: 0f, temperature: 6, tint: 4, contrast: 8, saturation: 8);
+```
+
+## Day
+```csharp
+light.Global2D("#E8F0FF", 0.85f);
+light.Lamp2D("Sun", new Vector2(-8f, 14f), "#FFF0D0", intensity: 0.6f, radius: 34f, shadow: 0.45f, falloff: 0.1f);
+look.Tone(Neutral, exposure: 0f, temperature: 0, tint: 0, contrast: 6, saturation: 8);
+```
+
+## Haunted, poisoned
+```csharp
+light.Global2D("#5C9E9A", 0.4f);
+foreach (Vector2 lamp in flames) light.Lamp2D("Ghost light", lamp, "#70FFC0", intensity: 0.8f, radius: 5f);
+light.Lamp2D("Around the hero", hero, "#E0F0FF", intensity: 0.5f, radius: 2.5f, shadow: 0f);
+look.Tone(Neutral, exposure: 0f, temperature: -8, tint: -10, contrast: 12, saturation: -10);
+look.Glow(threshold: 0.9f, intensity: 0.6f, scatter: 0.7f, tint: "#FFFFFF");
+look.Edges(0.35f, 0.5f);
+```
+
+## Alarm, boss, danger
+```csharp
+light.Global2D("#8A7AAE", 0.4f);
+foreach (Vector2 lamp in flames) light.Lamp2D("Alarm", lamp, "#FF3020", intensity: 1.3f, radius: 7f);
+light.Lamp2D("Around the hero", hero, "#FFE6D8", intensity: 0.6f, radius: 3f, shadow: 0f);
+look.Tone(Neutral, exposure: 0f, temperature: 0, tint: 0, contrast: 10, saturation: 0);
+look.Glow(threshold: 0.9f, intensity: 0.5f, scatter: 0.6f, tint: "#FFFFFF");
+```
+Let the red lamps [pulse](moving-lights.md).
+
+- Player hard to see: raise the lamp around the player, or a second `light.Global2D("#FFFFFF", 0.6f, "Characters")` only for that sorting layer.
+- Everything flat: the sprites have no normal maps, or the light around is above 0.7.
+- Colors burn out near a lamp: global plus lamp should stay below 1.8.

@@ -4,7 +4,7 @@ Unity 6.7 / URP 17.7. Open when a room or level looks wrong and you do not know 
 
 First look at one light at a time: turn all others off, take a picture, turn the next one on. Rendering Debugger > Lighting > Lighting Debug Mode shows the light without the materials.
 
-## The room stays black or too dark after adding a lamp
+## The room stays black or too dark, although it has a lamp
 Light falls with the square of the distance: a new Point light (intensity 1) leaves 11 % at 3 m and 3.5 % at 5 m. Intensity = wanted brightness × distance²: [table](lamp-brightness.md). Shadow sides still black: raise the ambient light, not the lamp.
 
 ## Everything is black
@@ -37,8 +37,8 @@ All surfaces have the same smoothness. Not a light problem first: [materials](..
 ## Pink objects
 The shader is missing or not made for URP, no light setting helps: Window > Rendering > Render Pipeline Converter.
 
-## The light did not change after a new sky
-Ambient light and reflections keep the old sky. Click Generate Lighting; in a running game call `DynamicGI.UpdateEnvironment()` for the ambient light. Ambient mode Gradient needs neither.
+## The light or the reflections did not change after a new sky
+Both keep the old sky: click Generate Lighting. In a running game `DynamicGI.UpdateEnvironment()` renews the ambient light (mode Gradient does not need it); reflections need a Realtime Reflection Probe.
 
 ## Right in the Editor, wrong in the build
 The build uses another quality level with its own URP asset. Compare Additional Lights, shadows and HDR in both assets.

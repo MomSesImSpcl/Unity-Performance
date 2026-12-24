@@ -7,7 +7,7 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Lights the open scene from a few lines and renders it next to the way it was before: sun, ambient light, fog, sky and lamps.
-/// URP 17.7, 3D scenes. Put this file and PostLook.cs in an Editor folder. Running it again replaces the lamps of the last run.
+/// URP 17.7; 2D scenes use Global2D and Lamp2D. Put this file and PostLook.cs in an Editor folder. Running it again replaces the lamps of the last run.
 /// Colors are "#FF9A4A" or a temperature such as "2700K".
 /// </summary>
 /// <remarks>Undo brings the lamps and the sun back, but not ambient light, fog and sky: save the scene first.</remarks>
@@ -36,6 +36,13 @@ public sealed class LightLook
         root = new GameObject(name).transform;
         Undo.RegisterCreatedObjectUndo(root.gameObject, name);
     }
+
+    /// <summary>All meshes and sprites whose object name starts with this text, for <see cref="Shine"/>.</summary>
+    public static Renderer[] Parts(string name) =>
+        Array.FindAll(UnityEngine.Object.FindObjectsByType<Renderer>(), part => part.name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The middle of each of these <see cref="Parts"/>: the places for lamps.</summary>
+    public static Vector3[] Places(string name) => Array.ConvertAll(Parts(name), part => part.bounds.center);
 
     /// <summary>Sun or moon: the Directional Light of the scene, created if there is none.</summary>
     /// <param name="height">Degrees above the horizon: 10 long shadows, 50 a new scene, 90 straight down.</param>
@@ -127,6 +134,61 @@ public sealed class LightLook
         return light;
     }
 
+    /// <summary>2D scenes: the light every sprite gets, 1 = the colors of the sprite. Without it every layer that no lamp reaches is black.</summary>
+    /// <param name="layers">Sorting layers it lights; none = all. A second call with "Characters" gives these a brighter light than the room.</param>
+    public Light2D Global2D(string color, float intensity, params string[] layers)
+    {
+        int[] own = layers.Length == 0 ? Array.ConvertAll(SortingLayer.layers, layer => layer.id) : Array.ConvertAll(layers, SortingLayer.NameToID);
+        foreach (Light2D other in UnityEngine.Object.FindObjectsByType<Light2D>())
+        {
+            if (other.lightType != Light2D.LightType.Global) continue;
+            Undo.RecordObject(other, "Layers");
+            other.targetSortingLayers = Array.FindAll(other.targetSortingLayers, id => Array.IndexOf(own, id) < 0);
+        }
+        Light2D light = Set2D("Global Light 2D", Vector2.zero, Light2D.LightType.Global, color, intensity);
+        light.targetSortingLayers = own;
+        return light;
+    }
+
+    /// <summary>2D scenes: a round lamp. Walls and crates block it when they have a Shadow Caster 2D.</summary>
+    /// <param name="intensity">Added to the global light: 1 to 1.5 for a torch.</param>
+    /// <param name="radius">Units until the light ends.</param>
+    /// <param name="shadow">Darkness of the shadows; 0 casts none.</param>
+    /// <param name="falloff">0 is bright up to the edge, 1 fades early.</param>
+    public Light2D Lamp2D(string name, Vector2 position, string color, float intensity, float radius, float shadow = 0.9f, float falloff = 0.6f)
+    {
+        Light2D light = Set2D(name, position, Light2D.LightType.Point, color, intensity);
+        light.pointLightInnerRadius = 0f;
+        light.pointLightOuterRadius = radius;
+        light.falloffIntensity = falloff;
+        light.shadowsEnabled = shadow > 0f;
+        light.shadowIntensity = shadow;
+        var normals = new SerializedObject(light);
+        normals.FindProperty("m_NormalMapQuality").intValue = (int)Light2D.NormalMapQuality.Fast;
+        normals.FindProperty("m_NormalMapDistance").floatValue = 2f;
+        normals.ApplyModifiedPropertiesWithoutUndo();
+        return light;
+    }
+
+    /// <summary>Light through leaves, blinds or a window: a pattern in front of a light (a cookie). Not for Point lights.</summary>
+    /// <param name="pattern">Share of the light that passes at x, y; both run from 0 to 1.</param>
+    /// <param name="meters">Size of the pattern under the sun, where it repeats. A Spot light shows it once, as wide as its cone.</param>
+    public static void Cookie(Light light, Func<float, float, float> pattern, float meters = 5f)
+    {
+        const int size = 256;
+        var pixels = new Color[size * size];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white * Mathf.Clamp01(pattern((i % size + 0.5f) / size, (i / size + 0.5f) / size));
+        var cookie = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
+        {
+            name = light.name + " Cookie",
+            wrapMode = light.type == LightType.Directional ? TextureWrapMode.Mirror : TextureWrapMode.Clamp,
+        };
+        cookie.SetPixels(pixels);
+        cookie.Apply();
+        light.cookie = cookie;
+        light.GetUniversalAdditionalLightData().lightCookieSize = Vector2.one * meters;
+    }
+
     /// <summary>Makes lamp glass, flames, windows and signs look lit. It lights nothing around them: that is the job of a lamp next to it.</summary>
     /// <param name="strength">Above the bloom threshold it glows. Above about 4 the color burns out to white.</param>
     public void Shine(string color, float strength, params Renderer[] parts)
@@ -134,6 +196,7 @@ public sealed class LightLook
         foreach (Renderer part in parts)
         {
             Undo.RecordObject(part, "Shine");
+            part.shadowCastingMode = ShadowCastingMode.Off; // else the glass blocks the lamp inside it
             var lit = new Material(part.sharedMaterial) { globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmission };
             lit.EnableKeyword("_EMISSION");
             lit.SetColor("_EmissionColor", Hex(color).linear * strength);
@@ -150,7 +213,9 @@ public sealed class LightLook
         UniversalRenderPipelineAsset pipeline = UniversalRenderPipeline.asset;
         bool shadows = Array.Exists(root.GetComponentsInChildren<Light>(), lamp => lamp.shadows != LightShadows.None);
         if (shadows && !pipeline.supportsAdditionalLightShadows) report += "\nLamps cast no shadows: turn on Lighting > Additional Lights > Cast Shadows in " + pipeline.name;
-        if (!pipeline.supportsSoftShadows) report += "\nShadows have hard, stepped edges: turn on Shadows > Soft Shadows in " + pipeline.name;
+        bool flat = root.GetComponentInChildren<Light2D>() != null;
+        if (flat && !(pipeline.rendererDataList[0] is Renderer2DData)) report += "\n2D lights do nothing: the first renderer of " + pipeline.name + " must be a 2D Renderer";
+        if (!flat && !pipeline.supportsSoftShadows) report += "\nShadows have hard, stepped edges: turn on Shadows > Soft Shadows in " + pipeline.name;
         if (!pipeline.supportsHDR) report += "\nBright lamps are cut off and do not glow: turn on Quality > HDR in " + pipeline.name;
         if (!camera.GetUniversalAdditionalCameraData().renderPostProcessing) report += "\nNo tone mapping and no glow: turn on Rendering > Post Processing on the camera";
         return report;
@@ -166,6 +231,19 @@ public sealed class LightLook
         light.intensity = intensity;
         light.shadows = shadow > 0f ? LightShadows.Soft : LightShadows.None;
         light.shadowStrength = shadow;
+        light.cookie = null;
+        return light;
+    }
+
+    /// <summary>Creates a 2D light. Its color is a linear value, so a picked color is converted.</summary>
+    Light2D Set2D(string name, Vector2 position, Light2D.LightType type, string color, float intensity)
+    {
+        var light = new GameObject(name).AddComponent<Light2D>();
+        light.transform.SetParent(root, false);
+        light.transform.position = position;
+        light.lightType = type;
+        light.color = Hex(color).linear;
+        light.intensity = intensity;
         return light;
     }
 
