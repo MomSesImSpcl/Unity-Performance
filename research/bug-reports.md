@@ -34,6 +34,8 @@ Retest on 6000.7.1f1 (2026-12-21): per Mark (2026-12-21), every report is sent e
 | 19 Project Auditor Manual `Categories` sample (documentation) | Unity Bug Reporter, documentation report | `bug-repros/19-auditor-categories-sample` | yes | ready for Mark; reproduces in 6000.7.1f1 |
 | 20 Checked and Debug players run no native container checks | Unity Bug Reporter, Collections (engine module; area name not checked) | `bug-repros/20-checked-player-container-checks` | yes | ready for Mark; 6000.7.1f1 bug (6000.6.11f1 comparison in the report) |
 | 21 URP Surface Cache GI "Type tracking is not enabled" errors and garbage every frame after the feature was off | Unity Bug Reporter, URP (Surface Cache GI) | `bug-repros/21-urp-surface-cache-gi-alloc` | yes | ready for Mark; 6000.7.1f1 bug (Surface Cache GI is new in 6.7) |
+| 27 CoreCLR Player `NativeLibrary.TryLoad` throws | Unity Bug Reporter, Scripting (CoreCLR) | `bug-repros/27-coreclr-nativelibrary-tryload-throws` | yes | ready for Mark; 6000.7.1f1 bug (6000.6 has no CoreCLR player) |
+| 29 Web Player without built-in module packages halts at start | Unity Bug Reporter, Scripting (code stripping) or Web | `bug-repros/29-web-contentload-stripped-halt` | yes | ready for Mark; 6000.7.1f1 bug (6000.6 not tested) |
 
 ## 1. Burst ARMV9A: Neon AES intrinsics stop the compiler with "Cannot select: intrinsic %llvm.aarch64.crypto.aese"
 
@@ -2795,3 +2797,159 @@ Likely cause, from the URP 17.7.0 source (`Runtime/RendererFeatures/SurfaceCache
 - The trigger is not just "off for more than 64 frames": a run with the feature off from startup and then on logged no error (1,283 B per frame). The five-phase sequence above reproduced in both Release and Development players.
 - In a larger project (3,600 renderers; the camera switched with `UniversalAdditionalCameraData.SetRenderer` to a renderer with the feature after about 4,000 frames on one without it), the same state also threw `NullReferenceException` in `SurfaceCacheWorldAdapter.UpdateMeshRenderers` every frame, the render graph logged "Render Graph Execution error" and the camera rendered nothing (V45-F15). This repro project does not show that part.
 - Not run: the Editor (Play mode), IL2CPP, other platforms and GPUs; whether toggling the feature in the Editor also triggers it.
+
+## 27. CoreCLR Player: `NativeLibrary.TryLoad` with a full path throws DllNotFoundException instead of returning false
+
+- Where to file: Unity Bug Reporter, area Scripting (CoreCLR; the reporter's exact area name was not checked).
+- Title: 6000.7.1f1 CoreCLR Player: NativeLibrary.TryLoad with a full path throws DllNotFoundException instead of returning false; HttpClient HTTP/3 requests fail with TypeInitializationException
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Windows x64 CoreCLR Player (marked "Experimental" in the Manual). Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 not applicable (6000.6.11f1 has no CoreCLR player).
+- Findings: V51C-F02 (first seen: `WebApplication.CreateBuilder` throws in a CoreCLR server player); repro project built and verified 2026-12-24.
+- Existing reports: none found (Issue Tracker, Discussions and web, 2026-12-23 and 24, read-only, not signed in). Related: UUM-156109 calls `msquic.dll` a non-shipping binary of the player, so the missing file itself is intended and not reported.
+
+### Repro project
+
+Folder `bug-repros/27-coreclr-nativelibrary-tryload-throws`: an empty scene in the build list, an empty package manifest, Scripting Backend CoreCLR for Standalone, and one script that runs when the player starts and quits it.
+
+- `Assets/Repro.cs`:
+
+```csharp
+using System;
+using System.IO;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// Runs once when the Player starts, writes its results to the Player log and quits.
+public static class Repro
+{
+    [RuntimeInitializeOnLoadMethod]
+    static void Run()
+    {
+        // NativeLibrary is not part of .NET Standard 2.1, so it is called by reflection.
+        // The file does not exist, so both overloads must return false.
+        var type = typeof(object).Assembly.GetType("System.Runtime.InteropServices.NativeLibrary", true);
+        var handle = typeof(IntPtr).MakeByRefType();
+        string path = Path.GetFullPath("does_not_exist.dll");
+        Log("TryLoad(path, out handle)", () => type.GetMethod("TryLoad", new[] { typeof(string), handle })
+            .Invoke(null, new object[] { path, null }));
+        Log("TryLoad(path, assembly, searchPath, out handle)", () => type.GetMethod("TryLoad", new[] { typeof(string), typeof(Assembly), typeof(DllImportSearchPath?), handle })
+            .Invoke(null, new object[] { path, typeof(Repro).Assembly, null, null }));
+
+        // The same fault through a public API. Nothing listens on this port, so both requests must fail with HttpRequestException.
+        Log("HttpClient, HTTP/1.1 request", () => Send(new Version(1, 1)));
+        Log("HttpClient, HTTP/3 request", () => Send(new Version(3, 0)));
+        Application.Quit();
+    }
+
+    static object Send(Version version)
+    {
+        using var client = new HttpClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:1/") { Version = version };
+        return Task.Run(() => client.SendAsync(request)).GetAwaiter().GetResult().StatusCode;
+    }
+
+    static void Log(string what, Func<object> call)
+    {
+        string result;
+        try { result = "returned " + call(); }
+        catch (Exception e)
+        {
+            while (e is TargetInvocationException) e = e.InnerException;
+            result = "threw " + e;
+        }
+        Debug.Log("Repro27: " + what + ": " + result);
+    }
+}
+```
+
+Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Windows > Build And Run, read the `Repro27` lines in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\27-coreclr-nativelibrary-tryload-throws\Player.log`.
+
+Batch check:
+
+```
+Unity.exe -batchmode -nographics -projectPath <project> -buildWindows64Player <out>/p.exe -quit -logFile <log>   (exit 0)
+<out>/p.exe -batchmode -nographics -logFile <player log>   (exit 0)
+```
+
+### Expected vs actual
+
+| call | .NET 10 console app, same script | CoreCLR Player |
+| --- | --- | --- |
+| `TryLoad(path, out handle)` | False | False |
+| `TryLoad(path, assembly, searchPath, out handle)` | False | throws `DllNotFoundException` |
+| `HttpClient`, HTTP/1.1 request to a closed port | throws `HttpRequestException` | throws `HttpRequestException` |
+| `HttpClient`, HTTP/3 request to a closed port | throws `HttpRequestException` | throws `TypeInitializationException` for `System.Net.Quic.MsQuicApi` |
+
+- Contract: the .NET documentation of `NativeLibrary.TryLoad` says "true if the native library was loaded successfully; otherwise, false" and lists only `ArgumentNullException` and `ArgumentException`.
+- An earlier version of the script also showed: a name without a path returns False with and without an assembly; a full path throws for the script assembly and for a .NET assembly; `QuicListener.IsSupported` throws instead of returning false.
+- Cause: the stack trace is `TryLoad` > `LoadLibraryByName` > `AssemblyLoadContext.GetResolvedUnmanagedDll` > `Unity.Private.Scripting.AssemblyLoader.UnityAssemblyLoadContextWrapper.LoadUnmanagedDll` > `NativeLibrary.Load(String)`. The IL of `Unity.Private.Scripting.dll` agrees: the handler of `ResolvingUnmanagedDll` calls the throwing `Load` without a try/catch. .NET's `MsQuicApi` calls `TryLoad` with the full path of `msquic.dll`, which the player does not contain, so its type initializer fails.
+- Suggested fix: `NativeLibrary.TryLoad` in the handler, and `IntPtr.Zero` when it fails.
+
+### Workaround
+
+The overload without an assembly, `NativeLibrary.TryLoad(path, out handle)`, returns False. For `HttpClient`, do not request version 3.0.
+
+### Open
+
+- Only the Windows x64 player was tested. A file that exists but cannot be loaded was not tested.
+
+## 29. Web Player of a project without built-in module packages halts at start: the linker strips `ContentLoadingSystem.ProcessResults`
+
+- Where to file: Unity Bug Reporter, area Scripting (code stripping) or Web (the reporter's exact area names were not checked).
+- Title: 6000.7.1f1: Web Player of a project without built-in module packages halts at start: "Unable to find method ProcessResults in [UnityEngine.ContentLoadModule.dll]Unity.Loading.ContentLoadingSystem", then "RuntimeError: null function"
+- Versions: Unity 6000.7.1f1 (d6f3d73be958) Windows Editor, Web Player (IL2CPP), Chrome. Host: Windows 10 19045 x64, Intel Core i7-5930K. 6000.6 was not tested.
+- Findings: V51C-F05 (first seen); built and verified 2026-12-24.
+- Existing reports: none found (Issue Tracker, Discussions and web, 2026-12-23 and 24, read-only, not signed in).
+
+### Repro project
+
+Folder `bug-repros/29-web-contentload-stripped-halt`: a fresh 6000.7.1f1 project with an empty package manifest, an empty scene in the build list and one script. Settings are the defaults of a new project (Managed Stripping Level Minimal, Strip Engine Code on, WebAssembly 2023 on, Code Optimization Build Times), except Compression Format Disabled, so that every web server can host the build.
+
+- `Assets/Repro.cs`:
+
+```csharp
+using UnityEngine;
+
+// Shows whether the Player runs: one line in the browser console at frame 60.
+public class Repro : MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod]
+    static void Create() => new GameObject("Repro").AddComponent<Repro>();
+
+    void Update()
+    {
+        if (Time.frameCount == 60) Debug.Log("Repro29: frame 60, the Player runs");
+    }
+}
+```
+
+Steps (Editor UI): open the project in 6000.7.1f1, File > Build Profiles > Web > Switch Platform, Build And Run, open the browser console.
+
+Check that was run: a scratch copy with the same files, another product name and an Editor script that calls `BuildPipeline.BuildPlayer`; the build was served from a local server and opened in headless Chrome.
+
+### Expected vs actual
+
+| variant | build | browser console | `ProcessResults` in the `.data` file |
+| --- | --- | --- | --- |
+| the project as it is | succeeded | halts at start (lines below), nothing from the script in 25 s | no |
+| plus `Assets/link.xml` that preserves `UnityEngine.ContentLoadModule` | succeeded | "Repro29: frame 60, the Player runs" | yes |
+| all 39 `com.unity.modules.*` packages in the manifest | succeeded | not started | yes |
+
+```
+Unable to find method ProcessResults in [UnityEngine.ContentLoadModule.dll]Unity.Loading.ContentLoadingSystem
+Uncaught exception from main loop:
+RuntimeError: null function
+Halting program.
+```
+
+- Cause: `ProcessResults` has `[RequiredByNativeCode]`, but the linker removes it. No `com.unity.modules` package exists for ContentLoad, so a user cannot enable the module.
+
+### Workaround
+
+`Assets/link.xml`: `<linker><assembly fullname="UnityEngine.ContentLoadModule" preserve="all"/></linker>` (tested, the Player runs).
+
+### Open
+
+- Which built-in module keeps the method, other platforms, other browsers, Gzip and Brotli compression: not tested.
