@@ -1,6 +1,6 @@
 # Sun shadows: blocky near the camera, shimmering or expensive (cascades)
 
-Unity 6.7 / URP 17.7. For the shadow map of the main light. Lamps have their own: [atlas](shadow-atlas.md).
+Unity 6.7 / URP 17.7. Open when sun shadows look blocky or pixelated, flicker, jump or shimmer while the camera moves, pop in close to the camera, or disappear after some metres. Shadows of lamps: [atlas](shadow-atlas.md).
 
 | You see | Change | API on the URP Asset |
 | --- | --- | --- |

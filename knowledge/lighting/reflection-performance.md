@@ -1,6 +1,6 @@
 # Reflection probes: update spikes, memory and sampling cost
 
-Unity 6.7 / URP 17.7. Capture, filtering and reading are three separate costs. Slicing details: [probe rules](shadows-reflections-birp-lights.md). Screen-space reflections: [AO and SSR](../rendering-engine/urp-ao-ssr.md).
+Unity 6.7 / URP 17.7. Open when reflection probes make the game lag, load slowly or take memory. Capture, filtering and reading are three separate costs. Slicing details: [probe rules](shadows-reflections-birp-lights.md). Screen-space reflections: [AO and SSR](../rendering-engine/urp-ao-ssr.md).
 
 | Problem | Change |
 | --- | --- |

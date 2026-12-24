@@ -1,6 +1,6 @@
 # Light probes and APV: memory, streaming spikes, day and night
 
-Unity 6.7 / URP. Setup: [probes and GI](../authoring/lighting-probes-gi.md). Measured cost of moving and rebuilding probes: [probe updates](light-probe-updates.md).
+Unity 6.7 / URP. Open when probe volumes take too much memory or the game stutters while they load. Setup: [probes and GI](../authoring/lighting-probes-gi.md). Measured cost of moving and rebuilding probes: [probe updates](light-probe-updates.md).
 
 | Problem | Change |
 | --- | --- |

@@ -1,6 +1,6 @@
 # What a realtime light costs: range, overlap, layers, cookies
 
-Unity 6.7 / URP 17.7. For lamps that are slow on the GPU, a high `Forward+ Setup` time, missing lights, or light cookies. How many lights at all: [many lights](many-lights.md). Which path: [rendering path](rendering-path-selection.md).
+Unity 6.7 / URP 17.7. Open when a light, a second directional light or large light ranges make the GPU slow, for a high `Forward+ Setup` time, missing lights, or light cookies. How many lights at all: [many lights](many-lights.md). Which path: [rendering path](rendering-path-selection.md).
 
 **Range and overlap decide, not the count.** Every pixel shades each light whose range covers it: with 225 lights of 8 m the GPU frame took 1.7 ms, with 64 of 30 m 4.1 ms, with none 0.6 ([conditions](../../research/lighting-shadow-performance/measurements.md)). Rendering Debugger > Lighting > **Lighting Complexity** shows the overlap.
 

@@ -1,6 +1,6 @@
 # Soft shadows: quality, cost and filtering (PCF)
 
-Unity 6.7 / URP 17.7. Apply when receiver shadow sampling dominates. PCF averages binary depth comparisons, not depths: `visibility = Σ w_i * compare(receiverDepth, storedDepth_i)`, weights summing to one. Filtering depth first gives a different, incorrect edge.
+Unity 6.7 / URP 17.7. Open when soft shadows cost too much or edges look hard and jagged. PCF averages binary depth comparisons, not depths: `visibility = Σ w_i * compare(receiverDepth, storedDepth_i)`, weights summing to one. Filtering depth first gives a different, incorrect edge.
 
 Hardware comparison samplers perform depth comparison and supported filtering in the texture unit. A bilinear comparison instruction can combine four neighboring comparisons; an instruction count is not a count of physical texels or memory transactions. Check format/filter support on the target API. GatherCmp and SampleCmp are not interchangeable without arranging weights/offsets correctly.
 

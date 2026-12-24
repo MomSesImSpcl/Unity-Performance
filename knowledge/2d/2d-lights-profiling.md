@@ -1,6 +1,6 @@
-# 2D light batching, shadows and profiling
+# 2D light performance: cost of 2D lights, light batches and 2D shadows
 
-Light cost basics and sprite batching: [2D rendering and lights](2d-rendering.md).
+Open when 2D or sprite lights eat the frame time, also on Android and other phones. Light cost basics and sprite batching: [2D rendering and lights](2d-rendering.md).
 
 - **[2D]** **Change first** (URP 17.7): Light Render Texture **Render Scale** (default 0.5; it sizes the normal, light and shadow textures together), then fewer lights with shadows, then fewer groups and blend styles. Textures: groups × blend styles for light, plus one shadow texture per group and shadow-casting light, 4 bytes a pixel: at 1080p and scale 0.5, 3 groups with 8 shadow lights are 24 shadow textures, about 47 MiB (calculated).
 - **[2D]** **Groups**: sorting layers share one light texture and one shadow texture only when they need exactly the same lights. Align the **Target Sorting Layers** of the lights and of the Shadow Caster 2D components to merge batches; the **Light Batching Debugger** lists what differs. A light texture exists per blend style per group of sorting layers: use one or two blend styles.

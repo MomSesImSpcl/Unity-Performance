@@ -1,6 +1,6 @@
-# Fewer and cheaper shadow casters
+# Reduce the cost of realtime shadows: fewer and cheaper shadow casters
 
-Unity 6.7 / URP 17.7. For a high **Shadow Casters Count**, or a shadow pass that is heavy on draws or triangles. If the receivers cost more, see [filtering](shadow-filtering-pcf.md).
+Unity 6.7 / URP 17.7. Open when shadows are too expensive, for a high **Shadow Casters Count**, or a shadow pass with many draws or triangles. If the receivers cost more, see [filtering](shadow-filtering-pcf.md).
 
 **Settings first, in this order:**
 

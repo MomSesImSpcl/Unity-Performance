@@ -1,6 +1,6 @@
 # Lamp shadows get blocky, blurry or vanish: the shadow atlas
 
-Unity 6.7 / URP 17.7. All shadows of additional lights share one square texture; the sun has its own. A spot light takes 1 tile, a point light 6.
+Unity 6.7 / URP 17.7. Open when shadows of torches, lamps or spotlights are pixelated, missing on some objects, or change while walking. All shadows of additional lights share one square texture; the sun has its own. A spot light takes 1 tile, a point light 6.
 
 **The usual cause**: every light starts on tier High (1024) and the atlas is 2048, so **one** point light already shrinks to 512 per face.
 

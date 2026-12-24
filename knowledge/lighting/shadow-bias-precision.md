@@ -1,6 +1,6 @@
-# Stripes, floating or missing shadow parts: shadow bias
+# Shadow acne, floating shadows, light leaking through walls: shadow bias
 
-Unity 6.7 / URP 17.7. Bias hides the error of a coarse shadow map; it adds no detail. First give the shadow more texels: shorter Max Distance, [cascades](shadow-cascades.md), [tier or atlas](shadow-atlas.md).
+Unity 6.7 / URP 17.7. Open when walls show a striped pattern, a shadow floats above the ground or is detached or offset from the object, light leaks through a wall, or parts of a shadow are missing. Bias hides the error of a coarse shadow map; it adds no detail. First give the shadow more texels: shorter Max Distance, [cascades](shadow-cascades.md), [tier or atlas](shadow-atlas.md).
 
 | You see | Change |
 | --- | --- |

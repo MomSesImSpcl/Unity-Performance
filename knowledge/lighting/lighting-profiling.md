@@ -1,6 +1,6 @@
-# Lighting or shadows are slow: what to change first
+# Light and realtime shadow cost is too high: what to change first
 
-Unity 6.7 / URP 17.7. Start here for slow torches, lamps, sun shadows or many lights.
+Unity 6.7 / URP 17.7. Open when the game lags or the frame rate (fps) drops because of lights or shadows: a night scene with lamps, torches, lanterns or spotlights, the sun, or a phone or VR headset that gets hot.
 
 1. Measure a Player ([how](../measurement/capture-procedure.md)): main thread, render thread, GPU, **Shadow Casters Count** (Profiler > Rendering). CPU above GPU: fewer casters and draws. GPU above CPU: smaller light ranges, cheaper filtering, another path.
 2. Change **one setting**, measure again, compare the picture from the same camera.
@@ -19,10 +19,10 @@ Unity 6.7 / URP 17.7. Start here for slow torches, lamps, sun shadows or many li
 
 Little effect in the test: shadow map 8192 → 1024 (−0.08 ms). Slower: the Screen Space Shadows feature (+0.24 ms), it still draws the shadow map.
 
-Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; single settings at 3840×2160, whole scenes at 1920×1080. Not measured on phones. Use the direction; the numbers belong to those scenes ([conditions](../../research/lighting-shadow-performance/measurements.md)).
+Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; single settings at 3840×2160, whole scenes at 1920×1080. Not measured on phones. Use the direction, not the numbers ([conditions](../../research/lighting-shadow-performance/measurements.md)).
 
 **Other symptoms**: [CPU light setup](light-assignment.md), [reflection spikes](reflection-performance.md), [probe and APV spikes](probe-performance.md), [lightmap memory](lightmap-memory.md), [2D lights](../2d/2d-lights-profiling.md), [own shadows and contact shadows](custom-shadows.md).
 
-**Markers**: search the Profiler for `MainLightShadow`, `AdditionalLightsShadow` and `Inl_Forward+ Setup` (`Complete`, `Upload`). For markers at near-release speed build with the Instrumented managed variant.
+**Markers**:  `MainLightShadow`, `AdditionalLightsShadow` and `Inl_Forward+ Setup` (`Complete`, `Upload`). For markers at near-release speed build with the Instrumented managed variant.
 
-**Phones and XR**: tile-based GPUs pay for extra depth, screen-space and G-buffer passes: [tile-based GPUs](../shaders/gpu-tile-based.md). Measure after the device is warm, with Android GPU Inspector, Arm tools or Xcode.
+**Mobile and VR**: few additional lights, short ranges, shadows only from the sun ([rules](urp-shadows.md)). Tile-based GPUs pay for extra depth, screen-space and G-buffer passes: [tile-based GPUs](../shaders/gpu-tile-based.md). Measure after the device is warm, with Android GPU Inspector, Arm tools or Xcode.
