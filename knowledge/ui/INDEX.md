@@ -7,6 +7,7 @@ Canvas splitting, rebuild triggers, raycasts, scroll lists, TMP, UI GPU cost. Op
 - [Raycasting and scrolling lists](raycasts-scroll-lists.md): Raycast Target, GraphicRaycaster, virtualized lists (hand recycler, LoopScrollRect)
 - [TextMeshPro](textmeshpro.md): SetText, SetCharArray, font atlases and subsetting, word wrap and Auto Size, static scale, material effects
 - [UI rendering cost (GPU)](ui-gpu-cost.md): overdraw, Mask vs RectMask2D, atlases, canvas render mode, shadow, outline, blur, particles in uGUI
+- [uGUI masks, holes, tints](ui-masks.md): when `Mask` batches better, dim with a hole
 - [UI acceptance checklist](ui-acceptance-checklist.md): walk through it in a UI review
 - [UI Toolkit performance](ui-toolkit.md): batching, atlases, Vertex Budget, masks, animating and hiding elements, ListView, asset loading
 - [UI Toolkit presenters and binding](ui-toolkit-binding.md): Panel Renderer presenter, MVVM runtime data binding, converters, setup

@@ -20,7 +20,7 @@ Commitment tiers L1–L3, pool family, buffers, events, string system, libraries
 - [Library licenses and lowest Unity versions](library-selection-adoption.md): per selection-table library (2026-12-18)
 - [More Cysharp replacements](library-selection-more.md): ZLogger, MasterMemory, Ulid, compression, SoA
 - [More Cysharp costs: messaging, data](library-selection-more-costs.md): MasterMemory, ObservableCollections and its R3 bridge, Ulid, UnitGenerator
-- [More Cysharp costs: logging, I/O, memory](library-selection-more-io-costs.md): ZLogger, Utf8StreamReader, NativeMemoryArray, SoA generator, compression
+- [Logging, CSV, file reads, memory](library-selection-more-io-costs.md): ZLogger, CsvHelper, Unio, Utf8StreamReader, NativeMemoryArray, SoA generator, compression
 - [Library combinations and versions](library-combinations.md): per project profile; maintenance status
 - [Guardrail: tiered Roslyn Analyzer severity](analyzer-severity.md): authoring-time checks per directory
 - [Guardrail: CI allocation assertions](ci-allocation-assertions.md): commit-time regression tests, warm-up, thresholds
