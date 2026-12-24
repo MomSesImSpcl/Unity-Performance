@@ -12,6 +12,6 @@ Light/shadow shader branches can diverge within a wave/warp; occupancy depends o
 
 Measure sustained mobile sessions after thermal stabilization; log GPU/CPU clocks, temperature/power where available, resolution, refresh rate and quality. A cold burst test does not establish a battery or sustained frame budget. XR needs both views, multiview/quad-view behavior, target refresh and compositor headroom.
 
-Use AGI/Arm tools on supported Android devices, Xcode Metal tools on Apple, or PIX/Nsight/RenderDoc where API/device support permits. Collect pass timings, bandwidth/cache, occupancy and thermal evidence; this Windows GTX 1080 Ti run establishes none of the mobile/XR limits.
+Use AGI/Arm tools on supported Android devices, Xcode Metal tools on Apple, or PIX/Nsight/RenderDoc where API/device support permits. Collect pass timings, bandwidth/cache, occupancy and thermal evidence. No mobile or XR device was measured for these pages.
 
-Sources: [Unity performance](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/optimize-for-better-performance), [tool/source inventory](../../research/lighting-shadow-performance/sources.md).
+Sources: general GPU knowledge; no vendor page was read and nothing measured on such a device: [what was not read](../../research/lighting-shadow-performance/README.md).

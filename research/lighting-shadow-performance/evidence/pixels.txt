@@ -1,3 +1,0 @@
-Main hard shadow darkerPixels=885 baselineEnergy=25293.8939430565
-Point hard shadow darkerPixels=8006 baselineEnergy=3742.4894961901
-Spot hard shadow darkerPixels=867 baselineEnergy=2171.81586137274

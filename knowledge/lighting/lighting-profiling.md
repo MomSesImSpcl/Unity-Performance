@@ -1,22 +1,26 @@
-# Localize lighting and shadow bottlenecks
+# Lighting or shadows are slow: what to change first
 
-Unity 6.7 / URP 17.7. Follow [device measurement](../measurement/capture-procedure.md); open only the matching topic below. Editor timings are not Player acceptance; clocks, build backend, debug features and shader inclusion matter.
+Unity 6.7 / URP 17.7. Start here for slow torches, lamps, sun shadows or many lights.
 
-| Symptom | Inspect and falsify | Next action |
-| --- | --- | --- |
-| Shadows dominate GPU | MainLightShadow/AdditionalLightsShadow geometry versus opaque receiver shading; caster draws/triangles, alpha tests, actual atlas | [Casters](shadow-casters.md) if producer-bound; [PCF](shadow-filtering-pcf.md) if receiver-bound |
-| Resolution drops/flicker | Requested/allocated atlas slots, slice count, omitted lights, warnings and priority changes | [Atlas](shadow-atlas.md); separate bias/cascade instability |
-| CPU culling/setup high | Camera count, CullScriptable/shadow culling, Forward+ Setup/Complete/Upload and job timeline | [Assignment](light-assignment.md); reduce candidates/overlap, check waits |
-| Forward+ slower | Fixed setup/upload versus short lists; compare same visible lighting and transparent coverage | [Path selection](rendering-path-selection.md); don't count Forward-dropped lights as savings |
-| Deferred bandwidth high | G-buffer formats/MRTs, layers, depth prepass and load/store/render-pass merging | [Hardware](lighting-hardware.md); preserve material/AA requirements |
-| Reflection spikes | Six face capture, filtering, simultaneous dirty probes and render completion | [Reflection scheduling](reflection-performance.md) |
-| GI/APV memory or spikes | Actual cells/pools/scenarios, streaming I/O/upload, topology updates and state changes | [Probes](probe-performance.md), existing Surface Cache evidence |
-| Lightmap memory/hitches | Imported format, atlas/mip residency and overlap during scene/set changes | [Lightmap memory](lightmap-memory.md) |
-| Mobile throttling | Sustained clocks/temperature/power and external memory work | [Hardware](lighting-hardware.md); cold FPS is insufficient |
-| Excessive 2D batches | Light Batching Debugger set differences; 2D texture/draw/pass counters | [2D cost](lighting-2d-cost.md) |
+1. Measure a Player ([how](../measurement/capture-procedure.md)): main thread, render thread, GPU, **Shadow Casters Count** (Profiler > Rendering). CPU above GPU: fewer casters and draws. GPU above CPU: smaller light ranges, cheaper filtering, another path.
+2. Change **one setting**, measure again, compare the picture from the same camera.
+3. Write code only when the settings are used up. In a forest with 13,700 casters the two settings of the first row took 3.4 ms a frame; two hand-written solutions with their own LODs took 4.0 and 4.5 ms.
 
-Use Rendering Debugger Lighting Complexity/cascade views to explain coverage, Frame Debugger for pass ownership, and GPU captures for actual formats/draws/timing. Some debug/Render Graph markers require the appropriate Debug/Checked managed variant; don't compare its timings against an optimized build without labeling the difference. Generic whole-frame draw counters do not isolate shadow draws.
+| You see | Change | Measured | Risk for the picture |
+| --- | --- | --- | --- |
+| Thousands of casters, CPU-bound | GPU Resident Drawer and small-mesh culling per cascade: [casters](shadow-casters.md) | frame 6.1 → 3.4 ms, GPU 2.9 → 3.1 | small far shadows go |
+| Shadows of point lights | Spot light (1 map, not 6), shorter Range, Cast Shadows off on small props | 8 lights: 742 → 72 shadow draws, added frame time 2.7 → 0.45 ms | a cone instead of a sphere |
+| Many lamps, GPU-bound | Range before count; Rendering Debugger > Lighting Complexity shows overlap | 64 lights: 30 m 4.1 ms, 8 m 0.9; 225 lights at 8 m 1.7 | smaller pools of light |
+| Many wide lights | Deferred+ or Forward+, not Deferred: [path](rendering-path-selection.md) | 64 lights: 3.2, 4.1 and 10.0 ms | none seen |
+| Sun shadows | Max Distance, then cascades: [settings](urp-shadows.md) | 200 / 80 / 30 m: 1,184 / 719 / 123 casters; 4 → 1 cascades −0.13 ms | far shadows end, near ones get coarser |
+| Soft shadows, GPU-bound | Quality High → Low per light: [filtering](shadow-filtering-pcf.md) | extra cost 0.22 → 0.09 ms | harder, stepped edge |
+| Lamps that never move | Draw static casters once, redraw only what moves: [caching](shadow-caching.md) (own code) | 40 torches: 7.4 → 3.0 ms | none if bias and size match URP |
+| Lamp shadows blocky, blurry, detached or changing while walking; "Reduced additional punctual light shadows resolution" | [Atlas](shadow-atlas.md) | | |
 
-Change one producer/receiver/settings dimension at a time; retain camera/content/resolution and an image reference. Warm variants, repeat in opposite orders, keep raw CPU/GPU samples, report medians/tails and instability. Capture transitions separately from steady state. A source-derived sample count or memory equation is not a measured millisecond/byte allocation.
+Little effect in the test: shadow map 8192 → 1024 (−0.08 ms). Slower: the Screen Space Shadows feature (+0.24 ms), it still draws the shadow map.
 
-Sources: [Unity debugger](https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/in-urp/understand-performance/rendering-debugger/use), [native evidence/procedures](../../research/lighting-shadow-performance/benchmarks.md).
+Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; single settings at 3840×2160, whole scenes at 1920×1080. Not measured on phones. Use the direction; the numbers belong to those scenes ([conditions](../../research/lighting-shadow-performance/measurements.md)).
+
+**Other symptoms**: [CPU light setup](light-assignment.md), [reflection spikes](reflection-performance.md), [probe and APV spikes](probe-performance.md), [lightmap memory](lightmap-memory.md), [2D lights](../2d/2d-lights-profiling.md), [phones getting hot](lighting-hardware.md).
+
+**Markers**: search the Profiler for `MainLightShadow`, `AdditionalLightsShadow` and `Inl_Forward+ Setup` (`Complete`, `Upload`). For markers at near-release speed build with the Instrumented managed variant.

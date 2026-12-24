@@ -1,7 +1,8 @@
 # Lighting
 
-Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md).
+Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md). 2D lights: [2D](../2d/2d-lights-profiling.md).
 
+- [**Slow lights or shadows: start here**](lighting-profiling.md)
 - [Cameras and light basics](cameras-lights-shadows.md)
 - [Probe update measurements](light-probe-updates.md)
 - [URP shadow settings](urp-shadows.md)
@@ -34,5 +35,3 @@ Lighting, GI, shadows and reflection cost. Open only the topics that match the t
 - [Reflection capture and residency](reflection-performance.md)
 - [Custom GI algorithms](gi-algorithms.md)
 - [Hardware and sustained power](lighting-hardware.md)
-- [2D lighting cost](lighting-2d-cost.md)
-- [Lighting diagnosis](lighting-profiling.md)

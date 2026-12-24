@@ -40,6 +40,20 @@ const EFFECT_REQUEST = new RegExp([
   '\\b(?:coins?|gems?|stars|hearts|xp|orbs?)\\b[^.?!\\n]{0,30}\\b(?:fly|flies|flying|float|travel)\\b',
 ].join('|'), 'i');
 
+/** The rest of a sentence, so that two words count only when they stand in the same one; the limit keeps long pasted text fast. */
+const SAME = '[^.?!\\n]{0,200}';
+/** Words for a frame that takes too long. */
+const SLOW = '(?:slow\\w*|lag(?:s|gy|ging)?|stutter\\w*|fps|frame ?(?:rate|time|drop)s?|perform(?:s|ance)|optimi[sz]\\w*|gpu|cpu|\\d+ ?(?:fps|ms))';
+/** Light sources and shadows in everyday words; "light" alone is left out ("light theme", "light attack"). */
+const LIGHTS = '(?:lights|(?:point|spot|area|directional|realtime|real-time|dynamic|mixed) light|lighting|lamps?|torch(?:es)?|lanterns?|candles|(?:head|street|spot|point|flash)lights?|(?:my|the) sun|sunlight|shadows|shadow (?:maps?|cast\\w*|pass|distance|quality))';
+/** Requests about slow lights or shadows, or how many are possible; not the price of a torch in a shop, and not 2D lights, which have their own page. */
+const SLOW_LIGHTS = new RegExp(`(?:^|[.?!\\n])(?!${SAME}\\b(?:2d|shop|craft\\w*|inventory|mana|cooldowns?|gold|coins?|lightmaps?|bak(?:e|ing))\\b)(?:`
+  + `(?=${SAME}\\b${SLOW}\\b)${SAME}\\b${LIGHTS}\\b`
+  + `|(?=${SAME}\\b(?:expensive|cheap(?:er)?|costs?|fast(?:er)?|too many|how many|heavy)\\b)${SAME}\\b(?:lights|lighting|lamps?|headlights?|realtime light|shadows|shadow cast\\w*)\\b)`, 'i');
+/** Shadows that look wrong. A wanted style ("retro shadows") is a look, see {@link matchAreas}. */
+const WRONG_SHADOWS = new RegExp(`\\bshadows?\\b${SAME}\\b(?:block(?:y|iness)|pixelat\\w*|jagged|jaggies|blurr?y|flicker\\w*|crawl\\w*|shimmer\\w*|jitter\\w*|swim(?:s|ming)?|pop(?:s|ping)?|disappear\\w*|vanish\\w*|missing|detached|float(?:s|ing)?|strip(?:es|ed)|acne|cut off|offset|line up)\\b`
+  + `|\\b(?:blocky|pixelated|jagged|blurry|flickering|crawling|shimmering|striped|missing|no) shadows?\\b|\\b(?:stops?|stopped|(?:do|does)(?:n't| not)|not|never) cast(?:s|ing)?\\b${SAME}\\bshadows?\\b`, 'i');
+
 /** Moods and styles of a whole picture. Alone they are ambiguous ("fantasy item", "cold start"), see {@link LOOK_REQUEST}. */
 const MOOD = '(?:dark(?:er)?|grim|gritty|bleak|mood(?:y|ier)|atmospheric|dream(?:y|like)|cinematic|noir|horror|spooky|creepy|scary|fantasy|cyberpunk|neon|sci-?fi|co[sz]y|warm(?:er)?|cold(?:er)?|snowy|sunset|desert|arctic|toxic'
   + '|vintage|retro|comic(?: book)?|anime|cartoon|pastel|pixel[- ]?art|polished|flat|dull|boring|washed[- ]out|old (?:movie|film|tv|television|tube|monitor|photo|camera|console)s?)';
@@ -299,17 +313,17 @@ const AREAS = [
     ext: [] },
   // Performance topics for the same work: opened by narrower words so a request gets only the rules it needs.
   { name: 'many-light budgets', files: ['lighting/many-lights.md', 'lighting/many-light-scenes.md'],
-    words: /\b((?:hundreds|thousands|many|lots) of (?:dynamic |realtime )?lights?|many[- ]light|light pooling|shadow budgets?|illuminated shelves|streetlights?|carrying lights|large indoor environments?)\b/i, ext: [] },
+    words: /\b((?:hundreds|thousands|many|lots) of (?:dynamic |realtime )?lights?|many[- ]light|light pooling|shadow budgets?|illuminated shelves|carrying lights|large indoor environments?|\d{2,} (?:\w+ )?(?:lights|lamps|torches|lanterns))\b/i, ext: [] },
   { name: 'lighting path cost', files: ['lighting/rendering-path-selection.md', 'lighting/light-assignment.md'],
-    words: /\b(lighting architecture|light assignment|light culling|forward\+ overhead|(?:choose|choosing|compare|versus|vs) (?:a )?(?:forward|deferred)|(?:forward|deferred)\+? (?:versus|vs|cost|overhead)|light overlap|per[- ]camera light limits?)\b/i, ext: [] },
+    words: /\b(lighting architecture|light assignment|light culling|forward\+ overhead|(?:choose|choosing|compare|versus|vs) (?:a )?(?:forward|deferred)|(?:forward|deferred)\+? (?:versus|vs|cost|overhead)|light overlap|per[- ]camera light limits?|how many lights|(?:forward|deferred)\+? or (?:forward|deferred)|rendering paths?)\b|\blights\b[^.?!\n]{0,120}\b(?:flicker|pop|disappear|vanish|missing)\w*[^.?!\n]{0,120}\b(?:camera|forward|deferred)\b/i, ext: [] },
   { name: 'shadow atlas allocation', files: ['lighting/shadow-atlas.md'],
     words: /\b(shadow atlas|shadow (?:atlas )?fragmentation|shadow resolution (?:reductions?|drops?)|(?:point light|point) (?:(?:has|have) )?(?:such )?expensive shadows?)\b/i, ext: [] },
   { name: 'shadow caster geometry', files: ['lighting/shadow-casters.md'],
-    words: /\b(shadow prox(?:y|ies)|shadow lod|shadow caster draw calls|skinned (?:mesh )?shadows?|terrain shadows?|(?:reduce|reducing) shadow costs?|point (?:light )?shadows?)\b/i, ext: [] },
+    words: /\b(shadow prox(?:y|ies)|shadow lod|shadow caster draw calls|skinned (?:mesh )?shadows?|terrain shadows?|(?:reduce|reducing) shadow costs?|point[- ]light shadows?|(?:too many|fewer|reduce) shadow casters?)\b/i, ext: [] },
   { name: 'shadow stability', files: ['lighting/shadow-cascades.md', 'lighting/shadow-bias-precision.md'],
     words: /\b(stabili[sz]\w* (?:distant )?(?:directional )?shadows?|shadow (?:stability|shimmer\w*|bias|pancaking)|texel snapping|cascade split distribution|sdsm)\b/i, ext: [] },
   { name: 'shadow filtering', files: ['lighting/shadow-filtering-pcf.md', 'lighting/shadow-filtering-pcss.md'],
-    words: /\b(pcss|pcf|contact[- ]hardening|penumbra|blocker search|shadow filtering)\b/i, ext: [] },
+    words: /\b(pcss|contact[- ]hardening|penumbra|blocker search|shadow filtering|pcf (?:shadows?|filter\w*|kernels?|samples?)|shadows?[^.?!\n]{0,120} pcf|soft shadows?)\b|\bshadows\b[^.?!\n]{0,120}\b(?:sharp\b[^.?!\n]{0,120}\bsoft|soft\w*\b[^.?!\n]{0,120}\bsharp)/i, ext: [] },
   { name: 'moment shadow research', files: ['lighting/shadow-filtering-moments.md'],
     words: /\b(variance shadow maps?|exponential (?:variance )?shadow maps?|moment shadow maps?|evsm)\b/i, ext: [] },
   { name: 'shadow cache research', files: ['lighting/shadow-caching.md', 'lighting/shadow-architectures.md'],
@@ -317,23 +331,25 @@ const AREAS = [
   { name: 'screen/contact shadow cost', files: ['lighting/shadow-temporal-contact.md'],
     words: /\b(screen[- ]space shadows?|contact shadows?|temporal shadow filter\w*)\b/i, ext: [] },
   { name: 'cheaper light cues', files: ['lighting/lighting-approximations.md', 'lighting/approximation-cues.md'],
-    words: /\b((?:replace|replacing) (?:this |a |an )?(?:dynamic |realtime )?light|cheaper (?:lighting|light|technique)|lighting approximations?|blob shadows?|fake bounce|matcap lighting)\b/i, ext: [] },
+    words: /\b((?:replace|replacing) (?:this |a |an )?(?:dynamic |realtime )?light|cheaper (?:lighting|light|technique|than (?:this |a |the )?(?:realtime |dynamic )?(?:light|lamp))|lighting approximations?|blob shadows?|fake bounce|matcap lighting)\b/i, ext: [] },
   { name: 'lighting residency and updates', files: ['lighting/probe-performance.md'],
-    words: /\b((?:optimi[sz]\w*|cost|performance).*day[\/-]night|apv streaming|gi memory pressure|probe (?:density|streaming|invalidation)|runtime probe updates?)\b/i, ext: [] },
+    words: /\b((?:optimi[sz]\w*|cost|performance).*day[\/-]night|apv streaming|gi memory pressure|probe (?:density|streaming|invalidation)|runtime probe updates?|sun moves[^.?!\n]{0,120}slow)\b/i, ext: [] },
   { name: 'reflection scheduling', files: ['lighting/reflection-performance.md'],
-    words: /\b(reflection (?:probe )?(?:updat\w*|schedul\w*|performance|cost)|expensive reflections?)\b/i, ext: [] },
+    words: /\b(reflection (?:probe )?(?:updat\w*|schedul\w*|performance|cost)|expensive reflections?|reflection probes?[^.?!\n]{0,120}(?:stutter\w*|slow\w*|lag\w*|spikes?|fps|frame ?(?:rate|drop)s?))\b/i, ext: [] },
   { name: 'lightmap memory cost', files: ['lighting/lightmap-memory.md', 'lighting/lightmap-bake-cost.md'],
-    words: /\b(lightmap (?:memory|allocation|atlas efficiency|streaming)|uv chart packing|baking memory)\b/i, ext: [] },
-  { name: '2D lighting cost', files: ['lighting/lighting-2d-cost.md'],
-    words: /\b((?:reduce|optimi[sz]\w*|cost).*2d light(?:ing)?|2d light(?:ing)? (?:cost|performance|batches)|dynamic shadow geometry|tilemap shadows?)\b/i, ext: [] },
-  { name: 'lighting diagnosis', files: ['lighting/lighting-profiling.md'],
-    words: /\b(lighting (?:profil\w*|bottleneck|diagnos\w*)|shadow rendering dominating|lighting performance|excessive g[- ]buffer|forward\+ overhead)\b/i, ext: [] },
+    words: /\b(lightmap (?:memory|allocation|atlas efficiency|streaming)|uv chart packing|baking memory|lightmaps?[^.?!\n]{0,120}memory)\b/i, ext: [] },
+  { name: '2D lighting cost', files: ['2d/2d-lights-profiling.md'],
+    words: /\b((?:reduce|optimi[sz]\w*|cost).*2d light(?:ing)?|2d light(?:ing)? (?:cost|performance|batches)|dynamic shadow geometry|tilemap shadows?|2d\b[^.?!\n]{0,120}\blights[^.?!\n]{0,120}(?:frame|fps|slow|lag|expensive|performance)|lights[^.?!\n]{0,120}\b2d\b[^.?!\n]{0,120}(?:frame|fps|slow|lag|expensive|performance)|(?:slow|fps|lag)[^.?!\n]{0,120}\b2d lights?)\b/i, ext: [] },
+  { name: 'slow lights or shadows: what to change first', files: ['lighting/lighting-profiling.md'],
+    words: new RegExp(`${SLOW_LIGHTS.source}|\\b(?:lighting (?:profil\\w*|bottleneck|diagnos\\w*)|shadow rendering dominating|excessive g[- ]buffer|forward\\+ overhead)\\b`, 'i'), ext: [] },
+  { name: 'shadows that look wrong', files: ['lighting/shadow-atlas.md', 'lighting/shadow-bias-precision.md', 'lighting/shadow-cascades.md'],
+    words: WRONG_SHADOWS, ext: [] },
   { name: 'custom many-light algorithms', files: ['lighting/many-light-algorithms.md'],
     words: /\b(restir|reservoir[- ]based direct lighting|stochastic light selection|tiled deferred shading|clustered shading algorithms?)\b/i, ext: [] },
   { name: 'custom GI algorithms', files: ['lighting/gi-algorithms.md'],
     words: /\b(ddgi|radiance cach\w*|voxel[- ]based gi|irradiance cach\w*|hybrid ray[- ]trac\w* gi)\b/i, ext: [] },
   { name: 'light baking', files: ['lighting-bake-backends.md'],
-    words: /\b(light baker|progressive (?:gpu|cpu)|denois\w*|gi cache|bake times?|baking (?:is )?slow)\b/i,
+    words: /\b(light baker|progressive (?:gpu|cpu)|denois\w*|gi cache|bake times?|baking (?:is )?slow|bak(?:e|ing) (?:the )?(?:lights?|lighting|lightmaps?)[^.?!\n]{0,120}(?:hours|minutes|slow|long|forever)|(?:hours|long|forever) to bake)\b/i,
     ext: [] },
   { name: 'GI system and lightmap encoding', files: ['lighting/gi-systems-lightmap-formats.md', 'lighting/surface-cache-gi.md'],
     words: /\b(enlighten|realtime gi|surface cache|lightmap encoding|bc6h|rgbm|dlbm)\b/i,
@@ -625,7 +641,10 @@ const NOT_AN_OBJECT = ['shader creation', 'full-screen looks', 'retro looks', 'u
  * @returns {Area[]} The matching areas.
  */
 function matchAreas(prompt) {
-  const areas = AREAS.filter(a => a.words.test(prompt));
+  let areas = AREAS.filter(a => a.words.test(prompt));
+  // Slow torches and blocky shadows are lighting problems: no effect recipes, and no retro look unless a style is wanted.
+  if (SLOW_LIGHTS.test(prompt) && !/\b(?:vfx|effects?|particles?|emitters?)\b/i.test(prompt)) areas = areas.filter(a => a.words !== EFFECT_REQUEST);
+  if (WRONG_SHADOWS.test(prompt) && !/\b(?:style|stylized|retro|psx?1?|look like)\b/i.test(prompt)) areas = areas.filter(a => a.words !== LOOK_REQUEST && a.name !== 'retro looks');
   const looks = areas.filter(a => a.words === LOOK_REQUEST);
   const shader = areas.filter(a => a.files[0].startsWith('shader-'));
   if (!looks.length || !shader.length) return areas;

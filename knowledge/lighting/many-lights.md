@@ -12,4 +12,4 @@ Do not periodically toggle an ordinary URP shadow light expecting its previous m
 
 Verify a recorded traversal, threshold oscillation, camera cuts, rapid emitter spawns and multiplayer arrivals. Log active count/face/texel budgets, transitions, CPU selection time, GPU lighting and p95/p99 frame times. Inspect flicker and missing gameplay cues as well as mean cost. No fixed active-light count is a hardware-independent safe limit.
 
-Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization), [scene cases](many-light-scenes.md), [benchmark limits](../../research/lighting-shadow-performance/benchmarks.md).
+Sources: [Unity optimization](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization), [scene cases](many-light-scenes.md), [measurements](../../research/lighting-shadow-performance/measurements.md).

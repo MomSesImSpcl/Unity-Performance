@@ -1,4 +1,0 @@
-Result=Succeeded
-Backend=CoreCLR
-Bytes=205481458
-Seconds=21.4663397

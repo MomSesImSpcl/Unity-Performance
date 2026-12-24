@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  677 topic files (median 3.02 KB), one technique or rule each, under
+  702 topic files (median 3.00 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -87,7 +87,7 @@ skills/<skill>/SKILL.md          when to use the skill, which index or workflow 
 rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
 knowledge/INDEX.md               top index: 19 categories + 13 optional, one line each (under 3 KB)
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 3.02 KB)
+knowledge/<category>/<topic>.md  one technique or rule (0.5–3.5 KB, median 3.00 KB)
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
@@ -145,6 +145,15 @@ change if the picture is too much of something. [PostLook.cs](templates/PostLook
 builds a look and takes a picture, so the agent looks at the result and corrects
 it. Own effects start from the tested files `templates/PostEffect*`. What was
 rendered: [coverage](research/post-processing-authoring/coverage.md).
+
+### Slow lights and shadows
+
+"My frame rate drops when I add torches" or "the shadows get blocky" opens the
+[first steps](knowledge/lighting/lighting-profiling.md): what you see, which
+setting to change, how much it saved in a test and what it does to the picture.
+The rule is one setting, then measure, then code. The figures come from one
+desktop PC (GTX 1080 Ti); phones were not measured:
+[measurements](research/lighting-shadow-performance/measurements.md).
 
 ### Optional content
 

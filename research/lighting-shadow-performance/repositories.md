@@ -1,6 +1,6 @@
 # Pinned code studies and licensing scope
 
-Exact commits, selected paths, hashes and retrieval status: [sources.json](sources.json). No external shader/engine source, binary, art or package cache is distributed in this expansion. Original validation fixtures are separate. A repository's license doesn't automatically cover its submodules/assets/dependencies.
+No external shader/engine source, binary, art or package cache is distributed in this expansion. A repository's license doesn't automatically cover its submodules/assets/dependencies.
 
 | Repository / pin | Selected study | Consequence |
 | --- | --- | --- |
@@ -11,6 +11,6 @@ Exact commits, selected paths, hashes and retrieval status: [sources.json](sourc
 | RTXGI-DDGI `f33e496ca31b3f0eec1c4e2cbaa8bb620e337fa6` | DDGIVolume resource ownership/relocation/classification; ProbeBlending hysteresis/large-change/backface logic; NVIDIA license text | Probe updates include more than tracing rays; no SDK port/performance result |
 | XeGTAO `a5b1686c7ea37788eeb3576b5be47f7c03db532c` | README pipeline, depth prefilter and edge-aware denoise structure; MIT notice | AO is not full GI; reuse existing Unity AO/SSR topics instead of cloning an AO library |
 
-Unity Graphics staging observed at `6de268e9fa9bf600de3ffa992d780c231f32915e`. The installed release is authoritative for local checks. Downloaded ForwardLights, additional shadow pass/atlas, Shadows.hlsl and RealtimeLights matched installed raw hashes at retrieval; MainLightShadowCasterPass differed. No release Git commit was invented from a package content-cache suffix. See [source-code.json](source-code.json) for installed file hashes.
+Unity Graphics staging observed at `6de268e9fa9bf600de3ffa992d780c231f32915e`. The installed release is authoritative for local checks. Downloaded ForwardLights, additional shadow pass/atlas, Shadows.hlsl and RealtimeLights matched installed raw hashes at retrieval; MainLightShadowCasterPass differed. No release Git commit was invented from a package content-cache suffix.
 
 All studies are read-only and scoped to the listed files/sections. No whole-repository review, native port, engine benchmark reproduction or complete correctness proof is claimed.

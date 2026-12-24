@@ -27,7 +27,7 @@ Costs: [probes/APV](../lighting/probe-performance.md), [reflections](../lighting
 
 **Sky occlusion**: any baker but Progressive CPU; enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe at runtime, but URP updates it live only in Color or Gradient mode: animate that color with your sky.
 
-**Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (always on with Forward+). Interiors: enable **Box Projection** and match Box Size to the room.
+**Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (off by default). Interiors: enable **Box Projection** and match Box Size to the room.
 
 **Rendering Layers** (lights, decals, shadows)
 1. URP Asset > Lighting, Advanced Properties > **Use Rendering Layers**; name layers in Project Settings > Tags and Layers > Rendering Layers.

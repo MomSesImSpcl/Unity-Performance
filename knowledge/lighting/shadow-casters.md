@@ -1,15 +1,39 @@
-# Reduce shadow caster geometry and submission
+# Fewer and cheaper shadow casters
 
-Unity 6.7. Apply when shadow-map draw/vertex/alpha-test work dominates, not when receiver filtering is the bottleneck. Use pass counters and a capture to establish which.
+Unity 6.7 / URP 17.7. For a high **Shadow Casters Count**, or a shadow pass that is heavy on draws or triangles. If the receivers cost more, see [filtering](shadow-filtering-pcf.md).
 
-Set Cast Shadows Off for objects whose shadow contributes no required cue. Use Shadows Only on a simpler proxy while the visible mesh stops casting; preserve contact footprint, silhouette and motion. Do not draw the visible and proxy shadows together. Match skinning/animation bounds and vertex deformation where they affect the silhouette. Off-screen objects may cast into visible receivers, so main-camera visibility alone is not a valid shadow cull test.
+**Settings first, in this order:**
 
-LODGroup shadow behavior, light-space culling and camera LOD decisions must be checked in the actual pass. A custom shadow LOD can use projected size/light distance, but needs hysteresis, conservative bounds and an authored transition. A proxy that saves vertices but adds a renderer/material/draw per object can lose on a CPU-bound scene. Reuse shared shadow materials/meshes and compatible batching; don't combine an entire level into one un-cullable caster.
+1. **GPU Resident Drawer**: URP Asset > Rendering > GPU Resident Drawer: Instanced Drawing (`gpuResidentDrawerMode`). Needs Forward+ or Deferred+; for many objects that share meshes: [conditions](../rendering-engine/gpu-resident-drawer-conditions.md).
+2. **Cascade 1–4 Small-Mesh Screen-Percentage** (URP Asset > Shadows, `shadowSmallMeshScreenPercentages`, 0–50 %, default 0): drops small casters per cascade. Only with the Resident Drawer; ignored for renderers in a LODGroup. Start at 1, 1.5, 2, 3.
+3. **Without the Resident Drawer**: put small props on their own layer and give that layer a shorter shadow distance:
 
-Alpha-tested foliage needs the same cutout/deformation in ShadowCaster as the visible silhouette; depth-only alpha sampling still costs bandwidth and can hurt early-depth efficiency. Reduce subpixel leaf casters or use distant canopy proxies where acceptable. Two-sided casting may increase raster load. Skinned casters can require skinning for each relevant view/pass; measure bone/vertex work and bounds. Terrain shadow LOD/proxies must preserve hill silhouettes and holes; compare view-independent light-space errors at low sun.
+```csharp
+var distances = new float[32];      // one per layer, 0 = unchanged
+distances[smallPropsLayer] = 40;    // metres
+sun.layerShadowCullDistances = distances;
+```
 
-For point lights, six potentially overlapping caster views are needed; a spot restricts work to its cone. Six faces is a geometric reason for cost, not a promise of exactly six times total frame time. Empty/cullable faces, geometry, receiver work and scheduling affect the measured ratio.
+4. **Cast Shadows Off** for what throws no visible shadow: pebbles, tufts, the ground, a ceiling.
 
-Verify shadow-only draw calls/triangles, alpha-test occupancy and CPU submission separately from main-camera counters. Sweep caster count/complexity at fixed light views. Test contact at the lowest LOD, low sun, mirrored views and character movement. [Atlas](shadow-atlas.md), [precision](shadow-bias-precision.md).
+| Forest, 13,700 casters | Frame | GPU | Shadow draws |
+| --- | --- | --- | --- |
+| before | 6.1 ms | 2.9 ms | 14,800 |
+| 1 | 3.8 ms | 3.5 ms | 220 |
+| 1 and 2 | 3.4 ms | 3.1 ms | 210 |
+| 3 alone | not clear | not clear | 7,200 |
 
-Sources: [Unity shadow performance](https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/shadows/shadow-performance), [terrain shadow research](https://gpuopen.com/learn/optimizing-terrain-shadows/), [validation scope](../../research/lighting-shadow-performance/benchmarks.md).
+The still pictures did not change ([conditions](../../research/lighting-shadow-performance/measurements.md)). Two solutions that added their own mesh LODs and LOD Cross Fade raised the GPU time to 3.8 and 4.2 ms: measure before adding them.
+
+**Then the content:**
+
+- **Shadows Only proxy**: a simpler mesh casts, the visible mesh stops casting. Keep the outline, the contact with the ground and the motion. A proxy per object adds a draw: it helps with triangles, not on a CPU-bound scene.
+- **Merged casters**: merge static casters per cell of 8–16 m, never the whole level (it can no longer be culled). In a market this cut all draws from 1,287 to 546 and 260, but the frame time only from 3.8 to 3.6 and 3.1 ms: check that draws are the bottleneck.
+- **Foliage** needs the same cutout and vertex motion in its ShadowCaster pass. Replace far leaves with a canopy proxy.
+- **Skinned meshes** are skinned for the shadow too; check bounds and far characters.
+- **Off-screen objects** may cast into the picture: never cull casters by the main camera's view.
+- **Point lights** draw casters for up to six faces, a spot for one; frame time does not grow exactly sixfold.
+
+Check contact at the lowest LOD, a low sun and moving characters. [Atlas](shadow-atlas.md), [bias](shadow-bias-precision.md).
+
+Sources: UniversalRenderPipelineAsset.cs, InstanceCuller.cs, Scripting Reference `Light.layerShadowCullDistances`; [measurements](../../research/lighting-shadow-performance/measurements.md)

@@ -1,51 +1,64 @@
-# Lighting and shadow findings
+# Facts from the installed URP source
 
-Target: Unity 6000.7.1f1 (`d6f3d73be958`), installed URP/Core 17.7.0. [Source bytes](source-code.json), [source catalog/review scopes](sources.json), [native checks and benchmark limits](benchmarks.md). Documentation/source verification does not imply a native speedup.
+URP and Core RP 17.7.0 as installed with 6000.7.1f1. Paths are below `com.unity.render-pipelines.universal/Runtime/` unless they start with `Core:` (`com.unity.render-pipelines.core/Runtime/`), `Editor:` or `ShaderLibrary/`. Read, not run, unless [measurements](measurements.md) says so.
 
-## Architecture and assignment
+## Light modes and paths
 
-URP has Forward, Forward+, Deferred and Deferred+ in the installed enum. Forward's per-object cap and the per-camera configuration caps are distinct. Forward+ and Deferred+ share the clustered light loop. ForwardLights schedules CPU jobs for min/max depth ranges, Z bins, tile ranges and expansion; it completes and uploads those results. A generic GPU clustered-shading paper is therefore not a description of URP's implementation. Source markers are Forward+ Setup, Forward+ Complete, Forward+ Upload and Setup Light Constants.
+| Fact | Source |
+| --- | --- |
+| Additional Lights Disabled: no additional lights, in every path | `UniversalRenderPipeline.cs:2476-2487` |
+| Per Vertex: no shadows of additional lights in any path, also in Forward+. The manual says Forward+ ignores the setting | `UniversalRenderPipeline.cs:2316-2319, 2488` |
+| Main light not on Per Pixel: no main light shadows | `UniversalRenderPipeline.cs:2313` |
+| Lights per camera: 16 on mobile with a minimum of OpenGL ES 3.0, 32 on other mobile, OpenGL Core, GLES and WebGPU, 256 elsewhere | `UniversalRenderPipeline.cs:249-263` |
+| In clustered paths the main light counts inside the limit | `UniversalRenderer.cs:691-695` |
+| Clustering runs in CPU jobs; tiles start at 8 pixels and double until all lists fit a fixed buffer | `ForwardLights.cs:333-385`, `UniversalRenderPipeline.cs:279-282` |
+| Deferred falls back to Forward, Deferred+ to Forward+ | `UniversalRenderer.cs:109-125`, `DeferredLights.cs:459-464` |
+| Rendering Layers are tested after the shadow was read | `ShaderLibrary/Lighting.hlsl:304-313` |
+| More than two reflection probes per pixel only with Probe Blending; GPU Resident Drawer forces it on | `Data/UniversalRenderPipelineAsset.cs:1489-1535` |
+| Visible probes are copied uncompressed into an atlas | `ReflectionProbeManager.cs:205-300` |
+| Marker names carry `Inl_`, for example `Inl_Forward+ Setup` | `ForwardLights.cs:45-50`, `Core: Debugging/ProfilingScope.cs:142-162` |
 
-The public light-limit page describes broad desktop/mobile limits; installed UniversalRenderPipeline additionally selects the mobile-sized cap for desktop OpenGL Core, GLES and WebGPU. A stock per-object cap removal does not remove all capacity limits. Forward+ ignores the asset's main/additional light modes and per-object limit. Raising configuration limits changes buffer/variant/setup pressure, not just artistic capacity.
+## Shadow atlas of additional lights
 
-Deferred's G-buffer can trade repeated material/light work for bandwidth; forward-only materials/transparency and camera fallback still matter. A lower Forward cost caused by omitted lights isn't an equal-quality comparison. Rendering Layers can reject contribution without eliminating list construction, atlas slices or every caster draw. Cookies add texture/atlas work and approximate static projected occlusion; they are not free lights.
+| Fact | Source |
+| --- | --- |
+| Every light starts on tier High (1024); the atlas default is 2048 | `UniversalAdditionalLightData.cs:71`, `Data/UniversalRenderPipelineAsset.cs:678-688` |
+| One shared power-of-two factor shrinks all tiles | `Passes/AdditionalLightsShadowAtlasLayout.cs:179-189, 211-289, 333-346` |
+| Smallest tile 8 px hard, 16 px soft | `ShadowUtils.cs:956-962` |
+| Dropped first: lowest requested tier, then soft, then farthest | `Passes/AdditionalLightsShadowAtlasLayout.cs:348-365` |
+| Lights without shadows or with strength 0 take no tile; lights without casters in range do | `ShadowUtils.cs:918-928`, `Passes/AdditionalLightsShadowCasterPass.cs:666-686` |
+| Console texts | `Passes/AdditionalLightsShadowCasterPass.cs:569, 576, 582, 652` |
+| The texture is trimmed to the used area | `Passes/AdditionalLightsShadowCasterPass.cs:768-780, 1016-1019` |
+| Shadow maps are 16-bit; with Shadowmap Stencil D16_S8, D24_S8 or D32_S8 | `ShadowUtils.cs:966-989` |
 
-## Atlas, cascades and caster work
+## Main light, bias, filtering, casters
 
-AdditionalLightsShadowAtlasLayout sorts requested size, hard/soft state, camera distance and light/slice indices. Its scale estimate, minimum useful hard/soft sizes, platform slice cap, whole-light removal and square-subdivision packing are more precise than the old “all shadows shrink” summary. One point requests six slices; one spot one. Equal-tier grid capacity is an example, not a general mixed-tier allocation formula.
+| Fact | Source |
+| --- | --- |
+| Tile edge: full with 1 cascade, half with 2, 3 or 4 | `ShadowUtils.cs:413-423` |
+| Cascades are fitted to spheres | `ShadowUtils.cs:146-150, 484` |
+| Conservative Enclosing Sphere is on in new assets, off as field default | `Data/UniversalRenderPipelineAsset.cs:575, 730` |
+| Depth Bias Mode: Slope-Scale 0 to 1, Legacy 0 to 10 | `Settings/URPShadowBiasSettings.cs:8-53`, `ShadowUtils.cs:257-315` |
+| Bias counts in texels times the soft radius 1 / 1.5 / 2.5 / 3.5; Normal Bias is 0 for point lights | `ShadowUtils.cs:518-533, 550-589` |
+| 1 / 4 / 9 / 16 comparisons for hard, Low, Medium, High | `ShaderLibrary/Shadows.hlsl:366-562` |
+| Small-mesh culling per cascade, 0 to 50 %, not for LODGroups | `Data/UniversalRenderPipelineAsset.cs:1873-1887`, `Core: GPUDriven/Culling/InstanceCuller.cs:605-624` |
+| `useCachedShadowMap` exists only for XR quad views; URP has no public shadow cache | `UniversalRenderPipeline.cs:1222` |
+| Screen Space Shadows: full-size R8 texture, unsafe pass, main shadow map stays | `RendererFeatures/ScreenSpaceShadows.cs:173-189` |
 
-Cascade count repeats caster work and partitions the available atlas. PSSM's log/uniform split blend and stable extent/texel snapping explain distribution and shimmer; URP's normalized split controls are not an automatic custom PSSM/SDSM implementation. SDSM adds receiver-depth reduction and synchronization/latency decisions. Off-screen casters remain relevant to visible receivers. Proxy/LOD savings must include extra renderer/submission cost and preserve deformation/contact.
+## Probes, cookies, 2D
 
-Constant/slope/normal and receiver-plane bias solve different finite-resolution errors. Receiver-plane derivatives can become degenerate; a bilinear comparison instruction cannot independently bias its four underlying comparisons. Pancaking retains light-near casters but large crossing triangles can distort. Lower distance/tighter depth range can improve quality before adding bits or resolution.
+| Fact | Source |
+| --- | --- |
+| APV: the pool is created at full size from Memory Budget | `Core: Lighting/ProbeVolume/ProbeBrickPool.cs:216, 572-636` |
+| APV Disk Streaming needs GPU Streaming | `Core: Lighting/ProbeVolume/ProbeReferenceVolume.cs:1080-1083` |
+| A full cookie atlas shrinks all cookies, then drops some | `LightCookieManager.cs` |
+| 2D: Max Light and Max Shadow Render Textures are read by nothing | `2D/Renderer2DData.cs:59-62, 81-82` |
+| 2D: lights are never batched; "Light Batches" counts light draws | `2D/Passes/Utility/LightBatch.cs:69`, `2D/Rendergraph/DrawLight2DPass.cs:168-183` |
+| 2D: normal, light and shadow textures share one size | `2D/Rendergraph/Renderer2DRendergraph.cs:503-516` |
 
-## Filtering mathematics and bandwidth
+## From outside sources
 
-PCF filters comparisons, not depth. Installed Low/Medium/High soft helpers use 4/9/16 comparison instructions; the tent footprints are 5×5 and 7×7 for Medium/High. The runtime-quality implementation uses corresponding 3×3/4×4 fetch grids. These counts exclude atlas generation, light/cascade selection, texture-cache behavior and additional lights; a hardware bilinear comparison can involve multiple texels.
-
-The PCSS paper's algorithm searches raw depth, estimates blocker distance, and applies variable PCF. Its distance/projection assumptions and raw-readable depth are essential. Guard zero blocker count before division; the paper's sample performs the average division before its later no-blocker return. The new scalar example guards its denominator and is original; it isn't a complete port of that sample. A fixed B/F sample budget is an experiment, not a recommended universal quality setting. Historical D3D9/10 format claims are not current Unity capability guarantees.
-
-VSM stores first/second moments and uses a one-sided variance bound, with inevitable bleeding/precision limits. ESM's exponential estimate, EVSM's warped moments and MSM's four-moment reconstruction move cost into storage/preprocessing and reconstruction. Filtered lookup count excludes producer/blur/mip work. FP16 EVSM must keep squared moments representable. MJP's 2016 correction invalidates the earlier unfair EVSM16 comparison. The MSM landing page's two errata and supplementary conditioning/quantization/solver structure were reviewed; the main PDF extraction failed, so it isn't claimed as fully read. No third-party solver is copied.
-
-## Caching and visibility histories
-
-Installed URP has `useCachedShadowMap`, but its assignment is tied to XR quad-view inner-pass reuse. This does not expose a general On Demand cross-frame static-light cache. A proposed URP cache needs persistent resources, atlas identity, complete dirty/invalidation rules, removal clears, filter borders and stale-quality bounds. HDRP facilities and Unreal virtual pages are separate architectures. Static/dynamic depth composition must preserve nearest-depth semantics; multiplying separately filtered visibility is not generally equivalent.
-
-URP Screen Space Shadows still uses the main shadow map, with a depth input/prepass, resolve and extra texture. Opaque receivers consume the screen result; transparent receivers sample maps. It isn't screen-space ray-marched contact shadows. Contact rays miss off-screen/hidden geometry. Temporal filtering needs caster/light/atlas invalidation as well as receiver motion/depth; unchanged receivers can acquire changed shadows.
-
-Irregular Z buffers, virtual pages and ray-traced/hybrid shadows remain custom architecture research. The compact topics explain adoption costs and verification; no complete Unity integration, device speedup or production readiness is asserted. ReSTIR/RTXDI and generic GPU light-list algorithms are similarly separate from stock URP.
-
-## Lightmaps, probes and GI
-
-Memory equations are format arithmetic, not measured allocations. Include directional/Shadowmask maps, mip/block rounding, streaming/set-transition overlap and alignment. Texel-density changes scale area, but packed atlas count changes discretely. Bake trace samples, denoising, acceleration data and peak memory are separate from runtime resident maps. Compute Light Baker's emulated-RT path can be slower than Progressive GPU; backend deprecation doesn't prove a speed ranking.
-
-APV costs depend on bricks/pools/coefficient sets, validity/leak data, scenarios and residency. Its Quality leak reduction samples one to three times; Performance once. Scenario cell budgets smooth processing at a latency/data cost. Legacy probe topology updates retain the existing measured sync/async results. SH is diffuse low-frequency representation; it isn't sharp specular visibility.
-
-Surface Cache GI replaces opaque baked/APV indirect and has tracing and screen-filter halves. Its requirements, custom GIParams/positionSS contract and known limitations are retained. The existing Mono Development GPU/memory/toggle findings are unchanged and remain qualified by their original configuration. No new estimate supersedes those measurements.
-
-Realtime reflection capture, filtering and receiver sampling need separate budgets. Returned capture IDs/completion protect scheduling; slicing lowers per-frame concentration but can mix times across faces. Cubemap byte equations exclude buffering/filter/depth overhead. DDGI/voxel/screen GI/radiance caches move work and error differently; AO sources do not establish full GI.
-
-## 2D and hardware
-
-The 2D batch equivalence rule applies to relevant light/caster sets across sorting layers. Blend styles and group count multiply texture work. Normal/shadow/light attachments can differ; inspect actual extents. Composite grouping and custom materials aren't automatic draw-count savings. Enhanced shadow geometry is a project-wide rebuild boundary. The 2D profiler provides per-object draw counts and per-pass/texture statistics; no new native 2D timing is claimed.
-
-Tile GPUs, depth compression, early depth, comparison hardware, occupancy and thermal behavior need target evidence. Vendor tool landing pages or inaccessible ARM shells aren't proof of a bandwidth/energy claim. This PC cannot establish mobile/XR/Metal performance or hardware ray-tracing costs. Tool/source availability and unused starting references are explicitly cataloged.
+- **PCSS** divides by the number of blockers before its own early return: guard the count first. The paper assumes raw, readable depth and a light distance.
+- **Variance and exponential maps** trade storage, a preprocessing pass and light bleeding for cheap filtering. MJP's correction of January 2016 replaces the older, unfair result for 16-bit EVSM.
+- **SDSM** needs a depth reduction and a readback; a delayed result can miss newly visible receivers.
+- **Moment shadow maps**: the errata and the supplement were read, not the main paper.
