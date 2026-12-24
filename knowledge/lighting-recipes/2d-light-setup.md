@@ -15,9 +15,10 @@ Unity 6.7 / URP 17.7. Needs a **2D Renderer** in the URP asset and sprites with 
 | Falloff Strength | 0.5 | 0.6 |
 | Shadows: Strength, Softness | 0.75, 0.3 | 0.85 to 0.95, 0.15 to 0.3 |
 | Normal Map Quality | Disabled | Fast, if the sprites have normal maps |
+| Normal Map Distance (height of the lamp) | 3 | a third of the outer radius |
 | Target Sorting Layers | all layers that existed when the light was made | all |
 
-In code `Light2D.color` takes linear values: use `color.linear` for a color you picked by eye.
+[LightLook](light-from-a-wish.md) sets all this with `Global2D` and `Lamp2D`. In own code `Light2D.color` takes linear values: use `color.linear` for a color you picked by eye.
 
 ## 2D lights do nothing
 - The menu entries are gray, or nothing changes: the URP asset uses a 3D renderer.
@@ -27,13 +28,15 @@ In code `Light2D.color` takes linear values: use `color.linear` for a color you 
 
 ## The whole 2D scene is too dark or black
 No Global light, or one that does not target every layer. Raise it before you raise the torches.
+Far lamps hardly light a floor with normal maps: Normal Map Distance is too small, the light only grazes it.
 
 ## No 2D shadow
 1. Component **Shadow Caster 2D** on the wall, crate or character.
-2. The sorting layer of the **floor** is ticked in the light **and** in the caster.
-3. The light is not Global (these never cast shadows) and its radius reaches the object.
-4. Tilemap: `TilemapCollider2D` and `CompositeCollider2D` on the object **before** you add the caster; otherwise it is one big rectangle.
-5. Many blocks side by side: one `CompositeShadowCaster2D` on the parent.
-6. A caster added by code in a build is only a rectangle: put it into the prefab.
+2. The lamp is **not inside** a caster: a torch on a wall lights only this wall. Put the light in front of it, on the floor side.
+3. The sorting layer of the **floor** is ticked in the light **and** in the caster.
+4. The light is not Global (these never cast shadows) and its radius reaches the object.
+5. Tilemap: `TilemapCollider2D` and `CompositeCollider2D` on the object **before** you add the caster; otherwise it is one big rectangle.
+6. Many blocks side by side: one `CompositeShadowCaster2D` on the parent.
+7. A caster added by code in a build is only a rectangle: put it into the prefab.
 
 2D shadows always run away from the light to the edge of its circle. Short or fixed sun shadows need a second, darkened sprite or a Shadow2D Shader Graph.

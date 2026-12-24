@@ -1,4 +1,4 @@
-# Tavern, castle hall, church, cellar: rooms lit by fire, torches, lanterns and candles
+# Tavern, inn, cellar, forge: rooms lit by a fireplace, lanterns and candles
 
 Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). Make the flames move: [flicker](moving-lights.md).
 
@@ -32,15 +32,7 @@ look.Edges(0.3f, 0.5f);
 ```
 Each candle reaches 1 to 1.5 m, people at the table are visible, the rest is a guess. More than eight candles: shadows only for the nearest two or three.
 
-## Other rooms from these two
-| Room | Take | Change |
-| --- | --- | --- |
-| Castle hall, corridor with torches | Tavern | no fire; torch every 6 to 8 m, 2 m high, 0.4 m off the wall, brightness 1.2 at 3 m, shadow on every second; ambient "#30323E" |
-| Church | Tavern | colder ambient "#4A5060"; one bright Spot through a high window, "#DCE6FF", brightness 2; candles only at the altar |
-| Dungeon, cave | Candles | torches as above, 10 m apart; ambient "#262C38"; the exit gets the only cold light |
-| Forge | Tavern | fire "1900K", brightness 3, shadow 1; no candles |
-
-The changes in this table are derived, not rendered.
+**Forge**: Tavern with fire "1900K", brightness 3, no lanterns and candles. Castle hall, church, dungeon, cave: [stone rooms](castle-church-dungeon.md).
 
 - Everything is orange? The lamps are right, the balance is not: temperature -14 to -20, saturation -5, and keep one blue place.
 - The corners are black? Raise the ambient light by a third. Never the fire: it burns out first.

@@ -11,7 +11,7 @@ light.Fog("#C9D3DC", 0.006f);
 light.Sky(exposure: 1.2f, air: 1.1f, "#808A99", "#6B6A66");
 look.Tone(Neutral, exposure: 0.3f, temperature: -2, tint: 0, contrast: 8, saturation: 6);
 ```
-Sunrise: sun height 6 and "#FFB878", fog 0.012.
+Sunrise: height 6, "#FFB878", intensity 2.4; fog "#D8C4B8", 0.012.
 
 ## Noon
 High white sun, short shadows, deep blue sky. Shadow sides stay open.
@@ -34,7 +34,7 @@ light.Sky(exposure: 1.3f, air: 1.3f, "#709080", "#6A5648");
 look.Tone(Neutral, exposure: 0.2f, temperature: 8, tint: 4, contrast: 10, saturation: 8);
 look.Glow(threshold: 1f, intensity: 0.4f, scatter: 0.7f, tint: "#FFE0C0");
 ```
-Shadows are 6 times as long as things are high: set the shadow distance to 80 m or more. Sunset itself: height 3, "#FF7A40", intensity 2.
+Shadows are 6 times as long as things are high: set the shadow distance to 80 m or more. **Sunset** itself: height 4, "#FF7A40", 2.6; ambient "#66709C", "#8E7484", "#3C3438"; no Sky line but fog "#DC9478", 0.012, fill: true.
 
 ## Dusk, late evening
 No sun. Blue-violet sky light, windows and street lamps just went on.
@@ -63,6 +63,6 @@ look.Tone(Neutral, exposure: 0.4f, temperature: -6, tint: 0, contrast: 14, satur
 look.Glow(threshold: 1f, intensity: 0.7f, scatter: 0.65f, tint: "#FFFFFF");
 look.Edges(0.25f, 0.5f);
 ```
-Without lamps: moon 0.8, exposure 0.8, and a pale path or water to follow. Night is a color, not a lack of light.
+Without lamps: moon 0.8, exposure 0.8, and a pale path to follow. Night is a color, not a lack of light.
 
 `lamps`: middle of the lamp heads, 4 m above the street.

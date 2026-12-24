@@ -1,8 +1,8 @@
 ## Lighting setup and lightmapping
 
-Open when: lighting a new scene, choosing light modes, setting up ambient light or shadows, or baking lightmaps.
+Open when: lighting a new scene, choosing light modes, ambient light or shadows, or baking lightmaps.
 
-Costs and limits: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md). Probes: [Light probes and GI](lighting-probes-gi.md).
+Costs and limits: [Lighting and lightmaps](../lighting/lighting-lightmaps.md), [Cameras, lights and shadows](../lighting/cameras-lights-shadows.md). [Probes and GI](lighting-probes-gi.md). Look: [recipes](../lighting-recipes/INDEX.md).
 
 **New URP scene**
 1. Renderer (Forward, Forward+, Deferred): pick per [URP settings](../rendering-engine/urp-settings.md) and the render path rule in Cameras, lights and shadows.

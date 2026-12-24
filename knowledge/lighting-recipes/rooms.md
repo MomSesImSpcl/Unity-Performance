@@ -50,4 +50,4 @@ light.Shine("#40FF90", 1.5f, exitGlass);
 look.Tone(Neutral, exposure: 0.35f, temperature: -6, tint: -6, contrast: 6, saturation: -10);
 look.Glow(threshold: 1.1f, intensity: 0.35f, scatter: 0.65f, tint: "#FFFFFF");
 ```
-`tubes`: middle of the ceiling lamps. Even, a bit green, nearly no shadows. Unfriendly: ambient down by half, every second tube off. Office: 4000 K, tint 0.
+`tubes`: middle of the ceiling lamps. Even, a bit green, nearly no shadows. Unfriendly: ambient down by half, every second tube off. **Office**: tubes 4000K, 0.8; ambient "#8A8884", "#888480", "#787068"; tint 0, saturation 0.

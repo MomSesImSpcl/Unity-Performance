@@ -5,10 +5,10 @@ Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md)
 ## Neon street
 ```csharp
 light.Sun(height: 40, direction: 70, "#7088FF", intensity: 0.1f);
-light.Ambient("#3C3E78", "#4A3468", "#2C2442", reflections: 0.4f);
+light.Ambient("#34386E", "#3E2E5C", "#2C2442", reflections: 0.4f);
 light.Fog("#1A1430", 0.02f, fill: true);
-light.Lamp("Sign pink", signs[0] + Vector3.left * 1.5f, "#FF2E9A", brightness: 0.8f, at: 3.5f, shadow: 0.8f);
-light.Lamp("Sign cyan", signs[1] + new Vector3(-1.2f, 0f, -1.4f), "#28D8FF", brightness: 0.9f, at: 3f, shadow: 0.8f);
+light.Lamp("Sign pink", signs[0] + new Vector3(-2f, 0f, -0.5f), "#FF2E9A", brightness: 0.8f, at: 3f, shadow: 0.8f);
+light.Lamp("Sign cyan", signs[1] + new Vector3(-1.4f, 0f, 1.2f), "#28D8FF", brightness: 0.8f, at: 3f, shadow: 0.8f);
 light.Shine("#FF2E9A", 3.5f, signGlass[0]);
 light.Shine("#28D8FF", 3.5f, signGlass[1]);
 foreach (Vector3 lamp in lamps) light.Lamp("Street lamp", lamp, "#B8C4FF", brightness: 0.45f, at: 4f, shadow: 0.9f);
@@ -18,7 +18,7 @@ look.Tone(ACES, exposure: 0.8f, temperature: -6, tint: 6, contrast: 8, saturatio
 look.Glow(threshold: 0.9f, intensity: 0.8f, scatter: 0.7f, tint: "#FFFFFF");
 look.Edges(0.25f, 0.5f);
 ```
-`signs`: middle of the signs, `signGlass` their meshes. **A sign that glows lights nothing.** It needs a lamp of the same color 1 to 1.5 m in front of it; that one colors wall, street and people.
+`signs`: middle of the signs, `signGlass` their meshes. **A sign that glows lights nothing.** It needs a lamp of the same color 1.5 to 2 m in front of it (closer, the wall burns out to white); that one colors wall, street and people.
 - Two sign colors far apart (pink and cyan), the rest dark blue. A third color makes a fairground.
 - Wet street: smoothness 0.85, dark color, and a Reflection Probe or [screen space reflections](../post-processing-recipes/screen-space-lighting.md).
 - Sign is white instead of colored: `Shine` strength below 4.
@@ -36,4 +36,4 @@ look.Glow(threshold: 1f, intensity: 0.5f, scatter: 0.65f, tint: "#FFFFFF");
 ```
 `tubes`: middle of the ceiling lamps. Cold pools of light with dark gaps give rhythm and depth; the orange end says where to go. Clean and friendly: ambient twice as bright, no edges, exit in white.
 
-**Alarm**: the same corridor, tubes at brightness 0.2 and red lamps with [pulse](moving-lights.md).
+**Alarm**: the same corridor, but instead of the panels a `Lamp` 0.3 m below each tube, "#FF2818", brightness 0.4 at 2.2 m, shadow 0.9, glass "#FF3020"; let them [pulse](moving-lights.md).

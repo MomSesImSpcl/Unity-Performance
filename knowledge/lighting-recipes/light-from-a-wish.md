@@ -3,7 +3,7 @@
 Unity 6.7 / URP 17.7. Start here for "make it look like ..." and for a scene that has no light yet. Not in Unity right now? The values also work by hand in the Inspector.
 
 ## 1. Pick the nearest recipe
-Outside: [hours of the day](outdoor-hours.md), [weather](weather.md), [forest](forest-light.md), [city and neon](night-city-and-neon.md). Inside: [rooms and shops](rooms.md), [fire and candles](firelight-rooms.md), [dark but playable](dark-but-playable.md). [Characters, items, bosses](stage.md). [2D](2d-light-moods.md). Color moods such as horror or fantasy: [looks](../post-processing-recipes/INDEX.md).
+Outside: [hours of the day](outdoor-hours.md), [weather](weather.md), [forest](forest-light.md), [city and neon](night-city-and-neon.md). Inside: [rooms and shops](rooms.md), [fire and candles](firelight-rooms.md), [castle, church, cave](castle-church-dungeon.md), [dark but playable](dark-but-playable.md). [Characters, items](character-and-item.md), [boss](boss-arena.md). [2D](2d-light-moods.md). Color moods such as horror or fantasy: [looks](../post-processing-recipes/INDEX.md).
 
 ## 2. Run it
 Save the scene. Copy [LightLook.cs](../../templates/LightLook.cs) and [PostLook.cs](../../templates/PostLook.cs) into an `Editor` folder, and next to them:

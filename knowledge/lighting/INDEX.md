@@ -1,6 +1,6 @@
 # Lighting
 
-Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md).
+Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md); scenes that look good: [recipes](../lighting-recipes/INDEX.md).
 
 - [Cameras, lights and shadows](cameras-lights-shadows.md): camera cost, cull distances, render path, casters, reflection probes, Rendering Layers
 - [Light probe updates](light-probe-updates.md): tetrahedralization after loads, sync and async cost, runtime probes

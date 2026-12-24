@@ -9,7 +9,7 @@ light.Ambient("#AEB8C4", "#9CA4AC", "#5E5E5C", reflections: 0.6f);
 light.Fog("#B4BCC4", 0.01f, fill: true);
 look.Tone(Neutral, exposure: 0.25f, temperature: -5, tint: 0, contrast: 6, saturation: -12);
 ```
-Too flat? Shadow 0.5 and a sun of 1.2: thin clouds.
+Too flat? Thin clouds: sun height 45, "#F4F0E8", intensity 1.4, shadow 0.55.
 
 ## Rain
 ```csharp

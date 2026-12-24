@@ -165,7 +165,7 @@ public sealed class LightLook
         light.shadowIntensity = shadow;
         var normals = new SerializedObject(light);
         normals.FindProperty("m_NormalMapQuality").intValue = (int)Light2D.NormalMapQuality.Fast;
-        normals.FindProperty("m_NormalMapDistance").floatValue = 2f;
+        normals.FindProperty("m_NormalMapDistance").floatValue = radius / 3f; // height of the lamp: too low, and it only grazes the floor
         normals.ApplyModifiedPropertiesWithoutUndo();
         return light;
     }

@@ -19,11 +19,12 @@ Unity 6.7 / URP 17.7. Rendered values for whole scenes and what to change when i
 
 **Inside**
 - [Day room, living room, shop, hospital, office](rooms.md)
-- [Tavern, castle, church, candles](firelight-rooms.md)
+- [Tavern, inn, cellar: fire, lanterns, candles](firelight-rooms.md)
+- [Castle, church, dungeon, cave](castle-church-dungeon.md)
 - [Dark but playable: horror, flashlight, stealth](dark-but-playable.md)
 
 **Characters, effects, 2D**
-- [Portrait, item, boss arena](stage.md)
+- [Character, portrait, item](character-and-item.md); [boss arena](boss-arena.md)
 - [Flicker, lightning, alarm, day and night](moving-lights.md)
 - [Patterns: leaves, blinds, windows; fakes](cookies-and-fake-light.md)
 - [2D moods: torches, night, evening, alarm](2d-light-moods.md)
