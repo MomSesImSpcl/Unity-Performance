@@ -13,7 +13,7 @@ look.SaturateHues((0, .42f), (.08f, .5f), (.16f, .42f), (.3f, .3f), (.5f, .4f), 
 look.Glow(threshold: 0.8f, intensity: 0.4f, scatter: 0.8f, tint: "#FFD9A0");
 look.Edges(0.22f, 0.5f, "#8C5A2A");
 ```
-- Own trait: a pale turquoise sky over sand; every green turns to ochre.
+- Own trait: a pale blue sky over sand; every green turns to ochre.
 - Must stay readable: water, plants and other goals; they are the only cool spots.
 - One yellow wash, gray sky: temperature lower, not higher; the sand color comes from sun and fog. Heat haze: [distortion](../post-processing-authoring/distortion.md) near the ground only.
 
