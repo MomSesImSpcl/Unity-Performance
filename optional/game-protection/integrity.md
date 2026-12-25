@@ -32,7 +32,7 @@ Signing is about trust, not about copying. It costs little and has no effect on 
 | Google Play automatic protection | Asks players to install from Play; checks for changes at run time | Android from Play only. Parts may be limited to selected partners. Test with IL2CPP |
 | Play Integrity API | Your server receives a verdict about account, app and device | 10,000 requests per day by default; more on request. Google says not to use it as the only signal. *Unevaluated* is a normal answer |
 | App Attest | Your server recognizes a genuine instance of your app | Not on every device; a compromised device can serve others. Treat it as a hint |
-| Commercial DRM such as Denuvo | Contract product for the first sales phase | Price and activation rules are not public. Two press tests from 2018 and 2019 with single games found a cost between nothing and about 4 to 5 % in processor-limited scenes; that is no general figure |
+| Commercial DRM such as Denuvo | Contract product for the first sales phase | Price and activation rules are not public. One test of a single game from 2019 found about 3 to 4 % less speed where the processor limits; another found small differences in both directions. That is no general figure |
 
 **Choose:** an offline game on Steam needs at most the wrapper. A game with a backend checks ownership there, at sign-in. A mobile game with purchases adds Play Integrity and App Attest at purchases and valuable rewards, not at each start. Commercial DRM is a business decision for large releases; agree on its removal date in the contract.
 

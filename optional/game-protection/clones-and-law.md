@@ -28,7 +28,7 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 
 1. **Archive per release**: source revision, layered art, audio projects, build files, symbols, store page, trailer, with a list of hashes. Read-only, second place.
 2. **Date it independently**: git dates can be changed. A qualified electronic time stamp has a legal presumption of correct date in the EU (Regulation 910/2014, Art. 41).
-3. **Own what you use**: written transfer of rights from every contractor, licenses of all bought assets, notes on AI use. A missing transfer is a common reason why a claim fails.
+3. **Own what you use**: written transfer of rights from every contractor, licenses of all bought assets, notes on AI use. Without it you may not own what you want to defend.
 4. **Register** where it pays. US: a registration is needed before a lawsuit over a US work; statutory damages and lawyer's fees need it within three months of the first publication or before the copying starts.
 5. **Name**: check it, then register the trademark in your main markets with professional help.
 6. Record when and where you showed each distinctive element.
@@ -50,7 +50,7 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 
 | Case | Step |
 | :--- | :--- |
-| Your files or pictures in a store | The store's copyright form (Steam, Google Play, Apple, itch.io, Epic have one). US law fixes the contents (17 USC 512(c)(3)) |
+| Your files or pictures in a store | The store's own copyright form. US law fixes the contents (17 USC 512(c)(3)) |
 | Your name or icon imitated | Report under the store's rule on impersonation (Apple 4.1, Google Play's impersonation and spam rules), plus the trademark form if you have one |
 | Your code public on GitHub | GitHub's DMCA procedure. After a counter notice the content returns in 10 to 14 days unless you sue |
 | Illegal content at a service in the EU | The notice procedure under the Digital Services Act: exact address and reasons |
@@ -63,4 +63,4 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 
 **Check:** once a year, take one old release and prove from the archive alone what you made, when, and who transferred the rights.
 
-*Evidence: [findings](../../research/game-protection/findings/detection-legal.md) L-F01 to L-F21. The US cases were read in an encyclopedia, not in the decisions. Forms of Apple, Epic and itch.io were not read. Steps and search methods are reasoning.*
+*Evidence: [findings](../../research/game-protection/findings/detection-legal.md) L-F01 to L-F21. Trademark registration, monitoring terms of other stores and US patents on mechanics were not researched. The US cases were read in an encyclopedia, not in the decisions. Forms of Apple, Epic and itch.io were not read. Steps and search methods are reasoning.*
