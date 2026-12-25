@@ -26,6 +26,7 @@ The goals must be met; the approach is yours.
   - Components that depend on siblings declare them with `[RequireComponent(typeof(PlayerMovement), typeof(PlayerJump))]` and cache them with `GetComponent` once in `Awake`, never per frame.
   - [DEFAULT] Soft size limit: 200–300 lines per class; past it, decide whether it splits. Don't over-split into classes with a single method.
 - **Thin MonoBehaviours** [DEFAULT]: game rules (damage, inventory, scoring, economy) live in plain C# classes that don't derive from `MonoBehaviour`; components only connect Unity objects, input and networking to them. The test: the rules run in EditMode tests without a scene, and swapping the input or netcode layer leaves them untouched.
+- **Logic that only operates on a type's data belongs into the type itself**, not scattered across Util classes; cross-type flows stay in a Service/System. Hot data in arrays: [concrete types instead of abstractions](systems.md#hot-paths-concrete-types-instead-of-abstractions).
 - **Components, not an inheritance tree**: assemble capabilities from components; when a tree has gone wrong: [components or inheritance](design-patterns.md#components-or-an-inheritance-tree).
 
 The class exists already and does too much: [split it](refactoring.md).

@@ -1,6 +1,6 @@
 # Zero-garbage target for a system: tiers L1 to L3, acceptance, GC off during combat, monitoring in players
 
-For a system or project that has to become free of garbage and stay so. How to write the code: [zero garbage](garbage.md). The tiers here are commitments; the rungs L1 to L4 of the [optimization ladder](optimization-ladder.md) are something else.
+For a system or project that has to become free of garbage and stay so. How to write the code: [zero garbage](garbage.md). The tiers here are commitments; the rungs L0 to L5 of the [optimization ladder](optimization-ladder.md) are something else.
 
 Zero GC is not a pile of tricks; it is an engineering commitment: which paths are promised allocation-free, how that is accepted, and how it is still zero six months from now. How you get there is yours to design. Unity 6.6 compiles C# 9: `Span`, `ref struct` and source generators are available; `params` collections (C# 13) and interceptors (C# 12 preview) are not.
 
@@ -29,7 +29,7 @@ Zero GC without guardrails gets eaten away by everyday commits, so preventing re
 
 - **Third-party SDK allocation**: once the Profiler pins it down, isolate it — reduce call frequency, cache results, move it to load time. Make "zero allocation on hot paths" an SDK admission criterion during selection.
 - **Deliberate GC windows**: once allocation is pushed very low, call `GC.Collect()` deliberately on loading screens, results screens, and pauses to settle the account. What each call does: [when to collect by hand](gc-strategy.md#when-to-collect-by-hand).
-- For L3 scenarios set `GarbageCollector.GCMode = Disabled` entering combat and restore + collect on exit, with memory water-level monitoring as the fuse (exceeding the level force-restores GC). The GC-off window (L3) must come with a **memory water-level fuse**: exceeding the level force-restores GC and reports an event — better to drop one frame than to crash on OOM. What `GCMode` still allows: [`GCMode`](gc-modes.md#garbagecollectorgcmode).
+- For L3 scenarios set `GarbageCollector.GCMode = Disabled` (Mono and IL2CPP; in the CoreCLR player setting it throws `InvalidOperationException`: [what to use there](gc-modes.md#garbagecollectorgcmode)) entering combat and restore + collect on exit, with memory water-level monitoring as the fuse (exceeding the level force-restores GC). The GC-off window (L3) must come with a **memory water-level fuse**: exceeding the level force-restores GC and reports an event — better to drop one frame than to crash on OOM.
 
 ## Monitoring in players
 

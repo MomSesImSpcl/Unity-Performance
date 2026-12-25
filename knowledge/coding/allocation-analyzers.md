@@ -23,7 +23,7 @@ With the maintained HAA package these rules report only inside [marked members](
 
 - **Microsoft.Unity.Analyzers** (official, shipped with the VS / VSCode Unity plugin): the UNT rule set includes performance rules (UNT0028 for NonAlloc physics APIs, UNT0022 for SetPositionAndRotation, string tag comparison, and others).
 - **In builds and the Console**: Unity's own compile never runs it: the IDE packages add it only to the generated `.csproj`. To get its rules in builds and the Console, copy the DLL (it references Roslyn 3.11, which 6.7's Roslyn 5.6 loads) into the project with the `RoslynAnalyzer` label and no platforms, and raise the wanted UNT IDs in the assembly's `.globalconfig`: at default severity almost every rule is Info and never reaches the Console.
-- Its suppressors (CA1822 and IDE false positives on Unity messages and serialized fields) then also act in Unity's compile. Its suppressions print only to the Editor log, never the Console (`info SP0001` with the USP ID, when that assembly recompiles): search it for `SP0001`.
+- **With the DLL in the project**, the suppressors of Microsoft.Unity.Analyzers (CA1822 and IDE false positives on Unity messages and serialized fields) also act in Unity's compile. Its suppressions print only to the Editor log, never the Console (`info SP0001` with the USP ID, when that assembly recompiles): search it for `SP0001`.
 
 ## Allocation rules (HAA)
 

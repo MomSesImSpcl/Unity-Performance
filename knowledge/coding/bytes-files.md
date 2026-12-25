@@ -1,10 +1,10 @@
 # Bytes, messages and files: network packets, binary formats, serializers, JSON, save files
 
-Read this whole page before you write the code. It applies to code that receives or sends network messages or packets, reads or writes binary or large text data (save files, config tables, caches), calls a serializer (JSON, MemoryPack, protobuf, YAML) or fills byte buffers. Sending and receiving on the network is a hot path: 0 B of garbage per frame. Fields of components and assets that Unity serializes itself: [serialized fields](serialized-fields.md).
+Read this whole page before you write the code. It applies to code that receives or sends network messages or packets, reads or writes binary or large text data (a save system, save files, config tables, caches; `File`, `FileStream`, `BinaryPrimitives`), calls a serializer (JSON, `JsonUtility`, System.Text.Json, MemoryPack, protobuf, YAML) or fills byte buffers. Sending and receiving on the network is a hot path: 0 B of garbage per frame. Fields of components and assets that Unity serializes itself: [serialized fields](serialized-fields.md).
 
 ## Which format or serializer
 
-- **Hot paths** (messages, snapshots, everything that runs every frame): a hand-written reader and writer over spans, as in the sections below: 0 B, and 1.2-1.8x faster than MemoryPack on IL2CPP Master ([numbers](../../numbers/bytes-files.md#hand-written-code-and-memorypack)).
+- **Hot paths** (messages, snapshots, everything that runs every frame): a hand-written reader and writer over spans, as in the sections below: 0 B, and 1.2-1.8x faster than MemoryPack on IL2CPP Master ([numbers](../../numbers/bytes-files.md#hand-written-code-and-memorypack)). On Mono, for a message of 64 entities, a hand writer with `BinaryPrimitives` took about 1.2x as long as MemoryPack and a hand reader about the same time; whole arrays were still faster by hand.
 - **Binary data elsewhere** (save files, config, rare messages): MemoryPack, the fastest library both ways on Mono, IL2CPP and CoreCLR. The payoff is largest when both ends are C#. Write into an `IBufferWriter<byte>` (0 B) and read into existing objects.
   - Its binaries are portable only for structs with a fixed layout: Unity lays out `LayoutKind.Auto` structs (`DateTimeOffset`, `ValueTuple`) differently from CoreCLR (a .NET server, for example).
   - Design for later versions first: which fields can be added or removed is set by its version tolerance rules, see its docs. Other limits: [MemoryPack](data-libraries.md#memorypack).
@@ -27,7 +27,7 @@ ReadOnlySpan<Quote> quotes = MemoryMarshal.Cast<byte, Quote>(packetBytes);
 ```
 
 - **Validate on the byte**: range-check enum fields and check lengths against the buffer after the read; turn a `bool` byte into a `bool` yourself (`raw != 0`, or reject anything but 0 and 1) and never read the `bool` field of a struct mapped onto untrusted bytes. Such a `bool` with the byte value 2 is true in one place and false or unequal to `true` in another, depending on the backend ([numbers](../../numbers/bytes-files.md#a-bool-with-another-byte-value)).
-- **Mono hot loops**: `BinaryPrimitives` and `MemoryMarshal.Read` are fine for IL2CPP-only and cold code. On Mono each such read takes at least 16x as long as `Unsafe.As<byte, int>` ([numbers](../../numbers/bytes-files.md#reading-one-value)): in Mono hot loops read typed through `Unsafe.As` after one bounds check per record, or through a `fixed` pointer (needs [`unsafe`](unsafe.md)). On IL2CPP the pointer was the fastest form too (2.7x `BinaryPrimitives`).
+- **Mono hot loops**: `BinaryPrimitives` and `MemoryMarshal.Read` are fine for IL2CPP-only and cold code. On Mono each such read takes at least 16x as long as `Unsafe.As<byte, int>` ([numbers](../../numbers/bytes-files.md#reading-one-value)): in Mono hot loops read typed through `Unsafe.As` after one bounds check per record, or through a `fixed` pointer (needs [`unsafe`](unsafe.md)). On IL2CPP the pointer was the fastest form too (2.7x faster than `BinaryPrimitives`).
 - **`decimal`**: read with the constructor `decimal(int lo, int mid, int hi, bool isNegative, byte scale)`.
 - **Numbers written as text**: parse on the slice, without a substring, and with `CultureInfo.InvariantCulture`; from UTF-8 bytes `Utf8Parser.TryParse` ([example](spans.md#parse-and-format)). `float` and `double` text is not parsed exactly on Mono and IL2CPP: [float and double text](float-text.md).
 - **Keep only what you need**: a whole message kept in a field, because one or two of its values are read later, stays in memory as long as its owner. Copy the values into fields of their own and drop the message ([large data kept alive by a field](lifecycle.md#large-data-kept-alive-by-a-field)).
@@ -53,7 +53,7 @@ Recommended default: every `byte[]` comes from a pool; fixed-size, long-lived da
 
 ## JSON
 
-Off hot paths only. System.Text.Json (STJ) 10.0.8 ships with 6000.7.1f1.
+Off hot paths only. System.Text.Json (STJ) ships with Unity from 6.5 on (8.0.18 in 6000.6.11f1, 10.0.8 in 6000.7.1f1); a copy of your own is left out of the compile.
 
 - **The pick is STJ** with `[JsonSerializable]` generated contexts, the `JsonTypeInfo<T>` overloads, a reused `Utf8JsonWriter` and cached `JsonSerializerOptions` (a new options object per call was slower and allocated more). It writes fastest, and on CoreCLR it also reads fastest ([numbers](../../numbers/bytes-files.md#json)).
 - **`JsonUtility.FromJsonOverwrite`** reads faster on Mono and IL2CPP (up to 1.2x) with about an eighth of the garbage: use it only for flat Unity-serializable types read into an existing object.
@@ -65,7 +65,7 @@ Off hot paths only. System.Text.Json (STJ) 10.0.8 ships with 6000.7.1f1.
 - **What goes missing only on IL2CPP**: STJ writes `{}` for a type without a generated context, from Medium stripping on ([JSON](#json)), protobuf-net drops `List<T>` members ([protobuf-net](serializers.md#protobuf-net)). Neither shows in the Editor.
 - **Compatible versions**: a new version of the format adds fields and never changes the meaning of old ones ([write messages and binary files](#write-messages-and-binary-files)).
 - **Check what you load**: files that a player can edit are untrusted input, like packets. Check lengths, enum values and `bool` bytes as [above](#read-messages-and-binary-files), and every value after loading; keep currency and account data on the server.
-- **Checksums and cache keys**: XXH64 (a package or your own port), or one `Hash128.Compute` over the whole buffer. A persisted `Hash128` ties the data to Unity keeping SpookyHash V2 and the same input encoding. Neither protects against someone who changes the file on purpose. Which hash on which backend: [hashes](hashing.md).
+- **Checksums and cache keys**: XXH64 (a package or your own port), or one `Hash128.Compute` over the whole buffer, through the pointer overload (`Compute(byte[])` takes 1.6-1.8x as long). A persisted `Hash128` ties the data to Unity keeping SpookyHash V2 and the same input encoding. Neither protects against someone who changes the file on purpose. Which hash on which backend: [hashes](hashing.md).
 - **Reading a whole file**: where the frame may block, `FileStream` into a reused `byte[]`. While frames must go on, `ReadAllBytesAsync` of the library [Unio](https://github.com/hadashiA/Unio): it returns native memory you dispose, and it continues on a thread-pool thread, so `await Awaitable.MainThreadAsync()` before Unity API calls. `File.ReadAllBytesAsync` blocks its caller (6.2 ms on IL2CPP and 31.6 ms on CoreCLR at 64 MB; [file reads](io-libraries.md#whole-file-reads)).
 
 ## Open only if

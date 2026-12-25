@@ -18,8 +18,10 @@ Presentation / interface layer (UI, handlers) → business layer (gameplay, serv
 2. **[HARD RULE] No circular dependencies**: modules A↔B referencing each other means they are actually one module — either merge them, or extract a third module C (the shared abstraction or data) that both A and B depend on. The Go compiler rejects package cycles outright; enforce the same standard in every other language (splitting C# assemblies; C++ forward declarations merely conceal the cycle — do the real split).
 3. **[HARD RULE] Keep the surface that depends on concrete types narrow**: across a module boundary expose only interfaces or plain data, never implementation classes; function parameters take the *minimum capability set* (if you're going to iterate, take `IEnumerable<T>` / `ReadOnlySpan<T>` / a slice — not an entire `List` plus a `Manager`). `IEnumerable<T>` only off hot paths: a `foreach` over it allocates a boxed enumerator per loop and makes two interface calls per element. Hot paths take `ReadOnlySpan<T>` or the concrete type (`T[]`, `List<T>`); an indexed `IReadOnlyList<T>` still costs an interface call per element.
 4. **[DEFAULT] Knowledge chain ≤ 1**: `a.GetB().GetC().DoThing()` is rejected (Law of Demeter) — either A offers `DoThing` semantics directly, or the caller holds C directly. Plain data structures (DTOs, config trees) are exempt.
-5. **[DEFAULT] Inject dependencies at construction time**; grabbing `XxxManager.Instance` inside a method body is banned — global grabs make dependencies invisible, untestable, and unswappable. More than four dependencies is an alarm that the class does too much, not a justification for bundling parameters. Business logic depends on abstractions, and concrete implementations are assembled at the composition root (the entry point). Objects that must call back into their manager get the reference when they are spawned or created ([lifecycle](../csharp-rules/write-lifecycle.md)). DI containers: [which one](../zero-gc/library-selection-di.md).
+5. **[DEFAULT] Inject dependencies at construction time**; grabbing `XxxManager.Instance` inside a method body is banned — global grabs make dependencies invisible, untestable, and unswappable. More than four dependencies is an alarm that the class does too much, not a justification for bundling parameters. Business logic depends on abstractions, and concrete implementations are assembled at the composition root (the entry point). Genuinely global things (logging, clock) are funneled down to a small number and injected as interfaces so tests can substitute them. Objects that must call back into their manager get the reference when they are spawned or created ([lifecycle](../csharp-rules/write-lifecycle.md)). DI containers: [which one](../zero-gc/library-selection-di.md).
 6. **[DEFAULT] Make temporal coupling explicit**: APIs that must be called in order (`Init` before `Use`) should be eliminated by the type system where possible (construction completes means it's usable; a Builder produces an immutable object). Where it can't be eliminated, assert the state at the entry point and report a clear error.
+
+**Data that crosses layers**: when the semantics are the same across layers, pass it straight through; where isolation is genuinely needed, convert once in an anti-corruption layer, no hand-copying field by field, layer by layer.
 
 ## Direct call, event or mediator
 
@@ -44,6 +46,8 @@ The aim: adding another "thing of the same kind" (a new skill, item, or command)
 3. **State pattern**: the branch is determined by "which phase we are in" and there are transition rules → an explicit state machine. **[DEFAULT] Game object behavior (AI, combos, UI flows, network sessions) always uses an explicit state machine**, never a pile of `isXxx` booleans fighting each other — three or more related booleans *is* a hidden state machine, so make it explicit. State instances should hold no member data or be pooled and reused; never `new` on every transition ([hot paths](new-class.md#hot-paths-in-c-and-unity)). Few states that will not grow: a plain enum and `switch` is enough. Shape of the states and the machine: [state machine](state-machines.md#state-machine).
 
 Variants that designers add or swap in the Inspector: [type object or strategy asset](scriptableobjects.md#type-object-strategy-asset-or-subclass).
+
+**Switches between old and new logic** (`if(config.useNewLogic)`) carry an expiry date; delete the old branch as soon as the rollout completes. Two branches surviving more than one release cycle is rejected.
 
 ## Hot paths: concrete types instead of abstractions
 
@@ -78,7 +82,7 @@ Before you write a ScriptableObject type, read [ScriptableObjects](scriptableobj
 - you build undo or replay, wrap an SDK, stack buffs, share an algorithm skeleton, hide a subsystem behind one class, choose MVC, MVP or MVVM for UI, or think about entities instead of components: [design patterns](design-patterns.md)
 - you write any ScriptableObject type, event channel or runtime set: [ScriptableObjects](scriptableobjects.md)
 - existing classes reference each other in circles, call `Instance` everywhere or have grown too large: [refactoring](refactoring.md)
-- you are about to add a singleton, an interface with one implementation, a config switch or a layer that copies the same data: [design anti-patterns](../design/design-anti-patterns.md)
+- you are about to add a singleton or an interface with one implementation, or you review existing code: [design anti-patterns](review.md#anti-patterns)
 - you create many objects, pool them or build them from config: [object creation](../design/patterns-creation.md)
 - derived data is recomputed too often: [dirty flag](../design/patterns-dirty-flag.md)
 - the same work runs for hundreds or thousands of objects every frame: [one manager loop](timers-events.md#many-objects-that-update-every-frame) first, with [data layout](../algorithms/cache-friendly-layout.md)

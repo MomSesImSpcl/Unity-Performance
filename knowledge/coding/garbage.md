@@ -133,6 +133,7 @@ foreach (var x in (IEnumerable<int>)list) // reference conversion, no box; forea
 
 ## Open only if
 
+- the system has committed to 0 B (tiers L2 and L3): it gets at least one allocation assertion, and a new system ships it at merge time: [allocation checks](allocation-checks.md), [tiers](zero-gc-tiers.md)
 - a struct is a dictionary key, generic code casts to an interface, or you look for boxing in existing code: [boxing](boxing.md)
 - you replace LINQ calls, or want to know which of them allocate: [LINQ and `foreach`](linq-foreach.md)
 - you call an engine API that returns arrays or strings: [Unity API allocations](unity-api-allocations.md)

@@ -39,7 +39,7 @@ One pick per job; others only under a stated condition. Unless an entry says oth
 
 ### Serialization
 
-- **Binary** (saves, networking, config tables): **MemoryPack** on every backend; on the hottest paths a hand-written reader and writer (1.2-1.8x faster on IL2CPP Master). **JSON**, off hot paths only: System.Text.Json, which ships with 6000.7.1f1, with a `[JsonSerializable]` generated context for every serialized type: without one IL2CPP builds silently write `{}` from Medium stripping. **YAML**, off hot paths only: VYaml. FlatSharp and protobuf-net only where the other side dictates the format. All conditions: [bytes, messages and files](bytes-files.md#which-format-or-serializer), [MemoryPack's limits](data-libraries.md#memorypack).
+- **Binary** (saves, networking, config tables): **MemoryPack** on every backend; on the hottest paths a hand-written reader and writer (1.2-1.8x faster on IL2CPP Master). **JSON**, off hot paths only: System.Text.Json, which ships with Unity from 6.5 on, with a `[JsonSerializable]` generated context for every serialized type: without one IL2CPP builds silently write `{}` from Medium stripping. **YAML**, off hot paths only: VYaml. FlatSharp and protobuf-net only where the other side dictates the format. All conditions: [bytes, messages and files](bytes-files.md#which-format-or-serializer), [MemoryPack's limits](data-libraries.md#memorypack).
 
 ### Queries and numbers
 

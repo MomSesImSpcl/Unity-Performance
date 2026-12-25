@@ -29,7 +29,7 @@ The rules behind these questions: [who may reference whom](systems.md#dependenci
 
 ## uGUI screens
 
-For a review of screens on a `Canvas`. The rules behind them: [uGUI](ugui.md). For UI Toolkit screens check against the [UI Toolkit](ui-toolkit.md) page; of these points only number 5 holds there too.
+For a review of screens on a `Canvas`. The rules behind them: [uGUI](ugui.md). For UI Toolkit screens check against the [UI Toolkit](ui-toolkit.md) page; of these points number 5 holds there too, and number 6 without `SetText`.
 
 1. uGUI rebuild (`CanvasUpdate.Layout`, `CanvasUpdate.PostLayout`, `Graphic.OnPopulateMesh`) < 1 ms in the Profiler (mobile)
 2. Dynamic elements and the static frame live on different Canvases
@@ -47,7 +47,7 @@ Name them directly in review.
 ### Singletons everywhere
 
 - **Symptom** (singleton plague): `XxxManager.Instance` everywhere; untestable, initialization-order hell, hidden dependencies.
-- **Fix**: dependency injection ([DI containers](dependency-injection.md)) or uniform assembly at a composition root (the entry point that creates the systems and wires them). Genuinely global things (logging, clock) are funneled down to a small number and injected as interfaces so tests can substitute them. In existing code step by step: [moves against coupling](refactoring.md#moves-against-coupling), item 3.
+- **Fix**: dependency injection ([DI containers](dependency-injection.md)) or uniform assembly at a composition root (the entry point that creates the systems and wires them); the few genuinely global things as [injected interfaces](systems.md#dependencies-who-may-reference-whom), item 5. In existing code step by step: [moves against coupling](refactoring.md#moves-against-coupling), item 3.
 
 ### God class
 
@@ -57,7 +57,7 @@ Name them directly in review.
 ### Data classes without logic, utility classes everywhere
 
 - **Symptom** (anemic model): data classes are bare public fields, and the logic that manipulates them is scattered across Util classes.
-- **Fix**: pull logic that only operates on that data back into the type itself; cross-type flows stay in a Service/System.
+- **Fix**: pull that logic [back into the type](new-class.md#one-job-per-class).
 
 ### Interfaces with one implementation and layers that only forward
 
@@ -77,12 +77,12 @@ Name them directly in review.
 ### Config switches that never go away
 
 - **Symptom**: `if(config.useNewLogic)` forks coexisting indefinitely.
-- **Fix**: switches carry an expiry date; delete the old branch as soon as the rollout completes. Two branches surviving more than one release cycle is rejected.
+- **Check**: does the switch have an expiry date, and is the old branch gone after the rollout? The rule: [switches between old and new logic](systems.md#many-variants-of-one-thing-table-strategy-or-state-machine).
 
 ### The same data copied from layer to layer
 
 - **Symptom** (DTO conversion layers): the same data copied field by field three times on its way from the network message (Proto) through the domain object (DO) to the view object (VO).
-- **Fix**: when the semantics are the same across layers, pass it straight through; where isolation is genuinely needed, convert once in an anti-corruption layer — no hand-copying layer by layer.
+- **Fix**: pass it through, or convert it once: [data that crosses layers](systems.md#dependencies-who-may-reference-whom).
 
 ## Open only if
 

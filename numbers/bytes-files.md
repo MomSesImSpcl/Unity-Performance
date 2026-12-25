@@ -24,7 +24,7 @@ Rules: [read messages and binary files](../knowledge/coding/bytes-files.md#read-
 
 ## YAML
 
-- Against YamlDotNet it parsed 13-14x and wrote 31-39x faster on IL2CPP (CoreCLR 4.6-5x and 12-15x), and it passed Managed Stripping High without a `link.xml` (6000.7.1f1, i7-5930K).
+- VYaml 1.6.2: Against YamlDotNet it parsed 13-14x and wrote 31-39x faster on IL2CPP (CoreCLR 4.6-5x and 12-15x), and it passed Managed Stripping High without a `link.xml` (6000.7.1f1, i7-5930K).
 
 ## FlatSharp reads
 
@@ -38,7 +38,7 @@ Rules: [read messages and binary files](../knowledge/coding/bytes-files.md#read-
 // TryFormat into a Span<char>:
 // int: 46 / 22 ns (Mono / IL2CPP, Windows x64 players) against 172 / 95 ns and 39 / 44 B for ToString(), with or
 // without InvariantCulture; float measured with "G9" and InvariantCulture on Mono x64 only (0 B, 0.57 µs)
-// string.Create:
+// string.Create: text with
 // numbers is where it is fast: a log line with 4 ints took 171 / 52 ns (IL2CPP / CoreCLR, 6000.7.1f1 players), a cached
 // StringBuilder 434 / 70. Joining strings on Mono x64 it was not faster than string.Join or a cached StringBuilder.
 // Key of 5 parts of 10 chars: string.Create 328 ns, Join 241, cached builder 254; 100 parts: 4,672 against
