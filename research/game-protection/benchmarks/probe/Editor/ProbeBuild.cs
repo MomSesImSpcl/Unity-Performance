@@ -11,7 +11,15 @@ using UnityEngine;
 
 public static class ProbeBuild
 {
-    private static string Out => Environment.GetEnvironmentVariable("PROBE_OUT");
+    private static string Out
+    {
+        get
+        {
+            string path = Environment.GetEnvironmentVariable("PROBE_OUT");
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path)) throw new InvalidOperationException("Set PROBE_OUT to the full path of an empty folder.");
+            return path;
+        }
+    }
 
     private static Texture2D Noise(string path, int size, int seed)
     {
@@ -31,6 +39,7 @@ public static class ProbeBuild
         Noise("Assets/Art/UnreferencedTexture.png", 64, 2);
         BossData Make(string path, Texture2D s, string text) { var d = ScriptableObject.CreateInstance<BossData>(); d.Skin = s; d.Text = text; AssetDatabase.CreateAsset(d, path); return d; }
         Make("Assets/Resources/UnreleasedBossInResources.asset", null, "RESOURCES_TEXT_7739");
+        Noise("Assets/Resources/Icon #1.png", 64, 3);
         BossData boss = Make("Assets/Art/HiddenBossReferenced.asset", skin, "UNRELEASED_TEXT_7735");
         for (int i = 0; i < 8; i++) Noise($"Assets/Art/Bulk{i}.png", 2048, 10 + i);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects);
@@ -58,7 +67,7 @@ public static class ProbeBuild
         File.WriteAllBytes(dir + "/content.aes", t.TransformFinalBlock(plain, 0, plain.Length));
     }
 
-    // PROBE_CFGS: name:backend:strip:flags(dev,lines,full,list),...
+    // PROBE_CFGS: name:backend:strip:flags(dev,lines,full,list,all,found,clean),...  "found" approves what the build before contained
     public static void Run()
     {
         Setup();
@@ -67,12 +76,14 @@ public static class ProbeBuild
         foreach (string cfg in Environment.GetEnvironmentVariable("PROBE_CFGS").Split(','))
         {
             string[] p = cfg.Split(':');
+            if (!System.Text.RegularExpressions.Regex.IsMatch(p[0], @"^[\w-]+$")) throw new ArgumentException($"Bad variant name '{p[0]}'."); // its folder is deleted below
             string[] flags = p[3].Split('+');
-            PlayerSettings.SetScriptingBackend(n, p[1] == "coreclr" ? ScriptingImplementation.CoreCLR : ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetScriptingBackend(n, p[1] switch { "coreclr" => ScriptingImplementation.CoreCLR, "mono" => ScriptingImplementation.Mono2x, _ => ScriptingImplementation.IL2CPP });
             PlayerSettings.SetManagedStrippingLevel(n, Enum.Parse<ManagedStrippingLevel>(p[2]));
             PlayerSettings.SetIl2CppCompilerConfiguration(n, Il2CppCompilerConfiguration.Release);
             PlayerSettings.SetIl2CppStacktraceInformation(n, flags.Contains("lines") ? Il2CppStacktraceInformation.MethodFileLineNumber : Il2CppStacktraceInformation.MethodOnly);
             if (flags.Contains("list")) File.WriteAllText(BuildContentCheck.ListPath, "# approved\nAssets/Main.unity\nAssets/Probe/*\nLibrary/unity*\nResources/unity*\nPackages/*\n" + (flags.Contains("all") ? "Assets/*\n" : ""));
+            else if (flags.Contains("found")) File.Copy(BuildContentCheck.FoundPath, BuildContentCheck.ListPath, true);
             else File.Delete(BuildContentCheck.ListPath);
             string dir = $"{Out}/{p[0]}";
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
@@ -83,7 +94,7 @@ public static class ProbeBuild
             try { BuildReport r = BuildPipeline.BuildPlayer(o); result = $"{r.summary.result} packed={r.packedAssets.Length} files={r.GetFiles().Length}"; }
             catch (Exception e) { result = e.GetType().Name + " " + e.Message.Replace('\n', '|'); }
             File.AppendAllText(Out + "/builds.txt", $"{p[0]} {cfg} {watch.Elapsed.TotalSeconds:F1}s {result}\n");
-            if (flags.Contains("list") && File.Exists(BuildContentCheck.FoundPath)) File.Copy(BuildContentCheck.FoundPath, $"{Out}/{p[0]}-found.txt", true);
+            if (File.Exists(BuildContentCheck.FoundPath)) File.Copy(BuildContentCheck.FoundPath, $"{Out}/{p[0]}-found.txt", true);
         }
     }
 }

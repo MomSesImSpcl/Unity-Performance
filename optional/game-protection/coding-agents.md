@@ -7,9 +7,10 @@ An agent reads files, sends parts of them to a model provider, runs commands and
 ## 1. Which account
 
 - Use a company account for company code. Business terms of Anthropic and OpenAI exclude training on your data by default. Personal accounts depend on a setting that each person can change.
-- Retention differs from training. Claude Code: 30 days, or 5 years when a personal account allows model improvement. Transcripts sent as feedback are kept for years on any plan.
-- Zero retention exists only for certain enterprise contracts and does not cover every feature.
-- Cursor: privacy mode decides about training and storage; it is a setting. Copilot: file exclusion needs Business or Enterprise.
+- Retention differs from training. Claude Code: 30 days, or 5 years when a personal account allows model improvement. Transcripts sent with `/feedback`, `/bug` or `/share` are kept 5 years, one shared after a survey up to 6 months.
+- Claude Code: zero data retention only for qualified Enterprise organizations, and not for every feature.
+- Cursor: Privacy Mode decides about training and storage; it is a setting, also on the free and Pro plans. With it on, Cursor says that its model providers are under zero-retention agreements, with exceptions.
+- Copilot: file exclusion needs Business or Enterprise.
 - Partners and license holders may forbid sending their material to third parties. Read the contract before an agent sees licensed assets or console SDK code. Console platform rules are usually confidential: ask the platform holder.
 - For material that must not leave the house, use a local model with its cloud functions off, and check that the agent around it sends nothing either.
 

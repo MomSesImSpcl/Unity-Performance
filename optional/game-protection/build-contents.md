@@ -25,12 +25,19 @@ A feature that is switched off by a flag, a hidden menu entry or a locked level 
 
 Settings and folder rules fail silently. Compare the finished build with an approved list instead, on the build machine, and stop the release on a difference.
 
-1. After a **clean** build (`BuildOptions.CleanBuildCache`), `BuildReport.packedAssets` names each asset that went into the Player. In a build that reuses earlier content the list can be empty: that means not checked, not clean. `BuildReport.GetFiles()` names the files. Copied `StreamingAssets` files are listed from the output folder.
+1. After a **clean** build (`BuildOptions.CleanBuildCache`), `BuildReport.packedAssets` names each asset that went into the Player. In a build that reuses earlier content the list can be empty: that means not checked, not clean. `BuildReport.GetFiles()` names the files. The template lists `Assets/StreamingAssets`. Files that a package or build script adds (`BuildPlayerContext.AddAdditionalPathToStreamingAssets`) are only in the output: list the `StreamingAssets` folder of the finished build too.
 2. Compare with a list in the repository. New entries need a person's yes in the review of that list.
 3. Also search the finished files for names that must not appear: code names, unannounced characters, partner names, internal hosts. Search in UTF-8 and UTF-16, and in the names of files, bundles and catalogs.
 4. Do the same with the files that you really upload (after the store packaging), because packaging steps copy too.
 
-[BuildContentCheck.cs](templates/BuildContentCheck.cs) does step 1 and 2 for a Player build. Copy it into an `Editor` folder only when the user approved that measure. Addressables and AssetBundles are built apart from the Player: check their build layout or their own report in the same way.
+[BuildContentCheck.cs](templates/BuildContentCheck.cs) does step 1 and 2 for a Player build. Copy it into an `Editor` folder only when the user approved that measure. The files of a failed build stay on disk, so the upload step must depend on the result of the build.
+
+Content that is built apart from the Player needs its own compare:
+
+- **Own AssetBundles:** `BuildReport.GetLatestReport()` right after `BuildPipeline.BuildAssetBundles`, then `packedAssets`.
+- **Content directories** (6000.7): `BuildReport.contentSummary` or `ContentLayout.json`; `packedAssets` is empty there.
+- **Addressables:** turn on the Build Layout report, and take groups of later releases out of the build (*Include In Build*).
+- The callbacks for the end of a build do not run for bundles of the Scriptable Build Pipeline, which Addressables uses. Start this compare from your build script.
 
 **Limit of a search:** compressed bundles hide names from a plain text search. Search the uncompressed output, or rely on the asset list for them.
 

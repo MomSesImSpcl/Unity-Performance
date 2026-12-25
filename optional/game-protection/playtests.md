@@ -41,7 +41,7 @@ Not found in public documentation: Epic's test features, Amazon GameLift Streams
 1. Build it like a demo: only what this test needs ([demo builds](demo-builds.md)). Never a development build ([code in a build](code-exposure.md)).
 2. Own backend environment, own keys, data deleted after the test.
 3. Small groups first. Each group gets its own key batch and, if you want to trace leaks, its own build or mark.
-4. Tell testers in the invitation what is confidential, whether builds or streams are marked, what you record and for how long. This is a duty in the EU ([leak tracing](leak-tracing.md)), and it deters more than a hidden mark.
+4. Tell testers in the invitation what is confidential, whether builds or streams are marked, what you record and for how long. In the EU, telling people which personal data you collect, why and for how long is generally required (GDPR Art. 13; not checked in detail here, ask a lawyer). It also deters more than a hidden mark ([leak tracing](leak-tracing.md)).
 5. A confidentiality agreement helps with adults you can name. For large tests it is mainly a clear statement. Agreements with minors and across countries need a lawyer.
 6. Set the end before the start: date, who switches off the app, keys, builds, accounts and servers.
 7. Plan the leak: who decides, what you say, which builds you replace. A calm official picture often does more than a chase for copies.

@@ -9,7 +9,7 @@ Opt-in. Each protection method has a switch in the project's `unity-perf.json`; 
 
 ## 1. Read the switches
 
-Run `node ../../optional/game-protection/settings.cjs <project root>` (path relative to this file). It prints one rule per switch that is on, and wrong entries.
+Run `node "<folder of this file>/../../optional/game-protection/settings.cjs" "<project root>"`. Keep the quotes; the root is the folder that contains `Assets`. It prints one rule per switch that is on, and wrong entries.
 
 - **The task is not about protection:** apply the printed rules that fit it, and nothing else from here. If no switch is on, stop reading and do the task without this skill.
 - **The user asks about protection:** go on below, also when no switch is on.

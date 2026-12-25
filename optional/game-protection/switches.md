@@ -30,7 +30,8 @@ Adding or changing code or content that is not released yet: keep it out of publ
 Changing build scripts or adding assets for a release: every asset of a release build must be on `ProjectSettings/BuildContentAllowlist.txt`, and the build must stop otherwise. Name new entries to the user; do not widen a pattern only to get a build through.
 
 - Set up: copy [BuildContentCheck.cs](templates/BuildContentCheck.cs) into an `Editor` folder. Make one clean build (`BuildOptions.CleanBuildCache`), take the list from `Library/BuildContentFound.txt`, let the user review it.
-- The check reads the report of the Player build. Addressables and own AssetBundles need the same compare with their own report.
+- The check reads the report of the Player build. Addressables, own AssetBundles and content directories need the same compare with their own report ([build contents](build-contents.md)).
+- The files of a failed build stay on disk: the upload must depend on the result of the build.
 - Undo: delete the script or the list.
 
 ### cleanRelease
@@ -91,16 +92,18 @@ Writing code that downloads protected content: the project's backend checks the 
 
 Writing code that loads content from your own server: check a signed manifest first (public key in the game, version number that may only grow), then each file against its hash, once after the download and not at each load.
 
-- The private key never enters the repository or the client. Use the platform's cryptography, no own scheme.
+- The private key never enters the repository or the client. Use `RSA.VerifyData`, no own scheme; `ECDsa.Create()` and `ImportRSAPublicKey` compile but throw on Mono and IL2CPP.
+- Bundles that Unity downloads and caches itself: put their CRC into the signed manifest and pass it to the load call.
 - Not for files a store delivers, and not for the mod folder.
 - Details: [content delivery](content-delivery.md).
 
 ### encryptedBundles
 
-Writing code that loads protected bundles: they are encrypted on disk with the platform's authenticated encryption and decrypted during loading, off the main thread and hidden behind a loading screen or preload. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
+Writing code that loads protected bundles: they are encrypted on disk with AES-CBC and a random IV, protected by an HMAC, and decrypted during loading, off the main thread and hidden behind a loading screen or preload. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
 
 - Encrypt only the bundles that need it, keep them small, encrypt only changed files again. Compress before encrypting.
 - Never write the decrypted file to disk.
+- `AesGcm` compiles but throws on Mono and IL2CPP.
 - Managed AES took about 1 s for 43 MiB under IL2CPP on a desktop PC, 0.2 s under CoreCLR, with 6 to 10 times the memory of a normal load.
 - Conflicts: loading parts of a bundle from disk, content mods.
 - Details: [content delivery](content-delivery.md).
@@ -109,7 +112,7 @@ Writing code that loads protected bundles: they are encrypted on disk with the p
 
 Preparing content that must be on disk before its release date: ship it encrypted and let the backend hand out the key at release. The key, or a way to compute it, is in no build before that date.
 
-- A new key for each release. Store it after the first download, so that the game works offline.
+- A new key for each release. Once the key is public, decrypt once, store the plain bundle and load it with `LoadFromFile`: it is faster and works offline.
 - Prepare a fallback for a key service that does not answer on the day.
 - Details: [content delivery](content-delivery.md).
 
@@ -117,11 +120,11 @@ Preparing content that must be on disk before its release date: ship it encrypte
 
 ### serverLogic
 
-Writing rules, formulas or data that are worth hiding in an online game: they run on the server, and the client gets only the result it may show now. Server code sits in an assembly with the define constraint `UNITY_SERVER`, so that it is not in the client build.
+Writing rules, formulas or data that are worth hiding in an online game: they run on the server, and the client gets only the result it may show now. Server code sits in an assembly with the define constraint `UNITY_SERVER || UNITY_EDITOR`, so that it is not in the client build but works in the Editor.
 
 - Movement, camera, input and combat feel stay on the device.
 - An offline game gets no server for protection alone. Say so instead of adding one.
-- Conflict: offline play. Checks against cheating are a different subject.
+- Conflicts: offline play, and games that players host themselves, whose client needs the server code. Checks against cheating are a different subject.
 - Details: [server side](server-side.md).
 
 ## ownership

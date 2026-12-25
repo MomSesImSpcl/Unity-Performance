@@ -29,7 +29,7 @@ Code and data that never reach the player's device cannot be read from it. This 
 2. **Answer only entitled accounts, and only with what this player may see.** An open interface gives the data set away one query at a time. Limit such queries per account; the platform's own limits protect the platform, not your data.
 3. **Close the direct way.** Unity Gaming Services allow players to call service endpoints directly by default. Deny what players need not read with access control and answer through Cloud Code.
 4. **No server secrets in the game**: no admin token, publisher key, database address with password. Steam's ownership check needs the publisher key and is therefore a call between servers. The game sends a session ticket, your server checks it.
-5. **Keep server code out of the client.** A dedicated server build defines `UNITY_SERVER`. Put server logic into its own assembly with this define constraint, then search the client build for its class names. The optimization setting for dedicated servers removes assets from the *server*; it does not remove server code from the client.
+5. **Keep server code out of the client.** A dedicated server build defines `UNITY_SERVER`. Put server logic into its own assembly with the define constraint `UNITY_SERVER || UNITY_EDITOR`, so that host mode and tests still work in the Editor, then search the client build for its class names. This does not work for a game that players host themselves: their client needs the server code. The optimization setting for dedicated servers removes assets from the *server*; it does not remove server code from the client.
 6. Hosting (GameLift, Agones, PlayFab, Nakama, own machines) does not make a game authoritative. The code does.
 
 ## What it costs

@@ -55,8 +55,7 @@ A contractor who gets a compiled assembly can still read much of it ([code in a 
 ## Release step
 
 - Only a few named people can upload to a store, with their own accounts.
-- GitHub: required reviewers for a deployment work in private repositories only on Enterprise. GitLab: protected environments need Premium. On smaller plans, limit the release job to a protected branch and give the store login to that job alone.
-- Rulesets need GitHub Pro or Team for private repositories.
+- GitHub: required reviewers for a deployment work in private repositories only on Enterprise. GitLab: protected environments need Premium. With GitHub Pro or Team, put the store login into an environment that only the protected release branch may deploy to. With GitHub Free, a private repository has neither: keep the release job and its secrets in a separate repository that only release managers can write to.
 - Artifact attestations or a signature on your build files prove that a file came from your pipeline, if someone checks them. They do not stop copying.
 
 ## Small team: do these first

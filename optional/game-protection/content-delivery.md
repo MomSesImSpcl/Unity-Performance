@@ -29,6 +29,8 @@ Remote delivery is worth it for protection when content must appear at a date or
 
 - The CRC that Unity stores per AssetBundle finds damaged downloads. It is no signature.
 - For your own updates: sign a manifest with the hashes of all files, keep the private key off the build machines where you can, check the signature with a public key inside the game, then check each file against its hash. Include a version number that may only grow, or someone replays an old manifest. For a self-made launcher use an implementation of The Update Framework instead of your own scheme.
+- For the signature use RSA: `RSA.Create()`, `ImportParameters` with modulus and exponent, `VerifyData(…, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)`. `ECDsa.Create()` and `ImportRSAPublicKey` compile, but throw on Mono and IL2CPP ([tested in Players](../../research/game-protection/benchmarks/README.md), Windows).
+- Check the hash on the file as you downloaded it, before Unity stores it. For LZMA bundles Unity may recompress the cached copy, so a file hash then fails on good content. For bundles that Unity downloads itself (`UnityWebRequestAssetBundle`, Addressables) put the CRC of each bundle into the signed manifest and pass it to the load call. The CRC alone is no signature; the signed manifest makes it useful.
 - Stores already do this for what they deliver (Steam, App Store, Google Play). A second check pays only for content you deliver yourself.
 - A check inside the game stops transport errors and simple exchange on the way. A person who changes the game can remove it.
 - Do not check player files that mods may change ([modding](modding.md)).
@@ -39,8 +41,8 @@ Remote delivery is worth it for protection when content must appear at a date or
 
 - Use it for content that is on disk before its release (key comes later), or against casual copying when a loading cost is acceptable.
 - Leave it out for everything else: it costs loading time and memory, breaks partial loading of a bundle, makes patches larger and mod support harder.
-- Use the platform's cryptography with authenticated encryption (AES-GCM or an equal). Never invent a cipher, and do not call XOR encryption.
-- **Partial loading:** Unity reads parts of an LZ4 bundle from disk. A file that is encrypted as a whole must be decrypted completely first, in memory or into a cache file. A cache file in plain form makes the encryption pointless.
+- Never invent a cipher, and do not call XOR encryption. Use AES-CBC with a new random IV per file, then HMAC-SHA256 over IV and ciphertext with a second key, and compare the HMAC with `CryptographicOperations.FixedTimeEquals` before you decrypt. Or use a maintained native library. `AesGcm` compiles too, but throws `PlatformNotSupportedException` on Mono and IL2CPP and works only on CoreCLR. Test in a Player of each backend and platform you ship.
+- **Partial loading:** Unity reads parts of an LZ4 bundle from disk. A file that is encrypted as a whole must be decrypted completely first, in memory or into a cache file. Before the release date, or against casual copying, a cache file in plain form makes the encryption pointless. For an encrypted preload it is the right way: once the key is public, decrypt once, store the plain bundle and load it with `LoadFromFile`.
 - **Patches:** encrypt with a new random value per build and every byte changes, so the store sends the whole file again. Encrypt only files that really changed.
 - Order: compress, then encrypt. Encrypted data does not compress.
 - `AssetBundle.LoadFromStream` can read through your own decrypting stream. The stream must allow seeking.

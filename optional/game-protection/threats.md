@@ -23,7 +23,7 @@ Four different results are often mixed up. Keep them apart when you judge a risk
 ## What AI changes
 
 - Tools that let coding agents inspect a build and explain or rebuild its features are public. They name native programs, .NET assemblies, Android apps and web code as targets. No independent test of them on a Unity build was found.
-- Explaining works better than exact copying. On 23,400 C functions from open source, decompilers based on language models gave more understandable results than classic ones, but were 52.2 % less often functionally correct. In another test, automatic repair of decompiled programs reached the exact output in 1.2 % of the cases. Both tests are about small native programs without a person helping.
+- Explaining works better than exact copying. On 23,400 C functions from open source, decompilers based on language models gave more understandable results than classic ones (scored by a language model, not by people), but were 52.2 % less often functionally correct. In another test, automatic repair of decompiled programs reached the exact output in 1.2 % of the cases. Both tests are about small native programs without a person helping.
 - Copying the idea of an algorithm needs only the explanation. So plan as if shipped logic can be read, and do not treat "the output is often wrong" as protection.
 - Agents that build whole games still produce recognizable mechanics without finished content (best score 41 % in a 2026 benchmark with Godot). Models change fast; check such figures again before you rely on them.
 - Models that generate game video imitate footage. They return no code, assets or project.
@@ -49,7 +49,7 @@ Four different results are often mixed up. Keep them apart when you judge a risk
 - A publisher accused a contractor of reusing its code for another client (lawsuit filed 2018; an allegation).
 - Two publishers sued over mobile games that resemble theirs (2020 and 2022; allegations). No stolen files were claimed.
 
-Three of five started with a build or an account that was handed out on purpose. That is why the order below puts access and content before code hardening.
+In several of these cases a demo, a sold game or a partner's access was the way in or is reported as such. The cases are picked by hand and prove no frequency. The order below is reasoning: what was never handed out cannot be copied.
 
 ## Order of work
 

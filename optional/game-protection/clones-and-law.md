@@ -20,7 +20,7 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 
 - A game with the same rules, own code and own art is usually legal. The EU court said the same about programs: rebuilding functions in own code does not infringe the copyright in the program (C-406/10).
 - A game that takes over many concrete design choices can go too far. US courts let such claims proceed (*Spry Fox v. Lolapps*) or granted them (*Tetris v. Xio*, both 2012). These are single district courts.
-- In the EU you cannot forbid lawful users to observe, study and test how your program works.
+- In the EU you cannot forbid lawful users to observe, study and test how your program works (Directive 2009/24/EC, Art. 5(3)). Decompiling is a separate matter with its own conditions (Art. 6).
 - **AI-made content:** the US Copyright Office says that prompts alone do not make a person the author. Keep sketches, layers and edits that show human work, or others may be free to copy the picture.
 - **Secrets need care to stay secrets.** Access limits and contracts are part of the legal protection. Contracts with US staff should contain the notice of 18 USC 1833(b).
 
@@ -52,7 +52,7 @@ Not legal advice. Law differs by country; each statement here names its own. **A
 | :--- | :--- |
 | Your files or pictures in a store | The store's own copyright form. US law fixes the contents (17 USC 512(c)(3)) |
 | Your name or icon imitated | Report under the store's rule on impersonation (Apple 4.1, Google Play's impersonation and spam rules), plus the trademark form if you have one |
-| Your code public on GitHub | GitHub's DMCA procedure. After a counter notice the content returns in 10 to 14 days unless you sue |
+| Your code public on GitHub | GitHub's DMCA procedure. In the US the content returns 10 to 14 business days after a counter notice unless you sue (17 USC 512(g)) |
 | Illegal content at a service in the EU | The notice procedure under the Digital Services Act: exact address and reasons |
 | Your repacked build | Store report, and close the server side for that build ([integrity](integrity.md)) |
 | Leaked secret or partner's breach | Lawyer first. Block access at once |

@@ -1,5 +1,5 @@
 // Reads the protection switches of a Unity project: `protection` in unity-perf.json at the project root.
-// Usage: node settings.cjs <project root>, prints the rules of the switches that are on. Read-only.
+// Usage: node settings.cjs "<project root>", prints the rules of the switches that are on. Read-only.
 // The switches are the `### name` headings of switches.md; everything missing, false or misspelled is off.
 const fs = require('fs');
 const path = require('path');
@@ -82,4 +82,12 @@ function sessionText(root) {
 
 module.exports = { allSwitches, readSwitches, sessionText };
 
-if (require.main === module) console.log(sessionText(process.argv[2] ?? process.cwd()) || 'No protection switch is on in this project.');
+if (require.main === module) {
+  const [root = process.cwd(), ...more] = process.argv.slice(2);
+  if (more.length || !fs.existsSync(path.join(root, 'Assets'))) {
+    // Never answer "no switch is on" for a wrong folder: a path with a space and no quotes would switch everything off unnoticed.
+    console.error('Usage: node settings.cjs "<project root>", the folder that contains Assets. Put a path with spaces in quotes.');
+    process.exit(1);
+  }
+  console.log(sessionText(root) || 'No protection switch is on in this project.');
+}

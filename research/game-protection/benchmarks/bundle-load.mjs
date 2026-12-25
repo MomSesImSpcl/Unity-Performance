@@ -8,7 +8,8 @@ const CASES = ['file', 'crc', 'sha256', 'memory', 'aes'];
 const [bundle, csv, ...players] = process.argv.slice(2);
 const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 for (const p of players) {
-  const [name, exe] = p.split('=');
+  const at = p.indexOf('=');
+  const [name, exe] = [p.slice(0, at), p.slice(at + 1)];
   const runs = Object.fromEntries(CASES.map(c => [c, []]));
   const once = c => {
     fs.rmSync(csv, { force: true });

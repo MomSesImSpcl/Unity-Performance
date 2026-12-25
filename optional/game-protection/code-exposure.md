@@ -8,8 +8,8 @@ Everything here is free for players: no extra checks, no online duty. Do it befo
 
 | Backend | What ships | For a reader | Notes |
 | :--- | :--- | :--- | :--- |
-| Mono (default where available) | Your assemblies as IL, with names of types, methods, fields and parameters | Easy: public tools show C# close to the original, without comments and names of local variables | Check every desktop profile; nobody chose this on purpose |
-| IL2CPP | Native code, plus a metadata file | Harder: function bodies are native. Names of types, methods, private fields, parameters and enum members, and all texts of the code, are readable in `global-metadata.dat` | The only backend on mobile, consoles and Web. Decompilers and language models work on native code too |
+| Mono (default where available) | Your assemblies as IL, with names of types, methods, fields and parameters | Easy: public tools show C# close to the original, without comments and names of local variables | Check every desktop and Android profile; nobody chose this on purpose |
+| IL2CPP | Native code, plus a metadata file | Harder: function bodies are native. Names of types, methods, private fields, parameters and enum members, and all texts of the code, are readable in `global-metadata.dat` | The only backend on iOS, consoles, Web and for Android ARM64; Android ARMv7 can still use Mono, and there Mono is the default. Decompilers and language models work on native code too |
 | CoreCLR (technical preview, desktop) | Assemblies in the folder `Managed` next to the program | Like Mono | Unity says not to use it for production |
 
 **Changing Mono to IL2CPP for protection** pays on desktop when the code has value, no C# mods are planned and the longer build is acceptable. It removes the readable assemblies. It does not hide names, texts, assets or numbers.
@@ -31,7 +31,7 @@ Burst code is native on every backend. The C# version of a job is in the assembl
 | Web *Debug Symbols* | Off, or keep the symbol file off the server | The visitor's browser receives everything the server offers |
 | Secrets, internal addresses, test accounts | Never in the client; see [server](server-side.md) and [studio access](studio-access.md) | A text search finds them on every backend |
 
-**Managed stripping** at a higher level ships less unused code. It renames nothing, and it keeps all members of `MonoBehaviour` and `ScriptableObject` classes, also unused debug methods. Test reflection after raising it; keep `link.xml` entries narrow.
+**Managed stripping** at a higher level ships less unused code. It renames nothing, and at every level it keeps each class of your assemblies that derives from `MonoBehaviour` or `ScriptableObject`, even when no scene or asset uses it, with its unused debug methods. Only a define constraint or `#if` takes an unreleased component out. Test reflection after raising it; keep `link.xml` entries narrow.
 
 **The path of the build folder** is in `GameAssembly.dll` or in the assemblies. Build in a folder without user, project or partner names.
 

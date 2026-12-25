@@ -25,7 +25,7 @@ The categories below "Only when the task is about them" in `knowledge/INDEX.md` 
 - **Switches:** `protection` in the project's `unity-perf.json`, one switch per method, grouped by category. `settings.cjs` reads them. Everything missing, false or misspelled is off. A method has its own switch when it has its own cost, risk or effect on players; harmless steps that belong together share one. Law, clone search, the choice of a playtest service and product comparison have none: they are decisions, nothing an agent applies while it writes code.
 - **One list:** the `### name` headings of `switches.md` are the switches, and the first paragraph of each is the rule that the session start gives.
 - **No binding tags:** the pages do not use the `[HARD RULE]` and `[DEFAULT]` tags. Reviews enforce those, and nothing here may be enforced.
-- **Removal:** delete `optional/game-protection/` and `skills/game-protection/`. Nothing else refers to them.
+- **Removal:** delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/` and `scripts/validate-game-protection.cjs`, and the line that runs it in `.github/workflows/validate.yml`. The session-start hook may stay: it is silent without the module.
 
 Rejected: a keyword hook that opens the module (this repository replaced its fixed word table by one search line in 2.22.0, because fixed words missed everyday wording and fired on unrelated requests), and `disable-model-invocation: true` in the skill (no cost in normal sessions, but a request in plain words would then not open it; see the open questions in [integration.md](integration.md)).
 

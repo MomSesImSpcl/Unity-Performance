@@ -58,15 +58,32 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - 15 rounds is the upper limit of the script: the last five rounds still differed by more than 5 % in at least one case.
 
 
-## Repeat tests 1 and 2
+## 3. Which cryptography calls work in a Player?
+
+**Question:** which calls for checking a signature and for encrypting files work at run time? All of them compile.
+
+**Method:** [CryptoCheck.cs](probe/CryptoCheck.cs) runs each call once with known data, also with changed data that must be refused. One Windows Player per backend, stripping High.
+
+| Call | IL2CPP | Mono | CoreCLR |
+| :--- | :--- | :--- | :--- |
+| `RSA.Create`, `ImportParameters`, `VerifyData` (SHA-256, PKCS #1) | works | works | works |
+| `RSA.ImportRSAPublicKey` | `PlatformNotSupportedException` | `PlatformNotSupportedException` | works |
+| `ECDsa.Create` with `SignData` and `VerifyData` | `NotImplementedException` | `NotImplementedException` | works |
+| `AesGcm` | `PlatformNotSupportedException` | `PlatformNotSupportedException` | works |
+| `Aes` (CBC, random IV), `HMACSHA256`, `CryptographicOperations.FixedTimeEquals` | works | works | works |
+
+Not run on other platforms. The same builds tested the content check: without a list it warns and writes what the build contains, and a clean build passes with exactly that list, a file name with `#` included.
+
+## Repeat the tests
 
 1. New Unity project with the packages Burst and Collections. Copy [probe](probe/) to `Assets/Probe`, move `Core.cs` into a folder of its own with an assembly definition `SecretCoreAssembly`, and add [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) to the `Editor` folder.
 2. Put a text file `internal_notes.json` with the text `STREAMING_NOTE_7738` into `Assets/StreamingAssets`. Create the folders `Assets/Art` and `Assets/Resources`.
-3. Set `PROBE_OUT` to an empty folder and `PROBE_CFGS` to the variants, for example `il-high:il2cpp:High:-,clr-min:coreclr:Minimal:-`, and start the Editor with `-batchmode -quit -executeMethod ProbeBuild.Run`. Flags after the third colon: `dev`, `lines`, `full`, `list`, `all`, `clean`, joined by `+`.
-4. In `markers.txt` replace `BUILD_FOLDER_NAME` by a part of your build path. Run `node scan.mjs <PROBE_OUT> probe/markers.txt`.
-5. Run `node bundle-load.mjs <PROBE_OUT>/bundle <csv file> IL2CPP=<player.exe> CoreCLR=<player.exe>` on a quiet machine.
+3. Set `PROBE_OUT` to an empty folder and `PROBE_CFGS` to the variants, for example `il-high:il2cpp:High:-,clr-min:coreclr:Minimal:-`, and start the Editor with `-batchmode -quit -executeMethod ProbeBuild.Run`. Flags after the third colon: `dev`, `lines`, `full`, `list`, `all`, `found`, `clean`, joined by `+`. Only in a throwaway project: the probe changes backend and stripping, and deletes `ProjectSettings/BuildContentAllowlist.txt` and the folders of earlier variants in `PROBE_OUT`.
+4. In `markers.txt` replace `BUILD_FOLDER_NAME` by a part of your build path. Run `node scan.mjs <PROBE_OUT> probe/markers.txt`. It finds only Windows and Linux builds; it skips macOS, Android and Web builds without a message.
+5. Start a Player with `-batchmode -nographics -crypto <result file>` for test 3.
+6. Run `node bundle-load.mjs <PROBE_OUT>/bundle <csv file> IL2CPP=<player.exe> CoreCLR=<player.exe>` on a quiet machine.
 
-## 3. Ready to run, not measured
+## 4. Ready to run, not measured
 
 | Question | Baseline and variants | Measure | Notes |
 | :--- | :--- | :--- | :--- |

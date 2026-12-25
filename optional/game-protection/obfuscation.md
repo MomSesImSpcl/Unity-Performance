@@ -21,9 +21,9 @@ Obfuscation makes shipped code harder to read. It does not remove the code, hide
 
 | Step | Effect on a reader | Cost and risk |
 | :--- | :--- | :--- |
-| Renaming types, methods, fields | Takes away the intent. Studies with language models: summaries drop to a line-by-line description, results on other code tasks also fall. The behavior stays readable | No run time cost. Breaks everything that looks a name up by text |
+| Renaming types, methods, fields | Takes away the intent. Studies with language models: summaries drop to a line-by-line description, results on other code tasks also fall. The behavior stays readable | No run time cost, says a vendor. Breaks everything that looks a name up by text |
 | Encrypting texts and constants | Removes the easy search for "Shop", "price", URLs | The key is in the build. Costs time where texts are used often |
-| Changing the control flow | More work for people and models. In one test all models failed on control flow plus instruction changes combined, while single weak steps did little | Slower code, larger build. Never on per-frame code |
+| Changing the control flow | More work for people and models. In one test with one C program (models of March 2025) all models failed on control flow plus instruction changes combined; replacing instructions alone also resisted well, false branches hardly | Slower code, larger build. Never on per-frame code |
 | Turning methods into a private virtual machine | Highest effort for a reader | Much slower. Only for rare, short, valuable methods |
 | Checks against tampering or debuggers | Aims at modification, not at reading | False alarms for players, accessibility tools, Proton, antivirus programs |
 

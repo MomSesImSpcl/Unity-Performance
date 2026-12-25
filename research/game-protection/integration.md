@@ -1,6 +1,6 @@
 # Joining the game protection module
 
-What existing files need so that the module fits in. **Step 1 is required for the switches**: without it Claude Code learns of a switch only when someone opens the skill. The module changes no existing file itself. The steps marked *tested* were tried on a copy of the repository on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
+What existing files need so that the module fits in. **Step 1 is required for the switches**: without it Claude Code learns of a switch only when someone opens the skill. The module changes no existing file itself. The steps fit the branch that regroups the knowledge into `knowledge/coding/`. The steps marked *tested* were tried on a copy of it on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
 
 New files: `optional/game-protection/`, `skills/game-protection/`, `scripts/validate-game-protection.cjs`, `research/game-protection/`.
 
@@ -8,7 +8,7 @@ New files: `optional/game-protection/`, `skills/game-protection/`, `scripts/vali
 
 A project with a switch that is on gets the rules of its switches at session start, 30 to 55 words per switch and about 100 words around them. A project without one gets nothing. A misspelled switch is reported in one line.
 
-In `hooks/session-start.cjs`, directly before `process.stdout.write(`:
+In `hooks/session-start.cjs`, directly before `text += writeRules(plugin);` (in a version without that line, before `process.stdout.write(`):
 
 ```js
   text += protectionText(root, plugin);
@@ -24,7 +24,7 @@ and above `projectProfile`:
  * @returns {string} The rules; `''` when no switch is on or the optional module was removed.
  */
 function protectionText(root, plugin) {
-  const settings = path.join(plugin, 'optional', 'game-protection', 'settings.cjs');
+  const settings = path.resolve(plugin, 'optional', 'game-protection', 'settings.cjs');
   if (!fs.existsSync(settings)) return '';
   const rules = require(settings).sessionText(root);
   return rules && `\n\n${rules}`;
@@ -58,7 +58,10 @@ It takes about 8 seconds. The search part is skipped where the knowledge-index p
 
 ## 5. README.md
 
-- "Four skills" and "The four skills share one knowledge tree": five skills; the fifth, `game-protection`, does not use the shared tree.
+- "The four skills share one knowledge tree. Claude opens the top index, the" becomes: "Four skills share one knowledge tree; the fifth, `game-protection`, is opt-in and does not use it. Claude opens the top index, the"
+- "The other three load when your request matches them (stutter, FPS, zero-GC, content or editor work and so on), and" becomes: "`unity-performance`, `csharp-zero-gc` and `unity-authoring` load when your request matches them (stutter, FPS, zero-GC, content or editor work and so on), `game-protection` only when you ask for protection, and"
+- List of calls below it: add `/unity-perf:game-protection`.
+- "Project settings (optional)": "Today it holds one setting, package-first development:" becomes: "Today it holds two settings, `protection` (see [Game protection](#game-protection-optional)) and package-first development:"
 - Table under "Skills", new last row:
 
 ```
@@ -106,9 +109,9 @@ never buys anything, creates accounts or accepts terms.
 In Codex, which runs no hooks of this plugin, also add this line to the project's `AGENTS.md`: "Protection switches are on in
 unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill."
 
-To remove the module, delete `optional/game-protection/` and
-`skills/game-protection/`. What is documented, measured, only claimed by a vendor or open:
-[research](research/game-protection/README.md).
+To remove the module, delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/` and
+`scripts/validate-game-protection.cjs`, and the line that runs it in `.github/workflows/validate.yml`. What is documented, measured, only
+claimed by a vendor or open: [research](research/game-protection/README.md).
 ```
 
 (In the README put the command and the JSON into code blocks.)
