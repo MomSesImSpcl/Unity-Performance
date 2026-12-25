@@ -8,7 +8,7 @@ Material behind the opt-in module in [optional/game-protection](../../optional/g
 | [sources.md](sources.md) | Every source with its status |
 | [findings/](findings/) | What the sources say, one file per topic, with evidence class |
 | [benchmarks/](benchmarks/README.md) | Own measurements and plans for more |
-| [integration.md](integration.md) | Changes that existing files need, and open questions |
+| [integration.md](integration.md) | Changes that existing files need, and decisions |
 
 ## Evidence
 
