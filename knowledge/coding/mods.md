@@ -33,7 +33,7 @@ static bool TryResolve(string root, string relative, out string full)   // root:
 }
 ```
 
-  `Path.Combine` drops the root when the second part is absolute, so the comparison afterwards is needed. Windows device names (`con`, `nul`) are refused by a list or avoided by a prefix of your own.
+  `Path.Combine` drops the root when the second part is absolute, so the comparison afterwards is needed. Windows device names (`con`, `nul`) and a dot at the end (`a.` opens `a`) are refused as well, or avoided by a prefix and extension of your own.
 - **Archives**: go through the entries yourself. Limits for the number of entries, the unpacked size of each and of all together, counted while writing, not read from the header. `ZipFile.ExtractToDirectory` refuses paths outside the target but knows no size limit. Unpack into an empty temporary folder, check, then rename.
 - **Images**: limit the file size, then read width and height from the header before decoding; a small file can claim 30,000 × 30,000 pixels. For PNG: the 8 signature bytes, then width and height as big-endian `int` at bytes 16 and 20. `Texture2D.LoadImage` changes the size and format of the texture to whatever the file says. Check the result, compress it, and destroy it when unused.
 - **AssetBundles**: contain no code, but can refer to scripts the game has: a prefab may carry any of your `MonoBehaviour`s with any values. For untrusted sources prefer your own level format. If bundles are used: load, go through all components and accept only a list of allowed types, before anything is instantiated.
