@@ -6,7 +6,7 @@ For code that works on contacts themselves. Ordinary hits and triggers: [physics
 
 For bulk or Jobs processing prefer contact arrays (`Physics.ContactEvent`: contiguous contact data; collisions only, no triggers). They beat callbacks only with `Physics.invokeCollisionCallbacks = false`, a global switch that stops every `OnCollision*` message; with the default both paths run and you pay for both. Per contact pair above no reporting (PhysX, Mono and IL2CPP release players, one Windows x64 desktop): `ContactEvent` with callbacks off about 0.4-0.6 µs, callbacks with reuse 0.6-2 µs, without reuse 3-5 µs.
 
-- **Which colliders are reported**: only those with `Collider.providesContacts = true` or with a script on them or their Rigidbody that has `OnCollisionStay`; with only `OnCollisionEnter` or `OnCollisionExit`, stay contacts are missing. Set this up before the bodies touch: added to bodies that already rested on the ground, it reported nothing in our test, without an error.
+- **Which colliders are reported**: only those with `Collider.providesContacts = true` or with a script on them or their Rigidbody that has `OnCollisionStay`; with only `OnCollisionEnter` or `OnCollisionExit`, stay contacts are missing. Set this up before the bodies touch: added to bodies that already rested on the ground, it reported nothing in our test.
 - **How long the data is valid**: for code in the callback only during the callback. A job scheduled in the callback may read the array until the next simulation step: complete it at the start of the next `FixedUpdate`, not in the callback.
 
 ## Conveyors and one-way walls: contact modification

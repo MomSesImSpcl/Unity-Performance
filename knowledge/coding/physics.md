@@ -25,7 +25,7 @@ Overlap queries and an own loop over positions were not timed against each other
 - **Kinematic Rigidbody** (platforms, doors, anything a script moves): in FixedUpdate with `Rigidbody.Move(position, rotation)`, which follows the body's interpolation setting; setting `Rigidbody.position` / `rotation` teleports it, and never write `transform.position`. When position and rotation both change, one `Move` took about half the script time of `MovePosition` plus `MoveRotation` on 1,000 kinematic bodies ([numbers](../../numbers/physics.md#moving-kinematic-bodies)).
 - **Dynamic Rigidbody**: move it in FixedUpdate with `AddForce` and `AddTorque`; set `linearVelocity` only for a sudden change such as a jump, not every physics step. Never write its `transform.position` either.
 - A CharacterController collides only when moved with `CharacterController.Move`.
-- **A static collider (no Rigidbody) that moves**: moved occasionally: accumulate the changes and sync once before the physics step (write the Transform once: that step takes it over, and only a query before it needs `Physics.SyncTransforms()`); moved often: add a kinematic Rigidbody and move it with `Rigidbody.Move`. Do not add a Rigidbody for an occasional move when the object needs no simulation.
+- **A static collider (no Rigidbody) that moves**: moved occasionally: accumulate the changes and sync once before the physics step; moved often: add a kinematic Rigidbody and move it with `Rigidbody.Move`. Do not add a Rigidbody for an occasional move when the object needs no simulation.
 - **2D**: move the Rigidbody 2D (kinematic: `Rigidbody2D.MovePosition` in FixedUpdate, or `MovePositionAndRotation` when both change), never an attached Collider 2D through its Transform or offset ([2D bodies](physics-2d.md#bodies-and-moving-colliders)).
 
 ### Fast bodies that tunnel through walls
@@ -50,7 +50,7 @@ Overlap queries and an own loop over positions were not timed against each other
 ## Colliders
 
 - **Dynamic objects**: no MeshCollider; compose Box/Capsule/Sphere instead. Convex MeshColliders are expensive too, and a non-convex one cannot sit on a non-kinematic Rigidbody ([collider choice](colliders.md#which-shape)).
-- **A MeshCollider for a mesh built at runtime** cooks the mesh on the main thread when it is added. Call `Physics.BakeMesh` first, ideally in a job, with the collider's cooking options, and leave the mesh unchanged afterwards, or it is cooked again without a message: [runtime meshes](colliders.md#meshcollider-for-a-mesh-built-at-runtime).
+- **A MeshCollider for a mesh built at runtime** cooks the mesh on the main thread when it is added. Call `Physics.BakeMesh` first, ideally in a job, with the collider's cooking options, and leave the mesh unchanged afterwards, or it is cooked again: [runtime meshes](colliders.md#meshcollider-for-a-mesh-built-at-runtime).
 
 ## 2D games
 
