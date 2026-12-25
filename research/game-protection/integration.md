@@ -144,7 +144,20 @@ There is no separate build: Codex reads the same folders through `.codex-plugin/
   real sessions.
 ```
 
-## 9. Open questions for the maintainer
+## 9. Border to general security and anti-cheat
+
+General security work (checks of remote calls, inventory, economy, save validation, mods as an attack) belongs to the normal, automatically applied knowledge, not here. This module keeps copying, repackaging, cloning, leaks and private symbols. Topics that touch both sides:
+
+| Page here | Stays here | Belongs to general security |
+| :--- | :--- | :--- |
+| `server-side.md` | Which logic and data stay off the device so that nobody can copy them; no server code in the client build | Checking requests, rates, money, items, scores |
+| `integrity.md` | Signing, store DRM, repackaged apps, ownership | Changed clients and cheating; Play Integrity and App Attest as a signal against cheating |
+| `modding.md` | Border between public API and protected core, what a mod kit may contain | Isolation and checks of foreign mods |
+| `studio-access.md`, `code-exposure.md` | Repositories, symbols, no secrets in a build as a leak | Handling of tokens and accounts at run time |
+
+When both exist, general rules must not link into this module: a link would lead normal work here. The other direction is fine.
+
+## 10. Open questions for the maintainer
 
 1. **May the skill's description stay in every session?** It is the only text of the module that agents see in normal work (one entry in the skill list). It lets an agent find the module when the user asks for protection in own words. The alternative, `disable-model-invocation: true`, removes it completely for Claude Code; the user must then type the skill's name, and the validator needs the wider pattern of step 1. Recommendation: keep the description as long as the activation tests stay clean.
 2. **Block editing tools in advisory and audit (step 1)?** Recommended. It costs one line and a wider pattern in the validator.
