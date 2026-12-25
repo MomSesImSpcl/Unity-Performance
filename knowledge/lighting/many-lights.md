@@ -2,7 +2,7 @@
 
 Unity 6.7 / URP 17.7. Open for "how many realtime lights or shadow-casting lights can I have" on a phone or PC, when adding point lights kills the fps, and for a level with 50 or 300 lamps, torches or headlights. First try shorter ranges and shadows only where they show: [what to change first](lighting-profiling.md). Limits per camera: [light cost](light-assignment.md).
 
-**There is no safe number for every device.** On the test PC (GTX 1080 Ti, 4K) the whole GPU frame took 1.7 ms with 225 lights of 8 m range without shadows, and 0.6 ms with none. Shadows cost more than light: give them their own, much smaller budget, and count a point light as 6 shadow maps, a spot as 1.
+**There is no safe number for every device.** On the test PC (GTX 1080 Ti, 1920×1080) the whole GPU frame took 1.7 ms with 225 lights of 8 m range without shadows, and 0.6 ms with none. Shadows cost more than light: give them their own, much smaller budget, and count a point light as 6 shadow maps, a spot as 1.
 
 | Scene | Keep realtime | Replace |
 | --- | --- | --- |

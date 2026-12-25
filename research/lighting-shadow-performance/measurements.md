@@ -6,7 +6,7 @@ Timing: `FrameTimingManager` in a visible player window with VSync off, medians 
 
 ## Single settings
 
-Development player, CoreCLR, 3840×2160, two rounds. GPU time unless noted. CPU times scatter by up to 30 %.
+Development player, CoreCLR, 1920×1080, two rounds. GPU time unless noted. CPU times scatter by up to 30 %.
 
 | Setting | Result |
 | --- | --- |

@@ -19,7 +19,7 @@ Unity 6.7 / URP 17.7. Open when the game lags or the frame rate (fps) drops beca
 
 Little effect in the test: shadow map 8192 → 1024 (−0.08 ms). Slower: the Screen Space Shadows feature (+0.24 ms), it still draws the shadow map.
 
-Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; single settings at 3840×2160, whole scenes at 1920×1080. Not measured on phones. Use the direction, not the numbers ([conditions](../../research/lighting-shadow-performance/measurements.md)).
+Test: 6000.7.1f1, D3D12, GTX 1080 Ti, i7-5930K; 1920×1080. Not measured on phones. Use the direction, not the numbers ([conditions](../../research/lighting-shadow-performance/measurements.md)).
 
 **Other symptoms**: [CPU light setup](light-assignment.md), [reflection spikes](reflection-performance.md), [probe and APV spikes](probe-performance.md), [lightmap memory](lightmap-memory.md), [2D lights](../2d/2d-lights-profiling.md), [own shadows and contact shadows](custom-shadows.md).
 

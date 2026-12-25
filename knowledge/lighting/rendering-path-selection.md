@@ -20,7 +20,7 @@ If Deferred is not possible, URP silently uses Forward instead, Deferred+ become
 
 **Keep Main Light and Additional Lights on Per Pixel in every path.** Disabled turns lights off and Per Vertex turns the shadows of additional lights off, in Forward+ too.
 
-Measured (GPU ms, 3840×2160, GTX 1080 Ti, D3D12, [conditions](../../research/lighting-shadow-performance/measurements.md)):
+Measured (GPU ms, 1920×1080, GTX 1080 Ti, D3D12, [conditions](../../research/lighting-shadow-performance/measurements.md)):
 
 | | Forward | Forward+ | Deferred | Deferred+ |
 | --- | --- | --- | --- | --- |
