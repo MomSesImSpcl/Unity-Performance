@@ -161,6 +161,13 @@ async function checkHooks() {
     fs.rmSync(cwd, { recursive: true, force: true });
     check(`hooks with ${name}: silent about protection`, !hits.length && spoke > NORMAL.length, hits.length ? hits.join('; ') : `${spoke} outputs read`);
   }
+  // Once the session-start hook has its protection line: it speaks for a project that is switched on, and only there.
+  if (/game-protection/.test(read('hooks/session-start.cjs'))) {
+    const cwd = project(setting({ mode: 'audit', domains: ['code'] }));
+    const { out } = await node('hooks/session-start.cjs', ROOT, JSON.stringify({ session_id: `${session}-on`, cwd, source: 'startup' }));
+    fs.rmSync(cwd, { recursive: true, force: true });
+    check('session start names the mode and domains of a project that is switched on', /mode audit, domains code\b/.test(out));
+  }
   for (const f of fs.readdirSync(os.tmpdir())) if (f.includes(session)) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
 }
 
