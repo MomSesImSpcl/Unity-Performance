@@ -39,7 +39,7 @@ One pick per job; others only under a stated condition. Unless an entry says oth
 
 ### Serialization
 
-- **Binary** (saves, networking, config tables): **MemoryPack** on every backend; on the hottest paths a hand-written reader and writer (1.2-1.8x faster on IL2CPP Master). **JSON**, off hot paths only: System.Text.Json, which ships with Unity from 6.5 on, with a `[JsonSerializable]` generated context for every serialized type: without one IL2CPP builds silently write `{}` from Medium stripping. **YAML**, off hot paths only: VYaml. FlatSharp and protobuf-net only where the other side dictates the format. All conditions: [bytes, messages and files](bytes-files.md#which-format-or-serializer), [MemoryPack's limits](data-libraries.md#memorypack).
+- **Binary** (own saves, config tables, messages from your own server): **MemoryPack** on every backend; on the hottest paths, and for messages from other players, a hand-written reader and writer (1.2-1.8x faster on IL2CPP Master). For foreign data that is not hot also MessagePack for C# v4 ([why](outside-data.md#serializers)). **JSON**, off hot paths only: System.Text.Json, which ships with Unity from 6.5 on, with a `[JsonSerializable]` generated context for every serialized type: without one IL2CPP builds silently write `{}` from Medium stripping. **YAML**, off hot paths only: VYaml. FlatSharp and protobuf-net only where the other side dictates the format. All conditions: [bytes, messages and files](bytes-files.md#which-format-or-serializer), [MemoryPack's limits](data-libraries.md#memorypack).
 
 ### Queries and numbers
 
@@ -59,7 +59,7 @@ One pick per job; others only under a stated condition. Unless an entry says oth
 ## Combinations by kind of project
 
 - **Ordinary mobile game** (0 B per frame on hot paths): UniTask + UnityEngine.Pool + ArrayPool, text through TMP `SetText` (a hand span writer on hot labels). Hand-converting hot-path LINQ into for loops is enough; where a query must stay readable, LinqGen. Keep per-frame main-thread buffers in a resident buffer or a hand pool: `ArrayPool<T>.Shared`, and ZString's default builder that rents from it, re-allocate after every GC on Mono ([limits](garbage.md#arraypooltshared)).
-- **Logic-heavy or lockstep game** (the logic frame allocates nothing at all): UniTask, UnityEngine.Pool and ArrayPool as above + MemoryPack (frame command and snapshot serialization) + an SoA / NativeCollections skeleton ([frame data](lookups.md#handles-double-buffers-and-reused-containers)); no third-party black boxes at all inside the logic frame.
+- **Logic-heavy or lockstep game** (the logic frame allocates nothing at all): UniTask, UnityEngine.Pool and ArrayPool as above + MemoryPack (own snapshots; commands of other players through a hand-written reader) + an SoA / NativeCollections skeleton ([frame data](lookups.md#handles-double-buffers-and-reused-containers)); no third-party black boxes at all inside the logic frame.
 - **UI / cinematics-heavy**: add PrimeTween for tweens and a hand easing loop for many simple tweens on hot paths ([tweens](tweens.md)); write text with TMP `SetText(format, …)` or a hand span writer into `SetText(ReadOnlySpan<char>)`, never through ZString or `string.Format` first.
 - **Existing UniRx codebase**: while migrating to R3, take the opportunity to convert high-frequency streams to the bare events in [timers and events](timers-events.md#events) — reactive sugar doesn't belong on hot paths.
 

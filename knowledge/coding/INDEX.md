@@ -5,7 +5,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | You write | Read first |
 | --- | --- |
 | any new or changed class, component, struct, interface, event or method: structure, names, XML docs | [new-class](new-class.md) |
-| a choice between several ways to build something: singleton, reference or ScriptableObject; event or call; inheritance or components; one scene or several; Addressables; Entities; MVP. When to decide and when to ask first | [architecture](architecture.md) |
+| a choice between several ways to build something: singleton, reference or ScriptableObject; event or call; inheritance or components; one scene or several; Addressables; Entities; MVP; a dependency injection container, async or reactive library; save format; networking model. When to decide and when to ask first | [architecture](architecture.md) |
 | a new project, folder, assembly definition (`.asmdef`), test assembly, scene, prefab, package or asset loaded at runtime; moved or renamed files | [project-structure](project-structure.md) |
 | a system of several classes, or systems that talk to each other: dependencies, events, interfaces, variants of one thing, state machine | [systems](systems.md) |
 | nearly every `MonoBehaviour`: `Awake` to `OnDestroy`, subscriptions, null checks on Unity objects, callbacks and timeouts that can outlive their object | [lifecycle](lifecycle.md) |
@@ -25,7 +25,10 @@ Read the matching page before you write the code, not after. Several can match. 
 | NPCs, enemies or units that walk on a NavMesh | [navmesh](navmesh.md) |
 | text made at run time: score, timer and damage labels, building, comparing or parsing strings | [text](text.md) |
 | code that runs per frame, per object or per event and must not create garbage: boxing, lambdas, LINQ, `foreach`, temporary lists and buffers | [garbage](garbage.md) |
-| network messages, save files, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md) |
+| anything a player triggers in multiplayer: RPC, command, network message handler, pick up, use, shoot, move, chat | [player-requests](player-requests.md) |
+| items or currency that are gained, spent, moved or traded: inventory, shop, crafting, trading, dropping, mail | [items-currency](items-currency.md) |
+| rewards, waiting times and chance: daily login, cooldowns over sessions, offline earnings, quests, leaderboard, season, loot, dealing cards | [rewards-time](rewards-time.md) |
+| network messages, save files, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md); if somebody else wrote the data or can change it (other players, shared files, downloads, a web API) also [outside-data](outside-data.md) |
 | any user interface: HUD, menu, bars, inventory, shop, chat, popup, name tag (uGUI, UI Toolkit, TextMeshPro) | [ui](ui.md) |
 
 Only when the task is about it:
@@ -35,6 +38,9 @@ Only when the task is about it:
 | code for the Entities package, or the decision for or against ECS / DOTS | [ecs](ecs.md) |
 | reflection, `Activator.CreateInstance`, code or generic types created at run time, `[Preserve]`, `link.xml`, native code that calls C#: what IL2CPP, CoreCLR and stripping allow | [build-runtime](build-runtime.md) |
 | code with a third-party library, before you add one or choose between several | [libraries](libraries.md) |
+| mods, Steam Workshop, custom levels, images or archives from players, uploads | [mods](mods.md) |
+| login, accounts, tokens, a web API or cloud function, admin commands, debug menu or developer console | [accounts-api](accounts-api.md) |
+| the plan of a multiplayer game, online economy or persistent world: who owns which state, server, host or client | [who-decides](who-decides.md) |
 | no new code: a review of existing code or a pull request, or a clean-up | [review](review.md) |
 | code for networking, animation, cameras and rendering, lighting, shaders, particles, 2D, audio, video or one target platform | the matching category in the [knowledge index](../INDEX.md) |
 
@@ -43,6 +49,12 @@ Only when the task is about it:
 The pages above link to these. Open one directly when the code is only about its case.
 
 - options of assembly definitions, splitting a project into assemblies, client and server assemblies, an own package (`package.json`): [assemblies-packages](assemblies-packages.md)
+- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet, Fusion: [netcode-permissions](netcode-permissions.md)
+- movement, shots, hits and abilities over the network, lag compensation, enemies behind walls: [movement-hits](movement-hits.md)
+- items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
+- purchases with real money, receipts, refunds: [purchases](purchases.md)
+- running dedicated servers: containers, secrets, deployment: [server-hosting](server-hosting.md)
+- cheat detection, anti-cheat products, bans; only when asked for: [cheat-detection](cheat-detection.md)
 - the engine's batch jobs: many raycasts, overlap checks, path queries, moved Transforms, generated meshes: [jobs-engine-apis](jobs-engine-apis.md)
 - long work spread over frames, `Task.Run`, `Awaitable` background work: [main-thread-slicing](main-thread-slicing.md)
 - counters or sums written by several threads: [false-sharing](false-sharing.md)

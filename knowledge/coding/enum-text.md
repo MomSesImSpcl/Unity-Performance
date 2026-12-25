@@ -2,7 +2,7 @@
 
 For enums converted to or from text more than once in a while. Conversions that run once (load, tooling) need none of this.
 
-- **Keep `Enum.ToString`, `Enum.IsDefined` and `Enum.TryParse` out of per-frame code.** They allocate and cost hundreds of ns per call, against 1.4-32 ns and 0 B for a `switch` returning literals, a range test or a string `switch` ([numbers](../../numbers/text.md#enum-text)). `Enum.TryParse` also throws and catches internally for inputs such as `"-Foo"`.
+- **Keep `Enum.ToString`, `Enum.IsDefined` and `Enum.TryParse` out of per-frame code.** They allocate and cost hundreds of ns per call on Mono and IL2CPP (`IsDefined` 15 ns on CoreCLR, still with garbage), against 1.4-32 ns and 0 B for a `switch` returning literals, a range test or a string `switch` ([numbers](../../numbers/text.md#enum-text)). `Enum.TryParse` also throws and catches internally for inputs such as `"-Foo"`.
 - **Where a `switch` is impractical**, fill a `Dictionary<string, TEnum>` at load, with the default comparer, which is ordinal already ([keys](lookups.md#keys)).
 - **Burst** cannot call `Enum` methods.
 

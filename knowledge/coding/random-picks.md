@@ -1,6 +1,6 @@
 # Weighted random picks: loot tables, spawn tables, card draws, chances
 
-For code that picks one of several entries by weight. Figures from Windows x64 players on one desktop CPU; changing weights measured in Unity 6.6, fixed weights in 6000.7.1f1 ([numbers](../../numbers/lookups.md#weighted-random-picks)).
+For code that picks one of several entries by weight. Where the result has value for other players (loot, card draws, paid packs) the server rolls, with another generator: [random results](rewards-time.md#random-results). Figures from Windows x64 players on one desktop CPU; changing weights measured in Unity 6.6, fixed weights in 6000.7.1f1 ([numbers](../../numbers/lookups.md#weighted-random-picks)).
 
 ## Fixed weights
 

@@ -5,7 +5,7 @@ Read this whole page before you write the code. It applies to code that receives
 ## Which format or serializer
 
 - **Hot paths** (messages, snapshots, everything that runs every frame): a hand-written reader and writer over spans, as in the sections below: 0 B, and 1.2-1.8x faster than MemoryPack on IL2CPP Master ([numbers](../../numbers/bytes-files.md#hand-written-code-and-memorypack)). On Mono, for a message of 64 entities, a hand writer with `BinaryPrimitives` took about 1.2x as long as MemoryPack and a hand reader about the same time; whole arrays were still faster by hand.
-- **Binary data elsewhere** (save files, config, rare messages): MemoryPack, the fastest library both ways on Mono, IL2CPP and CoreCLR. The payoff is largest when both ends are C#. Write into an `IBufferWriter<byte>` (0 B) and read into existing objects.
+- **Binary data elsewhere** (own save files, config, rare messages from your own server): MemoryPack, the fastest library both ways on Mono, IL2CPP and CoreCLR. **Only for data you trust**, as its authors state: for messages from other players and files that players exchange, use a hand-written reader with checks or MessagePack for C# v4 ([data from outside](outside-data.md#serializers)). The payoff is largest when both ends are C#. Write into an `IBufferWriter<byte>` (0 B) and read into existing objects.
   - Its binaries are portable only for structs with a fixed layout: Unity lays out `LayoutKind.Auto` structs (`DateTimeOffset`, `ValueTuple`) differently from CoreCLR (a .NET server, for example).
   - Design for later versions first: which fields can be added or removed is set by its version tolerance rules, see its docs. Other limits: [MemoryPack](data-libraries.md#memorypack).
 - Config tables use a binary format decoded once at load into struct arrays.
@@ -22,11 +22,11 @@ Read this whole page before you write the code. It applies to code that receives
 // Reinterpreting bulk data (network packet → struct array), zero copy:
 ReadOnlySpan<Quote> quotes = MemoryMarshal.Cast<byte, Quote>(packetBytes);
 // Cast throws if either type is or contains a reference, and silently drops a tail shorter than one Quote: check that
-// packetBytes.Length is a whole number of Quotes first.
+// packetBytes.Length is a whole number of Quotes first, and not more of them than your own limit.
 // Never read a bool field of Quote: validate the raw byte first (raw != 0, or reject anything but 0 and 1).
 ```
 
-- **Validate on the byte**: range-check enum fields and check lengths against the buffer after the read; turn a `bool` byte into a `bool` yourself (`raw != 0`, or reject anything but 0 and 1) and never read the `bool` field of a struct mapped onto untrusted bytes. Such a `bool` with the byte value 2 is true in one place and false or unequal to `true` in another, depending on the backend ([numbers](../../numbers/bytes-files.md#a-bool-with-another-byte-value)).
+- **Validate on the byte** (all checks for foreign data, with a reader that cannot run past the end: [data from outside](outside-data.md)): range-check enum fields and check lengths against the buffer after the read; turn a `bool` byte into a `bool` yourself (`raw != 0`, or reject anything but 0 and 1) and never read the `bool` field of a struct mapped onto untrusted bytes. Such a `bool` with the byte value 2 is true in one place and false or unequal to `true` in another, depending on the backend ([numbers](../../numbers/bytes-files.md#a-bool-with-another-byte-value)).
 - **Mono hot loops**: `BinaryPrimitives` and `MemoryMarshal.Read` are fine for IL2CPP-only and cold code. On Mono each such read takes at least 16x as long as `Unsafe.As<byte, int>` ([numbers](../../numbers/bytes-files.md#reading-one-value)): in Mono hot loops read typed through `Unsafe.As` after one bounds check per record, or through a `fixed` pointer (needs [`unsafe`](unsafe.md)). On IL2CPP the pointer was the fastest form too (2.7x faster than `BinaryPrimitives`).
 - **`decimal`**: read with the constructor `decimal(int lo, int mid, int hi, bool isNegative, byte scale)`.
 - **Numbers written as text**: parse on the slice, without a substring, and with `CultureInfo.InvariantCulture`; from UTF-8 bytes `Utf8Parser.TryParse` ([example](spans.md#parse-and-format)). `float` and `double` text is not parsed exactly on Mono and IL2CPP: [float and double text](float-text.md).

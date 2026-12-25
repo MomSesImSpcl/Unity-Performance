@@ -458,6 +458,10 @@ node scripts/validate-skills.cjs
 
 CI (`.github/workflows/validate.yml`) runs the same check on every pull request.
 
+After changes to the pages on requests, items, rewards or outside data, also run
+`node scripts/check-security-activation.cjs`: search and table must lead to them, and
+unrelated tasks must stay light. It needs the knowledge-index plugin, so CI skips it.
+
 The helper index is built from `tools/helper-index/src/` into `dist/` (the
 bundle plus the tree-sitter WASM runtime and C# grammar). Plugins have no install
 step, so `dist/` is committed; rebuild and test it after changing the source:

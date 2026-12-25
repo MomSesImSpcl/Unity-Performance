@@ -11,7 +11,7 @@ Open only when the project uses Netcode for GameObjects. The library-agnostic ru
 
 - **`NetworkVariable<T>`** for continuous state; by default only the server writes it, clients read. Subscribe `OnValueChanged` in `OnNetworkSpawn` and unsubscribe in `OnNetworkDespawn`.
 - **`NetworkList<T>`** for collections such as a player inventory; RPCs announce the pick-up/use events.
-- **RPCs**: `[Rpc(SendTo.Server)]` for client-to-server requests; the method name must end in `Rpc` (e.g. `UseItemRpc`). `[ServerRpc]`/`[ClientRpc]` are the legacy syntax; don't use them in new code. The server validates every RPC argument before writing state ([authority](authority-topology.md)).
+- **RPCs**: `[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]` for client-to-server requests about the caller's own object. **Always state `InvokePermission`**: the default of `[Rpc]` lets every client call the method on every object, unlike the old `[ServerRpc]`; messages of the server to clients need `RpcInvokePermission.Server`. It exists since NGO 2.7; before that compare the sender with `OwnerClientId` in the method ([permissions](../coding/netcode-permissions.md)). The method name must end in `Rpc` (e.g. `UseItemRpc`). `[ServerRpc]`/`[ClientRpc]` are the legacy syntax; don't use them in new code. The server validates every RPC argument before writing state ([authority](authority-topology.md)).
 
 ### NetworkTransform
 

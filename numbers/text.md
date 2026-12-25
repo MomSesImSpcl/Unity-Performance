@@ -34,5 +34,5 @@ Rule: [float and double text](../knowledge/coding/float-text.md).
 
 Rule: [enum text](../knowledge/coding/enum-text.md).
 
-- For an 8-member enum in Windows x64 players (Mono / IL2CPP): `ToString` 639 / 457 ns and 63 / 32 B per call, `IsDefined` 752 / 789 ns and 64 B, `TryParse` 841 / 535 ns and 111 / 112 B, against 1.4-32 ns and 0 B for a `switch` returning literals, a range test or a string `switch`.
+- For an 8-member enum in Windows x64 players (Mono / IL2CPP): `ToString` 639 / 457 ns and 63 / 32 B per call, `IsDefined` 752 / 789 ns and 64 B (CoreCLR player, another enum: 15 ns, with garbage), `TryParse` 841 / 535 ns and 111 / 112 B, against 1.4-32 ns and 0 B for a `switch` returning literals, a range test or a string `switch`.
 - The generated methods cost 0 B in Windows x64 players (Mono / IL2CPP): `ToStringFast` 4.3 / 3.3 ns against 3.5 / 3.3 ns for a hand `switch`, `IsDefined` 1.4-1.9x a range test, `TryParse(string)` 2.1x / 3.6x a hand string `switch` (it compares member names one by one) and 12-24x faster than `Enum.TryParse`.

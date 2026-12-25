@@ -27,6 +27,20 @@ The rules behind these questions: [who may reference whom](systems.md#dependenci
 - Is the event publishing a *fact* or a *command*? ([event or direct call](systems.md#direct-call-event-or-mediator))
 - Are there any new `Instance` calls or new globally mutable state?
 
+## Requests from players and data from outside
+
+Only when the change touches network messages, items, rewards, foreign files, mods, accounts or a web API. The rules behind them: [requests](player-requests.md), [items](items-currency.md), [rewards](rewards-time.md), [data from outside](outside-data.md), [accounts](accounts-api.md).
+
+1. Does the sender come from the connection, and does every RPC state who may call it?
+2. Is each value checked before it is used (count before allocation, index, enum, NaN)? Did the change remove or move a check?
+3. Is there an `await`, an event or a second method between the check and the change?
+4. What happens when the same request arrives twice, or at the same time?
+5. Does a client get something it may not know (hidden enemies, hands, seeds, others' data)?
+6. Is price, reward, damage or time taken from the message?
+7. Is a secret, a test account or a debug command in the build?
+
+A refactoring or optimization of such code keeps every check; the tests with damaged and repeated input run before and after it.
+
 ## uGUI screens
 
 For a review of screens on a `Canvas`. The rules behind them: [uGUI](ugui.md). For UI Toolkit screens check against the [UI Toolkit](ui-toolkit.md) page; of these points number 5 holds there too, and number 6 without `SetText`.

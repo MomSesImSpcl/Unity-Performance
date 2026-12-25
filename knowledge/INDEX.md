@@ -2,7 +2,7 @@
 
 Open the matching category index, then only the topics you need; never load whole folders. Topics are binding: a [HARD RULE] violation fails review; a [DEFAULT] applies unless the project has its own convention, which wins.
 
-- [coding](coding/INDEX.md): everything you write in C#, by what you write: classes, systems and architecture, lifecycle, events, loops, data structures, text, garbage, files, physics, UI, Burst, jobs, SIMD, ECS, IL2CPP, libraries, code review
+- [coding](coding/INDEX.md): everything you write in C#, by what you write: classes, systems and architecture, lifecycle, events, loops, data structures, text, garbage, files, physics, UI, Burst, jobs, SIMD, ECS, IL2CPP, libraries, code review, requests from players, items and rewards, mods, accounts
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
 - [lighting](lighting/INDEX.md): paths, lights, shadows, GI/lightmap cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, trails
