@@ -2,15 +2,16 @@
 
 Open the matching category index, then only the topics you need; never load whole folders. Topics are binding: a [HARD RULE] violation fails review; a [DEFAULT] applies unless the project has its own convention, which wins.
 
+- [coding](coding/INDEX.md): while you write C#, by what you write: heavy calculations (Burst, jobs, SIMD)
 - [csharp-rules](csharp-rules/INDEX.md): write-time hard rules, XML docs, static reset
 - [gc-allocation](gc-allocation/INDEX.md): allocation sources and fixes, coroutines, GC modes
 - [zero-gc](zero-gc/INDEX.md): tiers, zero-alloc patterns, guardrails
 - [algorithms](algorithms/INDEX.md): complexity, data structures, anti-patterns A1–A12
 - [unity-api](unity-api/INDEX.md): anti-patterns B1–B24, update loop, scenes, serialization, time
-- [memory-layout](memory-layout/INDEX.md): memory cost, struct layout, SoA, false sharing
+- [memory-layout](memory-layout/INDEX.md): memory cost, struct layout, SoA
 - [compiler-runtime](compiler-runtime/INDEX.md): optimization ladder, IL2CPP, generics, unsafe, AOT
-- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, SIMD, concurrency, async, parsing
-- [jobs-burst-dots](jobs-burst-dots/INDEX.md): Job System, Burst, ECS, scheduling
+- [span-simd-concurrency](span-simd-concurrency/INDEX.md): Span, concurrency, async, parsing
+- [jobs-burst-dots](jobs-burst-dots/INDEX.md): ECS, Burst targets and build settings
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
 - [lighting](lighting/INDEX.md): paths, lights, shadows, GI/lightmap cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, trails

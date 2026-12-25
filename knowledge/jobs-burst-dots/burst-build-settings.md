@@ -1,6 +1,6 @@
 ## Burst build settings: Inspector, safety checks, OptimizeFor, debug mode
 
-Settings that change which Burst code runs and how fast. Burst 2.0.0 (built into Unity 6.6), Windows x64, i7-5930K (AVX2 target). Overview: [the Burst compiler](burst.md).
+Settings that change which Burst code runs and how fast. Burst 2.0.0 (built into Unity 6.6), Windows x64, i7-5930K (AVX2 target). Overview: [the Burst compiler](../coding/burst-compiler.md).
 
 - Debugging: Jobs > Burst > Inspector shows the generated assembly; read it with Burst safety checks off. With them On (the Editor default) `NativeArray` and `NativeList.AsArray()` loops compile to scalar code with per-element checks while `UnsafeList` and `FixedList` loops keep their vector code, so the Inspector understates what players (checks off) get. Timed on 4,096-`int` loops, checks on made an Editor `NativeArray` sum 6.8x and a store loop 20x slower, `NativeList` and `UnsafeList` loops unchanged; with checks off the Editor `NativeArray` sum still ran 1.5x slower than in Mono and IL2CPP Master release players. So time Burst jobs with checks off too, and confirm in a player.
 - `[BurstCompile(CompileSynchronously = true)]` matters only in the Editor, where Play mode compiles Burst asynchronously and runs the managed version until compilation finishes; the flag makes the first call wait for Burst instead. Players load Burst code compiled ahead of time into one native library, so it has no effect there.

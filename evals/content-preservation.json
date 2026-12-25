@@ -1644,5 +1644,32 @@
    "9f6b83a556baaf66",
    "6d79dc9144fa8182"
   ]
+ },
+ "changed": {
+  "dc2a783df61a99e5": "knowledge/coding/burst-jobs.md",
+  "88f6c65501134979": "knowledge/coding/burst-jobs.md",
+  "9692e8bb374b3279": "knowledge/coding/burst-jobs.md",
+  "52e4a13d1f860ee8": "knowledge/coding/burst-jobs.md",
+  "cea1c390dda27809": "knowledge/coding/burst-jobs.md",
+  "6ec6e4a1cbaca5cd": "knowledge/coding/jobs-engine-apis.md",
+  "13b6e17cbdecda09": "knowledge/coding/jobs-engine-apis.md",
+  "7ef6cc9f579e0153": "knowledge/coding/main-thread-slicing.md",
+  "46310a682b16633b": "knowledge/coding/burst-compiler.md",
+  "10133edeeed74f60": "knowledge/coding/burst-compiler.md",
+  "a02c60813c739845": "knowledge/coding/burst-compiler.md",
+  "e3892b5ced79320c": "knowledge/coding/burst-compiler.md",
+  "601d068790f68c18": "knowledge/coding/burst-vectorize.md",
+  "6f7468af91ff03c6": "knowledge/coding/burst-math.md",
+  "3b096240bc73f143": "knowledge/coding/managed-simd.md",
+  "31ef17d971075827": "knowledge/coding/burst-intrinsics.md",
+  "be1468e05d6ecb8d": "knowledge/coding/managed-simd.md",
+  "67fdec5e3f077b26": "knowledge/coding/managed-simd.md",
+  "5d0f9991f5e3ce7d": "knowledge/coding/managed-simd.md",
+  "91ec38d89124cb8e": "knowledge/coding/managed-simd.md",
+  "eb232368493f621a": "knowledge/coding/burst-intrinsics.md",
+  "4e640d2d69c7fc4d": "knowledge/coding/burst-intrinsics.md",
+  "e4e5bbb5fa05b35e": "knowledge/coding/false-sharing.md",
+  "2c55881a3bdc22bf": "knowledge/coding/false-sharing.md",
+  "bc99d4947657ffb6": "knowledge/coding/false-sharing.md"
  }
 }

@@ -1,5 +1,34 @@
 # Skill structure migration
 
+## Forty-fifth follow-up: rules grouped by what you write
+
+- 2.27.0: pages that are used together while writing code now stand together in `knowledge/coding/`. An entry page per
+  activity holds the rules most code of that kind needs and links detail pages with the case each is for. First group:
+  heavy calculations (Burst, jobs, SIMD), 21 pages became 12. The rules moved word for word where possible. Every
+  sentence of the old pages is either in the new ones, reworded with the same conditions, or dropped as repetition,
+  background or test setup.
+- New folder `numbers/`: measurements behind the rules, linked from the rule they support. It is outside the search
+  folders, so searches return rules first.
+- No page, section or rule file has a size limit. The validator only prints sections over 3.5 KB as a hint to add a heading.
+- `evals/content-preservation.json` has a new list `changed`: recorded lines whose text was changed on purpose, with the
+  file that carries their rule now.
+- Old and new paths (some content of a page can stand in a second new page):
+
+  | Old page | New page |
+  | --- | --- |
+  | `jobs-burst-dots/job-system.md`, `jobs-burst-dots/job-scheduling.md`, `span-simd-concurrency/burst-autovec.md` | `coding/burst-jobs.md` |
+  | `jobs-burst-dots/job-rules-and-scaling.md` | `coding/jobs-scheduling.md` |
+  | `jobs-burst-dots/job-transforms.md`, `jobs-burst-dots/batch-job-apis.md` | `coding/jobs-engine-apis.md` |
+  | `jobs-burst-dots/native-containers.md` | `coding/jobs-containers.md` |
+  | `jobs-burst-dots/main-thread-scheduling.md` | `coding/main-thread-slicing.md` |
+  | `jobs-burst-dots/burst.md`, `jobs-burst-dots/burst-hpc-subset.md` | `coding/burst-compiler.md` |
+  | `jobs-burst-dots/burst-aliasing.md` | `coding/burst-vectorize.md` |
+  | `jobs-burst-dots/burst-math.md`, `jobs-burst-dots/burst-math-porting.md` | `coding/burst-math.md` |
+  | `jobs-burst-dots/vectorization-diagnostics.md` | `coding/vectorization-diagnostics.md` |
+  | `span-simd-concurrency/burst-intrinsics.md`, `span-simd-concurrency/simd-intrinsics.md` | `coding/burst-intrinsics.md` |
+  | `span-simd-concurrency/simd.md`, `span-simd-concurrency/simd-loops.md`, `span-simd-concurrency/simd-patterns.md` | `coding/managed-simd.md` |
+  | `memory-layout/false-sharing.md`, `memory-layout/false-sharing-statics.md` | `coding/false-sharing.md` |
+
 ## Forty-fourth follow-up: gaps found by timing agents' solutions
 
 - 2.26.0: eight gameplay tasks were solved with and without the plugin and timed in IL2CPP and CoreCLR players. The rules

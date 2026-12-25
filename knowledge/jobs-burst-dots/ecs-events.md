@@ -8,4 +8,4 @@ Open when one system writes events that another reads in the same frame. Measure
 - **Many event types**: one system that clears them all, not one system per type.
 - **Never one entity per event**: 5-53x the time of the fastest form.
 
-Not measured: 1,000 to 100,000 events (no exact switch point) and heavier work per event, which shrinks the gaps. Parallel writes: [job system](job-system.md); structural changes: [bulk changes](ecs-bulk-changes.md).
+Not measured: 1,000 to 100,000 events (no exact switch point) and heavier work per event, which shrinks the gaps. Parallel writes: [job system](../coding/burst-jobs.md#data-and-safety); structural changes: [bulk changes](ecs-bulk-changes.md).

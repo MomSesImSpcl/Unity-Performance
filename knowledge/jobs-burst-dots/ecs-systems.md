@@ -22,6 +22,6 @@ Open when writing Entities code. Adoption and hybrid mode: [ECS / DOTS](ecs-dots
 
 ### Allocators and data shapes
 
-- Per-frame scratch: `Allocator.Temp` or `WorldUpdateAllocator` (freed for you); whole-game data: `Allocator.Persistent` with explicit `Dispose`. Native collections in general: [C# Job System](job-system.md).
+- Per-frame scratch: `Allocator.Temp` or `WorldUpdateAllocator` (freed for you); whole-game data: `Allocator.Persistent` with explicit `Dispose`. Native collections in general: [C# Job System](../coding/jobs-containers.md).
 - Not everything fits entities: a tree goes into a `BlobAsset` referenced from an entity, an array or list into a `DynamicBuffer<T>` component, a managed object into a `UnityObjectRef` field. Never one entity per mesh vertex or similar fine-grained element: keep such data in packed arrays.
 - Entities don't need pooling when created and destroyed in batches: create from the final archetype (or a prefab) in one call and use the `ComponentTypeSet` and `EntityQuery` overloads ([pool family](../zero-gc/pool-family.md)). Adding components one at a time creates intermediate archetypes that stay for the run.

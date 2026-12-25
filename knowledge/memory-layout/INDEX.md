@@ -2,13 +2,12 @@
 
 Cost model, struct layout, AoS→SoA, false sharing, allocation strategy. Open only the topics that match the task.
 
+- Threads that write next to each other: [false sharing](../coding/false-sharing.md)
 - [Memory cost model](cost-model.md): allocation, GC generations, object headers, cache latency
 - [Heap regions](heap-regions.md): .NET LOH and POH against Unity's Boehm heap, large objects, pinning, memory returned to the OS
 - [Controlling struct layout](struct-layout.md): field ordering, StructLayout, padding, bool flags
 - [AoS → SoA](aos-to-soa.md): the core data-oriented design move, hybrid AoSoA blocks
 - [When SoA pays](soa-when-it-pays.md): per access pattern and backend, hot/cold splits
-- [False sharing](false-sharing.md): cache-line contention in multithreaded code, cost per write kind, when padding pays
-- [False sharing of statics and small objects](false-sharing-statics.md): heap spacing, static blocks, padded holder classes
 - [Advanced allocation strategy](advanced-allocation.md): tiered buffers and stack bounds, structs in collections, reuse reset trap, string dedup
 - [Block copies, clears and fills](copy-clear-fill.md): small block copies, array copy, clear and fill APIs per backend
 - [Verification methods](layout-verification.md): verifying layout, cache and GC

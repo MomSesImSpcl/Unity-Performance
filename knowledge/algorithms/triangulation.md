@@ -6,4 +6,4 @@ Open when turning point sets or outlines into triangles at runtime. Measured in 
 - **Refinement is quadratic**: with `RefineMesh` (maximum area, minimum angle) every inserted point walks arrays that hold the whole mesh, so 428 output vertices took 1.65 ms, 3,978 took 122 ms and 38,448 took 11.9 s. Keep refined output to a few hundred vertices at runtime, or refine offline and ship the mesh.
 - `Triangulator<T>` also takes `float2` and `int2`, holes and other options, and can be scheduled as a job so the main thread does not wait (none of these timed).
 
-Turning the result into a `Mesh`: [procedural mesh routes](../jobs-burst-dots/batch-job-apis.md).
+Turning the result into a `Mesh`: [procedural mesh routes](../coding/jobs-engine-apis.md#procedural-meshes).

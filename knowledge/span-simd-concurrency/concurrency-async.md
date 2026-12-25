@@ -4,7 +4,7 @@
 // Lock-free counting / accumulation:
 Interlocked.Increment(ref count);                      // faster than lock, but cache-line ping-pong is still costly under contention
 // → Better: accumulate per thread locally and merge at the end
-//   (eliminates the shared write entirely; for false sharing see [false sharing](../memory-layout/false-sharing.md))
+//   (eliminates the shared write entirely; for false sharing see [false sharing](../coding/false-sharing.md))
 
 // Fine-grained spinning: lock (Monitor) is the default; on CoreCLR it spins then escalates,
 // on Unity a contended lock blocks at once; SpinLock beat it most at long holds there ([locks](concurrency-locks.md)).
@@ -40,4 +40,4 @@ Unity 6.6 costs behind these comments, per backend: [concurrency and async costs
 
 Locks and `SpinLock` in Unity: [locks](concurrency-locks.md); memory ordering, `Volatile` and `Interlocked` per backend: [memory model](concurrency-memory-model.md).
 
-Thread-count discipline: parallelism for CPU-bound work equals the physical core count (beyond that you're only buying context switches) only as a starting point: Unity 6.6 keeps one job worker per logical processor minus one by default ([job scaling](../jobs-burst-dots/job-rules-and-scaling.md)) and on Android adapts the count at run time, big.LITTLE cores make core counts misleading, and AMD advises physical cores for gameplay only on Ryzen with 8 or more cores (all logical processors below that); outside Unity's main loop, use the Job System rather than starting your own threads (which fight the engine's worker threads).
+Thread-count discipline: parallelism for CPU-bound work equals the physical core count (beyond that you're only buying context switches) only as a starting point: Unity 6.6 keeps one job worker per logical processor minus one by default ([job scaling](../coding/jobs-scheduling.md)) and on Android adapts the count at run time, big.LITTLE cores make core counts misleading, and AMD advises physical cores for gameplay only on Ryzen with 8 or more cores (all logical processors below that); outside Unity's main loop, use the Job System rather than starting your own threads (which fight the engine's worker threads).

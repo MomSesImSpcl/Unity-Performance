@@ -1,6 +1,6 @@
 ## Burst targets and instruction sets
 
-Which code each Burst target gets, and what fails to compile on some of them. Burst 2.0.0 (built into Unity 6.6). Overview: [the Burst compiler](burst.md); intrinsic guards and ladders: [SIMD intrinsics](../span-simd-concurrency/simd-intrinsics.md).
+Which code each Burst target gets, and what fails to compile on some of them. Burst 2.0.0 (built into Unity 6.6). Overview: [the Burst compiler](../coding/burst-compiler.md); intrinsic guards and ladders: [SIMD intrinsics](../coding/burst-intrinsics.md).
 
 Targets: `IsXXXSupported` folds to a constant per compiled target, and AOT builds compile once per selected target CPU. x64 levels stop at AVX2 (no AVX-512 target); with default Burst AOT settings a project builds X64_SSE2 and AVX2, not the Manual's SSE2 and SSE4 (a saved `BurstAotSettings_<platform>.json` keeps its selection), so every x64 CPU without AVX2, SSE4.2-only ones included, runs the SSE2 code. On Arm the default ARMV8A target (Android Arm64; the only Arm64 level for iOS, tvOS and visionOS) has no dot-product, crypto, CRC32, RDM or FP16 path: those intrinsics fail to compile there even inside `IsNeonSupported` and need ARMV8A_AARCH64_HALFFP, which the macOS Apple-silicon slice always uses, so one job compiles to different code on an iPhone and on a Mac. The Web (WASM32) target emits no SIMD.
 
