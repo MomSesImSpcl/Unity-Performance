@@ -126,7 +126,7 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Conditions: a block copy (`MemoryMarshal.AsBytes`, `MemoryMarshal.Cast`, MemoryPack arrays) is fine for arrays of your own structs that have an explicit size, no padding (pad by hand), only fixed-size number fields, and a name with a version (`NpcV3`). Store times as `long` ticks UTC, decimals and GUIDs through their own bytes. Never write `Entity`, pointers, `EntityId`, `FixedString` buffers with leftover bytes, `Vector`-like types of other packages, or a Unity type whose layout is not yours.
 - Applies to: all backends; the switch from IL2CPP or Mono to CoreCLR is where it breaks
 - Unity 6.7: available as is
-- Evidence: E1 (MemoryPack README and issue 473, release 1.22.0 of 2026-11-11, MIT); E4 (IL: `DateTimeOffset` in `unityaot-win32/mscorlib.dll` declares `DateTime _dateTime`, `int16 _offsetMinutes`); E0 for the cross-backend file test (probe P6)
+- Evidence: E1 (MemoryPack README and issue 473, release 1.22.0 of 2026-11-11, MIT); E4 (IL: `DateTimeOffset` in `unityaot-win32/mscorlib.dll` declares `DateTime _dateTime`, `int16 _offsetMinutes`); the cross-backend file test ran: `DateTimeOffset` wrong in both directions, `Nullable<int>` right (SD2-F08)
 - Overlaps: J05-F02, knowledge/zero-gc/serialization-packets.md:3
 
 ### SD1-F12: every save file starts with an own fixed header (magic, format version, content version, lengths, checksum); the checksum covers header and stored payload and is checked before anything is parsed
@@ -186,7 +186,7 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Conditions: use one worker (a dedicated thread, or one `Task.Run`/`Awaitable.BackgroundThreadAsync` per save) with plain synchronous `FileStream` calls. On Web an awaited `Task.Run` never starts (knowledge/platforms/web-simd-threads.md:12): keep the same pipeline but call it on the main thread, small and in steps. Pass byte buffers to the worker, not `NativeArray`s that jobs still write.
 - Applies to: all backends
 - Unity 6.7: available as is
-- Evidence: E1 (UnityCsReference 6000.7.1f1 `JsonUtility.bindings.cs:65-69`, `PlayerPrefs.bindings.cs:18-76`, `Application.bindings.cs:210`; Scripting Reference `JsonUtility.ToJson`); E4 (V50-F10)
+- Evidence: E1 (UnityCsReference 6000.7.1f1 `JsonUtility.bindings.cs:65-69`, `PlayerPrefs.bindings.cs:18-76`, `Application.bindings.cs:210`; Scripting Reference `JsonUtility.ToJson`); E4 (V50-F10; release players do not stop the forbidden calls: SD2-F07)
 - Overlaps: V50-F10, knowledge/coding/main-thread-slicing.md:26-29
 
 ### SD1-F18: one writer per save slot and one waiting place: a new autosave request while a save runs replaces the waiting one or is dropped; a player's own save is never dropped silently

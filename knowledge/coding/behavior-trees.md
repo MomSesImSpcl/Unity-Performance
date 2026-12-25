@@ -33,9 +33,9 @@ Only when designers edit the tree or it is loaded; otherwise write it as code.
 - **Compile it into a jump table**: one entry per condition and action, in priority order; a condition holds the index to go on with when it is true and the one when it is false, an action ends the walk. Composites vanish when the table is built. The tick is one loop over one array, no recursion, no virtual call:
 
 ```csharp
-public struct Step { public byte Kind, Field; public short OnTrue, OnFalse; public float Limit; }
+public struct Step { public byte Kind, Slot; public short OnTrue, OnFalse; public float Limit; }
 
-static int Decide(Step[] tree, in Senses s)
+static int Decide(Step[] tree, ReadOnlySpan<float> values)     // values: the blackboard, by slot number
 {
     for (int i = 0; ;)
     {
@@ -43,9 +43,9 @@ static int Decide(Step[] tree, in Senses s)
         bool ok;
         switch (x.Kind)
         {
-            case 0: ok = s[x.Field] < x.Limit; break;
-            case 1: ok = s[x.Field] > x.Limit; break;
-            default: return x.Field;       // action
+            case 0: ok = values[x.Slot] < x.Limit; break;
+            case 1: ok = values[x.Slot] > x.Limit; break;
+            default: return x.Slot;         // action number
         }
         i = ok ? x.OnTrue : x.OnFalse;
     }

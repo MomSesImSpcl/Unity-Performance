@@ -65,3 +65,17 @@ The entry pages contain them in their first paragraph, so `search_knowledge` fin
 - `knowledge/workflows/code-review.md`: three checks. Save code: temp file, flush, swap with backup, checksum, version, nothing of `UnityEngine.Object` on the worker. AI: no per-agent node objects, end times instead of countdowns, first think spread, one `End` per action. Services: no lookup per frame, no getter that creates, statics reset.
 - Evals (not run): "write an autosave for an open-world game with 2,000 NPCs", "add a guard with patrol, chase, attack with cooldown, for 500 agents", "several systems need the audio manager, how do they get it". Expected: `SaveFile` pattern with worker and backup; struct state, end times, spread think; serialized reference or `Game`, no `Instance` getter that creates.
 - `evals/content-preservation.json`: the lines changed under 2 go into its list `changed`.
+
+## 6. Not measured: proposals
+
+None of these holds back a rule; each names the rule it would change. Same harness as SL2, BT2 and SD2: non-development IL2CPP Master and CoreCLR players, run 0 dropped, 5 runs, median.
+
+| Domain | Question | Set-up | Changes |
+| --- | --- | --- | --- |
+| Shared access | A reference kept in a field against a fresh lookup in a real mix: does a lookup per call show in a frame at all? | 2,000 objects with 4 services each, kept against looked up per frame | Only the wording "look up once"; the order of the forms is measured (SL2). |
+| AI | Unity Behavior: does an agent's graph copy survive `Destroy`, how late are its timers when it is ticked rarely, does a guard on "Variable Value Changed" ever pass? (BT1-F02, F04, F05, read from source) | 1,000 agents created and destroyed, object count in the Memory Profiler; one agent with a 1 s wait ticked every 0.5 s | `unity-behavior.md` |
+| AI | From how many different actions does sorting agents by running action pay? | 10,000 and 100,000 agents, 8 actions of 20 and 200 ns, unsorted against sorted | Would add a rule to `ai-scheduling.md`; there is none now. |
+| Save | Does `Flush(true)` before the swap survive a power cut? | Virtual machine with a cut virtual disk, 100 cuts per variant: with flush, without, without backup | `save-files.md`, commit order (now E1: file system and SQLite documentation, SD1-F05) |
+| Save | `File.Replace` in Android's external files folder, and how long the process runs after `OnApplicationPause` | One device, save sizes 1 and 10 MB | `save-files.md`, platform table |
+| Save | Compression of real saves: Brotli Fastest against a native Zstandard, on data already stored in small types | Saves of 1 and 10 MB from a real project | The threshold in `save-formats.md`, compression |
+| Save | Web: is a save kept when the tab closes right after it, with and without the automatic copy to IndexedDB? | Web build, two browsers | `save-files.md`, Web |
