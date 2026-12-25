@@ -1,6 +1,6 @@
 // Reads the opt-in game protection setting of a Unity project: `protection` in unity-perf.json at the project root.
-// Usage: node settings.cjs <project root>, prints the setting as JSON. Read-only. No file, invalid JSON or an invalid
-// value means disabled.
+// Usage: node settings.cjs <project root>, prints the setting as JSON, mode `none` if there is no valid one.
+// Read-only. For other code, no file, invalid JSON or an invalid value means disabled.
 const fs = require('fs');
 const path = require('path');
 
@@ -71,4 +71,8 @@ function readProtection(root) {
 
 module.exports = { MODES, allDomains, readProtection };
 
-if (require.main === module) console.log(JSON.stringify(readProtection(process.argv[2] ?? process.cwd()), null, 2));
+if (require.main === module) {
+  const { set, mode, ...rest } = readProtection(process.argv[2] ?? process.cwd());
+  // An agent must see the difference: `disabled` is the owner's decision, `none` is not.
+  console.log(JSON.stringify({ mode: set ? mode : 'none', ...rest }, null, 2));
+}

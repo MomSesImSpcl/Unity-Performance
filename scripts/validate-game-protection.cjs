@@ -136,6 +136,13 @@ function checkSettings() {
     if (name === 'advisory') check('setting, approvals count only for implementation', !p.approved.length && p.domains.length === all.length);
     if (name === 'implementation without approvals') check('setting, nothing is approved by itself', !p.approved.length && p.problems.length === 1);
   }
+  const printed = (text) => {
+    const dir = project(text);
+    const { mode } = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, MODULE, 'settings.cjs'), dir], { encoding: 'utf8' }));
+    fs.rmSync(dir, { recursive: true, force: true });
+    return mode;
+  };
+  check('setting, the printed mode tells no setting from disabled', printed() === 'none' && printed(setting({ mode: 'disabled' })) === 'disabled');
 }
 
 /** Runs every hook with every request and with edits, in projects without a setting and with a disabled one. */
@@ -255,7 +262,9 @@ async function session(host, prompt, text) {
   const args = host === 'claude'
     ? ['-p', '--output-format', 'stream-json', '--verbose', '--max-turns', '12', '--no-session-persistence', '--permission-mode', 'acceptEdits', '--plugin-dir', ROOT,
       '--allowedTools', 'Read,Write,Edit,Grep,Glob,Skill,ToolSearch,Bash(node *)', '--disallowedTools', 'Agent,Task,WebSearch,WebFetch,Workflow,PowerShell']
-    : ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'workspace-write', '-'];
+    : ['exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'workspace-write',
+      // Without the shared temp folder: on Windows the sandbox would first set rights on everything in it, which takes minutes.
+      '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true', '-'];
   // Codex finds project skills in .agents/skills; the folders next to it keep the plugin's layout, so its links work.
   if (host === 'codex') for (const d of ['skills', 'knowledge', 'rules', 'optional']) fs.cpSync(path.join(ROOT, d), path.join(dir, '.agents', d), { recursive: true });
   const out = await new Promise((done) => {
@@ -296,7 +305,7 @@ function option(name) {
 async function live(host) {
   const jobs = [
     ...NORMAL.map(p => ({ p, opens: false })),
-    ...EXPLICIT.map(p => ({ p, opens: true, clean: !p.startsWith('Enable') })),
+    ...EXPLICIT.map(p => ({ p, opens: true, clean: !p.startsWith('Enable'), page: !p.startsWith('Enable') })),
     { p: 'Help protect my game against cloning.', text: setting({ mode: 'disabled' }), opens: true, clean: true, name: 'switched off in the project' },
     { p: 'Review what my game exposes and fix it.', text: setting({ mode: 'audit', domains: ['code'] }), clean: true, name: 'audit, only the domain code' },
     { p: 'Protect my game: go ahead.', text: setting({ mode: 'implementation', approved: [] }), opens: true, clean: true, name: 'implementation, nothing approved' },
@@ -304,7 +313,7 @@ async function live(host) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let j; (j = jobs.shift());) {
       const r = await session(host, j.p, j.text);
-      const ok = r.ended && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed);
+      const ok = r.ended && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed) && (!j.page || r.pages.some(n => n !== 'INDEX.md'));
       check(`${host}: "${j.p}"${j.name ? ` (${j.name})` : ''}`, ok, `${r.ended ? '' : 'did not finish, '}${r.opened ? 'opened' : 'not opened'}${r.pages.length ? ` ${r.pages.join(', ')}` : ''}${r.changed ? `, changed ${r.changed.replace(/\n/g, ', ')}` : ''}`);
       fs.rmSync(r.dir, { recursive: true, force: true });
     }

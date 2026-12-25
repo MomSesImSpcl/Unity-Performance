@@ -13,10 +13,10 @@ If you opened this skill for a task that is not about protection, stop reading a
 
 Run `node ../../optional/game-protection/settings.cjs <project root>` (path relative to this file). It reads `protection` in the project's `unity-perf.json` and prints the mode, the domains, the approved measures and any problem.
 
-| Setting | What to do |
+| Mode printed | What to do |
 | :--- | :--- |
-| none, or invalid | Protection is off for the project. The user's request turns it on for this task only: *audit* when they ask to check something, else *advisory*. Name an invalid setting in one line. |
-| `disabled` | The project switched it off. Say so and ask whether to go on for this task only. |
+| `none` | The project has no valid setting. The user's request turns protection on for this task only, without asking: *audit* when they ask to check something, else *advisory*. If `problems` names an invalid setting, say so in one line. |
+| `disabled` | The owner switched it off. Say so and ask whether to go on for this task only. |
 | `advisory` | Explain, compare and recommend. |
 | `audit` | Also inspect the project and its builds, and report what is exposed. |
 | `implementation` | Also change the project, but only the measures listed under `approved`. |
