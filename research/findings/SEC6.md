@@ -39,3 +39,7 @@
 ### SEC6-F08: Unity Transport encrypts with a server certificate the client checks; off by default in NGO
 - Claim: the server holds certificate and private key, the client the root certificate; the documentation says to keep the server's part out of client builds. `UnityTransport.UseEncryption` is false by default and needs `SetServerSecrets` and `SetClientSecrets`, else starting throws. The largest message is 6 KB by default (`InitialMaxPayloadSize`).
 - Evidence: source and package documentation, Unity Transport 2.7.5 (`client-server-secure.md`), NGO 3.3.1 (`UnityTransport.cs:60, 108, 589-606`)
+
+### SEC6-F09: Without vSync and with `Application.targetFrameRate` at -1 the player loop runs as fast as possible on desktop platforms
+- Conditions: the page describes desktop players and does not name the server build; the load of an idle server was not measured. Netcode for Entities sets the value itself in server builds (SEC2-F14).
+- Source: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Application-targetFrameRate.html. Evidence: E1

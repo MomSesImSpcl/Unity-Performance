@@ -46,3 +46,8 @@
 ### SEC3-F08: `ZipFile.ExtractToDirectory` refuses entries outside the target, but knows no size limit
 - Claim: entries with `../` throw `IOException` on Mono and CoreCLR; an entry with a drive letter throws on Mono and lands inside the target on CoreCLR. Code that joins `entry.FullName` itself has no such check. Nothing limits number or unpacked size of the entries.
 - Evidence: E4 (same run)
+
+### SEC3-F09: A loaded `ScriptableObject` runs `OnEnable` at once; a `UnityEvent` carries target, method and values set by its author
+- Claim: `OnEnable` of a `ScriptableObject` is called whenever an instance is loaded into memory, runtime loading of the asset included, so a check after loading comes too late for it. Static calls of a `UnityEvent` are configured completely when the content is made, with target and parameter values.
+- Use: own derivation for bundles from strangers; loading a hostile bundle was not tried.
+- Source: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ScriptableObject.OnEnable.html, https://docs.unity3d.com/6000.7/Documentation/Manual/unity-events.html. Evidence: E1

@@ -2,7 +2,7 @@
 
 Read this whole page before you write the code. It applies to every multiplayer feature where one player asks for something and others see the result: an RPC, command or network message, picking up or dropping an item, opening a door or chest, using an ability, buying in a shop, joining a team, chat, votes, a hand of cards, fog of war. Server, host or serverless function: "server" below is whoever decides.
 
-**Kind of project.** In co-op among friends the same checks keep late messages, double clicks and bugs from breaking the session; they promise nothing against the host. In competitive games and shared economies the server must be one that no player controls ([who decides](who-decides.md)). There a character may also be moved by the client that owns it. Single player needs none of this.
+**Kind of project.** In co-op among friends the same checks keep late messages, double clicks and bugs from breaking the session; they promise nothing against the host, and a character may be moved by the client that owns it. In competitive games and shared economies the server must be one that no player controls ([who decides](who-decides.md)). Single player needs none of this.
 
 ## The method that receives a request
 
