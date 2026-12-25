@@ -5,7 +5,7 @@ Read this whole page before you write the code. Where it applies: savegames and 
 ## Which form to use
 
 - **A few settings** (volume, language): `PlayerPrefs` ([limits](save-files.md#playerprefs)). Nothing a player would miss.
-- **Progress or a world that is written into memory within the frame** (100 to 10,000 objects: «CAP»): one file per slot with everything in it, the two classes below. One file always agrees with itself. No save manager, provider interface, region layer or database on top: they solve size or several writers.
+- **Progress or a world that is written into memory within the frame** (up to about 10,000 objects: 0.7 ms with the writer below): one file per slot with everything in it, the two classes below. One file always agrees with itself. No save manager, provider interface, region layer or database on top: they solve size or several writers.
 - **More than that, or a large world of which little changes**: [parts, regions, logs, SQLite](save-worlds.md).
 - **A generated world**: seed, version of the generator, and only what the player changed.
 - **State that belongs to a server, several players or real value**: a database transaction, not a file ([server](save-sync.md#server)).
@@ -13,15 +13,15 @@ Read this whole page before you write the code. Where it applies: savegames and 
 
 **Who writes the bytes:**
 
-- **A hand-written writer straight from the live objects** into a reused `byte[]`: no copy of the state, no garbage, the fastest form («HAND»). For everything with many entries.
+- **A hand-written writer straight from the live objects** into a reused `byte[]`: no copy of the state, no garbage, a third or less of the time of filling save objects and serializing them ([numbers](../../numbers/save-data.md#capture-write-load)). For everything with many entries.
 - **A serializer** for small or often changing save types: less code, versions built in, but a second set of objects to fill unless the live types are the save types. MemoryPack `VersionTolerant` for saves that stay on the machine, MessagePack 4 for saves that players share ([versions and limits](save-formats.md)).
-- **JSON (`JsonUtility`)** only for small files a person edits: «JSON».
+- **JSON (`JsonUtility`)** only for small files a person edits: 1,000 objects take 4 to 5 ms and 0.9 MB of garbage, 30 times MemoryPack or more, in a file 2.6 times as large.
 
 ## Pipeline
 
 1. **Capture on the main thread, in one go**: write the bytes into the reused buffer. The written bytes are the snapshot; the game goes on afterwards. No copy of the object graph for a worker.
-2. **On one worker**: compress if [size counts](save-formats.md#compression), checksum, write, flush, swap. The disk part takes milliseconds («DISK») and never runs on the main thread, except on Web and in the last save before the app stops.
-3. `async` file methods are no replacement for the worker: they hold the calling thread for «ASYNC».
+2. **On one worker**: compress if [size counts](save-formats.md#compression), checksum, write, flush, swap. The disk part takes 10 to 30 ms for 10 KB to 10 MB on a fast SSD ([numbers](../../numbers/save-data.md#commit-and-caller)) and never runs on the main thread, except on Web and in the last save before the app stops.
+3. `async` file methods are no replacement for the worker: they hold the calling thread for half a millisecond or more to open the file, and on CoreCLR for the whole write (100 MB: 0.1 s); `Task.Run` for 0.02 ms.
 
 ## The file
 

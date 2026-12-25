@@ -21,7 +21,7 @@ The same names mean different things per library. Decide and write down, per tre
 
 ## State and blackboard
 
-- **The tree is shared and never changes; the state is one small struct per agent**: running action, its end time, cooldown end times, chosen random child, random state. No node objects per agent: a tree of objects per agent was slower and cost kilobytes each ([numbers](../../numbers/ai-behavior.md#one-reactive-tree-in-nine-forms)).
+- **The tree is shared and never changes; the state is one small struct per agent**: running action, its end time, cooldown end times, chosen random child, random state. No node objects per agent: a tree of objects per agent was 2 to 4 times slower at 10,000 agents and cost 1.3 KB and more each ([numbers](../../numbers/ai-behavior.md#one-reactive-tree-in-nine-forms)).
 - **Blackboard = fields of a struct.** No `Dictionary<string, object>`: a lookup per read, garbage per written number ([numbers](../../numbers/ai-behavior.md#blackboard)). Names only where the tree is data: turn them into slot numbers of one array per type when the tree is loaded.
 - **Knowledge of a group** (alarm, last known player position) lives once per group, is written by one owner before the agents think, and is read-only while they think. Agents hand in requests; the owner merges them.
 - **Conditions have no side effects** and read the agent's own data or a snapshot of the world. Costly ones (raycast, path length) are computed by the perception step at its own rate and stored as fields.
@@ -30,12 +30,13 @@ The same names mean different things per library. Decide and write down, per tre
 
 Only when designers edit the tree or it is loaded; otherwise write it as code.
 
-- **Compile it into a jump table**: one entry per condition and action, in priority order; a condition holds the index to go on with when it is true and the one when it is false, an action ends the walk. Composites vanish when the table is built. The tick is one loop over one array, no recursion, no virtual call:
+- **On the main thread: one tree of node objects per kind of agent**, built when it is loaded, never changed afterwards, shared by all its agents: `Tick(ref AgentState state, float now)`. A condition or action can be any class, and no other form was faster on both backends ([numbers](../../numbers/ai-behavior.md#one-reactive-tree-in-nine-forms)).
+- **In Burst jobs: a jump table**, because jobs cannot hold objects. One entry per condition and action, in priority order; a condition holds the index to go on with when it is true and the one when it is false, an action ends the walk. Composites vanish when the table is built. The tick is one loop over one array, no recursion, no virtual call:
 
 ```csharp
 public struct Step { public byte Kind, Slot; public short OnTrue, OnFalse; public float Limit; }
 
-static int Decide(Step[] tree, ReadOnlySpan<float> values)     // values: the blackboard, by slot number
+static int Decide(ReadOnlySpan<Step> tree, ReadOnlySpan<float> values)     // values: the blackboard, by slot number
 {
     for (int i = 0; ;)
     {
@@ -52,7 +53,7 @@ static int Decide(Step[] tree, ReadOnlySpan<float> values)     // values: the bl
 }
 ```
 
-- Not a recursive walk over an array of nodes: it was slower than shared node objects ([numbers](../../numbers/ai-behavior.md#one-reactive-tree-in-nine-forms)).
+- Outside jobs the jump table was up to 1.8 times faster than shared node objects on CoreCLR, but up to 2.1 times slower on IL2CPP. A recursive walk over an array of nodes was never faster.
 - Check the table when it is built: every index inside the array, every path ends at an action, indices only grow (then no walk can loop).
 - Subtrees are copied into the table when it is built.
 - Actions that report "failed" while running, and sequences that resume, need the index to go on with in the agent's state; keep that to the few places that need it.

@@ -35,7 +35,7 @@ Only the boot code calls `Set`. `Dictionary<Type, object>` only when the types a
 ## Scopes
 
 - **Owner object instead of a locator**: a `MatchContext` or `PlayerContext` (plain class or component) with typed fields, made and disposed by the code that starts the match or spawns the player, passed on by it. Split screen, additive scenes and server worlds then need nothing special.
-- **Not a walk up the hierarchy**: `GetComponentInParent` plus a dictionary per access costs as much as `GetComponent` ([numbers](../../numbers/shared-access.md)). If a prefab must find its scope that way, do it once when it is spawned.
+- **Not a walk up the hierarchy**: `GetComponentInParent` plus a dictionary per access costs one to two `GetComponent` calls ([numbers](../../numbers/shared-access.md)). If a prefab must find its scope that way, do it once when it is spawned.
 - A scope may use what lives longer (match → app), never the other way round.
 - **End**: whoever created a service disposes it, in reverse order of creation; subscriptions, native containers and running tasks end before the reference is cleared.
 

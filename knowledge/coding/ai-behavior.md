@@ -11,7 +11,7 @@ Read this whole page before you write the code. Where it applies: NPC and enemy 
 - **Most states would need a way into most others, priorities decide, actions last**: a behavior tree. It has no transitions: each decision asks again, from the top, what is most important.
   - **Programmers own it**: written as code, [below](#example). The fastest form, readable, and ready for Burst.
   - **Designers edit it, up to a few hundred agents**: [Unity Behavior](unity-behavior.md).
-  - **Data that is loaded or edited, for many agents**: [a jump table](behavior-trees.md#a-tree-as-data).
+  - **Designers edit it or it is loaded, for more agents than that**: [a tree as data](behavior-trees.md#a-tree-as-data).
 - **Many options valid at once that differ by degree** (which target, which weapon, which cover): a score per option, at that one decision inside a tree or state. Keep the choice until it ends or another option beats it by a margin.
 - **Sequences of actions nobody wrote down** (GOAP, HTN): a planner, only when the design wants surprising plans. Plan rarely, check each step before it runs.
 
@@ -71,11 +71,11 @@ public static class GuardBrain
 
 - **Three steps per tick**: decide without side effects, end the old action, start the new one. Never the new one first: the old one's clean-up would undo it.
 - **Every started action ends exactly once**, through one method; also when the agent dies, is disabled or goes back to its pool.
-- **State outside the tree**: one small struct per agent; the logic is static code or one shared tree. No node objects per agent: «OOP».
-- **Values the decision reads are fields of a struct**, filled before by a perception step at its own rate. No `Dictionary<string, object>` as blackboard: «BB».
+- **State outside the tree**: one small struct per agent; the logic is static code or one shared tree. No node objects per agent: 2 to 4 times slower than one shared tree at 10,000 agents, and 1.3 KB and more for each ([numbers](../../numbers/ai-behavior.md#one-reactive-tree-in-nine-forms)).
+- **Values the decision reads are fields of a struct**, filled before by a perception step at its own rate. No `Dictionary<string, object>` as blackboard: 35 to 90 times the cost of struct fields, and 24 B of garbage per number written ([numbers](../../numbers/ai-behavior.md#blackboard)).
 - **Times are end times compared with a `now` that is passed in.** Right at any think rate, in jobs, in tests and in pause.
 - **Think every 0.1 to 0.2 s, not every frame**, with the first think spread over the agents; movement and aim stay per frame. Damage, death and stun trigger a decision at once. This saves more than any faster tree. Rates, budgets, jobs: [many agents](ai-scheduling.md).
-- **Costs**: «COST». For fewer than about a hundred agents choose the form by who edits it, not by speed.
+- **Costs** if 1,000 agents decide in the same frame, from the top of the tree: about 0.02 ms as code, 0.06 ms with one shared tree of node objects, 10 ms with Unity Behavior ([numbers](../../numbers/ai-behavior.md)). For fewer than about a hundred agents choose the form by who edits it, not by speed.
 - **Log the decision, not every tick**: agent, old action, new action, reason; one line per change in development builds.
 
 ## Open only if

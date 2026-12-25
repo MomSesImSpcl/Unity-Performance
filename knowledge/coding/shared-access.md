@@ -43,13 +43,13 @@ public sealed class Boot : MonoBehaviour       // boot scene, build index 0, loa
 
 ## Rules
 
-- **Look up once, keep the reference** in a field, in `Awake`, `Start` or `Init`. A kept reference and a static field cost the same; a dictionary lookup by type costs several times as much, and `GetComponent`, `GetComponentInParent` and `Find…` cost tens to a thousand times as much ([numbers](../../numbers/shared-access.md)). In a loop none of the lookups.
+- **Look up once, keep the reference** in a field, in `Awake`, `Start` or `Init`. A kept reference and a static field cost the same; a dictionary lookup by type costs 6 to 25 times as much, and `GetComponent`, `GetComponentInParent` and `Find…` cost 40 to 950 times as much ([numbers](../../numbers/shared-access.md)). In a loop none of the lookups.
 - **The getter never creates anything.** It returns the service or throws with a message that names the fix. A getter that builds the system does so at a random, usually busy moment and hides a wrong start order.
 - **Only the boot code reads and writes the whole set.** Classes that a test or another project should use take their dependencies as parameters; a static access hides them. Inside such a class do not reach for `Game` at all.
 - **Statics survive Play mode** when domain reload is off: reset them as in the example ([static state](../csharp-rules/static-reset-no-domain-reload.md)).
 - **Nobody keeps something that dies earlier.** An app-wide system that stores a reference to a scene object uses it after the scene is gone: hand such objects in per call, or have them register and unregister (`OnEnable`, `OnDisable`).
 - **A destroyed component behind an interface does not look destroyed**: `service == null` is false and `?.` calls it. Clear the access point in the service's `OnDestroy`, or test `service is UnityEngine.Object o && !o`.
-- **An interface only with a second implementation** (test fake, platform version, silent audio on a server). Else the class itself; the cost is the same.
+- **An interface only with a second implementation** (test fake, platform version, silent audio on a server). Else the class itself. Speed does not decide it: an interface call adds about a nanosecond on IL2CPP.
 - **Fill it before anyone reads it**, on the main thread, from the boot scene; then workers may read it without a lock. The service itself must be safe for threads if workers call it.
 - More than four dependencies in one class: split the class, do not bundle them into a "context" object.
 
