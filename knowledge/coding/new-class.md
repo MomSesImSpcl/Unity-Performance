@@ -98,7 +98,7 @@ PascalCase = `PlayerState`, camelCase = `playerState`, UPPER_SNAKE = `MAX_RETRY`
 | Types (class/struct/enum/interface) | PascalCase; interfaces prefixed `I` (`IDamageable`); for an ability, `I` plus an adjective (`IKillable`, `IDamageable<T>`) |
 | Methods / functions | PascalCase |
 | Locals / parameters | camelCase |
-| Private fields | `_` + camelCase (`_hpCurrent`); Unity serialized fields commonly use `m_` or bare camelCase — follow the project |
+| Private fields | `_` + camelCase (`_hpCurrent`), `[SerializeField]` fields too: the Inspector hides the `_`. A project that already uses `m_` or bare camelCase keeps it. Never rename an existing serialized field only for style: [it loses its data](serialized-fields.md) |
 | Public fields / properties | PascalCase (properties); a public mutable field is itself a violation ([hard rule 7](#hard-rules-for-every-class)) |
 | Constants | PascalCase (`MaxRetryCount`), or UPPER_SNAKE per project |
 | Enum members | PascalCase |
@@ -125,7 +125,7 @@ PascalCase = `PlayerState`, camelCase = `playerState`, UPPER_SNAKE = `MAX_RETRY`
 7. **[DEFAULT] The larger the scope, the longer the name**: a loop variable `i` is fine; symbols exported across files must be self-explanatory; global constants spell out the full context (`BattleMaxUnitCount`, not `MaxCount`).
 8. **[DEFAULT] Collection names use a plural or a quantifier**: `players`, `pendingTaskQueue`. Type-in-the-name forms like `playerList` are only for when `playerSet` / `playerMap` coexist and need distinguishing.
 9. **[DEFAULT] Names don't record history**: `NewLoginPanelV2Final` is rejected. Versions and old-versus-new belong to git; the current code contains only "the one name that is correct now." Superseded implementations are either deleted or isolated in a `Legacy` namespace/directory.
-10. **[DEFAULT] Event triad**: the event is a past-tense fact (`DoorOpened`), its handler is `On` + the event (`OnDoorOpened`), the method that raises it is the imperative action (`OpenDoor`). Pick one triad per repo and keep it.
+10. **[DEFAULT] Event triad**: the event is a past-tense fact (`DoorOpened`), its handler is `On` + the event (`OnDoorOpened`), the method that raises it is the imperative action (`OpenDoor`). Pick one triad per repo and keep it. Only if listeners must act before the change, add an event with the same name in the present participle (`DoorOpening`, handler `OnDoorOpening`), never with a `Before` or `After` prefix.
 
 ### Enums and repeated type names
 
@@ -167,6 +167,7 @@ These rules fix coverage and styling; what each comment says is up to you. Which
 
 ## Open only if
 
+- a `MonoBehaviour` needs another object or a service: [how it gets it](systems.md#how-a-monobehaviour-gets-its-dependencies)
 - several classes work together, notify each other, or you choose an interface, base class or pattern: [systems](systems.md)
 - you write a ScriptableObject type or code that changes its data: [ScriptableObjects](scriptableobjects.md)
 - you write a helper, extension method or shared utility: [reuse](reuse.md)

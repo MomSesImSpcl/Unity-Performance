@@ -41,7 +41,7 @@ Plugin rules win; plugin naming: [casing](new-class.md#names), [semantic naming]
 | Handler | `Subject_Event`, e.g. `GameEvents_DoorOpened` | `On` + event |
 | Delegate | `Action` or `EventHandler<T>`; EventArgs may derive from `System.EventArgs`; team picks | `event Action` / `Action<T>` ([event patterns](timers-events.md#which-mechanism)) |
 
-- Event names are verb phrases: present participle for before (`OpeningDoor`), past for after (`DoorOpened`). The plugin's event is a past-tense fact ([semantic naming](new-class.md#what-names-say) rule 10).
+- Event names are verb phrases: present participle for before (`OpeningDoor`), past for after (`DoorOpened`). The plugin puts the subject first in both (`DoorOpening`, `DoorOpened`): [semantic naming](new-class.md#what-names-say) rule 10.
 - `var`: the e-book allows it when the type is clear from context, and notes that in `foreach` it always matches the enumerator's type, while an explicit mismatched type may compile and fail at runtime. Plugin rule: `var` only when the right-hand side names the type ([style clauses](new-class.md#formatting-declarations-and-properties-default)).
 
 Source: Unity's C# style guide e-book (Unity 6), https://unity.com/resources/c-sharp-style-guide-unity-6
