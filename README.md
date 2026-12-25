@@ -442,7 +442,7 @@ one, so the same skill set can be loaded by Codex-compatible hosts.
 ## Development
 
 Check skill metadata, the two-level index (every topic listed in its category
-index, every category in the top index), size budgets, local links, content
+index, every category in the top index), local links, content
 preservation, manifest JSON and the hook from the repository root:
 
 ```bash

@@ -1,7 +1,8 @@
 // Run from the repository root: node scripts/validate-skills.cjs
 // Checks the plugin's skills, knowledge indexes, links, preserved content, package catalog, manifests and hooks.
 // Runs the hooks as child processes, creates and removes temporary projects and marker files in the OS temp folder,
-// and prints { topics, preservedLines, droppedNavigationLines, errors } as JSON to stdout; exit code 1 on any error.
+// and prints { topics, preservedLines, droppedNavigationLines, longSections, errors } as JSON to stdout; exit code 1 on
+// any error. A long section is a hint, not an error.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -16,13 +17,6 @@ const errors = [];
  */
 const read = f => fs.readFileSync(f, 'utf8');
 /**
- * Returns a file's size.
- * @param {string} f The file path.
- * @returns {number} The size in bytes.
- * @throws {Error} When the file does not exist.
- */
-const size = f => fs.statSync(f).size;
-/**
  * Lists every file below a folder, recursively.
  * @param {string} d The folder.
  * @returns {string[]} The file paths, joined onto `d`.
@@ -36,22 +30,35 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDi
  * @throws {Error} When the file cannot be read.
  */
 const links = f => [...read(f).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1].split('#')[0]).filter(t => t && !/^[a-z]+:\/\//i.test(t));
+/** The length in characters from which a section is reported in {@link longSections}. */
+const LONG_SECTION = 3584;
 /**
- * Adds an error to {@link errors} when the file is missing or larger than its size budget.
+ * Lists the sections of a Markdown file longer than {@link LONG_SECTION}. Headings inside code fences are text.
  * @param {string} f The file path.
- * @param {number} max The budget in bytes.
+ * @returns {string[]} One "file > heading: length" per long section.
+ * @throws {Error} When the file cannot be read.
  */
-const budget = (f, max) => { if (!fs.existsSync(f)) errors.push(`${f}: missing`); else if (size(f) > max) errors.push(`${f}: ${size(f)} B over the ${max} B budget`); };
+const longSectionsOf = f => {
+  const found = [];
+  let title = '', length = 0, fenced = false;
+  const close = () => { if (length > LONG_SECTION) found.push(`${f} > ${title}: ${length}`); };
+  for (const line of read(f).split('\n')) {
+    if (/^ {0,3}(`{3}|~{3})/.test(line)) fenced = !fenced;
+    if (!fenced && /^#{1,6} /.test(line)) { close(); title = line.replace(/^#+ /, ''); length = 0; } else length += line.length + 1;
+  }
+  close();
+  return found;
+};
 
-// Skills: valid metadata, small entry points.
+// Skills: valid metadata.
 for (const name of fs.readdirSync('skills')) {
   const entry = path.join('skills', name, 'SKILL.md');
   const front = read(entry).match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: (.+)\r?\n---/);
   if (!front || front[1] !== name || front[2].length > 1024) errors.push(`${name}: invalid metadata`);
-  budget(entry, 4096);
 }
 
-// Two-level index: the top index links every category index, each category index links every file in its folder.
+// Two-level index: the top index links every category index, each category index links every file in its folder. In
+// coding/ the index links the entry pages, and these link their detail pages.
 /** The knowledge folder. */
 const K = 'knowledge';
 /** The link targets of the top knowledge index. */
@@ -63,27 +70,36 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
   if (!fs.existsSync(index)) { errors.push(`${cat}: missing INDEX.md`); continue; }
   if (!top.includes(`${cat}/INDEX.md`)) errors.push(`${K}/INDEX.md: missing link to ${cat}/INDEX.md`);
   const listed = links(index);
+  if (cat === 'coding') for (const f of listed) if (/^[^/]+\.md$/.test(f) && fs.existsSync(path.join(K, cat, f))) listed.push(...links(path.join(K, cat, f)).filter(t => !listed.includes(t)));
   for (const file of fs.readdirSync(path.join(K, cat)).filter(f => f !== 'INDEX.md')) {
     topics++;
     if (!listed.includes(file)) errors.push(`${index}: missing link to ${file}`);
-    if (cat !== 'workflows') budget(path.join(K, cat, file), 3584);
   }
-  // zero-gc and measurement get 3072 B so their next splits fit (owner decision).
-  budget(index, cat === 'workflows' ? 6144 : ['zero-gc', 'measurement', 'csharp-rules'].includes(cat) ? 3072 : 2560);
 }
-// The top index grows with every category, so it gets more room than a category index (owner decision).
-budget(path.join(K, 'INDEX.md'), 3072);
-// The core rules have no budget: shortening a rule to fit can drop the half that matters (owner decision).
+// Files have no size budget: shortening a rule to fit can drop the half that matters (owner decision). Searches return
+// whole sections, so a long one is listed as a hint to add a heading.
+/** The sections worth another heading, printed by {@link report}. */
+const longSections = walk(K).filter(f => f.endsWith('.md')).flatMap(longSectionsOf);
+
+// Numbers that only prove a rule live in numbers/, outside the searched folder; each file is linked from a rule.
+/** The folder with the measured figures behind the rules. */
+const N = 'numbers';
+/** The numbers files. */
+const numbers = fs.existsSync(N) ? walk(N).filter(f => f.endsWith('.md')) : [];
+/** Every file a knowledge topic links to, as a path from the repository root. */
+const linkedFromKnowledge = new Set(walk(K).filter(f => f.endsWith('.md')).flatMap(f => links(f).map(t => path.join(path.dirname(f), t))));
+for (const f of numbers) if (!linkedFromKnowledge.has(path.normalize(f))) errors.push(`${f}: no knowledge topic links to it`);
 
 // Local links resolve.
 /** Every Markdown doc whose links are checked and whose lines count as present. */
-const docs = [...walk('skills'), ...walk(K), ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
+const docs = [...walk('skills'), ...walk(K), ...numbers, ...walk('rules'), 'README.md', 'MIGRATION.md'].filter(f => f.endsWith('.md'));
 // Templates are copied into projects, so they must not link into the plugin by relative path.
 for (const f of walk('templates')) if (links(f).length) errors.push(`${f}: relative link breaks once the file is copied into a project`);
 for (const f of docs) for (const t of links(f)) if (!fs.existsSync(path.resolve(path.dirname(f), t))) errors.push(`${f}: broken link ${t}`);
 
 // Content preservation: every line of the pre-split references (evals/content-preservation.json) still exists verbatim
-// somewhere in the docs, except lines listed as dropped navigation.
+// somewhere in the docs, except lines listed as dropped navigation and lines whose text was changed on purpose: `changed`
+// names the file that carries their rule now.
 /**
  * Normalizes a line for the preservation check.
  * @param {string} l The line.
@@ -98,13 +114,13 @@ const canon = l => l.trimEnd().replace(/\]\([^)]*\)/g, ']()');
 const hash = l => crypto.createHash('sha256').update(l).digest('hex').slice(0, 16);
 /** The hashes of every non-empty normalized line in {@link docs}. */
 const present = new Set(docs.flatMap(f => read(f).split('\n').map(canon).filter(Boolean).map(hash)));
-/** The recorded line hashes: `files` and `optional` by source, and the `dropped` navigation lines. */
+/** The recorded line hashes: `files` and `optional` by source, the `dropped` navigation lines, and `changed` by hash. */
 const record = JSON.parse(read('evals/content-preservation.json'));
 /** The number of recorded lines checked, printed by {@link report}. */
 let preserved = 0;
 for (const [file, hashes] of Object.entries(record.files)) for (const h of hashes) {
   preserved++;
-  if (!present.has(h)) errors.push(`${file}: a line (hash ${h}) is missing from the docs`);
+  if (!present.has(h) && !fs.existsSync(record.changed?.[h] ?? '')) errors.push(`${file}: a line (hash ${h}) is missing from the docs`);
 }
 // Optional categories may be deleted in a fork; while their folder exists, their lines must be intact too.
 for (const [cat, hashes] of Object.entries(record.optional)) if (fs.existsSync(path.join(K, cat))) for (const h of hashes) {
@@ -365,6 +381,6 @@ for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-perf-authori
  * Called once the asynchronous helper index check has finished.
  */
 function report() {
-  console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, errors }, null, 2));
+  console.log(JSON.stringify({ topics, preservedLines: preserved, droppedNavigationLines: record.dropped.length, longSections, errors }, null, 2));
   process.exitCode = errors.length ? 1 : 0;
 }
