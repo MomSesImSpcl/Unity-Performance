@@ -247,7 +247,8 @@ for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.joi
 /** The session-start message for a Unity project without package-first. */
 const start = runStart(promoProject);
 if (!start.includes('find_helper') || start.includes('com.example')) errors.push('session-start: wrong message without package-first');
-for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+if (!start.includes('0 B/frame on hot paths') || !start.includes('While you write C#') || start.includes('Detail pages') || start.includes('](../') || start.includes('paths: [')) errors.push('session-start: core rules or table missing or not cleaned');
+for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1]).filter(p => !p.startsWith('`.unity-perf/'))) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
 // Project profile: backends set per platform, packages, and a warning when the Unity version is not the rules' target.
 if (!start.includes('Unity unknown; scripting backend at each platform default; no Burst or Entities')) errors.push('session-start: wrong profile for an empty project');
 fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.11f1\n');

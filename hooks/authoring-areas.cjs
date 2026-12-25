@@ -52,11 +52,11 @@ const AREAS = [
     ext: ['.preset'] },
   { name: '2D Renderer and atlases', files: ['2d/2d-renderer-asset-atlases.md'],
     ext: ['.spriteatlas', '.spriteatlasv2'] },
-  { name: 'rigidbodies and colliders', files: ['physics/physics-rigidbody-modes.md', 'physics/physics-collider-choice.md'],
+  { name: 'rigidbodies and colliders', files: ['coding/physics.md', 'coding/colliders.md', 'coding/physics-settings.md'],
     ext: ['.physicmaterial', '.physicsmaterial2d'] },
   { name: 'audio', files: ['audio/audio.md', 'audio/audio-profiler-memory.md'],
     ext: ['.wav', '.ogg', '.mp3', '.aif', '.aiff', '.mixer'] },
-  { name: 'UI Toolkit', files: ['ui/ui-toolkit.md', 'ui/ui-toolkit-runtime-atlas-profiling.md'], packages: ['com.unity.modules.uielements'],
+  { name: 'UI Toolkit', files: ['coding/ui-toolkit.md', 'coding/ui-toolkit-styling.md', 'coding/ui-toolkit-rendering.md'], packages: ['com.unity.modules.uielements'],
     ext: ['.uxml', '.uss', '.tss'] },
   { name: 'VFX data assets and Custom HLSL', files: ['vfx/vfx-data-assets-hlsl.md'],
     ext: ['.pcache', '.vf'] },
@@ -68,7 +68,7 @@ const AREAS = [
     ext: ['.compute'] },
   { name: 'Shader Graph performance', files: ['shaders/shader-graph-performance.md'],
     ext: ['.shadergraph', '.shadersubgraph'] },
-  { name: 'code formatting', files: ['csharp-rules/style-formatting-declarations.md'],
+  { name: 'code formatting', files: ['coding/project-conventions.md'],
     ext: ['.editorconfig'] },
 ];
 
