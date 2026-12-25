@@ -1,6 +1,6 @@
 # Architecture decisions: which way to build it, and when to ask first
 
-Read this whole page before you decide how to build something new. It applies whenever there is more than one sensible way: singleton, ScriptableObject or reference; event or direct call; `MonoBehaviour`, plain class or ScriptableObject; inheritance or components; state machine or behavior tree; one scene or several; Addressables or direct references; GameObjects or Entities; MVP or a plain UI component; how to save.
+Read this whole page before you decide how to build something new. It applies whenever there is more than one sensible way: singleton, ScriptableObject or reference; dependency injection container or not; event or direct call; `MonoBehaviour`, plain class or ScriptableObject; inheritance or components; state machine or behavior tree; one scene or several; Addressables or direct references; GameObjects or Entities; MVP or a plain UI component; how to save.
 
 ## Decide yourself or ask first
 

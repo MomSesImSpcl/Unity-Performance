@@ -1,6 +1,6 @@
 # Scenes: loading, boot scene, services that live across scene changes
 
-For code that loads or unloads scenes, keeps managers and services (audio, input, save system) alive between scenes (`DontDestroyOnLoad`), or starts the game from a boot or bootstrap scene.
+For code that loads or unloads scenes (main menu, level select, several levels or maps, restart), keeps managers and services (audio, input, save system) alive between scenes (`DontDestroyOnLoad`), or starts the game from a boot or bootstrap scene.
 
 ## Persistent scene instead of DontDestroyOnLoad
 
