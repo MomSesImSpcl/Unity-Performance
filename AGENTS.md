@@ -16,8 +16,8 @@ An agent that writes Unity code finds and applies the right rules by itself, whi
 
 | Place | Holds |
 | --- | --- |
-| `rules/unity-csharp-core.md` | the short rules that nearly every C# file needs |
-| `knowledge/coding/INDEX.md` | the table "You write X, read Y" |
+| `rules/unity-csharp-core.md` | the short rules that nearly every C# file needs; in the context of every Unity session, so keep them few |
+| `knowledge/coding/INDEX.md` | the table "You write X, read Y"; in the context of every Unity session. Below it a list of the detail pages, which only searches read |
 | `knowledge/coding/` | entry pages (one per activity) and their detail pages |
 | `numbers/` | figures that only prove a rule, with their test setup; search does not return them |
 | other folders of `knowledge/` | rendering, shaders, authoring, recipes, platforms, packages; each with an `INDEX.md` |
@@ -35,15 +35,15 @@ An **entry page** holds what most code of that kind needs. Its first sentences n
 6. **Make it findable.** Search reads sections: a heading names the case in search words, with API names and synonyms. Then search for the case in three ways; the page must come up.
 7. **Length:** as little text as does the job, but never at the cost of a condition. There are no size limits. A section over about 3.5 KB gets another heading, not a shorter rule.
 
-A new activity gets a new entry page and a table row. Do not add a page that repeats another one from a second angle.
+A new activity gets a new entry page and a table row; a new detail page gets a line in the list below the table. Do not add a page that repeats another one from a second angle.
 
 ## Change or move rules
 
-Move sentences, do not retell them: shortened rules lose their conditions. After a larger change, a second person or agent who did not write it compares the old and the new text rule by rule. In the last regrouping this found missing conditions in every group although a script had matched every sentence.
+Move sentences, do not retell them: shortened rules lose their conditions. After a larger change, a second person or agent who did not write it compares the old and the new text rule by rule. In the last regrouping this found lost or changed conditions in every group, although a script had matched every sentence.
 
 ## Before the pull request
 
 - Branch from a fresh `origin/main`. The owner merges.
-- Links and indexes are right, moved pages are listed in [MIGRATION.md](MIGRATION.md), code examples compile for C# 9 and the Unity version in `plugin.config.json`.
+- Links and indexes are right, moved pages are listed in [MIGRATION.md](MIGRATION.md), code examples compile with C# 9 and the Unity version in `plugin.config.json`.
 - The version is raised in all files that hold it, and the checks pass: [Development](README.md#development).
 - Something that must not affect normal work (an optional module) stays off by default and outside `knowledge/`, and a test shows that search and hooks do not load it.
