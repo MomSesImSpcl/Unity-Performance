@@ -260,8 +260,9 @@ async function session(host, prompt, text) {
   if (host === 'codex') for (const d of ['skills', 'knowledge', 'rules', 'optional']) fs.cpSync(path.join(ROOT, d), path.join(dir, '.agents', d), { recursive: true });
   const out = await new Promise((done) => {
     let all = '';
-    const p = spawn(host, args, { cwd: dir, env: process.env, shell: process.platform === 'win32' && host === 'codex' });
-    const limit = setTimeout(() => p.kill(), 300000);
+    const p = spawn(host, args, { cwd: dir, env: process.env, shell: process.platform === 'win32' && host === 'codex', stdio: ['pipe', 'pipe', 'ignore'] });
+    // On Windows the shell is the child: end the whole tree, or the agent runs on and `close` never comes.
+    const limit = setTimeout(() => process.platform === 'win32' ? execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill(), 300000);
     p.stdout.on('data', d => { all += d; });
     p.on('error', e => { all += e.message; });
     p.on('close', () => { clearTimeout(limit); done(all); });

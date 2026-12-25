@@ -25,7 +25,7 @@ A feature that is switched off by a flag, a hidden menu entry or a locked level 
 
 Settings and folder rules fail silently. Compare the finished build with an approved list instead, on the build machine, and stop the release on a difference.
 
-1. After the build, `BuildReport.packedAssets` names each asset that went into the Player. `BuildReport.GetFiles()` names the files. Copied `StreamingAssets` files are listed from the output folder.
+1. After a **clean** build (`BuildOptions.CleanBuildCache`), `BuildReport.packedAssets` names each asset that went into the Player. In a build that reuses earlier content the list can be empty: that means not checked, not clean. `BuildReport.GetFiles()` names the files. Copied `StreamingAssets` files are listed from the output folder.
 2. Compare with a list in the repository. New entries need a person's yes in the review of that list.
 3. Also search the finished files for names that must not appear: code names, unannounced characters, partner names, internal hosts. Search in UTF-8 and UTF-16, and in the names of files, bundles and catalogs.
 4. Do the same with the files that you really upload (after the store packaging), because packaging steps copy too.

@@ -10,26 +10,30 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 
 **Result** (Windows, x64; "in" means found in a file that a player receives):
 
-| Marker | IL2CPP, stripping Minimal | IL2CPP, High | CoreCLR, High |
-| :--- | :--- | :--- | :--- |
-| Names of used classes, methods, private fields, enum members, the Burst job | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies |
-| Parameter names | in `global-metadata.dat` | in `global-metadata.dat` | not found |
-| Local variable names | not found | not found | not found |
-| Texts in used code, `Debug.Log` included | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies |
-| Unused class: name and text | in | not found | not found |
-| Method behind a run time flag that is always off: name and text | **in** | **in** | **in** |
-| Class behind `#if` of a symbol that is not set | not found | not found | not found |
-| Text of a `[Conditional]` log | not found | not found | not found |
-| Unused asset in `Resources`: its text | in `resources.assets` | in | in |
-| Note in `StreamingAssets` | in, unchanged | in | in |
-| Folder path of the build machine | in `GameAssembly.dll` | in `GameAssembly.dll` | only in debug files |
+| Marker | IL2CPP, stripping Minimal | IL2CPP, High | CoreCLR, Minimal | CoreCLR, High |
+| :--- | :--- | :--- | :--- | :--- |
+| Names of used classes, methods, private fields, enum members, the Burst job | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | in the assemblies |
+| Parameter names | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | not found |
+| Local variable names | not found | not found | not found | not found |
+| Texts in used code, `Debug.Log` included | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | in the assemblies |
+| Unused class: name and text | in | not found | in | not found |
+| Method behind a run time flag that is always off: name and text | **in** | **in** | **in** | **in** |
+| Class behind `#if` of a symbol that is not set | not found | not found | not found | not found |
+| Text of a `[Conditional]` log | not found | not found | not found | not found |
+| Asset that only a field of a scene object refers to: its text and the name of its texture | – | in `sharedassets0.assets` | in `sharedassets0.assets` | – |
+| Texture that nothing refers to: its name | – | not found | not found | – |
+| Unused asset in `Resources`: its text | in `resources.assets` | in | in | in |
+| Note in `StreamingAssets` | in, unchanged | in | in | in |
+| Folder path of the build machine | in `GameAssembly.dll` | in `GameAssembly.dll` | in `Assembly-CSharp.dll` | only in debug files |
+
+"–": not tested in this configuration.
 
 - With the symbol set, the class behind `#if` is in the build with name and text, so the test can see it.
 - IL2CPP *Stacktrace Information* = *Method Name and Line Number* adds `il2cpp.usym` to the shipped files. It contains the source path of the build machine.
 - A Development Build has the same hits as the release build and is 125.5 MiB instead of 66.1 MiB (both stripping Minimal).
 - The folder `..._BackUpThisFolder_ButDontShipItWithYourGame` held 194 MiB to 222 MiB with IL2CPP: the PDB file, the generated C++ and **the managed assemblies**, which are readable like a Mono build. Burst's debug text is in there too; a separate folder `..._BurstDebugInformation_DoNotShip` was not created.
 - With CoreCLR the assemblies are in the folder `Managed` next to the program, not below `..._Data`.
-- When only code changed, `BuildReport.packedAssets` was empty in the next build. A check that reads it must treat an empty list as "not checked".
+- `BuildReport.packedAssets` was empty in builds that could reuse the content of the build before. A check that reads it must treat an empty list as "not checked" and ask for a clean build. [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) does: it stopped the build for unlisted assets, and it stopped it for an empty list. The case where everything is on the list was not reached yet.
 
 ## 2. Cost of checking and decrypting a bundle
 

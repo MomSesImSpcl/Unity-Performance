@@ -33,7 +33,7 @@ Burst code is native on every backend. The C# version of a job is in the assembl
 
 **Managed stripping** at a higher level ships less unused code. It renames nothing, and it keeps all members of `MonoBehaviour` and `ScriptableObject` classes, also unused debug methods. Test reflection after raising it; keep `link.xml` entries narrow.
 
-**The path of the build folder** is in `GameAssembly.dll`. Build in a folder without user, project or partner names.
+**The path of the build folder** is in `GameAssembly.dll` or in the assemblies. Build in a folder without user, project or partner names.
 
 **Texts in code** stay readable on all backends: messages, keys, column names, prompts. Do not write into a text what must stay secret.
 
