@@ -4,7 +4,7 @@ For strings that do not go into TextMeshPro (files, network, logs, keys). Text o
 
 ## Which one
 
-- **`string.Create` or hand span code** was the fastest on IL2CPP and CoreCLR for a log line with four integers. How to write it, and when joining strings is not faster with it: [spans](../span-simd-concurrency/span-family.md).
+- **`string.Create` or hand span code** was the fastest on IL2CPP and CoreCLR for a log line with four integers. How to write it, and when joining strings is not faster with it: [spans](spans.md).
 - **ZString on IL2CPP**: `CreateStringBuilder(true)` allocates nothing beyond the string, also with one decimal, and for integers beats a cached `StringBuilder`, whose `Append(int)` allocates.
 - **CoreCLR player**: ZString and a cached `StringBuilder` take the same time and the same bytes.
 

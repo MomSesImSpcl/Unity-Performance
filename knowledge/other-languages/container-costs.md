@@ -1,6 +1,6 @@
 # Container costs in Go, C++, Java and Lua
 
-What is cheap and what is expensive on hot paths, per language. C#: [find, store and order things](lookups.md#what-containers-cost-in-c). Which structure fits which access: [the table there](lookups.md#which-structure-by-access-pattern) holds for every language. Always pre-allocate a predictable capacity: `make([]T,0,cap)`, `reserve(cap)`, `new ArrayList<>(cap)`, a reused Lua table.
+What is cheap and what is expensive on hot paths, per language. C#: [find, store and order things](../coding/lookups.md#what-containers-cost-in-c). Which structure fits which access: [the table there](../coding/lookups.md#which-structure-by-access-pattern) holds for every language. Always pre-allocate a predictable capacity: `make([]T,0,cap)`, `reserve(cap)`, `new ArrayList<>(cap)`, a reused Lua table.
 
 | Language | Cheap | Expensive (use with care or not at all on hot paths) |
 |------|------|---------------------|

@@ -96,4 +96,4 @@ The scan was a loop over an `int[]`; at the second number of each range the `Dic
 - you sort large arrays, or write a priority queue or an ordered set: [sorting and priority queues](sorting-queues.md)
 - objects look for neighbours or the nearest target among many: [spatial grids](spatial-grids.md)
 - you pick by weight or chance (loot, spawns, cards): [weighted random picks](random-picks.md)
-- the code is Go, C++, Java or Lua: [container costs in other languages](container-costs.md)
+- the code is Go, C++, Java or Lua: [container costs in other languages](../other-languages/container-costs.md)

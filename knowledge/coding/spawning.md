@@ -35,7 +35,7 @@ void Awake() => _pool = new ObjectPool<Bullet>(
 
 - **Warm up during loading**: a `new` triggered by the first runtime Get breaks the 0 B commitment; fill the pool to the estimated peak on the loading screen. `Get` the whole count first and `Release` it afterwards: a loop that releases each object at once creates only one.
 - **Warm-up without a freeze** (2022.3.20+): create the objects with bulk `Object.InstantiateAsync` ([startup and scene transitions](../rendering-engine/startup-scene-transitions.md)), let `createFunc` hand out those finished objects first (`Instantiate` only when they are used up), then run the `Get` and `Release` loops. Don't `Release` them into the pool without a `Get`: the pool does not count them, and the `CountActive` check below is wrong without an error.
-- **How many**: warm up to the realistic simultaneous peak, not to a theoretical maximum. A `maxSize` below the real peak makes the pool destroy on release and instantiate again on the next spike ([pool sizes](../csharp-rules/write-zero-alloc-pools-boxing-logging.md)).
+- **How many**: warm up to the realistic simultaneous peak, not to a theoretical maximum. A `maxSize` below the real peak makes the pool destroy on release and instantiate again on the next spike ([pool sizes](garbage.md#object-pools-warm-up-and-cap)).
 - **Always set a cap**: `maxSize` prevents a peak from inflating the pool into a resident-memory bomb; past the cap, destroy rather than pool. It bounds only the inactive objects `Release` keeps: `Get` creates without limit, so a peak still raises the live count. A refuse or evict policy checks `CountActive` against a budget before `Get`.
 - **`actionOnDestroy`** runs when a `Release` would exceed `maxSize` (and on `Clear`/`Dispose`); destroy the GameObject there, or the surplus leaks.
 
@@ -67,14 +67,14 @@ Disabling or destroying a collider (or its GameObject) inside a trigger sends no
 
 ## Popups and other UI
 
-Don't toggle an entire UI tree with `SetActive` every frame: it triggers a rebuild and `OnEnable` each time (`Awake` only on the first activation). Hide it with the Canvas or a CanvasGroup instead. The `SetActive` calls of the example above are for world objects; before you hide or pool popups, damage numbers or list rows, read [hiding views in uGUI](../ui/canvas-splitting.md) or [hiding and pooling in UI Toolkit](../ui/ui-toolkit-hiding-pooling.md).
+Don't toggle an entire UI tree with `SetActive` every frame: it triggers a rebuild and `OnEnable` each time (`Awake` only on the first activation). Hide it with the Canvas or a CanvasGroup instead. The `SetActive` calls of the example above are for world objects; before you hide or pool popups, damage numbers or list rows, read [hiding views in uGUI](ugui.md#hide-a-view) or [hiding and pooling in UI Toolkit](ui-toolkit-lists.md#hiding-what-each-approach-keeps).
 
 ## Factory, builder or flyweight
 
 | Situation | Pattern | Discipline |
 |------|------|------|
 | Complex creation (multi-step, dependency resolution, assembly from config) | **Factory / Builder** | Only when the creation logic itself is worth encapsulating; a `PlayerFactory.Create()` that merely wraps `new Player()` and does nothing else should be deleted |
-| Many similar read-only objects (config rows, atlas frames) | **Flyweight** | Share the immutable part, externalize the mutable part; fundamentally a space optimization, see [space discipline](../algorithms/space-discipline.md) |
+| Many similar read-only objects (config rows, atlas frames) | **Flyweight** | Share the immutable part, externalize the mutable part; fundamentally a space optimization, see [space discipline](data-layout.md#pools-caches-and-other-memory-that-stays) |
 | Constructors with many optional parameters | **Builder or named arguments** | In C#/Java use a Builder at ≥5 parameters or when there are mutually exclusive groups; the produced object must be immutable (eliminating temporal coupling, see [coupling criteria](systems.md#dependencies-who-may-reference-whom) item 6) |
 
 ## Open only if
@@ -83,4 +83,4 @@ Don't toggle an entire UI tree with `SetActive` every frame: it triggers a rebui
 - hundreds of projectiles, enemies or effects move, tick or deal area damage: [many objects](many-object-gameplay.md)
 - the pooled object is a particle effect: [playback, completion and pooling](../particle-authoring/lifecycle.md)
 - objects must live across scene changes, or you load scenes: [scenes](scenes.md)
-- the spawned things are entities: [ECS systems](../jobs-burst-dots/ecs-systems.md)
+- the spawned things are entities: [ECS systems](ecs.md#spawning-destroying-command-buffers)

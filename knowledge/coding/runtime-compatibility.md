@@ -1,4 +1,4 @@
-# Which C# feature and .NET API works in which Unity version and backend
+# Which C# features and .NET APIs are supported in which Unity version and backend
 
 Look here before you use a language feature or an API of a newer .NET version in Unity, or write code for several backends. How to write such code: [IL2CPP, Mono, CoreCLR](build-runtime.md). If the project uses a hot-update framework (HybridCLR, ILRuntime, xLua), first find out how the assembly you change runs: [hot-update assemblies](#hot-update-assemblies).
 

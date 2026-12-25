@@ -1,6 +1,6 @@
 # Temporary collections and buffers: ListPool, ArrayPool, stackalloc, one pool API
 
-For temporary lists, dictionaries, sets, arrays and byte buffers on hot paths. Pooled GameObjects, and size, return and leak rules for every pool: [spawning](spawning.md). Tiers, stack sizes and buffers in more detail: [three-tier buffers](../zero-gc/three-tier-buffers.md).
+For temporary lists, dictionaries, sets, arrays and byte buffers on hot paths. Pooled GameObjects, and size, return and leak rules for every pool: [spawning](spawning.md). Tiers, stack sizes and buffers in more detail: [three-tier buffers](buffers.md).
 
 ## Pooled lists, dictionaries and sets
 
@@ -21,7 +21,7 @@ Main thread only: `UnityEngine.Pool` (the collection pools `ListPool<T>`, `Dicti
 
 ## Limits of `ArrayPool<T>.Shared`
 
-**`ArrayPool<T>.Shared` in Unity**: on Mono it trims after GCs, so steady rent/return re-allocates after collections (6000.7.1f1 IL2CPP players kept 1 KB and 64 KB `byte[]` through 10 forced GCs); arrays over 1,048,576 elements are never pooled; a second array of a size held at once per thread costs locks. Per-frame main-thread buffers: a resident buffer or a hand pool. The 64 KB `byte[]` that IL2CPP players re-allocated after some GCs was measured in 6000.6 ([limits](../zero-gc/library-selection-costs.md)). A rented array can be longer than you asked for: slice it to the real length with a `Span` ([three-tier buffers](../zero-gc/three-tier-buffers.md)).
+**`ArrayPool<T>.Shared` in Unity**: on Mono it trims after GCs, so steady rent/return re-allocates after collections (6000.7.1f1 IL2CPP players kept 1 KB and 64 KB `byte[]` through 10 forced GCs); arrays over 1,048,576 elements are never pooled; a second array of a size held at once per thread costs locks. Per-frame main-thread buffers: a resident buffer or a hand pool. The 64 KB `byte[]` that IL2CPP players re-allocated after some GCs was measured in 6000.6 ([limits](garbage.md#arraypooltshared)). A rented array can be longer than you asked for: slice it to the real length with a `Span` ([three-tier buffers](buffers.md)).
 
 ## Slots that hold references
 

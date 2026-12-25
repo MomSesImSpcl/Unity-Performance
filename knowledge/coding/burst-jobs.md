@@ -74,5 +74,5 @@ h.Complete();                                  // wait only where you need the r
 
 - you schedule jobs from many places, split work over many cores or check where jobs wait: [workers and scaling](jobs-scheduling.md)
 - you call Burst code directly from C#, use function pointers or change the float mode: [Burst code and its settings](burst-compiler.md)
-- a Burst loop does not vectorize: [see why](vectorization-diagnostics.md); to have the compiler check it, `Loop.ExpectVectorized()` in [Burst build settings](../jobs-burst-dots/burst-build-settings.md)
+- a Burst loop does not vectorize: [see why](vectorization-diagnostics.md); to have the compiler check it, `Loop.ExpectVectorized()` in [Burst build settings](burst-build-settings.md#compile-time-check-loopexpectvectorized)
 - you build bit masks from bytes, take a dot product, minimum or maximum across lanes, or write SIMD instructions by hand: [Burst intrinsics](burst-intrinsics.md)

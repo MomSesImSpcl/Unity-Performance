@@ -49,7 +49,7 @@ In order of strength:
        => … op.Apply(…) …;   // when T is a struct: zero virtual calls, inlinable, no boxing
    ```
 
-   On IL2CPP this works (AOT specialization) only under Code Generation = OptimizeSpeed (the default), for instantiations known at build time and a generic depth of at most 6. Past that depth a struct type argument silently compiles as fully shared code, with no warning, and each shared level added about 10-15 ns per element ([numbers](../../numbers/method-calls.md#generic-depth), [depth limit](../compiler-runtime/il2cpp-generic-virtual-depth.md)); under OptimizeSize every value-type instantiation shares one body and the constrained call becomes a runtime lookup plus an indirect call.
+   On IL2CPP this works (AOT specialization) only under Code Generation = OptimizeSpeed (the default), for instantiations known at build time and a generic depth of at most 6. Past that depth a struct type argument silently compiles as fully shared code, with no warning, and each shared level added about 10-15 ns per element ([numbers](../../numbers/method-calls.md#generic-depth), [depth limit](il2cpp-generics.md#depth-limit)); under OptimizeSize every value-type instantiation shares one body and the constrained call becomes a runtime lookup plus an indirect call.
 3. **One type test outside the hot loop**, and a concrete-type branch inside it (manual devirtualization):
 
    ```csharp
@@ -80,5 +80,5 @@ What `sealed` does in Unity 6.6:
 
 ## Static fields on Mono
 
-- The JIT folds `static readonly` fields of a `beforefieldinit` class (field initializers, no static constructor) as constants, even before the class is initialized (it runs the class constructor at compile time); a class with an explicit static constructor gets an init check instead, which stays inside loops ([static fields in loops](../compiler-runtime/il2cpp-check-stripping.md)). So give a class whose statics a hot loop reads field initializers, not a static constructor.
+- The JIT folds `static readonly` fields of a `beforefieldinit` class (field initializers, no static constructor) as constants, even before the class is initialized (it runs the class constructor at compile time); a class with an explicit static constructor gets an init check instead, which stays inside loops ([static fields in loops](il2cpp-checks.md#class-init-tests-and-static-fields)). So give a class whose statics a hot loop reads field initializers, not a static constructor.
 - Listings from `mono --compile` run no class constructor and show no folding.

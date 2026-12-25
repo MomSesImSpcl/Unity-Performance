@@ -1,6 +1,6 @@
 ## Tick rate, latency budget, bandwidth and interest management
 
-Library-agnostic. Packet encoding and 0 B send/receive: [serialization and network packets](../zero-gc/serialization-packets.md).
+Library-agnostic. Packet encoding and 0 B send/receive: [serialization and network packets](../coding/bytes-files.md).
 
 ### Tick rate
 

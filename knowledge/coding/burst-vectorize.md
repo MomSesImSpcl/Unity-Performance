@@ -4,7 +4,7 @@ For loops that need more than the basic conditions in [heavy calculations](burst
 
 ## Array of structs: which fields
 
-- SoA comes first, whatever the loop does: store x, y and z as separate arrays or as `float4` packs (one `float4` holds the x of four elements), faster than every AoS form ([AoS to SoA](../memory-layout/aos-to-soa.md), [numbers](../../numbers/burst.md#fields-in-array-of-struct-loops)). The rest of this section is for data that must stay an array of structs.
+- SoA comes first, whatever the loop does: store x, y and z as separate arrays or as `float4` packs (one `float4` holds the x of four elements), faster than every AoS form ([AoS to SoA](data-layout.md#array-of-structs-or-one-array-per-field-aos-soa), [numbers](../../numbers/burst.md#fields-in-array-of-struct-loops)). The rest of this section is for data that must stay an array of structs.
 - In AoS loops `float3` fields stay one element per iteration (Burst loads each `float3` as one 12-byte vector, which the loop vectorizer does not group); the loop shape decides the rest.
 - **Loops that read a few fields per element into one output, or scale every field**: plain `float` fields. They vectorized on X64_SSE4 (4 per iteration) and AVX2 (8), `float3` fields did not; `Vector3` fields were not tested in these loops.
 - **Loops that update two groups of 3 floats in place**: no field type is the better choice. Plain `float` or `Vector3` fields vectorize on the AVX2 target only, in a slow form that lost to the `float3` loop; on X64_SSE4 they ran slightly faster than `float3`.

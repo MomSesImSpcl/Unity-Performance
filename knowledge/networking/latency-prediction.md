@@ -10,7 +10,7 @@ Library-agnostic. Server authority costs one round trip before the client sees t
 ### Client-side prediction and reconciliation
 
 - The client applies its input immediately, sends it to the server, and compares the server's authoritative state with its own prediction when it arrives.
-- Keep a fixed-size history of **input + predicted state per tick**: a ring buffer, preallocated ([ring buffers](../algorithms/collection-internals.md)).
+- Keep a fixed-size history of **input + predicted state per tick**: a ring buffer, preallocated ([ring buffers](../coding/lookups.md#queues-and-ring-buffers)).
 - **[DEFAULT] Ignore small differences.** On a real desync, roll back to the last authoritative state and re-simulate every stored input up to the present tick.
 - **[HARD RULE] Budget the re-simulation CPU**: one frame may re-run several ticks, so the predicted simulation must cost a fraction of the tick budget. Measure the worst case at the highest supported RTT.
 - **[DEFAULT] Smooth visible corrections** over a short duration instead of snapping.

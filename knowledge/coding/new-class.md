@@ -33,12 +33,12 @@ The class exists already and does too much: [split it](refactoring.md).
 
 ## Struct, class or record
 
-- **Struct**: for small, short-lived data processed in groups (no GC and cache friendly). A `T[]` of structs stores the values inline, but `foreach` over it and the `List<T>` indexer hand out copies, so avoid large mutable structs ([struct or class, copies](../memory-layout/struct-passing-copies.md)).
+- **Struct**: for small, short-lived data processed in groups (no GC and cache friendly). A `T[]` of structs stores the values inline, but `foreach` over it and the `List<T>` indexer hand out copies, so avoid large mutable structs ([struct or class, copies](struct-copies.md)).
 - **Class**: otherwise, such as components, services and the plain classes that hold the game rules. Each instance is a separate heap object, and a `T[]` of classes holds only references to them.
 - **When it is a struct** [DEFAULT]: `readonly struct` with `readonly` fields is the default form; mutable structs may not be used as dictionary values or returned from properties (copy-semantics traps).
 - **When it is a class**: mark classes `sealed` when not designed for inheritance, as a design marker: in Unity 6.6 it does not make override calls direct on Mono or IL2CPP.
 - **Three to five parameters that always appear together** (`x,y,z`, `userId,roleId,serverId`) become one struct or record, together with the functions that only operate on them. On hot paths a struct: in Unity 6.6's C# 9 a `record` is a heap-allocated class with virtual equality calls, and `record struct` does not exist. A positional record needs an internal `IsExternalInit` declared in its assembly.
-- Passing structs, calls on struct implementations: [data and types](../csharp-rules/write-data-types.md).
+- Passing structs, calls on struct implementations: [data and types](data-layout.md#pass-read-and-change-structs-without-copies).
 
 ## Hard rules for every class
 
@@ -61,9 +61,9 @@ Writing code and reviewing code share these criteria.
 ## Hot paths in C# and Unity
 
 - **[HARD RULE] Hot paths (Update / combat / UI refresh / network send-receive) hit GC Alloc = 0 B within a frame.** Check the five allocation sources by default:
-  - string concatenation, LINQ, closure capture (require a static lambda or explicit state) and, at C# 9, method groups converted to a delegate (cache the delegate in a field): [strings, LINQ, closures](../csharp-rules/write-zero-alloc-strings-closures-buffers.md);
+  - string concatenation, LINQ, closure capture (require a static lambda or explicit state) and, at C# 9, method groups converted to a delegate (cache the delegate in a field): [strings, LINQ, closures](garbage.md);
   - boxing (a struct passed as an interface, value types passed to `params object[]`): [boxing, pools, logging](garbage.md#boxing). A `params` call allocates its argument array for any element type.
-  - temporary collections: `stackalloc` ≤512 B → ArrayPool/ListPool → resident pre-allocation ([three-tier buffers](../zero-gc/three-tier-buffers.md)). `ArrayPool<T>.Shared` re-allocates after every GC on Mono (IL2CPP players: a 64 KB `byte[]` after some GCs) and never pools arrays over 1,048,576 elements, so per-frame buffers stay resident ([limits](garbage.md#arraypooltshared)). `stackalloc` on Mono: a method containing it is never inlined, so keep it out of tiny hot helpers; ARM64 always zeroes the block (skipping `localsinit` saves nothing there); on Windows x64 a block of 4080 B or more is left partly unzeroed (clear such buffers yourself).
+  - temporary collections: `stackalloc` ≤512 B → ArrayPool/ListPool → resident pre-allocation ([three-tier buffers](buffers.md)). `ArrayPool<T>.Shared` re-allocates after every GC on Mono (IL2CPP players: a 64 KB `byte[]` after some GCs) and never pools arrays over 1,048,576 elements, so per-frame buffers stay resident ([limits](garbage.md#arraypooltshared)). `stackalloc` on Mono: a method containing it is never inlined, so keep it out of tiny hot helpers; ARM64 always zeroes the block (skipping `localsinit` saves nothing there); on Windows x64 a block of 4080 B or more is left partly unzeroed (clear such buffers yourself).
   - `stackalloc` never inside a loop body, whatever the size: the memory is freed only when the method returns, so allocate once before the loop and reuse the span; async methods can't use it.
   - A rented array can be longer than you asked for and hold old contents: track the length and clear it when needed. Return it in `finally`/`using` only when nothing else (a job, a callback, pending async I/O, a span or pointer) can still hold it; otherwise the data is corrupted silently.
 - **[HARD RULE] Struct parameter passing**: structs go by `in` from the size given per backend in [data and types](data-layout.md#pass-read-and-change-structs-without-copies); hot-path calls on struct implementations go through a generic constraint (`where T : IEffect`), never an interface-typed parameter (which boxes). In Windows x64 players, for calls that are not inlined, a `readonly struct` by `in` paid from 16 B on Mono (8 B with `float` fields), from 32 B in Burst 2.0.0 and only at 64 B on IL2CPP. Without `readonly`, a member called through `in` copies the struct first.
@@ -72,10 +72,10 @@ Writing code and reviewing code share these criteria.
 
 ## Events, subscriptions and async
 
-- **Event and delegate subscriptions must be paired with unsubscription** (symmetrically in OnEnable/OnDisable in Unity), otherwise you get leaks plus ghost callbacks. `async void` is permitted only in event handlers; everything else defaults to `async UniTask` (without the package: `async Awaitable`): both are pooled, `Task` allocates per call. Use `Task` only where an API requires it (third-party or .NET library code, `Task.Run` thread-pool work) or off per-frame paths. Await each `Awaitable` once and never keep it after completion: it returns to its pool once awaited. On IL2CPP a UniTask call that completes within one frame still allocates with the workaround UniTask ships; where that decides, use `Awaitable` (0 B per same-frame resume on IL2CPP) ([async costs](../gc-allocation/coroutines-async.md)).
-- `System.Action` covers most gameplay events (0 to 16 parameters, void return), and saves code. Names: [rule 10](#what-names-say). Frequent events: [allocation-free events](../zero-gc/allocation-free-events.md).
+- **Event and delegate subscriptions must be paired with unsubscription** (symmetrically in OnEnable/OnDisable in Unity), otherwise you get leaks plus ghost callbacks. `async void` is permitted only in event handlers; everything else defaults to `async UniTask` (without the package: `async Awaitable`): both are pooled, `Task` allocates per call. Use `Task` only where an API requires it (third-party or .NET library code, `Task.Run` thread-pool work) or off per-frame paths. Await each `Awaitable` once and never keep it after completion: it returns to its pool once awaited. On IL2CPP a UniTask call that completes within one frame still allocates with the workaround UniTask ships; where that decides, use `Awaitable` (0 B per same-frame resume on IL2CPP) ([async costs](async-threads.md)).
+- `System.Action` covers most gameplay events (0 to 16 parameters, void return), and saves code. Names: [rule 10](#what-names-say). Frequent events: [allocation-free events](timers-events.md#events).
 - Custom event data: a new `EventArgs` type only when needed (example from Unity's C# style guide: a read-only struct).
-- What else a component must clean up, stop or reset (pool objects, coroutines, tweens, statics with domain reload off): [lifecycle](../csharp-rules/write-lifecycle.md).
+- What else a component must clean up, stop or reset (pool objects, coroutines, tweens, statics with domain reload off): [lifecycle](lifecycle.md).
 
 ## Methods
 

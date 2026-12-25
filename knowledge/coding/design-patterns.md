@@ -30,7 +30,7 @@ Command, adapter, decorator, template method, facade, composition over inheritan
 
 ## Fixed steps with variable parts: delegate or template method
 
-- **When**: fixed algorithm skeleton with variable steps → **Template method or delegate injection**. Prefer passing a function/delegate (composition); if you use the inheritance form, keep the hierarchy ≤2 deep. On hot paths a capturing lambda allocates on every call, and at C# 9 a method group converted to a delegate allocates on every evaluation: use a non-capturing lambda or cache the delegate in a field ([closures](../csharp-rules/write-zero-alloc-strings-closures-buffers.md)).
+- **When**: fixed algorithm skeleton with variable steps → **Template method or delegate injection**. Prefer passing a function/delegate (composition); if you use the inheritance form, keep the hierarchy ≤2 deep. On hot paths a capturing lambda allocates on every call, and at C# 9 a method group converted to a delegate allocates on every evaluation: use a non-capturing lambda or cache the delegate in a field ([closures](garbage.md#lambdas-closures-and-delegates)).
 
 ## One entry to a complex subsystem: facade
 

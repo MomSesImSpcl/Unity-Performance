@@ -59,7 +59,7 @@ Keep `Enum.ToString`, `Enum.IsDefined` and `Enum.TryParse` out of per-frame code
 
 ## Parse text
 
-- **Slices, not `Substring` or `Split`**: `int.Parse` and `TryParse` take a `ReadOnlySpan<char>`; pass `CultureInfo.InvariantCulture` for file and network text ([spans](../span-simd-concurrency/span-family.md)).
+- **Slices, not `Substring` or `Split`**: `int.Parse` and `TryParse` take a `ReadOnlySpan<char>`; pass `CultureInfo.InvariantCulture` for file and network text ([spans](spans.md)).
 - **UTF-8 bytes** (files, network): parse them directly, without decoding to a string first: [parse and write text data](text-parsing.md).
 - **`Regex`** is not for hot paths, and dangerous on player input without a timeout: [regex](regex.md).
 

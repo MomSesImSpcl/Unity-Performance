@@ -4,14 +4,14 @@ Open when: adding Inspector attributes, writing a custom Inspector or Property D
 
 ## Where editor code lives
 
-- Anything using `UnityEditor` goes in an `Editor` folder with its own asmdef whose platform is **Editor only** referencing the runtime one, so it never ships ([asmdefs](../compiler-runtime/il2cpp-compile-time.md)). Editor-only bits inside runtime classes go in `#if UNITY_EDITOR`.
+- Anything using `UnityEditor` goes in an `Editor` folder with its own asmdef whose platform is **Editor only** referencing the runtime one, so it never ships ([asmdefs](../coding/build-settings.md#script-compile-time-assembly-definitions)). Editor-only bits inside runtime classes go in `#if UNITY_EDITOR`.
 - Custom attribute *classes* (`: PropertyAttribute`) live in the runtime asmdef; their drawers in the Editor asmdef.
 
 ## Inspector attributes (no editor code needed)
 
 - `[Header("Movement")]` before the first field of a group; `[Space(8)]` for a gap.
-- `[Tooltip("…")]` on every serialized field; it replaces the `<summary>` ([documentation rule](../csharp-rules/documentation.md)).
-- `[Range(a, b)]`, `[Min(0)]`: bounded numbers ([serialization](../unity-api/serialization.md)). `[TextArea(2, 6)]` / `[Multiline]` for long strings. `[ColorUsage(showAlpha: false, hdr: true)]` for colors.
+- `[Tooltip("…")]` on every serialized field; it replaces the `<summary>` ([documentation rule](../coding/new-class.md#documentation-hard-rule)).
+- `[Range(a, b)]`, `[Min(0)]`: bounded numbers ([serialization](../coding/serialized-fields.md)). `[TextArea(2, 6)]` / `[Multiline]` for long strings. `[ColorUsage(showAlpha: false, hdr: true)]` for colors.
 - `[HelpURL("https://…")]` on the class: the Inspector's `?` icon opens your doc page.
 - `[ContextMenu("Rebuild")]` on a method: runs it from the component's ⋮ menu. `[ContextMenuItem("Reset", nameof(ResetSpeed))]` on a field: right-click entry for that field.
 - `[SelectionBase]` on the root's component: Scene clicks pick the root, not a child mesh. `[RequireComponent(typeof(Rigidbody))]` adds the dependency (checked only on add). `[DisallowMultipleComponent]`, `[AddComponentMenu("Game/Spawner")]`.
@@ -36,7 +36,7 @@ sealed class SpawnerEditor : Editor
 
 - The returned tree is bound automatically; add fields with `new PropertyField(serializedObject.FindProperty("_count"))`.
 - Changing `target` directly: `Undo.RecordObject(target, "Respawn")` first, or the change isn't undoable or saved.
-- Layout from UXML: a `[SerializeField] VisualTreeAsset` on the editor (set as a default reference on the script asset), then `uxml.CloneTree()`. Styling: [UI Toolkit styling](../ui/ui-toolkit-styling.md).
+- Layout from UXML: a `[SerializeField] VisualTreeAsset` on the editor (set as a default reference on the script asset), then `uxml.CloneTree()`. Styling: [UI Toolkit styling](../coding/ui-toolkit-styling.md).
 
 ## Property Drawer
 

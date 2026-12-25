@@ -2,7 +2,7 @@
 
 Open when: placing decals (bullet holes, footprints, blob shadows, signage), spawning decals from code, setting up Material Variants, or changing material values per object at runtime.
 
-Costs: decal technique and fading in [URP settings](../rendering-engine/urp-settings.md); batching in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md); allocation rules in [Unity API discipline](../csharp-rules/write-unity-api.md). Renderer Features: [URP features](shaders-urp-features.md).
+Costs: decal technique and fading in [URP settings](../rendering-engine/urp-settings.md); batching in [DrawCalls and batching](../rendering-engine/drawcalls-batching.md); allocation rules in [Unity API discipline](../coding/unity-api-calls.md). Renderer Features: [URP features](shaders-urp-features.md).
 
 **Decal setup** (shadersvfx p50–53, productivity p54)
 1. Active Universal Renderer Data > Add Renderer Feature > **Decal** (Technique: Automatic, DBuffer or Screen Space).

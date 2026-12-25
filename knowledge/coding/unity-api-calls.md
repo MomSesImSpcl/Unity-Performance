@@ -15,7 +15,7 @@ Read this whole page before you write the code. It applies to scripts that find 
 
 - **[HARD RULE]** Use `GetComponents(List<T>)`, `Mesh.GetVertices(List<T>)`, `CompareTag`, and `Input.GetTouch(i)` (legacy Input Manager; the Input System package is its recommended replacement).
 - **[HARD RULE]** Avoid `.tag`/`.name` reads: each read builds a new managed string. `tag == "xxx"` becomes `CompareTag("xxx")`.
-- More such APIs: [hidden allocations in Unity APIs](../gc-allocation/unity-api-allocations.md).
+- More such APIs: [hidden allocations in Unity APIs](unity-api-allocations.md).
 
 ## Animator parameters, shader properties and materials
 

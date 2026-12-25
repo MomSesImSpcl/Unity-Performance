@@ -4,7 +4,7 @@
 
 - 2.27.0: pages that are used together while writing code now stand together in `knowledge/coding/`. An entry page per
   activity holds the rules most code of that kind needs and links detail pages with the case each is for. All C# pages
-  moved: 215 pages in 12 folders became 122 in one. The rules moved word for word where possible. Every
+  moved: 215 pages in 12 folders became 121 in one, and one page on other languages went to `other-languages/`. The rules moved word for word where possible. Every
   sentence of the old pages is either in the new ones, reworded with the same conditions, or dropped as repetition,
   background or test setup.
 - The session-start hook puts the table of entry pages (`knowledge/coding/INDEX.md`) and the core rules into the context
@@ -1036,7 +1036,7 @@
   installed packages (including a configured shared helper package), then the
   engine and BCL API; a helper search tool is used first when available.
 - **Project-agnostic helpers and promotion:** new [DEFAULT] rules in
-  [reuse and extension methods](knowledge/design/reuse-and-extensions.md). Only a
+  [reuse and extension methods](knowledge/coding/reuse.md). Only a
   project whose `unity-perf.json` sets `promotion.enabled` promotes new
   project-agnostic helpers to its shared package (project PR, package PR, swap
   PR); promotion is off by default.
@@ -1045,7 +1045,7 @@
   package only when promotion is on. Validator tests: no file, promotion off,
   invalid JSON, package named, missing package flagged, read-only reader.
 - The extension-method hot-path rules moved unchanged to
-  [their own topic](knowledge/gc-allocation/extension-methods-hot-paths.md) to keep
+  [their own topic](knowledge/coding/garbage.md#extension-methods-and-helpers-that-hot-code-calls) to keep
   the reuse topic within its size budget.
 
 ## Thirteenth follow-up: audit fixes

@@ -16,7 +16,7 @@ look.Focus(0.1f, 300, 1); // everything beyond the lens is out of focus: the lar
 | Case | Route |
 | --- | --- |
 | Pause menu, game stands still | blur once into a texture, show it as the menu's background image, switch the game camera off |
-| Panel with frosted glass over a moving game | UI Toolkit [backdrop filter](../ui/ui-toolkit-filters-materials.md), or a small copy of the screen for the panel |
+| Panel with frosted glass over a moving game | UI Toolkit [backdrop filter](../coding/ui-toolkit-effects.md), or a small copy of the screen for the panel |
 | Dialog in the game | only dim: exposure -0.6, saturation -20; the player wants to see the world |
 | Inventory with a 3D figure | blur the world camera, figure on an Overlay camera |
 

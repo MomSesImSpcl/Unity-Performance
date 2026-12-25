@@ -29,7 +29,7 @@ and a warning when the project is on a Unity version the rules do not target.
   stand apart in `numbers/`. See [Layout](#layout).
 - **Everything else behind a two-level index.** Rendering, shaders, effects,
   platforms and packages: Claude reads a short top index, opens one category index,
-  then only the matching topics. TOPICCOUNT topic files in all.
+  then only the matching topics. 620 topic files in all.
 - **Automatic write-time checks.** The core rulebook is in context from the start, and a `PostToolUse` hook checks every `.cs` edit
   against a 4.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).

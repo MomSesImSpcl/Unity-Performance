@@ -31,4 +31,4 @@ The 4 ms is an example: as a recommended default, derive the slice from the [fra
 ## Lower rate
 
 - **Rate reduction**: tick non-critical systems at 0.1–0.5 s intervals (AI decisions, pathfinding recomputation) and interpolate the presentation.
-- Many objects with the same interval: [different first delays](../unity-api/many-object-gameplay.md#many-timers-with-the-same-interval).
+- Many objects with the same interval: [different first delays](many-object-gameplay.md#many-timers-with-the-same-interval).

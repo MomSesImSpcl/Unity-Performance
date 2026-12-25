@@ -23,7 +23,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | NPCs, enemies or units that walk on a NavMesh | [navmesh](navmesh.md) |
 | text made at run time: score, timer and damage labels, building, comparing or parsing strings | [text](text.md) |
 | code that runs per frame, per object or per event and must not create garbage: boxing, lambdas, LINQ, `foreach`, temporary lists and buffers | [garbage](garbage.md) |
-| network messages, save files, binary or large text files, config tables, a serializer (JSON, MemoryPack, protobuf) | [bytes-files](bytes-files.md) |
+| network messages, save files, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md) |
 | any user interface: HUD, menu, bars, inventory, shop, chat, popup, name tag (uGUI, UI Toolkit, TextMeshPro) | [ui](ui.md) |
 
 Only when the task is about it:

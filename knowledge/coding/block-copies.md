@@ -1,8 +1,8 @@
-# Copy, clear and fill memory: `Span.CopyTo`, `Array.Copy`, `Buffer.BlockCopy`, `Unsafe.CopyBlock`, `Clear`, `Fill`
+# Copy, clear or fill a large array or memory block fast: `Span.CopyTo`, `Array.Copy`, `Buffer.BlockCopy`, `Unsafe.CopyBlock`, `Clear`, `Fill`
 
 For copies and clears in hot managed code, by size and backend (Mono x64 and Windows x64 IL2CPP Master players; Burst, ARM64, IL2CPP Release and arrays of references not measured; [numbers](../../numbers/block-copies.md)).
 
-## Arrays (`int[]`)
+## Copy or clear an array (`int[]`)
 
 - **About 16 elements or fewer**: each call has a fixed cost (about 26-39 ns on Mono, 10-18 ns on IL2CPP), so at 16 elements a hand loop beat every API on Mono. To clear below about 16 elements, a hand loop was fastest on Mono and span `Fill(0)` on IL2CPP.
 - **From 256 elements**: every built-in copy beat a `for` loop, by at least 1.6x.

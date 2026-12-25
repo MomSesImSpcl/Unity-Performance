@@ -1,6 +1,6 @@
 ## Authority, validation and topology
 
-Library-agnostic. Zero-GC rules for the send/receive path live in [serialization and network packets](../zero-gc/serialization-packets.md): network send/receive is a hot path, 0 B per frame.
+Library-agnostic. Zero-GC rules for the send/receive path live in [serialization and network packets](../coding/bytes-files.md): network send/receive is a hot path, 0 B per frame.
 
 ### Authority
 

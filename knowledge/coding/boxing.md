@@ -13,7 +13,7 @@ When a struct, enum or number becomes an `object` or an interface: struct keys i
 ## Enums
 
 - As dictionary keys and in `EqualityComparer<TEnum>.Default` enums do not box in Unity 6.6 (Mono and IL2CPP): no custom comparer.
-- `Equals((object)f)` and `CompareTo(f)` box the enum; on Mono also `HasFlag` with a non-constant argument, and `ToString` ([enum text](../csharp-rules/enum-text.md)). Test flags with `(f & F) != 0`.
+- `Equals((object)f)` and `CompareTo(f)` box the enum; on Mono also `HasFlag` with a non-constant argument, and `ToString` ([enum text](enum-text.md)). Test flags with `(f & F) != 0`.
 
 ## Generic value cast to an interface
 

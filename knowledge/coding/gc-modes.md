@@ -1,6 +1,6 @@
 # GC modes and the managed heap: incremental GC, `GarbageCollector.GCMode`, heap growth, large arrays
 
-For code or settings that start, delay or switch off garbage collection, for loading phases, and for large or pinned buffers. **Scale**: 1 KB per frame at 60 FPS is 60 KB/s, 3.6 MB per minute of garbage. Target 0 B per frame, or close. When to call `GC.Collect` and in which order to allocate: [GC strategy](../gc-allocation/gc-strategy.md).
+For code or settings that start, delay or switch off garbage collection, for loading phases, and for large or pinned buffers. **Scale**: 1 KB per frame at 60 FPS is 60 KB/s, 3.6 MB per minute of garbage. Target 0 B per frame, or close. When to call `GC.Collect` and in which order to allocate: [GC strategy](gc-strategy.md).
 
 ## When a collection runs and how the heap grows
 

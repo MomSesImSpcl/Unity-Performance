@@ -1,6 +1,6 @@
 # Text parsing: read and write text data in bulk, UTF-8 bytes, search for many words
 
-For protocols, large text files, chat filters and other text read or written at high frequency. Figures from Unity 6.6 Windows x64 players. Slicing and parsing `char` spans: [spans](../span-simd-concurrency/span-family.md). Rules for all text: [text](text.md).
+For protocols, large text files, chat filters and other text read or written at high frequency. Figures from Unity 6.6 Windows x64 players. Slicing and parsing `char` spans: [spans](spans.md). Rules for all text: [text](text.md).
 
 ## Read
 

@@ -47,7 +47,7 @@ Read this whole page before you write the code. It applies to code that depends 
 
 - **Native callbacks**: a managed method called from native code must be `static` with `[MonoPInvokeCallback]`; generic ones may need one `[MonoPInvokeCallback(typeof(...))]` per specialization.
 - **Callbacks from native threads**: IL2CPP attaches and detaches a native thread it does not know around every callback; Mono attaches it once. In Windows x64 players a callback from a new native thread cost about 6 µs on IL2CPP Master and about 5 ns once the thread had called the exported `il2cpp_thread_attach(il2cpp_domain_get())` once from the plug-in (through `GetProcAddress`); on Mono it cost 52 ns with no attach call ([numbers](../../numbers/il2cpp.md#callbacks-from-native-threads)). A self-declared `[UnmanagedCallersOnly]` export behaved the same. For frequent callbacks from native worker threads (audio, networking, decoders), attach each worker thread once and detach it before it exits, or queue results natively and drain them from a managed thread.
-- Calling native code from C#: [P/Invoke and native calls](../compiler-runtime/function-pointers-interop.md).
+- Calling native code from C#: [P/Invoke and native calls](native-plugins.md).
 
 ## Constants and static fields in hot code
 

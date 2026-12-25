@@ -10,7 +10,7 @@ For `/` and `%` per element, ring indexes, modular sums, `1f / d`, `math.rcp` an
 - **Constant divisor**: 32-bit ones become a multiply and shift on Mono and IL2CPP; Mono leaves a 64-bit constant divisor as a hardware divide (about 8x IL2CPP's time for `long / 1000`).
 - **`float` by a power of two**: Mono keeps `x / 2f` as a `divsd`: write `x * 0.5f` for power-of-two divisors (identical results).
 - **`float` by another loop-invariant `d`**: For other divisors, hoisting `1f / d` and multiplying changes the last bit: do it only where that is acceptable. Burst keeps the divide per element unless `FloatMode.Fast`.
-- **Integer divisor that can be zero**: check it before dividing. By default IL2CPP does not throw: the division, like `int.MinValue / -1`, is undefined behaviour. Burst never checks either (x64 faults, ARM64 returns 0, and the optimizer deletes a check placed after the division) ([IL2CPP check stripping](../compiler-runtime/il2cpp-check-stripping.md)).
+- **Integer divisor that can be zero**: check it before dividing. By default IL2CPP does not throw: the division, like `int.MinValue / -1`, is undefined behaviour. Burst never checks either (x64 faults, ARM64 returns 0, and the optimizer deletes a check placed after the division) ([IL2CPP check stripping](il2cpp-checks.md#division-by-zero)).
 
 ## Cost per core
 

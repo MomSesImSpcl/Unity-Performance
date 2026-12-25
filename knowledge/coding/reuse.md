@@ -19,7 +19,7 @@ Read this page before you write a helper, extension method, utility class or oth
 - **[DEFAULT] One static class per extended type or concern**: `Vector3Extensions`, `TransformExtensions`, `ListExtensions`; no catch-all `Utils`/`Helpers` class ([semantic naming](new-class.md#what-names-say) rule 5).
 - **Name honestly**: the name says what the method does and what it costs (`SqrDistanceTo`, not `Near`); an expensive or allocating extension never looks like a cheap property-style call.
 - **Don't extend what you don't own with domain behaviour**: `enemy.transform.ApplyDamage()` hides game rules on an engine type. Logic that belongs to a domain type lives in that type or its system; extensions on foreign types stay general-purpose.
-- **On hot paths** extension methods follow the zero-allocation rules like any other code: [extension methods on hot paths](../gc-allocation/extension-methods-hot-paths.md). `static void Foo(this IShape s)` boxes every struct receiver: use a generic constraint, `static void Foo<T>(this T s) where T : struct, IShape`. No LINQ, closures or hidden allocations inside an extension a hot path calls; the caller can't see them.
+- **On hot paths** extension methods follow the zero-allocation rules like any other code: [extension methods on hot paths](garbage.md#extension-methods-and-helpers-that-hot-code-calls). `static void Foo(this IShape s)` boxes every struct receiver: use a generic constraint, `static void Foo<T>(this T s) where T : struct, IShape`. No LINQ, closures or hidden allocations inside an extension a hot path calls; the caller can't see them.
 
 ## Package-first development
 

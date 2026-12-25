@@ -1,6 +1,6 @@
 # What memory costs: object sizes, `new`, native allocations, garbage collection cycles
 
-For estimating the memory of many objects and choosing between managed and native allocation. Budgets for pools and caches: [data layout](data-layout.md#pools-caches-and-other-memory-that-stays). Heap regions (.NET LOH and POH, Unity's Boehm heap): [heap regions](../memory-layout/heap-regions.md).
+For estimating the memory of many objects and choosing between managed and native allocation. Budgets for pools and caches: [data layout](data-layout.md#pools-caches-and-other-memory-that-stays). Heap regions (.NET LOH and POH, Unity's Boehm heap): [heap regions](gc-modes.md).
 
 ## Size of a managed object
 
@@ -22,7 +22,7 @@ For estimating the memory of many objects and choosing between managed and nativ
 
 - **No inline pointer bump** (that is CoreCLR's): on Mono and IL2CPP every `new` calls into bdwgc 7.7.0, which pops a size-class free list (16-byte granules on 64-bit) under one global allocation lock, with no thread-local allocation. Unity's cost per allocation is not measured.
 - The cost is uneven (a refill can sweep a block and, in incremental mode, do marking work), and threads allocating at once serialize; then come the collection and heap fragmentation.
-- **Reference stores**: with Incremental GC on (the default) every reference stored into the heap runs a write barrier, about 13 ns on Mono and 9 ns on IL2CPP ([GC strategy](../gc-allocation/gc-strategy.md)).
+- **Reference stores**: with Incremental GC on (the default) every reference stored into the heap runs a write barrier, about 13 ns on Mono and 9 ns on IL2CPP ([GC strategy](gc-strategy.md)).
 
 ## Garbage collection cycles
 

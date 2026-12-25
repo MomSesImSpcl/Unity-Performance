@@ -1,8 +1,8 @@
 # Burst code: what it may contain, float modes, calling it from C#
 
-For the settings around Burst code. The loop rules are in [heavy calculations](burst-jobs.md#simd-loops-that-burst-can-vectorize), math functions in [Burst math](burst-math.md), Inspector, player checks and `OptimizeFor` in [Burst build settings](../jobs-burst-dots/burst-build-settings.md).
+For the settings around Burst code. The loop rules are in [heavy calculations](burst-jobs.md#simd-loops-that-burst-can-vectorize), math functions in [Burst math](burst-math.md), Inspector, player checks and `OptimizeFor` in [Burst build settings](burst-build-settings.md).
 
-- Enable Burst on a Job (or on a `[BurstCompile]` static method). It gains most where loops vectorize; branchy scalar code with random memory access gains far less. The Web target has no SIMD ([Burst targets](../jobs-burst-dots/burst-targets.md)).
+- Enable Burst on a Job (or on a `[BurstCompile]` static method). It gains most where loops vectorize; branchy scalar code with random memory access gains far less. The Web target has no SIMD ([Burst targets](burst-targets.md)).
 - Safety checks: Jobs > Burst > Enable Safety Checks offers Off, On (the Editor default, and back to On after an Editor restart) and Force On, which ignores `DisableSafetyChecks = true`.
 
 ## What Burst code may contain

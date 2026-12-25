@@ -1,6 +1,6 @@
 # Networking
 
-Multiplayer netcode rules: authority, bandwidth, latency hiding, testing. Open only when the project is networked, and only the topics that match the task. Library-specific pages are tagged; open them only when the project uses that library. Zero-GC send/receive: [serialization and network packets](../zero-gc/serialization-packets.md).
+Multiplayer netcode rules: authority, bandwidth, latency hiding, testing. Open only when the project is networked, and only the topics that match the task. Library-specific pages are tagged; open them only when the project uses that library. Zero-GC send/receive: [serialization and network packets](../coding/bytes-files.md).
 
 - [Authority, validation and topology](authority-topology.md): server owns state, validate every request, state sync versus RPC, dedicated/listen/distributed/P2P trade-offs
 - [Tick rate, latency budget, bandwidth, interest](tick-bandwidth-interest.md): tick rate per genre, RTT budgets, data culling, delta compression, interest management
