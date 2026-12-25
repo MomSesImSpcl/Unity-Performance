@@ -57,6 +57,37 @@ Two new judges ranked the pictures without knowing their origin:
 - **Market**: "corrected" and "first version" share the first place, then "without", a plain 8192 atlas, and the original with its broken shadows last. The three solutions and the original take the same time within the scatter of the rounds (up to 1.1 ms): the gain is the picture.
 - **Forest**: no difference that a player would notice. "Corrected" switched the GPU Resident Drawer and small-mesh culling on first (3.1 ms with these two settings alone in the same rounds), then added Mesh LODs made at start-up (2.3 ms).
 
+## Cached lamp shadows, the script in `templates/`
+
+`CachedLampShadows.cs` against URP's own shadows in the Hall: 40 torches with High soft shadows, atlas 4096. Release players, 1920×1080, three rounds, medians in ms.
+
+| Case | CoreCLR | IL2CPP |
+| --- | --- | --- |
+| URP | 7.24 | 7.00 |
+| script | 3.90 | 3.86 |
+| script, Soft Quality Low | 3.03 | 2.81 |
+| script, one lamp moves in every frame | 5.05 | 4.32 |
+| frame of a `Refresh()`, 40 lamps in view (six times) | 73 to 82 | 53 to 57 |
+
+Of 3.6 ms GPU time about 2.0 are the soft filter of the lamps and 0.4 the moving people (development player, single switches).
+
+Pictures, script against URP, share of pixels that differ by more than 8 of 255, both players alike:
+
+| Case | Differs |
+| --- | --- |
+| Hall, three moments with many lamps in view | up to 0.002 % |
+| Hall, few lamps in view: URP uses 512 texels, the script 256 | 0.54 % |
+| A lamp moved ten frames earlier (the move itself changes 14 %) | 0.000 % |
+| A pillar moved ten frames earlier, with `Redraw` | 0.000 % |
+| the same without `Redraw` | 5.9 % |
+| Every third lamp switched on 35 frames earlier, few lamps in view | 0.54 %, as without the switch |
+| Component disabled, then enabled again | 0 %, then as before |
+| Spot lights; hard shadows; with a sun | 0.000 % |
+| Static batching, against the script without it | 0.000 % |
+| Atlas 2048, room for 10 of 40 lamps | the others lose their shadows, one warning |
+
+In a development player only: GPU Resident Drawer, Forward, a second camera, a camera stack and alpha-clipped casters 0.002 % or less with many lamps in view; Deferred+ up to 0.9 % (hard edges); Deferred without any lamp shadow.
+
 ## Forest with settings only
 
 CoreCLR Release player, three rounds, medians. Shadow draws: `Shadow Casters Count`.

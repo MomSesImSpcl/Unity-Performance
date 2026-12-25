@@ -8,7 +8,7 @@
 | Too many casters | `shadow-casters` |
 | Sun shadows, shimmer, acne, detached shadows | `shadow-cascades`, `shadow-bias-precision` |
 | Soft shadows | `shadow-filtering-pcf`, `custom-shadows` |
-| Shadows that need not be redrawn | `custom-shadows` |
+| Shadows that need not be redrawn | `cached-lamp-shadows`, `custom-shadows` |
 | Screen-space, contact and temporal shadows | `shadow-filtering-pcf`, `custom-shadows` |
 | Cheaper than a light | `lighting-approximations`, `light-assignment` (cookies) |
 | Lightmaps, baking | `lighting-lightmaps`, `lightmap-memory` |

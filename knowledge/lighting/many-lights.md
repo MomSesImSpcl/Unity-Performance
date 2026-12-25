@@ -25,7 +25,7 @@ Array.Sort(_order, _index);                      // reset _index to 0..n-1 befor
 - Give the first lamps of `_index` a light of the pool. Fade intensity over 0.2–0.5 s when a lamp changes hands, then disable the light. Move a lamp's light only while it is dark.
 - Judge by the **lit area**, not by the lamp: a lamp behind the camera can light the wall in view. Rooms and doors help as groups.
 - Reserve places for lights that matter for play (own flashlight, a warning lamp).
-- Do not switch shadows on and off in turns to save time: URP keeps no old shadow map, the shadow is gone. For lamps that stand still: [cached shadows](custom-shadows.md).
+- Do not switch shadows on and off in turns to save time: URP keeps no old shadow map, the shadow is gone. For lamps that stand still: [draw them once](cached-lamp-shadows.md).
 
 Day and night: bake or blend the indirect light ([probes](probe-performance.md)), keep one realtime sun. Mixed lights still cost realtime light and shadows.
 

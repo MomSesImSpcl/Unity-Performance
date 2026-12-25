@@ -1,5 +1,16 @@
 # Skill structure migration
 
+## Forty-second follow-up: shadows of lamps that never move
+
+- 2.24.0: `templates/CachedLampShadows.cs` with its shader and the page `lighting/cached-lamp-shadows.md`. URP draws every
+  lamp shadow again in every frame and has no switch against it. The component draws static casters once per lamp and only
+  the moving ones per frame. Hall with 40 torches: 7.2 to 3.9 ms (CoreCLR), 7.0 to 3.9 ms (IL2CPP).
+  The picture is URP's, only slightly softer when few lamps are in view.
+- Tested against URP's picture: moved lamp, moved static object, lamps switched on, full atlas, component off and on,
+  spot lights, hard shadows, a sun, static batching. Forward and Forward+ only; it warns in Deferred and Deferred+.
+- `lighting/custom-shadows.md` keeps how such a cache works, for changing the script.
+- Corrected: the page about the 2D Renderer asset no longer names defaults of two settings that do nothing.
+
 ## Forty-first follow-up: lighting and shadow performance
 
 - 2.23.0: 14 new topics in `lighting/` for Unity 6.7 / URP 17.7: rendering paths, many lights, the shadow atlas, casters,

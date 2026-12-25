@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  691 topic files (median 3.02 KB), one technique or rule each, under
+  692 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -106,6 +106,7 @@ templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, wh
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
+templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 

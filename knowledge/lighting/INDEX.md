@@ -19,7 +19,8 @@ Shadows
 - [Blocky sun shadows, cascades](shadow-cascades.md)
 - [Stripes and floating shadows, bias](shadow-bias-precision.md)
 - [Soft shadows and their cost](shadow-filtering-pcf.md)
-- [Cached lamp shadows, contact hardening](custom-shadows.md)
+- [Lamps that never move: draw shadows once (script)](cached-lamp-shadows.md)
+- [Contact hardening, contact shadows, own shadow cache](custom-shadows.md)
 
 Baked light, probes, reflections
 - [Mixed modes and lightmaps](lighting-lightmaps.md)

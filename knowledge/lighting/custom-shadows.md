@@ -1,19 +1,17 @@
-# Shadows URP does not have: cached lamp shadows, contact hardening, contact shadows
+# Shadows URP does not have: own shadow cache, contact hardening, contact shadows
 
 Unity 6.7 / URP 17.7. All of this is own code: a Renderer Feature or a changed shader. First use up the [settings](urp-shadows.md).
 
 | Wanted | Technique | Stock URP |
 | --- | --- | --- |
-| Lamps that stand still should not redraw their shadows | cached shadow map | none; `useCachedShadowMap` is only for XR quad views |
+| Lamps that stand still should not redraw their shadows | [cached lamp shadows, ready script](cached-lamp-shadows.md) | none; `useCachedShadowMap` is only for XR quad views |
 | Sharp at the feet, soft further away | PCSS | none; Soft Shadows are equally soft everywhere |
 | Fine contact in corners | screen-space contact shadows | none; [cost and an open implementation](../post-processing/screen-space-effects.md) |
 | Very wide, blurred shadows | variance or moment maps | none |
 
-## Cached lamp shadows
+## Own shadow cache
 
-In a hall with 40 torches two implementations took the frame from 7.4 to about 3.0 ms; two blind judges could not tell one of them from the original ([conditions](../../research/lighting-shadow-performance/measurements.md)). They needed 270 and 530 lines of C# plus a small shader.
-
-Both worked the same way:
+Use the [ready script](cached-lamp-shadows.md). This is for changing it or writing another one:
 
 1. Two own depth textures that live across frames (`RTHandle`, imported into the Render Graph): one with the static casters only, one live atlas. Turn URP's shadows off for these lamps.
 2. Once per lamp: draw the static casters with their ShadowCaster pass (`cmd.DrawRenderer`) into the static map.

@@ -14,7 +14,7 @@ Unity 6.7 / URP 17.7. Open when the game lags or the frame rate (fps) drops beca
 | Many wide lights | Deferred+ or Forward+, not Deferred: [path](rendering-path-selection.md) | GPU frame with 64 lights: 3.2, 4.1 and 10.0 ms | none seen |
 | Sun shadows | Max Distance, then cascades: [settings](urp-shadows.md) | 200 / 80 / 30 m: 1,184 / 719 / 123 casters; 4 → 1 cascades −0.13 ms | far shadows end, near ones get coarser |
 | Soft shadows, GPU-bound | Quality High → Low per light: [filtering](shadow-filtering-pcf.md) | extra cost 0.22 → 0.09 ms | harder, stepped edge |
-| Lamps that never move | Draw static casters once, redraw only what moves: [cached shadows](custom-shadows.md) (own code) | 40 torches: 7.4 → 3.0 ms | none if bias and size match URP |
+| Lamps that never move | Draw static casters once, redraw only what moves: [ready script](cached-lamp-shadows.md) | 40 torches: 7.2 → 3.9 ms, with Low filter 3.0 | slightly softer with few lamps in view |
 | Lamp shadows blocky, blurry, detached or changing while walking; "Reduced additional punctual light shadows resolution" | [Atlas](shadow-atlas.md) | | |
 
 Little effect in the test: shadow map 8192 → 1024 (−0.08 ms). Slower: the Screen Space Shadows feature (+0.24 ms), it still draws the shadow map.
