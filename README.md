@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  712 topic files (median 3.02 KB), one technique or rule each, under
+  713 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).

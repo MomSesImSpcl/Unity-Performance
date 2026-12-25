@@ -3,7 +3,7 @@
 Jobs, Burst, ECS, main-thread scheduling. Open only the topics that match the task.
 
 - [C# Job System](job-system.md), [transforms](job-transforms.md): IJobParallelFor, NativeArray, disposal, dependencies, parallel writes, dispatch cost, `TransformHandle`
-- [Scheduling jobs](job-scheduling.md): batch size, `ScheduleBatchedJobs`, when to Complete
+- [Scheduling jobs](job-scheduling.md): results in a later frame, when to Complete, batch size
 - [Native and Unsafe containers](native-containers.md): where safety checks run, `NativeList` wrapper cost in Burst and managed code, allocators
 - [Engine-supplied batch job APIs](batch-job-apis.md): parallelism without writing a job; procedural mesh routes
 - [The Burst compiler](burst.md): what drives the gain, safety-check menu, float modes, calling Burst from managed code

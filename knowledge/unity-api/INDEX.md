@@ -8,6 +8,7 @@ Baseline anti-patterns B1–B24, update architecture. Open only the topics that 
 - [Anti-patterns B21–B22](antipatterns-b21-b22.md): timeout closures without generation guard, sync system calls on critical frames
 - [Anti-patterns B23–B24](antipatterns-b23-b24.md): singleton getters with side effects, storing whole messages
 - [Update architecture](update-architecture.md): one manager loop instead of thousands of Updates; invisible objects, `CullingGroup`, time slicing; `Transform` span methods, `SetGameObjectsActive` cost
+- [Projectiles, area damage, status effects, timers](many-object-gameplay.md): C# for many towers or enemies, damage over time, cooldowns, first delay so timers do not fire in one frame
 - [Scenes and object lifetime](scenes-lifetime.md): persistent scene + additive loading instead of DontDestroyOnLoad, boot scene, owner destroys, missing `OnTriggerExit`, clean shutdown, light startup callbacks
 - [Serialization and Inspector data](serialization.md): FormerlySerializedAs, SerializeReference, interfaces, OnValidate, one field one purpose
 - [Serialized dictionaries and TypeTrees](serialization-loading.md): `Dictionary` fields and load cost, `HashSet`, comparer on load, TypeTree memory and slow reads
