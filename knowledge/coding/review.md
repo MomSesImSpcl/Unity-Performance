@@ -69,7 +69,7 @@ Name them directly in review.
 ### Singletons everywhere
 
 - **Symptom** (singleton plague): `XxxManager.Instance` everywhere; untestable, initialization-order hell, hidden dependencies.
-- **Fix**: dependency injection ([DI containers](dependency-injection.md)) or uniform assembly at a composition root (the entry point that creates the systems and wires them); the few genuinely global things as [injected interfaces](systems.md#dependencies-who-may-reference-whom), item 5. In existing code step by step: [moves against coupling](refactoring.md#moves-against-coupling), item 3.
+- **Fix**: dependency injection ([DI containers](dependency-injection.md)) or uniform assembly at a composition root (the entry point that creates the systems and wires them), [which form fits](shared-access.md#which-form-to-use); the few genuinely global things as [injected interfaces](systems.md#dependencies-who-may-reference-whom), item 5. In existing code step by step: [moves against coupling](refactoring.md#moves-against-coupling), item 3.
 
 ### God class
 

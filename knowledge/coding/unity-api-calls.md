@@ -61,7 +61,7 @@ On hot paths read [zero garbage](garbage.md) too: LINQ, `foreach` over an interf
 
 ## System calls on crowded frames
 
-Startup, login, scene change and entering a room are already the most crowded frames (loading + UI construction + network responses). Synchronous system calls there directly lengthen the moment the user feels most: explicit `PlayerPrefs.Save()`, reading the system clipboard (`GUIUtility.systemCopyBuffer`, which can block for hundreds of ms on iOS and raise a privacy prompt), repeatedly calling JNI platform APIs like `SystemInfo.deviceUniqueIdentifier`, synchronous file IO.
+Startup, login, scene change and entering a room are already the most crowded frames (loading + UI construction + network responses). Synchronous system calls there directly lengthen the moment the user feels most: explicit `PlayerPrefs.Save()` ([what belongs in it](save-files.md)), reading the system clipboard (`GUIUtility.systemCopyBuffer`, which can block for hundreds of ms on iOS and raise a privacy prompt), repeatedly calling JNI platform APIs like `SystemInfo.deviceUniqueIdentifier`, synchronous file IO.
 
 - Cache process-invariant values (device ID and the like) once statically.
 - Delete explicit Save/flush calls (leave it to the engine lifecycle) or move them to an idle frame.

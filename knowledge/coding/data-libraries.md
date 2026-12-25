@@ -23,7 +23,7 @@ When to use it: [bytes, messages and files](bytes-files.md#which-format-or-seria
 - **What is fast**: the memory layout *is* the wire format, so unmanaged structs (and arrays of them) are one memcpy; not so for object graphs or strings. An incremental source generator emits the readers and writers. On Unity's netstandard build every nested serialize call is a generic virtual call (a locked hash lookup per call on IL2CPP), so keep messages flat.
 - Binaries are portable only for structs with a fixed layout: Unity lays out `LayoutKind.Auto` structs (`DateTimeOffset`, `ValueTuple`) differently from CoreCLR.
 - **Trusted data only**, as its authors state: not for messages from other players or files that players exchange ([serializers for foreign data](outside-data.md#serializers)).
-- **Later versions**: version tolerance rules must be designed per the docs (adding/removing fields).
+- **Data that outlives a build (saves)**: `GenerateType.VersionTolerant`; the default mode can only add members at the end ([versions of a save type](save-formats.md)).
 - **Other languages**: weaker than protobuf for cross-language use; the payoff is largest when both ends are C# (client + C# server).
 - **Unity 2022.3.12f1 or later**, by its README.
 
