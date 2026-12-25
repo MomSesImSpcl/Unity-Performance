@@ -156,9 +156,12 @@ General security work (checks of remote calls, inventory, economy, save validati
 
 When both exist, general rules must not link into this module: a link would lead normal work here. The other direction is fine.
 
-## 10. Open questions for the maintainer
+## 10. Decisions and open question
 
-1. **May the skill's description stay in every session?** It is the only text of the module that agents see in a project without switches (one entry in the skill list). It lets an agent find the module when the user asks for protection, or for a switch, in own words. The alternative, `disable-model-invocation: true`, removes it completely for Claude Code; the user must then type the skill's name, and the head check in `scripts/validate-skills.cjs`, which accepts only `name` and `description`, must allow the line. Recommendation: keep the description as long as the activation tests stay clean.
-2. **Version bump and store texts (steps 5, 6, 8):** the wording is a proposal. A new skill is a visible change for users of the plugin.
-3. **Should the pages stay in the installed plugin,** or become a plugin of their own in the same marketplace? One plugin is simpler. A separate one gives users who never want the topic a package without it.
-4. **A safety classifier stops the comparison of obfuscation products** in Claude Code with Sonnet 5.6 (two of two runs, see [activation tests](README.md)). Codex answers it. The pages were not reworded for it. Should this be watched, or reported to the vendor as a possible false alarm?
+Decided by the maintainer on 2026-12-26:
+
+- The skill's description stays visible in every session.
+- The version bump and the texts of steps 5, 6 and 8 are accepted as proposed.
+- The module stays in this plugin.
+
+Open: **A safety classifier stops the comparison of obfuscation products** in Claude Code with Sonnet 5.6 (two of two runs, see [activation tests](README.md)). Codex answers it. The pages were not reworded for it. Should this be watched, or reported to the vendor as a possible false alarm?

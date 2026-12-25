@@ -27,7 +27,7 @@ The categories below "Only when the task is about them" in `knowledge/INDEX.md` 
 - **No binding tags:** the pages do not use the `[HARD RULE]` and `[DEFAULT]` tags. Reviews enforce those, and nothing here may be enforced.
 - **Removal:** delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/` and `scripts/validate-game-protection.cjs`, and the line that runs it in `.github/workflows/validate.yml`. The session-start hook may stay: it is silent without the module.
 
-Rejected: a keyword hook that opens the module (this repository replaced its fixed word table by one search line in 2.22.0, because fixed words missed everyday wording and fired on unrelated requests), and `disable-model-invocation: true` in the skill (no cost in normal sessions, but a request in plain words would then not open it; see the open questions in [integration.md](integration.md)).
+Rejected: a keyword hook that opens the module (this repository replaced its fixed word table by one search line in 2.22.0, because fixed words missed everyday wording and fired on unrelated requests), and `disable-model-invocation: true` in the skill (no cost in normal sessions, but a request in plain words would then not open it; decided in [integration.md](integration.md)).
 
 `node scripts/validate-game-protection.cjs` checks all of this, including a control search that proves the module would be found if it were listed.
 
