@@ -8,7 +8,7 @@ Read this whole page before you write the code. It applies when the game knows p
 
 - **Use a finished login** (Steam, platform, Epic, Unity Authentication, an OpenID provider) instead of passwords of your own.
 - **The id from the message is not the identity.** The client gets a ticket or token from the provider, the server has the provider check it (or checks the signature, issuer, audience and end date), and uses the id from the answer.
-  - Steam: `GetAuthTicketForWebApi` and the Web API `AuthenticateUserTicket` for a backend; `GetAuthSessionTicket` and `BeginAuthSession` for a game server. The first result of `BeginAuthSession` is only a format check, the player counts as known after `ValidateAuthTicketResponse_t`.
+  - Steam: `GetAuthTicketForWebApi` and the Web API `AuthenticateUserTicket` for a backend; `GetAuthSessionTicket` and `BeginAuthSession` for a game server. The first result of `BeginAuthSession` is only a format check, the player counts as known only after a `ValidateAuthTicketResponse_t` with `k_EAuthSessionResponseOK`. The same callback reports an invalid or cancelled ticket and a missing licence, also later: then the player leaves the match.
   - A ticket for one service is refused by another: check the audience.
 - **Joining a game server**: the backend issues a short-lived ticket for this player, this match, this server, usable once. The game server checks it on joining and binds the account to the connection. From then on the connection is the identity.
 - **Guest accounts**: lost with the token on the device. Offer linking before something of value exists.
@@ -22,7 +22,7 @@ Read this whole page before you write the code. It applies when the game knows p
 
 ## Endpoints
 
-Every endpoint, in this order: size limit, who (token), **may this account do this with this object**, values in range, rule, transaction. The third is the one that is forgotten: `GET /inventory/{playerId}` with somebody else's id must be refused, so take the id from the token.
+Every endpoint, in this order: size limit, who (token), **may this account do this with this object**, values in range, rule, transaction. Right and change belong together: a method such as `Kick` checks the right and the target's rank again inside its transaction. The third step is the one that is forgotten: `GET /inventory/{playerId}` with somebody else's id must be refused, so take the id from the token.
 
 ```csharp
 app.MapPost("/guilds/{guildId:long}/kick", async (long guildId, KickRequest body, ClaimsPrincipal user, Guilds guilds) =>
@@ -35,11 +35,11 @@ app.MapPost("/guilds/{guildId:long}/kick", async (long guildId, KickRequest body
 
 - Accept only the fields of a type made for the request, never the database object: otherwise `role` or `gold` can be sent along.
 - Database values as parameters, never put together as text. The same for commands and file names.
-- Limits per account and per address, stricter for login, codes, purchases and chat. Answer 429 with `Retry-After`.
+- Limits per account, and wider ones per address (a household shares one), stricter for login, codes, purchases and chat. Answer 429 with `Retry-After`.
 - Same answer for "does not exist" and "not yours". No exception text or stack trace to the client.
 - Requests that change something carry a request id, see [transactions](transactions.md#the-same-request-again).
 - Webhooks (payments, platform): check the signature over the raw bytes, the age and the id, answer quickly, process afterwards.
-- Services with rules of their own (Unity Gaming Services, Firebase, PlayFab): clients may often write directly until a rule forbids it. Close writing for everything the server is supposed to decide; otherwise a check in Cloud Code can simply be walked around.
+- Services with rules of their own (Unity Gaming Services, Firebase, PlayFab): clients may often write directly until a rule forbids it. Close writing for everything the server is supposed to decide ([Unity's services](transactions.md#cloud-services-instead-of-an-own-database)).
 
 ## Calls from the game
 

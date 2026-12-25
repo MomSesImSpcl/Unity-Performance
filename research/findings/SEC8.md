@@ -9,7 +9,7 @@
 
 ### SEC8-F01: VALORANT sends the position of an enemy only shortly before he can be seen
 - Claim: line-of-sight checks per tick from each actor to each player; single rays failed at corners, so the bounding box is extended by velocity times a look-ahead longer than the expected ping; final version with precomputed visibility between map cells instead of rays. Until relevant, nothing about the enemy is sent; a hidden actor is told to become invisible, because its last position is out of date.
-- Conditions: competitive shooter on dedicated servers; sounds and other events must not reveal the position either.
+- Conditions: competitive shooter on dedicated servers; sounds and other events must not reveal the position either. Events sent while an enemy was hidden are missing afterwards (an enemy defusing was shown in the default pose); a general mechanism now restarts and fast-forwards running effects when an enemy comes into view.
 - Source: https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war. Evidence: production report
 
 ### SEC8-F02: Steam's own advice: servers hold the game state and send only what a player needs; bans only for cheating in multiplayer, with a clear message

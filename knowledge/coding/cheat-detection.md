@@ -12,8 +12,8 @@ After the server owns state, movement, hits and visibility, there remain: aim as
 
 | Signal | Says | Use |
 | --- | --- | --- |
-| a value the client cannot send by itself (NaN, unknown id, foreign object) | changed client or a bug of your own | count per kind and version. Many players at once: your bug |
-| refused requests (range, cooldown, balance) | often latency | only the rate over time, compared with players of the same latency |
+| a value that no unchanged client sends (NaN, enum or index out of range) | changed client or a bug of your own | count per kind and version. Many players at once: your bug |
+| refused requests (range, cooldown, balance, object gone or not theirs any more) | often latency | only the rate over time, compared with players of the same latency |
 | server corrections of movement | packet loss or speed changes | together with measured loss |
 | statistics (hit rate, reaction time, distance, income per hour) | unusual, not forbidden | a reason to look |
 | economy (credits without source, one-sided trades, many new accounts to one) | misuse or farming | stop the transfer, look at the ledger |
@@ -43,7 +43,7 @@ From mild to hard, always the mildest one that does the job:
 - The player gets a clear message, the length, and a way to object; somebody else than the first person decides on it. Every step can be undone, and what was taken away can be restored.
 - Bans by account. Hardware ids and addresses hit families, internet cafés and bought used devices.
 - Penalties in batches or with a delay make it harder to find out what was noticed; damage in the economy is stopped at once.
-- Trusting players less because they are new or on Linux is not a signal.
+- Being new or playing on Linux is not a signal.
 
 ## Products
 

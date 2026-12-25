@@ -9,16 +9,21 @@ Read this when you write or change RPCs, commands, synced variables, spawning, v
 | Library | Who may call a client-to-server method by default | Real sender |
 | --- | --- | --- |
 | Netcode for GameObjects 2.7 and later, `[Rpc(SendTo.Server)]` | **everyone**, also for objects of others | `RpcParams` as last parameter, `rpcParams.Receive.SenderClientId` |
-| the same, old `[ServerRpc]`; NGO 2.0 to 2.6 `[Rpc]` | the owner | `ServerRpcParams` or `RpcParams` |
+| NGO 2.0 to 2.6, `[Rpc(SendTo.Server)]` | **everyone**; `RequireOwnership = true` is checked only on the caller's machine, so compare the sender with `OwnerClientId` in the method | `RpcParams` |
+| NGO, old `[ServerRpc]` | the owner | `ServerRpcParams` as last parameter |
 | Netcode for Entities, `IRpcCommand` | **everyone**, nothing is checked | `ReceiveRpcCommandRequest.SourceConnection` |
 | Netcode for Entities, `ICommandData`, `IInputComponentData` | the owner of the ghost (`GhostOwner`, `AutoCommandTarget`) | the connection |
 | Mirror `[Command]` | the owner (`requiresAuthority = true`) | last parameter `NetworkConnectionToClient sender = null` |
 | FishNet `[ServerRpc]` | the owner (`RequireOwnership = true`) | last parameter `NetworkConnection conn = null` |
-| Photon Fusion `[Rpc]` | set `RpcSources` yourself; static RPCs are not filtered | `RpcInfo.Source` |
+| Photon Fusion `[Rpc]` | what `RpcSources` says: `InputAuthority` for requests about the own object; `All` lets everyone; static RPCs are not filtered | `RpcInfo.Source` |
 
 The library compares the owner. It never checks whether the values make sense or whether the action is allowed now.
 
+**Position**: `NetworkTransform` of Mirror and FishNet lets the owning client decide by default (`syncDirection`, `Client Authoritative`), that of NGO the server. In competitive games switch it, see [movement](movement-hits.md).
+
 ## Netcode for GameObjects
+
+For the client-server topology, NGO 2.7 and later. With distributed authority there is no server: `RpcInvokePermission.Server` throws for every client, and connection approval is not called.
 
 ```csharp
 [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -42,16 +47,16 @@ void MatchEndedRpc(int winner) { }                    // an announcement of the 
 
 - An RPC arrives as an entity. The system that reads it finds the player through `SourceConnection` (`NetworkId`, your own component with the player's entity), never through an id inside the RPC.
 - Commands come only from the owner, but their values are unchecked: clamp directions, ignore unknown buttons.
-- `GhostRelevancyMode.SetIsRelevant` sends only the ghosts you list. Importance only orders them, it hides nothing. `[GhostField]` of a component goes to every client that gets the ghost: use `GhostComponent(OwnerSendType = SendToOwnerType.SendToOwner)` for what only the owner may know.
+- `GhostRelevancyMode.SetIsRelevant` sends only the ghosts you list. Importance only orders them, it hides nothing. `[GhostField]` of a component goes to every client that gets the ghost: use `GhostComponent(OwnerSendType = SendToOwnerType.SendToOwner)` for what only the owner may know; the ghost needs a `GhostOwner`, else the setting is ignored.
 - `NetworkStreamDriver.RequireConnectionApproval` with an `IApprovalRpcCommand` keeps clients out until you add `ConnectionApproved`.
 - The interpolation delay for lag compensation is reported by the client: limit it, see [hits](movement-hits.md#hits).
 
 ## Mirror, FishNet, Fusion
 
 - `requiresAuthority = false` and `RequireOwnership = false` are for objects of the world. Then the sender parameter is not optional: read it and check it.
-- Synced variables go to all observers by default. For what only the owner may know: Mirror `syncMode = SyncMode.Owner`, FishNet `ReadPermission.OwnerOnly` in the settings of the SyncType, Fusion interest management or per-player objects.
-- What a client sees: interest management (Mirror), observer conditions (FishNet), area of interest (Fusion). All are off or unlimited until you set them up.
-- Shared mode of Fusion and distributed authority in NGO: the owner decides. No setting changes that, see [who decides](who-decides.md#topologies-and-what-they-cannot-promise).
+- Synced variables go to all observers by default. For what only the owner may know: Mirror `syncMode = SyncMode.Owner`, FishNet `ReadPermission.OwnerOnly` in the settings of the SyncType.
+- What a client sees: interest management (Mirror), observer conditions (FishNet; often only the scene condition is set). Neither hides by distance or sight until you set it up. For Fusion look it up in its documentation.
+- Where clients share the authority (distributed authority in NGO, shared mode in Fusion) the owner decides. No setting changes that, see [who decides](who-decides.md#topologies-and-what-they-cannot-promise).
 
 ## Tests
 

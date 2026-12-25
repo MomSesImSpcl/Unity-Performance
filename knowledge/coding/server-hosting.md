@@ -12,15 +12,15 @@ It reads packets from strangers. Plan as if one could be taken over:
 - One match per process, or at least no secrets shared between matches. Restart after a match or after some hours.
 - Own network: reachable are the game port and, from inside only, status and metrics. Database, admin tools and metadata service of the cloud are not reachable from it.
 - No root, read-only file system, limits for memory, CPU and processes.
-- Kubernetes: network policies that deny by default, `restricted` pod security, `automountServiceAccountToken: false` for pods of your own. Agones already takes the token away from the container with the game.
+- Kubernetes: network policies that deny by default, `restricted` pod security, `automountServiceAccountToken: false` for pods of your own. Agones takes the token away from the container with the game, but only with its default service account; with your own, switch the mount off for that container.
 
 ## Server build
 
-- **Dedicated Server build target**: rendering, audio and UI are not included. Server-only code with `#if UNITY_SERVER` or an own assembly that no client build contains: loot tables, spawn rules, admin commands, addresses. What is in the client build can be read.
-- Development build, script debugging and profiler port off.
+- **Dedicated Server build target**; what it leaves out and what not: [build profiles](../authoring/build-profiles.md). Server-only code with `#if UNITY_SERVER` or an own assembly that no client build contains: loot tables, spawn rules, admin commands, addresses. What is in the client build can be read.
+- The same release settings as the client ([debug and test access](accounts-api.md#admin-debug-and-moderation)).
 - Protocol and content version are checked on joining; too old clients get a clear message.
 - Limits everywhere: players, objects, message size, messages per second and connection, time per tick. When overloaded it refuses new matches instead of slowing running ones.
-- `Application.targetFrameRate` at the tick rate, or an idle server uses a whole core.
+- `Application.targetFrameRate` at the tick rate, or the loop runs as fast as it can. Not with Netcode for Entities, which sets it itself.
 
 ## Traffic
 

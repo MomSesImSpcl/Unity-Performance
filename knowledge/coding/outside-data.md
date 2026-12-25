@@ -6,7 +6,7 @@ Read this whole page before you write the code. It applies whenever bytes or tex
 
 ## A reader that cannot go wrong
 
-The reader remembers the first error and returns harmless values from then on, so the calling code has no branch per field. It is as fast as a reader without checks needs to be: no exceptions, no garbage.
+The reader remembers the first error and returns harmless values from then on, so the calling code has no branch per field. No exceptions, no garbage.
 
 ```csharp
 public ref struct Reader
@@ -59,8 +59,8 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
   - In Burst with `FloatMode.Fast`, `math.isfinite` and `math.isinf` are compiled away. Test the bits there: `(math.asuint(x) & 0x7F800000) != 0x7F800000`.
   - Directions: length near 1, or normalise yourself. Rotations: normalise, reject length 0.
 - **Text**: length in bytes before decoding, then the characters by an allow-list for names; cut control characters and rich-text tags before it reaches a label or a log. Regular expressions on foreign text need a timeout.
-- **Nesting**: a limit in every recursive reader, or a short file ends the process with a stack overflow, which no `catch` stops.
-- **Compressed data**: 200 MB of zeros fit into 40 KB. Unpack into a buffer of the allowed size and stop when it is full; a size stated in the header is a claim, use it only when it is below your limit.
+- **Nesting**: a limit in every recursive reader, or a short file can end the process with a stack overflow.
+- **Compressed data**: 200 MB of zeros fit into 40 KB of Brotli or 0.2 to 2 MB of Deflate. Unpack into a buffer of the allowed size and stop when it is full; a size stated in the header is a claim, use it only when it is below your limit.
 - **References between objects**: ids that do not exist, circles, the same id twice.
 - **Time**: large files on a worker or in slices, with a way to cancel.
 
@@ -69,7 +69,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 | Source of the data | Use |
 | --- | --- |
 | written by this build or your own server, on a trusted way | [MemoryPack or your own writer](bytes-files.md#which-format-or-serializer) |
-| messages from players or hosts, files that players exchange | the reader above, or MessagePack for C# v4: its defaults are made for untrusted data (limits for depth and unpacked size, lengths checked against the data). MemoryPack's authors say: trusted data only |
+| messages from players or hosts, files that players exchange | the reader above, or MessagePack for C# v4: its defaults are made for untrusted data (limits for depth and unpacked size, lengths checked against the data); set `RejectTrailingData`. Versions 2 and 3 need `MessagePackSecurity.UntrustedData`. MemoryPack's authors say: trusted data only |
 | JSON from the web or from players | System.Text.Json with generated contexts; `MaxDepth` is 64 by default, limit the length yourself |
 
 - **Never**: `BinaryFormatter`, JSON.NET with `TypeNameHandling` other than `None`, MessagePack `Typeless` without a list of allowed types. They create the types that the data names.
@@ -81,7 +81,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 
 - Remote config: a value range for every key and the built-in value as fallback; the game starts without the server. It is not secret, every player can read it, so nothing in it proves anything about a player.
 - Downloads only over HTTPS, with a size limit and a time limit. For content that must be yours: compare a SHA-256 from a file list that came over HTTPS or in the build. The CRC of an AssetBundle finds damage, not a change on purpose.
-- Never switch off certificate checks (`CertificateHandler` that returns `true`) to make a test server work; it stays in the release.
+- Never switch off certificate checks ([calls from the game](accounts-api.md#calls-from-the-game)).
 
 ## Making such code faster
 

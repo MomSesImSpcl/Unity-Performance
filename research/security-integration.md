@@ -103,7 +103,7 @@ Old:
 New:
 
 ```text
-- [HARD RULE] Data from outside the build (network messages, files others can change, downloads, mods) is checked before use: lengths and counts before allocating, indexes and enums in range, floats finite ([outside data](../knowledge/coding/outside-data.md)). In multiplayer the client asks and the server decides; the sender comes from the connection, not from the message ([requests](../knowledge/coding/player-requests.md)). Never remove such a check for speed. Offline games need no server and no checks against their own player.
+- [HARD RULE] Data from outside the build (network messages, files others can change, downloads, mods) is checked before use: lengths and counts before allocating, indexes and enums in range, floats finite ([outside data](../knowledge/coding/outside-data.md)). In multiplayer the client asks and the server or host decides, except where the project accepts owner authority (co-op among friends); the sender comes from the connection, not from the message ([requests](../knowledge/coding/player-requests.md)). Never remove such a check for speed. Offline games need no server and no checks against their own player.
 - [HARD RULE] No silent errors;
 ```
 
@@ -134,7 +134,7 @@ Old:
 New:
 
 ```text
-`[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]` for client-to-server requests about the caller's own object. **Always state `InvokePermission`** (NGO 2.7 and later): the default lets every client call the method on every object, unlike the old `[ServerRpc]`; messages of the server to clients need `RpcInvokePermission.Server` ([permissions](../coding/netcode-permissions.md)). The method name must end in `Rpc` (e.g. `UseItemRpc`).
+`[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]` for client-to-server requests about the caller's own object. **Always state `InvokePermission`**: the default of `[Rpc]` lets every client call the method on every object, unlike the old `[ServerRpc]`; messages of the server to clients need `RpcInvokePermission.Server`. It exists since NGO 2.7; before that compare the sender with `OwnerClientId` in the method ([permissions](../coding/netcode-permissions.md)). The method name must end in `Rpc` (e.g. `UseItemRpc`).
 ```
 
 ### 9. `knowledge/networking/latency-prediction.md`: lag compensation needs no determinism (SEC2-F08, SEC8-F05)

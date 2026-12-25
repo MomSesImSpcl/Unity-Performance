@@ -12,10 +12,12 @@ public static class Hostile
 {
     /// <summary>Calls <paramref name="read"/> with cut, changed, longer and random versions of a valid message.</summary>
     /// <param name="valid">A message the reader accepts.</param>
-    /// <param name="read">Reads the bytes. Must not throw; assert in it that accepted values are within their limits.</param>
-    public static void Messages(byte[] valid, Action<byte[]> read, int randomCount = 100_000, int seed = 1)
+    /// <param name="read">Reads the bytes and says whether it accepted them. Must not throw; assert in it that accepted
+    /// values are within their limits. Cut and longer messages must be refused.</param>
+    public static void Messages(byte[] valid, Func<byte[], bool> read, int randomCount = 100_000, int seed = 1)
     {
-        for (int n = 0; n < valid.Length; n++) Try(valid.AsSpan(0, n).ToArray(), read);
+        Assert.IsTrue(Try(valid, read), "the valid message is accepted");
+        for (int n = 0; n < valid.Length; n++) Assert.IsFalse(Try(valid.AsSpan(0, n).ToArray(), read), $"cut to {n} bytes");
         foreach (byte value in new byte[] { 0, 1, 127, 128, 255 })
             for (int i = 0; i < valid.Length; i++)
             {
@@ -25,7 +27,7 @@ public static class Hostile
             }
         byte[] longer = new byte[valid.Length + 1];
         valid.CopyTo(longer, 0);
-        Try(longer, read);
+        Assert.IsFalse(Try(longer, read), "one byte too many");
         var random = new Random(seed);
         for (int i = 0; i < randomCount; i++)
         {
@@ -35,9 +37,9 @@ public static class Hostile
         }
     }
 
-    static void Try(byte[] data, Action<byte[]> read)
+    static bool Try(byte[] data, Func<byte[], bool> read)
     {
-        try { read(data); }
+        try { return read(data); }
         catch (Exception e) { throw new Exception("Input " + BitConverter.ToString(data), e); }
     }
 
@@ -65,7 +67,7 @@ public class RequestTests
     class Wallet
     {
         static readonly object gate = new object(); // one for all: a payment changes two wallets
-        readonly Dictionary<Guid, bool> handled = new Dictionary<Guid, bool>();
+        readonly Dictionary<Guid, (Wallet to, long amount)> done = new Dictionary<Guid, (Wallet, long)>();
         public long Gold { get; private set; }
         public Wallet(long gold) { Gold = gold; }
 
@@ -73,11 +75,13 @@ public class RequestTests
         {
             lock (gate)
             {
-                if (handled.TryGetValue(request, out bool before)) return before;
-                bool ok = to != this && amount > 0 && amount <= Gold;
-                if (ok) { Gold -= amount; to.Gold += amount; }
-                handled.Add(request, ok);
-                return ok;
+                // A repeat gets the first answer; the same id for something else is refused.
+                if (done.TryGetValue(request, out var first)) return first.to == to && first.amount == amount;
+                if (to == this || amount <= 0 || amount > Gold) return false; // not stored: a repeat is a new try
+                Gold -= amount;
+                to.Gold += amount;
+                done.Add(request, (to, amount));
+                return true;
             }
         }
     }
@@ -89,6 +93,7 @@ public class RequestTests
         Guid id = Guid.NewGuid();
         Assert.IsTrue(a.TryPay(b, 60, id));
         Assert.IsTrue(a.TryPay(b, 60, id), "the repeated request gets the first answer");
+        Assert.IsFalse(a.TryPay(b, 1000, id), "the same id for another amount");
         Assert.AreEqual(40, a.Gold);
     }
 
@@ -121,7 +126,6 @@ public class RequestTests
         // Two items: count, then id and amount each.
         byte[] valid = { 2, 0, 0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 3, 0, 0, 0 };
         var items = new (int id, int amount)[8];
-        Assert.IsTrue(ReadItems(valid, items));
         Hostile.Messages(valid, data => ReadItems(data, items));
     }
 

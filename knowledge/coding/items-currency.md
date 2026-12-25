@@ -2,7 +2,7 @@
 
 Read this whole page before you write the code. It applies to everything that creates, moves, uses up or prices something a player owns: inventory slots and stacks, chests and shared storage, gold and gems, shops with fixed or changing prices, crafting, loot, dropping and picking up, trading between players, auctions, mail, quest items.
 
-**Kind of project.** The rules for changes in one step, stacks and prices hold in single player too: they prevent duplicated and lost items, the most common bugs here. The owner may do what he likes with an offline game; add no checks against him. As soon as other players see or trade the items, the server owns them and the client only asks ([requests from players](player-requests.md)). If they last longer than a match: [transactions](transactions.md).
+**Kind of project.** The rules for changes in one step, stacks and prices hold in single player too: they prevent duplicated and lost items, the most common bugs here. Players may do what they like with their offline game; add no checks against them. As soon as other players see or trade the items, the server owns them and the client only asks ([requests from players](player-requests.md)). If they last longer than a match: [transactions](transactions.md).
 
 ## Change everything in one step
 
@@ -33,7 +33,7 @@ public BuyResult TryBuy(ItemDefinition item, int count)
 ## Prices and balances
 
 - **`long` in the smallest unit** (cents, copper). `float` is exact only up to 16,777,216 and adds up errors. Give every balance an upper limit and check it before adding.
-- **Percentages in whole numbers, once, at the end**: `total * (100 - discount) / 100`, rounded so that the player never gains by splitting a purchase: round prices to pay up, refunds and sales down.
+- **Percentages in whole numbers, once, at the end**, rounded so that nobody gains by splitting a purchase. Prices to pay go up: `(total * (100 - discount) + 99) / 100`; refunds and sales go down: `total * percent / 100`. Everything in `long`, the discount from 0 to 100. Rounded down, one copper at 50 % off costs nothing.
 - **Buying and selling in a circle must not earn anything**, with every discount, bonus and rounding applied. A test over all items finds it.
 - **Changing prices**: the request carries the price the player saw as a limit. The server takes its own current price and refuses when it is higher.
 - **Coupons, discounts and sales** are sent as a code or id; the server looks up what it is worth and counts its use in the same step as the purchase.
@@ -50,11 +50,11 @@ Auctions and mail work the same way, with the server as holder: the item leaves 
 
 ## Loot and random results
 
-Roll on the server and store the result before it is shown; a closed or reloaded game must not roll again. What a chest holds is sent when it is opened. Which generator to use: [random results](rewards-time.md#random-results).
+Where others see or can trade the result: roll on the server and store the result before it is shown, so that leaving and coming back does not roll again. What a chest holds is sent when it is opened. Offline the game rolls itself, and whether loading a save rolls again is a design choice. Generators for both: [random results](rewards-time.md#random-results).
 
 ## Economy shared between players
 
-- Every creation and destruction has a reason and a source: quest 12, vendor, admin name. Admin gifts use the same `TryX` methods.
+- Every creation and destruction has a reason and a source: quest 12, vendor, admin name ([ledger](transactions.md#ledger)). Admin gifts use the same `TryX` methods.
 - Add up per hour and kind what enters and leaves. A jump without a new feature is a duplication bug; the reasons show where.
 - Undoing one bad purchase or one duplicated item needs these records; without them only restoring a backup for everybody is left.
 

@@ -25,7 +25,7 @@ Answer them before writing the class (one line each in the design or in the clas
 | Question | Example: gold | Example: position |
 | --- | --- | --- |
 | Who owns it? | backend | game server |
-| Who may see it? | the player himself | who can see the character |
+| Who may see it? | only that player | who can see the character |
 | Who may ask for a change? | the player, quests, admins | the player (input), abilities |
 | Who checks? | `Wallet.TrySpend` | movement on the server |
 | Who makes the change final? | database transaction | server tick |
@@ -41,8 +41,8 @@ Answer them before writing the class (one line each in the design or in the clas
 | Who runs the simulation | Fits | What nobody can promise |
 | --- | --- | --- |
 | dedicated server | competitive games, shared economies | that clients play without help (aim assistance, bots), or do not read what was sent to them |
-| player as host | co-op, private matches | anything against the host: he sees all, decides all, and can end the match |
-| distributed authority (each client owns part) | casual co-op with many objects | that an owner reports the truth about his objects |
+| player as host | co-op, private matches | anything against the host, who sees and decides everything and can end the match |
+| distributed authority (each client owns part) | casual co-op with many objects | that an owner reports the truth about its objects |
 | deterministic lockstep or rollback between peers | fighting, strategy | hidden information: every peer has the whole state. Changed results show up as different checksums |
 | serverless function (Cloud Code) | turn-based, idle, shops, rewards | anything about the seconds between two calls |
 
@@ -61,6 +61,8 @@ Access modifiers, disabled buttons, encrypted `PlayerPrefs`, "obscured" numbers 
 Closed setters are worth it all the same: against bugs they are the best tool there is.
 
 ## By type of game
+
+For the online version of each type. Without other players, trading or a shared ranking the player's machine decides and nothing has to be hidden, also in idle, card and strategy games.
 
 | Type | What has value | Who decides, what to check | What must stay hidden |
 | --- | --- | --- | --- |

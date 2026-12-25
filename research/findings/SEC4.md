@@ -42,5 +42,15 @@
 - Claim: the server creates the order with its own unique 64-bit order id (`InitTxn`), the player confirms in the overlay, the server calls `FinalizeTxn` and grants after its success. The client's callback only tells the server to look. `GetReport` has to be called at least daily for refunds and chargebacks; the item is then to be revoked. The publisher key stays on the server.
 - Source: https://partner.steamgames.com/doc/features/microtransactions/implementation. Evidence: E1
 
+### SEC4-F09: Unity IAP 5: a pending order is confirmed with `ConfirmPurchase` after the content was granted
+- Source: https://docs.unity.com/en-us/iap/upgrade-to-iap-v5, https://docs.unity.com/en-us/iap/purchases. Evidence: E1
+
+### SEC4-F10: Google Play refunds a purchase that is not acknowledged within three days
+- Source: https://developer.android.com/google/play/billing/integrate. Evidence: E1
+
+### SEC4-F11: Apple: the app is in the test environment while it is in review; restorable purchases need a restore mechanism
+- Claim: the page on receipts names the test address for the sandbox and "while your app is in review" and advises an order that works in both. The review guidelines require a restore mechanism for restorable purchases.
+- Source: https://developer.apple.com/documentation/storekit/validating-receipts-with-the-app-store, https://developer.apple.com/app-store/review/guidelines/. Evidence: E1, requirement of the store
+
 ## Own derivations (E0, standard arithmetic)
 - Currency in `long` in the smallest unit: `float` holds whole numbers exactly only up to 2^24 = 16,777,216, `double` up to 2^53. `price * count` in `int` overflows from 2^31; `checked` or `long` with an upper limit for the count.

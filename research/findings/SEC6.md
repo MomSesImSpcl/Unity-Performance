@@ -27,6 +27,8 @@
 - Claim: the pod's service account has rights for the sidecar; Agones overwrites the mounted key in the container that runs the game, so that a taken-over game server does not get them. A hand-made pod has to switch the mount off itself.
 - Source: https://agones.dev/site/docs/advanced/service-accounts/. Evidence: E1
 
+- Condition: only with the default service account of Agones. With an own `serviceAccountName` the mounted key is not overwritten.
+
 ### SEC6-F06: GitHub Actions: least rights for `GITHUB_TOKEN`, secrets one by one, third-party actions pinned to a commit
 - Claim: everybody with write access to the repository can read its secrets through a workflow; masking in logs is not guaranteed for changed or structured values.
 - Source: https://docs.github.com/en/actions/reference/security/secure-use. Evidence: E1

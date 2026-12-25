@@ -11,8 +11,8 @@ Method: package source read, nothing run. Evidence E1 means documentation, "sour
 
 ### SEC2-F01: NGO: `[Rpc(SendTo.Server)]` can be called by every connected client, on objects it does not own
 - Claim: `RpcAttribute.InvokePermission` defaults to `RpcInvokePermission.Everyone`. The receiving side compares sender and permission before the method runs: `Owner` compares with the object's `OwnerClientId`, `Server` with the server's id; a message without permission is logged and dropped. The legacy `[ServerRpc]` defaulted to `Owner`, so a one-to-one move from `[ServerRpc]` to `[Rpc(SendTo.Server)]` removes the check without a warning.
-- Conditions: `InvokePermission` exists since NGO 2.7.0; 3.x makes `RequireOwnership` a compile error. NGO 2.0 to 2.6 use `RequireOwnership = true` on `[Rpc]`.
-- Evidence: source (`RpcAttributes.cs:91`, `RpcMessages.cs:67`, `NetworkBehaviourILPP.cs:1544`, CHANGELOG 2.7.0 #3731)
+- Conditions: `InvokePermission` exists since NGO 2.7.0; 3.x makes `RequireOwnership` a compile error. In 2.0.0, 2.3.2 and 2.6.0 `RequireOwnership` of `[Rpc]` is false by default, and even when set it is compared only in the sending code (`__beginSendRpc`); the generated receiver checks it for `[ServerRpc]` only, and the proxy message has no check. A changed client can therefore skip it.
+- Evidence: source (3.3.1: `RpcAttributes.cs:91`, `RpcMessages.cs:67`, `NetworkBehaviourILPP.cs:1544`; 2.7.0: CHANGELOG #3731, `RpcMessages.cs:78`, `ProxyMessage.cs:51`; 2.0.0 to 2.6.0: `NetworkBehaviour.cs:311-331`, `NetworkBehaviourILPP.cs:2886-2889`)
 - Overlaps: `knowledge/networking/ngo.md` recommends the attribute without the permission
 
 ### SEC2-F02: NGO: a server-to-clients RPC without `InvokePermission = Server` can be sent by any client to all others
@@ -60,6 +60,14 @@ Method: package source read, nothing run. Evidence E1 means documentation, "sour
 ### SEC2-F12: Private values: one setting per library
 - Claim: Netcode `GhostComponentAttribute.OwnerSendType` is `SendToOwnerType.All` by default; Mirror `NetworkBehaviour.syncMode` is `SyncMode.Observers`; FishNet SyncTypes know `ReadPermission.OwnerOnly`.
 - Evidence: source (`GhostComponentAttribute.cs:30`, Mirror `NetworkBehaviour.cs:15, 42`, FishNet `NetworkBehaviour.SyncTypes.cs:276`)
+
+### SEC2-F13: Position authority: Mirror and FishNet give it to the owning client by default
+- Claim: Mirror `NetworkTransformBase.Reset()` sets `SyncDirection.ClientToServer`; FishNet `NetworkTransform` and `NetworkAnimator` have `_clientAuthoritative = true`. NGO's `NetworkTransform` is server-authoritative.
+- Evidence: source (`NetworkTransformBase.cs:446-450`, FishNet `NetworkTransform.cs:415`, `NetworkAnimator.cs:324`)
+
+### SEC2-F14: Limits of the settings
+- Claim: NGO: with distributed authority `RpcInvokePermission.Server` throws for a client that is not the server, and connection approval is not supported. Netcode for Entities: `OwnerSendType` is ignored without a `GhostOwner` on the ghost; the package sets `Application.targetFrameRate` in server builds itself.
+- Evidence: source (NGO 3.3.1 `NetworkBehaviour.cs:401`, `ConnectionApprovedMessage.cs:284`; Netcode 7.3.0 `GhostCollectionSystem.cs:1014-1021`, `NetcodeTimeTracker.cs:198`)
 
 ## Excluded
 - Transport encryption settings: see SEC6.

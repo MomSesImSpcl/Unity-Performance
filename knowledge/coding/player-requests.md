@@ -2,14 +2,14 @@
 
 Read this whole page before you write the code. It applies to every multiplayer feature where one player asks for something and others see the result: an RPC, command or network message, picking up or dropping an item, opening a door or chest, using an ability, buying in a shop, joining a team, chat, votes, a hand of cards, fog of war. Server, host or serverless function: "server" below is whoever decides.
 
-**Kind of project.** In co-op among friends the same checks keep late messages, double clicks and bugs from breaking the session; they promise nothing against the host. In competitive games and shared economies the server must be one that no player controls ([who decides](who-decides.md)). Single player needs none of this.
+**Kind of project.** In co-op among friends the same checks keep late messages, double clicks and bugs from breaking the session; they promise nothing against the host. In competitive games and shared economies the server must be one that no player controls ([who decides](who-decides.md)). There a character may also be moved by the client that owns it. Single player needs none of this.
 
 ## The method that receives a request
 
-The client sends what the player wants to do, never the result: "pick up this item", not "I now have 5 potions"; "fire in this direction", not "I hit him for 80".
+The client sends what the player wants to do, never the result: "pick up this item", not "I now have 5 potions"; "fire in this direction", not "I hit player 7 for 80".
 
 ```csharp
-// On the item, which the server owns, so every player may ask.
+// On the item, which the server owns, so every player may ask. InvokePermission: NGO 2.7 and later.
 [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
 public void PickUpRpc(RpcParams rpc = default)
 {
@@ -17,8 +17,8 @@ public void PickUpRpc(RpcParams rpc = default)
     if (!player.PickUpLimit.Allow(Time.unscaledTimeAsDouble, perSecond: 5, burst: 10)) return;
     if (taken || !player.CanAct) return;                                        // state on the server, now
     if (!((player.Position - transform.position).sqrMagnitude <= Reach * Reach)) return; // this form rejects NaN too
-    if (!player.Inventory.TryAdd(itemId, 1)) return;                            // last check and change in one step
-    taken = true;
+    taken = true;                                                               // before anything can call back in here
+    if (!player.Inventory.TryAdd(itemId, 1)) { taken = false; return; }         // last check and change in one step
     NetworkObject.Despawn();
 }
 ```
@@ -27,14 +27,14 @@ Check in this order, cheapest first, and change the state only after the last ch
 
 1. **Who**: the sender comes from the connection (`SenderClientId`, `SourceConnection`, the `conn` parameter that the library fills). A player id in the message is only a number the client chose.
 2. **How often**: a [limit](#limits-per-player) per player and kind of request.
-3. **Does the target still exist, and is it the one meant**: a late message can name an object that is gone, and libraries give ids out again.
-4. **May this player do this, now**: alive, not stunned, his turn, right phase of the match, member of the guild today. Owning the network object is not the same: the owner of a character may move it, not heal it.
+3. **Does the target still exist, and is it the one meant**: a late message can name an object that is gone, and libraries use ids again.
+4. **May this player do this, now**: alive, not stunned, their turn, right phase of the match, member of the guild today. An answer kept from an earlier check ends when role, team or owner changes. Owning the network object is not the same: the owner of a character may move it, not heal it.
 5. **Values**: index and enum in range, counts at least 1 with an upper limit, floats finite, text length ([data from outside](outside-data.md)).
 6. **World**: distance, line of sight, cooldown, ammunition, cost, all from the server's own state.
 
 What fails silently if you leave it out:
 
-- **`[Rpc(SendTo.Server)]` in Netcode for GameObjects lets every client call the method on every object.** The old `[ServerRpc]` allowed only the owner. State it: `InvokePermission = RpcInvokePermission.Owner` for actions of the own character, `Everyone` plus the checks above for shared objects.
+- **`[Rpc(SendTo.Server)]` in Netcode for GameObjects lets every client call the method on every object.** The old `[ServerRpc]` allowed only the owner. State it (NGO 2.7 and later): `InvokePermission = RpcInvokePermission.Owner` for actions of the own character, `Everyone` plus the checks above for shared objects. Before 2.7 the server checks nothing for `[Rpc]`: compare `SenderClientId` with `OwnerClientId` in the method.
 - **A message from the server to clients needs `InvokePermission = RpcInvokePermission.Server`.** Without it any client can send "match won" to all others through the server. Defaults of the other libraries: [netcode permissions](netcode-permissions.md).
 - **An `await` between check and change**: two requests both pass the check. Check again after the `await`, or reserve first (`taken = true`) and undo on failure.
 - **A rule that only the UI enforces** (greyed-out button, client cooldown) does not exist for the server. The client may check the same rule first for a quick answer; put it into one method that both call.
@@ -45,8 +45,8 @@ What fails silently if you leave it out:
 Reliable delivery means that a message arrives once per connection. It does not cover a double click, a client that repeats after a timeout, or a reconnect.
 
 - **State answers most of it**: `taken`, "door is open", "already voted". Prefer requests that name the wanted state (`SetOpen(true)`) to toggles.
-- **Where a repeat would give or cost something again** (buy, craft, open a pack, claim): the client creates an id per click and sends it with every repeat; the server keeps the ids it has handled with their results and returns the stored result. In memory for a match, in the same database transaction for lasting items ([transactions](transactions.md)).
-- **Sequence numbers** for inputs and for state where only the newest counts: ignore everything not newer, compared as `(int)(a - b) > 0` so that wrap-around works.
+- **Where a repeat would give or cost something again** (buy, craft, open a pack, claim): the client creates an id per click and sends it with every repeat; the server keeps the ids it has carried out with parameters and result. A repeat gets the stored result, the same id with other parameters is refused. In memory for a match, in the same database transaction for lasting items ([transactions](transactions.md#the-same-request-again)).
+- **Sequence numbers** for inputs and for state where only the newest counts: ignore everything not newer, compared as `(int)(a - b) > 0` for `uint` and `(short)(a - b) > 0` for `ushort`, so that wrap-around works.
 - **Reconnect**: the account keeps its state, the connection does not. End the old connection of the account before the new one gets rights, look the player up by connection for every request, and store no permission in the client's message.
 - **Disconnect in the middle** of a trade or craft: the server finishes or undoes it by itself.
 
@@ -56,14 +56,14 @@ Everything that reaches a client can be read there, whether the UI shows it or n
 
 - **Decide on the server and send only the visible part**: the own hand to its owner, for the others the number of cards. A drawn card is sent when it is drawn, not the shuffled deck.
 - **Netcode for GameObjects**: every object goes to every client by default. `NetworkVariableReadPermission.Owner` for what only the owner may know, `CheckObjectVisibility` or `NetworkHide` for objects. **Netcode for Entities**: `GhostRelevancyMode.SetIsRelevant`; the default sends all ghosts.
-- **Side channels**: sounds, effects, damage numbers and object names of a hidden enemy tell his place too. Send them only to those who see or hear him.
+- **Side channels**: sounds, effects, damage numbers and object names of a hidden enemy give the position away too. Send them only to those who see or hear it.
 - **Enemies behind walls and fog of war** in games with movement in real time: [what the client gets to see](movement-hits.md#what-the-client-gets-to-see).
 - **Hiding is worth it only against players who would look**: in friendly co-op send everything and save the work.
 - Replays and spectators of a running match: delayed, or with the view of one team.
 
 ## Limits per player
 
-One small struct per player and kind of request, in an array by player slot: no allocation, no timer, no dictionary per message.
+One small struct per player and kind of request: no allocation, no timer, no dictionary per message. **Keep it in a plain field or an array element.** In a property, a `readonly` field or a `List<T>` the call changes a copy, compiles, and limits nothing.
 
 ```csharp
 public struct RateLimit
@@ -71,7 +71,10 @@ public struct RateLimit
     float tokens;
     double last;
 
-    // now: the server's clock. burst: how many may arrive at once after a network hiccup.
+    // Make a new one when a player joins or takes over a slot. now: running time of the server, never the wall clock.
+    public RateLimit(double now, float burst) { last = now; tokens = burst; }
+
+    // burst: how many may arrive at once after a network hiccup; at least 1, or nothing ever passes.
     public bool Allow(double now, float perSecond, float burst)
     {
         tokens = Math.Min(burst, tokens + (float)(now - last) * perSecond);
@@ -83,9 +86,10 @@ public struct RateLimit
 }
 ```
 
-- Pick the rate from what a fast human or the game's cooldown can do, with a burst of one or two seconds: after a lag spike honest clients deliver everything at once.
-- **Limit by player, not by IP address**: a household or a dormitory shares one.
+- Pick the rate from what a fast human or the game's cooldown can do, with a burst of one or two seconds, but at least 1: after a lag spike honest clients deliver everything at once.
+- **Inside a match limit by player, not by IP address**: a household or a dormitory shares one.
 - Limits also for what costs the server much: path queries, spawns, text filters, database calls. Queues between network and simulation have a fixed size and drop the oldest input.
+- **Many requests per tick**: check what is independent (values, range, cooldown) in one pass over arrays, in a job if there are very many, and change the state on one thread in the order of arrival. That step checks again what an earlier request of the same tick can have changed: balance, `taken`, free slot.
 
 ## A request that is refused
 
