@@ -331,3 +331,21 @@ New:
 - `MIGRATION.md`: nothing, no page moved.
 - The optional game protection module covers copying and repackaging and stays out of these pages. The pages do not link to it.
 
+## Not measured, ready to run
+
+None of these decides a rule today; the pages name no figures for them.
+
+| Question | Set-up | What would change |
+| --- | --- | --- |
+| Checks of many requests in a Burst job against a loop on the main thread | 64, 512 and 4,096 movement or fire requests per tick, positions and cooldowns in `NativeArray`s, commit on one thread; IL2CPP and CoreCLR | a number of requests from which a job is worth it, on `player-requests` |
+| Visibility: rays, rays with a grid first, table between level cells | 10, 64 and 128 players, 1 and 10 levels of detail in walls, time per tick and memory of the table | which one to start with, on `movement-hits` |
+| `GhostRelevancyMode.SetIsRelevant` and `NetworkObject.NetworkHide` with many objects | 1,000 and 10,000 objects, 32 connections, share that changes per tick | an upper limit per tick, on `netcode-permissions` |
+| MessagePack for C# v4 with its default limits against the reader on `outside-data` | same message of 64 entities, valid and damaged, both backends | the row "messages from players" in the table of serializers |
+| Serializable transactions against conditional `UPDATE`s | PostgreSQL, 1, 16 and 64 clients on the same and on different rows | nothing in the rule, only the advice for busy rows on `transactions` |
+
+## Questions for Mark
+
+1. **Core rule (edit 6)**: it is loaded with every C# file, also in offline games. It costs about 100 tokens. Take it, or leave it to the table and the pages?
+2. **Parts of the prompt left short on purpose**, because they hardly help an agent that writes Unity code: databases other than by principle, threat-modelling methods, compliance and data protection law, comparison of commercial anti-cheat products in depth. Each has its rules on `server-hosting`, `accounts-api` or `cheat-detection`, but no page of its own. Is that enough?
+3. **Anti-cheat products**: the statements come from the vendors' pages; Epic's page could not be read without a script-capable browser. No product was installed or tried. Should one be tested in a build later? That needs an account with the vendor.
+4. **Test with agents**: the script checks that search and table lead to the pages. Whether an agent then applies the rules was not tested with live agents. Should that run together with the test of the regrouped pages?
