@@ -25,9 +25,9 @@ Costs: [probes/APV](../lighting/probe-performance.md), [reflections](../lighting
 - Leaks (light through walls): thicker walls (near local probe spacing); Volume with **Adaptive Probe Volumes Options** override (Normal Bias off surfaces, View Bias toward camera; Sampling Noise softens seams); **Probe Adjustment Volume** (Invalidate Probes forces dilation; Intensity Scale).
 - Best fix: **Rendering Layers** for APV (up to 4 masks, Lighting > Adaptive Probe Volumes). Split interior/exterior meshes, mask the large ones (walls); the bake tags probes by the layer they hit most.
 
-**Sky occlusion**: any baker but Progressive CPU; enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe at runtime, but URP updates it live only in Color or Gradient mode: animate that color with your sky.
+**Sky occlusion**: any baker but Progressive CPU; enable in the APV panel, rebake. Sky light then dims where occluded and follows the ambient probe, in URP live only in Color or Gradient mode: animate that color.
 
-**Reflection probes**: Light > Reflection Probe, position, Bake. Enable **Probe Blending** in the URP Asset (off by default). Interiors: enable **Box Projection** and match Box Size to the room.
+**Reflection probes**: Light > Reflection Probe, position, Bake. URP Asset: **Probe Blending** (off by default), for rooms **Box Projection**. Room probe: Box Size 0.2 m beyond each wall, **Blend Distance 0**; the default 1 m fades floor and walls to the sky.
 
 **Rendering Layers** (lights, decals, shadows)
 1. URP Asset > Lighting, Advanced Properties > **Use Rendering Layers**; name layers in Project Settings > Tags and Layers > Rendering Layers.

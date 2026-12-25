@@ -21,7 +21,7 @@ Bones, vertices, culling: [2D animation](../animation/2d-animation.md). Light ar
 ## 2D lights
 
 - Light 2D types: Global (base light; one per Blend Style per Sorting Layer), Spot (circle or cone: torches, lamps), Freeform (polygon: lava, god rays, window light), Sprite (any texture: halos, cookies, custom falloff).
-- Each light sets Target Sorting Layers, Light Order, Blend Style (one of four from the 2D Renderer Data: Additive, Multiply, Subtractive, mask channel), Overlap Operation (Additive or Alpha Blend). Unity 6.3: 2D lights also light 3D mesh renderers.
+- Each light sets Target Sorting Layers, Light Order, Blend Style (one of four in the 2D Renderer Data: Additive, Multiply, Subtractive, mask channel), Overlap Operation (Additive or Alpha Blend). 3D meshes need the shader Mesh2D-Lit-Default, not URP Lit. [Moods](../lighting-recipes/2d-light-moods.md).
 - Normal maps: paint sprites without directional light; flat normal is RGB (127, 127, 255). Enable Normal Maps on Spot and Freeform lights and tune Distance.
 - Rim light: second Blend Style in the 2D Renderer Data (Mask Texture Channel R, Additive), a mask map with white edges, light set to that style, normal maps on, low Distance.
 - Shadows: Shadow Caster 2D on the object (Unity 6 uses the sprite outline, or edit the shape), Shadows on the light with Strength, Softness, Falloff Strength. Top-down: casters on the feet bones only.

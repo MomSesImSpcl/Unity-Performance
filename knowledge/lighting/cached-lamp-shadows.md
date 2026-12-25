@@ -4,6 +4,8 @@ Unity 6.7 / URP 17.7, Forward and Forward+. Open when many torches, lanterns or 
 
 First the [settings](lighting-profiling.md): spot instead of point light, shorter range, Cast Shadows off on small props.
 
+**When it helps**: main or render thread take longer than the GPU, many lamps with shadows are in view, and few of the objects around them move. **GPU takes longer** (high resolution): little gain, the soft filter costs the same as before. Lower Soft Quality first. Not for lamps or crowds that all move: those are drawn in every frame anyway.
+
 ## Set up
 
 1. Copy [CachedLampShadows.cs](../../templates/CachedLampShadows.cs) and [CachedLampShadows.shader](../../templates/CachedLampShadows.shader) into the project.
@@ -20,13 +22,16 @@ First the [settings](lighting-profiling.md): spot instead of point light, shorte
 
 ## Measured
 
-Hall with 40 torches, 2,100 objects and 12 walking people, 1920×1080, frame time in ms, CoreCLR / IL2CPP ([conditions](../../research/lighting-shadow-performance/measurements.md)):
+Hall with 40 torches, 2,100 objects and 12 walking people, medians in ms ([conditions](../../research/lighting-shadow-performance/measurements.md)):
 
-| | Median | Slowest 5 % from |
-| --- | --- | --- |
-| URP | 7.2 / 7.0 | 25 / 25 |
-| This script | 3.9 / 3.9 | 5.2 / 5.0 |
-| with Soft Quality Low instead of High | 3.0 / 2.8 | 4.7 / 3.6 |
+| | Frame | Slowest 5 % from | Main thread | GPU |
+| --- | --- | --- | --- | --- |
+| 1920×1080, URP | 7.5 | 25 | 4.4 | 4.5 |
+| this script | 3.6 | 4.6 | 1.8 | 3.3 |
+| with Soft Quality Low instead of High | 2.6 | 3.7 | 1.8 | 2.2 |
+| 3840×2160, URP | 12.4 | 25 | 4.3 | 10.7 |
+| this script | 10.5 | 13.6 | 1.5 | 9.8 |
+| with Low | 7.4 | 9.3 | 1.5 | 6.6 |
 
 The picture matches URP; a forgotten `Redraw` leaves the old shadow standing. With few lamps in view URP makes its maps larger, this script does not: its shadows are then a little softer.
 

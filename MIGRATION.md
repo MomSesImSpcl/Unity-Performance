@@ -1,15 +1,34 @@
 # Skill structure migration
 
-## Forty-second follow-up: shadows of lamps that never move
+## Forty-third follow-up: shadows of lamps that never move
 
-- 2.24.0: `templates/CachedLampShadows.cs` with its shader and the page `lighting/cached-lamp-shadows.md`. URP draws every
+- 2.25.0: `templates/CachedLampShadows.cs` with its shader and the page `lighting/cached-lamp-shadows.md`. URP draws every
   lamp shadow again in every frame and has no switch against it. The component draws static casters once per lamp and only
-  the moving ones per frame. Hall with 40 torches: 7.2 to 3.9 ms (CoreCLR), 7.0 to 3.9 ms (IL2CPP).
-  The picture is URP's, only slightly softer when few lamps are in view.
+  the moving ones per frame. Hall with 40 torches, median frame: 7.5 to 3.6 ms at 1920x1080, 12.4 to 10.5 ms at 3840x2160,
+  where the soft filter is the larger cost. The picture is URP's, only slightly softer when few lamps are in view.
 - Tested against URP's picture: moved lamp, moved static object, lamps switched on, full atlas, component off and on,
   spot lights, hard shadows, a sun, static batching. Forward and Forward+ only; it warns in Deferred and Deferred+.
 - `lighting/custom-shadows.md` keeps how such a cache works, for changing the script.
+- Corrected figures of 2.23.0: the single settings were measured at 1920x1080, the pages said 3840x2160. GPU times of
+  scenes that wait for the CPU contained empty samples of `FrameTimingManager` (0): measured again without them.
+  `measurement/frame-timing-manager.md` says how to notice this.
 - Corrected: the page about the 2D Renderer asset no longer names defaults of two settings that do nothing.
+
+## Forty-second follow-up: lighting recipes
+
+- 2.24.0: new category `knowledge/lighting-recipes/` (an index and 20 pages) for requests such as "light this tavern",
+  "make it a moonlit forest" or "my shadows look wrong": places, hours, weather, firelight, night cities, 2D moods,
+  characters, boss fights, moving light, light patterns, and one heading per light or shadow fault. Every code block and
+  every variant with numbers was rendered in 6000.7.1f1 and looked at:
+  [what was rendered and what was not](research/lighting-recipes/README.md).
+- New: `templates/LightLook.cs` lights a scene in a few lines and saves a picture before and after,
+  `templates/LightMotion.cs` flickers, pulses, flashes and turns a light, `templates/DayNight.cs` is a clock for sun,
+  moon, sky, fog and street lamps. `LightLook.Bounce` bakes the light that walls throw back, with probes and a reflection.
+- Lamp values follow one formula, taken from the falloff in URP's source: intensity = brightness x distance² / 0.879,
+  range = 2 x distance. It is in `lighting-recipes/lamp-brightness.md`.
+- Corrected: `2d/2d-animation-lights.md` said that 2D lights light every 3D mesh. They light only meshes with the shader
+  Mesh2D-Lit-Default; the 2D Renderer draws URP Lit without light.
+- Cost and limits stay in `lighting/`, color grading and screen effects in `post-processing-recipes/`; the pages link there.
 
 ## Forty-first follow-up: lighting and shadow performance
 

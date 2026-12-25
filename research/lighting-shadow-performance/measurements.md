@@ -2,7 +2,7 @@
 
 Unity 6000.7.1f1, URP 17.7.0, D3D12, i7-5930K, GTX 1080 Ti, Windows 10, December 2026. **One desktop PC.** Nothing was measured on a phone, on XR, on another graphics API or on a newer GPU. The scenes and test code are not kept in the repository.
 
-Timing: `FrameTimingManager` in a visible player window with VSync off, medians over a fixed camera path, each case in its own process, rounds in reversed order. All timed blocks waited until the CPU load of the PC was below 30 %.
+Timing: `FrameTimingManager` in a visible player window with VSync off, medians over a fixed camera path, each case in its own process, rounds in reversed order. When a frame waits for the CPU, the timer often returns GPU time 0 (Hall with URP's shadows: 54 to 81 of 239 frames). GPU times here leave those samples out; the first published version of the lamp-shadow figures did not. All timed blocks waited until the CPU load of the PC was below 30 %.
 
 ## Single settings
 
@@ -10,8 +10,8 @@ Development player, CoreCLR, 1920×1080, two rounds. GPU time unless noted. CPU 
 
 | Setting | Result |
 | --- | --- |
-| 8 point lights with shadows | +0.5 ms GPU, about +2.7 ms frame, 742 shadow draws |
-| 8 spot lights with shadows | +0.13 ms GPU, about +0.45 ms frame, 72 shadow draws |
+| 8 point lights with shadows | +0.8 ms GPU, +2.1 to 2.7 ms frame, 742 shadow draws |
+| 8 spot lights with shadows | +0.1 ms GPU, +0.3 to 0.45 ms frame, 72 shadow draws |
 | Soft shadows Low / Medium / High over hard | +0.09 / +0.16 / +0.22 ms |
 | 1 → 4 cascades | +0.13 ms, casters 369 → 719 |
 | Max Distance 200 / 80 / 30 m | 0.89 / 0.80 / 0.69 ms, casters 1,184 / 719 / 123 |

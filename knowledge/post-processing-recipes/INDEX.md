@@ -1,6 +1,6 @@
 # Looks and screen effects: ready recipes
 
-Unity 6.7 / URP 17.7. Read [how to use a recipe](conventions.md) and the matching page. A wish that is not listed: [from a wish to values](../post-processing-authoring/look-from-a-wish.md).
+Unity 6.7 / URP 17.7. Read [how to use a recipe](conventions.md) and the matching page. Lamps, sun and shadows for whole scenes: [lighting recipes](../lighting-recipes/INDEX.md). A wish that is not listed: [from a wish to values](../post-processing-authoring/look-from-a-wish.md).
 
 **Looks** (complete values: light, colors, glow, lens)
 - [Cinematic, teal and orange, film noir](style-cinematic.md)

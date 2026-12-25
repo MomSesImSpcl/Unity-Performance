@@ -24,7 +24,7 @@ Each is printed once per configuration.
 
 1. Fewer shadows: Shadow Type None on lamps whose shadow nobody notices. Strength 0 also frees the tiles; a lamp without casters in range still takes them.
 2. Spot instead of point.
-3. Tier Low or Medium for small or far lamps, High for the important ones (Light > Shadows > Resolution, or `additionalLightsShadowResolutionTier`).
+3. Tier Low or Medium for small or far lamps, High for the important ones (Light > Shadows > Resolution, or `additionalLightsShadowResolutionTier`, which throws outside Play mode).
 4. A larger atlas (`additionalLightsShadowmapResolution`). It costs memory, not draws: 2048 is 8 MiB, 4096 32 MiB at 16 bit; URP trims the texture to what is used.
 
 Shadows that change while walking: the set of visible lights changes and with it the shared factor. Choose tiers and atlas for the worst view, and keep the order of priority stable.

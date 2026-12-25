@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  692 topic files (median 3.02 KB), one technique or rule each, under
+  712 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -94,6 +94,7 @@ knowledge/authoring/             content and editor how-to, opened by area
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
 knowledge/particle-techniques/   composable VFX building blocks
 knowledge/particle-recipes/      25 effect families with labeled starting configurations
+knowledge/lighting-recipes/      light for places, hours, weather, 2D; lamp values; light and shadow faults
 knowledge/post-processing-recipes/    looks and screen effects with values
 knowledge/post-processing-authoring/  from a wish to values, set-up, own effects, faults
 knowledge/shader-authoring/      build shaders for any look: setup, templates, look values, render checks
@@ -105,6 +106,9 @@ templates/package-overrides.md   template for a project's own package choices
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
+templates/LightLook.cs           Editor script that lights a scene in a few lines, with before and after picture
+templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for lights
+templates/DayNight.cs            clock for sun, moon, sky colors, fog, street lamps
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
@@ -147,6 +151,17 @@ builds a look and takes a picture, so the agent looks at the result and corrects
 it. Own effects start from the tested files `templates/PostEffect*`. What was
 rendered: [coverage](research/post-processing-authoring/coverage.md).
 
+### Lighting a scene
+
+For "light this tavern", "make it a moonlit forest" or "my shadows look wrong" there
+are [lighting recipes](knowledge/lighting-recipes/INDEX.md): places, hours, weather,
+firelight, night cities, 2D moods, each with a code block whose values were rendered
+and looked at. One page gives the formula for how bright a lamp must be at which
+distance. [LightLook.cs](templates/LightLook.cs) sets the lights and saves a before and
+an after picture; [LightMotion.cs](templates/LightMotion.cs) and
+[DayNight.cs](templates/DayNight.cs) move light while the game runs. What was
+rendered and what was not: [research](research/lighting-recipes/README.md).
+
 ### Slow lights and shadows
 
 "My frame rate drops when I add torches" or "the shadows get blocky" opens the
@@ -158,12 +173,12 @@ desktop PC (GTX 1080 Ti); phones were not measured:
 
 ### Optional content
 
-Fifteen categories serve only some projects or tasks: `2d`, `platforms` (open
+Sixteen categories serve only some projects or tasks: `2d`, `platforms` (open
 only for the platforms a project targets), `other-languages` (Go, C++, Java,
 Lua rules, cross-language protocol contracts), `shaders` (HLSL, ShaderLab,
 compute and GPU execution), `post-processing` (cost of full-screen effects),
 `post-processing-recipes` and `post-processing-authoring` (creating looks and
-screen effects),
+screen effects), `lighting-recipes` (lighting scenes),
 `shader-authoring`, `shader-techniques` and `shader-recipes` (creating shaders),
 `particle-authoring`, `particle-techniques` and `particle-recipes` (creating visual
 effects with particles), `authoring` and `packages`.

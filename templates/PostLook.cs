@@ -197,40 +197,60 @@ public sealed class PostLook
     /// <returns>Mean brightness and the share of nearly black and nearly white pixels, before and after.</returns>
     public static string Capture(Camera camera, Volume volume, string path, int width = 1280, int height = 720)
     {
+        volume.enabled = false;
+        Texture2D before = Shoot(camera, width, height);
+        volume.enabled = true;
+        return Compare(before, Shoot(camera, width, height), path);
+    }
+
+    /// <summary>Renders the camera into a new texture, as the player sees it.</summary>
+    public static Texture2D Shoot(Camera camera, int width = 1280, int height = 720)
+    {
         // URP gives its color buffer the format of the target: an 8-bit target would cut off everything above 1 before bloom.
         var target = new RenderTexture(width, height, 32, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
         var shown = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-        var sheet = new Texture2D(width * 2, height, TextureFormat.RGB24, false);
+        var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
         RenderTexture oldTarget = camera.targetTexture, oldActive = RenderTexture.active;
+        var request = new RenderPipeline.StandardRequest { destination = target };
+        // The first of the two frames settles the Volume stack.
+        for (int i = 0; i < 2; i++) RenderPipeline.SubmitRenderRequest(camera, request);
+        Graphics.Blit(target, shown);
+        RenderTexture.active = shown;
+        picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+        camera.targetTexture = oldTarget;
+        RenderTexture.active = oldActive;
+        UnityEngine.Object.DestroyImmediate(target);
+        UnityEngine.Object.DestroyImmediate(shown);
+        return picture;
+    }
+
+    /// <summary>Writes two pictures of the same size side by side into one PNG and destroys them.</summary>
+    /// <returns>Mean brightness and the share of nearly black and nearly white pixels, before and after.</returns>
+    public static string Compare(Texture2D before, Texture2D after, string path)
+    {
+        int width = before.width, height = before.height;
+        var sheet = new Texture2D(width * 2, height, TextureFormat.RGB24, false);
         string report = path;
         for (int side = 0; side < 2; side++)
         {
-            volume.enabled = side == 1;
-            var request = new RenderPipeline.StandardRequest { destination = target };
-            // The first of the two frames settles the Volume stack.
-            for (int i = 0; i < 2; i++) RenderPipeline.SubmitRenderRequest(camera, request);
-            Graphics.Blit(target, shown);
-            RenderTexture.active = shown;
-            sheet.ReadPixels(new Rect(0, 0, width, height), width * side, 0);
-
+            Color[] pixels = (side == 0 ? before : after).GetPixels();
+            sheet.SetPixels(width * side, 0, width, height, pixels);
             float sum = 0f, black = 0f, white = 0f;
-            foreach (Color pixel in sheet.GetPixels(width * side, 0, width, height))
+            foreach (Color pixel in pixels)
             {
                 float light = pixel.grayscale;
                 sum += light;
                 if (light < 0.03f) black++;
                 if (light > 0.98f) white++;
             }
-            float percent = 100f / (width * height);
+            float percent = 100f / pixels.Length;
             report += $"\n{(side == 0 ? "without" : "with")}: brightness {sum * percent:F0} %, nearly black {black * percent:F1} %, nearly white {white * percent:F1} %";
         }
-        camera.targetTexture = oldTarget;
-        RenderTexture.active = oldActive;
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
         File.WriteAllBytes(path, sheet.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(sheet);
-        UnityEngine.Object.DestroyImmediate(target);
-        UnityEngine.Object.DestroyImmediate(shown);
+        UnityEngine.Object.DestroyImmediate(before);
+        UnityEngine.Object.DestroyImmediate(after);
         return report;
     }
 
