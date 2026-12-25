@@ -4,7 +4,7 @@ Detail page of [save data](save-data.md), which has the code (`SaveFile`, `AutoS
 
 ## Writing without losing the old save
 
-- **Never write into the live file** (`File.WriteAllBytes(path)`, `FileMode.Create` on the save itself, delete and then move): it is empty or half written until the last byte, and a crash there loses both states ([kill tests](../../numbers/save-data.md#killed-while-saving)). Write a temp file **in the same folder**, flush it, then swap it in.
+- **Never write into the live file** (`File.WriteAllBytes(path)`, `FileMode.Create` on the save itself, delete and then move): a crash there leaves no whole save under its name ([kill tests](../../numbers/save-data.md#killed-while-saving)). Write a temp file **in the same folder**, flush it, then swap it in.
 - **Swap**: `File.Replace(tmp, path, bak)`; for the first save, when `path` does not exist yet, `File.Move(tmp, path)`. `File.Replace` throws `FileNotFoundException` without a target, `File.Move` throws `IOException` on an existing one, and an overload that overwrites is not in .NET Standard 2.1. In another folder on another drive `File.Move` silently becomes copy and delete.
 - **Always pass a backup name.** With `null` Windows can fail in a way that leaves no file under the save's name.
 - **`FileStream.Flush(true)` before the swap**, for every save the player would miss. `File.WriteAllBytes`, `Flush()` and `Dispose()` only hand the bytes to the system: after a power cut the new name can point to missing or zeroed data. Without the flush only a power cut or system crash is a risk, not a crash of the game; skip it for a rolling autosave the player can lose.

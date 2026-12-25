@@ -24,7 +24,7 @@ Noise: other programs used 8-85 % of the processor. The runs of one row spread (
 
 - Garbage for 1,000 objects: hand-written and MemoryPack 0 B, save objects 126 KB, `JsonUtility` 866 KB (exact on CoreCLR). File: 96 KB, 101 KB (MemoryPack), 264 KB (JSON).
 - xxHash3 over the result: 1,000 objects 0.008 / 0.013 ms, 100,000 objects 0.79 / 1.3 ms.
-- Conditions: warm caches, plain C# objects; reading Transforms or other engine objects during the capture costs more and is not included. MemoryPack from live types that are the save types needs no save objects.
+- Conditions: MemoryPack in its default mode, not `VersionTolerant`, which writes more (SD1-F10). Warm caches, plain C# objects; reading Transforms or other engine objects during the capture costs more and is not included. MemoryPack from live types that are the save types needs no save objects.
 - Applies to: IL2CPP, CoreCLR, Windows x64
 - Evidence: E5
 

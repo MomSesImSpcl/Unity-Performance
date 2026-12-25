@@ -81,4 +81,4 @@ Noise: other programs used 13-90 % of the processor. The runs of one row spread 
 ## Excluded
 
 - Unity Behavior and other libraries: V51A-F05.
-- Entities: not run; proposal in `research/systems-integration.md`.
+- Entities: not run.

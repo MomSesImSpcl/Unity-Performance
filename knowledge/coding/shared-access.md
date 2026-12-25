@@ -22,7 +22,7 @@ Take the first that fits:
 public static partial class Game               // partial: needed by [AutoStaticsCleanup]
 {
     [AutoStaticsCleanup] static IAudio audio;  // Unity.Scripting.LifecycleManagement
-    [AutoStaticsCleanup] static ISaves saves;
+    [AutoStaticsCleanup] static ISaves saves;  // interfaces here because tests and servers use other versions
 
     public static IAudio Audio => audio ?? throw NotReady();
     public static ISaves Saves => saves ?? throw NotReady();
@@ -33,11 +33,13 @@ public static partial class Game               // partial: needed by [AutoStatic
     static Exception NotReady() => new InvalidOperationException("Game.Install has not run. Start from the boot scene.");
 }
 
-public sealed class Boot : MonoBehaviour       // boot scene, build index 0, loads the first content scene afterwards
+// In the boot scene, build index 0. It loads the first content scene additively and stays loaded.
+public sealed class Boot : MonoBehaviour
 {
     [SerializeField] AudioSystem audioSystem;
     [SerializeField] SaveSystem saveSystem;
     void Awake() => Game.Install(audioSystem, saveSystem);
+    void OnDestroy() => Game.Install(null, null);
 }
 ```
 
@@ -45,13 +47,13 @@ public sealed class Boot : MonoBehaviour       // boot scene, build index 0, loa
 
 - **Look up once, keep the reference** in a field, in `Awake`, `Start` or `Init`. A kept reference and a static field cost the same; a dictionary lookup by type costs 6 to 25 times as much, and `GetComponent`, `GetComponentInParent` and `Find…` cost 40 to 950 times as much ([numbers](../../numbers/shared-access.md)). In a loop none of the lookups.
 - **The getter never creates anything.** It returns the service or throws with a message that names the fix. A getter that builds the system does so at a random, usually busy moment and hides a wrong start order.
-- **Only the boot code reads and writes the whole set.** Classes that a test or another project should use take their dependencies as parameters; a static access hides them. Inside such a class do not reach for `Game` at all.
+- **Only the boot code calls `Install`.** Classes that a test or another project should use take their dependencies as parameters; a static access hides them. Inside such a class do not reach for `Game` at all.
 - **Statics survive Play mode** when domain reload is off: reset them as in the example ([static state](../csharp-rules/static-reset-no-domain-reload.md)).
 - **Nobody keeps something that dies earlier.** An app-wide system that stores a reference to a scene object uses it after the scene is gone: hand such objects in per call, or have them register and unregister (`OnEnable`, `OnDisable`).
-- **A destroyed component behind an interface does not look destroyed**: `service == null` is false and `?.` calls it. Clear the access point in the service's `OnDestroy`, or test `service is UnityEngine.Object o && !o`.
+- **A destroyed component behind an interface does not look destroyed**: `service == null` is false and `?.` calls it. Clear the access point when the boot scene ends, as in the example, or test `service is UnityEngine.Object o && !o`.
 - **An interface only with a second implementation** (test fake, platform version, silent audio on a server). Else the class itself. Speed does not decide it: an interface call adds about a nanosecond on IL2CPP.
 - **Fill it before anyone reads it**, on the main thread, from the boot scene; then workers may read it without a lock. The service itself must be safe for threads if workers call it.
-- More than four dependencies in one class: split the class, do not bundle them into a "context" object.
+- More than four dependencies in one class: split the class, do not hide them in one object that carries everything. (The [owner object](service-locator.md#scopes) of a match or player is for lifetime; pass on what a class needs, not the owner.)
 
 ## Open only if
 

@@ -1,6 +1,6 @@
 # BT1: Behavior trees and AI execution
 
-- URL: see "Sources read" (one row per source; full rows for `research/sources.md` are in the session's `sources-BT1.md`)
+- URL: see "Sources read" (one row per source; full rows in `research/sources.md`)
 - Retrieved: 2026-12-25
 - License: per source, below
 - Status: done (23 findings; open points only as probes P1 to P7 and in `## Remaining uncertainties`)

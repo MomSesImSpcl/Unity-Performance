@@ -14,7 +14,7 @@ Detail page of [save data](save-data.md).
 
 No format survives a changed **meaning** (seconds became ticks) or a changed plain struct: an unmanaged struct is stored as its memory, in MemoryPack too, in every mode.
 
-- **MemoryPack only for saves that stay on the machine that wrote them**, version 1.22.0 or later: its authors call it a format for trusted data and name MessagePack 4 for files from other people (downloads, workshop, mods). For those a hand-written reader or MessagePack 4.
+- **MemoryPack only for a player's own saves**, version 1.22.0 or later: its authors call it a format for trusted data, not for files from users or public endpoints. Files that come from other people (downloads, workshop, mods): a hand-written reader or MessagePack 4. The player's own files synced by Steam Cloud or Cloud Save count as own files, as long as nobody else can write there.
 - **MemoryPack for saves means `VersionTolerant`** on the root and on every class that will change; the default mode fits data that is written and read by the same build. Put fields that will grow into classes, not into plain structs.
 - **Own header in front, whatever the serializer**: magic number, format version, length, save counter, checksum over header and stored bytes, checked before anything is parsed. `SaveFile` on the entry page has them.
 - **Migrate step by step** (3 to 4, 4 to 5), each step on the data of its own version; then the game knows only the newest type. Save in the newest format afterwards. Keep one real file of every released version in the tests.
@@ -31,7 +31,7 @@ Copying structs as bytes (`MemoryMarshal.AsBytes`, `MemoryMarshal.Cast`, MemoryP
 
 ## Files are untrusted input
 
-Players share, edit and damage files. A reader checks before it allocates: `count >= 0`, `count <= bytesLeft / smallestElement`, string length against the bytes left, index and enum ranges where the value is used. Decompress into a buffer of the length the header states, with an own maximum. Never create a type from a name in the file (`TypeNameHandling`, MessagePack `Typeless`). One `catch` around the whole load goes on to the backup. A checksum finds accidents, not cheaters: values that matter to other players belong on a server.
+Players share, edit and damage files. A reader checks before it allocates: `count >= 0`, `count <= bytesLeft / smallestElement`, string length against the bytes left, index and enum ranges where the value is used. Decompress into a buffer of the length the header states, with an own maximum. Never create a type from a name in the file (`TypeNameHandling`, MessagePack `Typeless`). One `catch` around the whole load goes on to the backup (`SaveFile.Load(path + ".bak")`). A checksum finds accidents, not cheaters: values that matter to other players belong on a server.
 
 ## Not for saves
 
@@ -42,6 +42,6 @@ Players share, edit and damage files. A reader checks before it allocates: `coun
 
 ## Compression
 
-- Compress for size, never for speed: every codec is slower than the disk. Reasons are a cloud quota, uploads, Android's 25 MB backup and Web's whole-file copies. Encode compactly first (short ids, no names, no values that can be computed again): less data also compresses faster.
+- Compress for size, never for speed: every codec here is slower than an SSD. Reasons are a cloud quota, uploads, Android's 25 MB backup and Web's whole-file copies. Encode compactly first (short ids, no names, no values that can be computed again): less data also compresses faster.
 - On the worker: `BrotliStream` with `CompressionLevel.Fastest`, or Zstandard level 3 where a native library is allowed ([libraries](../zero-gc/library-selection-more.md)). Not `GZipStream`: on IL2CPP and Mono it ignores the level and is several times slower.
 - Put the unpacked length in the header and hash the bytes as stored, so that a damaged file never reaches the decompressor.

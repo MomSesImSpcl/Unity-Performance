@@ -273,7 +273,7 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Topics: unity-compat
 - Claim: every read and write returns a `writeLock` per key. Sent back with the next write, a mismatch gives an error; `null` skips the check. Limits: 2,000 keys and 5 MB in total per player and access class, 20 items per batch, 600 requests per minute per player (429 above it); Files: 1 GB and 200 files per player.
 - Mechanism: optimistic concurrency: no lock is held, the version is compared at write time.
-- Conditions: on a conflict read again, merge by meaning (sum of play time, union of unlocks, newer settings, never "larger file wins"), write with the new lock. Local file first, cloud second: the game must save without a network. Batch keys, and send at checkpoints, not per change. Data a cheater must not change belongs in the protected access class, written by server code.
+- Conditions: on a conflict read again, merge by meaning (larger play time, because a sum counts the common past twice; union of unlocks, newer settings, never "larger file wins"), write with the new lock. Local file first, cloud second: the game must save without a network. Batch keys, and send at checkpoints, not per change. Data a cheater must not change belongs in the protected access class, written by server code.
 - Applies to: all platforms
 - Unity 6.7: package `com.unity.services.cloudsave`
 - Evidence: E1 (docs.unity.com "Write locks", "Cloud Save Player Data", "Cloud Save Data Client API" and "Files Client API"; limits as of 2026-12-25)
@@ -342,7 +342,7 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Topics: strings-serialization
 - Claim: the README no longer recommends MemoryPack where input can come from an untrusted party, "such as public network endpoints or user-supplied files", and points to MessagePack for C# v4. Advisory GHSA-4pfq-6gc2-qch5 (high, 2026-12-23): reads outside the buffer on negative sizes in versions before 1.22.0.
 - Mechanism: the format trusts lengths and layouts written by the same code; checks were added later one by one (F13).
-- Conditions: a save that only this game on this machine writes stays in its scope from 1.22.0 on. Saves that players download, share or edit (workshop, mods, forums) are user-supplied files: a hand-written reader with the checks of F13, or MessagePack v4.
+- Conditions: a save that only this game writes for this player stays in its scope from 1.22.0 on, also when Steam Cloud or Cloud Save carries it to the player's other devices, as long as nobody else can write there. Saves that players download, share or edit (workshop, mods, forums) are user-supplied files: a hand-written reader with the checks of F13, or MessagePack v4.
 - Applies to: all backends
 - Unity 6.7: available as is
 - Evidence: E1 (README at 239ffa0d; the repository's published security advisory, both read 2026-12-25); where the line between own and shared saves runs is E0

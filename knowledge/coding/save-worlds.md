@@ -18,11 +18,11 @@ A full copy of the object graph for a worker is not on the list: building the co
 For worlds in which one save changes a small share. A region set needs a rule which files belong together after a crash; a full file does not. Do not split because a file is "big": 16 MB in one commit took a third of the time of 8 region files with a commit each ([numbers](../../numbers/save-data.md#regions-and-logs)).
 
 - Mark a region dirty when it changes, copy and clear the marks when the save starts, set them again when it failed.
-- **A few hundred regions**: one file per region with the save counter in the name (`r.3.-2.g57`), each with header and checksum. Write the changed ones, flush each, then write a manifest (region, counter, checksum) the way `SaveFile` writes a save: its swap is the only commit. Delete files no manifest names afterwards.
-- **Thousands of small regions, or values looked up one by one**: SQLite. Every file with its own commit costs about 10 ms, whatever is in it: 256 regions took 2.4 s, in one file with one flush 14 ms.
+- **A few hundred regions**: one file per region with the save counter in the name (`r.3.-2.g57`), each with header and checksum. Write the changed ones, flush each, then write a manifest (region, counter, checksum) the way `SaveFile` writes a save: its swap is the only commit. Delete files afterwards that neither the manifest nor its backup names. (A design from the rules above; its speed and crashes were not tested.)
+- **Thousands of small regions, or values looked up one by one**: SQLite. Every file with its own commit costs about 10 ms, however small it is: 256 regions of 64 KB took 2.4 s, in one file with one flush 14 ms.
 - Never change a region inside one shared live file: header and data are separate writes, and a crash between them leaves neither the old nor the new region.
 - Region size: a normal minute of play touches few of them, and one is large enough to compress (tens to hundreds of KB).
-- **Generated worlds**: seed, version of the generator, changed cells only. A changed generator gets a new version number and the old code stays, else player edits hang in different terrain.
+- **Generated worlds**: a changed generator gets a new version number and the old code stays, else player edits hang in different terrain.
 - Web: no region files, every copy to IndexedDB walks all of them.
 
 ## Log: single facts that must survive

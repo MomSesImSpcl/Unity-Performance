@@ -4,7 +4,7 @@ Measurements behind the rules, for doubts about a rule. You do not need them to 
 
 ## Capture, write, load
 
-Rules: [which form to use](../knowledge/coding/save-data.md#which-form-to-use). Objects with id, position, health, flags, a name and 0 to 8 item stacks, about 96 bytes each. In ms:
+Rules: [which form to use](../knowledge/coding/save-data.md#which-form-to-use). Objects with id, position, health, flags, a name and 0 to 8 item stacks, about 96 bytes each: plain C# objects in the cache, no Transforms or other engine objects. MemoryPack in its default mode; `VersionTolerant` is slower and larger. In ms:
 
 | Objects | hand-written from the live objects | fill save objects | then MemoryPack | then `JsonUtility` |
 | --- | --- | --- | --- | --- |
@@ -34,19 +34,20 @@ How long the calling thread is held:
 | --- | --- | --- | --- |
 | 10 KB | 0.51 / 0.40 | 0.48 / 0.43 | 0.02 / 0.02 |
 | 1 MB | 0.63 / 0.72 | 0.60 / 0.76 | 0.02 / 0.01 |
-| 10 MB | 1.3 / 4.1 | 1.3 / 5.4 (3.9) | 0.02 / 0.01 |
+| 10 MB | 1.3 / 4.1 | 1.3 / 5.4 | 0.02 / 0.01 |
 | 100 MB | 8.7 / 111 (87) | 8.7 / 130 | 0.03 / 0.01 |
 
 ## Regions and logs
 
 Rules: [regions](../knowledge/coding/save-worlds.md#regions-only-what-changed), [log](../knowledge/coding/save-worlds.md#log-single-facts-that-must-survive). A 16 MB world of 256 regions of 64 KB, in ms:
 
-| Changed regions | whole world, one commit | one file per region, each with its own commit | all changed in one file, one flush |
+| Changed regions | whole world, one commit | one file per region, each with its own commit | all changed appended to one log, one flush |
 | --- | --- | --- | --- |
 | 8 | 23 / 21 | 74 / 71 | 2.2 / 1.9 |
 | 256 | 23 / 21 | 2,442 / 2,377 | 14 / 14 |
 
-- About 9 ms per commit, whatever is in it.
+- About 9 ms per commit of a small file.
+- Written in place in one region file with one flush: 2.6 / 2.3 for 8 regions, 14 / 14 for 256. Not safe against a crash.
 - One log record of 1 KB: 1.0 / 1.0 with a flush, 0.03 / 0.03 without.
 
 ## Killed while saving

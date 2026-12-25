@@ -30,7 +30,7 @@ Burst jobs, mixed, 8 branches (IL2CPP player; CoreCLR the same within noise):
 | 100,000 | 58 / 6.9 | 19 / 2.8 | 5.8 / 1.6 | 21 |
 
 - The parallel job, completed at once, lost where the whole pass takes about 20 µs or less on one thread and won from about 50 µs: 1,000 agents for the jump table, between 1,000 and 10,000 for the other two.
-- Four at a time against code with early exits: 3 times faster with 8 branches, 1.4 times with 32, no gain when all agents take the same way.
+- Four at a time against code with early exits, on one thread from 1,000 agents: 3 times faster with 8 branches, 1.4 times with 32. As a parallel job 1.2 to 2.6 times with 8, none with 32. No gain when all agents take the same way. Copying from structs to the arrays is not included.
 
 ## Blackboard
 
@@ -46,11 +46,11 @@ Rule: [state and blackboard](../knowledge/coding/behavior-trees.md#state-and-bla
 
 ## Only agents whose inputs changed
 
-Rule: [skip agents that have nothing to decide](../knowledge/coding/ai-scheduling.md#skip-agents-that-have-nothing-to-decide). 10,000 agents, shared node objects, 10 % with new values per tick: 9.4 instead of 64 ns per agent on IL2CPP, 7.4 instead of 49 on CoreCLR. Every agent is still visited once to go on with its action; setting the marks is not included.
+Rule: [skip agents that have nothing to decide](../knowledge/coding/ai-scheduling.md#skip-agents-that-have-nothing-to-decide). 10,000 agents, shared node objects, 10 % with new values per tick: 9.4 instead of 64 ns per agent on IL2CPP, 7.4 instead of 49 on CoreCLR. The pass got a ready list of the changed agents and still visited every agent once to go on with its action; setting marks and testing them was not measured.
 
 ## Unity Behavior
 
 Rule: [Unity Behavior](../knowledge/coding/unity-behavior.md). `com.unity.behavior` 1.0.17, 31 nodes whose leaves only count, 1,000 agents, IL2CPP / CoreCLR:
 
-- The whole tree is evaluated: 11.3 / 7.7 µs per agent and tick; one leaf goes on running: 0.30 / 0.32 µs; 0 B. The same tree written as code: 0.03 and 0.003 µs.
+- The whole tree is evaluated: 11.3 / 7.7 µs per agent and tick; one leaf goes on running: 0.30 / 0.32 µs, with the `BehaviorGraphAgent` component 0.43 / 0.57 µs; 0 B. The same tree written as code: 0.03 and 0.003 µs.
 - Creating one agent: 0.12 / 0.35 ms and 13.5 / 10.6 KB; with 127 nodes 0.42 / 0.77 ms and 48 / 30 KB.
