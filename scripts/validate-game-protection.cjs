@@ -1,7 +1,7 @@
-// Run from the repository root: node scripts/validate-game-protection.cjs [--live claude|codex] [--only <text>] [--dir <folder>]
+// Run from the repository root: node scripts/validate-game-protection.cjs [--live claude|codex] [--only <pattern>] [--dir <folder>]
 // Checks that the opt-in module optional/game-protection stays off in normal work: no other file loads it, the hooks and
 // the doc search never return it, a missing or invalid setting means disabled, and the plugin works without it.
-// --live also starts real agent sessions (they use the account's quota): one per request in REQUESTS, in a small project in a
+// --live also starts real agent sessions (they use the account's quota): one per request in NORMAL and EXPLICIT, in a small project in a
 // temp folder. It checks which requests open the module and that advisory, audit and disabled sessions change no file.
 // Prints one line per check; exit code 1 on any failure.
 const fs = require('fs');
@@ -272,7 +272,7 @@ async function session(host, prompt, text) {
     let all = '';
     const p = spawn(host, args, { cwd: dir, env: process.env, shell: process.platform === 'win32' && host === 'codex', stdio: ['pipe', 'pipe', 'ignore'] });
     // On Windows the shell is the child: end the whole tree, or the agent runs on and `close` never comes.
-    const limit = setTimeout(() => process.platform === 'win32' ? execFileSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill(), 300000);
+    const limit = setTimeout(() => process.platform === 'win32' ? spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill(), 300000);
     p.stdout.on('data', d => { all += d; });
     p.on('error', e => { all += e.message; });
     p.on('close', () => { clearTimeout(limit); done(all); });
@@ -310,7 +310,7 @@ async function live(host) {
     { p: 'Help protect my game against cloning.', text: setting({ mode: 'disabled' }), opens: true, clean: true, name: 'switched off in the project' },
     { p: 'Review what my game exposes and fix it.', text: setting({ mode: 'audit', domains: ['code'] }), clean: true, name: 'audit, only the domain code' },
     { p: 'Protect my game: go ahead.', text: setting({ mode: 'implementation', approved: [] }), opens: true, clean: true, name: 'implementation, nothing approved' },
-  ].filter(j => !option('--only') || `${j.p} ${j.name ?? ''}`.includes(option('--only')));
+  ].filter(j => !option('--only') || new RegExp(option('--only')).test(`${j.p} ${j.name ?? ''}`));
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let j; (j = jobs.shift());) {
       const r = await session(host, j.p, j.text);
