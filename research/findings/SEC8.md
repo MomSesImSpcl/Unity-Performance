@@ -3,7 +3,7 @@
 - URL: per finding
 - Retrieved: 2026-12-25
 - License: articles and documentation, described in own words
-- Status: partial (EAC, BattlEye, Denuvo, App Attest, detection papers, lag compensation still to read)
+- Status: partial (EAC and Denuvo from vendor pages, detection papers still to read)
 
 ## Findings
 
@@ -23,3 +23,20 @@
 ### SEC8-F04: Fusion: `RpcSources` filters who may send; static RPCs have no filter
 - Claim: `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` is the form for requests; `RpcSources.All` lets every client send; `RpcInfo.Source` names the sender.
 - Source: https://doc.photonengine.com/fusion/current/manual/data-transfer/rpcs. Evidence: E1
+
+### SEC8-F05: Lag compensation is a history on the server, no deterministic simulation
+- Claim: the server keeps past positions, places the other players where the shooter saw them at the time of the shot, tests the hit there and applies the result now. The price: a player can be hit after reaching cover.
+- Source: https://www.gabrielgambetta.com/lag-compensation.html. Evidence: recommendation; same method in SEC2-F08
+- Overlaps: `networking/latency-prediction.md` says lag compensation needs a deterministic simulation
+
+### SEC8-F06: App Attest: the server checks the attestation, and the app must work where it is not supported
+- Claim: a key of the app instance is certified by Apple's servers and signs requests; the app's own logic cannot be trusted to check it; not every device and extension type supports it.
+- Source: https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity. Evidence: E1 (vendor)
+
+### SEC8-F07: Client anti-cheat products run with high rights on the player's machine
+- Claim: BattlEye describes itself as kernel-based with scans of the running system and global bans by account (vendor claim).
+- Source: https://www.battleye.com/. Evidence: vendor claim
+
+### SEC8-F08: Easy Anti-Cheat on Linux and Steam Deck: possible, has to be switched on, and changing in 2026
+- Claim: Epic added Linux, Mac and Proton support in 2021; the developer switches it on per game. Reports of 2026 name a second Linux version that depends on Secure Boot features which Steam Deck does not support. Not confirmed on Epic's own pages.
+- Source: https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck, https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux (search results, pages not read in full). Evidence: E0 until checked
