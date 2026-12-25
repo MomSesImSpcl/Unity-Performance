@@ -21,6 +21,7 @@ An agent that writes Unity code finds and applies the right rules by itself, whi
 | `knowledge/coding/` | entry pages (one per activity) and their detail pages |
 | `numbers/` | figures that only prove a rule, with their test setup; search does not return them |
 | other folders of `knowledge/` | rendering, shaders, authoring, recipes, platforms, packages; each with an `INDEX.md` |
+| `optional/game-protection/` | opt-in module, off by default; never linked from `knowledge/`. Each method has a section in `switches.md` and an entry in the README table. A new method goes into a new category, or an old `true` for its category would switch it on without a decision |
 | `research/` | sources and findings; agents that use the plugin never read them |
 
 An **entry page** holds what most code of that kind needs. Its first sentences name the cases in the words people search for, its last section, "Open only if", names each detail page with the case it is for. A **detail page** holds what only some of that code needs. Topics that only matter on demand (ECS, build settings, choosing a library, reviews) have a table row that names the trigger. One-off guides and settings stay out of the table.

@@ -1,5 +1,19 @@
 # Skill structure migration
 
+## Forty-sixth follow-up: security pages, opt-in game protection
+
+- 2.28.0: new pages in `knowledge/coding/` for requests from players, items and currency, rewards and time, data from outside,
+  mods, accounts and web APIs, and who decides in a multiplayer game, each naming the kinds of project it applies to. The core
+  rules say that data from outside is checked before use, and that security rules win over performance rules.
+- Corrected: `[Rpc(SendTo.Server)]` states its permission, because every client may call it on every object by default;
+  MemoryPack is recommended for trusted data only.
+- New check `scripts/check-security-activation.cjs`: search and table lead to these pages, unrelated tasks stay light.
+- New skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/` and
+  not in the doc search. New setting `protection` in `unity-perf.json` with a switch per method; a session-start hook of its own gives only the
+  rules of switches that are on, so projects without one see no change.
+- New check `scripts/validate-game-protection.cjs`: isolation, setting, hooks, search, removal; with `--live claude|codex` also
+  real sessions.
+
 ## Forty-fifth follow-up: rules grouped by what you write
 
 - 2.27.0: pages that are used together while writing code now stand together in `knowledge/coding/`. An entry page per

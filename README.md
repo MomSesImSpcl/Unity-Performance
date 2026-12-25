@@ -81,6 +81,7 @@ and what was not: [research notes](research/shader-authoring/README.md).
 | `unity-performance` | stutter, frame drops, low FPS, overheating, GC allocation, memory leaks, DrawCalls, overdraw, slow loading, build size, profiling, crash rates — or just "optimize X" | Sets non-negotiable acceptance targets, then walks profiling → diagnosis → fix → verification. Topics cover profiling, engine/rendering, UGUI + TMP, memory & GC internals, C# hot paths, Span/SIMD, Jobs/Burst/DOTS, IL2CPP tricks, benchmarking, baseline anti-patterns, and on-device acceptance plus live-ops triage. |
 | `csharp-zero-gc` | "make X zero-GC", zero allocation, GC spikes, per-frame allocation budgets, object pooling, GC regression guards | Produces an *engineering plan*, not a one-off fix: commitment tiers, acceptance criteria, a zero-alloc pattern library, library selection, and Analyzer + CI guardrails so the result survives six months of commits. |
 | `unity-authoring` | creating content or editor tooling: animations and the Animator, Timeline, Cinemachine, shaders, materials, decals, lighting, post-processing, VFX, 2D, XR, level design, ProBuilder, Terrain, NavMesh, Input System, game feel, custom Inspectors and editor windows, Presets, Build Profiles; or one of the on-demand guides | Opens only the authoring topic for the area the task touches, plus the performance topics it links. The guides (Git setup, project settings review, netcode choice, script templates) open only on request. |
+| `game-protection` | only an explicit request for protection: audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, switch protection methods on or off | Opt-in. Threat model, audit, options with trade-offs, and a switch per protection method. All off by default; see [Game protection](#game-protection-optional). |
 | `code-standards` | writing or editing any Unity C# script, coding standards, "write it to spec", cohesion & coupling, design pattern selection, naming conventions, design-dimension code review | Writing Unity C# applies the core write rules (`rules/unity-csharp-core.md`) so code is fast and allocation-free from the start. Can also define standards or run a multi-perspective review protocol. Primary language is C#/Unity; an optional category carries Go, C++, Java and Lua rules. |
 
 ## Layout
@@ -107,6 +108,8 @@ knowledge/shader-techniques/     building blocks: noise, masks, distortion, ligh
 knowledge/shader-recipes/        50 effects by everyday name
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
+optional/game-protection/        opt-in: protect a game against copying and leaks; not searched; the session start
+                                 reads only the switches a project turned on
 AGENTS.md                        how to extend this repository (projects that use the plugin never load it)
 templates/package-overrides.md   template for a project's own package choices
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
@@ -120,7 +123,8 @@ templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: c
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
-The four skills share one knowledge tree. Claude opens the top index, the
+Four skills share one knowledge tree; the fifth, `game-protection`, is opt-in
+and does not use it. Claude opens the top index, the
 one category index that matches, then only the matching topics. Workflows
 (full performance review, symptom diagnosis, device acceptance, zero-GC plan,
 code review, defining standards) load only when the task calls for one; once
@@ -203,9 +207,11 @@ the code-standards `SKILL.md` and two workflow files) for you to remove.
 ```
 
 Then start a new session (or run `/reload-plugins`). `code-standards` loads
-automatically whenever Claude edits C#. The other three load when your request
-matches them (stutter, FPS, zero-GC, content or editor work and so on), and
-Claude suggests them when edited code looks like it needs one. To call one
+automatically whenever Claude edits C#. `unity-performance`, `csharp-zero-gc`
+and `unity-authoring` load when your request matches them (stutter, FPS,
+zero-GC, content or editor work and so on), `game-protection` only when you ask
+for protection, and Claude suggests the first three when edited code looks like
+it needs one. To call one
 explicitly:
 
 ```
@@ -213,6 +219,7 @@ explicitly:
 /unity-perf:csharp-zero-gc
 /unity-perf:code-standards
 /unity-perf:unity-authoring
+/unity-perf:game-protection
 ```
 
 ### Core rules without the plugin (optional)
@@ -248,6 +255,46 @@ always wins. Plugin updates never touch this copy, and Claude never edits it
 unless you ask. How the hooks use it: [Package catalog and project
 overrides](#package-catalog-and-project-overrides).
 
+### Game protection (optional)
+
+Help with protecting your own game, its code, art and unreleased content against copying, repackaging and AI-assisted
+cloning. Each method has its own switch in the project's `unity-perf.json`, and all are off by default:
+
+```json
+{
+  "protection": {
+    "build": true,
+    "code": { "il2cpp": true, "obfuscation": false }
+  }
+}
+```
+
+A method that is on is applied by the agent in the work it fits, without asking again. `true` on a category switches on all
+its methods; what is missing is off. Ask the agent to switch a method on, or edit the file; it counts from the next session on.
+
+| Category | Methods |
+| :--- | :--- |
+| `build` | `leaveOutUnreleased`, `contentCheck`, `cleanRelease`, `separateDemo` |
+| `code` | `il2cpp`, `stripping`, `obfuscation` |
+| `content` | `signedDownloads`, `signedManifest`, `encryptedBundles`, `encryptedPreload` |
+| `server` | `serverLogic` |
+| `ownership` | `codeSigning`, `steamDrm`, `ownershipCheck`, `platformIntegrity`, `commercialDrm` |
+| `leaks` | `testerMarks` |
+| `studio` | `secretsAndAccess`, `agentLimits` |
+
+What each one does, costs and conflicts with: [switches](optional/game-protection/switches.md). For an audit, a plan or a
+comparison of products, ask for it or call `/unity-perf:game-protection`; that needs no switch and changes nothing. The agent
+never buys anything, creates accounts or accepts terms.
+
+In Codex, which runs no hooks of this plugin, also add this line to the project's `AGENTS.md`: "Protection switches are on in
+unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill."
+
+To remove the module, delete `optional/game-protection/`, `skills/game-protection/`,
+`research/game-protection/`, `hooks/session-protection.cjs` with its entry in `hooks/hooks.json`,
+`scripts/validate-game-protection.cjs` with the line that runs it in `.github/workflows/validate.yml`, and what this
+README and `AGENTS.md` say about it. What is documented, measured, only claimed by a vendor or open:
+[research](research/game-protection/README.md).
+
 ### Project settings (optional)
 
 **Your defaults for every project (Claude Code):** the plugin has four options,
@@ -261,7 +308,8 @@ Settings for one project live in `unity-perf.json` at the project root
 (the folder that holds `Assets/`). Commit it; each field it sets overrides your
 plugin options (for example `"mode": "disabled"` turns it off in one project).
 Without file and options every setting keeps its default. Codex has no plugin
-options, so there only this file turns it on. Today it holds one setting,
+options, so there only this file turns it on. Today it holds two settings,
+`protection` (see [Game protection](#game-protection-optional)) and
 package-first development:
 
 ```json
@@ -457,7 +505,10 @@ preservation, manifest JSON and the hook from the repository root:
 node scripts/validate-skills.cjs
 ```
 
-CI (`.github/workflows/validate.yml`) runs the same check on every pull request.
+`node scripts/validate-game-protection.cjs` checks the opt-in protection module: silent when
+nothing is switched on, every switch in every place it must stand, removable.
+
+CI (`.github/workflows/validate.yml`) runs both checks on every pull request.
 
 After changes to the pages on requests, items, rewards or outside data, also run
 `node scripts/check-security-activation.cjs`: search and table must lead to them, and

@@ -265,6 +265,9 @@ async function checkRemoval() {
   const damaged = await start('session-protection');
   check('session start reports damaged module files in one line', !damaged.code && /could not be read/.test(damaged.out) && !damaged.out.includes('\n'));
   for (const d of [MODULE, SKILL]) fs.rmSync(path.join(copy, d), { recursive: true, force: true });
+  // The README says to remove its own section with the module.
+  const readme = path.join(copy, 'README.md');
+  fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replace(/^### Game protection \(optional\)\r?\n[\s\S]*?(?=^### )/m, ''));
   const [protection, general] = await Promise.all([start('session-protection'), start('session-start')]);
   check('session start works without the module', !protection.code && !protection.out && !general.code && Boolean(general.out) && !TRACE.test(general.out));
   const errors = async (dir) => {

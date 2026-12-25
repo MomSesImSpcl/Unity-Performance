@@ -99,7 +99,7 @@ unity-perf.json: before changing code, assets, build or release settings, read t
 
 To remove the module, delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/`,
 `hooks/session-protection.cjs` with its entry in `hooks/hooks.json`, and `scripts/validate-game-protection.cjs` with the line that runs it in
-`.github/workflows/validate.yml`. What is documented, measured, only
+`.github/workflows/validate.yml`, and what the README and `AGENTS.md` say about it. What is documented, measured, only
 claimed by a vendor or open: [research](research/game-protection/README.md).
 ```
 
