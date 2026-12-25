@@ -136,6 +136,21 @@ public sealed class LightLook
         return light;
     }
 
+    /// <summary>Glowing rectangle for a window or a ceiling panel: soft light without any cost in the game, but it exists only in the bake of <see cref="Bounce"/>.</summary>
+    /// <param name="target">Point it faces.</param>
+    /// <param name="intensity">Moonlit window 0.5, ceiling panel 34: the smaller the rectangle, the more.</param>
+    /// <param name="size">Width and height in meters.</param>
+    public Light Area(string name, Vector3 position, Vector3 target, string color, float intensity, Vector2 size)
+    {
+        Light light = Spot(name, position, target, color, 1f, 90f);
+        light.type = LightType.Rectangle;
+        light.intensity = intensity;
+        light.areaSize = size;
+        light.range = 30f;
+        light.lightmapBakeType = LightmapBakeType.Baked;
+        return light;
+    }
+
     /// <summary>2D scenes: the light every sprite gets, 1 = the colors of the sprite. Without it every layer that no lamp reaches is black.</summary>
     /// <param name="layers">Sorting layers it lights; none = all. A second call with "Characters" gives these a brighter light than the room.</param>
     public Light2D Global2D(string color, float intensity, params string[] layers)
@@ -211,16 +226,16 @@ public sealed class LightLook
     /// Walls, floor and furniture must be Static and the scene saved; people and movable things get their light from probes.
     /// </summary>
     /// <param name="room">Inside of the room.</param>
-    /// <param name="strength">1 = as in reality. 2 for a room with many lamps, 4 for a dark room with few.</param>
+    /// <param name="strength">1 = as in reality, up to 1.5 for a friendlier room. More looks flat: use brighter lamps instead.</param>
     /// <returns>The number of lightmaps, or what is missing.</returns>
-    public string Bounce(Bounds room, float strength = 1f)
+    public string Bounce(Bounds room, float strength = 1.2f)
     {
         if (string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path)) return "Not baked: save the scene first";
         MeshRenderer[] still = Array.FindAll(UnityEngine.Object.FindObjectsByType<MeshRenderer>(), part => GameObjectUtility.AnyStaticEditorFlagsSet(part.gameObject, StaticEditorFlags.ContributeGI));
         if (still.Length == 0) return "Not baked: set walls, floor and furniture to Static";
         foreach (MeshRenderer part in still)
             part.receiveGI = part.bounds.size.magnitude > 1f && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(VertexAttribute.TexCoord1) ? ReceiveGI.Lightmaps : ReceiveGI.LightProbes;
-        foreach (Light lamp in UnityEngine.Object.FindObjectsByType<Light>()) lamp.lightmapBakeType = LightmapBakeType.Mixed;
+        foreach (Light lamp in UnityEngine.Object.FindObjectsByType<Light>()) if (lamp.type != LightType.Rectangle) lamp.lightmapBakeType = LightmapBakeType.Mixed;
 
         var points = new List<Vector3>();
         for (float x = room.min.x + 0.3f; x < room.max.x; x += 1.2f)
@@ -230,15 +245,18 @@ public sealed class LightLook
 
         ReflectionProbe mirror = Child("Reflection").AddComponent<ReflectionProbe>();
         mirror.transform.position = room.center;
-        mirror.size = room.size;
+        mirror.size = room.size + Vector3.one * 0.4f;
+        mirror.blendDistance = 0f; // the default fades into the sky over the last meter: a blue floor and blue shelves at night
         mirror.boxProjection = true;
 
         Lightmapping.lightingSettings = new LightingSettings
         {
             name = "Room", bakedGI = true, realtimeGI = false, mixedBakeMode = MixedLightingMode.IndirectOnly, directionalityMode = LightmapsMode.NonDirectional,
-            lightmapper = LightingSettings.Lightmapper.UnityComputeGPU, lightmapResolution = 16f, lightmapMaxSize = 1024, indirectSampleCount = 256, maxBounces = 4, indirectScale = strength,
+            lightmapper = LightingSettings.Lightmapper.UnityComputeGPU, lightmapResolution = 24f, lightmapMaxSize = 1024, indirectSampleCount = 256, maxBounces = 4, indirectScale = strength,
         };
-        return Lightmapping.Bake() ? LightmapSettings.lightmaps.Length + " lightmaps" : "The bake failed: see the console";
+        if (!Lightmapping.Bake()) return "The bake failed: see the console";
+        bool boxes = UniversalRenderPipeline.asset != null && UniversalRenderPipeline.asset.reflectionProbeBoxProjection;
+        return LightmapSettings.lightmaps.Length + " lightmaps" + (boxes ? "" : ". Reflections are shifted: switch on Box Projection in the URP Asset (Lighting > Reflection Probes)");
     }
 
     /// <summary>A new object of this look.</summary>

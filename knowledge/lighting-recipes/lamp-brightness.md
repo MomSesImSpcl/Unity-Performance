@@ -16,6 +16,7 @@ Unity 6.7 / URP 17.7, 3D, light falloff Inverse Squared (default). URP lights ha
 `light.Lamp(..., brightness, at)` of [LightLook](light-from-a-wish.md) does this for you.
 
 ## Brightness to start with
+Without a bake. With one the ambient light is only the color outside: [any room](baked-room.md).
 | Place | Main lamps | Everything else |
 | --- | --- | --- |
 | Shop, hospital, office | 1 to 2.5 | ambient light in the same tone, nearly as bright as the lamps |

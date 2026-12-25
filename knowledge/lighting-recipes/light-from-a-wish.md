@@ -3,7 +3,7 @@
 Unity 6.7 / URP 17.7. Start here for "make it look like ..." and for a scene that has no light yet. Not in Unity right now? The values also work by hand in the Inspector.
 
 ## 1. Pick the nearest recipe
-Outside: [hours of the day](outdoor-hours.md), [weather](weather.md), [forest](forest-light.md), [city and neon](night-city-and-neon.md). Inside: [rooms and shops](rooms.md), [fire and candles](firelight-rooms.md), [castle, church, cave](castle-church-dungeon.md), [dark but playable](dark-but-playable.md). [Characters, items](character-and-item.md), [boss](boss-arena.md). [2D](2d-light-moods.md). Color moods such as horror or fantasy: [looks](../post-processing-recipes/INDEX.md).
+Outside: [hours of the day](outdoor-hours.md), [weather](weather.md), [forest](forest-light.md), [city and neon](night-city-and-neon.md). Inside: [any room](baked-room.md), [day, shop, office](rooms.md), [evening at home](one-lamp-at-night.md), [fire and candles](firelight-rooms.md), [castle, church, cave](castle-church-dungeon.md), [dark but playable](dark-but-playable.md). [Characters, items](character-and-item.md), [boss](boss-arena.md). [2D](2d-light-moods.md). Color moods such as horror or fantasy: [looks](../post-processing-recipes/INDEX.md).
 
 ## 2. Run it
 Save the scene. Copy [LightLook.cs](../../templates/LightLook.cs) and [PostLook.cs](../../templates/PostLook.cs) into an `Editor` folder, and next to them:
@@ -30,6 +30,7 @@ static class MyLight
 `brightness` and `at` mean: this much light on a surface this many meters away, so the values fit rooms of any size. [How bright](lamp-brightness.md).
 
 ## 3. Look at the picture, change one thing, run again
+Rooms: the order in [any room](baked-room.md). Everything else:
 1. **Ambient light** only: shapes in the dark parts just visible.
 2. **One main light** from the side. Its shadow shows form.
 3. **Lamps** where the player should look or go; one place clearly the brightest.
@@ -40,7 +41,7 @@ static class MyLight
 | --- | --- |
 | Cozy, warm | lamps 2200 to 2700 K, dark gray-brown ambient, blue only from the window, brightest at the table or fire; [bake the room](baked-room.md) |
 | Cold, sterile | even light, 5000 K or more, nearly no shadows |
-| Mysterious | one lamp, moon through a window: [night in a house](dark-but-playable.md) |
+| Mysterious | one lamp, moon through a window: [one lamp at night](one-lamp-at-night.md) |
 | Dramatic | light from the side or behind, shadows full, few lamps |
 | Friendly, for children | bright ambient, soft shadows, strength 0.6 |
 | More depth | background brighter or bluer than the figure |

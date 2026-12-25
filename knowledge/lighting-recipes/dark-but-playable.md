@@ -1,6 +1,6 @@
 # Dark, but the player still sees enemies and the way: horror, flashlight, hidden rooms
 
-Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). Dark means little light in a few places, not black everywhere: people play on bright displays by day.
+Unity 6.7 / URP 17.7. How to run the lines: [step by step](light-from-a-wish.md). Quiet instead of frightening: [one lamp at night](one-lamp-at-night.md). Dark means little light in a few places, not black everywhere: people play on bright displays by day.
 
 ## Four rules
 1. The floor and the edges of doors stay just visible without any lamp. That is the job of the ambient light.

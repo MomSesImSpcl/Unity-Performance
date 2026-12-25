@@ -18,8 +18,9 @@ Unity 6.7 / URP 17.7. Rendered values for whole scenes and what to change when i
 - [Neon, night city, science fiction](night-city-and-neon.md)
 
 **Inside**
-- [Day room, living room, shop, hospital, office](rooms.md)
-- [Room flat, walls gray, metal dull: bake it](baked-room.md)
+- [Any other room, step by step; room flat, walls gray, metal dull](baked-room.md)
+- [Day room, shop, hospital, office](rooms.md)
+- [Living room in the evening; study, library, bedroom at night](one-lamp-at-night.md)
 - [Tavern, inn, cellar: fire, lanterns, candles](firelight-rooms.md)
 - [Castle, church, dungeon, cave](castle-church-dungeon.md)
 - [Dark but playable: horror, flashlight, stealth](dark-but-playable.md)
