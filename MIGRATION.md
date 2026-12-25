@@ -8,7 +8,8 @@
   sentence of the old pages is either in the new ones, reworded with the same conditions, or dropped as repetition,
   background or test setup.
 - The session-start hook puts the table of entry pages (`knowledge/coding/INDEX.md`) and the core rules into the context
-  of every Unity session, so they shape the first draft. The `.cs` hook became shorter: it names the table and the core
+  of every Unity session, so they shape the first draft. It runs as three commands (project notes, `table`, `rules`),
+  because Claude Code keeps at most 10,000 characters of each; the validator checks the length. The `.cs` hook became shorter: it names the table and the core
   rules instead of the optimization ladder and the old folders.
 - Structure and architecture have rows of their own in the table (new classes, systems, static state, ScriptableObjects),
   so they are read while writing, like the speed rules.

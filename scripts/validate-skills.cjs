@@ -233,19 +233,25 @@ if (mixed.mode !== 'maintainer' || mixed.package !== 'com.other.helpers' || mixe
  * Runs hooks/session-start.cjs with the plugin root `.` and without the plugin options of this environment.
  * @param {string} cwd The project folder passed as the hook's `cwd`.
  * @param {Object<string, string>} [env] Extra environment variables, such as plugin options.
+ * @param {string[]} [part] The hook's argument: none, `table` or `rules`.
  * @returns {string} The hook's `additionalContext`, or `''` when it printed nothing.
  * @throws {Error} When the hook exits with an error or prints invalid JSON.
  */
-const runStart = (cwd, env = {}) => {
+const runStart = (cwd, env = {}, part = []) => {
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('CLAUDE_PLUGIN_OPTION_')));
-  const out = execFileSync('node', ['hooks/session-start.cjs'], { input: JSON.stringify({ session_id: session, cwd, source: 'startup' }), encoding: 'utf8', env: { ...clean, ...env, CLAUDE_PLUGIN_ROOT: '.' } });
-  return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
+  const out = execFileSync('node', ['hooks/session-start.cjs', ...part], { input: JSON.stringify({ session_id: session, cwd, source: 'startup' }), encoding: 'utf8', env: { ...clean, ...env, CLAUDE_PLUGIN_ROOT: '.' } });
+  const text = out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
+  // Claude Code keeps 10,000 characters per hook command; the rest covers a long plugin path.
+  if (text.length > 9500) errors.push(`session-start ${part}: ${text.length} characters, Claude Code would cut it: split it into another command`);
+  return text;
 };
-if (runStart(promoProject)) errors.push('session-start: reacted outside a Unity project');
+if (runStart(promoProject) || runStart(promoProject, {}, ['table']) || runStart(promoProject, {}, ['rules'])) errors.push('session-start: reacted outside a Unity project');
 fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
 for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(promoProject, d), { recursive: true });
-/** The session-start message for a Unity project without package-first. */
-const start = runStart(promoProject);
+/** The commands that hooks.json runs at session start, as arguments of the hook. */
+const startParts = JSON.parse(read('hooks/hooks.json')).hooks.SessionStart.flatMap(e => e.hooks).map(h => h.command.split('session-start.cjs"')[1]?.trim()).filter(p => p !== undefined).map(p => p ? [p] : []);
+/** Everything the session start says in a Unity project without package-first. */
+const start = startParts.map(p => runStart(promoProject, {}, p)).join('\n');
 if (!start.includes('find_helper') || start.includes('com.example')) errors.push('session-start: wrong message without package-first');
 if (!start.includes('0 B/frame on hot paths') || !start.includes('While you write C#') || start.includes('Detail pages') || start.includes('](../') || start.includes('paths: [')) errors.push('session-start: core rules or table missing or not cleaned');
 for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1]).filter(p => !p.startsWith('`.unity-perf/'))) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);

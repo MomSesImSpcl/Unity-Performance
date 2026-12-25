@@ -81,10 +81,11 @@ function check(ok, message) { checks++; if (!ok) failures.push(message); }
  * Runs a hook of the plugin under test.
  * @param {string} name The hook's file name.
  * @param {object} data The hook input.
+ * @param {...string} args Arguments of the hook command.
  * @returns {string} What the hook adds to the context.
  */
-function hook(name, data) {
-  const out = execFileSync('node', [path.join(root, 'hooks', name)], { input: JSON.stringify(data), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: root } });
+function hook(name, data, ...args) {
+  const out = execFileSync('node', [path.join(root, 'hooks', name), ...args], { input: JSON.stringify(data), encoding: 'utf8', env: { ...process.env, CLAUDE_PLUGIN_ROOT: root } });
   return out ? JSON.parse(out).hookSpecificOutput.additionalContext : '';
 }
 
@@ -120,7 +121,7 @@ async function main() {
     for (const dir of ['Assets', 'Packages', 'ProjectSettings']) fs.mkdirSync(path.join(project, dir));
     fs.writeFileSync(path.join(project, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.7.1f1\n');
     fs.writeFileSync(path.join(project, 'Packages', 'manifest.json'), '{"dependencies":{}}');
-    const start = hook('session-start.cjs', { cwd: project, session_id: 'security-check' });
+    const start = [[], ['table'], ['rules']].map(part => hook('session-start.cjs', { cwd: project, session_id: 'security-check' }, ...part)).join('\n');
     for (const page of ENTRY) check(start.includes(`knowledge/coding/${page}.md`), `session start: no table row for ${page}`);
     check(!PROTECTION.test(start), 'session start: names the game protection module');
     for (const [prompt] of [...FEATURES, ...UNRELATED]) {
