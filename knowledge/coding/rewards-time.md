@@ -8,7 +8,7 @@ Read this whole page before you write the code. It applies to everything that is
 
 - **Store the moment, not the rest**: `readyAt` as UTC in Unix milliseconds (`long`). Not remaining seconds, not local time: time zones and daylight saving shift it.
 - **The server compares with its own clock when the request arrives.** The countdown on the client is a display: take the server's `readyAt` and the measured difference of the clocks. A client that asks too early gets a refusal with the right `readyAt`.
-- **Durations inside one session**: `Time.timeAsDouble` when pausing stops them, `Time.realtimeSinceStartupAsDouble` when it does not. `DateTime.UtcNow` can jump while the game runs.
+- **Durations inside one session**: `Time.timeAsDouble` when pausing stops them, `Time.realtimeSinceStartupAsDouble` when it does not; the latter includes time asleep on desktop, web and mobile, on consoles that differs. `DateTime.UtcNow` can jump while the game runs.
 - **"Daily" is a day number**, not "24 hours since": one fixed hour in UTC, stored as the last day claimed. Claiming twice is then impossible without extra code.
 
 ```csharp
@@ -75,6 +75,7 @@ public static void Shuffle(int[] deck)   // server only
 }
 ```
 
+- Paid random items: the App Store requires that the odds are shown before the purchase; check the rules of every store and country you sell in. Show them from the same table the server rolls with.
 - Loot table: whole-number weights with their sum, version of the table stored with the result. A guarantee counter ("rare after 50 tries") is part of the player's state and changes in the same transaction.
 - Offline game where loading a save should not give a new roll: store the generator's state in the save. A design choice, not protection.
 - **No server at all** (two peers): each sends the hash of a secret random number first, then both reveal the numbers and combine them. Nobody can choose the result, but one can leave after seeing it, so leaving needs a rule.
