@@ -130,6 +130,41 @@ One block per product. A field that is not listed was not stated on the pages re
 - Evidence: E2
 - Use: Stronger transforms cost more to read, for people and models alike.
 
+### O-F19: What Obfuz keeps by itself in a Unity project
+- Claim: It keeps type names and namespaces of MonoBehaviour, ScriptableObject and [Serializable] types, their serialized fields and public instance properties, item names of [Serializable] enums, and Unity's event methods. It does not handle UnityEvent callbacks set in the Inspector: those methods must be excluded by hand. Marking a type [Serializable] also keeps the names Newtonsoft.Json needs.
+- Conditions: Documentation version 4.x. Exclusion by rule file or attribute.
+- Source: OZ2 (Serialization), OZ4 (targets with symbol obfuscation disabled by default)
+- Evidence: V
+- Use: The list shows what any renaming tool must keep in Unity. A general .NET tool needs these exclusions written by hand.
+
+### O-F20: Renaming breaks lookups by name, enum texts included
+- Claim: The tool scans for risky calls and reports them: Enum.Parse, GetName, GetNames, ToString on renamed enums, and type lookups by name. It says it cannot decide whether reported code is really wrong.
+- Conditions: Version 4.x.
+- Source: OZ1 (FAQ), OZ3 (Reflection), OZ4
+- Evidence: V
+- Use: Read the reports; test at run time.
+
+### O-F21: Every step except renaming costs run time, and start-up order can break
+- Claim: The vendor says all passes except symbol obfuscation affect performance, by an amount that varies, and gives no figure. Obfuscated code must not be tested in the Editor. Scripts loaded through Preloaded Assets can run before the decryption is initialised and throw at start (reported on Unity 6000.2.6f2).
+- Conditions: Version 4.x.
+- Source: OZ1 (FAQ)
+- Evidence: V
+- Use: Limit costly passes to code outside the frame loop; test cold starts of the shipped build.
+
+### O-F22: Stack traces need the mapping file
+- Claim: Logs carry the renamed names. Obfuz has a command-line tool that restores a log from the symbol mapping file of the build.
+- Conditions: .NET 8 tool; one mapping file per build line.
+- Source: OZ6 (Deobfuscate Stack Trace)
+- Evidence: V
+- Use: Archive the mapping with the symbols of each release.
+
+### O-F23: Unity features that store or look up names, from Unity's own documentation
+- Claim: SendMessage takes a method name as text. FormerlySerializedAs works in the Editor only. A managed reference (SerializeReference) stores assembly, namespace and class, and has a missing type when one of them changes.
+- Conditions: Unity 6000.7.
+- Source: D73 (Scripting Reference: Component.SendMessage, FormerlySerializedAsAttribute, ManagedReferenceMissingType)
+- Evidence: E1
+- Use: Keep these names when renaming.
+
 ## Open
 - Beebyte: current state, price and support. beebyte.co.uk gave no page; only the deprecated listing was read.
 - Digital.ai (page 403), Promon (404), Verimatrix (404), Zimperium (product page read, nothing Unity-specific found): no usable rows.
