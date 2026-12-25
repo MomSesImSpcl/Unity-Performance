@@ -28,7 +28,7 @@ Command, adapter, decorator, template method, facade, composition over inheritan
 ## Buffs and equipment: list of modifiers or decorator
 
 - **When**: layering capabilities onto an object (buffs, equipment affixes) → **Decorator, or composed data**. In games, prefer "additive data" (summing a list of modifiers) over "nested objects" — nesting depth is uncontrollable and hard to serialize.
-- **Fixed order**: always calculate from the base value, first all additions, then all percentages, then multiplications and limits, whatever the order of pick-up. Each modifier stores stat, operation, value and source, so unequipping removes by source. Recalculate when the list changes and keep the result; never undo a modifier by calculating backwards.
+- **Fixed order**, the one the game design names; if it names none: (base + sum of the additions) × (1 + sum of the percentages) × each multiplier, then the limits, whatever the order of pick-up. Each modifier stores stat, operation, value and source, so unequipping removes by source. Recalculate when the list changes and keep the result; never undo a modifier by calculating backwards.
 
 ## Chain of responsibility or visitor: usually not needed
 
