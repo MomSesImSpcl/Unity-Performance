@@ -8,6 +8,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | a choice between several ways to build something: singleton, reference or ScriptableObject; event or call; inheritance or components; one scene or several; Addressables; Entities; MVP; a dependency injection container, async or reactive library; save format; networking model. When to decide and when to ask first | [architecture](architecture.md) |
 | a new project, folder, assembly definition (`.asmdef`), test assembly, scene, prefab, package or asset loaded at runtime; moved or renamed files | [project-structure](project-structure.md) |
 | a system of several classes, or systems that talk to each other: dependencies, events, interfaces, variants of one thing, state machine | [systems](systems.md) |
+| a class that needs a system it does not create (audio, saves, input, a manager, the player): references, singletons, service locators, dependency injection | [shared-access](shared-access.md) |
 | nearly every `MonoBehaviour`: `Awake` to `OnDestroy`, subscriptions, null checks on Unity objects, callbacks and timeouts that can outlive their object | [lifecycle](lifecycle.md) |
 | a script that finds or reads other objects, components or tags, uses `Camera.main`, sets Animator, material or shader values, moves Transforms, loads assets or writes logs | [unity-api-calls](unity-api-calls.md) |
 | static fields or events, a singleton, a type-keyed cache, code that runs at start-up | [static-state](static-state.md) |
@@ -23,12 +24,14 @@ Read the matching page before you write the code, not after. Several can match. 
 | anything found by key or kept in order: inventories, item tables, registries, caches, queues, priorities, sorting | [lookups](lookups.md) |
 | nearest target, range, line of sight, rays, overlaps, hits and triggers, moving a `Rigidbody` or `CharacterController`, colliders (3D and 2D) | [physics](physics.md) |
 | NPCs, enemies or units that walk on a NavMesh | [navmesh](navmesh.md) |
+| NPC decisions: behavior trees, state machines, blackboards, utility scores, AI for many agents | [ai-behavior](ai-behavior.md) |
+| save games, autosave, settings, persistent worlds and loading them | [save-data](save-data.md) |
 | text made at run time: score, timer and damage labels, building, comparing or parsing strings | [text](text.md) |
 | code that runs per frame, per object or per event and must not create garbage: boxing, lambdas, LINQ, `foreach`, temporary lists and buffers | [garbage](garbage.md) |
 | anything a player triggers in multiplayer: RPC, command, network message handler, pick up, use, shoot, move, chat | [player-requests](player-requests.md) |
 | items or currency that are gained, spent, moved or traded: inventory, shop, crafting, trading, dropping, mail | [items-currency](items-currency.md) |
 | rewards, waiting times and chance: daily login, cooldowns over sessions, offline earnings, quests, leaderboard, season, loot, dealing cards | [rewards-time](rewards-time.md) |
-| network messages, save files, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md); if somebody else wrote the data or can change it (other players, shared files, downloads, a web API) also [outside-data](outside-data.md) |
+| network messages, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md); if somebody else wrote the data or can change it (other players, shared files, downloads, a web API) also [outside-data](outside-data.md) |
 | any user interface: HUD, menu, bars, inventory, shop, chat, popup, name tag (uGUI, UI Toolkit, TextMeshPro) | [ui](ui.md) |
 
 Only when the task is about it:
@@ -55,6 +58,14 @@ The pages above link to these. Open one directly when the code is only about its
 - purchases with real money, receipts, refunds: [purchases](purchases.md)
 - running dedicated servers: containers, secrets, deployment: [server-hosting](server-hosting.md)
 - cheat detection, anti-cheat products, bans; only when asked for: [cheat-detection](cheat-detection.md)
+- service locators, services per scene, match or player, start-up order of systems: [service-locator](service-locator.md)
+- behavior tree nodes, sequences, parallel, repeat, a tree as data: [behavior-trees](behavior-trees.md)
+- AI for some hundred agents or more, a time budget, lockstep, Burst or ECS: [ai-scheduling](ai-scheduling.md)
+- the package `com.unity.behavior`: [unity-behavior](unity-behavior.md)
+- save files on mobile, Web or consoles, the swap of old and new, `PlayerPrefs`: [save-files](save-files.md)
+- versions of a save type, its serializer, compression, saves that players edit: [save-formats](save-formats.md)
+- large worlds, regions, logs, SQLite, loading a save without a freeze: [save-worlds](save-worlds.md)
+- cloud saves and saves on a server: [save-sync](save-sync.md)
 - the engine's batch jobs: many raycasts, overlap checks, path queries, moved Transforms, generated meshes: [jobs-engine-apis](jobs-engine-apis.md)
 - long work spread over frames, `Task.Run`, `Awaitable` background work: [main-thread-slicing](main-thread-slicing.md)
 - counters or sums written by several threads: [false-sharing](false-sharing.md)

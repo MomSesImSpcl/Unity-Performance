@@ -19,7 +19,7 @@ IEnumerator BuildLevel() {
 }
 ```
 
-The 4 ms is an example: as a recommended default, derive the slice from the [frame budget](../measurement/frame-budgets.md). Reading the clock per item is an engine call, which matters only when items are cheap.
+The 4 ms is an example: as a recommended default, derive the slice from the [frame budget](../measurement/frame-budgets.md). Reading the clock per item is an engine call, which matters only when items are cheap. A clock makes the split depend on the machine: simulation that several machines or a replay must repeat takes a fixed count per frame ([budgets](ai-scheduling.md#budget-per-frame)).
 
 ## Background threads
 

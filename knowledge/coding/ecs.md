@@ -87,7 +87,7 @@ Not measured: 1,000 to 100,000 events (no exact switch point) and heavier work p
 
 ## Data shapes and allocators
 
-- Not everything fits entities: a tree goes into a `BlobAsset` referenced from an entity, an array or list into a `DynamicBuffer<T>` component, a managed object into a `UnityObjectRef` field. Never one entity per mesh vertex or similar fine-grained element: keep such data in packed arrays.
+- Not everything fits entities: a tree goes into a `BlobAsset` referenced from an entity ([behavior tree as data](behavior-trees.md#a-tree-as-data)), an array or list into a `DynamicBuffer<T>` component, a managed object into a `UnityObjectRef` field. Never one entity per mesh vertex or similar fine-grained element: keep such data in packed arrays.
 - **Shared components** only for few distinct values processed one group at a time: entities with different shared values never share a chunk ([component kinds](ecs-chunks.md#shared-components)).
 - Per-frame scratch: `Allocator.Temp` or `WorldUpdateAllocator` (freed for you); whole-game data: `Allocator.Persistent` with explicit `Dispose`. Native collections in general: [containers](jobs-containers.md).
 

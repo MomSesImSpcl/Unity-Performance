@@ -78,7 +78,7 @@ Don't toggle an entire UI tree with `SetActive` every frame: it triggers a rebui
 | Constructors with many optional parameters | **Builder or named arguments** | In C#/Java use a Builder at ≥5 parameters or when there are mutually exclusive groups; the produced object must be immutable (eliminating temporal coupling, see [coupling criteria](systems.md#dependencies-who-may-reference-whom) item 6) |
 
 - **Things that must match** (model, sounds, stats of one enemy family) are fields of one definition asset, not separate choices.
-- **No builder for GameObjects**: use a prefab or prefab variant. `AddComponent` runs `Awake` immediately, before the builder has set anything; if code must add a component, pass the values through [`Init`](systems.md#how-a-monobehaviour-gets-its-dependencies).
+- **No builder for GameObjects**: use a prefab or prefab variant. `AddComponent` runs `Awake` immediately, before the builder has set anything; if code must add a component, pass the values through [`Init`](shared-access.md#init-for-components-created-by-code).
 
 ## Open only if
 

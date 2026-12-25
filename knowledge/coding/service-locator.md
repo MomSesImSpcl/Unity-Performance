@@ -57,4 +57,4 @@ Only the boot code calls `Set`. `Dictionary<Type, object>` only when the types a
 
 ## VContainer scopes
 
-One `LifetimeScope` per app, scene or match, not per spawned object ([costs](../zero-gc/library-selection-di.md)). For an additive scene set the parent around the load, `using (LifetimeScope.EnqueueParent(parent))`; a scope without a parent becomes a root of its own, without the app's services (one whose parent type is set in the Inspector is an error instead). A scoped `MonoBehaviour` survives its scope unless it is a child of it or implements `IDisposable`. Only the boot code calls `Resolve`.
+One `LifetimeScope` per app, scene or match, not per spawned object ([costs](dependency-injection.md)). For an additive scene set the parent around the load, `using (LifetimeScope.EnqueueParent(parent))`; a scope without a parent becomes a root of its own, without the app's services (one whose parent type is set in the Inspector is an error instead). A scoped `MonoBehaviour` survives its scope unless it is a child of it or implements `IDisposable`. Only the boot code calls `Resolve`.

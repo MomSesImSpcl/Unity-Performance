@@ -24,3 +24,4 @@ Detail page of [save data](save-data.md). The local file always comes first: the
 - One process owns a world region at a time, through a lease that expires, so that a hung server cannot write later.
 - Account data and world data in separate stores: restoring a world backup must not undo purchases.
 - Never load a client's local save into server state.
+- Isolation levels, repeated requests, changes outside the database, ledger: [transactions](transactions.md).

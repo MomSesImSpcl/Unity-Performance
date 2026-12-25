@@ -28,7 +28,7 @@ A ScriptableObject (SO) asset holds data or behaviour once; objects reference th
 
 ## ScriptableObject or DontDestroyOnLoad singleton
 
-**Instead of a `DontDestroyOnLoad` singleton**: a system that isn't tied to a scene (settings, inventory, save slots) is an SO asset held by serialized reference, so a test asset can be swapped in. No static `Instance`, no `Find*` lookup ([design anti-patterns](review.md#singletons-everywhere)).
+**Instead of a `DontDestroyOnLoad` singleton**: data or an event channel that isn't tied to a scene (settings, item definitions) is an SO asset held by serialized reference, so a test asset can be swapped in; a system that needs `Update`, coroutines or scene objects is a component in the persistent scene ([which form](shared-access.md#which-form-to-use)). No static `Instance`, no `Find*` lookup ([design anti-patterns](review.md#singletons-everywhere)).
 
 Keep the asset referenced by a scene that stays loaded: `OnDisable` runs when a scene loads that no longer references it ([callbacks](#callbacks)), and an asset unloaded and loaded again is deserialized again, so its `[NonSerialized]` runtime values are gone.
 
@@ -90,7 +90,7 @@ An SO wraps the Input System's `InputAction`s (implementing the generated action
 
 ## Saves, JSON and mods
 
-- SO data is read-only for persistence: runtime changes are lost in a build at the next launch. Saves, settings and mod data live in an external format (JSON, binary) and are loaded into SOs.
+- SO data is read-only for persistence: runtime changes are lost in a build at the next launch. Saves, settings and mod data live in an external format (JSON, binary; [save data](save-data.md)) and are loaded into SOs.
 - Load JSON into an SO with `JsonUtility.FromJsonOverwrite(json, so)`, on an existing asset or one from `CreateInstance`. `JsonUtility.FromJson<T>` can't create `UnityEngine.Object` types. Other JSON: System.Text.Json ([serialization libraries](bytes-files.md#json)). Overwriting an existing asset writes its serialized fields, so the [persistence trap](#runtime-changes-and-the-editor-persistence-trap) applies to it in the Editor.
 - Data authored as text (level layouts, mod packs shipped with the game): as a recommended default, convert it to SO assets at build time. Loading an SO asset avoids the temporary objects of text parsing, but deserialization still allocates the asset's managed arrays and strings, once per load, all at load ([numbers](../../numbers/structure.md#loading-a-scriptableobject)). An asset unloaded and loaded again is deserialized again.
 - Player-editable files are untrusted input: validate every value after loading; keep currency and account data on the server.

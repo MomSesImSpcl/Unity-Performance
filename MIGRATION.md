@@ -1,12 +1,17 @@
 # Skill structure migration
 
-## Forty-sixth follow-up: security pages, opt-in game protection
+## Forty-sixth follow-up: security, shared systems, AI, saves, opt-in game protection
 
 - 2.28.0: new pages in `knowledge/coding/` for requests from players, items and currency, rewards and time, data from outside,
   mods, accounts and web APIs, and who decides in a multiplayer game, each naming the kinds of project it applies to. The core
   rules say that data from outside is checked before use, and that security rules win over performance rules.
 - Corrected: `[Rpc(SendTo.Server)]` states its permission, because every client may call it on every object by default;
   MemoryPack is recommended for trusted data only.
+- New pages in `knowledge/coding/`: access to shared systems (references, one static access point, service locators, scopes,
+  start-up order), AI behavior (behavior trees, AI for many agents, Unity Behavior) and save data (file swap with backup,
+  autosave on a worker, versions, large worlds, cloud and server). The core rules say how a save is written. "How a
+  MonoBehaviour gets its dependencies" moved from `systems.md` to `shared-access.md`.
+- Corrected: MemoryPack for saves needs `GenerateType.VersionTolerant`; `GZipStream` on IL2CPP ignores the level.
 - New check `scripts/check-security-activation.cjs`: search and table lead to these pages, unrelated tasks stay light.
 - New skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/` and
   not in the doc search. New setting `protection` in `unity-perf.json` with a switch per method; a session-start hook of its own gives only the

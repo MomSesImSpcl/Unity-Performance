@@ -1,6 +1,6 @@
 # Dependency injection with a container: VContainer and its source generator
 
-Read this whole page before you write the code. It applies when a project uses or wants a DI container: registrations, `LifetimeScope`, `[Inject]`, `ITickable`, scopes per scene or object. Constructor injection without a container, and who may depend on whom: [systems](systems.md#dependencies-who-may-reference-whom).
+Read this whole page before you write the code. It applies when a project uses or wants a DI container: registrations, `LifetimeScope`, `[Inject]`, `ITickable`, scopes per scene or object. Whether a container pays at all: [which form](shared-access.md#which-form-to-use). Who may depend on whom: [systems](systems.md#dependencies-who-may-reference-whom).
 
 - **The pick**: VContainer 1.20.0 with its source generator: the fastest resolves on Mono and IL2CPP, allocating only the objects it creates. Suggest it in one line with why; add it only after the user says yes.
 - **Install the generator**: The 1.20.0 GitHub release ships no `VContainer.SourceGenerator.dll`: build it from the 1.20.0 tag source and label it `RoslynAnalyzer`.

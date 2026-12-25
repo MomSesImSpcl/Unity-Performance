@@ -36,7 +36,7 @@ Unlocks, purchases, a permadeath run, a server's inventory changes. Append a rec
 
 ## SQLite
 
-For thousands of records that change on their own, and for servers. Not for one save object. It comes from a package ([costs and packages](../zero-gc/library-selection-more-costs.md)); consoles have none.
+For thousands of records that change on their own, and for servers. Not for one save object. It comes from a package ([costs and packages](data-libraries.md)); consoles have none.
 
 - Every batch in **one transaction**: each one locks and flushes.
 - `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;`: after a power cut the last transactions may be missing, the file stays valid. `FULL` where a confirmed purchase must not be lost.

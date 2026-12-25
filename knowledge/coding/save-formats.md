@@ -43,5 +43,5 @@ Players share, edit and damage files. A reader checks before it allocates: `coun
 ## Compression
 
 - Compress for size, never for speed: every codec here is slower than an SSD. Reasons are a cloud quota, uploads, Android's 25 MB backup and Web's whole-file copies. Encode compactly first (short ids, no names, no values that can be computed again): less data also compresses faster.
-- On the worker: `BrotliStream` with `CompressionLevel.Fastest`, or Zstandard level 3 where a native library is allowed ([libraries](../zero-gc/library-selection-more.md)). Not `GZipStream`: on IL2CPP and Mono it ignores the level and is several times slower.
+- On the worker: `BrotliStream` with `CompressionLevel.Fastest`, or Zstandard level 3 where a native library is allowed ([libraries](libraries.md#collections-tables-and-ids)). Not `GZipStream`: on IL2CPP and Mono it ignores the level and is several times slower.
 - Put the unpacked length in the header and hash the bytes as stored, so that a damaged file never reaches the decompressor.

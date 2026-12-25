@@ -27,6 +27,14 @@ The rules behind these questions: [who may reference whom](systems.md#dependenci
 - Is the event publishing a *fact* or a *command*? ([event or direct call](systems.md#direct-call-event-or-mediator))
 - Are there any new `Instance` calls or new globally mutable state?
 
+## Saves, AI and access to systems
+
+Only when the change touches them.
+
+- **Saves** ([rules](save-data.md)): temp file, flush, swap with a backup, checksum and version? Nothing of `UnityEngine.Object` on the worker? Does a failed save reach the player?
+- **AI** ([rules](ai-behavior.md)): no node objects per agent, end times instead of countdowns, the first think spread over the agents, exactly one end per started action?
+- **Access** ([rules](shared-access.md)): no lookup per frame, no getter that creates something, statics reset, nothing kept that dies earlier?
+
 ## Requests from players and data from outside
 
 Only when the change touches network messages, items, rewards, foreign files, mods, accounts or a web API. The rules behind them: [requests](player-requests.md), [items](items-currency.md), [rewards](rewards-time.md), [data from outside](outside-data.md), [accounts](accounts-api.md).

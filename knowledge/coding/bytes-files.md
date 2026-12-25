@@ -1,11 +1,11 @@
 # Bytes, messages and files: network packets, binary formats, serializers, JSON, save files
 
-Read this whole page before you write the code. It applies to code that receives or sends network messages or packets, reads or writes binary or large text data (a save system, save files, config tables, caches; `File`, `FileStream`, `BinaryPrimitives`), calls a serializer (JSON, `JsonUtility`, System.Text.Json, MemoryPack, protobuf, YAML) or fills byte buffers. Sending and receiving on the network is a hot path: 0 B of garbage per frame. Fields of components and assets that Unity serializes itself: [serialized fields](serialized-fields.md).
+Read this whole page before you write the code. It applies to code that receives or sends network messages or packets, reads or writes binary or large text data (config tables, caches, the bytes of a save file; the save system itself: [save data](save-data.md); `File`, `FileStream`, `BinaryPrimitives`), calls a serializer (JSON, `JsonUtility`, System.Text.Json, MemoryPack, protobuf, YAML) or fills byte buffers. Sending and receiving on the network is a hot path: 0 B of garbage per frame. Fields of components and assets that Unity serializes itself: [serialized fields](serialized-fields.md).
 
 ## Which format or serializer
 
 - **Hot paths** (messages, snapshots, everything that runs every frame): a hand-written reader and writer over spans, as in the sections below: 0 B, and 1.2-1.8x faster than MemoryPack on IL2CPP Master ([numbers](../../numbers/bytes-files.md#hand-written-code-and-memorypack)). On Mono, for a message of 64 entities, a hand writer with `BinaryPrimitives` took about 1.2x as long as MemoryPack and a hand reader about the same time; whole arrays were still faster by hand.
-- **Binary data elsewhere** (own save files, config, rare messages from your own server): MemoryPack, the fastest library both ways on Mono, IL2CPP and CoreCLR. **Only for data you trust**, as its authors state: for messages from other players and files that players exchange, use a hand-written reader with checks or MessagePack for C# v4 ([data from outside](outside-data.md#serializers)). The payoff is largest when both ends are C#. Write into an `IBufferWriter<byte>` (0 B) and read into existing objects.
+- **Binary data elsewhere** (config, rare messages from your own server, own saves with `GenerateType.VersionTolerant`: [versions and limits](save-formats.md)): MemoryPack, the fastest library both ways on Mono, IL2CPP and CoreCLR. **Only for data you trust**, as its authors state: for messages from other players and files that players exchange, use a hand-written reader with checks or MessagePack for C# v4 ([data from outside](outside-data.md#serializers)). The payoff is largest when both ends are C#. Write into an `IBufferWriter<byte>` (0 B) and read into existing objects.
   - Its binaries are portable only for structs with a fixed layout: Unity lays out `LayoutKind.Auto` structs (`DateTimeOffset`, `ValueTuple`) differently from CoreCLR (a .NET server, for example).
   - Design for later versions first: which fields can be added or removed is set by its version tolerance rules, see its docs. Other limits: [MemoryPack](data-libraries.md#memorypack).
 - Config tables use a binary format decoded once at load into struct arrays.
@@ -61,6 +61,7 @@ Off hot paths only. System.Text.Json (STJ) ships with Unity from 6.5 on (8.0.18 
 
 ## Save files, config files and caches
 
+- **Savegames**: when, on which thread, and how the old save survives a crash: [save data](save-data.md).
 - **Format**: MemoryPack for binary files, STJ for JSON ([above](#which-format-or-serializer)). A ScriptableObject is no place for saves: its runtime changes are lost in a build at the next launch ([saves, JSON and mods](scriptableobjects.md#saves-json-and-mods)).
 - **What goes missing only on IL2CPP**: STJ writes `{}` for a type without a generated context, from Medium stripping on ([JSON](#json)), protobuf-net drops `List<T>` members ([protobuf-net](serializers.md#protobuf-net)). Neither shows in the Editor.
 - **Compatible versions**: a new version of the format adds fields and never changes the meaning of old ones ([write messages and binary files](#write-messages-and-binary-files)).

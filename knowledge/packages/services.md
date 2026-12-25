@@ -5,7 +5,7 @@ Open when a feature needs a backend, player accounts, cloud data or live ops.
 - [`com.unity.services.authentication`](https://docs.unity3d.com/Packages/com.unity.services.authentication@3.9/manual/index.html): Sign players in to Unity Gaming Services; other UGS packages need it.
 - [`com.unity.services.playeraccounts`](https://docs.unity3d.com/Packages/com.unity.services.playeraccounts@1.0/manual/index.html): Unity Player Accounts sign-in; merged into `com.unity.services.authentication` 3.1.0, do not add it.
 - [`com.unity.services.cloudcode`](https://docs.unity3d.com/Packages/com.unity.services.cloudcode@3.1/manual/index.html): Write and deploy server-side Cloud Code scripts and modules from the Editor.
-- [`com.unity.services.cloudsave`](https://docs.unity3d.com/Packages/com.unity.services.cloudsave@3.4/manual/index.html): Store player and game data in the cloud (Cloud Save SDK).
+- [`com.unity.services.cloudsave`](https://docs.unity3d.com/Packages/com.unity.services.cloudsave@3.4/manual/index.html): Store player and game data in the cloud (Cloud Save SDK). Conflicts, limits: [saves in the cloud](../coding/save-sync.md).
 - [`com.unity.services.economy`](https://docs.unity3d.com/Packages/com.unity.services.economy@3.5/manual/index.html): Virtual currencies, inventory and purchases; no new sign-ups since September 8, 2026 ([replacements](replacements.md)).
 - [`com.unity.services.leaderboards`](https://docs.unity3d.com/Packages/com.unity.services.leaderboards@2.4/manual/index.html): Stores, sorts and ranks player scores; configs deploy via the Deployment package.
 - [`com.unity.services.friends`](https://docs.unity3d.com/Packages/com.unity.services.friends@1.4/manual/index.html): Gives players a social system that fits alongside other Unity services.

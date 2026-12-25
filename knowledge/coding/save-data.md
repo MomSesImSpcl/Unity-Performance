@@ -113,7 +113,7 @@ public static unsafe class SaveFile
 }
 ```
 
-Why each step is there, and what differs per platform: [save files](save-files.md). Without `unsafe` or Collections: `BinaryPrimitives` and another [checksum](../algorithms/content-hashing.md), same steps.
+Why each step is there, and what differs per platform: [save files](save-files.md). Without `unsafe` or Collections: `BinaryPrimitives` and another [checksum](hashing.md), same steps.
 
 ## Autosave
 

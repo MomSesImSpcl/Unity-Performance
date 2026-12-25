@@ -167,7 +167,7 @@ These rules fix coverage and styling; what each comment says is up to you. Which
 
 ## Open only if
 
-- a `MonoBehaviour` needs another object or a service: [how it gets it](systems.md#how-a-monobehaviour-gets-its-dependencies)
+- a `MonoBehaviour` needs another object or a service: [how it gets it](shared-access.md)
 - several classes work together, notify each other, or you choose an interface, base class or pattern: [systems](systems.md)
 - you write a ScriptableObject type or code that changes its data: [ScriptableObjects](scriptableobjects.md)
 - you write a helper, extension method or shared utility: [reuse](reuse.md)

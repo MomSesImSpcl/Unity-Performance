@@ -2306,7 +2306,9 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | V38 | Verify probe batch V38: open `research/fixes.md` entries settled on this machine (claims unverified or needing a Windows x64 measurement; fresh `-createProject` Unity 6000.6.11f1 project, Windows x64 non-development Mono and IL2CPP Master players, i7-5930K; code reading of the shipped class libraries and Memory Profiler 1.2.0; no download, no device) | <session scratchpad>/probes/v38 | done | V38.md (7 findings): F01 `ISpanParsable<T>` is absent from 6000.6.11f1's class libraries (CS0246); F02 Memory Profiler 1.2.0 names the tab Shortest Path To Root; F03 `params int[]` allocates like `new int[3]` (48 B) on both backends; F04 `stackalloc` zeroing 5.4 ns (IL2CPP) and 19.5 ns (Mono) per 512 B, `[SkipLocalsInit]` removes it, Mono x64 leaves ≥4,096 B buffers unzeroed; F05 same-value `SetActive` early-outs natively but pays the internal call (11.0 / 4.2 ns); F06 `uint` mask not slower than `ulong` on x64; F07 incremental GC cuts but does not remove the finalizer and weak-link spike, cycles 2.3-3.7x as often |
 
 ## Security
+
 One row per findings file; the address of each statement stands at the finding.
+
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | SEC1 | OWASP Cheat Sheet Series: authorization, business logic, uploads, deserialization, denial of service, sessions | https://cheatsheetseries.owasp.org/ | done | 14 findings. Commit 46b98eb |
@@ -2318,8 +2320,14 @@ One row per findings file; the address of each statement stands at the finding.
 | SEC7 | AssetBundles, images, Steam Workshop, .NET sandboxing | https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/assets-managing-runtime/assetbundles-section/asset-bundles-integrity<br>https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/code-access-security-apis-obsolete<br>https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide<br>https://www.w3.org/TR/png-3/#11IHDR<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ImageConversion.LoadImage.html<br>https://partner.steamgames.com/doc/features/workshop/implementation | done | 4 findings. |
 | SEC8 | Fog of war, lag compensation, platform checks, anti-cheat products | https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war<br>https://partner.steamgames.com/doc/features/anticheat<br>https://developer.android.com/google/play/integrity/overview<br>https://doc.photonengine.com/fusion/current/manual/data-transfer/rpcs<br>https://www.gabrielgambetta.com/lag-compensation.html<br>https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity<br>https://www.battleye.com/<br>https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck<br>https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux<br>https://onlineservices.epicgames.com/llms.txt<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 10 findings. Vendor claims marked; Epic's anti-cheat page not readable without JavaScript |
 | SEC9 | Own measurement: checked reader, request limit, random numbers, hit tests | none, own benchmark | done | 3 findings. CoreCLR and IL2CPP players on Windows; Mono not measured |
+
+
 ## Systems
+
 Service locators, behavior trees, save data (2026-12-25). IDs: findings file + number.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
 | SL1-01 | adammyhre/Unity-Service-Locator | https://github.com/adammyhre/Unity-Service-Locator | done | f8e6fc2 (2024-07-05), no licence stated: described only; SL1-F02 |
 | SL1-02 | Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern | https://martinfowler.com/articles/injection.html | done | copyrighted; SL1-F01 |
 | SL1-03 | Mark Seemann: Service Locator is an Anti-Pattern | https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/ | done | copyrighted; SL1-F01 |

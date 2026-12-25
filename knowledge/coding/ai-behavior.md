@@ -7,7 +7,7 @@ Read this whole page before you write the code. Where it applies: NPC and enemy 
 - **One action, or a scripted scene**: nothing to choose, no tree. Timeline or a coroutine for cutscenes.
 - **A few rules in a fixed priority, no action that lasts**: a chain of `if`, highest priority first.
 - **A few modes that exclude each other** (idle, combat, dead): an `enum` and a `switch`.
-- **Modes with their own start and end work and clear transitions**: a [state machine](../design/patterns-state-command.md#state-machine).
+- **Modes with their own start and end work and clear transitions**: a [state machine](state-machines.md).
 - **Most states would need a way into most others, priorities decide, actions last**: a behavior tree. It has no transitions: a reactive tree asks again on each tick, from the top, what is most important.
   - **Programmers own it**: written as code, [below](#example). The fastest form, readable, and ready for Burst.
   - **Designers edit it, up to a few hundred agents**: [Unity Behavior](unity-behavior.md).

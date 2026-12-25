@@ -5,7 +5,7 @@ Detail page of [AI behavior](ai-behavior.md). For some hundred agents and more, 
 ## Think less often
 
 - **The rate**: 0.1 to 0.2 s, which is below human reaction time; up to 0.5 s for agents the player hardly notices. Per frame stay: moving, steering, aiming, the running action. Damage, death, stun and scripted orders do not wait: they set the agent's wake time to now.
-- **Spread the first think** evenly (`index * interval / count`), else agents spawned together think in one frame for ever ([timers](../unity-api/many-object-gameplay.md#many-timers-with-the-same-interval)).
+- **Spread the first think** evenly (`index * interval / count`), else agents spawned together think in one frame for ever ([timers](many-object-gameplay.md)).
 
 ## Skip agents that have nothing to decide
 
