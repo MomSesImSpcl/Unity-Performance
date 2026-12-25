@@ -96,7 +96,7 @@ The pages above link to these. Open one directly when the code is only about its
 - changes that split a large class, remove circular references or clean up existing code: [refactoring](refactoring.md)
 - undo, an SDK wrapper, buff stacks, MVC, MVP or MVVM for UI, default interface members: [design-patterns](design-patterns.md)
 - a source file that is not C# (JavaScript, `.jslib`, Python, C++, Go, Java, shell, HLSL): doc comments, names: [other-languages-style](other-languages-style.md)
-- an `.editorconfig` or coding standards for a project: [project-conventions](project-conventions.md)
+- an `.editorconfig` or coding standards for a project, or a security rule and a performance rule clash: [project-conventions](project-conventions.md)
 - `float` or `double` written to or read from text (save files, JSON, CSV, server data): [float-text](float-text.md)
 - enums shown as text, saved by name or parsed from text: [enum-text](enum-text.md)
 - text protocols, large text files, UTF-8 bytes, a filter for many words: [text-parsing](text-parsing.md)

@@ -1,12 +1,22 @@
-# Project conventions: which rule wins, formatter, `.editorconfig`, Unity's style guide
+# Project conventions: which rule wins, security or performance, formatter, `.editorconfig`, Unity's style guide
 
-For writing an `.editorconfig`, setting standards for a project, or when the project's style, Unity's C# style guide and these rules differ.
+For writing an `.editorconfig`, setting standards for a project, when the project's style, Unity's C# style guide and these rules differ, or when a security rule and a performance rule clash.
 
 ## Which rule wins
 
 1. **The project's own conventions.** A project's existing conventions take precedence over this skill's defaults. When you pick up a repository, first look for `.editorconfig` and analyzer configuration, `gofmt` and lint configuration, `.clang-format`, checkstyle, and the project's own documentation (`CLAUDE.md`, README, `.cursor/rules/`, and so on). Standards are often written in non-`.md` extensions like `.mdc`, so read the repository index before asserting "there is no standard." Once found, it governs, and citing its clauses requires the verbatim line number.
 2. **These rules**: Rules come in two tiers: violating one marked [HARD RULE] fails the review; ones marked [DEFAULT] apply when the project has no convention of its own.
 3. **Unity's C# style guide e-book** (Unity 6), where neither says anything: it is a team starting point; the project's own convention and the plugin's rules win.
+
+## Security before speed
+
+When a security rule and a performance rule cannot both be kept, the security rule wins. Decide this yourself, without asking. It covers checks on [data from outside](outside-data.md), on [requests from players](player-requests.md) and on [items and currency](items-currency.md), permissions, and what a client may know.
+
+1. **Look for the form that keeps both first**; there nearly always is one. Check once where the data enters, copy it into your own typed array, and let the hot loop run on that copy with all performance rules. Cheap checks come first, and many independent ones run in one pass over arrays.
+2. **Not allowed for speed**: leaving a check out or only on the client, keeping an old permission, sending every client everything to save the filter, and `Il2CppSetOption`, `unsafe`, `[NativeDisableContainerSafetyRestriction]` or `FloatMode.Fast` on values that are not checked yet.
+3. **If the frame budget is still missed**, keep the check and say in one line what it costs. Ask only when the way out changes the game: who owns a state, how many players, how often it updates.
+
+It does not apply to offline games against their own player, to data inside the build, or to values already checked: there the performance rules count alone. Protecting a game against copying is not meant here either.
 
 ## Hot and cold paths
 

@@ -16,7 +16,8 @@ The last resort (layer L5 of the [optimization ladder](optimization-ladder.md)).
 1. be wrapped in the smallest possible function that exposes a safe signature outward (taking a Span, not a pointer);
 2. document its safety preconditions in a comment;
 3. keep a safe reference implementation alongside it (with a unit test cross-checking that both produce the same result);
-4. only be reached for after you've confirmed the safe Span/MemoryMarshal APIs can't do it.
+4. only be reached for after you've confirmed the safe Span/MemoryMarshal APIs can't do it;
+5. get only lengths and indexes that were checked, when they come from a message or a foreign file ([security before speed](project-conventions.md#security-before-speed)).
 
 ## Pointer loops, toolbox, fixed buffers
 
