@@ -1,8 +1,8 @@
 # Skill structure migration
 
-## Forty-third follow-up: lighting recipes
+## Forty-second follow-up: lighting recipes
 
-- 2.25.0: new category `knowledge/lighting-recipes/` (an index and 20 pages) for requests such as "light this tavern",
+- 2.24.0: new category `knowledge/lighting-recipes/` (an index and 20 pages) for requests such as "light this tavern",
   "make it a moonlit forest" or "my shadows look wrong": places, hours, weather, firelight, night cities, 2D moods,
   characters, boss fights, moving light, light patterns, and one heading per light or shadow fault. Every code block and
   every variant with numbers was rendered in 6000.7.1f1 and looked at:

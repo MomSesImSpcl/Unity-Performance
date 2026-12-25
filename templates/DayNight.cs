@@ -79,7 +79,7 @@ public sealed class DayNight : MonoBehaviour
     /// <summary>Remembers the values of the night and copies the sky.</summary>
     void OnEnable()
     {
-        nights = System.Array.ConvertAll(lamps, lamp => lamp.intensity);
+        nights = System.Array.ConvertAll(lamps, lamp => lamp != null ? lamp.intensity : 0f);
         if (glass != null) glow = glass.GetColor(Emission);
         oldSkybox = RenderSettings.skybox;
         if (oldSkybox != null) RenderSettings.skybox = skybox = new Material(oldSkybox);
@@ -123,7 +123,8 @@ public sealed class DayNight : MonoBehaviour
         RenderSettings.reflectionIntensity = Mathf.Clamp01(bright);
         if (skybox != null) skybox.SetFloat(Exposure, bright);
         float on = Mathf.Clamp01(lit.Evaluate(hour));
-        for (int i = 0; i < lamps.Length; i++) lamps[i].intensity = nights[i] * on;
+        for (int i = 0; i < lamps.Length; i++)
+            if (lamps[i] != null) lamps[i].intensity = nights[i] * on; // a street lamp can be destroyed in the game
         if (glass != null) glass.SetColor(Emission, glow * on);
     }
 

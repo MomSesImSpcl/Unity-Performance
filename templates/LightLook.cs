@@ -224,6 +224,7 @@ public sealed class LightLook
     /// <summary>
     /// Bakes the light that floor and walls throw back, and a reflection of the room for metal and glass. Call it after the last lamp.
     /// Walls, floor and furniture must be Static and the scene saved; people and movable things get their light from probes.
+    /// It sets every lamp of the scene except <see cref="Area"/> to Mixed and replaces the lighting settings and the existing bake of the scene. Undo does not bring them back.
     /// </summary>
     /// <param name="room">Inside of the room.</param>
     /// <param name="strength">1 = as in reality, up to 1.5 for a friendlier room. More looks flat: use brighter lamps instead.</param>
@@ -231,7 +232,8 @@ public sealed class LightLook
     public string Bounce(Bounds room, float strength = 1.2f)
     {
         if (string.IsNullOrEmpty(EditorSceneManager.GetActiveScene().path)) return "Not baked: save the scene first";
-        MeshRenderer[] still = Array.FindAll(UnityEngine.Object.FindObjectsByType<MeshRenderer>(), part => GameObjectUtility.AnyStaticEditorFlagsSet(part.gameObject, StaticEditorFlags.ContributeGI));
+        MeshRenderer[] still = Array.FindAll(UnityEngine.Object.FindObjectsByType<MeshRenderer>(), part =>
+            GameObjectUtility.AnyStaticEditorFlagsSet(part.gameObject, StaticEditorFlags.ContributeGI) && part.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null);
         if (still.Length == 0) return "Not baked: set walls, floor and furniture to Static";
         foreach (MeshRenderer part in still)
             part.receiveGI = part.bounds.size.magnitude > 1f && part.GetComponent<MeshFilter>().sharedMesh.HasVertexAttribute(VertexAttribute.TexCoord1) ? ReceiveGI.Lightmaps : ReceiveGI.LightProbes;

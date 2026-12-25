@@ -16,10 +16,12 @@ light.Area("Window", middle, pointInside, "#CFE0FF", intensity: 40f, new Vector2
 light.Area("Panel", belowPanel, floorBelow, "6400K", intensity: 34f, new Vector2(1.2f, 0.3f));
 Debug.Log(light.Bounce(new Bounds(roomCenter, roomSize), strength: 1.2f)); // inside of the room in meters
 ```
-A 10 x 8 m room took 40 to 75 s on a GTX 1080 Ti, the first bake longer.
+A 10 x 8 m room took 40 to 75 s (GTX 1080 Ti), the first one longer.
+
+**Already baked?** `Bounce` sets all lamps to Mixed and replaces the lighting settings and the bake, no Undo.
 
 ## Still wrong?
-- **Too dark:** brighter lamps or openings, not more `strength`. With 2 to 4 the room gets flat, takes the color of the wood and shows every light leak. In a blind comparison such rooms lost to rooms with 1 to 1.7 and brighter lamps.
+- **Too dark:** brighter lamps or openings, not more `strength`. With 2 to 4 the room gets flat, wood-colored and shows light leaks.
 - **Everything orange or red:** wood and brick color the light again and again. White balance -20 to -26, less strength.
 - **The niche around a fire burns out:** `light.Lamp("Fire", ...).bounceIntensity = 0.6f`.
 - **Window pattern twice on the floor, or a bright strip above the window:** a Spot stands in the window beside the sun or moon. Take an `Area` there instead.
