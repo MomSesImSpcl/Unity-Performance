@@ -44,7 +44,7 @@ Hundreds or thousands of objects with their own `Update`: drive them from one ma
 
 ## Loading assets
 
-**[HARD RULE]** No synchronous `Resources.Load` on interaction paths (a sound, icon or config loaded on a button press): a large asset freezes the main thread. Use a direct reference for content that is small or always needed, Addressables async + preloading for large content that is not ([which one](project-structure.md#assets-loaded-at-runtime-direct-reference-addressables-or-resources)).
+**[HARD RULE]** No synchronous `Resources.Load` on interaction paths (a sound, icon or config loaded on a button press): a large asset freezes the main thread. Use a direct reference for content that is small or always needed, Addressables async + preloading for large content that is not ([which one](project-structure.md#assets-loaded-at-runtime-direct-reference-addressables-or-resources)). Adding Addressables is a project-wide choice: ask first. A project that already loads from `Resources` keeps it: load behind the loading screen or with `Resources.LoadAsync`.
 
 ## Allocations in the C# around these calls
 

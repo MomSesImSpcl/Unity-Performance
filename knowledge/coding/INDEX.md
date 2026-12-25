@@ -1,6 +1,6 @@
 # While you write C#
 
-Read the matching page before you write the code, not after. Several can match. Each page names its detail pages and when to open them. Editor tools, one-off setup and code that runs once need only the rows on classes and systems; leave the speed pages closed.
+Read the matching page before you write the code, not after. Several can match. Each page names its detail pages and when to open them. Editor tools, one-off setup and code that runs once need only the rows on classes, systems, architecture and project structure; leave the speed pages closed.
 
 | You write | Read first |
 | --- | --- |

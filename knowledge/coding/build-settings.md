@@ -1,6 +1,6 @@
-# Build settings: backend, Master, LTO, managed stripping, `link.xml`, compile time, asmdefs
+# Build settings: backend, Master, LTO, managed stripping, `link.xml`, compile time
 
-For Player Settings, build scripts, linker files and assembly layout. What each backend means for the code: [IL2CPP, Mono, CoreCLR](build-runtime.md). Burst: [Burst build settings](burst-build-settings.md).
+For Player Settings, build scripts and linker files. Assembly definitions: [project structure](project-structure.md#assembly-definitions-when-to-split-and-which-way-references-point). What each backend means for the code: [IL2CPP, Mono, CoreCLR](build-runtime.md). Burst: [Burst build settings](burst-build-settings.md).
 
 ## Backend and C++ configuration
 
@@ -18,6 +18,6 @@ For Player Settings, build scripts, linker files and assembly layout. What each 
 
 ## Script compile time: assembly definitions
 
-**Assembly definitions (`.asmdef`) cut script compile time**: a change recompiles only its assembly and the ones that reference it, instead of the whole default assembly. When a split is worth it and which way references point: [project structure](project-structure.md#assembly-definitions-when-to-split-and-which-way-references-point). Editor scripts go in an asmdef whose platform is Editor only, so they never reach a build.
+**Assembly definitions (`.asmdef`) cut script compile time**: a change recompiles only its assembly and the ones that reference it, instead of the whole default assembly. When a split is worth it, which way references point and where Editor code goes: [project structure](project-structure.md#assembly-definitions-when-to-split-and-which-way-references-point).
 
 Sources: https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/script-compilation/managed-code-stripping/preserving, https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/script-compilation/managed-code-stripping/xml-formatting

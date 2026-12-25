@@ -4,8 +4,8 @@ Open when: adding Inspector attributes, writing a custom Inspector or Property D
 
 ## Where editor code lives
 
-- Anything using `UnityEditor` goes in an `Editor` folder with its own asmdef whose platform is **Editor only** referencing the runtime one, so it never ships ([asmdefs](../coding/build-settings.md#script-compile-time-assembly-definitions)). Editor-only bits inside runtime classes go in `#if UNITY_EDITOR`.
-- Custom attribute *classes* (`: PropertyAttribute`) live in the runtime asmdef; their drawers in the Editor asmdef.
+- Anything using `UnityEditor` goes in an `Editor` folder, so it never ships. The folder is enough while the code it uses is in `Assembly-CSharp`, which an own assembly could not reference. Below an `.asmdef` it needs an assembly of its own whose platform is **Editor only** and that references the runtime one ([Editor code](../coding/project-structure.md#editor-code-and-assembly-definitions)). Editor-only bits inside runtime classes go in `#if UNITY_EDITOR`.
+- Custom attribute *classes* (`: PropertyAttribute`) live in the runtime code; their drawers in the Editor code.
 
 ## Inspector attributes (no editor code needed)
 
