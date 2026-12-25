@@ -41,7 +41,7 @@ public sealed class BuildContentCheck : IPostprocessBuildWithReport
         if (!File.Exists(ListPath)) return;
         List<string> found = report.packedAssets.SelectMany(p => p.contents).Select(c => c.sourceAssetPath)
             .Concat(Directory.Exists("Assets/StreamingAssets") ? Directory.GetFiles("Assets/StreamingAssets", "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".meta")) : Array.Empty<string>())
-            .Where(p => !string.IsNullOrEmpty(p)).Select(p => p.Replace('\\', '/')).Distinct().OrderBy(p => p, StringComparer.Ordinal).ToList();
+            .Where(p => !string.IsNullOrEmpty(p) && !p.StartsWith("Built-in ", StringComparison.Ordinal)).Select(p => p.Replace('\\', '/')).Distinct().OrderBy(p => p, StringComparer.Ordinal).ToList();
         File.WriteAllLines(FoundPath, found);
         if (report.packedAssets.Length == 0) throw new BuildFailedException("The build report lists no assets, so nothing could be checked. Make a clean build.");
         Regex[] allowed = File.ReadAllLines(ListPath).Select(l => l.Split('#')[0].Trim()).Where(l => l.Length > 0)

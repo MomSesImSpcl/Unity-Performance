@@ -1,5 +1,5 @@
 // Searches the files of finished builds for names and texts and prints one table: which marker is in which build.
-// node scan.mjs <folder with one build per subfolder> <file with one marker per line: text, optionally "| label">
+// node scan.mjs <folder with one build per subfolder> <file with one marker per line: text, optionally "| label"> [build ...]
 // "ship" counts files a player would receive; "debug" counts folders and files that Unity says not to ship.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,8 +12,9 @@ const markers = fs.readFileSync(markerFile, 'utf8').split(/\r?\n/).filter(Boolea
 const isDebug = p => /DontShipIt|DoNotShip|\.(pdb|dSYM|debug)$/i.test(p);
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 
+const only = process.argv.slice(4);
 const builds = fs.readdirSync(root, { withFileTypes: true })
-  .filter(e => e.isDirectory() && fs.readdirSync(path.join(root, e.name)).some(f => /_Data$/.test(f))).map(e => e.name);
+  .filter(e => e.isDirectory() && (!only.length || only.includes(e.name)) && fs.readdirSync(path.join(root, e.name)).some(f => /_Data$/.test(f))).map(e => e.name);
 const hits = {};
 const sizes = {};
 for (const b of builds) {

@@ -8,7 +8,28 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 
 **Method:** a small project with marked names and texts: a used class, an unused class, a class behind a run time flag, a class behind `#if`, a log, a `[Conditional]` log, an asset that only a list refers to, an unused asset in `Resources`, a note in `StreamingAssets`, an unreferenced texture. Each configuration is built, then [scan.mjs](scan.mjs) searches every file for the markers in UTF-8 and UTF-16. No tool that opens or decompiles a build is used, so a hit means "readable by plain search", and no hit does not mean "secret".
 
-**Result:** pending.
+**Result** (Windows, x64; "in" means found in a file that a player receives):
+
+| Marker | IL2CPP, stripping Minimal | IL2CPP, High | CoreCLR, High |
+| :--- | :--- | :--- | :--- |
+| Names of used classes, methods, private fields, enum members, the Burst job | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies |
+| Parameter names | in `global-metadata.dat` | in `global-metadata.dat` | not found |
+| Local variable names | not found | not found | not found |
+| Texts in used code, `Debug.Log` included | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies |
+| Unused class: name and text | in | not found | not found |
+| Method behind a run time flag that is always off: name and text | **in** | **in** | **in** |
+| Class behind `#if` of a symbol that is not set | not found | not found | not found |
+| Text of a `[Conditional]` log | not found | not found | not found |
+| Unused asset in `Resources`: its text | in `resources.assets` | in | in |
+| Note in `StreamingAssets` | in, unchanged | in | in |
+| Folder path of the build machine | in `GameAssembly.dll` | in `GameAssembly.dll` | only in debug files |
+
+- With the symbol set, the class behind `#if` is in the build with name and text, so the test can see it.
+- IL2CPP *Stacktrace Information* = *Method Name and Line Number* adds `il2cpp.usym` to the shipped files. It contains the source path of the build machine.
+- A Development Build has the same hits as the release build and is 125.5 MiB instead of 66.1 MiB (both stripping Minimal).
+- The folder `..._BackUpThisFolder_ButDontShipItWithYourGame` held 194 MiB to 222 MiB with IL2CPP: the PDB file, the generated C++ and **the managed assemblies**, which are readable like a Mono build. Burst's debug text is in there too; a separate folder `..._BurstDebugInformation_DoNotShip` was not created.
+- With CoreCLR the assemblies are in the folder `Managed` next to the program, not below `..._Data`.
+- When only code changed, `BuildReport.packedAssets` was empty in the next build. A check that reads it must treat an empty list as "not checked".
 
 ## 2. Cost of checking and decrypting a bundle
 
