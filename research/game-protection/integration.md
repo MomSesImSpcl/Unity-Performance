@@ -144,3 +144,10 @@ There is no separate build: Codex reads the same folders through `.codex-plugin/
   real sessions.
 ```
 
+## 9. Open questions for the maintainer
+
+1. **May the skill's description stay in every session?** It is the only text of the module that agents see in normal work (one entry in the skill list). It lets an agent find the module when the user asks for protection in own words. The alternative, `disable-model-invocation: true`, removes it completely for Claude Code; the user must then type the skill's name, and the validator needs the wider pattern of step 1. Recommendation: keep the description as long as the activation tests stay clean.
+2. **Block editing tools in advisory and audit (step 1)?** Recommended. It costs one line and a wider pattern in the validator.
+3. **One sentence at session start for projects that switched the module on (step 2)?** Optional. Without it nothing in the hooks changes, which is the safest reading of "never in normal work"; the setting then counts only once the skill is open.
+4. **Version bump and store texts (steps 5, 6, 8):** the wording is a proposal. A new skill is a visible change for users of the plugin.
+5. **Should the pages stay in the installed plugin,** or become a plugin of their own in the same marketplace? One plugin is simpler. A separate one gives users who never want the topic a package without it.

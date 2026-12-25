@@ -91,7 +91,7 @@ function checkFiles() {
   const folders = JSON.parse(read('knowledge-index.json')).folders;
   check('the search marker leaves the module out', folders.every(f => path.relative(path.join(ROOT, f), path.join(ROOT, MODULE)).startsWith('..')), folders.join(', '));
   const pages = walk(MODULE).filter(f => f.endsWith('.md'));
-  const links = (f) => [...read(f).matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)].map(m => m[1]).filter(t => !/^[a-z]+:/i.test(t));
+  const links = (f) => [...read(f).replace(/^```[\s\S]*?^```/gm, '').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)].map(m => m[1]).filter(t => !/^[a-z]+:/i.test(t));
   const broken = [...pages, ...walk(SKILL), ...walk('research/game-protection')].filter(f => f.endsWith('.md'))
     .flatMap(f => links(f).filter(t => !fs.existsSync(path.join(ROOT, path.dirname(f), t))).map(t => `${f}: ${t}`));
   check('links resolve', !broken.length, broken.join('; '));
