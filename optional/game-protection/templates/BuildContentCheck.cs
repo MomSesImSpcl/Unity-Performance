@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Fails a build that contains an asset or file nobody approved. After each Player build it compares what Unity packed
+/// Fails a release build that contains an asset nobody approved. After each Player build without the option Development Build it compares what Unity packed
 /// with the list in <see cref="ListPath"/> and writes everything it found to <see cref="FoundPath"/>.
 /// </summary>
 /// <remarks>
@@ -32,28 +33,32 @@ public sealed class BuildContentCheck : IPostprocessBuildWithReport
     public int callbackOrder => int.MaxValue;
 
     /// <inheritdoc/>
-    public void OnPostprocessBuild(BuildReport report) => Check(report);
+    public void OnPostprocessBuild(BuildReport report)
+    {
+        if ((report.summary.options & BuildOptions.Development) == 0) Check(report);
+    }
 
     /// <summary>Compares a finished build with the list.</summary>
     /// <param name="report">The report of the build.</param>
+    /// <param name="listPath">The list to compare with. A demo needs a list of its own: the one of the full game would let everything pass.</param>
     /// <exception cref="BuildFailedException">Something in the build is not on the list, or the report is empty.</exception>
-    public static void Check(BuildReport report)
+    public static void Check(BuildReport report, string listPath = ListPath)
     {
         List<string> found = report.packedAssets.SelectMany(p => p.contents).Select(c => c.sourceAssetPath)
             .Concat(Directory.Exists("Assets/StreamingAssets") ? Directory.GetFiles("Assets/StreamingAssets", "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".meta")) : Array.Empty<string>())
             .Where(p => !string.IsNullOrEmpty(p) && !p.StartsWith("Built-in ", StringComparison.Ordinal)).Select(p => p.Replace('\\', '/')).Distinct().OrderBy(p => p, StringComparer.Ordinal).ToList();
         File.WriteAllLines(FoundPath, found);
-        if (!File.Exists(ListPath))
+        if (!File.Exists(listPath))
         {
-            Debug.LogWarning($"{ListPath} is missing, so the content of the build was not checked. {FoundPath} lists what it contains.");
+            Debug.LogWarning($"{listPath} is missing, so the content of the build was not checked. {FoundPath} lists what it contains.");
             return;
         }
         if (report.packedAssets.Length == 0) throw new BuildFailedException("The build report lists no assets, so nothing could be checked. Make a clean build.");
-        Regex[] allowed = File.ReadAllLines(ListPath).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')
+        Regex[] allowed = File.ReadAllLines(listPath).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')
             .Select(l => new Regex("^" + Regex.Escape(l).Replace("\\*", ".*") + "$", RegexOptions.IgnoreCase)).ToArray();
         List<string> unknown = found.Where(p => !allowed.Any(a => a.IsMatch(p))).ToList();
         string[] symbols = report.GetFiles().Select(f => f.path).Where(p => Private.IsMatch(p)).ToArray();
         if (symbols.Length > 0) Debug.LogWarning($"{symbols.Length} debug files are in or next to the build. Archive them privately and leave them out of the upload, for example {symbols[0]}");
-        if (unknown.Count > 0) throw new BuildFailedException($"{unknown.Count} assets are not on {ListPath}:\n{string.Join("\n", unknown)}");
+        if (unknown.Count > 0) throw new BuildFailedException($"{unknown.Count} assets are not on {listPath}:\n{string.Join("\n", unknown)}");
     }
 }

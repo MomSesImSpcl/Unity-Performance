@@ -20,7 +20,7 @@ Burst code is native on every backend. The C# version of a job is in the assembl
 
 | What | How | Why |
 | :--- | :--- | :--- |
-| **Unreleased and internal code** | Own assembly with a define constraint; or `#if` with a symbol that the release profile does not set | Code that is only switched off is in the build, with names and texts, also at stripping level High. This is the most valuable row |
+| **Unreleased and internal code** | Own assembly with a define constraint (`<symbol> || UNITY_EDITOR`, so that the Editor always has it); or `#if` with the same condition around the file. The release profile does not set the symbol | Code that is only switched off is in the build, with names and texts, also at stripping level High. This is the most valuable row |
 | `..._BackUpThisFolder_ButDontShipItWithYourGame` | Delete from the upload, archive privately | Contains debug symbols, the C++ made from your scripts and the readable managed assemblies: with it, IL2CPP hides nothing |
 | `..._BurstDebugInformation_DoNotShip` | The same, if your version creates it. In a Windows build of 6000.7 the data was in the folder above | Debug data of Burst code |
 | `*.pdb`, `*_s.debug`, `*.dSYM`, symbol zip files | *Copy PDB files* off; never upload them with the game | Names, lines, paths of the build machine |

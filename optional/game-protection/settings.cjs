@@ -35,18 +35,25 @@ function allSwitches() {
  */
 function readSwitches(root) {
   const off = (...problems) => ({ on: [], problems });
-  let p;
+  let file;
   try {
-    p = JSON.parse(fs.readFileSync(path.join(root, 'unity-perf.json'), 'utf8').replace(/^\uFEFF/, ''))?.protection;
+    // shortcut: a category written twice counts only the last time and is not reported, until someone needs a JSON parser of its own here
+    file = JSON.parse(fs.readFileSync(path.join(root, 'unity-perf.json'), 'utf8').replace(/^\uFEFF/, ''));
   } catch (e) {
     return e.code === 'ENOENT' ? off() : off(`unity-perf.json cannot be read: ${e.code ?? 'no valid JSON'}`);
   }
-  if (p === undefined) return off();
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  if (!isObject(p)) return off('protection must be an object with categories');
+  if (!isObject(file)) return off('unity-perf.json must be an object');
   const all = allSwitches();
-  // The file may come from someone else's repository and its names reach the agent: quote nothing but plain names.
-  const entry = (...names) => names.every(n => /^\w{1,40}$/.test(n)) ? `protection.${names.join('.')}` : 'an entry of protection';
+  const p = file.protection;
+  if (p === undefined) {
+    const misplaced = Object.keys(file).some(k => /^protect/i.test(k) || all.some(s => k === s.category || k === s.name));
+    return misplaced ? off('switches count only below "protection", written exactly like this') : off();
+  }
+  if (p === false) return off();
+  if (!isObject(p)) return off('protection must be an object with categories');
+  // The file may come from someone else's repository and its names reach the agent: quote nothing but single words, and few.
+  const entry = (...names) => names.every(n => /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(n)) ? `protection.${names.join('.')}` : 'an entry of protection';
   const problems = [];
   const on = [];
   for (const [category, value] of Object.entries(p)) {
@@ -62,7 +69,7 @@ function readSwitches(root) {
       }
     } else if (value !== false) problems.push(`${entry(category)} must be true, false or an object`);
   }
-  return { on, problems };
+  return { on, problems: problems.length > 5 ? [...problems.slice(0, 5), `${problems.length - 5} more`] : problems };
 }
 
 /**

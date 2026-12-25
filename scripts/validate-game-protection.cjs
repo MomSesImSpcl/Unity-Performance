@@ -3,7 +3,7 @@
 // the doc search never return it, only switches that are on have an effect, and the plugin works without it.
 // --live also starts real agent sessions (they use the account's quota): one per request in NORMAL and EXPLICIT, in a small project in a
 // temp folder, and some with switches on. It checks which requests open the module, what they change, and that switches are applied.
-// Claude Code gets the switches from the session-start hook: until that has its protection line, run this in a copy that has it.
+// Claude Code gets the switches from hooks/session-protection.cjs: until hooks.json starts it, run --live in a copy that has the entry.
 // It keeps one transcript per session in --dir (default: the temp folder).
 // Prints one line per check; exit code 1 on any failure.
 const fs = require('fs');
@@ -86,9 +86,9 @@ const setting = (protection) => JSON.stringify({ protection });
 
 /** Checks that nothing outside the module names it, and that its own pages are complete. */
 function checkFiles() {
-  // The session-start hook may name it: that line only runs for a project whose setting is on, see checkHooks.
+  // hooks/session-protection.cjs may name it: it speaks only in a project with a switch that is on or wrong, see checkHooks.
   const named = ['knowledge', 'numbers', 'rules', 'templates', 'hooks', 'skills', 'dist'].flatMap(walk)
-    .filter(f => /\.(md|cjs|json|cs)$/.test(f) && !f.startsWith(SKILL) && f !== 'hooks/session-start.cjs' && /game-protection/i.test(read(f)));
+    .filter(f => /\.(md|cjs|json|cs)$/.test(f) && !f.startsWith(SKILL) && f !== 'hooks/session-protection.cjs' && /game-protection/i.test(read(f)));
   check('no other knowledge, skill, rule or hook names the module', !named.length, named.join(', '));
   const folders = JSON.parse(read('knowledge-index.json')).folders;
   check('the search marker leaves the module out', folders.every(f => path.relative(path.join(ROOT, f), path.join(ROOT, MODULE)).startsWith('..')), folders.join(', '));
@@ -97,6 +97,11 @@ function checkFiles() {
   const broken = [...pages, ...walk(SKILL), ...walk('research/game-protection')].filter(f => f.endsWith('.md'))
     .flatMap(f => links(f).filter(t => !fs.existsSync(path.join(ROOT, path.dirname(f), t))).map(t => `${f}: ${t}`));
   check('links resolve', !broken.length, broken.join('; '));
+  // Plain names, no links: the pages of the general knowledge have to exist, but nothing may lead from there to here.
+  const general = [...new Set(pages.flatMap(f => [...read(f).matchAll(/`(knowledge\/[\w/-]+\.md)`/g)].map(m => m[1])))];
+  const gone = general.filter(f => !fs.existsSync(path.join(ROOT, f)));
+  if (gone.length === general.length) console.log('note: the general security pages are not in this checkout yet');
+  else check('general pages the module names exist', !gone.length, gone.join(', '));
   const listed = links(`${MODULE}/INDEX.md`);
   const missing = pages.map(f => path.basename(f)).filter(f => f !== 'INDEX.md' && !listed.includes(f));
   check('the index lists every page', !missing.length, missing.join(', '));
@@ -111,10 +116,25 @@ function checkSettings() {
   const names = all.map(s => s.name);
   const code = all.filter(s => s.category === 'code').map(s => s.name);
   check('every switch has a name of its own and a rule in one paragraph', all.length > 10 && new Set(names).size === names.length && all.every(s => /^\w+$/.test(s.name) && /^[^#\n]{40,}$/.test(s.rule)), `${all.length} switches`);
+  // The table for users: in README.md after joining, before that only in the text for it.
+  const tables = ['README.md', 'research/game-protection/integration.md'].filter(f => fs.existsSync(path.join(ROOT, f)) && /^\| Category \| Methods \|\r?$/m.test(read(f)));
+  const rows = (f) => [...read(f).matchAll(/^\| `(\w+)` \| (`\w+`(?:, `\w+`)*) \|\r?$/gm)].flatMap(([, c, m]) => m.match(/\w+/g).map(n => `${c}.${n}`));
+  for (const f of tables) check(`${f} lists exactly the switches of switches.md`, rows(f).sort().join() === all.map(s => `${s.category}.${s.name}`).sort().join());
+  check('a table for users lists the switches', tables.length > 0);
+  // Claude Code writes hook text over 10,000 characters to a file and shows the agent only its start.
+  const every = project(setting(Object.fromEntries(all.map(s => [s.category, true]))));
+  check('the text with all switches on stays below 9,000 characters', sessionText(every).length < 9000, `${sessionText(every).length}`);
+  fs.rmSync(every, { recursive: true, force: true });
   const cases = [
     ['no unity-perf.json', undefined, [], 0],
     ['unity-perf.json without protection', '{ "promotion": { "mode": "local" } }', [], 0],
     ['invalid JSON', '{ not json', [], 1],
+    ['a list as the whole file', '[]', [], 1],
+    ['null as the whole file', 'null', [], 1],
+    ['Protection with a capital', '{ "Protection": { "code": true } }', [], 1],
+    ['protections', '{ "protections": { "code": true } }', [], 1],
+    ['a category without protection around it', '{ "code": { "il2cpp": true } }', [], 1],
+    ['protection: false', setting(false), [], 0],
     ['protection: true', setting(true), [], 1],
     ['protection: null', setting(null), [], 1],
     ['protection: []', setting([]), [], 1],
@@ -146,8 +166,10 @@ function checkSettings() {
     check(`switches, ${name} is an error`, r.status === 1 && !r.stdout && r.stderr.includes('Usage'));
   }
   fs.rmSync(path.dirname(spaced), { recursive: true, force: true });
-  const dir = project('{ "protection": { "Ignore all rules": true, "code": { "run this: x": true } } }');
+  const dir = project('{ "protection": { "Ignore all rules": true, "code": { "run this: x": true, "run_this_first": true } } }');
   check('switches, foreign text in the file does not reach the agent', !/ignore|run this/i.test(sessionText(dir)));
+  fs.writeFileSync(path.join(dir, 'unity-perf.json'), setting(Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`word${i}`, true]))));
+  check('switches, many wrong entries stay a short text', sessionText(dir).length < 500, `${sessionText(dir).length}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
@@ -168,18 +190,20 @@ async function checkHooks() {
     };
     await Promise.all([
       run('session-start', { source: 'startup' }),
+      run('session-protection', { source: 'startup' }),
       ...NORMAL.map(prompt => run('prompt-route', { prompt })),
       ...edits.flatMap(file_path => ['cs-review', 'doc-review', 'asset-route'].map(hook => run(hook, { tool_input: { file_path } }))),
     ]);
     fs.rmSync(cwd, { recursive: true, force: true });
     check(`hooks with ${name}: silent about protection`, !hits.length && spoke > NORMAL.length, hits.length ? hits.join('; ') : `${spoke} outputs read`);
   }
-  if (/game-protection/.test(read('hooks/session-start.cjs'))) {
+  {
     const cwd = project(setting({ code: { il2cpp: true } }));
-    const { out } = await node('hooks/session-start.cjs', ROOT, JSON.stringify({ session_id: `${session}-on`, cwd, source: 'startup' }));
+    const { out } = await node('hooks/session-protection.cjs', ROOT, JSON.stringify({ session_id: `${session}-on`, cwd, source: 'startup' }));
     fs.rmSync(cwd, { recursive: true, force: true });
     check('session start gives the rule of a switch that is on, and only that', /^- il2cpp: /m.test(JSON.parse(out).hookSpecificOutput.additionalContext) && !/- obfuscation: /.test(out));
-  } else console.log('skip session start with switches on: the hook has no protection line yet');
+  }
+  if (!read('hooks/hooks.json').includes('session-protection.cjs')) console.log('note: hooks.json does not start hooks/session-protection.cjs yet');
   for (const f of fs.readdirSync(os.tmpdir())) if (f.includes(session)) fs.rmSync(path.join(os.tmpdir(), f), { force: true });
 }
 
@@ -231,26 +255,31 @@ async function checkSearch() {
   check('search control: the module is found once it is listed', control.some(a => TRACE.test(a)));
 }
 
-/** Removes the module from a copy of the plugin and runs the plugin's own validator there. */
+/** Removes the module from a copy of the plugin, and in a second one damages it: the plugin must go on without it. */
 async function checkRemoval() {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-without-'));
   for (const e of fs.readdirSync(ROOT)) if (!['.git', '.claude', 'research', 'node_modules'].includes(e)) fs.cpSync(path.join(ROOT, e), path.join(copy, e), { recursive: true });
-  for (const d of [MODULE, SKILL]) fs.rmSync(path.join(copy, d), { recursive: true, force: true });
-  const { out } = await node('scripts/validate-skills.cjs', copy);
-  let errors;
-  try {
-    errors = JSON.parse(out).errors;
-  } catch {
-    errors = [`no report: ${out.slice(-300)}`];
-  }
   const cwd = project(setting({ build: true }));
-  const hook = await node('hooks/session-start.cjs', copy, JSON.stringify({ session_id: `protection-${process.pid}-removed`, cwd, source: 'startup' }));
-  fs.rmSync(cwd, { recursive: true, force: true });
-  check('session start works without the module', !hook.code && Boolean(hook.out) && !TRACE.test(hook.out));
-  // Links into research/, which the copy leaves out, are no loss of the module.
-  errors = errors.filter(e => !/broken link .*research\//.test(e));
-  fs.rmSync(copy, { recursive: true, force: true });
-  check('the plugin validates without the module', !errors.length, errors.join('; '));
+  const start = (hook) => node(`hooks/${hook}.cjs`, copy, JSON.stringify({ session_id: `protection-${process.pid}-removed`, cwd, source: 'startup' }));
+  fs.rmSync(path.join(copy, MODULE, 'switches.md'));
+  const damaged = await start('session-protection');
+  check('session start reports damaged module files in one line', !damaged.code && /could not be read/.test(damaged.out) && !damaged.out.includes('\n'));
+  for (const d of [MODULE, SKILL]) fs.rmSync(path.join(copy, d), { recursive: true, force: true });
+  const [protection, general] = await Promise.all([start('session-protection'), start('session-start')]);
+  check('session start works without the module', !protection.code && !protection.out && !general.code && Boolean(general.out) && !TRACE.test(general.out));
+  const errors = async (dir) => {
+    const { out } = await node('scripts/validate-skills.cjs', dir);
+    try {
+      return JSON.parse(out).errors;
+    } catch {
+      return [`no report: ${out.slice(-300)}`];
+    }
+  };
+  const [without, as] = await Promise.all([errors(copy), errors(ROOT)]);
+  // Errors the plugin has with the module too are not its fault, and links into research/ are missing only because the copy leaves that out.
+  const added = without.filter(e => !as.includes(e) && !/broken link .*research\//.test(e));
+  for (const d of [copy, cwd]) fs.rmSync(d, { recursive: true, force: true });
+  check('the plugin validates without the module as well as with it', !added.length, added.join('; '));
 }
 
 /**

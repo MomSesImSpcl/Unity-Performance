@@ -1,37 +1,23 @@
 # Joining the game protection module
 
-What existing files need so that the module fits in. **Step 1 is required for the switches**: without it Claude Code learns of a switch only when someone opens the skill. The module changes no existing file itself. The steps fit the branch that regroups the knowledge into `knowledge/coding/`. The steps marked *tested* were tried on a copy of it on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
+What existing files need so that the module fits in. **Step 1 is required for the switches**: without it Claude Code learns of a switch only when someone opens the skill. The module changes no existing file itself. The steps fit the branch that regroups the knowledge into `knowledge/coding/` (version 2.27.0). The steps marked *tested* were tried on a copy of it on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
 
-New files: `optional/game-protection/`, `skills/game-protection/`, `scripts/validate-game-protection.cjs`, `research/game-protection/`.
+New files: `hooks/session-protection.cjs`, `optional/game-protection/`, `skills/game-protection/`, `scripts/validate-game-protection.cjs`, `research/game-protection/`.
 
 ## 1. Session start gives the switches (required, tested)
 
-A project with a switch that is on gets the rules of its switches at session start, 30 to 55 words per switch and about 100 words around them. A project without one gets nothing. A misspelled switch is reported in one line.
+A project with a switch that is on gets the rules of its switches at session start, about 35 to 75 words per switch and about 80 around them; 6,800 characters with all twenty. A project without one gets nothing. A misspelled switch is reported in one line.
 
-In `hooks/session-start.cjs`, directly before `text += writeRules(plugin);` (in a version without that line, before `process.stdout.write(`):
+[hooks/session-protection.cjs](../../hooks/session-protection.cjs) is a hook of its own, because Claude Code keeps at most 10,000 characters of one hook's context and shows the agent only the start of a longer text. In `hooks/hooks.json`, `SessionStart`, after the last command:
 
-```js
-  text += protectionText(root, plugin);
+```json
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-protection.cjs\""
+          }
 ```
 
-and above `projectProfile`:
-
-```js
-/**
- * The rules of the protection methods that this project switched on in unity-perf.json.
- * @param {string} root The Unity project root.
- * @param {string} plugin The plugin root.
- * @returns {string} The rules; `''` when no switch is on or the optional module was removed.
- */
-function protectionText(root, plugin) {
-  const settings = path.resolve(plugin, 'optional', 'game-protection', 'settings.cjs');
-  if (!fs.existsSync(settings)) return '';
-  const rules = require(settings).sessionText(root);
-  return rules && `\n\n${rules}`;
-}
-```
-
-`scripts/validate-game-protection.cjs` notices the change and then also checks this output. Subagents get no session start of their own: the main agent has to pass on a rule that matters for their part.
+`scripts/validate-game-protection.cjs` tests the hook itself; it prints a note as long as `hooks.json` does not start it. Subagents get no session start of their own: the main agent has to pass on a rule that matters for their part.
 
 ## 2. Setup for a project
 
@@ -49,14 +35,16 @@ Nothing to change. The skill writes the switches on request, and a user can writ
       - run: node scripts/validate-game-protection.cjs
 ```
 
-It takes about 8 seconds. The search part is skipped where the knowledge-index plugin is not installed, as in CI; the check of `knowledge-index.json` runs everywhere.
+It takes about 10 seconds. The search part is skipped where the knowledge-index plugin is not installed, as in CI; the check of `knowledge-index.json` runs everywhere.
 
 ## 4. Things that must stay as they are
 
 - `knowledge-index.json`: the folder list must not name `optional` or the repository root. If the regrouping adds folders "only on demand" to the search, `optional/game-protection` stays out of that too.
 - `knowledge/INDEX.md`, `hooks/authoring-areas.cjs`, `rules/`, other skills: no line about the module.
 
-## 5. README.md
+## 5. README.md and AGENTS.md
+
+Some of the old texts are broken over two lines in the file, so an exact search for the whole text finds nothing.
 
 - "The four skills share one knowledge tree. Claude opens the top index, the" becomes: "Four skills share one knowledge tree; the fifth, `game-protection`, is opt-in and does not use it. Claude opens the top index, the"
 - "The other three load when your request matches them (stutter, FPS, zero-GC, content or editor work and so on), and" becomes: "`unity-performance`, `csharp-zero-gc` and `unity-authoring` load when your request matches them (stutter, FPS, zero-GC, content or editor work and so on), `game-protection` only when you ask for protection, and"
@@ -109,16 +97,23 @@ never buys anything, creates accounts or accepts terms.
 In Codex, which runs no hooks of this plugin, also add this line to the project's `AGENTS.md`: "Protection switches are on in
 unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill."
 
-To remove the module, delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/` and
-`scripts/validate-game-protection.cjs`, and the line that runs it in `.github/workflows/validate.yml`. What is documented, measured, only
+To remove the module, delete `optional/game-protection/`, `skills/game-protection/`, `research/game-protection/`,
+`hooks/session-protection.cjs` with its entry in `hooks/hooks.json`, and `scripts/validate-game-protection.cjs` with the line that runs it in
+`.github/workflows/validate.yml`. What is documented, measured, only
 claimed by a vendor or open: [research](research/game-protection/README.md).
 ```
 
 (In the README put the command and the JSON into code blocks.)
 
+`AGENTS.md`, table of places, new row:
+
+```
+| `optional/game-protection/` | opt-in module, off by default; never linked from `knowledge/`. Each method has a section in `switches.md` and an entry in the README table. A new method goes into a new category, or an old `true` for its category would switch it on without a decision |
+```
+
 ## 6. Manifests
 
-`plugin.config.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the same description. New text, with a minor version bump:
+`plugin.config.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the same description. New text, with version 2.28.0:
 
 ```
 Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring. Plus an opt-in skill for game protection, off by default.
@@ -134,10 +129,10 @@ There is no separate build: Codex reads the same folders through `.codex-plugin/
 ## 8. MIGRATION.md
 
 ```
-## <next> follow-up: opt-in game protection
+## Forty-sixth follow-up: opt-in game protection
 
-- New skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/` and
-  not in the doc search. New setting `protection` in `unity-perf.json` with a switch per method; the session start gives only the
+- 2.28.0: new skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/` and
+  not in the doc search. New setting `protection` in `unity-perf.json` with a switch per method; a session-start hook of its own gives only the
   rules of switches that are on, so projects without one see no change.
 - New check `scripts/validate-game-protection.cjs`: isolation, setting, hooks, search, removal; with `--live claude|codex` also
   real sessions.
@@ -154,7 +149,7 @@ General security work (checks of remote calls, inventory, economy, save validati
 | `modding.md` | Border between public API and protected core, what a mod kit may contain | Isolation and checks of foreign mods |
 | `studio-access.md`, `code-exposure.md` | Repositories, symbols, no secrets in a build as a leak | Handling of tokens and accounts at run time |
 
-When both exist, general rules must not link into this module: a link would lead normal work here. The other direction is fine.
+The general pages are `outside-data`, `player-requests`, `items-currency`, `purchases`, `accounts-api`, `cheat-detection`, `mods` and `server-hosting` in `knowledge/coding/`. The switches name the ones they build on, as plain text, and the validator checks that they exist. General rules must not link into this module: a link would lead normal work here.
 
 ## 10. Decisions
 

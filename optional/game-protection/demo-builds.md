@@ -17,7 +17,7 @@ A cut-down copy of the full build made by deleting files afterwards is not on th
 ## Take out
 
 1. **Scenes**: only those of the demo in the profile's scene list.
-2. **Code**: put unreleased systems in their own assemblies with a define constraint, so the demo does not compile them. `if (isDemo)` leaves the code in; `#if` and define constraints remove it.
+2. **Code**: put unreleased systems in their own assemblies with a define constraint (`<symbol> || UNITY_EDITOR`), so the demo does not compile them. `if (isDemo)` leaves the code in; `#if` and define constraints remove it.
 3. **Lists**: a "database" asset that lists all items, quests or characters pulls in everything. Give the demo its own list.
 4. **Texts**: own localization tables for the demo.
 5. **Progression data**: no later levels, prices, unlock tables, achievements to come.

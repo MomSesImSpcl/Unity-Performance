@@ -1,6 +1,6 @@
 ---
 name: game-protection
-description: Protect a Unity game against cloning, copying, asset theft, repackaging, reverse engineering and leaks. Use only when the user asks for protection itself, for example to audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, or switch protection methods on or off, or when the project's instructions say that protection switches are on. Never for ordinary work on builds, IL2CPP, demos, saves, Addressables, shaders, networking or CI.
+description: Protect a Unity game against cloning, copying, asset theft, repackaging, reverse engineering and leaks of unreleased content. Use only when the user asks for protection itself, for example to audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, or switch protection methods on or off, or when the project's instructions say that protection switches are on. Never for cheating, memory leaks or ordinary work on builds, IL2CPP, demos, saves, Addressables, shaders, networking or CI.
 ---
 
 # game-protection
@@ -13,6 +13,8 @@ Run `node "<folder of this file>/../../optional/game-protection/settings.cjs" "<
 
 - **The task is not about protection:** apply the printed rules that fit it, and nothing else from here. If no switch is on, stop reading and do the task without this skill.
 - **The user asks about protection:** go on below, also when no switch is on.
+
+If the command fails (no `node`, a missing file, a wrong folder), say so, and read `protection` in `unity-perf.json` and the matching sections of [the switches](../../optional/game-protection/switches.md) yourself. A failed command never means that no switch is on.
 
 ## 2. Switch methods on or off
 

@@ -143,7 +143,7 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | I09 | Play automatic protection | https://support.google.com/googleplay/android-developer/answer/10183279 | done | |
 | I10 | TUF overview | https://theupdateframework.io/docs/overview/ | done | |
 | I11 | Steam hardware and Proton | https://partner.steamgames.com/doc/steamdeck/proton | done | |
-| I12 | steam_api reference | https://partner.steamgames.com/doc/api/steam_api | partial | |
+| I12 | steam_api reference | https://partner.steamgames.com/doc/api/steam_api | partial | `SteamAPI_RestartAppIfNecessary`, `steam_appid.txt`; read again 2026-12-26 |
 | I13 | VAC integration | https://partner.steamgames.com/doc/features/anticheat/vac_integration | partial | |
 | I14 | Use Play App Signing | https://support.google.com/googleplay/android-developer/answer/9842756 | done | |
 | I17 | Play Integrity setup | https://developer.android.com/google/play/integrity/setup | done | |
@@ -242,7 +242,7 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | P03 | Steam branches | https://partner.steamgames.com/doc/store/application/branches | partial | branch names |
 | P05 | Steam keys | https://partner.steamgames.com/doc/features/keys | done | ban, override keys |
 | P07 | Steam DRM | https://partner.steamgames.com/doc/features/drm | done | |
-| P08 | Steam user authentication and ownership | https://partner.steamgames.com/doc/features/auth | partial | |
+| P08 | Steam user authentication and ownership | https://partner.steamgames.com/doc/features/auth | partial | `GetAuthTicketForWebApi` for a backend, `GetAuthSessionTicket` for game servers and other players; read again 2026-12-26 |
 | P09 | Steam Workshop | https://partner.steamgames.com/doc/features/workshop | partial | |
 | P13 | TestFlight | https://developer.apple.com/testflight/ | done | limits |
 | P14 | Test a beta version | https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | done | 90 days |

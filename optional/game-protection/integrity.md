@@ -27,8 +27,8 @@ Signing is about trust, not about copying. It costs little and has no effect on 
 | Measure | What it does | Limits |
 | :--- | :--- | :--- |
 | Steam DRM wrapper | Checks ownership and starts Steam | Valve itself says that a motivated person removes it easily, and that alone it is no solution against piracy |
-| `SteamAPI_RestartAppIfNecessary` | Restarts the game through Steam | Convenience, runs in the client |
-| Steam session ticket plus ownership check on your server | Your services refuse accounts that do not own the game | Needs a backend. Offline content is not covered |
+| `SteamAPI_RestartAppIfNecessary` | Restarts the game through Steam | Convenience, runs in the client. Only in Steam release builds; a `steam_appid.txt` next to the program switches it off, so keep that file out of the upload |
+| Steam ticket (`GetAuthTicketForWebApi`) plus ownership check on your server | Your services refuse accounts that do not own the game | Needs a backend. Offline content is not covered |
 | Google Play automatic protection | Asks players to install from Play; checks for changes at run time | Android from Play only. Parts may be limited to selected partners. Test with IL2CPP |
 | Play Integrity API | Your server receives a verdict about account, app and device | 10,000 requests per day by default; more on request. Google says not to use it as the only signal. *Unevaluated* is a normal answer |
 | App Attest | Your server recognizes a genuine instance of your app | Not on every device; a compromised device can serve others. Treat it as a hint |
