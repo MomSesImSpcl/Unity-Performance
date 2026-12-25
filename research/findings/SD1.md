@@ -39,10 +39,10 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Evidence: E4 (IL `FileSystem::ReplaceFile`, `LinkOrCopyFile` in `unityaot-linux`; `libil2cpp/os/ClassLibraryPAL/pal_io.cpp:466,570`); E0 for the Android FUSE behaviour
 - Overlaps: none
 
-### SD1-F04: `FileStream.Flush(true)` does reach the disk API on every backend, but on IL2CPP and Mono its result is thrown away: a failed flush raises no exception, so only reading the temp file back proves the bytes are there
+### SD1-F04: `FileStream.Flush(true)` does reach the disk API on every backend, but on IL2CPP and Mono its result is thrown away: a failed flush raises no exception, so the checksum and the backup have to cover it
 - Topics: unity-compat, interop-unsafe
 - Claim: `Flush()` and `Dispose()` only write the managed buffer to the OS. `Flush(true)` also calls `MonoIO.Flush`, which is `FlushFileBuffers` on Windows and `fsync` on every Unix target in libil2cpp. The IL calls it and then executes `pop`: the `bool` and the error code are ignored. Failed writes (disk full, quota) do throw, from `MonoIO.Write`. In a CoreCLR player the failure of the flush throws an `IOException` (Windows ignores only "access denied" on read-only handles; Unix ignores EROFS, EINVAL, ENOTSUP).
-- Mechanism: the class library treats the flush as best effort. On Unix `close()` errors are ignored too (`os/Posix/File.cpp:796`).
+- Mechanism: the class library treats the flush as best effort. On Unix `close()` errors are ignored too (`os/Posix/File.cpp:796`). Reading the temp file back does not help: the read is served from the same OS cache, so it proves the content, not that the drive has it (derived).
 - Conditions: `File.WriteAllBytes` and `StreamWriter` never flush to disk. Without the flush the rename can reach the disk before the data does, which after a power loss gives a file with the right name and wrong or zero content (F05). A process crash alone does not lose written bytes: the OS still has them.
 - Applies to: IL2CPP, Mono; CoreCLR differs as stated
 - Unity 6.7: available as is
