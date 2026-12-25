@@ -4,11 +4,11 @@ Unity 6.7 / URP 17.7. Open when the game lags or the frame rate (fps) drops beca
 
 1. Measure a Player ([how](../measurement/capture-procedure.md)): main thread, render thread, GPU, **Shadow Casters Count** (Profiler > Rendering). CPU above GPU: fewer casters and draws. GPU above CPU: smaller light ranges, cheaper filtering, another path.
 2. Change **one setting**, measure again, compare the picture from the same camera.
-3. Write code only when the settings are used up. In a forest with 13,700 casters the two settings of the first row took 3.4 ms a frame; two hand-written solutions with their own LODs took 4.0 and 4.5 ms.
+3. Write code only when the settings are used up. In a forest with 13,700 casters the two settings of the first row took 3.3 ms a frame; two hand-written solutions with their own LODs took 4.0 and 4.5 ms.
 
 | You see | Change | Measured | Risk for the picture |
 | --- | --- | --- | --- |
-| Thousands of casters, CPU-bound | GPU Resident Drawer and small-mesh culling per cascade: [casters](shadow-casters.md) | frame 6.1 → 3.4 ms, GPU 2.9 → 3.1 | small far shadows go |
+| Thousands of casters, CPU-bound | GPU Resident Drawer and small-mesh culling per cascade: [casters](shadow-casters.md) | frame 5.4 → 3.3 ms, GPU stays 3.1 | small far shadows go |
 | Shadows of point lights | Spot light (1 map, not 6), shorter Range, Cast Shadows off on small props | 8 lights: 742 → 72 shadow draws, added frame time 2.7 → 0.45 ms | a cone instead of a sphere |
 | Many lamps, GPU-bound | Range before count; Rendering Debugger > Lighting Complexity shows overlap | GPU frame with 64 lights: 30 m 4.1 ms, 8 m 0.9; 225 lights at 8 m 1.7; none 0.6 | smaller pools of light |
 | Many wide lights | Deferred+ or Forward+, not Deferred: [path](rendering-path-selection.md) | GPU frame with 64 lights: 3.2, 4.1 and 10.0 ms | none seen |

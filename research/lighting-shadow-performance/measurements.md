@@ -2,7 +2,7 @@
 
 Unity 6000.7.1f1, URP 17.7.0, D3D12, i7-5930K, GTX 1080 Ti, Windows 10, December 2026. **One desktop PC.** Nothing was measured on a phone, on XR, on another graphics API or on a newer GPU. The scenes and test code are not kept in the repository.
 
-Timing: `FrameTimingManager` in a visible player window with VSync off, medians over a fixed camera path, each case in its own process, rounds in reversed order. When a frame waits for the CPU, the timer often returns GPU time 0 (Hall with URP's shadows: 54 to 81 of 239 frames). GPU times here leave those samples out; the first published version of the lamp-shadow figures did not. All timed blocks waited until the CPU load of the PC was below 30 %.
+Timing: `FrameTimingManager` in a visible player window with VSync off, medians over a fixed camera path, each case in its own process, rounds in reversed order. When a frame waits for the CPU, the timer often returns GPU time 0 (Hall with URP's shadows: 54 to 81 of 239 frames). GPU times here leave those samples out; the figures of 2.23.0 counted them. All timed blocks waited until the CPU load of the PC was below 30 %.
 
 ## Single settings
 
@@ -39,7 +39,7 @@ IL2CPP Master, frame time in ms:
 
 - **Hall**: both sides drew the static shadows once and redrew only the people (267 and 533 lines of C# plus a shader). Two judges who did not know the origin saw no difference between the first picture and the original; the second was slightly blurrier at one of four moments.
 - **Market**: both fixed the broken shadows and merged casters per cell of 8 and 16 m: all draws 1,287 → 546 and 260, casters 972 → 233 and 179.
-- **Forest**: both built their own simpler casters and switched LOD Cross Fade on. GPU time rose from 2.9 to 4.2 and 3.7 ms. Which of the two costs the time was not isolated.
+- **Forest**: both built their own simpler casters and switched LOD Cross Fade on. GPU time rose from 3.1 to 4.2 and 3.8 ms. Which of the two costs the time was not isolated.
 
 ## Whole scenes, repeated with the corrected pages
 
@@ -53,7 +53,7 @@ Three new agents, one per scene, had only the task, the corrected pages, the Uni
 
 Two new judges ranked the pictures without knowing their origin:
 
-- **Hall**: "corrected" first for one judge, level with the original and "first version" for the other; "without" last for both. The faster solution "without" filters more softly, and URP uses 512 instead of 256 texels per shadow map near the end of the path, which "corrected" copies and pays for on the GPU (3.2 against 2.7 ms).
+- **Hall**: "corrected" first for one judge, level with the original and "first version" for the other; "without" last for both. The faster solution "without" filters more softly, and URP uses 512 instead of 256 texels per shadow map near the end of the path, which "corrected" copies and pays for on the GPU (3.3 against 2.8 ms).
 - **Market**: "corrected" and "first version" share the first place, then "without", a plain 8192 atlas, and the original with its broken shadows last. The three solutions and the original take the same time within the scatter of the rounds (up to 1.1 ms): the gain is the picture.
 - **Forest**: no difference that a player would notice. "Corrected" switched the GPU Resident Drawer and small-mesh culling on first (3.1 ms with these two settings alone in the same rounds), then added Mesh LODs made at start-up (2.3 ms).
 
@@ -61,22 +61,24 @@ Two new judges ranked the pictures without knowing their origin:
 
 `CachedLampShadows.cs` against URP's own shadows in the Hall: 40 torches with High soft shadows, atlas 4096. Release players, three rounds, ms. 3840×2160 is Render Scale 2 in a window of 1920×1080.
 
-CoreCLR. Frame times come from a stopwatch in the player; a player without Frame Timing Stats gave the same (URP: median 7.1, mean 10.5, slowest 5 % from 25.5). GPU: median over the frames in which both cases have a value.
+Frame times come from a stopwatch in the player; a player without Frame Timing Stats gave the same (URP: median 7.1, mean 10.5, slowest 5 % from 25.5). GPU: median over the frames in which both cases have a value.
+
+CoreCLR / IL2CPP:
 
 | Case | Frame, median | Frame, mean | Slowest 5 % from | Main thread | GPU |
 | --- | --- | --- | --- | --- | --- |
-| 1920×1080, URP | 7.5 | 10.7 | 25.4 | 4.4 | 4.5 |
-| script | 3.6 | 3.4 | 4.6 | 1.8 | 3.3 |
-| script, Soft Quality Low | 2.6 | 2.6 | 3.7 | 1.8 | 2.2 |
-| 3840×2160, URP | 12.4 | 13.3 | 25.4 | 4.3 | 10.7 |
-| script | 10.5 | 9.6 | 13.6 | 1.5 | 9.8 |
-| script, Soft Quality Low | 7.4 | 6.7 | 9.3 | 1.5 | 6.6 |
+| 1920×1080, URP | 7.5 / 7.3 | 10.7 / 11.2 | 25.4 / 26.1 | 4.4 / 4.5 | 4.5 / 5.4 |
+| script | 3.6 / 3.8 | 3.4 / 3.4 | 4.6 / 4.9 | 1.8 / 1.5 | 3.3 / 3.5 |
+| script, Soft Quality Low | 2.6 / 2.6 | 2.6 / 2.4 | 3.7 / 3.3 | 1.8 / 1.3 | 2.2 / 2.3 |
+| 3840×2160, URP | 12.4 / 13.5 | 13.3 / 13.7 | 25.4 / 26.4 | 4.3 / 4.3 | 10.7 / 11.8 |
+| script | 10.5 / 11.0 | 9.6 / 10.2 | 13.6 / 14.5 | 1.5 / 1.6 | 9.8 / 10.5 |
+| script, Soft Quality Low | 7.4 / 7.5 | 6.7 / 6.9 | 9.3 / 9.8 | 1.5 / 1.5 | 6.6 / 6.9 |
 
 With URP's shadows short and long frames alternate (about 6 and 25 ms) while many lamps are in view. GPU time can include waiting for the CPU, so URP's value may read high.
 
 One lamp that moves in every frame costs the script 0.5 to 1.2 ms. A frame with `Refresh()` and 40 lamps in view took 73 to 82 ms (CoreCLR) and 53 to 57 ms (IL2CPP). About 2.0 ms of the GPU time at 1920×1080 are the soft filter of the lamps, 0.4 the moving people (development player, single switches).
 
-Pictures, script against URP, share of pixels that differ by more than 8 of 255, both players alike:
+Pictures, script against URP, share of pixels that differ by more than 8 of 255 (CoreCLR; the first two rows in IL2CPP too, with the same result):
 
 | Case | Differs |
 | --- | --- |
@@ -91,7 +93,7 @@ Pictures, script against URP, share of pixels that differ by more than 8 of 255,
 | Static batching, against the script without it | 0.000 % |
 | Atlas 2048, room for 10 of 40 lamps | the others lose their shadows, one warning |
 
-In a development player only: GPU Resident Drawer, Forward, a second camera, a camera stack and alpha-clipped casters 0.002 % or less with many lamps in view; Deferred+ up to 0.9 % (hard edges); Deferred without any lamp shadow.
+GPU Resident Drawer, Forward, a second camera, a camera stack and alpha-clipped casters: 0.002 % or less with many lamps in view (CoreCLR). In a development player: Deferred+ up to 0.9 % (hard edges); Deferred without any lamp shadow.
 
 ## Forest with settings only
 
@@ -99,11 +101,11 @@ CoreCLR Release player, three rounds, medians. Shadow draws: `Shadow Casters Cou
 
 | Case | Frame | GPU | Shadow draws |
 | --- | --- | --- | --- |
-| before | 6.06 ms | 2.92 ms | 14,771 |
-| GPU Resident Drawer | 3.75 | 3.53 | 220 |
-| and Small-Mesh Screen-Percentage 1 / 1.5 / 2 / 3 % for cascades 1 to 4 | 3.36 | 3.12 | 213 |
-| solution "with" (248 lines) | 4.45 | 4.17 | 484 |
-| solution "without" (216 lines) | 3.97 | 3.76 | 436 |
+| before | 5.38 ms | 3.12 ms | 14,771 |
+| GPU Resident Drawer | 3.73 | 3.52 | 220 |
+| and Small-Mesh Screen-Percentage 1 / 1.5 / 2 / 3 % for cascades 1 to 4 | 3.34 | 3.13 | 213 |
+| solution "with" (248 lines) | 4.48 | 4.24 | 484 |
+| solution "without" (216 lines) | 4.02 | 3.82 | 436 |
 
 The settings did not change the picture at four compared moments (mean difference 0.00). A repeat on IL2CPP ran while other work disturbed the PC (the unchanged scene took 8.86 instead of 5.19 ms); it showed the same order.
 

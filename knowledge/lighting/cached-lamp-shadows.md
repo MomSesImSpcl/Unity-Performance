@@ -22,7 +22,7 @@ First the [settings](lighting-profiling.md): spot instead of point light, shorte
 
 ## Measured
 
-Hall with 40 torches, 2,100 objects and 12 walking people, medians in ms ([conditions](../../research/lighting-shadow-performance/measurements.md)):
+Hall with 40 torches, 2,100 objects and 12 walking people, medians in ms, CoreCLR; frames in IL2CPP within 10 % ([conditions](../../research/lighting-shadow-performance/measurements.md)):
 
 | | Frame | Slowest 5 % from | Main thread | GPU |
 | --- | --- | --- | --- | --- |

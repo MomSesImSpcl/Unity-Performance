@@ -10,7 +10,7 @@
   spot lights, hard shadows, a sun, static batching. Forward and Forward+ only; it warns in Deferred and Deferred+.
 - `lighting/custom-shadows.md` keeps how such a cache works, for changing the script.
 - Corrected figures of 2.23.0: the single settings were measured at 1920x1080, the pages said 3840x2160. GPU times of
-  scenes that wait for the CPU contained empty samples of `FrameTimingManager` (0): measured again without them.
+  scenes that wait for the CPU counted empty samples of `FrameTimingManager` (0): measured again without them.
   `measurement/frame-timing-manager.md` says how to notice this.
 - Corrected: the page about the 2D Renderer asset no longer names defaults of two settings that do nothing.
 
