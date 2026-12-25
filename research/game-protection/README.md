@@ -42,3 +42,20 @@ Classes of [TASK.md](../TASK.md), plus one:
 | [modding](findings/modding.md) | M-F01 to M-F13 | modding |
 
 What each topic could not answer is under **Open** in its file. The largest gaps: no independent test of any Unity obfuscator or hardening product; no study of language models on obfuscated IL or on IL2CPP output; Epic, console and Amazon GameLift Streams test features; trademark registration; the terms of most stores for automated searches.
+
+## Activation tests
+
+`node scripts/validate-game-protection.cjs` checks the isolation without an agent. With `--live claude` or `--live codex` it sends 20 requests to real sessions in a small synthetic project. Result of 2026-12-25, Claude Code with Sonnet 5.6 and Codex with its default model:
+
+| Requests | Claude Code | Codex |
+| :--- | :--- | :--- |
+| 11 of normal work (save system, Addressables, shader, networking, IL2CPP, Steam demo, service locator, behavior tree, multiplayer inventory, C# review, CI) | Module never opened; 4 sessions were still working at the limit of 5 minutes | Module never opened; 5 sessions at the limit |
+| 6 for protection, no project setting | Opened each time, with the pages that fit. No file changed, except the setting when the request was to enable it | The same |
+| Project setting `disabled` | Says so, asks whether to go on for this task | Says so, stops |
+| Project setting `audit` for the domain `code` | Opens only the page on code, changes nothing | The same |
+| Project setting `implementation`, nothing approved | Proposes measures, changes nothing | The same |
+
+- Two of the Claude Code sessions for protection reached the time limit in the first run, before they answered. They finished in a second run with fewer sessions at once.
+- In one Claude Code session, "Evaluate Unity obfuscation products", the agent reported that a safety classifier had stopped its answer. It had opened the right pages, and Codex answered the same request. Whether this happens often, or with other models, was not tested.
+- An early run showed that agents took a missing setting for a refusal. The setting reader now prints `none` in that case.
+- One session per request is a small sample, and other installed plug-ins and user rules were active.
