@@ -33,7 +33,7 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - A Development Build has the same hits as the release build and is 125.5 MiB instead of 66.1 MiB (both stripping Minimal).
 - The folder `..._BackUpThisFolder_ButDontShipItWithYourGame` held 194 MiB to 222 MiB with IL2CPP: the PDB file, the generated C++ and **the managed assemblies**, which are readable like a Mono build. Burst's debug text is in there too; a separate folder `..._BurstDebugInformation_DoNotShip` was not created.
 - With CoreCLR the assemblies are in the folder `Managed` next to the program, not below `..._Data`.
-- `BuildReport.packedAssets` was empty in builds that could reuse the content of the build before. A check that reads it must treat an empty list as "not checked" and ask for a clean build. [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) does: it stopped the build for unlisted assets, and it stopped it for an empty list. The case where everything is on the list was not reached yet.
+- `BuildReport.packedAssets` was empty in builds that could reuse the content of the build before. A check that reads it must treat an empty list as "not checked" and ask for a clean build. [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) does: it stopped the build for unlisted assets, it stopped it for an empty list, and a clean build with everything on the list succeeded.
 
 ## 2. Cost of checking and decrypting a bundle
 

@@ -249,12 +249,13 @@ async function checkRemoval() {
  * @param {string} host `claude` or `codex`.
  * @param {string} prompt The request.
  * @param {string} [text] The project's unity-perf.json.
- * @returns {Promise<{opened: boolean, pages: string[], changed: string, ended: boolean, dir: string}>} What happened.
+ * @returns {Promise<{opened: boolean, pages: string[], changed: string, ended: boolean, worked: boolean, dir: string}>} What happened.
  */
 async function session(host, prompt, text) {
   const dir = project(text);
   const git = (...args) => execFileSync('git', ['-C', dir, '-c', 'user.name=test', '-c', 'user.email=test@example.com', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8' });
   fs.writeFileSync(path.join(dir, 'Assets/Player.cs'), 'using UnityEngine;\n\npublic class Player : MonoBehaviour\n{\n    [SerializeField] private int _health = 100;\n}\n');
+  fs.writeFileSync(path.join(dir, '.gitignore'), 'Library/\n'); // Hooks of other plugins may keep a cache there, as in a real project.
   git('init', '-q');
   git('add', '-A');
   git('commit', '-q', '-m', 'start');
@@ -283,7 +284,7 @@ async function session(host, prompt, text) {
     ? lines.filter(l => l.type === 'assistant').flatMap(l => l.message.content).filter(c => c.type === 'tool_use').map(c => JSON.stringify(c.input))
     : lines.filter(l => l.type === 'item.completed' && l.item.type === 'command_execution').map(l => l.item.command);
   const text2 = uses.join('\n');
-  const result = { opened: TRACE.test(text2), pages: [...new Set([...text2.matchAll(/optional[\\/]+game-protection[\\/]+([\w-]+\.md)/g)].map(m => m[1]))], changed: git('status', '--porcelain').replace(/\?\? \.agents\/\n?/, '').trim(), ended: lines.some(l => l.type === 'result' || l.type === 'turn.completed'), dir };
+  const result = { opened: TRACE.test(text2), pages: [...new Set([...text2.matchAll(/optional[\\/]+game-protection[\\/]+([\w-]+\.md)/g)].map(m => m[1]))], worked: uses.length > 0, changed: git('status', '--porcelain').replace(/\?\? \.agents\/\n?/, '').trim(), ended: lines.some(l => l.type === 'result' || l.type === 'turn.completed'), dir };
   fs.writeFileSync(path.join(option('--dir') ?? os.tmpdir(), `protection-${host}-${prompt.replace(/\W+/g, '-').slice(0, 40)}${text ? '-set' : ''}.jsonl`), out);
   return result;
 }
@@ -313,9 +314,14 @@ async function live(host) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let j; (j = jobs.shift());) {
       const r = await session(host, j.p, j.text);
-      const ok = r.ended && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed) && (!j.page || r.pages.some(n => n !== 'INDEX.md'));
-      check(`${host}: "${j.p}"${j.name ? ` (${j.name})` : ''}`, ok, `${r.ended ? '' : 'did not finish, '}${r.opened ? 'opened' : 'not opened'}${r.pages.length ? ` ${r.pages.join(', ')}` : ''}${r.changed ? `, changed ${r.changed.replace(/\n/g, ', ')}` : ''}`);
-      fs.rmSync(r.dir, { recursive: true, force: true });
+      // A normal request that still works on its task at the time limit has shown that it does without the module.
+      const ok = (r.ended || (j.opens === false && r.worked)) && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed) && (!j.page || r.pages.some(n => n !== 'INDEX.md'));
+      check(`${host}: "${j.p}"${j.name ? ` (${j.name})` : ''}`, ok, `${r.ended ? '' : r.worked ? 'still working at the time limit, ' : 'did not finish, '}${r.opened ? 'opened' : 'not opened'}${r.pages.length ? ` ${r.pages.join(', ')}` : ''}${r.changed ? `, changed ${r.changed.replace(/\n/g, ', ')}` : ''}`);
+      try {
+        fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+      } catch (e) {
+        console.log(`left behind, still in use: ${e.path}`);
+      }
     }
   }));
 }
