@@ -1,5 +1,21 @@
 # Skill structure migration
 
+## Forty-second follow-up: lighting recipes
+
+- 2.24.0: new category `knowledge/lighting-recipes/` (an index and 20 pages) for requests such as "light this tavern",
+  "make it a moonlit forest" or "my shadows look wrong": places, hours, weather, firelight, night cities, 2D moods,
+  characters, boss fights, moving light, light patterns, and one heading per light or shadow fault. Every code block and
+  every variant with numbers was rendered in 6000.7.1f1 and looked at:
+  [what was rendered and what was not](research/lighting-recipes/README.md).
+- New: `templates/LightLook.cs` lights a scene in a few lines and saves a picture before and after,
+  `templates/LightMotion.cs` flickers, pulses, flashes and turns a light, `templates/DayNight.cs` is a clock for sun,
+  moon, sky, fog and street lamps. `LightLook.Bounce` bakes the light that walls throw back, with probes and a reflection.
+- Lamp values follow one formula, taken from the falloff in URP's source: intensity = brightness x distance² / 0.879,
+  range = 2 x distance. It is in `lighting-recipes/lamp-brightness.md`.
+- Corrected: `2d/2d-animation-lights.md` said that 2D lights light every 3D mesh. They light only meshes with the shader
+  Mesh2D-Lit-Default; the 2D Renderer draws URP Lit without light.
+- Cost and limits stay in `lighting/`, color grading and screen effects in `post-processing-recipes/`; the pages link there.
+
 ## Forty-first follow-up: lighting and shadow performance
 
 - 2.23.0: 14 new topics in `lighting/` for Unity 6.7 / URP 17.7: rendering paths, many lights, the shadow atlas, casters,

@@ -1,6 +1,6 @@
 # Lighting
 
-Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md). 2D lights: [2D](../2d/2d-lights-profiling.md).
+Lighting, GI, shadows and reflection cost. Open only the topics that match the task. Setup how-to: [authoring](../authoring/INDEX.md); scenes that look good: [recipes](../lighting-recipes/INDEX.md). 2D lights: [2D](../2d/2d-lights-profiling.md).
 
 - [**Slow lights or shadows: start here**](lighting-profiling.md)
 
