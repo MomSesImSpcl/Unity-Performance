@@ -47,7 +47,16 @@ Remote delivery is worth it for protection when content must appear at a date or
 - FMOD can load encrypted banks with a key set in its settings. The key is in the game.
 - Keys per player from a server: store them with Android Keystore, the Apple keychain or Windows DPAPI. These protect against other programs and users, not against the player.
 
-Measured cost of checking and decrypting bundles: [benchmarks](../../research/game-protection/benchmarks/README.md).
+**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md)):
+
+| Way | IL2CPP | CoreCLR | Additional peak memory |
+| :--- | ---: | ---: | ---: |
+| `LoadFromFile` | 30 ms | 34 ms | 34 to 38 MiB |
+| with CRC check | 156 ms | 166 ms | 43 to 47 MiB |
+| SHA-256 of the file first | 596 ms | 333 ms | 34 to 46 MiB |
+| AES in managed code, then `LoadFromMemory` | 1084 ms | 180 ms | 246 to 351 MiB |
+
+So check a downloaded bundle **once after the download**, not at each load, and keep managed AES under IL2CPP away from everything a player waits for. For large content use small bundles or a native library, and measure on the weakest target device.
 
 ## Before you choose
 

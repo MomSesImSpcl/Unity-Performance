@@ -41,7 +41,22 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 
 **Method:** one bundle with eight 2048 x 2048 noise textures, one case per process, several processes per case, median reported: load from file; load from file with CRC; read into memory and load; hash the file, then load from file; read, decrypt with AES-CBC, load from memory. Time to the open bundle and to all loaded assets; peak of committed memory. The file cache is warm.
 
-**Result:** pending.
+**Result** (Core i7-5930K, SSD, warm file cache, `-batchmode -nographics`, so without upload to the graphics card; stripping High for IL2CPP, Minimal for CoreCLR; bundle of 42.7 MiB, 8 textures; 15 rounds, one process per case and round, mixed order; processor load before the start 8 %). Median, with minimum and maximum:
+
+| Case | IL2CPP: all loaded, ms | CoreCLR: all loaded, ms | IL2CPP: peak memory, MiB more | CoreCLR: peak memory, MiB more |
+| :--- | ---: | ---: | ---: | ---: |
+| `LoadFromFile` | 30 (28 to 43) | 34 (32 to 39) | 38 | 34 |
+| `LoadFromFile` with CRC | 156 (152 to 173) | 166 (156 to 202) | 43 | 47 |
+| SHA-256 of the file, then `LoadFromFile` | 596 (526 to 1011) | 333 (296 to 422) | 46 | 34 |
+| Read all bytes, `LoadFromMemory` | 108 (91 to 121) | 118 (94 to 136) | 162 | 176 |
+| Read all bytes, AES-CBC, `LoadFromMemory` | 1084 (1006 to 1587) | 180 (171 to 245) | 246 | 351 |
+
+- The CRC check reads the whole bundle first: about 0.13 s more for this size, with nearly the same memory.
+- `System.Security.Cryptography` is much slower under IL2CPP than under CoreCLR: AES about 1 s against 0.06 s on top of the load from memory, SHA-256 about 0.57 s against 0.30 s on top of the load from file.
+- Loading from memory costs a copy of the bundle. Decrypting needs a second one for the encrypted bytes: 6 to 10 times the additional peak memory of `LoadFromFile`.
+- Noise textures do not compress, so a real bundle of the same size on disk holds more content. Only one size, one desktop processor and one library were measured. AES-GCM, streams, phones and a cold cache were not.
+- 15 rounds is the upper limit of the script: the last five rounds still differed by more than 5 % in at least one case.
+
 
 ## Repeat tests 1 and 2
 
