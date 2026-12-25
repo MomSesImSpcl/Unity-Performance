@@ -73,9 +73,7 @@ for (const cat of fs.readdirSync(K).filter(d => fs.statSync(path.join(K, d)).isD
 }
 // The top index grows with every category, so it gets more room than a category index (owner decision).
 budget(path.join(K, 'INDEX.md'), 3072);
-// The core rules carry their verified conditions in short form, so they get 4300 B: shortening a rule can drop
-// the half that matters.
-budget(path.join('rules', 'unity-csharp-core.md'), 4300);
+// The core rules have no budget: shortening a rule to fit can drop the half that matters (owner decision).
 
 // Local links resolve.
 /** Every Markdown doc whose links are checked and whose lines count as present. */

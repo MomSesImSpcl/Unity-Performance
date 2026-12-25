@@ -11,8 +11,8 @@
   use them. It also leads searches for projectiles, area damage and status effects to the C# rules; before, some of them
   showed no C# topic among the first hits, only content topics such as particles and shaders.
 - Core rules: on hot paths they win over "write less code"; elsewhere the shortest clear code that keeps them is preferred.
-- The budget of `rules/unity-csharp-core.md` rises from 3900 to 4300 B for these two rules: nothing was shortened to make
-  room. In a trial with shortened rules, half of the job rule was lost and its solutions were slower.
+- `rules/unity-csharp-core.md` no longer has a size budget (decided by the project owner). In a trial with shortened
+  rules, half of the job rule was lost and its solutions were slower.
 
 ## Forty-third follow-up: shadows of lamps that never move
 
