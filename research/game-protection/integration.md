@@ -156,12 +156,11 @@ General security work (checks of remote calls, inventory, economy, save validati
 
 When both exist, general rules must not link into this module: a link would lead normal work here. The other direction is fine.
 
-## 10. Decisions and open question
+## 10. Decisions
 
 Decided by the maintainer on 2026-12-26:
 
 - The skill's description stays visible in every session.
 - The version bump and the texts of steps 5, 6 and 8 are accepted as proposed.
 - The module stays in this plugin.
-
-Open: **A safety classifier stops the comparison of obfuscation products** in Claude Code with Sonnet 5.6 (two of two runs, see [activation tests](README.md)). Codex answers it. The pages were not reworded for it. Should this be watched, or reported to the vendor as a possible false alarm?
+- A safety classifier stops the comparison of obfuscation products in Claude Code with Sonnet 5.6 (two of two runs, see [activation tests](README.md)). The maintainer sees it as a false alarm and reports it to the vendor. The pages stay as they are.
