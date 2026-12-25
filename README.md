@@ -22,23 +22,25 @@ and a warning when the project is on a Unity version the rules do not target.
 
 ## Changes from the original
 
-- **Small topic files behind a two-level index.** The knowledge is split into
-  704 topic files (median 3.04 KB), one technique or rule each, under
-  `knowledge/`. Claude reads a short top index, opens one category index, then
-  only the matching topics, instead of whole 5–16 KB reference files. See
-  [Layout](#layout).
-- **Automatic write-time checks.** A `PostToolUse` hook checks every `.cs` edit
-  against a 3.9 KB core rulebook. Without a hook, Claude loaded `code-standards`
+- **C# rules grouped by what you write.** At session start Claude gets a table
+  "You write X, read Y": one page for a loop, one for a new class, one for things
+  that spawn, and so on. The page holds the rules most code of that kind needs and
+  names detail pages with the case each is for. Measurements that only prove a rule
+  stand apart in `numbers/`. See [Layout](#layout).
+- **Everything else behind a two-level index.** Rendering, shaders, effects,
+  platforms and packages: Claude reads a short top index, opens one category index,
+  then only the matching topics. TOPICCOUNT topic files in all.
+- **Automatic write-time checks.** The core rulebook is in context from the start, and a `PostToolUse` hook checks every `.cs` edit
+  against a 4.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot code written fast from the start.** For per-frame code, the rules and
-  the hook have Claude work through the optimization ladder while writing
+  the pages have Claude work through the optimization ladder while writing
   (algorithm, allocation, data layout, compiler, Burst/SIMD) and apply every
   layer that fits, suggesting packages or plugins that would help and adding one only after you say yes. Profiling, a
   `unity-performance` pass and a `csharp-zero-gc` plan stay on request; Claude
   only suggests them.
 - **Write-time core rules.** `rules/unity-csharp-core.md` condenses the C#/Unity
-  hard rules needed while writing code; the full wording lives in the
-  `csharp-rules` topics.
+  hard rules needed while writing code; the full wording lives in `knowledge/coding/`.
 - **Workflows on request only.** Full reviews, zero-GC plans, diagnosis and
   device acceptance live in `knowledge/workflows/` and load only when that
   workflow is asked for. All technical rules are preserved and checked by
@@ -85,11 +87,12 @@ and what was not: [research notes](research/shader-authoring/README.md).
 
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
-rules/unity-csharp-core.md       core C# write rules, for every .cs edit (3.7 KB)
-knowledge/INDEX.md               top index: 19 categories + 13 optional, one line each (under 3 KB)
+rules/unity-csharp-core.md       core C# write rules, in every Unity session and for every .cs edit (4.4 KB)
+knowledge/INDEX.md               top index: 8 categories + 13 optional, one line each
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
 knowledge/<category>/<topic>.md  one technique or rule (median 3.04 KB)
-knowledge/coding/                rules grouped by what you write; an entry page per activity links its detail pages
+knowledge/coding/INDEX.md        table "You write X, read Y"; Claude gets it at the start of every session in a Unity project
+knowledge/coding/                C# rules grouped by what you write; an entry page per activity links its detail pages
 numbers/                         measurements behind the rules, linked from them, not searched
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
@@ -104,6 +107,7 @@ knowledge/shader-techniques/     building blocks: noise, masks, distortion, ligh
 knowledge/shader-recipes/        50 effects by everyday name
 knowledge/guides/                step-by-step project guides, on request only
 knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
+AGENTS.md                        how to extend this repository (projects that use the plugin never load it)
 templates/package-overrides.md   template for a project's own package choices
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
@@ -211,11 +215,11 @@ explicitly:
 /unity-perf:unity-authoring
 ```
 
-### Always-on write-time rules (recommended)
+### Core rules without the plugin (optional)
 
-Skills load only when Claude decides they apply, and the `.cs` hook fires only after
-the first `.cs` edit (the session-start hook covers only the helper search). To have the core rules in context before Claude writes
-C# in a Unity project, copy them into that project's rules folder. Their
+With the plugin installed, the session-start hook already gives Claude the core rules
+and the table of pages in every Unity project; you need no copy. For a project whose
+people work without the plugin, copy the rules into the project's rules folder. Their
 `paths: ["**/*.cs"]` frontmatter makes Claude Code load them automatically for
 `.cs` files, and only then:
 
@@ -288,7 +292,7 @@ package-first development:
 
   The legacy `promotion.enabled` still works: `true` means `contributor`,
   `false` means `disabled`; `mode` wins when both are set. The full rule:
-  [reuse and extension methods](knowledge/design/reuse-and-extensions.md).
+  [reuse and extension methods](knowledge/coding/reuse.md).
 - `promotion.package` and `promotion.repo`: the package name and its Git
   repository. Use your own; if either is missing, Claude asks instead of guessing.
 
@@ -379,15 +383,14 @@ Claude often writes simple Unity scripts without loading `code-standards`, howev
 the description is worded. So the plugin ships a `PostToolUse` hook
 (`hooks/hooks.json`, `hooks/cs-review.cjs`): after Claude writes or edits a `.cs`
 file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
-including the documentation rules. For code that runs per frame or often, it
-also has Claude work through the optimization ladder (L0–L4; L5 unsafe only as
-its topic allows) and apply every layer that fits, opening only the matching
-topics. It suggests packages or plugins that would help (adding one only after you say yes) and runs no profiling,
-benchmark or review unless asked; it suggests (not starts) a full
-`unity-performance` pass or `csharp-zero-gc` plan when one looks worthwhile.
+including the documentation rules, and to read the matching page of the table
+"While you write C#" if it wrote the code without it. The rules and the table are
+already in context: the session-start hook adds them in every Unity project. The
+`.cs` hook suggests packages that would help (adding one only after you say yes)
+and runs no profiling, benchmark or review unless asked.
 When package-first development is on (see [Project
 settings](#project-settings-optional)), the message also names the package and the
-steps for its mode. The full message (about 2.6 KB) goes out on the
+steps for its mode. The full message (about 0.8 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
 Other files are ignored. It needs `node` on `PATH`. Codex does
@@ -397,7 +400,7 @@ A second hook (`hooks/doc-review.cjs`) covers source files in other languages
 (JavaScript and TypeScript, `.jslib`, Python, C and C++, Go, Java, Kotlin, Lua,
 PowerShell, shell scripts and shaders): after an edit, it tells Claude to
 document the change to the same standard as C#, in the language's own doc
-comment format (`knowledge/design/documentation-all-languages.md`). Generated
+comment format (`knowledge/coding/other-languages-style.md`). Generated
 files under `dist/` or `node_modules/` and `.min.js` files are skipped. Same
 once-per-session full message and later one-line reminder.
 
@@ -443,8 +446,10 @@ one, so the same skill set can be loaded by Codex-compatible hosts.
 
 ## Development
 
+How to add or change knowledge, and what the repository is for: [AGENTS.md](AGENTS.md).
+
 Check skill metadata, the two-level index (every topic listed in its category
-index, every category in the top index), local links, content
+index; in `coding/` on its entry page, every category in the top index), local links, content
 preservation, manifest JSON and the hook from the repository root:
 
 ```bash

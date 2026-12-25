@@ -32,5 +32,5 @@ void Place(DecalProjector d, RaycastHit hit) {
 - `renderer.material` makes a hidden copy for that renderer on first access: the copy must be `Destroy`ed with its owner, and the object stops sharing edits.
 - `renderer.sharedMaterial` edits the asset: every user changes, and in the Editor the change is saved.
 - Many objects, same new look: create one `new Material(baseMat)` (or a variant asset) and assign it to all.
-- Per-object values on few objects: `MaterialPropertyBlock`; renderers using one fall out of the SRP Batcher, so for many objects prefer a few shared materials.
+- Per-object values: `MaterialPropertyBlock` only in the Built-in RP or for explicit instancing. In URP and HDRP a renderer that uses one falls out of the SRP Batcher and the GPU Resident Drawer: use Material Variants or a few shared materials ([values that change at run time](../coding/unity-api-calls.md#animator-parameters-shader-properties-and-materials)).
 - Set values through cached `Shader.PropertyToID` IDs; keyword toggles at runtime need Multi Compile or the variant may be stripped ([Shader Graph basics](shaders-shader-graph.md)).

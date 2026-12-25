@@ -3,10 +3,19 @@
 ## Forty-fifth follow-up: rules grouped by what you write
 
 - 2.27.0: pages that are used together while writing code now stand together in `knowledge/coding/`. An entry page per
-  activity holds the rules most code of that kind needs and links detail pages with the case each is for. First group:
-  heavy calculations (Burst, jobs, SIMD), 21 pages became 12. The rules moved word for word where possible. Every
+  activity holds the rules most code of that kind needs and links detail pages with the case each is for. All C# pages
+  moved: 215 pages in 12 folders became 122 in one. The rules moved word for word where possible. Every
   sentence of the old pages is either in the new ones, reworded with the same conditions, or dropped as repetition,
   background or test setup.
+- The session-start hook puts the table of entry pages (`knowledge/coding/INDEX.md`) and the core rules into the context
+  of every Unity session, so they shape the first draft. The `.cs` hook became shorter: it names the table and the core
+  rules instead of the optimization ladder and the old folders.
+- Structure and architecture have rows of their own in the table (new classes, systems, static state, ScriptableObjects),
+  so they are read while writing, like the speed rules.
+- A second reader compared every group with the old pages. Rules that were wrong or too broad in the old pages and are
+  corrected now: `SetActive` does not run `Awake` again, a kinematic body moves with `Rigidbody.Move`, jobs cannot make
+  structural changes, `Allocator.TempJob` can be slower than `Persistent`, `in` pays from other sizes on Mono and IL2CPP.
+- `AGENTS.md` says what the repository is for and how to extend it.
 - New folder `numbers/`: measurements behind the rules, linked from the rule they support. It is outside the search
   folders, so searches return rules first.
 - No page, section or rule file has a size limit. The validator only prints sections over 3.5 KB as a hint to add a heading.
@@ -16,18 +25,119 @@
 
   | Old page | New page |
   | --- | --- |
-  | `jobs-burst-dots/job-system.md`, `jobs-burst-dots/job-scheduling.md`, `span-simd-concurrency/burst-autovec.md` | `coding/burst-jobs.md` |
-  | `jobs-burst-dots/job-rules-and-scaling.md` | `coding/jobs-scheduling.md` |
-  | `jobs-burst-dots/job-transforms.md`, `jobs-burst-dots/batch-job-apis.md` | `coding/jobs-engine-apis.md` |
-  | `jobs-burst-dots/native-containers.md` | `coding/jobs-containers.md` |
-  | `jobs-burst-dots/main-thread-scheduling.md` | `coding/main-thread-slicing.md` |
+  | `zero-gc/analyzer-severity.md` | `coding/allocation-analyzers.md` |
+  | `memory-layout/layout-verification.md`, `zero-gc/ci-allocation-assertions.md`, `zero-gc/ci-allocation-validity.md` | `coding/allocation-checks.md` |
+  | `memory-layout/soa-when-it-pays.md` | `coding/aos-soa.md` |
+  | `gc-allocation/coroutines-async.md`, `span-simd-concurrency/async-method-costs.md`, `span-simd-concurrency/concurrency-async.md`, `unity-api/antipatterns-b18-b20.md` | `coding/async-threads.md` |
+  | `compiler-runtime/bit-operations.md` | `coding/bit-operations.md` |
+  | `memory-layout/copy-clear-fill.md` | `coding/block-copies.md` |
+  | `compiler-runtime/branch-layout.md`, `compiler-runtime/branch-optimization.md` | `coding/branches.md` |
+  | `zero-gc/three-tier-buffers.md` | `coding/buffers.md` |
+  | `compiler-runtime/aot-prohibitions.md`, `compiler-runtime/il2cpp-generics-limits.md` | `coding/build-runtime.md` |
+  | `compiler-runtime/il2cpp-compile-time.md`, `compiler-runtime/managed-stripping.md` | `coding/build-settings.md` |
+  | `jobs-burst-dots/burst-build-settings.md` | `coding/burst-build-settings.md` |
   | `jobs-burst-dots/burst.md`, `jobs-burst-dots/burst-hpc-subset.md` | `coding/burst-compiler.md` |
-  | `jobs-burst-dots/burst-aliasing.md` | `coding/burst-vectorize.md` |
-  | `jobs-burst-dots/burst-math.md`, `jobs-burst-dots/burst-math-porting.md` | `coding/burst-math.md` |
-  | `jobs-burst-dots/vectorization-diagnostics.md` | `coding/vectorization-diagnostics.md` |
   | `span-simd-concurrency/burst-intrinsics.md`, `span-simd-concurrency/simd-intrinsics.md` | `coding/burst-intrinsics.md` |
-  | `span-simd-concurrency/simd.md`, `span-simd-concurrency/simd-loops.md`, `span-simd-concurrency/simd-patterns.md` | `coding/managed-simd.md` |
+  | `jobs-burst-dots/job-scheduling.md`, `jobs-burst-dots/job-system.md`, `span-simd-concurrency/burst-autovec.md` | `coding/burst-jobs.md` |
+  | `jobs-burst-dots/burst-math.md`, `jobs-burst-dots/burst-math-porting.md` | `coding/burst-math.md` |
+  | `jobs-burst-dots/burst-targets.md` | `coding/burst-targets.md` |
+  | `jobs-burst-dots/burst-aliasing.md` | `coding/burst-vectorize.md` |
+  | `zero-gc/serialization-packets.md` | `coding/bytes-files.md` |
+  | `memory-layout/advanced-allocation.md` | `coding/collection-pools.md` |
+  | `physics/physics-collider-choice.md`, `physics/physics-colliders-2d.md` | `coding/colliders.md` |
+  | `compiler-runtime/coreclr-player.md`, `compiler-runtime/coreclr-player-costs.md` | `coding/coreclr-player.md` |
+  | `algorithms/cache-friendly-layout.md`, `algorithms/space-discipline.md`, `csharp-rules/write-data-types.md`, `memory-layout/aos-to-soa.md`, `memory-layout/data-oriented-pipeline.md`, `memory-layout/hotpath-structure.md`, `memory-layout/oop-costs.md` | `coding/data-layout.md` |
+  | `zero-gc/library-selection-costs.md`, `zero-gc/library-selection-more-costs.md` | `coding/data-libraries.md` |
+  | `gc-allocation/closures-delegates.md` | `coding/delegates.md` |
+  | `zero-gc/library-selection-di.md` | `coding/dependency-injection.md` |
+  | `design/patterns-architecture.md`, `design/patterns-collaboration.md` | `coding/design-patterns.md` |
+  | `span-simd-concurrency/division-cost.md` | `coding/division.md` |
+  | `jobs-burst-dots/ecs-chunk-design.md` | `coding/ecs-chunks.md` |
+  | `jobs-burst-dots/dots-2022-lts-ecosystem.md`, `jobs-burst-dots/ecs-library-choice.md` | `coding/ecs-ecosystem.md` |
+  | `jobs-burst-dots/ecs-baking.md`, `jobs-burst-dots/ecs-bulk-changes.md`, `jobs-burst-dots/ecs-dots.md`, `jobs-burst-dots/ecs-events.md`, `jobs-burst-dots/ecs-systems.md` | `coding/ecs.md` |
+  | `csharp-rules/enum-text.md` | `coding/enum-text.md` |
   | `memory-layout/false-sharing.md`, `memory-layout/false-sharing-statics.md` | `coding/false-sharing.md` |
+  | `span-simd-concurrency/float-text.md` | `coding/float-text.md` |
+  | `unity-api/time-delta-handling.md` | `coding/frame-time.md` |
+  | `compiler-runtime/function-pointers.md` | `coding/function-pointers.md` |
+  | `csharp-rules/write-zero-alloc-pools-boxing-logging.md`, `csharp-rules/write-zero-alloc-strings-closures-buffers.md`, `gc-allocation/boxing.md`, `gc-allocation/enumerator-boxing-coverage.md`, `gc-allocation/extension-methods-hot-paths.md`, `gc-allocation/managed-allocation-checklist.md` | `coding/garbage.md` |
+  | `gc-allocation/gc-modes-heap-behavior.md`, `memory-layout/heap-regions.md` | `coding/gc-modes.md` |
+  | `gc-allocation/gc-strategy.md`, `gc-allocation/incremental-gc-costs.md` | `coding/gc-strategy.md` |
+  | `gc-allocation/gchandle-weak-lookups.md` | `coding/gchandle.md` |
+  | `algorithms/content-hashing.md` | `coding/hashing.md` |
+  | `compiler-runtime/il2cpp-check-stripping.md` | `coding/il2cpp-checks.md` |
+  | `compiler-runtime/il2cpp-generic-virtual-depth.md` | `coding/il2cpp-generics.md` |
+  | `zero-gc/library-selection-more-io-costs.md` | `coding/io-libraries.md` |
+  | `jobs-burst-dots/native-containers.md` | `coding/jobs-containers.md` |
+  | `jobs-burst-dots/batch-job-apis.md`, `jobs-burst-dots/job-transforms.md` | `coding/jobs-engine-apis.md` |
+  | `jobs-burst-dots/job-rules-and-scaling.md` | `coding/jobs-scheduling.md` |
+  | `zero-gc/library-adoption.md`, `zero-gc/library-combinations.md`, `zero-gc/library-selection.md`, `zero-gc/library-selection-more.md` | `coding/libraries.md` |
+  | `zero-gc/library-selection-adoption.md` | `coding/library-licenses.md` |
+  | `csharp-rules/write-lifecycle.md`, `unity-api/antipatterns-b21-b22.md` | `coding/lifecycle.md` |
+  | `gc-allocation/linq-iterators.md` | `coding/linq-foreach.md` |
+  | `ui/localization.md` | `coding/localization.md` |
+  | `unity-api/code-hygiene-logging-async.md` | `coding/logging.md` |
+  | `algorithms/collection-internals.md`, `algorithms/collection-lookup-costs.md`, `algorithms/container-costs.md`, `algorithms/data-structure-costs.md`, `algorithms/data-structure-selection.md`, `zero-gc/frame-data-structures.md` | `coding/lookups.md` |
+  | `algorithms/antipatterns-a1-a6.md`, `algorithms/antipatterns-a7-a12.md`, `algorithms/collection-iteration.md`, `algorithms/complexity-discipline.md`, `csharp-rules/write-algorithms.md` | `coding/loops.md` |
+  | `jobs-burst-dots/main-thread-scheduling.md` | `coding/main-thread-slicing.md` |
+  | `compiler-runtime/bounds-check-elimination.md`, `compiler-runtime/loop-transforms.md`, `compiler-runtime/vector3-operators.md` | `coding/managed-loops.md` |
+  | `span-simd-concurrency/simd.md`, `span-simd-concurrency/simd-loops.md`, `span-simd-concurrency/simd-patterns.md` | `coding/managed-simd.md` |
+  | `unity-api/many-object-gameplay.md` | `coding/many-object-gameplay.md` |
+  | `memory-layout/random-access.md` | `coding/memory-access.md` |
+  | `memory-layout/cost-model.md` | `coding/memory-cost.md` |
+  | `compiler-runtime/devirtualization.md`, `compiler-runtime/inlining.md`, `compiler-runtime/inlining-mono-il2cpp.md` | `coding/method-calls.md` |
+  | `design/naming-rulings.md` | `coding/naming.md` |
+  | `compiler-runtime/function-pointers-interop.md` | `coding/native-plugins.md` |
+  | `unity-api/navmesh.md` | `coding/navmesh.md` |
+  | `csharp-rules/csharp-language-rules.md`, `csharp-rules/documentation.md`, `csharp-rules/five-goals.md`, `csharp-rules/universal-hard-rules-1-7.md`, `csharp-rules/universal-hard-rules-8-11.md`, `csharp-rules/write-scope.md`, `design/casing.md`, `design/cohesion.md`, `design/semantic-naming.md`, `design/style-clauses.md` | `coding/new-class.md` |
+  | `compiler-runtime/optimization-ladder.md` | `coding/optimization-ladder.md` |
+  | `design/documentation-all-languages.md` | `coding/other-languages-style.md` |
+  | `physics/physics-2d-bodies.md` | `coding/physics-2d.md` |
+  | `physics/physics-contacts-moves.md` | `coding/physics-contacts.md` |
+  | `physics/physics-core-2d.md` | `coding/physics-core-2d.md` |
+  | `physics/physics-stepping-diagnosis.md` | `coding/physics-settings.md` |
+  | `physics/physics.md`, `physics/physics-rigidbody-modes.md` | `coding/physics.md` |
+  | `csharp-rules/naming-namespaces-events.md`, `csharp-rules/precedence-and-applicability.md`, `csharp-rules/style-formatting-declarations.md` | `coding/project-conventions.md` |
+  | `algorithms/weighted-random-picks.md` | `coding/random-picks.md` |
+  | `design/clean-code-habits.md`, `design/decoupling-moves.md` | `coding/refactoring.md` |
+  | `design/reuse-and-extensions.md` | `coding/reuse.md` |
+  | `design/coupling-review-checklist.md`, `design/design-anti-patterns.md`, `ui/ui-acceptance-checklist.md`, `zero-gc/pr-checklist.md` | `coding/review.md` |
+  | `compiler-runtime/runtime-compatibility.md`, `compiler-runtime/unity-baseline.md` | `coding/runtime-compatibility.md` |
+  | `unity-api/scenes-lifetime.md` | `coding/scenes.md` |
+  | `design/scriptableobjects.md`, `design/scriptableobjects-patterns.md`, `design/scriptableobjects-runtime.md` | `coding/scriptableobjects.md` |
+  | `unity-api/serialization.md`, `unity-api/serialization-loading.md` | `coding/serialized-fields.md` |
+  | `zero-gc/serialization-packets-libraries.md` | `coding/serializers.md` |
+  | `span-simd-concurrency/span-family.md` | `coding/spans.md` |
+  | `design/patterns-creation.md`, `gc-allocation/pooling.md`, `zero-gc/pool-family.md` | `coding/spawning.md` |
+  | `design/patterns-state-command.md` | `coding/state-machines.md` |
+  | `csharp-rules/static-init-players.md`, `csharp-rules/static-reset-no-domain-reload.md`, `unity-api/antipatterns-b23-b24.md` | `coding/static-state.md` |
+  | `memory-layout/struct-passing-copies.md`, `memory-layout/struct-returns.md` | `coding/struct-copies.md` |
+  | `memory-layout/struct-layout.md` | `coding/struct-layout.md` |
+  | `design/coupling.md`, `design/module-communication.md`, `design/patterns-branching.md`, `design/solid.md` | `coding/systems.md` |
+  | `span-simd-concurrency/string-parsing.md` | `coding/text-parsing.md` |
+  | `gc-allocation/strings.md`, `zero-gc/string-system.md` | `coding/text.md` |
+  | `ui/textmeshpro.md` | `coding/textmeshpro.md` |
+  | `span-simd-concurrency/concurrency-async-costs.md`, `span-simd-concurrency/concurrency-locks.md`, `span-simd-concurrency/concurrency-memory-model.md` | `coding/thread-sync.md` |
+  | `design/patterns-dirty-flag.md`, `gc-allocation/coroutine-cost-lifetime.md`, `unity-api/event-function-cost.md`, `unity-api/update-architecture.md`, `zero-gc/allocation-free-events.md`, `zero-gc/event-costs.md` | `coding/timers-events.md` |
+  | `algorithms/triangulation.md` | `coding/triangulation.md` |
+  | `zero-gc/library-selection-tweens.md` | `coding/tweens.md` |
+  | `ui/ui-gpu-cost.md`, `ui/ui-masks.md` | `coding/ugui-effects.md` |
+  | `ui/raycasts-scroll-lists.md` | `coding/ugui-lists.md` |
+  | `ui/canvas-splitting.md`, `ui/rebuild-triggers.md` | `coding/ugui.md` |
+  | `ui/ui-toolkit-binding.md`, `ui/ui-toolkit-binding-cost.md` | `coding/ui-toolkit-binding.md` |
+  | `ui/ui-toolkit-custom-controls.md` | `coding/ui-toolkit-controls.md` |
+  | `ui/ui-toolkit-filters-materials.md` | `coding/ui-toolkit-effects.md` |
+  | `ui/ui-toolkit-hiding-pooling.md`, `ui/ui-toolkit-lists-picking.md` | `coding/ui-toolkit-lists.md` |
+  | `ui/ui-toolkit-runtime-atlas-profiling.md` | `coding/ui-toolkit-rendering.md` |
+  | `ui/ui-toolkit-styling.md` | `coding/ui-toolkit-styling.md` |
+  | `ui/ui-toolkit-text-localization.md` | `coding/ui-toolkit-text.md` |
+  | `ui/ui-toolkit.md` | `coding/ui-toolkit.md` |
+  | `gc-allocation/unity-api-allocations.md` | `coding/unity-api-allocations.md` |
+  | `csharp-rules/write-unity-api.md`, `unity-api/antipatterns-b1-b9.md`, `unity-api/antipatterns-b10-b17.md`, `unity-api/code-hygiene.md` | `coding/unity-api-calls.md` |
+  | `compiler-runtime/unsafe.md`, `compiler-runtime/unsafe-read-only-data.md` | `coding/unsafe.md` |
+  | `jobs-burst-dots/vectorization-diagnostics.md` | `coding/vectorization-diagnostics.md` |
+  | `csharp-rules/xml-doc-tags.md` | `coding/xml-docs.md` |
+  | `zero-gc/commitment-tiers.md`, `zero-gc/mopping-up-spikes.md`, `zero-gc/runtime-water-level.md` | `coding/zero-gc-tiers.md` |
 
 ## Forty-fourth follow-up: gaps found by timing agents' solutions
 

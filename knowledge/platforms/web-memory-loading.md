@@ -1,6 +1,6 @@
 ## Web: memory, GC, loading, caching [Web]
 
-Open when a Unity Web build crashes on memory, loads slowly or stutters. Settings and budgets: [Web](web.md). Allocation rules: [gc-allocation](../gc-allocation/INDEX.md).
+Open when a Unity Web build crashes on memory, loads slowly or stutters. Settings and budgets: [Web](web.md). Allocation rules: [garbage](../coding/garbage.md).
 
 ### Memory
 - The Unity heap is one contiguous block that grows up to **Maximum Memory Size** (2048 MB by default and recommended, at most 16384 MB; Firefox and Chrome have known bugs above 2048 MB). Growth can crash the app if the browser finds no contiguous block, so keep the heap small and measure with the Profiler.

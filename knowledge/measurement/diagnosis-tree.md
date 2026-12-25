@@ -7,7 +7,7 @@ Low FPS / stutter → check the Profiler Timeline first: what is the main thread
 ├─ Gfx.WaitForPresent dominates + render thread in Gfx.PresentFrame / <API>.WaitForLastPresent → GPU bound → engine-layer dimension ([GPU load](../rendering-engine/gpu-load.md) as fallback); render thread busy in Camera.Render instead → render-thread bound (too many cameras, poor culling)
 ├─ Render thread waits in Gfx.WaitForCommands → main-thread bound → look at the main thread's own work
 ├─ WaitForJobGroupID dominates → job sync point → schedule earlier / complete later, Burst, parallelize ([CPU-bound vs GPU-bound](cpu-vs-gpu-bound.md))
-├─ User scripts dominate → CPU logic bound → algorithm dimension + hot-path dimension ([algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) as fallback)
+├─ User scripts dominate → CPU logic bound → algorithm dimension + hot-path dimension ([loops](../coding/loops.md), [lookups](../coding/lookups.md) and [garbage](../coding/garbage.md) as fallback)
 ├─ CanvasUpdate.Layout/PostLayout, Graphic.OnPopulateMesh or UGUI.Rendering.UpdateBatches dominates → UI rebuild → UI dimension ([rebuild trigger inventory](../ui/rebuild-triggers.md) as fallback)
 └─ Physics.Processing dominates → physics configuration
 Periodic spikes → check GC.Collect first (incremental GC, on by default, spreads a collection over several frames) → sort by GC Alloc to find the allocation source; other periodic causes: FixedUpdate catch-up, asset loads, shader compilation, UnloadUnusedAssets
