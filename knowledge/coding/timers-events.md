@@ -82,6 +82,7 @@ When thousands of MonoBehaviours each have their own Update, the engine→manage
 - **Commands that need ordering or interceptors**: VitalRouter 2.8.0 (MIT) is a command router, not a faster event bus: on IL2CPP a publish was slower than R3's at 0-10 subscribers and faster only at 100. One interceptor, `Sequential` or `Drop` ordering allocates 24-32 B per publish, `Switch` 280-612 B.
 - **Event queue**: when one event would make many objects react at once (a thousand sounds), queue the events and play them back over time or drop the surplus (e.g. a cap on concurrent sounds) with a command buffer.
 - **Logic/presentation split**: game logic writes facts into a buffer, queue or bus that the presentation layer reads; one bus per purpose (audio, VFX, UI), never one bus for everything.
+- **A listener that throws stops every listener after it**, and the rest of the method that raised the event. So change your own state completely before you raise. For a bus shared by unrelated systems, keep the listeners in a list and call each inside `try`/`catch` with `Debug.LogException`; not for events that run per frame.
 - **An event says what happened** (`UnitDied`), it is not an order: [module communication](systems.md#direct-call-event-or-mediator).
 
 ### Subscribe and unsubscribe

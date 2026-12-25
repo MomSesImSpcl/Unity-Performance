@@ -20,7 +20,7 @@ Data-oriented layout (SoA + contiguous archetype chunks) + fully Job-ified + Bur
 
 There is no rule of thumb between a thousand and tens of thousands of entities: weigh the points above.
 
-Retrofit cost: Burst jobs with Collections and Mathematics need no entities and retrofit cheaply into a GameObject codebase; retrofitting GameObject code to Entities is usually an invasive rewrite, so decide on entities early.
+Retrofit cost: Burst jobs with Collections and Mathematics need no entities and retrofit cheaply into a GameObject codebase; retrofitting GameObject code to Entities is usually an invasive rewrite, so decide on entities early. Loading is part of the decision: Entities has its own content management (weak references, content archives), separate from Addressables.
 
 ### Hybrid mode: GameObjects plus Burst jobs
 

@@ -8,7 +8,7 @@ Read this whole page before you write the code. It applies to everything that is
 - **Hard rules for every pool**, each learned the hard way: warm it up during loading, set a cap, clear references on return, count leaks, and reset static pools when domain reload is off. Details below.
 - **What a pool costs**: pooled objects stay resident in memory and can carry stale state into their next use; pools must have a cap and leak detection. The object pool is the recommended default for high-frequency creation and destruction (bullets, effects, messages, request contexts) in game clients and high-QPS servers.
 - **A large batch at once** (a wave, a filled list, a warm-up): instantiating it synchronously freezes the main thread ([BigJank](../workflows/device-acceptance.md)). Use `InstantiateAsync` (2022.3.20+) and limit its main-thread work per frame with `AsyncInstantiateOperation.SetIntegrationTimeMS()`: [example](../rendering-engine/startup-scene-transitions.md). `Awake` and `OnEnable` still run on the main thread, so heavy work there stays.
-- **Loading the prefab**: `Resources.Load` of a large asset freezes the main thread too: Addressables async + preloading. [HARD RULE] No synchronous `Resources.Load` on interaction paths.
+- **Loading the prefab**: a direct reference loads it together with the scene or asset that holds the reference, which is enough while everything ships with the game and fits in memory. `Resources.Load` of a large asset freezes the main thread: load it asynchronously (`Resources.LoadAsync`, Addressables) and before it is needed. [HARD RULE] No synchronous `Resources.Load` on interaction paths.
 - **ECS entities** **[DOTS]**: the GameObject pool rule doesn't apply to them, but structural changes (creating or destroying entities, adding or removing components) can be resource-intensive: they run only on the main thread, and each one is a sync point that waits for all jobs scheduled so far ([spawning entities](ecs.md#spawning-destroying-command-buffers)). For state that changes often, toggle enableable components instead.
 
 ## Example: a pool with `UnityEngine.Pool`
@@ -76,6 +76,9 @@ Don't toggle an entire UI tree with `SetActive` every frame: it triggers a rebui
 | Complex creation (multi-step, dependency resolution, assembly from config) | **Factory / Builder** | Only when the creation logic itself is worth encapsulating; a `PlayerFactory.Create()` that merely wraps `new Player()` and does nothing else should be deleted |
 | Many similar read-only objects (config rows, atlas frames) | **Flyweight** | Share the immutable part, externalize the mutable part; fundamentally a space optimization, see [space discipline](data-layout.md#pools-caches-and-other-memory-that-stays) |
 | Constructors with many optional parameters | **Builder or named arguments** | In C#/Java use a Builder at ≥5 parameters or when there are mutually exclusive groups; the produced object must be immutable (eliminating temporal coupling, see [coupling criteria](systems.md#dependencies-who-may-reference-whom) item 6) |
+
+- **Things that must match** (model, sounds, stats of one enemy family) are fields of one definition asset, not separate choices.
+- **No builder for GameObjects**: use a prefab or prefab variant. `AddComponent` runs `Awake` immediately, before the builder has set anything; if code must add a component, pass the values through [`Init`](systems.md#how-a-monobehaviour-gets-its-dependencies).
 
 ## Open only if
 

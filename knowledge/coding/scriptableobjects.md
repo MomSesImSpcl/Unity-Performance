@@ -8,6 +8,7 @@ A ScriptableObject (SO) asset holds data or behaviour once; objects reference th
 
 - **Shared data (flyweight)** [DEFAULT]: data that is the same for every instance (faction stats, ship speed, icons) lives once in an SO; each component keeps only its own state (health, position) plus the reference. Intrinsic, shared and read-only → SO; extrinsic, per instance → component. Worth it only at large counts: compare managed sizes before and after in the Memory Profiler. Tens of thousands of similar entities with regular logic → [Entities](ecs.md#when-entities-is-the-better-choice-and-when-not) instead.
 - **One field, one meaning** [HARD RULE]: never reuse a field or asset for a second purpose; add a new one.
+- **A list of all items, levels or characters**: heavy content (prefab, music, large textures) not as a direct reference ([large catalogue](project-structure.md#assets-loaded-at-runtime-direct-reference-addressables-or-resources)).
 
 ## Runtime changes and the Editor persistence trap
 
@@ -19,6 +20,7 @@ A ScriptableObject (SO) asset holds data or behaviour once; objects reference th
 
 - **Type object**: many variants of one thing (weapons, items, enemy kinds) are one class plus one SO per variant holding what differs; a designer adds a variant by creating an asset, not a subclass. Subclass only when behaviour differs, and then prefer the strategy asset.
 - **Strategy as an asset**: an abstract `Ability : ScriptableObject` with `public abstract void Use(GameObject user)`, one `[CreateAssetMenu]` subclass per behaviour; the client serializes an `Ability` field and swaps assets in the Inspector or at runtime. Every user shares the asset, so `Use` keeps per-user state on the caller, never in SO fields.
+- **Effects and abilities that last**: the asset is only the definition (values, duration, icon). Each use creates its own running object with target, source and end time: a struct in a list, or a pooled instance. A target or timer stored in the asset is shared, so the second cast overwrites the first.
 
 ## Prefab or ScriptableObject
 
@@ -32,7 +34,10 @@ Keep the asset referenced by a scene that stays loaded: `OnDisable` runs when a 
 
 ## Event channel
 
-- **Event channel**: the SO asset is the channel; raisers and listeners reference the asset, never each other. Listeners register in `OnEnable` and unregister in `OnDisable`; raising iterates the listener list backwards so a listener may unregister during the callback. Inside the SO use a C# `event Action<T>` or, for frequent events, an interface list ([allocation-free events](timers-events.md#events)); `UnityEvent` only on a listener component whose response a designer wires in the Inspector. Events state facts ([module communication](systems.md#direct-call-event-or-mediator)).
+- **Event channel**: the SO asset is the channel; raisers and listeners reference the asset, never each other. Listeners register in `OnEnable` and unregister in `OnDisable`; raising iterates the listener list backwards so a listener may unregister during the callback. Inside the SO use a C# `event Action<T>` or, for frequent events, an interface list ([allocation-free events](timers-events.md#events)); `UnityEvent` only on a listener component whose response a designer wires in the Inspector. Events state facts ([module communication](systems.md#direct-call-event-or-mediator)). A channel has no memory: [a value is not an event](systems.md#direct-call-event-or-mediator).
+- **One asset is one channel for every instance** of a prefab. Events of a single object are a C# event on its component; the health bar gets that component from whoever creates it. Use a channel only for something that exists once, or pass the sender as payload when listeners want all of them (a kill counter).
+- **With Addressables, AssetBundles or content directories**: the Player build and each content build hold their own copy of an asset that both reference. A channel or [runtime set](#runtime-set) is then two objects, and events stop arriving in the build although they work in the Editor. Keep only the boot scene in the Player build and put every channel into the content build, in a group of its own.
+- **Before you rename or delete a method, or say that nothing uses an event**, search the scenes, prefabs and assets too: `UnityEvent` targets are stored by method name, channel links by asset GUID. A search in the `.cs` files finds neither.
 - A `[CustomEditor(typeof(VoidEventChannel))]` with `DrawDefaultInspector()` plus a "Raise Event" button calling `Raise()` lets you fire a channel by hand in Play Mode. Channels with a payload keep a serialized debug value that the button passes.
 - The channel may log its registered listeners for tracing who reacts. Editor scripts live in an Editor-only assembly; debug fields and logs stay inside `#if UNITY_EDITOR`.
 

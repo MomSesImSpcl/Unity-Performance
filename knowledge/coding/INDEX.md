@@ -5,7 +5,9 @@ Read the matching page before you write the code, not after. Several can match. 
 | You write | Read first |
 | --- | --- |
 | any new or changed class, component, struct, interface, event or method: structure, names, XML docs | [new-class](new-class.md) |
-| a system of several classes, or systems that talk to each other: dependencies, events, interfaces, state machine; singleton, injection or ScriptableObject | [systems](systems.md) |
+| a choice between several ways to build something: singleton, reference or ScriptableObject; event or call; inheritance or components; one scene or several; Addressables; Entities; MVP. When to decide and when to ask first | [architecture](architecture.md) |
+| a new project, folder, assembly definition (`.asmdef`), test assembly, scene, prefab, package or asset loaded at runtime; moved or renamed files | [project-structure](project-structure.md) |
+| a system of several classes, or systems that talk to each other: dependencies, events, interfaces, variants of one thing, state machine | [systems](systems.md) |
 | nearly every `MonoBehaviour`: `Awake` to `OnDestroy`, subscriptions, null checks on Unity objects, callbacks and timeouts that can outlive their object | [lifecycle](lifecycle.md) |
 | a script that finds or reads other objects, components or tags, uses `Camera.main`, sets Animator, material or shader values, moves Transforms, loads assets or writes logs | [unity-api-calls](unity-api-calls.md) |
 | static fields or events, a singleton, a type-keyed cache, code that runs at start-up | [static-state](static-state.md) |
@@ -40,12 +42,13 @@ Only when the task is about it:
 
 The pages above link to these. Open one directly when the code is only about its case.
 
+- options of assembly definitions, splitting a project into assemblies, client and server assemblies, an own package (`package.json`): [assemblies-packages](assemblies-packages.md)
 - the engine's batch jobs: many raycasts, overlap checks, path queries, moved Transforms, generated meshes: [jobs-engine-apis](jobs-engine-apis.md)
 - long work spread over frames, `Task.Run`, `Awaitable` background work: [main-thread-slicing](main-thread-slicing.md)
 - counters or sums written by several threads: [false-sharing](false-sharing.md)
 - byte or text search, UTF-8 checks, `Vector<T>` outside Burst: [managed-simd](managed-simd.md)
 - a C# language feature or .NET API of which you are not sure that this Unity version and backend have it; projects with a hot-update framework (HybridCLR, ILRuntime, xLua): [runtime-compatibility](runtime-compatibility.md)
-- build scripts, Player Settings, linker files, assembly definitions: [build-settings](build-settings.md)
+- build scripts, Player Settings, linker files: [build-settings](build-settings.md)
 - code that sets `GarbageCollector.GCMode`, collects by hand, or keeps large or pinned managed buffers: [gc-modes](gc-modes.md)
 - Burst settings: safety checks, Burst Inspector, `Loop.ExpectVectorized()`, `OptimizeFor`: [burst-build-settings](burst-build-settings.md)
 - Burst intrinsics (`Arm.Neon`, `X86`), or code that depends on the SIMD level of a platform (SSE2, AVX2, ARMV8A, ARMV9A, Web): [burst-targets](burst-targets.md)
