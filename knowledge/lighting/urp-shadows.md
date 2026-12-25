@@ -22,6 +22,6 @@ Unity 6.7 / URP 17.7. "Script" can be set at runtime on the URP Asset; "Inspecto
 - **End the last cascade at the last caster.** Each cascade draws its casters again.
 - **Shadow-casting lights by distance**: turn realtime lights off from script (`Light.enabled`) when far from the camera, and fade `intensity` to hide the pop.
 
-Details: [cascades](shadow-cascades.md), [casters](shadow-casters.md), [filtering](shadow-filtering-pcf.md), [bias](shadow-bias-precision.md), [cached and contact shadows](custom-shadows.md).
+Details: [cascades](shadow-cascades.md), [casters](shadow-casters.md), [filtering](shadow-filtering-pcf.md), [bias](shadow-bias-precision.md), [lamps that never move](cached-lamp-shadows.md), [contact shadows](custom-shadows.md).
 
 Sources: https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/shadows-in-urp/shadows-optimization, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/shadows/shadow-realtime/shadow-cascades/performance, https://docs.unity.com/en-us/engine/6000.7/manual/lighting-overview/lighting/light-limits-in-urp

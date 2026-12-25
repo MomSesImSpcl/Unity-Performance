@@ -18,9 +18,9 @@ sun.layerShadowCullDistances = distances;
 
 | Forest, 13,700 casters | Frame | GPU | Shadow draws |
 | --- | --- | --- | --- |
-| before | 6.1 ms | 2.9 ms | 14,800 |
-| 1 | 3.8 ms | 3.5 ms | 220 |
-| 1 and 2 | 3.4 ms | 3.1 ms | 210 |
+| before | 5.4 ms | 3.1 ms | 14,800 |
+| 1 | 3.7 ms | 3.5 ms | 220 |
+| 1 and 2 | 3.3 ms | 3.1 ms | 210 |
 | 3 alone | not clear | not clear | 7,200 |
 
 The still pictures did not change ([conditions](../../research/lighting-shadow-performance/measurements.md)). Two solutions that added their own mesh LODs and LOD Cross Fade raised the GPU time to 3.8 and 4.2 ms: measure before adding them.

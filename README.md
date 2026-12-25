@@ -23,7 +23,7 @@ and a warning when the project is on a Unity version the rules do not target.
 ## Changes from the original
 
 - **Small topic files behind a two-level index.** The knowledge is split into
-  691 topic files (median 3.02 KB), one technique or rule each, under
+  712 topic files (median 3.02 KB), one technique or rule each, under
   `knowledge/`. Claude reads a short top index, opens one category index, then
   only the matching topics, instead of whole 5–16 KB reference files. See
   [Layout](#layout).
@@ -110,6 +110,7 @@ templates/LightLook.cs           Editor script that lights a scene in a few line
 templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for lights
 templates/DayNight.cs            clock for sun, moon, sky colors, fog, street lamps
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
+templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
