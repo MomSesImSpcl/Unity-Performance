@@ -46,7 +46,7 @@ The client says "fired at tick T in direction D with weapon W". The server decid
 
 - **The delay is a claim of the client** in Netcode for Entities (`CommandDataInterpolationDelay`) and in most own protocols. Without the limit somebody shoots at positions from the distant past.
 - **Rewinding needs a history of positions on the server**, not a deterministic simulation.
-- **Fire rate**: `if (tick < nextShot) return; nextShot = Math.Max(nextShot + interval, tick - tolerance);`. Counting from the planned time keeps the rate exact, the tolerance of a few ticks allows for jitter.
+- **Fire rate**: `if (tick < nextShot) return; nextShot = Math.Max(nextShot, tick - tolerance) + interval;`. Counting from the planned time keeps the rate exact, the tolerance of a few ticks allows for jitter.
 - Shotgun, explosion, melee, area effects: the server finds the targets. If the client sends a list, it is at most a hint: limit its length, each target once, check each.
 - Projectiles: the server spawns and moves the real one, the client shows its own until then.
 - Spread and critical hits: rolled by the server, or from a seed per shot that the server gives only for that shot.
