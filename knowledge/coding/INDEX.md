@@ -60,6 +60,7 @@ The pages above link to these. Open one directly when the code is only about its
 - triangles from points, outlines or polygons with holes (Delaunay triangulation, mesh refinement): [triangulation](triangulation.md)
 - a struct or enum used as a dictionary key, a generic method that casts to an interface: [boxing](boxing.md)
 - `GC.Collect`, loading phases with large allocations, arrays of hundreds of thousands of elements, a class with a finalizer, thousands of `WeakReference`s, types searched by reflection at run time: [gc-strategy](gc-strategy.md)
+- compressing data (GZip, Brotli, LZ4, Zstandard), reading or writing CSV, reading large text files line by line or whole files without blocking the frame, structured log files: [io-libraries](io-libraries.md)
 - tweens and easing in code: fades, moves, scale pops, sequences, `PrimeTween`: [tweens](tweens.md)
 - dependency injection with a container: `VContainer`, `LifetimeScope`, `[Inject]`: [dependency-injection](dependency-injection.md)
 - objects that search for neighbours, the nearest target or everything in range among many others, without physics colliders: [spatial-grids](spatial-grids.md)

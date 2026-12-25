@@ -1,6 +1,6 @@
 # Function pointers (`delegate*`), `[SkipLocalsInit]` and `ref` returns
 
-Low-level C# 9 tools for hot code. P/Invoke marshaling and native call costs per backend: [P/Invoke and native calls](../compiler-runtime/function-pointers-interop.md). Function pointers in Burst code: [Burst code and its settings](burst-compiler.md).
+Low-level C# 9 tools for hot code. P/Invoke marshaling and native call costs per backend: [P/Invoke and native calls](native-plugins.md). Function pointers in Burst code: [Burst code and its settings](burst-compiler.md).
 
 ## Function pointers
 

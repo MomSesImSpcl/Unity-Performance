@@ -8,7 +8,7 @@ Patterns A to D: [events](../knowledge/coding/timers-events.md#patterns-without-
 
 - **The pick** (6000.7.1f1 Mono and IL2CPP Master players, `int` payload, 0 B per publish on every path): a cached `Action` when listeners rarely change, the fastest publish (IL2CPP 2.3 / 15.7 / 117 ns at 1 / 8 / 64 listeners) but 176-2,418 B per subscribe and unsubscribe; pattern A when listeners churn (19-49 ns and 0 B per subscribe and unsubscribe, publish 1.6-3x the `Action`).
 - In the CoreCLR player pattern A also publishes faster than the `Action` at 8 and 64 listeners (9.4 and 80 against 21.7 and 154 ns).
-- Library: [R3](../knowledge/zero-gc/library-selection.md) `Subject`, the fastest library publish on IL2CPP (4.6 / 33 / 288 ns) at 127 B per subscription; MessagePipe publishes faster on Mono and on CoreCLR at 8-64 listeners.
+- Library: [R3](../knowledge/coding/data-libraries.md#event-streams-r3) `Subject`, the fastest library publish on IL2CPP (4.6 / 33 / 288 ns) at 127 B per subscription; MessagePipe publishes faster on Mono and on CoreCLR at 8-64 listeners. The three R3 values are for 1, 8 and 64 listeners (6000.7.1f1, IL2CPP Master); the 490 ns in the next point are for 100 subscribers.
 - **Commands that need ordering or interceptors**: VitalRouter 2.8.0 (MIT) is a command router, not a faster event bus: on IL2CPP a publish cost 99-124 ns at 0-10 subscribers against 1.8-39 ns for R3, and was faster only at 100 (362 against 490 ns; 6000.7.1f1).
 
 ## UnityEvent

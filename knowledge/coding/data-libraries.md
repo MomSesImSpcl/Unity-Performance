@@ -1,10 +1,10 @@
 # Data libraries, costs and limits: LinqGen, BurstLinq, MemoryPack, R3, MasterMemory, ObservableCollections, Ulid, UnitGenerator
 
-For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players ([numbers](../../numbers/libraries.md)).
+For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players: LinqGen, BurstLinq, ObservableCollections.R3 and the comparison with SQLite from 6000.7.1f1, the others from Unity 6.6 ([numbers](../../numbers/libraries.md)).
 
 ## Queries: LinqGen
 
-- **What it does**: generates a flat loop per call site, 0 B, as a replacement for System.Linq on hot paths.
+- **What it does**: generates a flat loop per call site, 0 B with struct functions, as a replacement for System.Linq on hot paths.
 - **Use struct functions**: with them it runs at hand-loop speed over arrays and lists on IL2CPP Master and CoreCLR and takes 1.2-3.7x a loop's time on Mono ([numbers](../../numbers/libraries.md#linqgen)). Lambdas keep a delegate call per element (1.5-4.3x slower on IL2CPP).
 - **Recheck `ToList` after every Unity upgrade**: it writes `List<T>` fields directly (correct on 6.7, a class-library change can break it). There has been no release since 2023-10 (0.3.1), so pin the version.
 - **Code size**: 3.2 KB `GameAssembly.dll` per call site (hand loop 0.7, System.Linq 15.5).
@@ -13,7 +13,7 @@ For code with one of these libraries. Which library for which job: [libraries](l
 ## Sum, min, max over number arrays: BurstLinq
 
 - [BurstLinq](https://github.com/annulusgames/BurstLinq) 1.2.0 (MIT) from about 64 elements: at 1,024 and more it is at least 5x faster than a `for` loop on IL2CPP and 3x on CoreCLR ([numbers](../../numbers/libraries.md#burstlinq)). At 8 elements a loop.
-- Searches in up to 64 elements: `Span.IndexOf`.
+- **Searches**: BurstLinq (`Contains`) above 64 elements. Up to 64 `Span.IndexOf`, but only in IL2CPP Master and CoreCLR players: in IL2CPP Release, and on Mono for `int`, a plain loop was faster ([one value](managed-simd.md#searching-bytes-and-text)).
 - Its `Sum` throws on an empty source (6000.7.1f1).
 
 ## MemoryPack
@@ -28,7 +28,7 @@ When to use it: [bytes, messages and files](bytes-files.md#which-format-or-seria
 
 ## Event streams: R3
 
-- UniRx's successor. It allocates per subscription, not per event: 112 B per plain subscription, 272 B for `Where.Select.Subscribe`, 0 B per event (Mono and IL2CPP).
+- UniRx's successor. It allocates per subscription, not per event: 112 B per plain subscription, 272 B for `Where.Select.Subscribe`, 0 B per event (6000.6.11f1, Mono and IL2CPP; a `Subject` subscription in 6000.7.1f1: 127 B).
 - **The reactive paradigm itself has a learning cost; on hot paths still prefer the bare patterns** in [events](timers-events.md#patterns-without-allocations).
 - **Frame providers**: subscribing is O(n) in live subscriptions (tens of µs per new one at 10,000-30,000).
 - **`RegisterTo`/`AddTo(this)`** cost 720-728 B each on the main thread as the netstandard shim captures the execution context (48 B inside `ExecutionContext.SuppressFlow`).

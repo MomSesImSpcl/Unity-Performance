@@ -49,7 +49,7 @@ Let the `OperationCanceledException` end the method; don't catch-and-continue.
 - **Awaited calls cost 0 B in steady state**, except on IL2CPP with the shipped deferred-runner workaround: each call that completes within one frame takes a new runner, pooled only at the next PlayerLoop step and then kept (471-1,332 B per call in Windows x64 IL2CPP Development players, UniTask 2.5.11; 0 B with the workaround compiled out by a package edit).
 - **Await the result or call `Forget()`**: a dropped `async UniTask` (never awaited, no `Forget()`) allocates 240 B per call on Mono, 376 B on IL2CPP.
 - **Its pools** have no size limit by default, so a burst's peak stays pooled until capped with `TaskPool.SetMaxPoolSize` (3.3 MB on Mono and 5.4 MB on IL2CPP after a 10,000-call burst; [numbers](../../numbers/async.md#unitask-against-awaitable)).
-- **Idle cost**: the 33 injected PlayerLoop systems cost about 20-26 µs (Mono) and 10 µs (IL2CPP) per idle frame, 2-3 µs with the `Minimum` set.
+- **Idle cost**: the 33 injected PlayerLoop systems cost about 20-26 µs (Mono) and 10 µs (IL2CPP) per idle frame in 6000.6.11f1, 2-3 µs with the `Minimum` set. In 6000.7.1f1 they cost 10.6 µs (Mono), 9.9 µs (IL2CPP) and 6.3 µs (CoreCLR), `Minimum` set not timed. `Awaitable` costs nothing per idle frame.
 
 ## Methods that usually complete at once
 

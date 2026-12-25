@@ -1,6 +1,6 @@
 # Libraries for logs, CSV, file reads, compression: ZLogger, CsvHelper, Unio, Utf8StreamReader, NativeCompressions
 
-For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players ([numbers](../../numbers/libraries.md)).
+For code with one of these libraries. Which library for which job: [libraries](libraries.md#picks). Suggest a library in one line with why; add it only after the user says yes. Figures come from Windows x64 players: CSV, whole-file reads and compression from 6000.7.1f1, the others from Unity 6.6 ([numbers](../../numbers/libraries.md)).
 
 ## Logs: ZLogger
 
@@ -29,7 +29,7 @@ Measured in 6000.7.1f1 IL2CPP and CoreCLR players, files in the OS cache, so no 
 
 - UTF-8 lines 3.6x (Mono) and 1.6x (IL2CPP) faster than `StreamReader.ReadLine`, 0 B per line. .NET Standard 2.1; NuGetForUnity.
 - **Not for everything**: `ReadToEnd` is only 1.3-1.4x faster and allocates more; its char-line reader is slower than `StreamReader` on Mono.
-- Each reader rents 64 KB from `ArrayPool<byte>.Shared`: re-allocated after every GC on Mono, after most forced and some automatic GCs in IL2CPP Windows x64 players.
+- Each reader rents 64 KB from `ArrayPool<byte>.Shared`: re-allocated after every GC on Mono, after most forced and some automatic GCs in IL2CPP Windows x64 players of 6000.6 (not in 6000.7.1f1: [limits](garbage.md#arraypooltshared)).
 
 ## Compression: NativeCompressions
 
