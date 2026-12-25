@@ -54,7 +54,7 @@ Measured cost of checking and decrypting bundles: [benchmarks](../../research/ga
 1. Must the game start offline? Then content and keys must be there before; plan a grace period.
 2. What happens when the service is down on release day, or closed in some years? Prepare a last version that needs no key.
 3. How do you take back a broken release? Keep the last catalog and bundles, and allow the rollback in the signature's version rule on purpose.
-4. Who pays for traffic? Unencrypted content on the store's servers is often free; your own network is not.
+4. Who pays for the traffic of your own delivery network, also when a file is shared or fetched again and again?
 
 **Check:** without entitlement, a request for an unreleased file fails; an expired address fails; a changed manifest is refused; the game starts offline as planned.
 **Undo:** build the content into the Player again, or publish the previous catalog.
