@@ -72,7 +72,7 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 | `AesGcm` | `PlatformNotSupportedException` | `PlatformNotSupportedException` | works |
 | `Aes` (CBC, random IV), `HMACSHA256`, `CryptographicOperations.FixedTimeEquals` | works | works | works |
 
-Not run on other platforms. The same builds tested the content check: without a list it warns and writes what the build contains, and a clean build passes with exactly that list, a file name with `#` included.
+Not run on other platforms. The same builds tested the content check: without a list it warns and writes what the build contains, and a clean build passes with exactly that list, a file name with `#` included. With assets missing from the list a release build fails and a Development Build passes, and a second list for a demo stops content that the full list allows (Mono Players, 2026-12-26).
 
 ## Repeat the tests
 
