@@ -59,17 +59,22 @@ Two new judges ranked the pictures without knowing their origin:
 
 ## Cached lamp shadows, the script in `templates/`
 
-`CachedLampShadows.cs` against URP's own shadows in the Hall: 40 torches with High soft shadows, atlas 4096. Release players, 1920×1080, three rounds, medians in ms.
+`CachedLampShadows.cs` against URP's own shadows in the Hall: 40 torches with High soft shadows, atlas 4096. Release players, three rounds, ms. 3840×2160 is Render Scale 2 in a window of 1920×1080.
 
-| Case | CoreCLR | IL2CPP |
-| --- | --- | --- |
-| URP | 7.24 | 7.00 |
-| script | 3.90 | 3.86 |
-| script, Soft Quality Low | 3.03 | 2.81 |
-| script, one lamp moves in every frame | 5.05 | 4.32 |
-| frame of a `Refresh()`, 40 lamps in view (six times) | 73 to 82 | 53 to 57 |
+CoreCLR. Frame times come from a stopwatch in the player; a player without Frame Timing Stats gave the same (URP: median 7.1, mean 10.5, slowest 5 % from 25.5). GPU: median over the frames in which both cases have a value.
 
-Of 3.6 ms GPU time about 2.0 are the soft filter of the lamps and 0.4 the moving people (development player, single switches).
+| Case | Frame, median | Frame, mean | Slowest 5 % from | Main thread | GPU |
+| --- | --- | --- | --- | --- | --- |
+| 1920×1080, URP | 7.5 | 10.7 | 25.4 | 4.4 | 4.5 |
+| script | 3.6 | 3.4 | 4.6 | 1.8 | 3.3 |
+| script, Soft Quality Low | 2.6 | 2.6 | 3.7 | 1.8 | 2.2 |
+| 3840×2160, URP | 12.4 | 13.3 | 25.4 | 4.3 | 10.7 |
+| script | 10.5 | 9.6 | 13.6 | 1.5 | 9.8 |
+| script, Soft Quality Low | 7.4 | 6.7 | 9.3 | 1.5 | 6.6 |
+
+With URP's shadows short and long frames alternate (about 6 and 25 ms) while many lamps are in view. GPU time can include waiting for the CPU, so URP's value may read high.
+
+One lamp that moves in every frame costs the script 0.5 to 1.2 ms. A frame with `Refresh()` and 40 lamps in view took 73 to 82 ms (CoreCLR) and 53 to 57 ms (IL2CPP). About 2.0 ms of the GPU time at 1920×1080 are the soft filter of the lamps, 0.4 the moving people (development player, single switches).
 
 Pictures, script against URP, share of pixels that differ by more than 8 of 255, both players alike:
 
