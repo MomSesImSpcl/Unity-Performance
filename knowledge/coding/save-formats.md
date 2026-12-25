@@ -24,9 +24,9 @@ No format survives a changed **meaning** (seconds became ticks) or a changed pla
 
 Copying structs as bytes (`MemoryMarshal.AsBytes`, `MemoryMarshal.Cast`, MemoryPack arrays of structs) is the fastest way for large arrays and allowed for **your own** structs: explicit field order, only fixed-size number fields, no padding (fill gaps by hand), a version in the name (`NpcV3`). Not allowed:
 
-- **`DateTimeOffset`, `int?` and other `Nullable<T>`**: runtime types whose layout differs between backends. A file with a `DateTimeOffset` from an IL2CPP player is read wrong by a CoreCLR player, without an error ([test](../../numbers/save-data.md#one-file-two-backends)). Store UTC ticks as `long`, and a `bool` next to the value.
+- **`DateTimeOffset`**: its layout differs between backends. A file from an IL2CPP player is read wrong by a CoreCLR player and the other way round, without an error ([test](../../numbers/save-data.md#one-file-two-backends)). Store UTC ticks as `long`.
 - **`Entity`, `EntityId`, pointers, handles, instance ids**: valid only in the running session.
-- **Structs with gaps**: the gap holds random bytes, so equal states give different files and "did it change" checks fail.
+- **Structs with gaps, also `int?` and other `Nullable<T>`**: the gap holds random bytes, so equal states give different files and "did it change" checks fail.
 - Types of packages or the engine whose fields you do not control.
 
 ## Files are untrusted input
