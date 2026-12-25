@@ -21,7 +21,7 @@ LightLook.Cookie(light.Spot("Window", face + new Vector3(-3f, 1.5f, 0.5f), face 
 The pattern of a Spot fills its cone: 40° at 5 m is 3.6 m wide. Edge 0.95, else the cone fades before the window ends.
 
 ## By hand
-Texture Type **Cookie**, wrap mode Repeat for the sun, Clamp and a black border for a Spot. Assign it to Cookie on the Light; Cookie Size appears only for the sun. A Point light needs a cube map. No effect at all: Light Cookies is off in the URP asset. Colors turn gray: Cookie Atlas Format in the URP asset is a Grayscale one.
+Texture Type **Cookie**, wrap mode Repeat for the sun, Clamp and a black border for a Spot. Assign it to Cookie on the Light; Cookie Size appears only for the sun. A Point light needs a cube map. Mask for one opening (sun only through the gate): put the sun object into the opening, the pattern is centered on it, `meters` 16, 1 inside the opening and 0 around it. No effect at all: Light Cookies is off in the URP asset. Colors turn gray: Cookie Atlas Format in the URP asset is a Grayscale one.
 The pattern made by the code lives in the scene file; save it as a texture if several scenes use it.
 
 Moving leaves or clouds: change `lightCookieOffset` of the light's Universal Additional Light Data a little per frame.

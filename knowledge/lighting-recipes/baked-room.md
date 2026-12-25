@@ -12,7 +12,7 @@ Shop and day room ready to use: [rooms](rooms.md). Fire: [tavern](firelight-room
 6. **Exposure** last: evenly lit shop 0.35, fire 0.75, daylight or one lamp 1.
 
 ```csharp
-light.Area("Window", middle, pointInside, "#CFE0FF", intensity: 40f, new Vector2(1.2f, 1.2f)); // sunny day; moonlit night: "#80ADFF", 0.55
+light.Area("Window", middle, pointInside, "#CFE0FF", intensity: 40f, new Vector2(1.2f, 1.2f)); // sunny day; other hours and sizes: lamp brightness
 light.Area("Panel", belowPanel, floorBelow, "6400K", intensity: 34f, new Vector2(1.2f, 0.3f));
 Debug.Log(light.Bounce(new Bounds(roomCenter, roomSize), strength: 1.2f)); // inside of the room in meters
 ```
@@ -25,7 +25,8 @@ A 10 x 8 m room took 40 to 75 s on a GTX 1080 Ti, the first bake longer.
 - **Window pattern twice on the floor, or a bright strip above the window:** a Spot stands in the window beside the sun or moon. Take an `Area` there instead.
 - **Floor, shelves or walls bluish at night:** they mirror the sky, not the room. The reflection probe must reach 0.2 m past the walls with Blend Distance 0 (`Bounce` does both), so give the real `roomSize`.
 - **Person too dark or too bright:** `roomSize` must contain the whole room, else the probes are missing.
-- **Blotches:** more `indirectSampleCount` in `Bounce`.
+- **Mist outside, clear air inside:** after `light.Fog(...)` set `RenderSettings.fogMode = FogMode.Linear`, start 10 m (behind the longest view in the room), end 34 m.
+- **Rows of light dots:** sun through the joints of a gate or wall. A [cookie](cookies-and-fake-light.md) on the sun, set after the bake, bright only in the opening.
 - **A lamp flickers or goes out:** its bounced light stays on the walls. Fine for a flicker; for a switch bake without that lamp.
 
 Not possible: levels built while the game runs. There take the ambient color from the lit walls (brown by a fire), not blue, or [real-time GI](../authoring/lighting-probes-gi.md).
