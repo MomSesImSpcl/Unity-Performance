@@ -34,7 +34,6 @@ public sealed class CachedLampShadows : MonoBehaviour
     [SerializeField, Tooltip("For lights whose Soft Shadows Quality is Use Pipeline Settings.")]
     SoftShadowQuality softQuality = SoftShadowQuality.Medium;
 
-    static readonly int StaticAtlasId = Shader.PropertyToID("_CachedLampShadowsStatic");
     static readonly int AtlasId = Shader.PropertyToID("_AdditionalLightsShadowmapTexture");
     static readonly int ConstantsId = Shader.PropertyToID("AdditionalLightShadows");
     static readonly int AtlasSizeId = Shader.PropertyToID("_AdditionalShadowmapSize");
@@ -60,8 +59,6 @@ public sealed class CachedLampShadows : MonoBehaviour
         public Rect Viewport;
         public Matrix4x4 View, ToAtlas;
         public readonly Plane[] Planes = new Plane[6];
-        /// <summary>The live atlas does not hold exactly the static casters.</summary>
-        public bool Stale;
     }
 
     sealed class Lamp
@@ -90,6 +87,8 @@ public sealed class CachedLampShadows : MonoBehaviour
     RenderTexture staticAtlas, liveAtlas;
     RTHandle liveHandle;
     ShadowPass drawPass, bindPass;
+    /// <summary>The live atlas holds more or less than the static casters.</summary>
+    bool liveDirty;
     bool warned, anyShadow;
 
     void Reset() => shader = Shader.Find("Hidden/CachedLampShadows");
@@ -97,6 +96,7 @@ public sealed class CachedLampShadows : MonoBehaviour
     void OnEnable()
     {
         if (shader == null) { Debug.LogError("CachedLampShadows: assign CachedLampShadows.shader.", this); return; }
+        if (SystemInfo.copyTextureSupport == CopyTextureSupport.None) { Debug.LogError("CachedLampShadows: this graphics API cannot copy textures.", this); return; }
         if (!UniversalRenderPipeline.asset.supportsAdditionalLightShadows)
             Debug.LogWarning("CachedLampShadows: Additional Lights > Cast Shadows is off in the URP Asset, a build has no shader for these shadows.", this);
         foreach (var data in UniversalRenderPipeline.asset.rendererDataList)
@@ -280,8 +280,10 @@ public sealed class CachedLampShadows : MonoBehaviour
             }
         }
 
+        // D3D12 copies depth only as a whole texture. One copy still costs less than redrawing the used tiles.
+        if (liveDirty) cmd.CopyTexture(staticAtlas, liveAtlas);
+        liveDirty = false;
         cmd.SetRenderTarget(liveAtlas, RenderBufferLoadAction.Load, RenderBufferStoreAction.Store);
-        cmd.SetGlobalTexture(StaticAtlasId, staticAtlas);
         for (int i = 0; i < served; i++)
             foreach (var face in visible[i].lamp.Faces) DrawMoving(cmd, visible[i].lamp, face);
         cmd.SetGlobalDepthBias(0, 0);
@@ -343,24 +345,19 @@ public sealed class CachedLampShadows : MonoBehaviour
             BeginCasters(cmd, lamp, face);
             foreach (var c in inRange)
                 if (GeometryUtility.TestPlanesAABB(face.Planes, c.Bounds)) cmd.DrawRenderer(c.Renderer, c.Material, c.Submesh, c.Pass);
-            face.Stale = true;
         }
+        liveDirty = true;
     }
 
     void DrawMoving(CommandBuffer cmd, Lamp lamp, Face face)
     {
-        if (face.Stale)
-        {
-            cmd.SetViewport(face.Viewport);
-            cmd.DrawProcedural(Matrix4x4.identity, material, 1, MeshTopology.Triangles, 3);
-            face.Stale = false;
-        }
+        bool began = false;
         foreach (var c in moving)
         {
             if (!InRange(lamp, c.Bounds) || !GeometryUtility.TestPlanesAABB(face.Planes, c.Bounds) || !CanCast(c.Renderer)) continue;
-            if (!face.Stale) BeginCasters(cmd, lamp, face);
+            if (!began) BeginCasters(cmd, lamp, face);
             cmd.DrawRenderer(c.Renderer, c.Material, c.Submesh, c.Pass);
-            face.Stale = true;
+            began = liveDirty = true;
         }
     }
 
