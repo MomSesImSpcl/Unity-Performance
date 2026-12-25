@@ -37,7 +37,7 @@ app.MapPost("/guilds/{guildId:long}/kick", async (long guildId, KickRequest body
 - Database values as parameters, never put together as text. The same for commands and file names.
 - Limits per account and per address, stricter for login, codes, purchases and chat. Answer 429 with `Retry-After`.
 - Same answer for "does not exist" and "not yours". No exception text or stack trace to the client.
-- Requests that change something carry a request id, see [transactions](transactions.md#repeated-requests).
+- Requests that change something carry a request id, see [transactions](transactions.md#the-same-request-again).
 - Webhooks (payments, platform): check the signature over the raw bytes, the age and the id, answer quickly, process afterwards.
 - Services with rules of their own (Unity Gaming Services, Firebase, PlayFab): clients may often write directly until a rule forbids it. Close writing for everything the server is supposed to decide; otherwise a check in Cloud Code can simply be walked around.
 

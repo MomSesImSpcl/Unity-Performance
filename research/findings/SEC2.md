@@ -3,7 +3,7 @@
 - URL: per finding; packages from the Unity registry, GitHub clones
 - Retrieved: 2026-12-25; version/revision: Netcode for GameObjects (NGO) 3.3.1, Unity Netcode 7.3.0, Mirror ff17fbd (2026-11-18), FishNet 0b89e8b (2026-12-17)
 - License: Unity Companion License (NGO, Netcode), MIT (Mirror), FishNet licence of the repository; described in own words
-- Status: done for NGO, Netcode, Mirror, FishNet permission code; Photon Fusion from its documentation only (SEC2-F10)
+- Status: done for NGO, Netcode, Mirror, FishNet permission code; Photon Fusion from its documentation only (SEC8-F04)
 
 Method: package source read, nothing run. Evidence E1 means documentation, "source" means the shipped C# source of the named version.
 
@@ -52,6 +52,14 @@ Method: package source read, nothing run. Evidence E1 means documentation, "sour
 ### SEC2-F10: Mirror and FishNet check ownership by default, both can be switched off per method
 - Claim: Mirror `[Command]` has `requiresAuthority = true` and drops a command from a connection that does not own the object; FishNet `[ServerRpc]` has `RequireOwnership = true`. With `requiresAuthority = false` or `RequireOwnership = false` every client may call it. The real sender is then the optional last parameter (`NetworkConnectionToClient sender = null` in Mirror, `NetworkConnection conn = null` in FishNet), filled by the library.
 - Evidence: source (`Attributes.cs:28`, `NetworkServer.cs:396`, FishNet `Attributes.cs:50, 133`)
+
+### SEC2-F11: NGO: object ids are used again after 120 s
+- Claim: `NetworkConfig.RecycleNetworkIds` is true and `NetworkIdRecycleDelay` 120 s by default. A late or stored request can name an id that now belongs to another object; the check of kind, owner and distance on arrival covers it.
+- Evidence: source (`NetworkConfig.cs:136, 142`)
+
+### SEC2-F12: Private values: one setting per library
+- Claim: Netcode `GhostComponentAttribute.OwnerSendType` is `SendToOwnerType.All` by default; Mirror `NetworkBehaviour.syncMode` is `SyncMode.Observers`; FishNet SyncTypes know `ReadPermission.OwnerOnly`.
+- Evidence: source (`GhostComponentAttribute.cs:30`, Mirror `NetworkBehaviour.cs:15, 42`, FishNet `NetworkBehaviour.SyncTypes.cs:276`)
 
 ## Excluded
 - Transport encryption settings: see SEC6.

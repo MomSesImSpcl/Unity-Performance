@@ -3,7 +3,7 @@
 - URL: per finding
 - Retrieved: 2026-12-25
 - License: documentation, described in own words
-- Status: partial (EOS login, tokens in the player, TLS in Unity Transport still to read)
+- Status: done; EOS login not read (page needs JavaScript)
 
 ## Findings
 
@@ -30,3 +30,10 @@
 ### SEC6-F06: GitHub Actions: least rights for `GITHUB_TOKEN`, secrets one by one, third-party actions pinned to a commit
 - Claim: everybody with write access to the repository can read its secrets through a workflow; masking in logs is not guaranteed for changed or structured values.
 - Source: https://docs.github.com/en/actions/reference/security/secure-use. Evidence: E1
+
+### SEC6-F07: `PlayerPrefs` is stored without encryption; Unity says not to keep sensitive data there
+- Source: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PlayerPrefs.html. Evidence: E1
+
+### SEC6-F08: Unity Transport encrypts with a server certificate the client checks; off by default in NGO
+- Claim: the server holds certificate and private key, the client the root certificate; the documentation says to keep the server's part out of client builds. `UnityTransport.UseEncryption` is false by default and needs `SetServerSecrets` and `SetClientSecrets`, else starting throws. The largest message is 6 KB by default (`InitialMaxPayloadSize`).
+- Evidence: source and package documentation, Unity Transport 2.7.5 (`client-server-secure.md`), NGO 3.3.1 (`UnityTransport.cs:60, 108, 589-606`)

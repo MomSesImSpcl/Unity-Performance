@@ -3,7 +3,7 @@
 - URL: per finding
 - Retrieved: 2026-12-25
 - License: articles and documentation, described in own words
-- Status: partial (EAC and Denuvo from vendor pages, detection papers still to read)
+- Status: done; Epic's anti-cheat page needs JavaScript and was not read, no detection papers read (the page gives no method or threshold)
 
 ## Findings
 
@@ -40,3 +40,7 @@
 ### SEC8-F08: Easy Anti-Cheat on Linux and Steam Deck: possible, has to be switched on, and changing in 2026
 - Claim: Epic added Linux, Mac and Proton support in 2021; the developer switches it on per game. Reports of 2026 name a second Linux version that depends on Secure Boot features which Steam Deck does not support. Not confirmed on Epic's own pages.
 - Source: https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck, https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux (search results, pages not read in full). Evidence: E0 until checked
+
+### SEC8-F09: Share of false hits depends on how many cheat
+- Claim: 100,000 honest players, 1 % false alarms: 1,000 wrong hits. With 100 cheaters, all found: 1,000 of 1,100 hits are wrong (91 %).
+- Evidence: E0, arithmetic

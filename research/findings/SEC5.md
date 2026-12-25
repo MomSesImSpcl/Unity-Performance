@@ -3,7 +3,7 @@
 - URL: per finding
 - Retrieved: 2026-12-25
 - License: documentation, described in own words
-- Status: partial (Unity time APIs across suspend, predictability of the generators still to read)
+- Status: done
 
 ## Findings
 
@@ -23,3 +23,13 @@
 ### SEC5-F04: `System.Random` with a seed gives the same sequence on Mono and CoreCLR
 - Claim: `new Random(42).Next()` is 1434747710 on both. Who knows or guesses the seed (time, match number) knows every later value.
 - Evidence: E4 (same run); second sentence follows from the algorithm being fixed
+
+### SEC5-F05: `Time.realtimeSinceStartupAsDouble` includes time asleep on desktop, web, XR and mobile; consoles differ
+- Source: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Time-realtimeSinceStartupAsDouble.html. Evidence: E1
+
+### SEC5-F06: `UnityEngine.Random` is an xorshift 128 generator, `System.Random` is not meant for secrets
+- Claim: Unity documents the algorithm and one seed per process start; Microsoft points to `RandomNumberGenerator` for numbers that must not be predictable. Xorshift is linear, so its state follows from few outputs (own derivation, E0).
+- Source: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Random.html, https://learn.microsoft.com/en-us/dotnet/api/system.random. Evidence: E1
+
+### SEC5-F07: App Store: odds of paid random items must be shown before the purchase
+- Source: https://developer.apple.com/app-store/review/guidelines/ (section on in-app purchase). Evidence: requirement of the store
