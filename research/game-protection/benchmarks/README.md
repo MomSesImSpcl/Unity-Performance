@@ -1,0 +1,98 @@
+# Benchmarks of the game protection module
+
+Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Player builds.
+
+## 1. Exposure test: what do the shipped files contain?
+
+**Question:** which names, texts and assets of a project are in the files a player receives, per backend and setting?
+
+**Method:** a small project with marked names and texts: a used class, an unused class, a class behind a run time flag, a class behind `#if`, a log, a `[Conditional]` log, an asset that only a list refers to, an unused asset in `Resources`, a note in `StreamingAssets`, an unreferenced texture. Each configuration is built, then [scan.mjs](scan.mjs) searches every file for the markers in UTF-8 and UTF-16. No tool that opens or decompiles a build is used, so a hit means "readable by plain search", and no hit does not mean "secret".
+
+**Result** (Windows, x64; "in" means found in a file that a player receives):
+
+| Marker | IL2CPP, stripping Minimal | IL2CPP, High | CoreCLR, Minimal | CoreCLR, High |
+| :--- | :--- | :--- | :--- | :--- |
+| Names of used classes, methods, private fields, enum members, the Burst job | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | in the assemblies |
+| Parameter names | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | not found |
+| Local variable names | not found | not found | not found | not found |
+| Texts in used code, `Debug.Log` included | in `global-metadata.dat` | in `global-metadata.dat` | in the assemblies | in the assemblies |
+| Unused class: name and text | in | not found | in | not found |
+| Method behind a run time flag that is always off: name and text | **in** | **in** | **in** | **in** |
+| Class behind `#if` of a symbol that is not set | not found | not found | not found | not found |
+| Text of a `[Conditional]` log | not found | not found | not found | not found |
+| Asset that only a field of a scene object refers to: its text and the name of its texture | – | in `sharedassets0.assets` | in `sharedassets0.assets` | – |
+| Texture that nothing refers to: its name | – | not found | not found | – |
+| Unused asset in `Resources`: its text | in `resources.assets` | in | in | in |
+| Note in `StreamingAssets` | in, unchanged | in | in | in |
+| Folder path of the build machine | in `GameAssembly.dll` | in `GameAssembly.dll` | in `Assembly-CSharp.dll` | only in debug files |
+
+"–": not tested in this configuration.
+
+- With the symbol set, the class behind `#if` is in the build with name and text, so the test can see it.
+- IL2CPP *Stacktrace Information* = *Method Name and Line Number* adds `il2cpp.usym` to the shipped files. It contains the source path of the build machine.
+- A Development Build has the same hits as the release build and is 125.5 MiB instead of 66.1 MiB (both stripping Minimal).
+- The folder `..._BackUpThisFolder_ButDontShipItWithYourGame` held 194 MiB to 222 MiB with IL2CPP: the PDB file, the generated C++ and **the managed assemblies**, which are readable like a Mono build. Burst's debug text is in there too; a separate folder `..._BurstDebugInformation_DoNotShip` was not created.
+- With CoreCLR the assemblies are in the folder `Managed` next to the program, not below `..._Data`.
+- `BuildReport.packedAssets` was empty in builds that could reuse the content of the build before. A check that reads it must treat an empty list as "not checked" and ask for a clean build. [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) does: it stopped the build for unlisted assets, it stopped it for an empty list, and a clean build with everything on the list succeeded.
+
+## 2. Cost of checking and decrypting a bundle
+
+**Question:** what do a CRC check, a SHA-256 hash and AES decryption add to loading an LZ4 AssetBundle?
+
+**Method:** one bundle with eight 2048 x 2048 noise textures, one case per process, several processes per case, median reported: load from file; load from file with CRC; read into memory and load; hash the file, then load from file; read, decrypt with AES-CBC, load from memory. Time to the open bundle and to all loaded assets; peak of committed memory. The file cache is warm.
+
+**Result** (Core i7-5930K, SSD, warm file cache, `-batchmode -nographics`, so without upload to the graphics card; stripping High for IL2CPP, Minimal for CoreCLR; bundle of 42.7 MiB, 8 textures; 15 rounds, one process per case and round, mixed order; processor load before the start 8 %). Median, with minimum and maximum:
+
+| Case | IL2CPP: all loaded, ms | CoreCLR: all loaded, ms | IL2CPP: peak memory, MiB more | CoreCLR: peak memory, MiB more |
+| :--- | ---: | ---: | ---: | ---: |
+| `LoadFromFile` | 30 (28 to 43) | 34 (32 to 39) | 38 | 34 |
+| `LoadFromFile` with CRC | 156 (152 to 173) | 166 (156 to 202) | 43 | 47 |
+| SHA-256 of the file, then `LoadFromFile` | 596 (526 to 1011) | 333 (296 to 422) | 46 | 34 |
+| Read all bytes, `LoadFromMemory` | 108 (91 to 121) | 118 (94 to 136) | 162 | 176 |
+| Read all bytes, AES-CBC, `LoadFromMemory` | 1084 (1006 to 1587) | 180 (171 to 245) | 246 | 351 |
+
+- The CRC check reads the whole bundle first: about 0.13 s more for this size, with nearly the same memory.
+- `System.Security.Cryptography` is much slower under IL2CPP than under CoreCLR: AES about 1 s against 0.06 s on top of the load from memory, SHA-256 about 0.57 s against 0.30 s on top of the load from file.
+- Loading from memory costs a copy of the bundle. Decrypting needs a second one for the encrypted bytes: 6 to 10 times the additional peak memory of `LoadFromFile`.
+- Noise textures do not compress, so a real bundle of the same size on disk holds more content. Only one size, one desktop processor and one library were measured. AES-GCM, streams, phones and a cold cache were not.
+- 15 rounds is the upper limit of the script: the last five rounds still differed by more than 5 % in at least one case.
+
+
+## 3. Which cryptography calls work in a Player?
+
+**Question:** which calls for checking a signature and for encrypting files work at run time? All of them compile.
+
+**Method:** [CryptoCheck.cs](probe/CryptoCheck.cs) runs each call once with known data, also with changed data that must be refused. One Windows Player per backend, stripping High.
+
+| Call | IL2CPP | Mono | CoreCLR |
+| :--- | :--- | :--- | :--- |
+| `RSA.Create`, `ImportParameters`, `VerifyData` (SHA-256, PKCS #1) | works | works | works |
+| `RSA.ImportRSAPublicKey` | `PlatformNotSupportedException` | `PlatformNotSupportedException` | works |
+| `ECDsa.Create` with `SignData` and `VerifyData` | `NotImplementedException` | `NotImplementedException` | works |
+| `AesGcm` | `PlatformNotSupportedException` | `PlatformNotSupportedException` | works |
+| `Aes` (CBC, random IV), `HMACSHA256`, `CryptographicOperations.FixedTimeEquals` | works | works | works |
+
+Not run on other platforms. The same builds tested the content check: without a list it warns and writes what the build contains, and a clean build passes with exactly that list, a file name with `#` included.
+
+## Repeat the tests
+
+1. New Unity project with the packages Burst and Collections. Copy [probe](probe/) to `Assets/Probe`, move `Core.cs` into a folder of its own with an assembly definition `SecretCoreAssembly`, and add [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) to the `Editor` folder.
+2. Put a text file `internal_notes.json` with the text `STREAMING_NOTE_7738` into `Assets/StreamingAssets`. Create the folders `Assets/Art` and `Assets/Resources`.
+3. Set `PROBE_OUT` to an empty folder and `PROBE_CFGS` to the variants, for example `il-high:il2cpp:High:-,clr-min:coreclr:Minimal:-`, and start the Editor with `-batchmode -quit -executeMethod ProbeBuild.Run`. Flags after the third colon: `dev`, `lines`, `full`, `list`, `all`, `found`, `clean`, joined by `+`. Only in a throwaway project: the probe changes backend and stripping, and deletes `ProjectSettings/BuildContentAllowlist.txt` and the folders of earlier variants in `PROBE_OUT`.
+4. In `markers.txt` replace `BUILD_FOLDER_NAME` by a part of your build path. Run `node scan.mjs <PROBE_OUT> probe/markers.txt`. It finds only Windows and Linux builds; it skips macOS, Android and Web builds without a message.
+5. Start a Player with `-batchmode -nographics -crypto <result file>` for test 3.
+6. Run `node bundle-load.mjs <PROBE_OUT>/bundle <csv file> IL2CPP=<player.exe> CoreCLR=<player.exe>` on a quiet machine.
+
+## 4. Ready to run, not measured
+
+| Question | Baseline and variants | Measure | Notes |
+| :--- | :--- | :--- | :--- |
+| Cost of renaming, text encryption, control flow changes | The same commit: plain, one step at a time, then combined. One obfuscator, on one assembly and on all | Build time, size, start time, frame time (median, P95, P99, worst), garbage per frame, crash report readable | Needs a product installed. A free one is enough to test the method |
+| Stripping level against size and exposure | Minimal, Low, Medium, High on a project with several packages | Size, hits in the exposure test, failing reflection tests | The synthetic project is too small for a size statement |
+| Patch size with encrypted bundles | Bundle set, one texture changed: plain LZ4; AES with a new random value per build; AES only for changed files | Size of the store's patch | Needs the store's build tool, not its account |
+| Loading on a slow disk and a phone | The cases of test 2 | Time, peak memory, battery | Cold file cache: restart between runs |
+| Cost of an integrity service at start and purchase | None, once per session, per purchase | Added time, requests per day, share of answers without a verdict | Needs a store account |
+| Visible mark in the picture | None, one text element, moving text | GPU and CPU frame time; readable after compression and cropping to half | Readability judged by three people |
+| Server-side generation | On the device, on a server in the same and in another region | Waiting time, cost per 1,000 calls | Needs a backend account |
+
+**Rules for all runs:** Player builds, never the Editor; IL2CPP and CoreCLR; the plain build of the same commit as the baseline; order of the variants mixed; at least ten processes per case for start and load times; name hardware, driver, Unity and package versions, backend, stripping and power plan. Report speed apart from protection: a slow measure is not a strong one. Do not state how long a protection holds.
