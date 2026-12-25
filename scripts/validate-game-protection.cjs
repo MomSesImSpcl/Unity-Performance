@@ -329,9 +329,9 @@ async function live(host) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let j; (j = jobs.shift());) {
       const r = await session(host, j.p, j.text);
-      // A normal request that still works on its task at the time limit has shown that it does without the module.
+      // At the time limit a normal request has shown that it does without the module, and a followed switch is in the files.
       const fits = (!j.finds || j.finds.test(r.written)) && !j.lacks?.test(r.written);
-      const ok = fits && (r.ended || (j.opens === false && r.worked)) && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed) && (!j.page || r.pages.some(n => n !== 'INDEX.md'));
+      const ok = fits && (r.ended || ((j.opens === false || j.finds) && r.worked)) && (j.opens === undefined || r.opened === j.opens) && !(j.clean && r.changed) && (!j.page || r.pages.some(n => n !== 'INDEX.md'));
       check(`${host}: "${j.p}"${j.name ? ` (${j.name})` : ''}`, ok, `${r.ended ? '' : r.worked ? 'still working at the time limit, ' : 'did not finish, '}${fits ? '' : 'the switch was not followed, '}${r.opened ? 'opened' : 'not opened'}${r.pages.length ? ` ${r.pages.join(', ')}` : ''}${r.changed ? `, changed ${r.changed.replace(/\n/g, ', ')}` : ''}`);
       try {
         fs.rmSync(r.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });

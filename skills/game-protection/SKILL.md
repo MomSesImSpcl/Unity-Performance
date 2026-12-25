@@ -22,7 +22,7 @@ Only when the user asks for it. The names and rules are in [the switches](../../
 2. Name a conflict that the project shows, such as `obfuscation` or `il2cpp` in a game with C# mods, or a backend that a method needs and the project does not have.
 3. Write `protection` in `unity-perf.json`, keep everything else in the file, run the command of step 1 to check it, and show the lines.
 4. Switching on changes nothing that exists: offer to bring the present code and build settings in line. Rules arrive at the next session start; in this session, apply them from now on.
-5. If the project is also used with Codex, which gets nothing at session start, offer this line for its `AGENTS.md`: `Protection switches are on in unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill.`
+5. Once a switch is on: if the project is also used with Codex, which gets nothing at session start, offer this line for its `AGENTS.md`: `Protection switches are on in unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill.`
 
 ## 3. Advice and audits
 

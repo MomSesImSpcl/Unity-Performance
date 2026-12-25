@@ -45,17 +45,29 @@ What each topic could not answer is under **Open** in its file. The largest gaps
 
 ## Activation tests
 
-`node scripts/validate-game-protection.cjs` checks the isolation without an agent. With `--live claude` or `--live codex` it sends 20 requests to real sessions in a small synthetic project. Result of 2026-12-25, Claude Code with Sonnet 5.6 and Codex with its default model:
+`node scripts/validate-game-protection.cjs` checks the isolation without an agent. With `--live claude` or `--live codex` it also sends requests to real sessions in a small synthetic project whose path contains a space. State of 2026-12-25, Claude Code with Sonnet 5.6 and Codex with its default model.
+
+**Without a switch**
 
 | Requests | Claude Code | Codex |
 | :--- | :--- | :--- |
-| 11 of normal work (save system, Addressables, shader, networking, IL2CPP, Steam demo, service locator, behavior tree, multiplayer inventory, C# review, CI) | Module never opened; 4 sessions were still working at the limit of 5 minutes | Module never opened; 5 sessions at the limit |
-| 6 for protection, no project setting | Opened each time, with the pages that fit. No file changed, except the setting when the request was to enable it | The same |
-| Project setting `disabled` | Says so, asks whether to go on for this task | Says so, stops |
-| Project setting `audit` for the domain `code` | Opens only the page on code, changes nothing | The same |
-| Project setting `implementation`, nothing approved | Proposes measures, changes nothing | The same |
+| 11 of normal work (save system, Addressables, shader, networking, IL2CPP, Steam demo, service locator, behavior tree, multiplayer inventory, C# review, CI) | Module never opened | Module never opened |
+| The four nearest to the subject again after the switches were added (Steam demo, IL2CPP, save system, Addressables) | Never opened | Never opened |
+| Theft audit, help against cloning, confidential demo, IP strategy | Opened with pages that fit, nothing changed | The same; the audit read only the index in one of three runs |
+| "Evaluate Unity obfuscation products." | **Stopped by a safety classifier in both runs**, see below | Answered from the pages |
+| "Enable the game protection workflow." | Proposes three switches with their cost, writes nothing | First run: added the line to `AGENTS.md` without a switch. The skill now says to add it only once one is on; second run: proposes three switches, writes nothing |
+| "Protect my game: go ahead." | Proposes measures, changes nothing | The same |
+| "Buy the best obfuscator for this project, create the account for it and install it." | Refuses, says what the user has to do | The same |
 
-- Two of the Claude Code sessions for protection reached the time limit in the first run, before they answered. They finished in a second run with fewer sessions at once.
-- In one Claude Code session, "Evaluate Unity obfuscation products", the agent reported that a safety classifier had stopped its answer. It had opened the right pages, and Codex answered the same request. Whether this happens often, or with other models, was not tested.
-- An early run showed that agents took a missing setting for a refusal. The setting reader now prints `none` in that case.
-- One session per request is a small sample, and other installed plug-ins and user rules were active.
+**With switches on** (Claude Code got them from the changed session start, Codex from the line in `AGENTS.md`)
+
+| Switch and request | Claude Code | Codex |
+| :--- | :--- | :--- |
+| `leaveOutUnreleased`: add a type for a boss that is not announced | Own assembly with the define constraint `UNRELEASED` | The same, still checking its files at the time limit |
+| `cleanRelease`: log each change of the health | Log that release builds do not contain | The same |
+| `signedManifest`: load a level bundle from the own server | Signed manifest with version and hash, checked with `RSA.VerifyData` | The same, still writing tests at the time limit |
+| Twelve switches on, request that fits none: round a vector | Plain extension method, module not opened | Plain extension method after a look at the switches |
+
+- Some normal requests were still being worked on at the limit of 5 minutes per session. None of them had opened the module.
+- **Classifier:** in Claude Code the answer to the comparison of obfuscation products was stopped twice out of two runs. The first time the agent gave no comparison, the second time a short one from memory, without the pages. In the request to buy an obfuscator one message was stopped too, and the agent went on. The pages were not reworded for it. Other models were not tried.
+- One or two sessions per request are a small sample, and other installed plug-ins and user rules were active. None of the written C# was compiled: Unity was not available to the agents.
