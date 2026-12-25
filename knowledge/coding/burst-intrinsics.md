@@ -5,7 +5,7 @@ For SIMD instructions written by hand in Burst code (`Sse2`, `Avx2`, `Neon`, `v1
 ## Widths and availability
 
 - In Unity 6.6 `float4`/`int4` are 128-bit (4 floats) on every target and Mathematics has no 8-wide float type: 8 float lanes come only from auto-vectorized loops on the Burst AVX2 target or `v256` intrinsics, and no Unity route has 16 (no AVX-512 target, no `Vector512`).
-- Unity's Burst intrinsics (x86 up to AVX2 with FMA, F16C, BMI1/2, POPCNT; Arm Neon v8.0-v8.2) compile everywhere but accelerate only under Burst. .NET intrinsics are not available on Mono and IL2CPP: [SIMD without Burst](managed-simd.md).
+- Unity's Burst intrinsics (x86 up to AVX2 with FMA, F16C, BMI1/2, POPCNT; Arm Neon v8.0-v8.2) compile everywhere but accelerate only under Burst. Exception: some Arm intrinsics fail to compile in Burst code for some targets, the default ARMV8A (Android, iOS) included: [Burst targets](burst-targets.md). .NET intrinsics are not available on Mono and IL2CPP: [SIMD without Burst](managed-simd.md).
 
 ## The ladder of `IsXxxSupported` tests
 

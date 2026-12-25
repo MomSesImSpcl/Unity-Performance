@@ -45,7 +45,7 @@ On Mono and IL2CPP time the hand loop against the class-library call per backend
 - **Any character of a small set**: a pointer-walked `bool[128]` table, many times faster than a span `IndexOfAny(values)` slice loop in a text where about one character in six was a hit.
 - **One value**: the result depends on backend, IL2CPP configuration and size. For bytes, a `ulong` SWAR loop beat the plain loop from 16 B on every backend and was fastest from 256 B (hit near the end). `AsSpan().IndexOf` beats a plain loop only in IL2CPP Master (`/LTCG` inlines its helpers); it is slower in Release and, for `int`, on Mono. `Array.IndexOf<byte>` beats the plain loop on long data, not at 16 B.
 - Write the SWAR loop over a `fixed` `ulong*`; without unsafe code, `MemoryMarshal.Cast<byte, ulong>` is the fallback: 2.4x the plain loop's time at 16 B on Mono, about 1.3x the pointer form's at 256 B on Mono and IL2CPP Master, equal from 4 KB on IL2CPP. Locate the hit from the lowest flag of the zero-byte test (`math.tzcnt(mask) >> 3` or a bytewise scan of the hit word): only that flag is exact (correctness, not speed).
-- **Bitset iteration** and bit counting outside Burst: [Bit operations](../compiler-runtime/bit-operations.md).
+- **Bitset iteration** and bit counting outside Burst: [Bit operations](bit-operations.md#bitset-iteration).
 
 ## Text encoding checks
 

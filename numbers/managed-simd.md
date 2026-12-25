@@ -4,7 +4,7 @@ Measurements behind [SIMD without Burst](../knowledge/coding/managed-simd.md), f
 
 ## Vector types
 
-- Hand-written `Vector<T>` vectorizes only in the CoreCLR player ([measured](../knowledge/compiler-runtime/coreclr-player-costs.md)): on Mono and IL2CPP it is a 16-byte software type (`IsHardwareAccelerated` false), and a library whose `Vector<T>` path skips that check runs slower than its scalar path (a `Vector<float>` sum took 7.39 ns per element on Mono and 4.89 on IL2CPP against 4.31 and 0.86 for a scalar loop; 6000.7.1f1, i7-5930K).
+- Hand-written `Vector<T>` vectorizes only in the CoreCLR player ([measured](../knowledge/coding/coreclr-player.md#speed)): on Mono and IL2CPP it is a 16-byte software type (`IsHardwareAccelerated` false), and a library whose `Vector<T>` path skips that check runs slower than its scalar path (a `Vector<float>` sum took 7.39 ns per element on Mono and 4.89 on IL2CPP against 4.31 and 0.86 for a scalar loop; 6000.7.1f1, i7-5930K).
 - The exception is `System.Numerics.Vector4` on Mono x86-64: loops made only of lane-wise operations (multiply-add, `Min`/`Max`, per-lane square root) compile to SSE and ran 5-49x faster than the same loops over `UnityEngine.Vector4`, `float4` or a plain struct in a Windows x64 Mono player (i7-5930K), but IL2CPP keeps them scalar: as fast as or up to 1.8x slower than `UnityEngine.Vector4` in an IL2CPP Master player, 2.0-4.2x slower in Release (MSVC, x64 SSE2 baseline).
 
 ## Searching

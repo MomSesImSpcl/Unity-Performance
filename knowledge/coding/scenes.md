@@ -1,0 +1,30 @@
+# Scenes: loading, boot scene, services that live across scene changes
+
+For code that loads or unloads scenes, keeps managers and services (audio, input, save system) alive between scenes (`DontDestroyOnLoad`), or starts the game from a boot or bootstrap scene.
+
+## Persistent scene instead of DontDestroyOnLoad
+
+- Don't use `DontDestroyOnLoad`, and no [singletons](static-state.md#singletons-that-create-themselves). Keep long-lived objects (services, audio, input, save system) in a **persistent scene** that stays loaded, and load gameplay and menu scenes next to it with `SceneManager.LoadSceneAsync(name, LoadSceneMode.Additive)`. Unload them explicitly with `SceneManager.UnloadSceneAsync`. Loading details: [Startup and scene transitions](../rendering-engine/startup-scene-transitions.md).
+- **Boot scene as composition root**: build index 0 creates the long-lived systems, wires their references, then loads the first content scene additively. Systems receive dependencies from it, never through global lookups.
+- Force the boot scene in Play Mode so the Editor runs the same startup as a build. The SOLID e-book uses an editor script; `EditorSceneManager.playModeStartScene` does it directly:
+
+```csharp
+#if UNITY_EDITOR
+[InitializeOnLoad]
+internal static class PlayModeBootScene
+{
+    static PlayModeBootScene() => EditorSceneManager.playModeStartScene =
+        AssetDatabase.LoadAssetAtPath<SceneAsset>(EditorBuildSettings.scenes[0].path);
+}
+#endif
+```
+
+The scenes open in the Editor are restored when Play Mode exits. If boot should load the scene you were editing, an editor script must store its path before Play Mode starts (unverified: the e-book does the restore with its own script).
+
+Settings, inventory or save slots that need no scene object: a [ScriptableObject held by reference](scriptableobjects.md#scriptableobject-or-dontdestroyonload-singleton).
+
+## When a scene changes
+
+- Objects of the unloaded scene are destroyed without going through your pools and managers: they unregister in `OnDestroy` ([lifecycle](lifecycle.md#undo-everything-you-start)).
+- In Debug builds, check that every pool got its objects back ([leak counting](spawning.md#return-and-reset)).
+- Scene change and start-up are the most crowded frames: no synchronous disk, clipboard or device calls in them ([list](unity-api-calls.md#system-calls-on-crowded-frames)), and [no heavy work in `Awake`, `OnEnable` or `Start`](lifecycle.md#start-up-keep-awake-onenable-and-start-light).

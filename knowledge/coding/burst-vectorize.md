@@ -29,7 +29,7 @@ When Burst may assume that two pointers never overlap.
 ## Reductions and bit counts
 
 - Integer reductions are split automatically only in loops Burst vectorizes: a `math.countbits` sum on X64_SSE4 stays one `popcnt` chain, and four accumulators ran it 2x faster.
-- Where Burst does not split the reduction (float sums in the default mode, hand-written vector loops, loops that stay scalar): Use several independent accumulators, combined pairwise after the loop: one (or unrolling into one) is a single dependency chain, which Burst does not reassociate or unroll, intrinsics included; likewise for scalar sums on Mono and IL2CPP ([loop transforms](../compiler-runtime/loop-transforms.md)). In Burst do the horizontal step once after the loop as a shuffle tree (`math.csum` is one; for 256-bit data add the halves first, as x86 horizontal adds work per 128-bit half); dot products and min/max trees: [Burst SIMD](burst-intrinsics.md#dot-products-minimum-and-maximum-across-lanes).
+- Where Burst does not split the reduction (float sums in the default mode, hand-written vector loops, loops that stay scalar): Use several independent accumulators, combined pairwise after the loop: one (or unrolling into one) is a single dependency chain, which Burst does not reassociate or unroll, intrinsics included; likewise for scalar sums on Mono and IL2CPP ([loop transforms](managed-loops.md#several-accumulators)). In Burst do the horizontal step once after the loop as a shuffle tree (`math.csum` is one; for 256-bit data add the halves first, as x86 horizontal adds work per 128-bit half); dot products and min/max trees: [Burst SIMD](burst-intrinsics.md#dot-products-minimum-and-maximum-across-lanes).
 
 ## Short arrays and loop tails
 

@@ -39,7 +39,7 @@ h.Complete();                                  // wait only where you need the r
 
 ## SIMD: loops that Burst can vectorize
 
-- **Prerequisite: contiguous SoA data** (see [AoS → SoA](../memory-layout/aos-to-soa.md)), otherwise gather overhead can eat the gain. Store x, y and z as separate arrays, or as `float4` packs in which one `float4` holds the x of four elements (not one `float4` per element): `float3` array-of-struct loops do not vectorize across elements. Array of structs must stay: [which fields](burst-vectorize.md#array-of-structs-which-fields).
+- **Prerequisite: contiguous SoA data** (see [AoS → SoA](data-layout.md#array-of-structs-or-one-array-per-field-aos-soa)), otherwise gather overhead can eat the gain. Store x, y and z as separate arrays, or as `float4` packs in which one `float4` holds the x of four elements (not one `float4` per element): `float3` array-of-struct loops do not vectorize across elements. Array of structs must stay: [which fields](burst-vectorize.md#array-of-structs-which-fields).
 - **Counter**: a unit-step `int` counter bounded by a count computed before the loop. `i += 2`, `i += 3` and `while (p < end)` pointer walks stay scalar; a short fixed inner loop inside a per-element loop blocks the outer loop until written out.
 - **Loop body**: keep the inner loop branch-free or use `math.select`, keep data contiguous in a NativeArray, and keep iterations independent so they can be parallelized. Writing only some elements: [conditional stores](burst-vectorize.md#conditional-stores).
 - **Early exits**: searches vectorize only when LLVM sees the memory size and a constant maximum bound (`static readonly` arrays, `math.min(n, C)`-capped stack buffers); otherwise write multi-vector compares with `math.any` by hand.
