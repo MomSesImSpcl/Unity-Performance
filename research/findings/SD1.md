@@ -338,6 +338,16 @@ Method: IL of the shipped class libraries (`MonoBleedingEdge/lib/mono/unityaot-w
 - Evidence: E2 (Luanti `src/filesys.cpp:897-990` at 15baa450, LGPL-2.1-or-later; UnityTechnologies/open-project-1 `FileManager.cs:13, 50-60`, `SaveSystem.cs:42-51` at 608eac98, Apache-2.0)
 - Overlaps: none
 
+### SD1-F33: MemoryPack is for trusted data only, says its own README since 1.22.0: not for files that come from other people; MessagePack for C# v4 is named for those
+- Topics: strings-serialization
+- Claim: the README no longer recommends MemoryPack where input can come from an untrusted party, "such as public network endpoints or user-supplied files", and points to MessagePack for C# v4. Advisory GHSA-4pfq-6gc2-qch5 (high, 2026-12-23): reads outside the buffer on negative sizes in versions before 1.22.0.
+- Mechanism: the format trusts lengths and layouts written by the same code; checks were added later one by one (F13).
+- Conditions: a save that only this game on this machine writes stays in its scope from 1.22.0 on. Saves that players download, share or edit (workshop, mods, forums) are user-supplied files: a hand-written reader with the checks of F13, or MessagePack v4.
+- Applies to: all backends
+- Unity 6.7: available as is
+- Evidence: E1 (README at 239ffa0d; the repository's published security advisory, both read 2026-12-25); where the line between own and shared saves runs is E0
+- Overlaps: knowledge/zero-gc/library-selection.md:10
+
 ## Coverage audit
 
 - Covered before this file, reused here: serializer speed and allocation for small messages and plain arrays (V43-F07, F08, F10; knowledge/zero-gc/serialization-packets.md, serialization-packets-libraries.md), codec speed (V43-F09, F10; library-selection-more.md), whole-file reads (V50-F10), SQLite and in-memory table lookups (V50-F08, library-selection-more-costs.md:5), hashes (algorithms/content-hashing.md), background threads and slicing (coding/main-thread-slicing.md:26-29, platforms/web-simd-threads.md:12), `PlayerPrefs.Save()` on critical frames (unity-api/antipatterns-b21-b22.md:6).

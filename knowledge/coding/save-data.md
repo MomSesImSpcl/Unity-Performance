@@ -14,7 +14,7 @@ Read this whole page before you write the code. Where it applies: savegames and 
 **Who writes the bytes:**
 
 - **A hand-written writer straight from the live objects** into a reused `byte[]`: no copy of the state, no garbage, the fastest form («HAND»). For everything with many entries.
-- **MemoryPack `VersionTolerant`** for small or often changing save types: less code, versions built in, but a second set of objects to fill unless the live types are the save types ([versions and limits](save-formats.md)).
+- **A serializer** for small or often changing save types: less code, versions built in, but a second set of objects to fill unless the live types are the save types. MemoryPack `VersionTolerant` for saves that stay on the machine, MessagePack 4 for saves that players share ([versions and limits](save-formats.md)).
 - **JSON (`JsonUtility`)** only for small files a person edits: «JSON».
 
 ## Pipeline
@@ -184,7 +184,7 @@ public abstract class AutoSave : MonoBehaviour
 
 ## What may run on the worker
 
-- Yes: `System.IO`, compression, hashing, your own writer over plain data, MemoryPack, `JsonUtility` on plain classes.
+- Yes: `System.IO`, compression, hashing, your own writer over plain data, serializers, `JsonUtility` on plain classes.
 - No: `Application.persistentDataPath`, `PlayerPrefs`, `Time`, and every member of `UnityEngine.Object`. **Only the Editor throws**; IL2CPP and CoreCLR release players run these calls without a message and race with the main thread ([test](../../numbers/save-data.md#unity-api-on-a-worker)). So run every save path once in the Editor.
 
 ## Open only if

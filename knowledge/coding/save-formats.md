@@ -14,7 +14,8 @@ Detail page of [save data](save-data.md).
 
 No format survives a changed **meaning** (seconds became ticks) or a changed plain struct: an unmanaged struct is stored as its memory, in MemoryPack too, in every mode.
 
-- **MemoryPack for saves means `VersionTolerant`** on the root and on every class that will change; the default mode fits data that is written and read by the same build. Put fields that will grow into classes, not into plain structs. Use 1.22.0 or later (checked string and array reads).
+- **MemoryPack only for saves that stay on the machine that wrote them**, version 1.22.0 or later: its authors call it a format for trusted data and name MessagePack 4 for files from other people (downloads, workshop, mods). For those a hand-written reader or MessagePack 4.
+- **MemoryPack for saves means `VersionTolerant`** on the root and on every class that will change; the default mode fits data that is written and read by the same build. Put fields that will grow into classes, not into plain structs.
 - **Own header in front, whatever the serializer**: magic number, format version, length, save counter, checksum over header and stored bytes, checked before anything is parsed. `SaveFile` on the entry page has them.
 - **Migrate step by step** (3 to 4, 4 to 5), each step on the data of its own version; then the game knows only the newest type. Save in the newest format afterwards. Keep one real file of every released version in the tests.
 - **A file newer than the game** is refused with a message, not read halfway.
