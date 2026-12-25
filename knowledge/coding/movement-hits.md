@@ -62,10 +62,10 @@ The client says "fired at tick T in direction D with weapon W". The server decid
 
 ## What the client gets to see
 
-Whatever arrives on a machine can be read there: enemies drawn through walls need nothing more than their position. The only remedy is not to send it.
+Which enemies a client is sent, and when.
 
 - Send enemies when they can be seen soon: visible now, or from a slightly enlarged position and with some look-ahead for latency and speed. Exactly at the edge they would pop in.
-- The same holds for sounds, footsteps, particles, decals, name tags, minimap points and the content of closed containers: each of them gives a position away.
+- Sounds, effects and markers give a position away as well: [send only what a client may know](player-requests.md#send-each-client-only-what-it-may-know).
 - After losing sight: send "gone" and no more updates; the last position may stay as a memory.
 - Cost: grid by distance first, then rays only for the remaining pairs, spread over several ticks with a cached result, or a visibility table between level cells computed in advance.
 - How to switch it on: [visibility](netcode-permissions.md).

@@ -56,9 +56,9 @@ Answer them before writing the class (one line each in the design or in the clas
 
 ## What protects nothing on the player's machine
 
-`private` and `readonly` fields, disabled buttons, encrypted `PlayerPrefs`, "obscured" numbers in memory, a hash in the save file, IL2CPP instead of Mono, values hidden in a ScriptableObject. They prevent mistakes by your own code or slow somebody down. The code and its keys are on the player's machine. For state that matters to others the answer is always: the server owns it.
+Access modifiers, disabled buttons, encrypted `PlayerPrefs`, "obscured" numbers in memory, a hash in the save file, IL2CPP instead of Mono, values hidden in a ScriptableObject. They prevent mistakes by your own code or slow somebody down. The code and its keys are on the player's machine. For state that matters to others the answer is always: the server owns it.
 
-Use `private set` and `readonly` all the same: against bugs they are the best tool there is.
+Closed setters are worth it all the same: against bugs they are the best tool there is.
 
 ## By type of game
 

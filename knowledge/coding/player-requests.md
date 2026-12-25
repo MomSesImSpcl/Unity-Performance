@@ -55,9 +55,9 @@ Reliable delivery means that a message arrives once per connection. It does not 
 Everything that reaches a client can be read there, whether the UI shows it or not: other hands, the order of the deck, loot in closed chests, enemies in the fog, the next wave, other players' inventories, a spectator's full view.
 
 - **Decide on the server and send only the visible part**: the own hand to its owner, for the others the number of cards. A drawn card is sent when it is drawn, not the shuffled deck.
-- **Netcode for GameObjects**: every object goes to every client by default. `NetworkVariableReadPermission.Owner` for private values, `CheckObjectVisibility` or `NetworkHide` for objects. **Netcode for Entities**: `GhostRelevancyMode.SetIsRelevant`; the default sends all ghosts.
+- **Netcode for GameObjects**: every object goes to every client by default. `NetworkVariableReadPermission.Owner` for what only the owner may know, `CheckObjectVisibility` or `NetworkHide` for objects. **Netcode for Entities**: `GhostRelevancyMode.SetIsRelevant`; the default sends all ghosts.
 - **Side channels**: sounds, effects, damage numbers and object names of a hidden enemy tell his place too. Send them only to those who see or hear him.
-- **Fog of war in fast games**: test visibility against a box that is extended by speed times ping, or enemies pop up at corners; keep the server cost down with precomputed visibility between map cells instead of rays.
+- **Enemies behind walls and fog of war** in games with movement in real time: [what the client gets to see](movement-hits.md#what-the-client-gets-to-see).
 - **Hiding is worth it only against players who would look**: in friendly co-op send everything and save the work.
 - Replays and spectators of a running match: delayed, or with the view of one team.
 

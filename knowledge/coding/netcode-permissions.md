@@ -42,14 +42,14 @@ void MatchEndedRpc(int winner) { }                    // an announcement of the 
 
 - An RPC arrives as an entity. The system that reads it finds the player through `SourceConnection` (`NetworkId`, your own component with the player's entity), never through an id inside the RPC.
 - Commands come only from the owner, but their values are unchecked: clamp directions, ignore unknown buttons.
-- `GhostRelevancyMode.SetIsRelevant` sends only the ghosts you list. Importance only orders them, it hides nothing. `[GhostField]` of a component goes to every client that gets the ghost: use `GhostComponent(OwnerSendType = SendToOwnerType.SendToOwner)` for private values.
+- `GhostRelevancyMode.SetIsRelevant` sends only the ghosts you list. Importance only orders them, it hides nothing. `[GhostField]` of a component goes to every client that gets the ghost: use `GhostComponent(OwnerSendType = SendToOwnerType.SendToOwner)` for what only the owner may know.
 - `NetworkStreamDriver.RequireConnectionApproval` with an `IApprovalRpcCommand` keeps clients out until you add `ConnectionApproved`.
 - The interpolation delay for lag compensation is reported by the client: limit it, see [hits](movement-hits.md#hits).
 
 ## Mirror, FishNet, Fusion
 
 - `requiresAuthority = false` and `RequireOwnership = false` are for objects of the world. Then the sender parameter is not optional: read it and check it.
-- Synced variables go to all observers by default. For private values: Mirror `syncMode = SyncMode.Owner`, FishNet `ReadPermission.OwnerOnly` in the settings of the SyncType, Fusion interest management or per-player objects.
+- Synced variables go to all observers by default. For what only the owner may know: Mirror `syncMode = SyncMode.Owner`, FishNet `ReadPermission.OwnerOnly` in the settings of the SyncType, Fusion interest management or per-player objects.
 - What a client sees: interest management (Mirror), observer conditions (FishNet), area of interest (Fusion). All are off or unlimited until you set them up.
 - Shared mode of Fusion and distributed authority in NGO: the owner decides. No setting changes that, see [who decides](who-decides.md#topologies-and-what-they-cannot-promise).
 
