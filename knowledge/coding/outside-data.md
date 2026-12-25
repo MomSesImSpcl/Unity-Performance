@@ -54,7 +54,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 
 - **Size of the whole message or file before reading it**, with a limit of its own per kind: a chat line needs 500 bytes, not the 6 KB or 64 KB the transport allows.
 - **Count before allocating or looping**: at most the game's limit, and at most `bytes left / smallest element`. Not `count * size <= left`: the product overflows and passes.
-- **Index and enum before use**: `(uint)i < (uint)array.Length`; enums with a range test, flags with `(value & ~AllFlags) == 0`. `Enum.IsDefined` is slow.
+- **Index and enum before use**: `(uint)i < (uint)array.Length`; enums with a range test, flags with `(value & ~AllFlags) == 0`. `Enum.IsDefined` makes garbage and is slow on IL2CPP.
 - **Floats before anything else**: NaN passes `if (distance > range) return;`, because every comparison with it is false. Write the test for what is allowed: `if (!(distance <= range)) return;`. NaN spreads: one position with NaN breaks physics, sorting and the save. Cast to `int` only after the test, the result for NaN differs between backends.
   - In Burst with `FloatMode.Fast`, `math.isfinite` and `math.isinf` are compiled away. Test the bits there: `(math.asuint(x) & 0x7F800000) != 0x7F800000`.
   - Directions: length near 1, or normalise yourself. Rotations: normalise, reject length 0.
@@ -87,7 +87,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 
 **A check on foreign data stays, whatever the profiler says.** Make it cheaper instead:
 
-- One check for a block of fixed size, then read its fields without further length tests.
+- The reader above is fast enough on CoreCLR and IL2CPP: one length check per record instead of one per field gained nothing ([numbers](../../numbers/security.md#reading-a-message-with-checks)). For hot loops on Mono: [read typed after one check per record](bytes-files.md#read-messages-and-binary-files), with the same range checks.
 - Cheap tests first: size, count, range; then lookups, distance, and at last what costs much.
 - The checks of `NativeArray` and other native containers run in the Editor only. In a player `array[i]` with a foreign `i` reads or writes any memory. The same is true with `[NativeDisableContainerSafetyRestriction]`, pointers, `Unsafe.As` and with IL2CPP's array checks switched off (`Il2CppSetOption`): test the index yourself, once, before the job.
 - Reused buffers still hold the last message: work with the length received, not with the array's length, and clear what is sent out again if it is not filled completely.

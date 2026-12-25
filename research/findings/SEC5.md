@@ -18,7 +18,7 @@
 ### SEC5-F03: `RandomNumberGenerator.GetInt32` costs about 1.4 us on Mono and 0.4 us on CoreCLR
 - Claim: 1,430 ns and 376 ns per call for a range of 52 (one run of 200,000 calls after warm-up, console program, Windows x64, i7-5930K); 4 KB through `GetBytes` 4.1 us and 2.2 us.
 - Use: fast enough for shuffling and loot on a server, too slow per particle.
-- Evidence: E4, not a player measurement; IL2CPP not run
+- Evidence: E4, not a player measurement. Players: SEC9-F03 (about 0.1 us on CoreCLR and IL2CPP)
 
 ### SEC5-F04: `System.Random` with a seed gives the same sequence on Mono and CoreCLR
 - Claim: `new Random(42).Next()` is 1434747710 on both. Who knows or guesses the seed (time, match number) knows every later value.

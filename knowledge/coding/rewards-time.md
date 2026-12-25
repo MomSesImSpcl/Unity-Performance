@@ -64,7 +64,7 @@ Where others see the result or it can be traded:
 
 - **The server rolls after the request was accepted and paid**, and stores the result before anyone sees it. Otherwise the player breaks the connection when the result is bad and rolls again.
 - **The client never gets a seed, the order of the deck, the next results or other players' cards**, not even hidden in the UI: it gets each card when it may see it.
-- **With value for others: `RandomNumberGenerator.GetInt32(max)`** from `System.Security.Cryptography`: shuffling, loot, matches with stakes, invitation codes, session ids. It is even over the range, which `value % max` is not. It costs around a microsecond: fine per card, too much per particle.
+- **With value for others: `RandomNumberGenerator.GetInt32(max)`** from `System.Security.Cryptography`: shuffling, loot, matches with stakes, invitation codes, session ids. It is even over the range, which `value % max` is not. It costs about 0.1 µs on CoreCLR and IL2CPP ([numbers](../../numbers/security.md#range-test-limit-random-number)): fine per card, too much per particle.
 - **`UnityEngine.Random`, `Unity.Mathematics.Random`, `System.Random`** are for effects, AI, offline games and levels everybody may know. Who knows the seed knows every later value, so a seed from the time or the match number is a public one.
 - **Two generators** when a level is built from a seed that clients need: one for the level, another on the server for loot.
 

@@ -51,7 +51,7 @@ The client says "fired at tick T in direction D with weapon W". The server decid
 - Projectiles: the server spawns and moves the real one, the client shows its own until then.
 - Spread and critical hits: rolled by the server, or from a seed per shot that the server gives only for that shot.
 
-**Fast**: store positions of the last ticks in one flat array (`tick % length * players + player`), test rays against capsules by arithmetic, and only then the walls with a real raycast. Moving all colliders back and calling `Physics.SyncTransforms` for each shot costs far more. Collect the shots of a tick and rewind once per tick value.
+**Fast**: store positions of the last ticks in one flat array (`tick % length * players + player`), test rays against capsules by arithmetic, and only then the walls with a real raycast. Moving all colliders back and forth costs more than 100 times as much for a single shot at 64 players ([numbers](../../numbers/security.md#testing-a-shot-against-earlier-positions)). If the hit needs real colliders (hitboxes per limb), collect the shots of a tick and rewind once per tick value: the moving is expensive, not the ray.
 
 ## Abilities, interaction, vehicles
 

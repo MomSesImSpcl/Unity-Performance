@@ -1,8 +1,8 @@
 # Security pages: what has to change in existing files
 
-Written against the regrouped docs (commit `848bb36`). Each "Old" text stands exactly once in its file; replace it by "New". Text in blocks is literal.
+Written against the regrouped docs (last checked with commit `00323ec`). Each "Old" text stands exactly once in its file; replace it by "New". Text in blocks is literal.
 
-New pages, all in `knowledge/coding/`: entry pages `player-requests`, `items-currency`, `rewards-time`, `outside-data`, `mods`, `accounts-api`, `who-decides`; detail pages `netcode-permissions`, `movement-hits`, `transactions`, `purchases`, `server-hosting`; on demand `cheat-detection`. Also new: `templates/RequestTests.cs`, `scripts/check-security-activation.cjs`, `research/findings/SEC1.md` to `SEC8.md`.
+New pages, all in `knowledge/coding/`: entry pages `player-requests`, `items-currency`, `rewards-time`, `outside-data`, `mods`, `accounts-api`, `who-decides`; detail pages `netcode-permissions`, `movement-hits`, `transactions`, `purchases`, `server-hosting`; on demand `cheat-detection`. Also new: `numbers/security.md`, `templates/RequestTests.cs`, `scripts/check-security-activation.cjs`, `research/findings/SEC1.md` to `SEC9.md`.
 
 **No hook changes.** The session-start hook puts the table into the context, the prompt hook sends every Unity request to the search, and the review hook points to the table. All three pick up the new pages through the rows below. No new category, no new skill.
 
@@ -329,6 +329,7 @@ New:
 - `README.md`, section "Development": `node scripts/check-security-activation.cjs` next to the validator. It needs the knowledge-index plugin, so it is not for CI as it is.
 - `plugin.config.json` and the manifests: version, by whoever merges.
 - `MIGRATION.md`: nothing, no page moved.
+- `knowledge/coding/enum-text.md` says that `Enum.IsDefined` costs hundreds of ns. In CoreCLR players it was 15 ns, with garbage as well (SEC9-F03). The rule stays, the figure is worth a condition.
 - The optional game protection module covers copying and repackaging and stays out of these pages. The pages do not link to it.
 
 ## Not measured, ready to run
