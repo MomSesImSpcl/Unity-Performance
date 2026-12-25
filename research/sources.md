@@ -2306,9 +2306,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 | V38 | Verify probe batch V38: open `research/fixes.md` entries settled on this machine (claims unverified or needing a Windows x64 measurement; fresh `-createProject` Unity 6000.6.11f1 project, Windows x64 non-development Mono and IL2CPP Master players, i7-5930K; code reading of the shipped class libraries and Memory Profiler 1.2.0; no download, no device) | <session scratchpad>/probes/v38 | done | V38.md (7 findings): F01 `ISpanParsable<T>` is absent from 6000.6.11f1's class libraries (CS0246); F02 Memory Profiler 1.2.0 names the tab Shortest Path To Root; F03 `params int[]` allocates like `new int[3]` (48 B) on both backends; F04 `stackalloc` zeroing 5.4 ns (IL2CPP) and 19.5 ns (Mono) per 512 B, `[SkipLocalsInit]` removes it, Mono x64 leaves ≥4,096 B buffers unzeroed; F05 same-value `SetActive` early-outs natively but pays the internal call (11.0 / 4.2 ns); F06 `uint` mask not slower than `ulong` on x64; F07 incremental GC cuts but does not remove the finalizer and weak-link spike, cycles 2.3-3.7x as often |
 
 ## Security
-
 One row per findings file; the address of each statement stands at the finding.
-
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
 | SEC1 | OWASP Cheat Sheet Series: authorization, business logic, uploads, deserialization, denial of service, sessions | https://cheatsheetseries.owasp.org/ | done | 14 findings. Commit 46b98eb |
@@ -2320,3 +2318,76 @@ One row per findings file; the address of each statement stands at the finding.
 | SEC7 | AssetBundles, images, Steam Workshop, .NET sandboxing | https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/assets-managing-runtime/assetbundles-section/asset-bundles-integrity<br>https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/code-access-security-apis-obsolete<br>https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide<br>https://www.w3.org/TR/png-3/#11IHDR<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ImageConversion.LoadImage.html<br>https://partner.steamgames.com/doc/features/workshop/implementation | done | 4 findings. |
 | SEC8 | Fog of war, lag compensation, platform checks, anti-cheat products | https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war<br>https://partner.steamgames.com/doc/features/anticheat<br>https://developer.android.com/google/play/integrity/overview<br>https://doc.photonengine.com/fusion/current/manual/data-transfer/rpcs<br>https://www.gabrielgambetta.com/lag-compensation.html<br>https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity<br>https://www.battleye.com/<br>https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck<br>https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux<br>https://onlineservices.epicgames.com/llms.txt<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 10 findings. Vendor claims marked; Epic's anti-cheat page not readable without JavaScript |
 | SEC9 | Own measurement: checked reader, request limit, random numbers, hit tests | none, own benchmark | done | 3 findings. CoreCLR and IL2CPP players on Windows; Mono not measured |
+## Systems
+Service locators, behavior trees, save data (2026-12-25). IDs: findings file + number.
+| SL1-01 | adammyhre/Unity-Service-Locator | https://github.com/adammyhre/Unity-Service-Locator | done | f8e6fc2 (2024-07-05), no licence stated: described only; SL1-F02 |
+| SL1-02 | Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern | https://martinfowler.com/articles/injection.html | done | copyrighted; SL1-F01 |
+| SL1-03 | Mark Seemann: Service Locator is an Anti-Pattern | https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/ | done | copyrighted; SL1-F01 |
+| SL1-04 | Robert Nystrom: Game Programming Patterns, Service Locator | https://gameprogrammingpatterns.com/service-locator.html | done | copyrighted, free to read; SL1-F01 |
+| SL1-05 | Microsoft: Dependency injection guidelines | https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-guidelines | done | page of 2026-12-08; SL1-F01, F03 |
+| SL1-06 | hadashiA/VContainer source and docs | https://github.com/hadashiA/VContainer | partial | 71932d2, 1.20.0, MIT: scopes, disposal, cycle check; SL1-F03, F04 |
+| SL1-07 | gustavopsantos/Reflex | https://github.com/gustavopsantos/Reflex | partial | 78d8477, 14.5.0, MIT: scopes and disposal only, no own finding (costs: V43-F02) |
+| SL1-08 | Mathijs-Bakker/Extenject | https://github.com/Mathijs-Bakker/Extenject | partial | 47ec2e6, MIT: not evaluated further (costs: Z802, V43-F02) |
+| SL1-09 | RuntimeInitializeOnLoadMethodAttribute, Scripting Reference 6000.7 | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html | done | offline copy of 6000.7.1f1; SL1-F05 |
+| BT1-01 | com.unity.behavior package source | https://docs.unity3d.com/Packages/com.unity.behavior@1.0/manual/index.html | done | 1.0.17 (package cache copy), Unity Terms of Service; BT1-F01 to F07, F08 to F14 |
+| BT1-02 | com.unity.behavior changelog | https://docs.unity3d.com/Packages/com.unity.behavior@1.0/changelog/CHANGELOG.html | done | 1.0.10 to 1.0.17, Unity Terms of Service; BT1-F03, F07 |
+| BT1-03 | Unity Discussions: An update on Behavior | https://discussions.unity.com/t/an-update-on-behavior/1598451 | partial | first post, one staff post; posts 2025-02-10 and 2025-04-10, licence not stated; BT1-F07 |
+| BT1-04 | BehaviorTree/BehaviorTree.CPP | https://github.com/BehaviorTree/BehaviorTree.CPP | done | control nodes, timeout, repeat, actions; 4a4d1ca18c2fba690e950ec2ef0a883c49162346, release 4.11.0, MIT; BT1-F08 to F13 |
+| BT1-05 | meniku/NPBehave | https://github.com/meniku/NPBehave | done | a1bc9673823610ea19198fc3e7268f8da8910cd4, release 1.3.0, MIT; BT1-F08 to F10, F12, F14, F17, F18, F23 |
+| BT1-06 | ashblue/fluid-behavior-tree | https://github.com/ashblue/fluid-behavior-tree | done | 278131723445425fec62e4fb5b0462e2f4a1f754, release 2.3.0, MIT; BT1-F08, F10, F11, F14, F23 |
+| BT1-07 | quabug/EntitiesBT | https://github.com/quabug/EntitiesBT | done | core and ECS runtime; db85539ad601d80cecee0027f0e399afb49ff7c6, package 1.4.0, MIT; BT1-F15, F19 |
+| BT1-08 | SinyavtsevIlya/DOTS-BehaviorTree | https://github.com/SinyavtsevIlya/DOTS-BehaviorTree | partial | update system; a944c88d797c8a4b4d49f5a9b88e25030b4c5b36, package 1.0.0, MIT; BT1-F19 |
+| BT1-09 | PhilSA/Trove (utility AI, state machines) | https://github.com/PhilSA/Trove | partial | manifests, documentation; b59aaafa2cf32d6848c37903072b616202150948, utilityai 0.3.5, statemachines 0.1.6, MIT; BT1-F19, F21 |
+| BT1-10 | crashkonijn/GOAP | https://github.com/crashkonijn/GOAP | partial | manifest, README, resolver job header; 7fb29cfe59dc61aa8cf1f69880d3ef95fc29126c, package 3.1.2, Apache-2.0; BT1-F19 |
+| BT1-11 | mackysoft/Yggdrasil | https://github.com/mackysoft/Yggdrasil | skipped | here (done in Z862-F47, V51A-F05; 41f7a5e7, MIT |
+| BT1-12 | Unreal Engine: Behavior Tree Overview | https://dev.epicgames.com/documentation/unreal-engine/behavior-tree-in-unreal-engine-overview | done | 5.9 documentation, licence not stated; BT1-F08, F11, F17, F21 |
+| BT1-13 | Unreal Engine: Behavior Tree node reference, Decorators | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-behavior-tree-node-reference-decorators | done | licence not stated; BT1-F12, F17 |
+| BT1-14 | Opsive: Behavior Designer, Conditional Aborts | https://opsive.com/support/documentation/behavior-designer/conditional-aborts/ | done | 2026-12-25, licence not stated; BT1-F08, F23 |
+| BT1-15 | Opsive: Behavior Designer, Behavior Manager | https://opsive.com/support/documentation/behavior-designer/behavior-manager/ | done | 2026-12-25, licence not stated; BT1-F13, F21, F23 |
+| BT1-16 | Opsive: Behavior Designer Pro, overview, new tasks, requirements | https://opsive.com/support/documentation/behavior-designer-pro/overview/ | partial | requirements page only through a search result; 2026-12-25, licence not stated; BT1-F19, F23 |
+| BT1-17 | NodeCanvas change log and forum | https://nodecanvas.paradoxnotion.com/?p=216 | partial | 3.4.2f, licence not stated; BT1-F23 |
+| BT1-18 | Panda BT 2, Asset Store page | https://marketplace.unity.com/packages/tools/behavior-ai/panda-bt-2-274073 | partial | search result only; version not confirmed, commercial; BT1-F23 |
+| BT1-19 | Game AI Pro 1, chapter 4: Behavior Selection Algorithms | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf | partial | strengths and weaknesses, planners; copyright Taylor & Francis; BT1-F20 |
+| BT1-20 | Game AI Pro 1, chapter 6: The Behavior Tree Starter Kit | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter06_The_Behavior_Tree_Starter_Kit.pdf | partial | section 6.4; copyright Taylor & Francis; BT1-F15 |
+| BT1-21 | Game AI Pro 1, chapter 14: LOD Trader | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf | partial | copyright Taylor & Francis; BT1-F22 |
+| BT1-22 | Game AI Pro 1, chapter 17: Pathfinding Architecture Optimizations | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter17_Pathfinding_Architecture_Optimizations.pdf | partial | section 17.11; copyright Taylor & Francis; BT1-F22 |
+| BT1-23 | Game AI Pro 2, chapter 5: Agent Reaction Time | http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter05_Agent_Reaction_Time_How_Fast_Should_An_AI_React.pdf | done | copyright Taylor & Francis; BT1-F21 |
+| BT1-24 | Game AI Pro 3, chapter 9: Overcoming Pitfalls in Behavior Tree Design | http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter09_Overcoming_Pitfalls_in_Behavior_Tree_Design.pdf | done | copyright Taylor & Francis; BT1-F18, F20 |
+| BT1-25 | Game AI Pro 3, chapter 11: FINAL FANTASY XV | http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter11_A_Character_Decision-Making_System_for_FINAL_FANTASY_XV_by_Combining_Behavior_Trees_and_State_Machines.pdf | partial | structure; copyright Taylor & Francis; BT1-F20 |
+| BT1-26 | GDC 2015: Massive Crowd on Assassin's Creed Unity | https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s | partial | press coverage only; licence not stated; BT1-F22 |
+| BT1-27 | Behavior Trees in Robotics and AI | https://arxiv.org/abs/1709.00084 | skipped | file over the fetch limit; not read |
+| SD1-01 | Unity 6000.7.1f1 class libraries (IL of `mscorlib.dll`, `System.dll` in `unityaot-win32`, `unityaot-linux`, `unityaot-macos`) | local Editor install | done | 6000.7.1f1; SD1-F01 to F04, F11, F14 |
+| SD1-02 | Unity 6000.7.1f1 libil2cpp sources | local Editor install, `il2cpp/libil2cpp` | done | 6000.7.1f1; SD1-F03, F04, F06, F24 |
+| SD1-03 | Unity 6000.7.1f1 Web build tools (IdbFs.js, FileSystem.js, libidbfs.js, default template) | local Editor install, `WebGLSupport/BuildTools` | done | Emscripten 4.0.20, MIT; SD1-F07, F18 |
+| SD1-04 | Unity 6000.7.1f1 iOS trampoline | local Editor install, `iOSSupport/Trampoline` | partial | SD1-F08, F09 (app controller and file system parts only) |
+| SD1-05 | UnityCsReference | https://github.com/Unity-Technologies/UnityCsReference | partial | tag 6000.7.1f1, ad217d70, reference-only licence; SD1-F08, F17, F28 |
+| SD1-06 | Unity Manual and Scripting Reference 6000.7 (offline) | https://docs.unity3d.com/6000.7/Documentation/ | partial | SD1-F07 to F10, F14, F15, F17, F28 |
+| SD1-07 | com.unity.entities 6.7.0, com.unity.serialization 6.5.0 | local Editor install, bundled packages | partial | Unity Companion License; SD1-F29, F30 |
+| SD1-08 | dotnet/runtime | https://github.com/dotnet/runtime | partial | tag v10.0.0, MIT; pull request 135261; SD1-F01, F02, F04, F06 |
+| SD1-09 | ReplaceFileW, MoveFileExW (MicrosoftDocs/sdk-api) | https://github.com/MicrosoftDocs/sdk-api | done | 656e9656, CC BY 4.0; SD1-F01, F02 |
+| SD1-10 | BinaryFormatter migration guide | https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-migration-guide/ | partial | search summary; SD1-F14 |
+| SD1-11 | SQLite: Atomic Commit | https://www.sqlite.org/atomiccommit.html | done | public domain; SD1-F05, F12, F22 |
+| SD1-12 | SQLite: Write-Ahead Logging | https://www.sqlite.org/wal.html | done | public domain; SD1-F22, F23 |
+| SD1-13 | SQLite: How To Corrupt | https://www.sqlite.org/howtocorrupt.html | done | public domain; SD1-F05, F23 |
+| SD1-14 | SQLite: Faster Than The Filesystem | https://www.sqlite.org/fasterthanfs.html | done | public domain, vendor numbers; SD1-F23 |
+| SD1-15 | Linux ext4 admin guide | https://www.kernel.org/doc/html/latest/admin-guide/ext4.html | done | GPL-2.0; SD1-F05 |
+| SD1-16 | Apple: Reducing disk writes; fsync(2); fcntl(2) | https://developer.apple.com/documentation/xcode/reducing-disk-writes | partial | search summary; SD1-F05, F06 |
+| SD1-17 | Apple: Work Less in the Background | https://developer.apple.com/library/archive/documentation/Performance/Conceptual/EnergyGuide-iOS/WorkLessInTheBackground.html | partial | search summary, archived page; SD1-F09 |
+| SD1-18 | Android: Auto Backup | https://developer.android.com/identity/data/autobackup | done | CC BY 4.0; SD1-F08 |
+| SD1-19 | Android: activity lifecycle | https://developer.android.com/guide/components/activities/activity-lifecycle | partial | search summary; SD1-F09 |
+| SD1-20 | Cysharp/MemoryPack | https://github.com/Cysharp/MemoryPack | partial | 1.22.0 of 2026-11-11, 239ffa0d, MIT; issue 473, pull request 477; SD1-F10, F11, F13 |
+| SD1-21 | MessagePack-CSharp | https://github.com/MessagePack-CSharp/MessagePack-CSharp | partial | 4.1.2 of 2026-12-22, 687aad2c, MIT; README only; SD1-F10, F13 |
+| SD1-22 | Protocol Buffers proto3 guide | https://protobuf.dev/programming-guides/proto3/ | partial | CC BY 4.0; SD1-F10 |
+| SD1-23 | OpenTTD | https://github.com/OpenTTD/OpenTTD | partial | fadc162f, GPL-2.0; SD1-F12, F16, F18, F19 |
+| SD1-24 | Luanti | https://github.com/luanti-org/luanti | partial | 15baa450, LGPL-2.1-or-later; SD1-F21, F23, F32 |
+| SD1-25 | Unity Open Project 1 | https://github.com/UnityTechnologies/open-project-1 | partial | 608eac98, Apache-2.0, last push 2023-08; SD1-F15, F32 |
+| SD1-26 | Factorio Friday Facts 408 and 66 | https://factorio.com/blog/post/fff-408 | partial | 408 read, 66 from search summary; SD1-F19, F20 |
+| SD1-27 | Minecraft Wiki: Region file format | https://minecraft.wiki/w/Region_file_format | done | CC BY-NC-SA; SD1-F21 |
+| SD1-28 | gilzoide/unity-sqlite-net | https://github.com/gilzoide/unity-sqlite-net | partial | 1.3.3, 34340bf9, MIT; README only; SD1-F23 |
+| SD1-29 | Steam Cloud; ISteamRemoteStorage | https://partner.steamgames.com/doc/features/cloud | done | SD1-F25 |
+| SD1-30 | Unity Cloud Save: write locks, player data, client APIs | https://docs.unity.com/en-us/cloud-save/concepts/write-locks | partial | limits from search summary; SD1-F26 |
+| SD1-31 | Unity Platform Toolkit 1.0 to 1.2 | https://docs.unity3d.com/Packages/com.unity.platformtoolkit@1.2/manual/index.html | partial | search summary; SD1-F31 |
+| SD1-32 | catlikecoding: Persisting Objects, More Game State | https://catlikecoding.com/unity/tutorials/object-management/persisting-objects/ | skipped | teaching material; SD1 Excluded |
+| SL2 | Probe SL2: cost of one access to a shared service (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25) | <session scratchpad>/sys | done | SL2.md |
+| BT2 | Probe BT2: one reactive tree in nine forms, sleep share, blackboard shapes (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25; Burst 2.0.0) | <session scratchpad>/sys | done | BT2.md |
+| SD2 | Probe SD2: capture, serialize, load, commit, regions, kill tests, file and thread checks, one file on two backends (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25; MemoryPack 1.22.0) | <session scratchpad>/sys | done | SD2.md |
