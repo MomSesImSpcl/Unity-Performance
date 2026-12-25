@@ -47,5 +47,5 @@
 
 ### SEC8-F10: Easy Anti-Cheat has a free tier in Epic Online Services, and the EOS plugin for Unity can build with it
 - Claim: Epic says its online services cost nothing and deeper anti-cheat tiers need a paid agreement. The plugin's guide describes a switch in its settings, two key files from the developer portal and a separate start program; it names Windows for the test and says nothing about IL2CPP or CoreCLR.
-- Conditions: needs an Epic developer account. A forum post of January 2026 reports compile errors when importing the plugin's samples in Unity 6, without an answer read here. Not installed or tried.
+- Conditions: needs an Epic developer account. A forum post of January 2026 reports compile errors when importing the plugin's samples in Unity 6, without an answer read here. Tried on 2026-12-26: SEC10.
 - Source: https://onlineservices.epicgames.com/llms.txt, https://github.com/EOS-Contrib/eos_plugin_for_unity (`easy_anticheat_configuration.md`), https://forums.unrealengine.com/t/error-installing-anti-cheat-samples-for-unity-6/2858440. Evidence: E1, vendor claim for the price
