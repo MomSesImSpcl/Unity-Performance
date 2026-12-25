@@ -1,8 +1,10 @@
 # Game protection (opt-in)
 
-Pages about protecting the code, assets and unreleased content of a Unity game. **Off by default**: open them only through the [skill](../../skills/game-protection/SKILL.md), for a task whose subject is protection. They are no coding rules, and no review applies them.
+Pages about protecting the code, assets and unreleased content of a Unity game. **Off by default**: open them only for a [switch](switches.md) that is on in the project, or through the [skill](../../skills/game-protection/SKILL.md) for a task whose subject is protection. No review applies them.
 
-Open only the pages the question needs. The names before the colon are the values for `domains` in the project setting.
+Open only the pages the question needs.
+
+- [Switches](switches.md): the methods a project can switch on, with the rule an agent then applies by itself
 
 ## threats: what is at risk, and the plan
 

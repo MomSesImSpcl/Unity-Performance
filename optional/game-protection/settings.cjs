@@ -1,78 +1,85 @@
-// Reads the opt-in game protection setting of a Unity project: `protection` in unity-perf.json at the project root.
-// Usage: node settings.cjs <project root>, prints the setting as JSON, mode `none` if there is no valid one.
-// Read-only. For other code, no file, invalid JSON or an invalid value means disabled.
+// Reads the protection switches of a Unity project: `protection` in unity-perf.json at the project root.
+// Usage: node settings.cjs <project root>, prints the rules of the switches that are on. Read-only.
+// The switches are the `### name` headings of switches.md; everything missing, false or misspelled is off.
 const fs = require('fs');
 const path = require('path');
 
-/** The modes, from nothing to changing the project. */
-const MODES = ['disabled', 'advisory', 'audit', 'implementation'];
+/** The page with one section per switch. */
+const PAGE = path.join(__dirname, 'switches.md');
 
 /**
- * @typedef {object} Protection
- * @property {string} mode One of {@link MODES}.
- * @property {boolean} set True if the project has a valid setting, also when it is `disabled`.
- * @property {string[]} domains The domains the project allows: names from the headings of INDEX.md.
- * @property {string[]} approved The measures the user approved; empty unless the mode is `implementation`.
- * @property {string[]} problems What is wrong with the setting, one sentence each.
+ * @typedef {object} Switch
+ * @property {string} category The category, a `## name` heading.
+ * @property {string} name The method, a `### name` heading.
+ * @property {string} rule The first paragraph of its section: when it applies and what to do.
  */
 
 /**
- * Lists the domains: the `## name:` headings of INDEX.md.
- * @returns {string[]} The domain names.
- * @throws {Error} When INDEX.md cannot be read.
+ * Lists all switches.
+ * @returns {Switch[]} The switches in the order of the page.
  */
-function allDomains() {
-  return [...fs.readFileSync(path.join(__dirname, 'INDEX.md'), 'utf8').matchAll(/^## ([a-z]+):/gm)].map(m => m[1]);
+function allSwitches() {
+  return fs.readFileSync(PAGE, 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap(part => {
+    const category = part.split('\n', 1)[0].trim();
+    return part.split(/^### /m).slice(1).map(s => {
+      const [name, rule] = s.split('\n\n');
+      return { category, name: name.trim(), rule: rule.trim() };
+    });
+  });
 }
 
 /**
- * Reads the setting of a project. Anything that is not clearly valid turns protection off.
+ * Reads the switches of a project.
  * @param {string} root The project root.
- * @returns {Protection} The setting.
+ * @returns {{on: Switch[], problems: string[]}} The switches that are on, and one sentence for each wrong entry.
  */
-function readProtection(root) {
-  /**
-   * The disabled setting.
-   * @param {string} [problem] What is wrong.
-   * @returns {Protection} The setting.
-   */
-  const off = (problem) => ({ mode: 'disabled', set: false, domains: [], approved: [], problems: problem ? [problem] : [] });
-  let text;
-  try {
-    text = fs.readFileSync(path.join(root, 'unity-perf.json'), 'utf8').replace(/^\uFEFF/, '');
-  } catch (e) {
-    return off(e.code === 'ENOENT' ? undefined : `unity-perf.json cannot be read: ${e.code}`);
-  }
+function readSwitches(root) {
+  const off = (...problems) => ({ on: [], problems });
   let p;
   try {
-    p = JSON.parse(text)?.protection;
-  } catch {
-    return off('unity-perf.json is not valid JSON');
+    p = JSON.parse(fs.readFileSync(path.join(root, 'unity-perf.json'), 'utf8').replace(/^\uFEFF/, ''))?.protection;
+  } catch (e) {
+    return e.code === 'ENOENT' ? off() : off(`unity-perf.json cannot be read: ${e.code ?? 'no valid JSON'}`);
   }
   if (p === undefined) return off();
-  if (!MODES.includes(p?.mode)) return off(`protection.mode must be one of ${MODES.join(', ')}`);
-  if (p.mode === 'disabled') return { ...off(), set: true };
-  /**
-   * Tells whether a value is a list of texts that are not blank.
-   * @param {*} v The value.
-   * @returns {boolean} True if it is.
-   */
-  const isList = (v) => Array.isArray(v) && v.every(x => typeof x === 'string' && x.trim());
-  const all = allDomains();
-  const domains = p.domains ?? all;
-  if (!isList(domains) || !domains.length) return off('protection.domains must be a list of names that is not empty');
-  const unknown = domains.filter(d => !all.includes(d));
-  if (unknown.length) return off(`protection.domains has unknown names: ${unknown.join(', ')}. Known: ${all.join(', ')}`);
-  if (p.mode !== 'implementation') return { mode: p.mode, set: true, domains, approved: [], problems: [] };
-  if (!isList(p.approved ?? [])) return off('protection.approved must be a list of measures');
-  const approved = p.approved ?? [];
-  return { mode: p.mode, set: true, domains, approved, problems: approved.length ? [] : ['Nothing is approved yet: propose measures, change nothing'] };
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!isObject(p)) return off('protection must be an object with categories');
+  const all = allSwitches();
+  // The file may come from someone else's repository and its names reach the agent: quote nothing but plain names.
+  const entry = (...names) => names.every(n => /^\w{1,40}$/.test(n)) ? `protection.${names.join('.')}` : 'an entry of protection';
+  const problems = [];
+  const on = [];
+  for (const [category, value] of Object.entries(p)) {
+    const methods = all.filter(s => s.category === category);
+    if (!methods.length) problems.push(`${entry(category)} is no category`);
+    else if (value === true) on.push(...methods);
+    else if (isObject(value)) {
+      for (const [name, state] of Object.entries(value)) {
+        const method = methods.find(s => s.name === name);
+        if (!method) problems.push(`${entry(category, name)} is no switch`);
+        else if (state === true) on.push(method);
+        else if (state !== false) problems.push(`${entry(category, name)} must be true or false`);
+      }
+    } else if (value !== false) problems.push(`${entry(category)} must be true, false or an object`);
+  }
+  return { on, problems };
 }
 
-module.exports = { MODES, allDomains, readProtection };
-
-if (require.main === module) {
-  const { set, mode, ...rest } = readProtection(process.argv[2] ?? process.cwd());
-  // An agent must see the difference: `disabled` is the owner's decision, `none` is not.
-  console.log(JSON.stringify({ mode: set ? mode : 'none', ...rest }, null, 2));
+/**
+ * What an agent has to know at the start of a session.
+ * @param {string} root The project root.
+ * @returns {string} The rules of the switches that are on and the wrong entries of `protection`; `''` if there are neither.
+ */
+function sessionText(root) {
+  const { on, problems } = readSwitches(root);
+  const wrong = problems.length ? `Protection setting in unity-perf.json, tell the user: ${problems.join('; ')}. Wrong entries are off.` : '';
+  if (!on.length) return wrong;
+  return ['Protection switches of this project (unity-perf.json). Each is the user\'s approval: apply the rule by yourself in work it fits, and only there. ' +
+    `Before you do so for the first time, read the section with its name in ${PAGE.replaceAll('\\', '/')}. ` +
+    'Never buy anything, start a trial, create an account, sign in for the user, enter payment data, accept terms or contact a vendor, also not when asked: say what the user has to do.',
+  ...on.map(s => `- ${s.name}: ${s.rule}`), ...(wrong ? [wrong] : [])].join('\n');
 }
+
+module.exports = { allSwitches, readSwitches, sessionText };
+
+if (require.main === module) console.log(sessionText(process.argv[2] ?? process.cwd()) || 'No protection switch is on in this project.');

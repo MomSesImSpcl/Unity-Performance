@@ -1,58 +1,45 @@
 # Joining the game protection module
 
-What existing files need so that the module fits in. The module itself is complete without them: it changes no existing file, and `node scripts/validate-skills.cjs` passes as it is. The steps marked *tested* were tried on a copy of the repository on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
+What existing files need so that the module fits in. **Step 1 is required for the switches**: without it Claude Code learns of a switch only when someone opens the skill. The module changes no existing file itself. The steps marked *tested* were tried on a copy of the repository on 2026-12-25; both validators and `claude plugin validate . --strict` accepted them.
 
 New files: `optional/game-protection/`, `skills/game-protection/`, `scripts/validate-game-protection.cjs`, `research/game-protection/`.
 
-## 1. Skill guard and validator (recommended, tested)
+## 1. Session start gives the switches (required, tested)
 
-Claude Code can refuse editing tools while a skill is active: `disallowed-tools` holds for the rest of the turn in which the skill was opened. Approval by the user is a new message, so it starts a new turn in which editing works again. This turns "advisory and audit write nothing" from an instruction into a block for `Edit`, `Write` and `NotebookEdit`. It does not cover changes through a shell command, and Codex ignores the field.
-
-`scripts/validate-skills.cjs` accepts only `name` and `description` today. Change the pattern in the loop over `skills`:
-
-```js
-const front = read(entry).match(/^---\r?\nname: ([a-z0-9-]+)\r?\ndescription: (.+)\r?\n(?:[a-z-]+: .+\r?\n)*---/);
-```
-
-Then add one line to the head of `skills/game-protection/SKILL.md`, below `description`:
-
-```
-disallowed-tools: Edit, Write, NotebookEdit
-```
-
-## 2. Session start for projects that switched it on (optional, tested)
-
-Without this step the setting in `unity-perf.json` counts only after someone opens the skill. With it, a project whose owner set a mode gets one sentence at session start. A project without a valid setting gets nothing, and the hook stays silent when the module was removed.
+A project with a switch that is on gets the rules of its switches at session start, 30 to 55 words per switch and about 100 words around them. A project without one gets nothing. A misspelled switch is reported in one line.
 
 In `hooks/session-start.cjs`, directly before `process.stdout.write(`:
 
 ```js
-  text += protectionLine(root, plugin);
+  text += protectionText(root, plugin);
 ```
 
 and above `projectProfile`:
 
 ```js
 /**
- * One sentence for a project that switched the opt-in game protection on in unity-perf.json.
+ * The rules of the protection methods that this project switched on in unity-perf.json.
  * @param {string} root The Unity project root.
  * @param {string} plugin The plugin root.
- * @returns {string} The sentence; `''` when the setting or the optional module is missing, invalid or disabled.
+ * @returns {string} The rules; `''` when no switch is on or the optional module was removed.
  */
-function protectionLine(root, plugin) {
-  let p;
-  try {
-    p = require(path.join(plugin, 'optional', 'game-protection', 'settings.cjs')).readProtection(root);
-  } catch {
-    return ''; // The optional module was removed.
-  }
-  if (p.mode === 'disabled') return '';
-  return ` Game protection is on for this project (mode ${p.mode}, domains ${p.domains.join(', ')}): when a task touches one of these domains, use the game-protection skill; ` +
-    (p.mode === 'implementation' ? 'add only measures the user approved.' : 'it changes no file.');
+function protectionText(root, plugin) {
+  const settings = path.join(plugin, 'optional', 'game-protection', 'settings.cjs');
+  if (!fs.existsSync(settings)) return '';
+  const rules = require(settings).sessionText(root);
+  return rules && `\n\n${rules}`;
 }
 ```
 
-`scripts/validate-game-protection.cjs` notices the change and then also checks this line.
+`scripts/validate-game-protection.cjs` notices the change and then also checks this output. Subagents get no session start of their own: the main agent has to pass on a rule that matters for their part.
+
+## 2. Setup for a project
+
+Nothing to change. The skill writes the switches on request, and a user can write them by hand:
+
+```json
+{ "protection": { "build": true, "code": { "il2cpp": true, "obfuscation": false } } }
+```
 
 ## 3. Continuous integration
 
@@ -75,13 +62,13 @@ It takes about 8 seconds. The search part is skipped where the knowledge-index p
 - Table under "Skills", new last row:
 
 ```
-| `game-protection` | only an explicit request for protection: audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, enable or disable protection | Opt-in. Threat model, audit, options with trade-offs, and only the measures you approve. Off by default; see [Game protection](#game-protection-optional). |
+| `game-protection` | only an explicit request for protection: audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, switch protection methods on or off | Opt-in. Threat model, audit, options with trade-offs, and a switch per protection method. All off by default; see [Game protection](#game-protection-optional). |
 ```
 
 - Block under "Layout", after `knowledge/packages/`:
 
 ```
-optional/game-protection/        opt-in: protect a game against copying and leaks; not searched, not loaded by any hook
+optional/game-protection/        opt-in: protect a game against copying and leaks; not searched; the session start reads only the switches a project turned on
 ```
 
 - New section after "Package overrides (optional)":
@@ -90,28 +77,36 @@ optional/game-protection/        opt-in: protect a game against copying and leak
 ### Game protection (optional)
 
 Help with protecting your own game, its code, art and unreleased content against copying, repackaging and AI-assisted
-cloning. It is off by default and never takes part in normal work: the doc search does not contain it and no hook
-names it. It opens when you ask for protection ("audit my game for asset theft risks") or call it:
-
-/unity-perf:game-protection
-
-It then applies to that task only. To switch it on for a project, add this to `unity-perf.json`:
+cloning. Each method has its own switch in the project's `unity-perf.json`, and all are off by default:
 
 {
   "protection": {
-    "mode": "audit",
-    "domains": ["code", "prerelease"],
-    "approved": []
+    "build": true,
+    "code": { "il2cpp": true, "obfuscation": false }
   }
 }
 
-- `mode`: `disabled` (default), `advisory` (explains and recommends), `audit` (also inspects the project and builds) or
-  `implementation` (also changes the project, only what `approved` lists).
-- `domains` (default all): `threats`, `development`, `code`, `assets`, `prerelease`, `server`, `integrity`,
-  `watermarking`, `detection`, `modding`.
-- `approved`: the measures you agreed to, one short text each.
+A method that is on is applied by the agent in the work it fits, without asking again. `true` on a category switches on all
+its methods; what is missing is off. Ask the agent to switch a method on, or edit the file; it counts from the next session on.
 
-A missing or invalid setting means disabled. To remove the module, delete `optional/game-protection/` and
+| Category | Methods |
+| :--- | :--- |
+| `build` | `leaveOutUnreleased`, `contentCheck`, `cleanRelease`, `separateDemo` |
+| `code` | `il2cpp`, `stripping`, `obfuscation` |
+| `content` | `signedDownloads`, `signedManifest`, `encryptedBundles`, `encryptedPreload` |
+| `server` | `serverLogic` |
+| `ownership` | `codeSigning`, `steamDrm`, `ownershipCheck`, `platformIntegrity`, `commercialDrm` |
+| `leaks` | `testerMarks` |
+| `studio` | `secretsAndAccess`, `agentLimits` |
+
+What each one does, costs and conflicts with: [switches](optional/game-protection/switches.md). For an audit, a plan or a
+comparison of products, ask for it or call `/unity-perf:game-protection`; that needs no switch and changes nothing. The agent
+never buys anything, creates accounts or accepts terms.
+
+In Codex, which runs no hooks of this plugin, also add this line to the project's `AGENTS.md`: "Protection switches are on in
+unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill."
+
+To remove the module, delete `optional/game-protection/` and
 `skills/game-protection/`. What is documented, measured, only claimed by a vendor or open:
 [research](research/game-protection/README.md).
 ```
@@ -131,15 +126,16 @@ Unity / C# performance optimization and code standards skill library. Four skill
 There is no separate build: Codex reads the same folders through `.codex-plugin/plugin.json`, and finds `skills/game-protection/` by itself. Two differences matter:
 
 - From Codex CLI 0.176.0 on, the session lists skills by name only, without descriptions. The name `game-protection` is chosen so that it says what it does.
-- Codex runs no hooks of this plugin, so step 2 has no effect there. The skill reads the setting itself.
+- Codex runs no hooks of this plugin, so step 1 has no effect there. A line in the project's `AGENTS.md` (see the README text) sends it to the skill, which reads the switches.
 
 ## 8. MIGRATION.md
 
 ```
 ## <next> follow-up: opt-in game protection
 
-- New skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/`, not in the doc
-  search and not named by any hook, so normal work is unchanged. New setting `protection` in `unity-perf.json`.
+- New skill `game-protection` and module `optional/game-protection/`, off by default. It is not in `knowledge/` and
+  not in the doc search. New setting `protection` in `unity-perf.json` with a switch per method; the session start gives only the
+  rules of switches that are on, so projects without one see no change.
 - New check `scripts/validate-game-protection.cjs`: isolation, setting, hooks, search, removal; with `--live claude|codex` also
   real sessions.
 ```
@@ -159,9 +155,7 @@ When both exist, general rules must not link into this module: a link would lead
 
 ## 10. Open questions for the maintainer
 
-1. **May the skill's description stay in every session?** It is the only text of the module that agents see in normal work (one entry in the skill list). It lets an agent find the module when the user asks for protection in own words. The alternative, `disable-model-invocation: true`, removes it completely for Claude Code; the user must then type the skill's name, and the validator needs the wider pattern of step 1. Recommendation: keep the description as long as the activation tests stay clean.
-2. **Block editing tools in advisory and audit (step 1)?** Recommended. It costs one line and a wider pattern in the validator. Tested with the validators only, not in a live session that tries to edit.
-3. **One sentence at session start for projects that switched the module on (step 2)?** Optional. Without it nothing in the hooks changes, which is the safest reading of "never in normal work"; the setting then counts only once the skill is open.
-4. **Version bump and store texts (steps 5, 6, 8):** the wording is a proposal. A new skill is a visible change for users of the plugin.
-5. **Should the pages stay in the installed plugin,** or become a plugin of their own in the same marketplace? One plugin is simpler. A separate one gives users who never want the topic a package without it.
-6. **One answer was stopped by a safety classifier** (Claude Code with Sonnet 5.6, "Evaluate Unity obfuscation products", see [activation tests](README.md)). The pages were not reworded for it. Should this be watched, or reported to the vendor as a possible false alarm?
+1. **May the skill's description stay in every session?** It is the only text of the module that agents see in a project without switches (one entry in the skill list). It lets an agent find the module when the user asks for protection, or for a switch, in own words. The alternative, `disable-model-invocation: true`, removes it completely for Claude Code; the user must then type the skill's name, and the head check in `scripts/validate-skills.cjs`, which accepts only `name` and `description`, must allow the line. Recommendation: keep the description as long as the activation tests stay clean.
+2. **Version bump and store texts (steps 5, 6, 8):** the wording is a proposal. A new skill is a visible change for users of the plugin.
+3. **Should the pages stay in the installed plugin,** or become a plugin of their own in the same marketplace? One plugin is simpler. A separate one gives users who never want the topic a package without it.
+4. **One answer was stopped by a safety classifier** (Claude Code with Sonnet 5.6, "Evaluate Unity obfuscation products", see [activation tests](README.md)). The pages were not reworded for it. Should this be watched, or reported to the vendor as a possible false alarm?

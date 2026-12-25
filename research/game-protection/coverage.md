@@ -22,8 +22,8 @@ The categories below "Only when the task is about them" in `knowledge/INDEX.md` 
 
 - **Place:** `optional/game-protection/`. `knowledge-index.json` limits the search to `knowledge`, so the pages are not indexed: not from an installed plugin, and not in this repository itself.
 - **Entry:** the skill `game-protection`. Its description is the only text that a normal session sees. It names what the skill is for and lists the everyday tasks it is not for.
-- **Setting:** `protection` in the project's `unity-perf.json` with `mode`, `domains` and `approved`. `settings.cjs` reads it. A missing file, invalid JSON, an unknown mode or an unknown domain means `disabled`.
-- **Domains:** the `## name:` headings of the module's `INDEX.md`. The setting is checked against them, so there is one list.
+- **Switches:** `protection` in the project's `unity-perf.json`, one switch per method, grouped by category. `settings.cjs` reads them. Everything missing, false or misspelled is off. A method has its own switch when it has its own cost, risk or effect on players; harmless steps that belong together share one. Law, clone search, the choice of a playtest service and product comparison have none: they are decisions, nothing an agent applies while it writes code.
+- **One list:** the `### name` headings of `switches.md` are the switches, and the first paragraph of each is the rule that the session start gives.
 - **No binding tags:** the pages do not use the `[HARD RULE]` and `[DEFAULT]` tags. Reviews enforce those, and nothing here may be enforced.
 - **Removal:** delete `optional/game-protection/` and `skills/game-protection/`. Nothing else refers to them.
 
