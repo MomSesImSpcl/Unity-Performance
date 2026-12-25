@@ -34,3 +34,40 @@ Contradictions and weak spots found:
 
 - Save files (format, checksum, versions, sync): `systems-research`. Here only: what a server may take from a save.
 - Copying, repackaging, reverse engineering, obfuscation: `protection-research`, optional and off. Here nothing about it and no link to it.
+
+## Design
+
+Pages follow what someone writes. No `security/` or `anti-cheat/` category: nobody who writes an inventory opens one. All pages stand in `knowledge/coding/`; the first sentence of each names the features in everyday words, because that is what search and the table match.
+
+| Someone writes | Entry page | Detail pages, opened by the entry page's "Open only if" |
+| --- | --- | --- |
+| a multiplayer feature: RPC, command, pickup, door, chat, ability, card hand, fog of war | `player-requests.md` | `netcode-permissions.md` (what NGO, Netcode for Entities, Mirror, FishNet, Fusion check and what not), `movement-hits.md` (server checks for movement, shots, lag compensation) |
+| inventory, items, shop, currency, crafting, loot, trade, auction | `items-currency.md` | `transactions.md` (database: isolation, repeated requests, ledger, outbox), `purchases.md` (real money) |
+| daily reward, cooldown, offline progress, quest, achievement, leaderboard, season, loot roll, card dealing | `rewards-time.md` | |
+| reader for packets, files, downloads; parser; remote config; anything that comes from outside | `outside-data.md` | |
+| mods, Workshop, user levels, uploaded images | `mods.md` | |
+| login, accounts, sessions, guild rights, admin and debug commands, web API, calls to a backend | `accounts-api.md` | `server-hosting.md` (containers, secrets, admin ports, logs, backups, build pipeline) |
+| the architecture of a multiplayer game or an online economy: who owns what | `who-decides.md` | |
+| on demand: anti-cheat product, detection, bans, incident | `cheat-detection.md` | |
+
+12 pages for 14 domains. Left out as pages of their own, with the place of their rules: secure architecture (`who-decides.md`), testing (section "Tests" on the page whose code is tested, plus one template), performance (next to each check), secrets and logging (`accounts-api.md`, `server-hosting.md`), genres (one table in `who-decides.md`), save files (neighbour).
+
+**The common page** `who-decides.md` holds what is true everywhere: for each piece of state who owns it, who may ask, who checks, who commits, who sees the result, who can undo it; the kinds of project; topologies with what they cannot guarantee.
+
+**Kinds of project.** Every rule that is not always right names its kind, always with these words:
+
+| Kind | What applies |
+| --- | --- |
+| offline single player | outside data is checked so that the game does not crash or lose a save; no rule against the player changing their own game |
+| trusted co-op (friends, host is a player) | the host checks requests so that bugs and late messages cannot break the session; no promises against the host |
+| competitive multiplayer | a server that no player controls decides results; hidden information is not sent |
+| persistent economy (items or progress shared between players) | the above, plus transactions, request ids and a ledger |
+| real money, public backend | the above, plus receipts checked by the server, login, permissions, rate limits, audit |
+
+Nothing here may add an online requirement, a commercial anti-cheat, kernel parts, telemetry or limits for players: the pages offer them as a question to the project's owner.
+
+**Entry rules** (their breach fails silently, so they stand on entry pages): sender from the connection; permission for the action, not ownership of the object; comparisons that let NaN through; count checked before allocation; check and change in one step without an `await` between; a repeated request; reward time from the client clock; hidden data sent and only not shown; a check that only runs in the Editor.
+
+**Activation.** Table rows, a short sentence in the core rules, search words in the first paragraphs. No new hook: the prompt hook already sends every Unity request to the search, for Codex the same sentence stands in the skill. The test script `scripts/check-security-activation.cjs` runs the prompt lists of the task against the search and the hooks.
+
+**Order of the work:** player requests, items, transactions, outside data, rewards; then movement, mods, accounts; then products, hosting; then measurements, tests, activation, independent check.
