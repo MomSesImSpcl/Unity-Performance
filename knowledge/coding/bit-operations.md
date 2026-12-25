@@ -1,6 +1,6 @@
 # Bit operations: bit counts, bitsets, trailing zeros, small lookup tables
 
-For bit masks, bitboards, `ulong` sets of slots, layers or cards, occupancy grids, `popcount`, `lzcnt`, `tzcnt`, power-of-two sizes and rotations. The rules are for `Unity.Mathematics` on Mono and IL2CPP, outside Burst; where Burst differs it is named. All figures are from Windows x64 players. Building masks from bytes in Burst: [byte masks](burst-intrinsics.md#byte-masks).
+For bitmasks and flags, counting set bits, bitboards, `ulong` sets of slots, layers or cards, occupancy grids, `popcount`, `lzcnt`, `tzcnt`, power-of-two sizes and rotations. The rules are for `Unity.Mathematics` on Mono and IL2CPP, outside Burst; where Burst differs it is named. All figures are from Windows x64 players. Building masks from bytes in Burst: [byte masks](burst-intrinsics.md#byte-masks).
 
 ## Counting, scanning, rotating
 

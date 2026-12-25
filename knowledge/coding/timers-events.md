@@ -1,6 +1,6 @@
 # Code that runs every frame, later or when something happens: Update, timers, coroutines, events
 
-Read this whole page before you write the code. It applies to `Update`, `LateUpdate` and `FixedUpdate`, to timers, cooldowns, delays, fire rates, waves, fades and other effects over time (`StartCoroutine`, `WaitForSeconds`, `yield return`, `Invoke`, `InvokeRepeating`), and to code that tells other objects that something happened (`event`, `Action`, `UnityEvent`, `AddListener`, event bus, observer). Projectiles, area damage, burning or slowed enemies, turrets: read [many objects](many-object-gameplay.md) too. `async` methods: read [async and threads](async-threads.md) too.
+Read this whole page before you write the code. It applies to `Update`, `LateUpdate` and `FixedUpdate`, to timers, cooldowns of abilities and weapons, delays, fire rates, waves, fades and other effects over time (`StartCoroutine`, `WaitForSeconds`, `yield return`, `Invoke`, `InvokeRepeating`), and to code that tells other objects that something happened (`event`, `Action`, `UnityEvent`, `AddListener`, event bus, observer). Projectiles, area damage, burning or slowed enemies, turrets: read [many objects](many-object-gameplay.md) too. `async` methods: read [async and threads](async-threads.md) too.
 
 ## Which form to use
 
