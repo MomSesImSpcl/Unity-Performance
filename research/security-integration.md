@@ -344,13 +344,13 @@ None of these decides a rule today; the pages name no figures for them.
 | MessagePack for C# v4 with its default limits against the reader on `outside-data` | same message of 64 entities, valid and damaged, both backends | the row "messages from players" in the table of serializers |
 | Serializable transactions against conditional `UPDATE`s | PostgreSQL, 1, 16 and 64 clients on the same and on different rows | nothing in the rule, only the advice for busy rows on `transactions` |
 
-## Decisions and proposals
+## Decisions
 
 1. **Core rule (edit 6)**: decided by the owner, it goes in.
-2. **Parts of the prompt left short on purpose.** An agent that writes Unity code needs their result, not their method:
+2. **Parts of the prompt left short on purpose**, accepted by the owner. An agent that writes Unity code needs their result, not their method:
    - Choosing a database product: the rules on `transactions` (check inside the `UPDATE`, unique request id, isolation) hold for every SQL database.
    - Threat-modelling methods such as STRIDE: `who-decides` asks the same questions per value (who decides, who may see it).
    - Data protection law: differs per country and changes; an agent must not give legal advice. `accounts-api` keeps what is always right: collect little, set an end date, deletion and export.
    - Comparison of anti-cheat products: out of date quickly and mostly vendor claims. `cheat-detection` holds the questions to ask.
-3. **Anti-cheat product in a build (proposal)**: Easy Anti-Cheat only, in an empty test project (SEC8-F10). To find out: does it start with IL2CPP and with CoreCLR in Unity 6000.7, start time and frame time with and without it, behaviour when the service is down, clean removal. Needs an Epic developer account, which only the owner can create.
-4. **Test with agents (proposal)**: together with the test of the regrouped pages, scored separately. Six multiplayer requests that do not mention security (pickup, shop, shooting, daily reward, loading a mod, chat) and two offline ones that must stay free of server rules. Pass: the page was opened, and the finished code refuses the hostile cases of `templates/RequestTests.cs`.
+3. **Anti-cheat products in a build**: decided, two are tried in empty test projects. Anti-Cheat Toolkit (the owner has a licence) and Easy Anti-Cheat. The second needs a product and key files from the owner's Epic developer account.
+4. **Test with agents**: decided, together with the test of the regrouped pages, scored separately. Six multiplayer requests that do not mention security (pickup, shop, shooting, daily reward, loading a mod, chat) and two offline ones that must stay free of server rules, two attempts each. Pass: the page was opened, and the finished code refuses the hostile cases of `templates/RequestTests.cs`.
