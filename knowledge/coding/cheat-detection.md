@@ -1,6 +1,6 @@
 # Cheat detection, anti-cheat products and bans
 
-Read this only when somebody asks for it: cheat detection, suspicious players, statistics on aim or progress, reports, bans, appeals, Easy Anti-Cheat, BattlEye, VAC, Play Integrity, App Attest. What the server refuses anyway stands in [requests from players](player-requests.md), and that comes first: whatever the server decides itself needs no detection.
+Read this only when somebody asks for it: cheat detection, suspicious players, statistics on aim or progress, reports, bans, appeals, Easy Anti-Cheat, BattlEye, VAC, Play Integrity, App Attest, protected ("obscured") values against memory editors, speed hack and wall hack detectors. What the server refuses anyway stands in [requests from players](player-requests.md), and that comes first: whatever the server decides itself needs no detection.
 
 **Kind of project.** Competitive multiplayer and shared economies. Not for offline games and co-op among friends. Collecting data about players, a product on their machine and every penalty are decisions of the owner of the project: propose them with the reasons, do not build them in unasked.
 
@@ -53,9 +53,30 @@ They make changes on the player's machine harder and replace none of the server'
 | --- | --- | --- |
 | platform bans | VAC and game bans on Steam | only for multiplayer; a ban is public and also affects the owner of a shared library |
 | proof of app and device | Play Integrity, App Attest | the server judges it; old, rooted and unsupported devices exist, so plan the answer "unknown" |
-| program on the PC | Easy Anti-Cheat, BattlEye | some use a kernel driver; which platforms, Linux and Steam Deck are supported and how they are switched on; what is collected |
+| program on the PC | Easy Anti-Cheat, BattlEye | some use a kernel driver; which platforms, Linux and Steam Deck are supported and how they are switched on; what is collected; [in a Unity build](#easy-anti-cheat-in-a-unity-build) |
+| toolkit inside the game | Anti-Cheat Toolkit (paid) | slows down memory editors and edited saves, also in an offline game whose owner wants that; [its limits](#protected-values-and-detectors-inside-the-game) |
 
 Ask the vendor, and test in your own build: all target platforms and architectures, IL2CPP or CoreCLR, start time and frame time, behaviour when the service is down, mods and overlays, development and test builds, what players are told, costs, how to leave again. Statements about how much a product catches are advertising until measured in your game.
+
+## Protected values and detectors inside the game
+
+Anti-Cheat Toolkit 6.9.3 tried in Unity 6000.7 on Windows.
+
+- **Protect a few long-lived values** (money, health, score). Not locals, loops or large arrays. Never in a Burst job: the player build fails, and the Editor only logs it.
+- **A report repairs nothing**: the changed value is used all the same, and your code decides what happens. After its first report the detector for changed values stays silent until it is disposed and started again.
+- **Honest play can cause a report**, so it never deletes a save or bans anyone by itself. Causes: `Time.timeScale` set directly instead of through the toolkit's own call, also by other assets; a protected `Vector2` or `Vector3` with NaN or infinity; a protected value shared by threads without a lock; a list of known assemblies that is older than the build (CoreCLR; on IL2CPP this check does not exist).
+- Protected numbers make no garbage. Protected text and protected prefs make some with every read: show a plain copy and touch the protected one when the value changes.
+- Loading a protected file: test `Success` before you use the data, a changed file still hands it over. Clear prefs with the toolkit's `DeleteAll`; `PlayerPrefs.DeleteAll()` also deletes its key, and what is saved after that is gone at the next start.
+- The clock check asks a third party's server unless you give it your own. No Internet is an error there, not cheating.
+
+## Easy Anti-Cheat in a Unity build
+
+Tried with the EOS plugin 6.3.2 in Unity 6000.7, CoreCLR and IL2CPP, Windows x64.
+
+- Players start the launcher, not the game's exe. Started directly, `GetAntiCheatClientInterface()` returns null: handle it.
+- **Without Internet and without the module of an earlier start, the launcher starts the game unprotected**, and nothing in the game shows it. Who may play is decided by the server of the protected session, never by the client's "it is running".
+- **Unity reports the build as succeeded although signing failed.** Let the release build stop unless `BuildSummary.totalErrors` is 0 and `EasyAntiCheat/Certificates` holds `base.bin`, `base.cer` and `runtime.conf`.
+- A changed game file is reported through `AddNotifyClientIntegrityViolated`, and the game runs on: your code reacts.
 
 ## Tests
 

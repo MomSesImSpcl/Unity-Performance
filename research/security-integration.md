@@ -2,7 +2,7 @@
 
 Written against the regrouped docs (last checked with commit `00323ec`). Each "Old" text stands exactly once in its file; replace it by "New". Text in blocks is literal.
 
-New pages, all in `knowledge/coding/`: entry pages `player-requests`, `items-currency`, `rewards-time`, `outside-data`, `mods`, `accounts-api`, `who-decides`; detail pages `netcode-permissions`, `movement-hits`, `transactions`, `purchases`, `server-hosting`; on demand `cheat-detection`. Also new: `numbers/security.md`, `templates/RequestTests.cs`, `scripts/check-security-activation.cjs`, `research/findings/SEC1.md` to `SEC9.md`.
+New pages, all in `knowledge/coding/`: entry pages `player-requests`, `items-currency`, `rewards-time`, `outside-data`, `mods`, `accounts-api`, `who-decides`; detail pages `netcode-permissions`, `movement-hits`, `transactions`, `purchases`, `server-hosting`; on demand `cheat-detection`. Also new: `numbers/security.md`, `templates/RequestTests.cs`, `scripts/check-security-activation.cjs`, `research/findings/SEC1.md` to `SEC10.md`.
 
 **No hook changes.** The session-start hook puts the table into the context, the prompt hook sends every Unity request to the search, and the review hook points to the table. All three pick up the new pages through the rows below. No new category, no new skill.
 
@@ -59,7 +59,7 @@ New:
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)
 - running dedicated servers: containers, secrets, deployment: [server-hosting](server-hosting.md)
-- cheat detection, anti-cheat products, bans; only when asked for: [cheat-detection](cheat-detection.md)
+- cheat detection, anti-cheat products, protected values in memory, bans; only when asked for: [cheat-detection](cheat-detection.md)
 ```
 
 ### 4. `knowledge/INDEX.md`
