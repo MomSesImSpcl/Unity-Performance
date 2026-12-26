@@ -1,5 +1,19 @@
 # Skill structure migration
 
+## Forty-fourth follow-up: gaps found by timing agents' solutions
+
+- 2.26.0: eight gameplay tasks were solved with and without the plugin and timed in IL2CPP and CoreCLR players. The rules
+  below were missing or easy to overlook.
+- Jobs: "collect the result in a later frame" was half a sentence at the end of a topic. It now opens
+  `jobs-burst-dots/job-scheduling.md`, with its trade-off (data one step old) and what it needs (two buffers, memory that
+  lives long enough), and stands in the core rules.
+- New topic `unity-api/many-object-gameplay.md`: different first delays for timers with the same interval, and when not to
+  use them. It also leads searches for projectiles, area damage and status effects to the C# rules; before, some of them
+  showed no C# topic among the first hits, only content topics such as particles and shaders.
+- Core rules: on hot paths they win over "write less code"; elsewhere the shortest clear code that keeps them is preferred.
+- `rules/unity-csharp-core.md` no longer has a size budget (decided by the project owner). In a trial with shortened
+  rules, half of the job rule was lost and its solutions were slower.
+
 ## Forty-third follow-up: shadows of lamps that never move
 
 - 2.25.0: `templates/CachedLampShadows.cs` with its shader and the page `lighting/cached-lamp-shadows.md`. URP draws every
