@@ -1,11 +1,12 @@
 ## Netcode for GameObjects (NGO) **[NGO]**
 
-Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs. NGO 3.x (Unity 6.7) renames assemblies and moves `NetworkTime` and `NetworkTimeSystem` to `Unity.Netcode.GameObjects.Timing`.
+Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs. NGO 3.x (Unity 6.7) renames assemblies and moves `NetworkTime`, `NetworkTimeSystem` and `NetworkTickSystem` to `Unity.Netcode.GameObjects.Timing`. `NetworkObject.InScenePlaced` replaces `IsSceneObject` since 2.13; in 3.2 the old name no longer compiles.
 
 ### Spawning and roles
 
 - **[HARD RULE] Gate by role in `OnNetworkSpawn`**, not `Awake`/`Start`: when `!IsOwner`, disable the player's input, camera follow and local controllers (`PlayerInput`, `CharacterController`); when `!IsServer`, disable server-only behaviours (`enabled = false`) so authoritative logic (spawn placement, rule checks) runs only on the server.
 - Only the server spawns and despawns `NetworkObject`s; the server owns them unless spawned with ownership (`SpawnWithOwnership`).
+- **Objects placed in the scene: `Despawn(false)`**, and `gameObject.SetActive(false)` in `OnNetworkDespawn`. `Despawn()` also destroys the server's object, and a player who joins later loads the scene with a copy that does nothing.
 
 ### State and messages
 

@@ -28,7 +28,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | save games, autosave, settings, persistent worlds and loading them | [save-data](save-data.md) |
 | text made at run time: score, timer and damage labels, building, comparing or parsing strings | [text](text.md) |
 | code that runs per frame, per object or per event and must not create garbage: boxing, lambdas, LINQ, `foreach`, temporary lists and buffers | [garbage](garbage.md) |
-| anything a player triggers in multiplayer: RPC, command, network message handler, pick up, use, shoot, move, chat | [player-requests](player-requests.md) |
+| anything a player triggers in multiplayer: RPC, command, network message handler, pick up, use, chat | [player-requests](player-requests.md); for moving, shooting, hits and abilities also [movement-hits](movement-hits.md) |
 | items or currency that are gained, spent, moved or traded: inventory, shop, crafting, trading, dropping, mail | [items-currency](items-currency.md) |
 | rewards, waiting times and chance: daily login, cooldowns over sessions, offline earnings, quests, leaderboard, season, loot, dealing cards | [rewards-time](rewards-time.md) |
 | network messages, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md); if somebody else wrote the data or can change it (other players, shared files, downloads, a web API) also [outside-data](outside-data.md) |

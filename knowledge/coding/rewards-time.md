@@ -39,6 +39,7 @@ public struct DailyReward
 - **The client says what it did, never what it gets.** `ClaimQuest(id)`, not `AddGold(500)` and not `CompleteQuest(id, reward)`. The amount comes from the server's table.
 - **The server counts progress itself** from events it decided (kills, crafted items, finished matches). A counter the client reports is a wish.
 - **"Claimed" and the reward are one transaction**, with a unique key per player and reward (`player, quest`, `player, season, level`). A repeated request then finds the entry and returns the same answer. See [items and currency](items-currency.md).
+- **The reward goes into the balance the game plays with, and that one is on the server.** Booked on the account while the running game shows its own number, the player gets nothing. Credited into a local save from the answer, it can be claimed again by editing the save.
 - Rewards that depend on others (first kill, best of the day): decided at one place, after the match is final.
 - Nothing of value may depend on platform achievements that the client sets.
 

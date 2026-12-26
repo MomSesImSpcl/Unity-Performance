@@ -39,14 +39,14 @@ public struct MoveBudget
 The client says "fired at tick T in direction D with weapon W". The server decides who was hit and how much damage it does. There is no RPC with a damage amount or a "I hit player 7" that is believed.
 
 1. Alive, may shoot, owns W and holds it, magazine not empty, W ready by the server's tick.
-2. Direction finite and normalised by the server. The start point is the server's own muzzle or eye position, or the client's if it is close to it and nothing stands between.
+2. Direction finite and normalised by the server. The start point is the server's own muzzle or eye position. If you take the client's, it must be close to that position and **the line from the server's eye position to it must be free of walls**: otherwise a player behind a corner names a point beyond it and shoots from cover.
 3. Take the targets' positions at the moment the shooter saw them, at most the game's own limit back in time. The limit is a design choice: longer favours the shooter, shorter the target. For Netcode for Entities Unity advises a history of 250 to 500 ms; it holds at most 32 ticks, which is 530 ms at 60 Hz and 250 ms at 128 Hz.
-4. Ray or shape against those positions, and against walls.
+4. Ray or shape against those positions, and against walls, in the data that the game itself uses for them. Walls that exist only in a map grid have no collider that a raycast could hit.
 5. Take ammunition, set the next shot time, apply damage from the server's weapon table, tell the clients.
 
 - **The delay is a claim of the client** in Netcode for Entities (`CommandDataInterpolationDelay`) and in most own protocols. Without the limit somebody shoots at positions from the distant past.
 - **Rewinding needs a history of positions on the server**, not a deterministic simulation.
-- **Fire rate**: `if (tick < nextShot) return; nextShot = Math.Max(nextShot, tick - tolerance) + interval;`. `tick` is the server's tick when the request arrives, not the one the client names. Counting from the planned time keeps the rate exact, the tolerance of a few ticks allows for jitter.
+- **Fire rate**: `if (tick < nextShot) return; nextShot = Math.Max(nextShot, tick - tolerance) + interval;`. `tick` is the server's tick when the request arrives, not the one the client names. Counting from the planned time keeps the rate exact, the tolerance of a few ticks allows for jitter. Keep it below one interval, or several shots pass in one tick after a pause.
 - Shotgun, explosion, melee, area effects: the server finds the targets. If the client sends a list, it is at most a hint: limit its length, each target once, check each.
 - Projectiles: the server spawns and moves the real one, the client shows its own until then.
 - Spread and critical hits: rolled by the server, or from a seed per shot that the server gives only for that shot.

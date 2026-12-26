@@ -28,6 +28,7 @@ Settings, inventory or save slots that need no scene object: a [ScriptableObject
 
 ## When a scene changes
 
+- **Load maps and menus with `LoadSceneAsync`**, also when only one scene is open: `LoadScene` freezes the game until everything is there. One `loading` flag in the loader refuses further requests until it is done, or a double click on "Next map" loads twice.
 - Objects of the unloaded scene are destroyed without going through your pools and managers: they unregister in `OnDestroy` ([lifecycle](lifecycle.md#undo-everything-you-start)).
 - In Debug builds, check that every pool got its objects back ([leak counting](spawning.md#return-and-reset)).
 - Scene change and start-up are the most crowded frames: no synchronous disk, clipboard or device calls in them ([list](unity-api-calls.md#system-calls-on-crowded-frames)), and [no heavy work in `Awake`, `OnEnable` or `Start`](lifecycle.md#start-up-keep-awake-onenable-and-start-light).

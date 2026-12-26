@@ -11,6 +11,7 @@ These pages rank neither system: the project's existing choice wins, and for a n
 
 - **Redraw on change, not every frame**: the view updates when the model raises its event, or compares with the last value first (`if (v == _last) return;`).
 - **Several values change in one frame**: mark the view dirty and refresh it once at the end of the frame: [dirty flag](timers-events.md#dirty-flag-recompute-once-after-many-changes).
+- **A list after one change**: refresh only the rows whose values changed. A shop that writes name, price and state of every row after each purchase makes two or three strings per row.
 - **Look up components and elements once** and keep the references: no `transform.Find`, `GetComponent` or `Q<T>()` per refresh or per list row.
 - **Unsubscribe** views from the model when they are disabled or destroyed, and refresh them once when they are enabled again: [lifecycle](lifecycle.md#undo-everything-you-start).
 - **Large or long-lived UI: logic apart from the view**; a small screen or simple script stays a plain component: [MVC, MVP, MVVM](design-patterns.md#plain-component-or-mvc-mvp-mvvm-for-ui).
@@ -24,6 +25,8 @@ These pages rank neither system: the project's existing choice wins, and for a n
 ## Long lists: inventory, leaderboard, chat, shop
 
 Long lists **must be virtualized (recycled)** in both systems: only the visible rows plus a small buffer exist, and a row that scrolls out is bound to new data. How to build one: [uGUI](ugui-lists.md), [UI Toolkit](ui-toolkit-lists.md).
+
+A short chat or combat log: one label per line from a fixed set, and the oldest label takes the newest line. Joining all lines into one string builds the whole history again for every message.
 
 ## Full-screen UI and overdraw
 

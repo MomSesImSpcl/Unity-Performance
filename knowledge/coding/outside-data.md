@@ -53,12 +53,12 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 ## What to check, and before what
 
 - **Size of the whole message or file before reading it**, with a limit of its own per kind: a chat line needs 500 bytes, not the 6 KB or 64 KB the transport allows.
-- **Count before allocating or looping**: at most the game's limit, and at most `bytes left / smallest element`. Not `count * size <= left`: the product overflows and passes.
+- **Count before allocating or looping**: at most the game's limit, and at most `bytes left / smallest element`. Not `count * size <= left`: the product overflows and passes. The same for a size made of two fields: compare `(long)width * height` with the bytes left before you create the grid. A file of 40 bytes can claim 128 x 128.
 - **Index and enum before use**: `(uint)i < (uint)array.Length`; enums with a range test, flags with `(value & ~AllFlags) == 0`. `Enum.IsDefined` makes garbage and is slow on IL2CPP.
 - **Floats before anything else**: NaN passes `if (distance > range) return;`, because every comparison with it is false. Write the test for what is allowed: `if (!(distance <= range)) return;`. NaN spreads: one position with NaN breaks physics, sorting and the save. Cast to `int` only after the test, the result for NaN differs between backends.
   - In Burst with `FloatMode.Fast`, `math.isfinite` and `math.isinf` are compiled away. Test the bits there: `(math.asuint(x) & 0x7F800000) != 0x7F800000`.
   - Directions: length near 1, or normalise yourself. Rotations: normalise, reject length 0.
-- **Text**: length in bytes before decoding, then the characters by an allow-list for names; cut control characters and rich-text tags before it reaches a label or a log. Regular expressions on foreign text need a timeout.
+- **Text**: length in bytes before decoding, then the characters by an allow-list for names; cut control characters and rich-text tags before it reaches a label or a log. In TextMeshPro filtering `<` is not enough: a typed `\u003C` becomes `<` and `\u000A` a new line, even with `parseCtrlCharacters` off (tested, ugui of Unity 6.7), and somebody can fake a line of another player; `richText` off stops the tags, not the new line. Break both: `.Replace("\\", "\\\u200B").Replace("<", "<\u200B")`. A UI Toolkit `Label` converts such codes only with `parseEscapeSequences` on, but real tags work in it by default. Regular expressions on foreign text need a timeout.
 - **Nesting**: a limit in every recursive reader, or a short file can end the process with a stack overflow.
 - **Compressed data**: 200 MB of zeros fit into 40 KB of Brotli or 0.2 to 2 MB of Deflate. Unpack into a buffer of the allowed size and stop when it is full; a size stated in the header is a claim, use it only when it is below your limit.
 - **References between objects**: ids that do not exist, circles, the same id twice.

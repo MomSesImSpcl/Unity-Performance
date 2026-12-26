@@ -19,7 +19,7 @@ public void PickUpRpc(RpcParams rpc = default)
     if (!((player.Position - transform.position).sqrMagnitude <= Reach * Reach)) return; // this form rejects NaN too
     taken = true;                                                               // before anything can call back in here
     if (!player.Inventory.TryAdd(itemId, 1)) { taken = false; return; }         // last check and change in one step
-    NetworkObject.Despawn();
+    NetworkObject.Despawn();                                                    // an item placed in the scene: Despawn(false)
 }
 ```
 
@@ -88,6 +88,7 @@ public struct RateLimit
 
 - Pick the rate from what a fast human or the game's cooldown can do, with a burst of one or two seconds, but at least 1: after a lag spike honest clients deliver everything at once.
 - **Inside a match limit by player, not by IP address**: a household or a dormitory shares one.
+- **Buying, chatting and opening windows need a limit too**, and no answer to requests that make no sense now (shop closed). Each answer is work and traffic that a client can order for free.
 - Limits also for what costs the server much: path queries, spawns, text filters, database calls. Queues between network and simulation have a fixed size and drop the oldest input.
 - **Many requests per tick**: check what is independent (values, range, cooldown) in one pass over arrays, in a job if there are very many, and change the state on one thread in the order of arrival. That step checks again what an earlier request of the same tick can have changed: balance, `taken`, free slot.
 
