@@ -2,7 +2,8 @@
 
 - Retrieved: 2026-12-26; own tests, plus the vendor's manual where marked
 - Setup: Unity 6000.7.1f1, Windows 10 x64 release players, i7-5930K. Anti-Cheat Toolkit 6.9.3 (paid, licensed copy), EOS plugin for Unity 6.3.2 with a product of its own in Epic's developer portal. Timing as in SEC9: 800 ms warm-up, 9 samples of at least 40 ms, 6 starts, the first discarded, CPU load below 30 % before and after.
-- Status: partial. Open: toolkit timing on IL2CPP; Easy Anti-Cheat on IL2CPP; start and frame time with and without Easy Anti-Cheat; start without Internet
+- Cheats were simulated inside the test program; no real speed tool, memory editor or wall cheat was used. Garbage is counted per call, apart from the time: exact on CoreCLR, on IL2CPP about 1.0 to 1.15 times the real figure.
+- Status: partial. Open: toolkit timing on IL2CPP; start and frame time with and without Easy Anti-Cheat
 
 ## Findings
 
@@ -17,17 +18,17 @@
 - Evidence: E5, one run per backend
 
 ### SEC10-F03: The speed detector stays quiet during hitches and reports a directly set time scale
-- Claim: 15 hitches of 0.3 s, 5 of 2 s and one of 8 s: no report. `Time.timeScale = 0.2` set directly: false report after about 2 s. The same through the toolkit's `SpeedHackDetector.SetTimeScale`: none. Same on CoreCLR and IL2CPP, default settings.
+- Claim: 15 hitches of 0.3 s, 5 of 2 s and one of 8 s: no report, also not with a check every 0.1 s, no tolerated misses, or the audio clock added. `Time.timeScale` set directly: false report after 2 to 4 s. The same through the toolkit's `SpeedHackDetector.SetTimeScale`, inside `AllowAnyTimeScaleFor`, or with the watching of the time scale switched off: none. Same on CoreCLR and IL2CPP.
 - Use: every slow motion and pause of the game has to go through the toolkit once this detector runs.
 - Evidence: E5, one run per backend
 
 ### SEC10-F04: The injection detector gives a false report on CoreCLR and does not exist on IL2CPP
 - Claim: in an unchanged CoreCLR player, with the toolkit's list of known assemblies built in, it reported `System.Private.CoreLib` at once. The source leaves the detector out on IL2CPP. The manual's `InjectionDetector.IsSupported` is not in version 6.9.3.
-- Conditions: default list, no own entries added.
+- With a list made from the assemblies of the same build: quiet for 5 s, and an unknown assembly was reported at once. With the list of another build of the same project: false report again (`Microsoft.CSharp`). The list has to be made anew whenever packages or build options change.
 - Evidence: E5, one run
 
-### SEC10-F05: Easy Anti-Cheat runs with a CoreCLR player of Unity 6000.7
-- Claim: signed build started through `EACLauncher.exe`: the launcher reported the module as loaded in the game, and `GetAntiCheatClientInterface()` returned an object. Started directly, the same call returns null, on CoreCLR and IL2CPP: the game has to handle null.
+### SEC10-F05: Easy Anti-Cheat runs with CoreCLR and IL2CPP players of Unity 6000.7
+- Claim, both backends: signed build started through `EACLauncher.exe`: the launcher reported the module as loaded in the game, and `GetAntiCheatClientInterface()` returned an object. Started directly, the same call returns null, on CoreCLR and IL2CPP: the game has to handle null.
 - Conditions: the service was already on the computer from another game, disabled. The launcher switched it on, updated it and downloaded about 37 MB, without asking for administrator rights. A first installation was not seen.
 - Evidence: E5
 
@@ -43,4 +44,65 @@
 ### SEC10-F08: Without its product settings the EOS plugin crashes the player before any C# code
 - Claim: with only `eos_windows_config.json` in `StreamingAssets/EOS`, the CoreCLR player crashed in the plugin's native part at start; with `eos_product_config.json` and `eos_steam_config.json` added it ran. A build without `eos_windows_config.json` is refused by the plugin.
 - Conditions: seen on CoreCLR; which of the two files it needs was not told apart.
+- Evidence: E5
+
+### SEC10-F09: Without Internet the game starts unprotected, and its own code cannot see that
+- Claim, both backends, launcher cut off from the network: with the module of an earlier start on the disk, the launcher gives up after about 3 s, uses that module and starts the game. Without one it logs `launching with null client`, still reports the module as loaded in the game, and starts the game without protection. In the game `GetAntiCheatClientInterface()` is not null and no integrity report arrives, the same as with protection.
+- Use: a game that must not run unprotected has to learn it from the server or the other players of a protected session. The SDK has the value `NullClient` for that.
+- Conditions: only the launcher was cut off. A protected session (`BeginSession`) was not opened, so what the server sees is not tested.
+- Evidence: E5; the `NullClient` value E1 (SDK)
+
+### SEC10-F10: Normal play can raise the alarm for changed values
+- Claim, both backends:
+  - A protected `Vector2` or `Vector3` that holds NaN or infinity is reported as soon as it is read. `float`, `double` and `Quaternion` with the same content are not.
+  - `++` on a protected `int` that was written with the detector on, done while the detector is stopped, is reported after the detector starts again. `+= 1` is not.
+  - One thread writes and another reads without a lock: `Vector3` gave wrong values and a report on both backends, `int` on CoreCLR (in this run not on IL2CPP).
+  - No report for normal, tiny, largest and smallest values, zero and minus zero in 12 types, for values written before the detector starts, or for values saved in an asset.
+- After its first report one detector component stays silent, also after stop and start. `Dispose` and a new start one frame later arm it again.
+- Evidence: E5
+
+### SEC10-F11: Protected values break Burst jobs
+- Claim: a protected `int` in a Burst job stops the player build (`BC1001` for reading, `BC1045` for writing). In the Editor there is only a log entry, and all Burst jobs of that compile run as managed code. Components, systems and jobs without Burst work, except for the protected `string` (manual).
+- Evidence: E5, Entities and Burst of Unity 6000.7
+
+### SEC10-F12: Protected numbers make no garbage, protected text and every access to protected prefs do
+- Claim, bytes per call, CoreCLR / IL2CPP:
+
+| Call | Write | Read |
+| --- | --- | --- |
+| all whole numbers, `float`, `double`, `bool`, `char`, vectors, `Quaternion`, `DateTime`, `DateTimeOffset` | 0 / 0 | 0 / 0 |
+| `decimal` | 0 / 64 | 0 / 64 |
+| `string`, 10 letters | 200 / 256 | 96 / 111 |
+| `BigInteger` | 32 / 48 | 32 / 48 |
+| `Guid` | 40 / 64 | 0 / 0 |
+| `ObscuredPrefs`, `int` | 392 / 549 | 392 / 541 |
+| `ObscuredPrefs`, 100 letters | 936 / 1,081 | 1,160 / 1,327 |
+| `ObscuredFilePrefs`, `int` | 32 / 8 | 0 / 0 |
+
+- An encrypted file of 1 MB: write 1.0 MB, read 3.4 / 4.9 MB; `File.ReadAllBytes` alone 1.0 MB.
+- Use: keep text and prefs values in a plain field and touch the protected copy only when the value changes.
+- Evidence: E5
+
+### SEC10-F13: Protected saves: what a changed file, another device and a deleted key do
+- Claim, both backends:
+  - One changed bit in a protected file: reported, `Success` is false, but the changed data is handed over all the same. In the last bytes of an encrypted file: no data and a general error, no report. Code has to test `Success` before it uses the data.
+  - `PlayerPrefs.DeleteAll()` also deletes the toolkit's key. What `ObscuredPrefs` saves afterwards reads right until the game closes and is gone at the next start, without a report. `ObscuredPrefs.DeleteAll()` does not have this effect.
+  - Data locked to another device: no data and a report by default; with the lock level "None" it is read without a word. Level "Strict" also refuses the player's own older saves that were never locked.
+  - With an own device id, protected prefs told two ids apart only when their first halves differed; files used the whole id.
+  - `XmlSerializer` writes nothing for a protected field and gives no error. `BinaryFormatter` throws on CoreCLR, because .NET removed it.
+- Evidence: E5
+
+### SEC10-F14: The clock check tells a jump from a wrong clock and treats a missing server as an error
+- Claim, both backends, own server: the clock 50 minutes wrong with a limit of 30: "wrong time". A jump of 2 h since the last good check: cheat report, and the detector stops. A clock that is wrong from the first check on: only "wrong time". No server, no answer in time, status 500 or no `Date` header: an error, no cheat report. One check makes 1.7 KB of garbage on CoreCLR and 0.7 KB on IL2CPP.
+- Use: handle "wrong time" as well as the cheat report. The default address belongs to a third party; an own server avoids that.
+- Evidence: E5
+
+### SEC10-F15: Three of the four wall checks react, the see-through check did not
+- Claim: with the hidden test wall switched off, alarm after 6 s (`Rigidbody`), 10 s (`CharacterController`) and 38 s (raycast) with default settings. The see-through check gave no alarm in 15 s with a check every second, neither with its test picture drawn as lines nor with an empty picture. No false alarm in 45 s of quiet, with hitches up to 4 s, and with time scale 0 and 5.
+- Conditions: version 6.9.3, Direct3D 12. Built-in pipeline on CoreCLR and IL2CPP, URP on CoreCLR; the empty picture on CoreCLR only.
+- Evidence: E5
+
+### SEC10-F16: The hash of the game files finds one changed byte, and nothing happens by itself
+- Claim, both backends: in an unchanged build the running game and the build tool gave the same hash, for the whole and for each file (126 files on CoreCLR, 18 on IL2CPP). After one changed byte in one file exactly that file and the whole differed; the game started and ran on. Garbage once per run about 0.3 MB on CoreCLR and 1.2 MB on IL2CPP.
+- Use: compare on a server. A comparison inside the game can be removed together with the change.
 - Evidence: E5
