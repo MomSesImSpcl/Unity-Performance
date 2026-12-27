@@ -1,22 +1,22 @@
-# Game feel: juice, feedback and designer levers
+# Game feel tools in Unity: juice, feedback and designer levers
 
-Open when: adding juice or feedback (hit effects, camera shake, sound variation, easing) or exposing feel values for designers to tune. Input setup: [Input System](input-system.md).
+Open when: looking up which Unity feature does a feedback job (random variation, curves, bursts, a screen effect pulse, camera impulse), or exposing feel values for designers to tune. Whether an event needs feedback, which kind, how strong and when: [game feel](../game-feel/INDEX.md). Whole interactions: [recipes](../game-feel-recipes/INDEX.md). Input setup: [Input System](input-system.md).
 
 ## Microinteractions
 
-A microinteraction is a trigger (player input or a system event such as a death) plus its feedback. Start with the actions players repeat most. Recipe: time it right, keep the same cue for the same meaning (a flicker that means danger never means health), layer visuals, sound, haptics and a secondary reaction, add a little randomness, then playtest and watch reactions.
+A microinteraction is a trigger (player input or a system event such as a death) plus its feedback. Start with the actions players repeat most, and keep those small. Keep the same cue for the same meaning (a flicker that means danger never means health). One channel carries the message; add another only if it says something new: [feedback plan](../game-feel/feedback-plan.md).
 
 ## Techniques
 
 - **Randomization**: vary pitch, volume, scale, rotation and spawn offset so repeats don't look or sound identical: `Random.Range`, `Random.insideUnitCircle * radius`, `Random.rotation`. For weighted drops compare `Random.value` against cumulative weights. Audio Random Container (Unity 6) randomizes clips, pitch and volume without code.
 - **Animation curves**: `[SerializeField] private AnimationCurve _accel = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);` then `_accel.Evaluate(t)` for acceleration, platform motion or UI pops. Save tuned curves as Presets to share.
-- **Avoid linear motion**: ease instead of a plain `Lerp` over t; `Mathf.SmoothDamp` / `Vector3.SmoothDamp` for follow cameras and values chasing a target (never overshoots). A tween library for UI; Animator not for single values ([animator cost](../animation/animator-cost.md)).
+- **Ease what starts or stops in view**; constant speed is right for conveyors, projectiles and values that follow the finger or stick ([easing](../game-feel/easing.md)). `Mathf.SmoothDamp` / `Vector3.SmoothDamp` for follow cameras and values chasing a target (never overshoots). A tween library for UI; Animator not for single values ([animator cost](../animation/animator-cost.md)).
 - **Particles**: one-shot bursts (Emission burst, Looping and Play On Awake off) triggered with `Play()` or `Emit(count)` from a pooled object ([pooling](../coding/spawning.md), [particle cost](../vfx/particles-vfx.md)).
 - **Post FX pulse**: a dedicated local or global Volume (vignette, chromatic aberration) whose `weight` you animate 0 to 1 to 0 on a hit; reading `Volume.profile` clones the profile, so animate `weight` instead ([post-processing cost](../rendering-engine/post-processing.md)).
-- **Camera shake**: Cinemachine: `CinemachineImpulseSource` on the emitter, Impulse Listener extension on the Cinemachine camera, call `GenerateImpulse()` or `GenerateImpulseWithForce(force)`. Without Cinemachine, offset a child of the camera rig with decaying noise, never the transform gameplay moves.
-- **Hit stop**: drop `Time.timeScale` for a few frames, then restore; UI and the restore timer use unscaled time.
-- **Sound**: every important action gets a sound with slight variation; pair key audio cues with a visual one (accessibility). Mixer cost: [audio](../audio/audio.md).
-- Offer options to reduce camera shake and flashing.
+- **Camera shake**: Cinemachine: `CinemachineImpulseSource` on the emitter, Impulse Listener extension on the Cinemachine camera, call `GenerateImpulse()` or `GenerateImpulseWithForce(force)`. Without Cinemachine, turn a child of the camera rig with decaying noise, never the transform gameplay moves. When and how strong: [camera](../game-feel/camera.md).
+- **Hit stop**: one owner sets `Time.timeScale` from all active requests (stop, slow motion, pause); two scripts that each save, set and restore it unpause a paused game. UI and the timer use unscaled time. Never in multiplayer: [hit stop](../game-feel/combat.md).
+- **Sound**: actions the player must notice get a sound with slight variation; frequent ones a quiet one, or none. Pair key audio cues with a visual one (accessibility). What sounds when: [sound](../game-feel/sound.md); mixer cost: [audio](../audio/audio.md).
+- Offer options to reduce camera shake and flashing: [options](../game-feel/comfort-options.md).
 
 ## Designer levers
 

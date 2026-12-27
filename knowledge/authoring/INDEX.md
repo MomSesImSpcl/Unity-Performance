@@ -14,7 +14,7 @@ Open only the matching topic. [2D](../2d/INDEX.md), [XR](../platforms/INDEX.md),
 - [Editor productivity](editor-productivity.md): shortcuts, search, Play mode
 - [Editor windows, gizmos](editor-tooling-windows-gizmos.md): EditorWindow, Handles
 - [Inspectors](editor-tooling.md): attributes, Inspectors, drawers
-- [Game feel](game-feel.md): juice, shake, easing
+- [Game feel tools](game-feel.md): which Unity feature for which feedback, tuning values; what to add and how strong: [game feel](../game-feel/INDEX.md)
 - [Input](input-system.md), [timing](input-timing.md): actions, rebinds
 - [Level design process](level-design-process.md): blockout, playtests
 - [Level tools](level-tools.md): ProBuilder, Polybrush, Splines
