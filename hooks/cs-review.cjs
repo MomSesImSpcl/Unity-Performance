@@ -21,6 +21,7 @@ const PAGES = [
   ['timers-events', /\bvoid\s+(?:Update|LateUpdate|FixedUpdate)\s*\(|\bStartCoroutine\s*\(|\bIEnumerator\b/],
   ['async-threads', /\basync\s+[\w.<>]+\s+\w+\s*\(|\bUniTask\b|\bAwaitable\b/],
   ['save-data', /\bPlayerPrefs\b|\bpersistentDataPath\b/],
+  ['bytes-files', /\bTextAsset\b|\bFile\.(?:Read|Write|Open|Append)\w*|\bFileStream\b|\bBinary(?:Reader|Writer|Primitives)\b|\bJson(?:Utility|Serializer|Convert)\b|\bMemoryPack\w*/],
   ['serialized-fields', /\[(?:field:\s*)?(?:SerializeField|SerializeReference|FormerlySerializedAs)\b/],
   ['physics', /\bPhysics(?:2D)?\.\w+|\bRigidbody(?:2D)?\b|\bCharacterController\b/],
   ['burst-jobs', /\bBurstCompile\b|\bIJob\w*\b/],

@@ -189,6 +189,7 @@ const pageRun = (edit) => runHook({ session_id: session, transcript_path: transc
 /** The message for a tween on a spawned object. */
 const pages = pageRun({ new_string: 'var a = Instantiate(prefab); a.transform.DOScale(1f, 0.2f);' });
 if (!pages.includes('tweens.md') || pages.includes('spawning.md') || !fs.existsSync(pages.match(/\S+tweens\.md/)?.[0] ?? '')) errors.push(`hook: wrong page hint: ${pages}`);
+if (!/bytes-files\.md/.test(pageRun({ new_string: 'heights = Parse(_map.GetComponent<Map>().file as TextAsset);' }))) errors.push('hook: no page hint for file data');
 if (/tweens\.md/.test(pageRun({ content: 'transform.DOMove(b, 1f);' }))) errors.push('hook: the same page named twice in a session');
 if (/not opened this session/.test(pageRun({ new_string: 'int health = 3; // Updated' }))) errors.push('hook: page hint without a reason');
 for (const [, name] of read('hooks/cs-review.cjs').matchAll(/^ {2}\['([\w-]+)', \//gm)) if (!fs.existsSync(`knowledge/coding/${name}.md`)) errors.push(`hook: page hint names missing page ${name}`);

@@ -5,7 +5,7 @@ For protocols, large text files, chat filters and other text read or written at 
 ## Read
 
 - Use `ReadOnlySpan<char>` / `Utf8Parser` end to end (parsing bytes directly, avoiding an Encoding round trip); `ISpanParsable<T>` (.NET 7+) does not exist in Unity 6.6 (CS0246).
-- **A large file while the game runs: parse on a worker.** `Schedule()` the Burst job into a second array, ask `IsCompleted` once per frame, then `Complete()` and swap the arrays. For 262,144 numbers the main thread paid 0.35 ms, and the new values were there after about 5 ms; the same job with `.Run()` blocked one frame for 4.7 to 5.7 ms. `.Run()` fits a loading screen. While the worker reads, refuse a second load and keep the old data.
+- **A large file while the game runs: parse on a worker.** `Schedule()` the Burst job into a second array, ask `IsCompleted` once per frame, then `Complete()` and swap the arrays. For 262,144 numbers the main thread paid 0.35 ms, and the new values were there after about 5 ms; the same job with `.Run()` blocked one frame for 4.7 to 5.7 ms. `.Run()` fits a loading screen. Until the arrays are swapped, everybody reads the old data. A second load that arrives while the worker reads: remember it (only the newest) and start it when the first is done. Refused, it would leave the data of the wrong file in the game.
 - In Unity the `float` and `double` parsers are not exact: [float and double text](float-text.md#parsing).
 
 ## Write
