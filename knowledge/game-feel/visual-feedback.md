@@ -58,7 +58,7 @@ Open when an effect answers something in the game, also when a C# or Editor scri
 
 ## Light and screen overlays
 
-- A light for 0.05 to 0.15 s [start] makes a muzzle flash or explosion part of the room. One or two at a time, the strongest win; no shadows.
+- A light that is at full strength at once and then falls to 0 makes a muzzle flash (0.06 s) or an explosion (0.5 s) part of the room [start]: [flash light](../lighting-recipes/moving-lights.md#flicker-flash-pulse-beacon). One or two at a time, the strongest win; no shadows.
 - Overlays (damage, frost, poison) stay at the border and leave the middle free. A state that lasts falls to about half its strength after two seconds: [visibility](../post-processing-authoring/accessibility.md).
 - One Volume per effect, moved only by its weight: [clean end](../post-processing-authoring/effect-lifecycles.md). Of two effects the stronger one shows.
 - Distortion, blur and dark edges while aiming can be switched off.

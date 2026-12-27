@@ -8,7 +8,7 @@ Unity 6.7. An effect must not be the only sign of something, and players must be
 | --- | --- |
 | Screen shake, camera effects | shake, field of view kick, zoom blur, screen waves |
 | Motion blur | Motion Blur intensity 0 |
-| Flashes | exposure peaks, white flashes, lightning: 30 % strength instead of off |
+| Flashes | exposure peaks, white flashes, lightning: 0 to 100 %; at 0 a steady color, an outline or a sound still says it |
 | Lens effects | grain, fringes, distortion, lens dirt |
 | Depth of field | in play; cutscenes may keep it |
 | Damage effect strength | 40 to 100 %; never 0 without another sign |
@@ -16,7 +16,7 @@ Unity 6.7. An effect must not be the only sign of something, and players must be
 
 Simple way: one component that multiplies the weights of the event Volumes by the option.
 
-**Flashing**: no more than three strong light changes per second, and no saturated red flashing over large parts of the screen. This is the usual limit in accessibility guidelines (WCAG 2.3.1); it is no medical guarantee. Lightning: one bright flash and a weak second one.
+**Flashing**: at most three flashes in any second, counted over the whole screen, not longer than 5 s, and no saturated red flashing. One flash is a pair of changes: brighter and darker again, or the reverse. Limits of the guidelines, very small flashes and a gate in code: [flash limits](../game-feel/comfort-options.md#flash-limits-photosensitive-epilepsy). It is no medical guarantee. Lightning: one bright flash and a weak second one.
 
 **Motion sickness**, worst first: slow waves over the whole screen, moving horizon, zoom blur during normal walking, field of view changes, motion blur at low frame rates. Safer: only the border changes, short (under 0.5 s), middle still. In VR: no screen distortion, no camera shake, no Depth of Field, no lens effects.
 

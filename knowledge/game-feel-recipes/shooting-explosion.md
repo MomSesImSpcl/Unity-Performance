@@ -78,7 +78,7 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | ring | 0.02 s | none | 0.3 s | 0.3 s and [shockwave](../post-processing-recipes/shockwave.md) |
 | camera shake by distance: full near, none at four radii | 0 | none | 0.4 | 0.7 |
 | debris, then smoke | 0.03 s, 0.12 s | puff | 6 pieces, 1.5 s | 10 pieces, 2.5 s |
-| light | 0 | none | 0.1 s | 0.15 s |
+| [light](../lighting-recipes/moving-lights.md#flicker-flash-pulse-beacon), full at once, then falling to 0 | 0 | none | 0.5 s | 0.5 s, brighter |
 | stop | 0 | none | none | 0.06 s, only the player's own |
 | vibration by distance | 0 | 0.3 for 0.1 s | 0.6 for 0.2 s | 1 for 0.35 s |
 

@@ -10,6 +10,9 @@
 - `knowledge/authoring/game-feel.md` keeps its path and now holds only the tools Unity offers. Corrected there: hit stop
   through `Time.timeScale` without an owner, "Avoid linear motion" without its exceptions, a sound and several layers for
   every small interaction.
+- Corrected on older pages: a flash is a pair of light changes, and flashes can be switched off completely; the "Invincible" sprite blinks
+  3 instead of 6 times per second; screen effects of a hit stand still during pause; not every hit gets a hit stop; Unity 6000.7 comes
+  with Cinemachine 6.7, which uses the class names of version 3.
 - New template `templates/FeelCapture.cs` (consecutive frames of Play mode in one picture) and new check
   `scripts/check-game-feel-activation.cjs`.
 

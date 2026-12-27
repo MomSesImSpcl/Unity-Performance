@@ -12,7 +12,7 @@ Start: Sprite Unlit or Sprite Lit Shader Graph (URP), texture property `_MainTex
 | --- | --- | --- |
 | Hit flash | `lerp(c, flash, amount)`, amount 1 falling to 0 | white, 0.08 s, peak 0.9 |
 | Damage tint | `lerp(c, l * float3(1.6, 0.25, 0.2), amount)` | 0.3 s |
-| Invincible | `alpha *= lerp(0.35, 1, step(0.5, frac(t * 6)))` | offer a steady 0.5 for players sensitive to flashing |
+| Invincible | `alpha *= lerp(0.35, 1, step(0.5, frac(t * 3)))` | 3 blinks per second, the [limit for the whole screen](../game-feel/comfort-options.md#flash-limits-photosensitive-epilepsy); longer than 5 s, several figures at once, or as an option: a steady 0.5 |
 | Gray, dead | Saturation node, 0 is gray | 0 to 0.3 |
 | One color stays | Colorspace Conversion RGB to HSV; `hd = abs(frac(h - target + 0.5) - 0.5)`; Saturation = `1 - smoothstep(0.05, 0.1, hd)` | |
 | Replace one color | Replace Color node, From and To | Range 0.1, Fuzziness 0.1 |
