@@ -21,7 +21,7 @@ Three things a player uses all the time, so the calm column is the usual choice.
 **Mistakes**: the action waits for the end of the animation; press and release both click; disabled looks like pressed; animation on scaled time stands still in the pause menu.
 **Check**: press, slide off, release: nothing may happen. Go through the whole menu with the gamepad only. Click ten times quickly: ten actions, one size.
 
-## Health bar (damage, healing, low health)
+## Health bar (damage, healing, enemy bar)
 
 **Perception**: "I lost that much, and I have this much left." **Fits / not**: health, shield, stamina of player and enemies; not for values that change every frame, which only follow.
 **Trigger**: the health value changed. `0` = that frame.
@@ -33,12 +33,11 @@ Three things a player uses all the time, so the calm column is the usual choice.
 | flash of the frame or bar | 0 | none | 0.1 s | 0.1 s, brighter with the damage |
 | shake of the bar, sideways | 0 | none | none | 4 units, 0.15 s |
 | healing: pale part shows the new value, front follows | 0 | 0.3 s | 0.4 s | 0.4 s with a sweep |
-| low health, below 25 % | when crossed | other color and icon | and one slow pulse per second | and edge of the screen, one sound when crossed |
 
-**Build**: [bar with a delayed part](../shader-recipes/ui-meters.md) holds shader and code. The front never animates down: a player who dies at "20 %" was lied to. Enemies: bar appears with the first damage and fades 3 s after the last.
+**Build**: [bar with a delayed part](../shader-recipes/ui-meters.md) holds shader and code. The front never animates down: a player who dies at "20 %" was lied to. Enemies: bar appears with the first damage and fades 3 s after the last. Low health is a state of its own: [low health](defend-damage.md#low-health-critical-state-heartbeat-red-edge); the rest of the hit: [taking damage](defend-damage.md).
 **Repeat, cancel**: each hit restarts the 0.4 s, so a series shows its whole sum; after 1.5 s under fire the pale part shrinks anyway. New target, respawn or reuse from the pool: both parts jump without animation. Largest value changed: keep the true number, no damage effect.
-**Mistakes**: smoothing the front with `Lerp`; overshoot; warning by red alone; a low health sound that never ends (it sounds once, then every 5 to 10 s at most).
-**Check**: three hits in 0.5 s, then a heal during the shrink. Do front and number equal the real value in every frame? In gray, is low health still visible?
+**Mistakes**: smoothing the front with `Lerp`; overshoot; a bar over every unhurt enemy; damage and healing that differ by color only.
+**Check**: three hits in 0.5 s, then a heal during the shrink. Do front and number equal the real value in every frame? In gray, can you tell damage from healing?
 
 ## Inventory drag and drop (move, swap, stack, equip)
 

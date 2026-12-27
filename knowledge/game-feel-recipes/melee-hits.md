@@ -41,7 +41,7 @@ No camera effect: it is kept for heavy hits. Miss: swing sound and recovery, not
 | camera kick in the direction of the blow | 0 | none | 0.2 | 0.4 |
 | recovery of the attacker | 0 | 0.25 s | 0.35 s | 0.5 s |
 
-**Build**: something moves in the frame of the press (shoulder, weapon back). Who staggers is decided by the rules, not by the clip. The stop asks the owner of `Time.timeScale`, it does not set it: [hit stop](../game-feel/combat.md#timetimescale-one-owner-never-save-set-and-restore). Screen part: [heavy hit](../post-processing-recipes/speed-impact.md).
+**Build**: something moves in the frame of the press (shoulder, weapon back). Who staggers is decided by the rules, not by the clip. The stop asks the owner of `Time.timeScale`, it does not set it: [hit stop](../game-feel/hit-stop-time.md#timetimescale-one-owner-never-save-set-and-restore). Screen part: [heavy hit](../post-processing-recipes/speed-impact.md).
 **Repeat, cancel**: one swing through several targets: one stop, one kick, the loudest sound once, a reaction for each target. Interrupted in the wind-up: no trail, no sound of the strike, back to idle in 0.1 s. Dodge may cancel the wind-up in fast games; in slow ones the player is bound, and should see why.
 **Mistakes**: the wind-up delays the answer to the press; the same reaction as for the light hit with more particles; the camera shakes in all directions, so the direction is lost; the knockback starts during the stop and the target slides in a frozen pose.
 **Check**: sound off, effects off: is it still clearly the heavier attack? If not, go on with the [order below](#make-an-existing-attack-feel-heavier-more-impact).
