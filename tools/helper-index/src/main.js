@@ -49,7 +49,7 @@ async function findHelper(query, startDir, limit = DEFAULT_LIMIT, includePrivate
 /** The find_helper tool definition, as `tools/list` returns it. */
 const TOOL = {
   name: 'find_helper',
-  description: 'Search the Unity project\'s own C# code and its packages (Assets, Packages, Library/PackageCache) by what ' +
+  description: 'Search the Unity project\'s own C# code and its packages (Assets, Packages, Library/PackageCache, local file: packages) by what ' +
     'the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an ' +
     'existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their ' +
     'name, signature and doc comment (<summary>, <remarks>, <param>, <returns>; BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").',

@@ -118,6 +118,21 @@ test('refresh reparses only changed files and drops deleted ones', async (t) => 
   assert.ok(!names(second.index).includes('Example.Utils.MathUtils.Remap'));
 });
 
+// Proves a package that manifest.json loads from outside Packages/ is indexed once, and that an archive, a missing folder and a byte order mark do no harm.
+test('indexes a local package that the manifest loads through file:', async (t) => {
+  const root = copyProject(t);
+  fs.mkdirSync(path.join(root, 'External', 'Kit', 'Runtime'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'External', 'Kit', 'Runtime', 'Kit.cs'), 'public static class Kit { public static void Assemble() { } }\n');
+  fs.writeFileSync(path.join(root, 'External', 'NotAPackage.cs'), 'public static class Stray { }\n');
+  fs.writeFileSync(path.join(root, 'Packages', 'manifest.json'), '\uFEFF' + JSON.stringify({ dependencies: {
+    'com.kit': 'file:../External/Kit', 'com.example.utils': 'file:com.example.utils', 'com.gone': 'file:../Gone', 'com.zip': 'file:../kit.tgz', 'com.unity.x': '1.0.0' } }));
+  const { index, changed } = await h.refreshIndex(root);
+  assert.equal(changed, 5);
+  assert.ok(index.files['External/Kit/Runtime/Kit.cs']);
+  h.saveIndex(root, index);
+  assert.deepEqual(await h.checkEdit(path.join(root, 'External', 'Kit', 'Runtime', 'Kit.cs')), []);
+});
+
 // Proves checkEdit flags only a near-copy helper, updates the index, and stays silent without an index, on repeats or outside a project.
 test('an edit adding a near-copy of an existing helper is flagged; unrelated helpers are not', async (t) => {
   const root = copyProject(t);

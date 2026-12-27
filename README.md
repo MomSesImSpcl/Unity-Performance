@@ -405,8 +405,9 @@ writing a new one. The plugin starts a small MCP server (`dist/helper-index.cjs`
 `mcpServers` in `.claude-plugin/plugin.json`) with one tool, `find_helper(query)`.
 It indexes every type, method, property and field (private and protected ones
 marked `private`; `include_private: false` leaves them out) in the
-Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` (test folders
-and Unity's `~` folders skipped), with its signature, `<summary>` text and
+Unity project's `Assets/`, `Packages/` and `Library/PackageCache/` and in packages
+that `Packages/manifest.json` loads through `file:` (test folders and Unity's `~`
+folders skipped), with its signature, `<summary>` text and
 `file:line`, and ranks them by BM25 keyword search over name, signature,
 summary and the doc comment's `<remarks>`, `<param>` and `<returns>` text
 (searched, not shown: a hit shows its summary). Claude then confirms a match with LSP hover (if a C# language server,

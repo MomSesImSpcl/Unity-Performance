@@ -4335,6 +4335,21 @@ var require_store = __commonJS2({
     }
     var indexPath = (root) => path.join(root, "Library", "UnityPerfIndex", "index.json");
     var toKey = (root, file) => path.relative(root, file).split(path.sep).join("/");
+    var inScope = (scope, key) => scope.some((s) => key === s || key.startsWith(`${s}/`));
+    function scopeOf(root) {
+      const scope = SCOPE.map((s) => toKey(root, path.join(root, s)));
+      let dependencies;
+      try {
+        ({ dependencies } = JSON.parse(fs2.readFileSync(path.join(root, "Packages", "manifest.json"), "utf8").replace(/^\uFEFF/, "")));
+      } catch {
+      }
+      for (const v of Object.values(dependencies ?? {})) {
+        if (typeof v !== "string" || !v.startsWith("file:")) continue;
+        const dir = path.resolve(root, "Packages", v.slice(5)), key = toKey(root, dir);
+        if (!path.isAbsolute(key) && !inScope(scope, key) && fs2.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) scope.push(key);
+      }
+      return scope;
+    }
     var TEST_DIR = /(^|\.)Tests?$/i;
     function listSources(root) {
       const files = [];
@@ -4353,7 +4368,7 @@ var require_store = __commonJS2({
           } else if (e.name.endsWith(".cs")) files.push(full);
         }
       };
-      for (const s of SCOPE) walk(path.join(root, s));
+      for (const s of scopeOf(root)) walk(path.join(root, s));
       return files;
     }
     function loadIndex(root, file = indexPath(root)) {
@@ -4413,7 +4428,7 @@ var require_store = __commonJS2({
       const root = findUnityRoot(path.dirname(file));
       if (!root) return [];
       const key = toKey(root, file);
-      if (!SCOPE.some((s) => key.startsWith(`${s.split(path.sep).join("/")}/`))) return [];
+      if (!inScope(scopeOf(root), key)) return [];
       const index = loadIndex(root);
       if (!index) return [];
       let stat;
@@ -4477,7 +4492,7 @@ ${e.summary ? `  ${e.summary}
 }
 var TOOL = {
   name: "find_helper",
-  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their name, signature and doc comment (<summary>, <remarks>, <param>, <returns>; BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
+  description: `Search the Unity project's own C# code and its packages (Assets, Packages, Library/PackageCache, local file: packages) by what the code does. Use it first whenever you look for code: where something is handled, what an API offers, and an existing helper before writing a new one. Ranks types, methods, properties and fields (private ones marked) by their name, signature and doc comment (<summary>, <remarks>, <param>, <returns>; BM25 keyword search: use the words a doc comment would use, e.g. "squared distance vector").`,
   inputSchema: {
     type: "object",
     properties: {

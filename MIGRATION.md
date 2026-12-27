@@ -40,6 +40,8 @@
 - The settings of a project count wherever in it the session starts; before, `promotion` was read only when it started in the
   project root.
 - The check for a package behind its upstream counts only commits that touch the package.
+- `find_helper` also searches packages that `Packages/manifest.json` loads through `file:`, for example from a submodule in
+  `External/`.
 
 ## Forty-sixth follow-up: security, shared systems, AI, saves, opt-in game protection
 
