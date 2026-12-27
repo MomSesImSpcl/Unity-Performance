@@ -16,7 +16,7 @@ Open when a character jumps, falls or lands, in 2D or 3D. Buffer and coyote time
 (Calculated.) A jump that feels wrong in length: change the time and leave the height, because levels are built on the height.
 
 - Give the character its own gravity. `Physics.gravity` would change every other object.
-- **The height must not depend on the frame rate.** The usual loop "change speed, then move" loses launch speed × step / 2: a jump of 2 m reaches 1.82 m at 30 and 1.96 m at 144 frames per second. With the mean of old and new speed, as below, it is 2.00 m at both (calculated with this code). A dynamic `Rigidbody` or `Rigidbody2D` has the loss too: add gravity × step / 2 to the launch speed and compare the reached height in Play mode.
+- **The height must not depend on the frame rate.** The usual loop "change speed, then move" loses launch speed × step / 2: a jump of 2 m reaches 1.82 m at 30 and 1.96 m at 144 frames per second. With the mean of old and new speed, as below, it is 2.00 m at both (calculated with this code). A dynamic `Rigidbody` or `Rigidbody2D` has the loss too (2 m became 1.90 m at the default 50 steps per second): add gravity × step / 2 to the launch speed, then both reach 2.00 m at 30, 50 and 100 steps per second [engine]. Linear damping must be 0.
 
 ## Jump code: variable height, soft top, fall gravity, terminal speed
 

@@ -26,9 +26,9 @@ FeelCapture.Mark("contact");           // where the hit is reported
 FeelCapture.Mark("sound");             // beside AudioSource.Play
 ```
 
-- The script is compiled for Unity 6.7 but was not run in a project yet: look first whether the pictures are upright and have the colors of the game.
-- It writes a sheet, four pictures per row, and `Logs/hit.txt` with game time, real milliseconds and notes per picture. Marked pictures have a yellow number. 32 pictures at 60 per second show about half a second.
-- To compare with the state before the event, call `Begin` a few frames earlier and `Mark("input")` in the handler.
+- Run in Unity 6.7 in batch mode with URP 2D on Direct3D 12: 120 pictures, upright, right colors, 16.7 ms of game time apart. Not yet tried: the Game view with its UI, other pipelines and graphics APIs. Look there first whether the picture is upright and has the colors of the game.
+- It writes a sheet about as wide as high, numbered row by row, and `Logs/hit.txt` with game time, real milliseconds and notes per picture. Marked pictures have a yellow number. 32 pictures at 60 per second show about half a second.
+- To compare with the state before the event, call `Begin` a few frames earlier and `Mark("input")` in the handler. Needed when something runs on unscaled time (freeze, menu): creating 120 pictures takes about 0.4 s, which game time skips but unscaled time counts, once after picture 0.
 - **Trigger it through the real input path** if you count the frames of the answer. A test that calls `Attack()` itself skips input reading and buffer.
 - The Game view must be in front. A second Unity cannot open the same project: if a person has it open, ask them to press Play and do the action once, then read the files.
 - Batch mode, without `-nographics`: it records `Camera.main`, or the camera you pass; Overlay UI is missing then.

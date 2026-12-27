@@ -19,7 +19,7 @@ Fast changes of speed on the ground or in the air. Acceleration and code: [movem
 | vibration | 0 | none | 0.3 for 0.08 s | 0.6 for 0.12 s |
 | ready again | when it is | none | tick and glint on the character | the same |
 
-**Build**: speed = way / time, so that a change of the time keeps the way; the last step covers only what is left of it. Test the way with a shape cast and stop at the wall, sliding along it at flat angles. Gravity off until the end. Trail and lines: [slash and dash trails](../particle-recipes/sword-slash.md). Invulnerability is a rule of the game: write down its first and last moment, and show it if it exists.
+**Build**: speed = way / time, so that a change of the time keeps the way; the last step covers only what is left of it. Test the way with a shape cast and stop at the wall, sliding along it at flat angles. Gravity off until the end. No pose possible: a color from the first frame that fades in the last 0.1 s; a color switched off hard looks like a status effect [trial]. Trail and lines: [slash and dash trails](../particle-recipes/sword-slash.md). Invulnerability is a rule of the game: write down its first and last moment, and show it if it exists.
 **Repeat, cancel**: a press during the dash is buffered for the end or for the end of the cooldown. Jump cancels it and keeps the speed only if that is planned. Teleport and hits clear the trail.
 **Mistakes**: ramp at the start, so that it feels like fast running; freeze while the game already runs in slow motion; cooldown without a sign; the camera is left behind and jumps after.
 **Check**: same way at 30 and 144 frames per second, in slow motion, against a wall and over a ledge.

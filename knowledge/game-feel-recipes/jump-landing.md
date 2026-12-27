@@ -34,7 +34,7 @@ Four moments of one motion. Arc, gravity, coyote time and code: [jump](../game-f
 | ring or puff below the feet | 0 | none | 1 ring, 0.25 s | ring and 6 streaks |
 | mark that it is used up (color of shoes, wings, trail) | 0 | none | until landing | until landing |
 
-**Build**: speed up the flip at its start and slow it at its end; turn around the body's center. The ring stays in the world and does not follow the character.
+**Build**: speed up the flip at its start and slow it at its end; turn around the body's center, together with everything the figure holds: a weapon that stays level while the body turns looks like a mistake [trial]. The ring stays in the world and does not follow the character.
 **Repeat, cancel**: attack, dash and wall contact cut the flip at once. Landing brings the jump back; show the return only if it can happen in the air (item, wall).
 **Mistakes**: speed is added instead of replaced, so that it does nothing in a fall; same sound as the ground jump; the flip hides which way the character faces.
 **Check**: with eyes closed you can tell first and second jump apart. Pressing a third time gives a short refusal or nothing, always the same.

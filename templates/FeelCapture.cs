@@ -8,7 +8,8 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// Records consecutive frames in Play mode as one contact sheet (PNG, pictures numbered from 0) and their times as text: delay after an
-/// input, peak, end, overlap. Any render pipeline; release builds drop every call.<br/>
+/// input, peak, end, overlap. Any render pipeline. Works in the Editor and in builds whose managed code variant includes instrumentation;
+/// other builds drop every call. Needs the built-in module Screen Capture, which new projects have.<br/>
 /// Do not put it in an Editor folder. Keep the Game view in front and focused.<br/>
 /// Batch mode has no Game view and no end of frame: a camera is recorded, late in LateUpdate, after the cameras have moved.
 /// </summary>
@@ -20,11 +21,11 @@ public sealed class FeelCapture : MonoBehaviour
     /// <param name="frames">Number of pictures, up to 120.</param>
     /// <param name="path">PNG to write, for example Logs/hit.png (in a build below Application.persistentDataPath). The times go beside it as .txt.</param>
     /// <param name="camera">Null: the Game view with its UI, in batch mode Camera.main. A camera: only its picture, without Overlay UI.</param>
-    /// <param name="fps">Frame rate to hold while recording, for example 30, 60 or 120. 0 leaves the project's setting.</param>
-    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    /// <param name="fps">Frame rate to hold while recording, for example 30, 60 or 120: game time moves on by exactly 1 / fps per picture, also when a frame takes longer. 0 leaves the project's setting.</param>
+    [Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
     public static void Begin(int frames, string path, Camera camera = null, int fps = 60)
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_INCLUDE_INSTRUMENTATION
         if (_running) return;
         if (Application.isBatchMode && !camera) camera = Camera.main;
         _running = new GameObject(nameof(FeelCapture)).AddComponent<FeelCapture>();
@@ -40,17 +41,17 @@ public sealed class FeelCapture : MonoBehaviour
     }
 
     /// <summary>Notes something at the current picture ("input", "hit"): its number turns yellow and the note stands in the text file.</summary>
-    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    [Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
     public static void Mark(string note)
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_INCLUDE_INSTRUMENTATION
         if (_running && _running._count < _running._notes.Length) _running._notes[_running._count] += note + " ";
 #endif
     }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    /// <summary>Longer side of one picture, pictures per row, and size of one dot of the numbers, in pixels.</summary>
-    const int Cell = 480, Columns = 4, Dot = 4;
+#if UNITY_INCLUDE_INSTRUMENTATION
+    /// <summary>Longer side of one picture, and size of one dot of the numbers, in pixels.</summary>
+    const int Cell = 480, Dot = 4;
     /// <summary>Digits 0 to 9: five rows each, every row three dots as one octal digit.</summary>
     const string Digits = "75557262277174771717557117471774757711117575775717";
     /// <summary>The running recording. A destroyed one equals null, so nothing is left for the next Play session.</summary>
@@ -62,6 +63,7 @@ public sealed class FeelCapture : MonoBehaviour
     Vector2[] _times;
     string[] _notes = Array.Empty<string>();
     int _count, _oldFps, _oldVSync;
+    float _oldCapture;
     /// <summary>The recording in batch mode, where no coroutine reaches the end of a frame.</summary>
     IEnumerator _batchRecord;
 
@@ -71,8 +73,9 @@ public sealed class FeelCapture : MonoBehaviour
     /// <summary>Takes the pictures at the end of each frame, then writes the files and removes this object.</summary>
     IEnumerator Record(int frames, string path, Camera camera, int fps)
     {
-        (_oldFps, _oldVSync) = (Application.targetFrameRate, QualitySettings.vSyncCount);
-        if (fps > 0) (Application.targetFrameRate, QualitySettings.vSyncCount) = (fps, 0);
+        (_oldFps, _oldVSync, _oldCapture) = (Application.targetFrameRate, QualitySettings.vSyncCount, Time.captureDeltaTime);
+        // Creating the pictures takes some tenths of a second. Without the fixed step the game would jump over the start of the event.
+        if (fps > 0) (Application.targetFrameRate, QualitySettings.vSyncCount, Time.captureDeltaTime) = (fps, 0, 1f / fps);
         bool gameView = !camera;
         Vector2 size = gameView ? new Vector2(Screen.width, Screen.height) : new Vector2(camera.pixelWidth, camera.pixelHeight);
         Vector2Int cell = Vector2Int.RoundToInt(size * (Cell / Mathf.Max(size.x, size.y)));
@@ -81,12 +84,15 @@ public sealed class FeelCapture : MonoBehaviour
         for (int i = 0; i < frames; i++) _cells[i] = RenderTexture.GetTemporary(cell.x, cell.y, 0);
         (_times, _notes) = (new Vector2[frames], new string[frames]);
         float start = Time.time;
+        double last = Time.realtimeSinceStartupAsDouble;
         var endOfFrame = new WaitForEndOfFrame();
         for (; _count < frames; _count++)
         {
             yield return endOfFrame;
             if (!gameView && !camera) break; // the camera went away with its scene
-            _times[_count] = new Vector2(Time.time - start, Time.unscaledDeltaTime * 1000f);
+            double now = Time.realtimeSinceStartupAsDouble;
+            _times[_count] = new Vector2(Time.time - start, (float)(now - last) * 1000f);
+            last = now;
             RenderTexture previous = RenderTexture.active;
             if (gameView) CopyScreen(_half); else Render(camera, _half);
             Graphics.Blit(_half, _cells[_count]);
@@ -120,12 +126,13 @@ public sealed class FeelCapture : MonoBehaviour
     /// <summary>Reads the pictures back and writes both files; only at the end, because waiting for the GPU would disturb the recording.</summary>
     void Save(string path, int w, int h)
     {
-        int rows = (_count + Columns - 1) / Columns;
-        var sheet = new Texture2D(w * Columns, h * rows, TextureFormat.RGB24, false);
+        // About as wide as high: a viewer that shrinks a tall strip makes its pictures unreadable.
+        int columns = Mathf.CeilToInt(Mathf.Sqrt(_count * (float)h / w)), rows = (_count + columns - 1) / columns;
+        var sheet = new Texture2D(w * columns, h * rows, TextureFormat.RGB24, false);
         var text = new StringBuilder("picture | game time s | real ms since the frame before (a slow frame shows one line later) | notes\n");
         for (int i = 0; i < _count; i++)
         {
-            int left = i % Columns * w, bottom = (rows - 1 - i / Columns) * h;
+            int left = i % columns * w, bottom = (rows - 1 - i / columns) * h;
             RenderTexture.active = _cells[i];
             sheet.ReadPixels(new Rect(0, 0, w, h), left, bottom);
             DrawNumber(sheet, i.ToString(), left, bottom + h - 1, _notes[i] == null ? Color.white : Color.yellow);
@@ -154,7 +161,7 @@ public sealed class FeelCapture : MonoBehaviour
     /// <summary>Gives the frame rate and the buffers back, also when Play mode ends in the middle.</summary>
     void OnDestroy()
     {
-        (Application.targetFrameRate, QualitySettings.vSyncCount) = (_oldFps, _oldVSync);
+        (Application.targetFrameRate, QualitySettings.vSyncCount, Time.captureDeltaTime) = (_oldFps, _oldVSync, _oldCapture);
         foreach (RenderTexture cell in _cells) RenderTexture.ReleaseTemporary(cell);
         RenderTexture.ReleaseTemporary(_half);
     }

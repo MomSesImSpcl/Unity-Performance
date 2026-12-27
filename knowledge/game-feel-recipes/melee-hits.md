@@ -41,7 +41,7 @@ No camera effect: it is kept for heavy hits. Miss: swing sound and recovery, not
 | camera kick in the direction of the blow | 0 | none | 0.5°, in 2D 0.1 m | 1°, in 2D 0.2 m |
 | recovery of the attacker | 0 | 0.25 s | 0.35 s | 0.5 s |
 
-**Build**: something moves in the frame of the press (shoulder, weapon back). Stagger, slide and recovery are rules: if the game has no such rule, the target only jolts by 10 to 25 % and comes back; offer the rest. The stop asks the owner of `Time.timeScale`, it does not set it: [hit stop](../game-feel/hit-stop-time.md#timetimescale-one-owner-never-save-set-and-restore). Screen part: [heavy hit](../post-processing-recipes/speed-impact.md).
+**Build**: something moves in the frame of the press (shoulder, weapon back). Stagger, slide and recovery are rules: if the game has no such rule, only the picture of the target slides and leans, stays there while the weapon rests in the contact pose, and comes back slowly in the time of the stagger; offer the rest. The stop asks the owner of `Time.timeScale`, it does not set it: [hit stop](../game-feel/hit-stop-time.md#timetimescale-one-owner-never-save-set-and-restore). Screen part: [heavy hit](../post-processing-recipes/speed-impact.md).
 **Repeat, cancel**: one swing through several targets: one stop, one kick, the loudest sound once, a reaction for each target. Interrupted in the wind-up: no trail, no sound of the strike, back to idle in 0.1 s. Dodge may cancel the wind-up in fast games; in slow ones the player is bound, and should see why.
 **Mistakes**: the wind-up delays the answer to the press; the same reaction as for the light hit with more particles; the camera shakes in all directions, so the direction is lost; the target slides in a frozen pose during the stop.
 **Check**: sound off, effects off: is it still clearly the heavier attack? If not, go on with the [order below](#make-an-existing-attack-feel-heavier-more-impact).
@@ -68,11 +68,11 @@ No camera effect: it is kept for heavy hits. Miss: swing sound and recovery, not
 
 **Perception**: "Same attack, but now it lands." For requests such as "the attack feels weak", "more punch", "no impact". Look first at what there is: does the target react at all, is the sound late, do rules and picture agree?
 
-Change in this order, one step at a time, watch it at full speed after each, and stop as soon as it reads. Later steps cannot replace earlier ones.
+Change in this order; later steps cannot replace earlier ones. With someone watching: one step at a time at full speed, and stop as soon as it reads. **Cannot watch the result yourself: build steps 1 to 6**, each with the standard values of the [heavy hit](#heavy-melee-hit-charged-attack-hammer-finisher) and each to be switched off with 0. Stopping after the poses lost against a version with freeze, push and camera kick, although its hit was easier to read [trial].
 
 1. **Timing.** Hold the end of the wind-up 0.05 to 0.15 s, make the strike itself shorter (0.03 to 0.07 s), the recovery 0.1 s longer. The first movement stays in the frame of the press. Total time and the moment of the hit are rules: they change damage per second, combos and dodges. Take the hold out of the strike and the slow start, or say what you changed.
 2. **Pose.** Wider arc, body goes along, contact pose without a blend and visible for about 0.04 s. Then the weapon stops hard or pulls the body with it.
-3. **Reaction of the target.** A larger pose, away from the blow, held longer. Stagger instead of flinch, or knockback, changes who is interrupted: only if the rules allow it, else let the picture jolt.
+3. **Reaction of the target.** A larger pose, away from the blow, held longer. Stagger instead of flinch, or knockback, changes who is interrupted: only if the rules allow it, else let only the picture slide away 0.2 to 0.3 m and come back over 0.3 to 0.4 s. A target that springs back to its place at once takes the weight away again [trial].
 4. **Sound.** Contact clearly louder and different from the swing; short sharp start plus a low body: [impact layers](../game-feel/sound.md). Cut silence from the start of the clip.
 5. **Freeze.** 0.06 to 0.1 s, target trembles for that time. Then a burst at the contact point, if the place is unclear.
 6. **Camera and vibration last**, small, in the direction of the blow.

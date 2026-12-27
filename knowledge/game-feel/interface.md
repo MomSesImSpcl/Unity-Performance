@@ -32,7 +32,7 @@ Open when you build or change something a player clicks, selects, drags or reads
 - **Move only the part that changes**, from where the player acted: a panel grows out of its button. Reduced motion: a cross-fade or an instant change: [options](comfort-options.md).
 - **Exception**: a window that opens by itself in play ignores confirm for 0.3 to 0.5 s [start], since the player was pressing for something else.
 - Existing controls keep their place. A new button goes into free space, a locked one is shown locked.
-- Do not wait for `TransitionEndEvent` alone: a cancelled transition sends `TransitionCancelEvent` instead [engine]. Whether USS transitions follow `Time.timeScale` is not documented: test the pause menu.
+- Do not wait for `TransitionEndEvent` alone: a cancelled transition sends `TransitionCancelEvent` instead [engine]. USS transitions run on real time, also at `Time.timeScale` 0 (not documented, tried in 6000.7.1): menus move while the game is paused, but an in-game display does not slow down with slow motion [engine].
 
 ## What stands out
 

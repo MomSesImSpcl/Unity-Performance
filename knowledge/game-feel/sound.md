@@ -31,8 +31,8 @@ Open when something in play makes a sound, should make one, or when the mix gets
 
 ## Variation: Audio Random Container
 
-- Repeated sounds (step, hit, pickup, click) go into an **Audio Random Container**: 3 to 5 clips, mode Shuffle (no repeat until all played), volume ±1 dB, pitch ±50 to 100 cents, trigger Manual [start]. Whether several sources that play one container share the order is not documented, so a repeat is possible.
-- **Set the pitch in the container.** The Scripting Reference says that `AudioSource.pitch` is ignored for a container, one Manual page that both add up [engine]. If code must drive the pitch (motor, combo), use a plain clip.
+- Repeated sounds (step, hit, pickup, click) go into an **Audio Random Container**: 3 to 5 clips, mode Shuffle, volume ±1 dB, pitch ±50 to 100 cents, trigger Manual [start]. Shuffle plays every clip once per round; the last clip of a round can be the first of the next. Each source that plays the container keeps its own order, so with several sources in turn the same clip can follow itself [engine]. The pitch range hides it.
+- **Set the pitch in the container.** `AudioSource.pitch` works on a container too and multiplies its pitch, up to 3 times in total (tried in 6000.7.1; the Scripting Reference says it is ignored) [engine]. So set it back to 1 on a source that plays containers after code has changed it. If code must drive the pitch (motor, combo), a plain clip is the documented way.
 - **`PlayOneShot` takes only an `AudioClip`**; a container needs `AudioSource.Play`, which cuts the sound still running on that source [engine]. Quick repeats need several sources (code below).
 - **Do not vary** sounds that carry an identity: danger, the tone of a hit marker, confirm and refuse in menus. They keep their pitch.
 

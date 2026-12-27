@@ -2,7 +2,7 @@
 
 Read on 2026-12-26 and 27. One row per source or group of sources; the findings file holds the addresses, what was read, what each source says and its conflicts. "Read" is meant literally: an abstract is not a paper, a transcript is not the slides, and pages read through a summarising fetch were not compared with the original text. Texts are rewritten as rules in our own words; books and talks are under copyright, so nothing is quoted at length and no figure or table is taken over.
 
-88 files with 542 findings. [GF-A00](findings/GF-A00.md) holds common claims about game feel against what research supports.
+89 files with 552 findings. [GF-A00](findings/GF-A00.md) holds common claims about game feel against what research supports.
 
 ## Conference talks
 
@@ -103,6 +103,7 @@ Read on 2026-12-26 and 27. One row per source or group of sources; the findings 
 | [GF-X07](findings/GF-X07.md) (4) | VR comfort and haptics design, Meta, 2025 and 2026 | whole pages (as summarized by the fetch tool) | no |
 | [GF-X08](findings/GF-X08.md) (6) | Mobile haptics, Apple Human Interface Guidelines "Playing haptics" and Android haptics design principles and APIs, Apple 2024 and Google n.d. | whole | no |
 | [GF-X09](findings/GF-X09.md) (3) | Controller vibration and triggers, Microsoft Windows.Gaming.Input docs and PlayStation support, 2023 and n.d. | whole (PlayStation page served in German) | no |
+| [GF-X10](findings/GF-X10.md) (10) | Own runs in Unity 6000.7.1f1 and a blind comparison of contact sheets, December 2026 | own measurement | does not apply |
 
 ## Unity 6.7 documentation and package source
 
