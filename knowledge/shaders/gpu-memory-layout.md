@@ -2,7 +2,7 @@
 
 Open when: laying out cbuffers or buffers shared with C#, or choosing access patterns and packing.
 
-Also: [meshes, textures](../rendering-engine/textures-meshes.md), [instancing](../rendering-engine/instancing-gpu-driven.md), [AoS to SoA](../memory-layout/aos-to-soa.md).
+Also: [meshes, textures](../rendering-engine/textures-meshes.md), [instancing](../rendering-engine/instancing-gpu-driven.md), [AoS to SoA](../coding/data-layout.md#array-of-structs-or-one-array-per-field-aos-soa).
 
 - **[HARD RULE] cbuffers pack in 16-byte rows**: no member straddles a row; structs (rounded to 16 bytes) and every array element start a row (`float2 a[32]` spans 32 rows), so a C# scalar array (`SetFloats`, `SetComputeFloatParams`) does not match `float[]`: use `float4 a[N/4]`, as Core RP does. Order float4, float3 plus float, float2 pairs; Unity warns a `float3` can become `float4` on some APIs: `float4 _PosRadius` is safe.
 - **[HARD RULE] StructuredBuffer structs that match on D3D and Vulkan**: Unity's HLSLcc path and DXC Vulkan (`-fvk-use-dx-layout`) keep D3D offsets in cbuffers and buffers, but `use_dxc` on GLES3 drops them (std430: `{float; float3}` takes 32 bytes; compiled 6000.7.1f1, no GPU read). Use scalars, float2, float4 or float3 plus float, stride a multiple of 16 bytes, no matrices or arrays inside; mirror it with `[StructLayout(LayoutKind.Sequential)]` and pass its size as the stride. Verify: read a known pattern back on D3D12 and Vulkan. Matrices: [correctness](shader-correctness.md).

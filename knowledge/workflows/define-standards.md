@@ -1,6 +1,6 @@
 # Defining standards
 
-Read [precedence and applicability](../csharp-rules/precedence-and-applicability.md) and the universal hard rules ([1–7](../csharp-rules/universal-hard-rules-1-7.md), [8–11](../csharp-rules/universal-hard-rules-8-11.md)) first. Survey the repository and produce keep / add / correct with toolchain configuration, as below.
+Read [precedence and applicability](../coding/project-conventions.md) and the universal hard rules ([1–7](../coding/new-class.md#hard-rules-for-every-class), [8–11](../coding/new-class.md#hard-rules-for-every-class)) first. Survey the repository and produce keep / add / correct with toolchain configuration, as below.
 
 ## 3. Output when writing code or defining standards
 

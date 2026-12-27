@@ -2,7 +2,7 @@
 
 Open when: sorting keys on the GPU (draw order, particles) or building spatial grids.
 
-Scans, histograms: [algorithms](gpu-parallel-algorithms.md). CPU grids: [structures](../algorithms/data-structure-costs.md).
+Scans, histograms: [algorithms](gpu-parallel-algorithms.md). CPU grids: [structures](../coding/spatial-grids.md).
 
 - **Network or radix**: compare networks (bitonic, odd-even merge) do O(n log^2 n) compares in a fixed pass count, without atomics or divergence, but each global pass touches every key: they suit small n or keys already in LDS. Radix suits large n of fixed-width keys; its per-pass cost loses on small n. GPU sorts pay when keys come from and feed the GPU; CPU-consumed or small sorts stay in Burst ([dispatch](compute-dispatch.md)). Time crossovers on target.
 - **Radix: reduce-then-scan per digit** is the portable form: count digits per tile in LDS, scan the counts, reread keys to rank and scatter; ping-pong two buffers. 4-bit digits (16 bins, 8 passes for 32-bit keys) keep LDS small; 8-bit (256 bins, 4 passes) need more LDS (per-wave histograms). OneSweep cuts key reads by chaining digit scans via decoupled look-back: [HARD RULE] unbounded waits, not for cross-platform code ([sync](compute-sync-atomics.md)).

@@ -1,6 +1,6 @@
 ## Build size: Build Analysis, engine modules, physics, Android LTO [mobile, Web]
 
-Open when a Web, Android or iOS build is too large after the basics in [Android and iOS build size](mobile-build-size.md) and [Web](web.md). Managed code and linker files: [managed stripping](../compiler-runtime/managed-stripping.md).
+Open when a Web, Android or iOS build is too large after the basics in [Android and iOS build size](mobile-build-size.md) and [Web](web.md). Managed code and linker files: [managed stripping](../coding/build-settings.md#managed-stripping-and-linker-files).
 
 ### Find what is large
 - **Build Analysis** (Window > Analysis > Build Analysis) lists every build with total size and duration, time per build step and **Cache Reused** (share of content reused from the previous build); its Assets tab lists every asset by output size. Use it instead of reading `Editor.log`.

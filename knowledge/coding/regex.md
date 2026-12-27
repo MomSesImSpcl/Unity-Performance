@@ -1,0 +1,5 @@
+# Regex: `Regex.IsMatch`, `RegexOptions.Compiled`, match timeout
+
+`Regex` allocates and parses its pattern. Not on hot paths: replace it with span-based parsing, or at minimum create one `static readonly Regex` instead of the static `Regex.IsMatch(input, pattern)` helpers, which re-parse patterns beyond a 15-entry cache. Unity 6.6 has no `[GeneratedRegex]`, `NonBacktracking` or span overloads, and by default `RegexOptions.Compiled` buys nothing on any backend: IL2CPP ignores it silently and interprets (no IL compiler in the AOT profile), even with `MONO_REGEX_COMPILED_ENABLE` set. Mono players and the Editor compile only when that environment variable is set; with it, construction cost nearly 5x the time and memory per instance and matching was 1.5x faster ([numbers](../../numbers/regex.md#compiled-patterns)).
+
+Unity's `Regex` only backtracks: a pattern with nested or ambiguous quantifiers can take time exponential in the input length when a match fails. For player or client input, use an unambiguous pattern or span parsing, plus a match timeout (`new Regex(pattern, options, TimeSpan)`, catch `RegexMatchTimeoutException`).

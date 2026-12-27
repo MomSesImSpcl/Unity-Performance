@@ -47,6 +47,6 @@ The sample's `UIShaderBinding.cs` clones the material per element instead; such 
 - Corners become ellipses: `_RectSize` missing or not updated on resize.
 - Clicks land outside the visible shape: shader alpha does not change the click area.
 
-Cost and batching: [filters and materials](../ui/ui-toolkit-filters-materials.md).
+Cost and batching: [filters and materials](../coding/ui-toolkit-effects.md).
 
 Sources: Manual `UIE-USS-SupportedProperties`, `ui-systems/get-started-with-ui-shader-graph`, `create-custom-filter-shader-graph`, `backdrop-filter`; Scripting Reference `UIElements.MaterialDefinition`.

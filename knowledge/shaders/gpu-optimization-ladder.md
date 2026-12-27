@@ -2,7 +2,7 @@
 
 Open when: a shader or GPU pass is the measured bottleneck.
 
-CPU: [C# ladder](../compiler-runtime/optimization-ladder.md). First split: [CPU-bound vs GPU-bound](../measurement/cpu-vs-gpu-bound.md).
+CPU: [C# ladder](../coding/optimization-ladder.md). First split: [CPU-bound vs GPU-bound](../measurement/cpu-vs-gpu-bound.md).
 
 - **Confirm GPU-bound, then name the bound unit** ([causes](../rendering-engine/render-bottleneck-causes.md): ALU, texture, bandwidth, render-target writes, vertex, compute scaling) by per-pass time, one-input tests or counters ([verification](shader-verification.md)). Work on another unit gains nothing or moves load elsewhere.
 

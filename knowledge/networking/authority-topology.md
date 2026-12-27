@@ -1,11 +1,11 @@
 ## Authority, validation and topology
 
-Library-agnostic. Zero-GC rules for the send/receive path live in [serialization and network packets](../zero-gc/serialization-packets.md): network send/receive is a hot path, 0 B per frame.
+Library-agnostic. Zero-GC rules for the send/receive path live in [serialization and network packets](../coding/bytes-files.md): network send/receive is a hot path, 0 B per frame.
 
 ### Authority
 
-- **[HARD RULE] The server owns gameplay state.** Clients send inputs and requests; the server simulates, enforces the rules, resolves conflicts and sends back the result.
-- **[HARD RULE] Validate every client request on the server** (range, cooldown, ownership, legality) and never accept a client-computed outcome (hit, damage, position, score, spawn point) as fact. Example: the server picks the spawn point from a fixed set; the client never chooses it.
+- **[HARD RULE] The server owns gameplay state** when players compete or keep something of lasting value. Exceptions by [kind of project](../coding/who-decides.md#what-kind-of-project-it-is): co-op among friends, where the host is the server and may accept owner authority; deterministic lockstep and rollback, where every peer simulates; offline games, which need no server. Clients send inputs and requests; the server simulates, enforces the rules, resolves conflicts and sends back the result.
+- **[HARD RULE] Validate every client request on the server** (range, cooldown, ownership, legality) and never accept a client-computed outcome (hit, damage, position, score, spawn point) as fact. Example: the server picks the spawn point from a fixed set; the client never chooses it. The checks and their order: [requests from players](../coding/player-requests.md); movement and hits: [movement and hits](../coding/movement-hits.md).
 - **[DEFAULT] Client/owner authority only for state that does not affect fairness or the shared outcome** (cosmetics, local-only effects) or when the design explicitly accepts cheating risk. Owner authority removes the round-trip latency but any modded client can write whatever it wants; in competitive online games players cheat when they can.
 - Decide per object and per action, at design time, who owns it. Retrofitting multiplayer into a single-player design is usually more expensive than designing for it from the start.
 

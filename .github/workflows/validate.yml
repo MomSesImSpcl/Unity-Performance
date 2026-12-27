@@ -13,6 +13,7 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/validate-skills.cjs
+      - run: node scripts/validate-game-protection.cjs
       # The helper index ships prebuilt in dist/ (plugins have no install step): rebuild it, fail if the committed
       # bundle differs from its source, then run its tests against the bundle.
       - run: npm ci --ignore-scripts

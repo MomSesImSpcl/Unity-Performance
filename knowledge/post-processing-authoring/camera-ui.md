@@ -28,4 +28,4 @@ Unity 6.7 / URP 17.7. Decide which picture an effect belongs to: the world, one 
 
 **Scene view**: shows most effects if the effects drop-down has Post Processing on; Motion Blur, Depth of Field, Lens Distortion and Panini never.
 
-Camera set-up in steps: [stacking and captures](../authoring/cameras-stacking-capture.md). UI Toolkit filters: [filters](../ui/ui-toolkit-filters-materials.md). Cost of a second camera: [URP pipeline](../post-processing/urp-post-pipeline.md).
+Camera set-up in steps: [stacking and captures](../authoring/cameras-stacking-capture.md). UI Toolkit filters: [filters](../coding/ui-toolkit-effects.md). Cost of a second camera: [URP pipeline](../post-processing/urp-post-pipeline.md).

@@ -1,0 +1,8 @@
+# TextMeshPro fonts: atlases, Chinese and other large character sets, outline, underlay, text scale
+
+For TextMeshPro text on a `Canvas` or in the scene. Setting text without garbage, word wrap and Auto Size: [uGUI](ugui.md#set-text-without-garbage). UI Toolkit uses other font assets: [UI Toolkit fonts](ui-toolkit-text.md).
+
+- Font atlases: a Dynamic font repeatedly repacks its atlas when there are many rare glyphs, causing stutter. For Chinese projects, **pre-bake a static atlas of common characters plus a dynamic fallback font**. Size the atlas to need (a 4096-and-up Chinese atlas costs meaningful memory — monitor it in the Memory Profiler).
+- In 6.7 (uGUI 2.7) a dynamic font asset that adds many characters at once uploads each atlas texture once per batch, not once per character. The experimental Advanced Text Generator mode (TMP Settings **Use Advanced Text**) accepts only dynamic font assets, so the static pre-bake above holds for the standard generator only. Font subsetting ships only the characters you choose instead of the whole source font.
+- Text whose own and parents' scale never changes: turn on `isTextObjectScaleStatic` (default from TMP Settings **Is Object Scale Static**). It drops the text from TMP's per-frame scale check (one `lossyScale` read per text per frame). Leave it off for scaled or tweened text, or its SDF edges stay wrong after a scale change.
+- Outline, Underlay, and similar material effects add vertex and pixel cost. Have many small texts share one material preset, and avoid changing material properties per text (which instantiates a material and breaks batching).

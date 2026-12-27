@@ -1,0 +1,7 @@
+# Spatial grids: neighbours, nearest target and objects in range among many moving points
+
+For crowds, flocking, separation, targeting and area checks without physics colliders, when every object looks for others (all pairs cost O(N²)). A few searches against some hundred objects need no grid: one pass with squared distances ([area damage](many-object-gameplay.md)). With physics colliders: [batched queries](jobs-engine-apis.md). Grid cells as data: [grids and 2D arrays](data-layout.md#grids-2d-arrays-and-sparse-data).
+
+- **A flat uniform grid, rebuilt each frame by counting sort**, is the first choice. In managed code it beat per-cell linked lists at least 1.4x at 10k and 100k roughly uniform moving points, in Burst jobs linked lists at least 3.1x and `NativeParallelMultiHashMap` 3.8x ([numbers](../../numbers/lookups.md#grids-and-trees)).
+- **Grid or tree in Burst**: at 1k to 100k points a flat grid (about 2 points per cell, counting sort) beat the octree and quadtree of NativeTrees 0.1.2 in build, range and nearest queries, clustered points included, at least 1.9x in each (1.6x in range queries with small boxes; IL2CPP Master, single-threaded jobs, full rebuild), with one exception, the next point.
+- **A tree only for** nearest queries on strongly clustered 3D points from 100k: there the octree was up to 17% faster on Mono and within noise on IL2CPP. With that octree count each id once (`Range` reported 17 of 1.8 million point hits twice) and keep large boxes out (on clustered points they grew the player to 7.8 GB).

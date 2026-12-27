@@ -1,12 +1,12 @@
 # Code review on design and standards
 
-1. Read [precedence and applicability](../csharp-rules/precedence-and-applicability.md), [universal hard rules 1–7](../csharp-rules/universal-hard-rules-1-7.md) and [8–11](../csharp-rules/universal-hard-rules-8-11.md), and the [C#/Unity language rules](../csharp-rules/csharp-language-rules.md). Repository conventions govern; preserve the distinction between HARD RULE and DEFAULT.
+1. Read [precedence and applicability](../coding/project-conventions.md), [universal hard rules 1–7](../coding/new-class.md#hard-rules-for-every-class) and [8–11](../coding/new-class.md#hard-rules-for-every-class), and the [C#/Unity language rules](../coding/new-class.md#hot-paths-in-c-and-unity). Repository conventions govern; preserve the distinction between HARD RULE and DEFAULT.
 2. Read this complete protocol before dispatching work. Execute its reconnaissance, four perspectives, merge, independent final review, severity and evidence requirements.
 3. Other languages: consult the optional [other-languages](../other-languages/INDEX.md) rules only for an explicit review in that language, adapting the Unity asset-evidence perspective as the protocol requires.
 
 # C# coding standards (Unity client)
 
-This skill has two uses: setting the standard while writing code ([five goals](../csharp-rules/five-goals.md), universal hard rules [1–7](../csharp-rules/universal-hard-rules-1-7.md) and [8–11](../csharp-rules/universal-hard-rules-8-11.md), [defining standards](define-standards.md)), and running the [review protocol](#4-review-execution-protocol) during a review.
+This skill has two uses: setting the standard while writing code ([five goals](../coding/new-class.md#goals-for-every-line), universal hard rules [1–7](../coding/new-class.md#hard-rules-for-every-class) and [8–11](../coding/new-class.md#hard-rules-for-every-class), [defining standards](define-standards.md)), and running the [review protocol](#4-review-execution-protocol) during a review.
 
 Its scope is C# and Unity. The reference files also carry the rules for Go, C++, Java, and Lua — consult those only when you are explicitly reviewing one of those languages. The protocol structure carries over, but perspective C in step 1 (asset and configuration evidence) is Unity-specific and must be swapped for that language's equivalent evidence dimension.
 

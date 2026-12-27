@@ -2,6 +2,9 @@
 // with find_helper first, give a one-line project profile (Unity version, scripting backends, Burst and Entities, and
 // whether the rules target this Unity version), and, when package-first development is on, how the shared package stands: not installed or
 // not a git submodule yet (suggest the setup), or a submodule with uncommitted, unsubmitted or upstream changes.
+// With the argument `table` or `rules` it gives only the "While you write C#" table or the core write rules, so they shape
+// the first draft. Three commands, because Claude Code keeps at most 10,000 characters of each hook command: longer
+// text goes to a file and only its beginning reaches the context.
 // Silent outside a Unity project. Reads files and local git state only; never fetches, installs or writes anything.
 // Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
 const { execFileSync } = require('child_process');
@@ -28,7 +31,9 @@ process.stdin.on('end', () => {
   }
   if (!root) return;
   const plugin = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
-  const reuse = path.join(plugin, 'knowledge', 'design', 'reuse-and-extensions.md');
+  const part = process.argv[2];
+  if (part) return say(writeRules(plugin, part));
+  const reuse = path.join(plugin, 'knowledge', 'coding', 'reuse.md');
   let text = 'Unity project: to find C# code by what it does ("where is X handled", "is there something that does Y"), search ' +
     'with the unity-perf find_helper tool first, before grep; it ranks members by name, signature and doc comment ' +
     '(if it is not in your tool list, load it with tool search; on error, grep Assets/, Packages/ and ' +
@@ -39,8 +44,44 @@ process.stdin.on('end', () => {
   const promotion = readPromotion(cwd);
   if (promotion.enabled) text += ` ${promotionHint(cwd)}`;
   if (promotion.enabled && promotion.package) text += ` ${packageStatus(root, promotion)}`;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
+  say(text);
 });
+
+/**
+ * Writes the hook output that puts a text into the context.
+ * @param {string} text The text; nothing is written for `''`.
+ * @returns {void}
+ */
+function say(text) {
+  if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
+}
+
+/**
+ * The table of entry pages (`knowledge/coding/INDEX.md` without its list of detail pages) or the core write rules, with links as paths below the plugin root.
+ * @param {string} plugin The plugin root.
+ * @param {string} part `table` or `rules`.
+ * @returns {string} The text, or `''` when the file is missing.
+ */
+function writeRules(plugin, part) {
+  /**
+   * Reads a Markdown file without its front matter; a relative link becomes `label path`, or the path where the label is the file name.
+   * @param {...string} parts The path below the plugin root.
+   * @returns {string} The text.
+   */
+  const load = (...parts) => {
+    const file = path.join(plugin, ...parts);
+    return fs.readFileSync(file, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim()
+      .replace(/\[([^\]]+)\]\((?![a-z]+:)([^)]+)\)/g, (_, label, link) => {
+        const target = path.posix.join(...parts.slice(0, -1), link);
+        return path.posix.basename(target, '.md') === label ? target : `${label} ${target}`;
+      });
+  };
+  try {
+    return `Paths below are in ${plugin}\n\n${part === 'table' ? load('knowledge', 'coding', 'INDEX.md').split('\n## Detail pages')[0] : load('rules', 'unity-csharp-core.md')}`;
+  } catch {
+    return ''; // A file is missing: the .cs hook still names the rules.
+  }
+}
 
 /**
  * One line on the project: its Unity version, the scripting backend set per platform, Burst and Entities, and whether

@@ -1,0 +1,23 @@
+SECRET_LITERAL_7731 | text in used code
+UNUSED_LITERAL_7732 | text in unused class
+FLAGGED_LITERAL_7733 | text behind a run time flag
+CUT_LITERAL_7734 | text behind #if
+LOG_LITERAL_7736 | text of a Debug.Log
+CONDLOG_LITERAL_7737 | text of a [Conditional] log
+UNRELEASED_TEXT_7735 | text of an asset only referenced by a list
+RESOURCES_TEXT_7739 | text of an unused asset in Resources
+STREAMING_NOTE_7738 | note in StreamingAssets
+SecretMarginAlgorithm | class name
+ComputeSecretMargin | method name
+_secretMarginFactor | private field name
+SecretParameterName | parameter name
+secretLocalVariable | local variable name
+SecretCoreAssembly | assembly name
+UnusedPrototype | unused class name
+FlaggedFeatureMethod | method behind a run time flag
+CutFeature | class behind #if
+SecretKernelJob | Burst job name
+SecretEnumMemberB | enum member name
+UnreleasedSkinTexture | name of a referenced texture
+UnreferencedTexture | name of an unreferenced texture
+BUILD_FOLDER_NAME | path of the build machine

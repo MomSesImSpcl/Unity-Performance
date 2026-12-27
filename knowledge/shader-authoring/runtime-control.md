@@ -8,7 +8,7 @@ Unity 6.7. Open when a script starts a dissolve, fills a bar, follows the pointe
 | --- | --- |
 | all objects with the look change together | one material asset; in the Editor `sharedMaterial.SetFloat` changes the asset file permanently, so use a copy |
 | one renderer, own values, animated | `new Material(asset)`, assign to `sharedMaterial`, `Destroy` it in `OnDestroy` |
-| many renderers, a few values each | `MaterialPropertyBlock` (takes the renderer out of the SRP Batcher) |
+| many renderers, a few values each | Built-in RP or explicit instancing: `MaterialPropertyBlock`. URP and HDRP: Material Variants or `renderer.SetShaderUserValue`, because a property block takes the renderer out of the SRP Batcher and the GPU Resident Drawer ([values per renderer](../coding/unity-api-calls.md#animator-parameters-shader-properties-and-materials)) |
 | many renderers, one number or packed color | `renderer.SetShaderUserValue(uint)` on MeshRenderer, SkinnedMeshRenderer, SpriteRenderer; in HLSL `unity_RendererUserValue`; not saved with the scene |
 | the whole scene (wind, player position) | `Shader.SetGlobalVector`; the property must **not** be in the shader's `Properties` block, in a graph set its Scope to Global |
 | uGUI Image | `UiEffectSize.SetFloat`: [Canvas](ui-canvas.md) |

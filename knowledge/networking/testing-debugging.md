@@ -18,7 +18,7 @@ Cover every case before calling a networked feature done:
 
 ### Debugging
 
-- **[DEFAULT] Every netcode log line carries the network tick and the client ID**, so logs from several instances merge into one timeline. Keep these logs allocation-free on hot paths ([string system](../zero-gc/string-system.md)).
+- **[DEFAULT] Every netcode log line carries the network tick and the client ID**, so logs from several instances merge into one timeline. Keep these logs allocation-free on hot paths ([string system](../coding/text.md#logs)).
 - In debug builds, stamp each rendered frame with client ID and frame number; record client and server side by side.
 - Draw network positions and intentions with `Debug.DrawRay`/`Debug.DrawLine`.
 - Raise the transport's disconnect timeout while debugging with breakpoints, or the paused instance drops out.

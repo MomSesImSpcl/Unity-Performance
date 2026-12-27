@@ -1,6 +1,6 @@
 # Particle playback, completion and pooling
 
-Unity 6.7. Cache root/child systems, renderers, lights and trail renderers at setup. One owner decides playback and return to pool. [Existing pooling policy](../gc-allocation/pooling.md) and [gameplay events](../authoring/vfx-gameplay-urp.md) apply.
+Unity 6.7. Cache root/child systems, renderers, lights and trail renderers at setup. One owner decides playback and return to pool. [Existing pooling policy](../coding/spawning.md) and [gameplay events](../authoring/vfx-gameplay-urp.md) apply.
 
 **Acquire**: stop/clear particles and trails before moving. Set parent, pose, uniform scale, palette, quality and seeds. Reset lights, renderer state, emission rates, custom properties, callbacks and animation state changed by the previous use. Set `playOnAwake=false`; do not let `OnEnable` both configure and start the effect. Play independent layers explicitly when the hierarchy also contains sub-emitter-only children; those must not independently emit. `Play(true)` propagates playback to children.
 

@@ -1,6 +1,6 @@
 # NPC navigation with the AI Navigation package
 
-Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking, or animating NavMesh NPCs. Rules, crowd cost: [NavMesh setup](../unity-api/navmesh.md); path queries in jobs: [NavWorld](../jobs-burst-dots/batch-job-apis.md).
+Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking, or animating NavMesh NPCs. Rules, crowd cost: [NavMesh setup](../coding/navmesh.md); path queries in jobs: [NavWorld](../coding/jobs-engine-apis.md#path-queries-navworld-in-jobs).
 
 ## Set up
 
@@ -28,6 +28,6 @@ Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking
 
 ## Animation from agent velocity
 
-- **In-place clips** (agent moves the transform): each frame, `Vector3 local = transform.InverseTransformDirection(agent.velocity);` then `animator.SetFloat(_speedXHash, local.x, 0.1f, Time.deltaTime)` and the same for Z into a 2D blend tree. Damp time hides jitter; hash parameter names once ([B9](../unity-api/antipatterns-b1-b9.md)).
+- **In-place clips** (agent moves the transform): each frame, `Vector3 local = transform.InverseTransformDirection(agent.velocity);` then `animator.SetFloat(_speedXHash, local.x, 0.1f, Time.deltaTime)` and the same for Z into a 2D blend tree. Damp time hides jitter; hash parameter names once ([B9](../coding/unity-api-calls.md#animator-parameters-shader-properties-and-materials)).
 - **Root motion**: `agent.updatePosition = false`; feed the blend tree from `agent.nextPosition - transform.position`; in `OnAnimatorMove` set `transform.position = animator.rootPosition` (y from `agent.nextPosition`) and then `agent.nextPosition = transform.position`, so agent and body don't drift apart.
 - Foot sliding means clip speed and agent Speed disagree: match the blend tree thresholds to real clip speeds, or scale `animator.speed`.
