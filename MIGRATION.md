@@ -1,5 +1,18 @@
 # Skill structure migration
 
+## Forty-seventh follow-up: game feel
+
+- New categories `knowledge/game-feel/` (when an action needs feedback, how strong, when not, per topic) and
+  `knowledge/game-feel-recipes/` (single interactions from start to end, calm to strong). The basic response is built unasked,
+  anything more is named in one line. The evidence is in `research/game-feel/`.
+- Work the player notices leads there without the words "game feel": a core rule, a row in the table of entry pages, the
+  hook after `.cs` edits and the hook for asset types name the fitting page, each page once per session.
+- `knowledge/authoring/game-feel.md` keeps its path and now holds only the tools Unity offers. Corrected there: hit stop
+  through `Time.timeScale` without an owner, "Avoid linear motion" without its exceptions, a sound and several layers for
+  every small interaction.
+- New template `templates/FeelCapture.cs` (consecutive frames of Play mode in one picture) and new check
+  `scripts/check-game-feel-activation.cjs`.
+
 ## Forty-sixth follow-up: security, shared systems, AI, saves, opt-in game protection
 
 - 2.28.0: new pages in `knowledge/coding/` for requests from players, items and currency, rewards and time, data from outside,

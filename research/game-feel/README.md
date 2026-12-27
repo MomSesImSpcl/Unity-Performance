@@ -3,6 +3,7 @@
 Evidence behind `knowledge/game-feel` and `knowledge/game-feel-recipes`. Target: Unity 6.7 (6000.7). Hooks and skills never load this folder.
 
 - [Sources](sources.md): what was read, how far, and what was checked against the original.
+- [Coverage](coverage.md): which finding stands behind which page, what was checked and what nobody has checked.
 - [Claims against research](findings/GF-A00.md): what is often said about game feel, and what studies support.
 - `findings/`: one file per source or group of sources. `GF-T` talks, `GF-B` books, `GF-A` studies, `GF-D` developers, `GF-X` accessibility, `GF-U` Unity 6.7 documentation and package source.
 
