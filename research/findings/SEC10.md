@@ -3,7 +3,7 @@
 - Retrieved: 2026-12-26; own tests, plus the vendor's manual where marked
 - Setup: Unity 6000.7.1f1, Windows 10 x64 release players, i7-5930K. Anti-Cheat Toolkit 6.9.3 (paid, licensed copy), EOS plugin for Unity 6.3.2 with a product of its own in Epic's developer portal. Timing as in SEC9: 800 ms warm-up, 9 samples of at least 40 ms, 6 starts, the first discarded, CPU load below 30 % before and after.
 - Cheats were simulated inside the test program; no real speed tool, memory editor or wall cheat was used. Garbage is counted per call, apart from the time: exact on CoreCLR, on IL2CPP about 1.0 to 1.15 times the real figure.
-- Status: partial. Open: toolkit timing on IL2CPP; start and frame time with and without Easy Anti-Cheat
+- Status: partial. Open: toolkit timing on IL2CPP, and of the parts beyond SEC10-F01 on both backends
 
 ## Findings
 
@@ -105,4 +105,18 @@
 ### SEC10-F16: The hash of the game files finds one changed byte, and nothing happens by itself
 - Claim, both backends: in an unchanged build the running game and the build tool gave the same hash, for the whole and for each file (126 files on CoreCLR, 18 on IL2CPP). After one changed byte in one file exactly that file and the whole differed; the game started and ran on. Garbage once per run about 0.3 MB on CoreCLR and 1.2 MB on IL2CPP.
 - Use: compare on a server. A comparison inside the game can be removed together with the change.
+- Evidence: E5
+
+### SEC10-F17: Easy Anti-Cheat adds about 9 s to the start and 0.11 ms to every frame, and no garbage
+- Claim, the same signed player started directly and through `EACLauncher.exe`, medians:
+
+| | CoreCLR direct | CoreCLR with it | IL2CPP direct | IL2CPP with it |
+| --- | --- | --- | --- | --- |
+| From the click to the first frame | 3.7 s | 13.0 s | 2.8 s | 11.7 s |
+| of it before the game process exists | 0.03 s | 3.7 s | 0.02 s | 3.7 s |
+| Frame time | 0.363 ms | 0.475 ms | 0.327 ms | 0.433 ms |
+
+- Range of the starts with it: 12.4 to 13.2 s and once 23.4 s on CoreCLR, 11.2 to 12.0 s on IL2CPP. The slow start also passed the load check; its cause is unknown.
+- Garbage, on its own: about 8 KB in the whole measured time on CoreCLR, the same with and without it; none seen on IL2CPP.
+- Conditions: 5 pairs per backend after one discarded, order swapped every pair, CPU load below 30 % before and after. Nearly empty scene with 4,000 moving transforms, 640 x 360. Service already installed, Internet available, no protected session (`BeginSession`) opened. Whether the 0.11 ms grow with the scene is not known.
 - Evidence: E5
