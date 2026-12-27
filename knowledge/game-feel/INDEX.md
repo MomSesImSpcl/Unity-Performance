@@ -24,7 +24,8 @@ Open when you build or change something a player triggers or notices: a jump, an
 | jumping, falling, landing | [jump](jump.md) |
 | character animation in play: wind-up, blending, interruption, root motion | [animation-motion](animation-motion.md) |
 | a value that moves over time: easing, durations, overshoot, springs, smoothing | [easing](easing.md) |
-| attacks, hits, blocks, dodges, enemy telegraphs, bosses, deaths; hit stop, slow motion, anything that sets `Time.timeScale` | [combat](combat.md) |
+| attacks, hits, blocks, dodges, enemy telegraphs, bosses, deaths | [combat](combat.md) |
+| hit stop, slow motion, pause, anything that sets `Time.timeScale` | [hit-stop-time](hit-stop-time.md) |
 | a camera that follows, frames, zooms, shakes, kicks or changes field of view | [camera](camera.md) |
 | particles, flashes, trails, decals, overlays in play | [visual-feedback](visual-feedback.md) |
 | what sounds when, layers, variation, ducking | [sound](sound.md) |

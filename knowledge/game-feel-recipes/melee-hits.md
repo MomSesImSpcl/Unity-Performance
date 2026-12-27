@@ -1,6 +1,6 @@
 # Melee hits: light hit, heavy hit, critical hit, making an attack feel heavier
 
-Swords, fists, clubs, claws, from the press to the reaction of the target. Why it works, telegraphs, hit stop rules: [combat](../game-feel/combat.md). Form of the recipes: [reading recipes](reading-recipes.md).
+Swords, fists, clubs, claws, from the press to the reaction of the target. Why it works, telegraphs: [combat](../game-feel/combat.md); [hit stop](../game-feel/hit-stop-time.md). Form of the recipes: [reading recipes](reading-recipes.md).
 
 ## Light melee hit (quick attack, punch, slash)
 

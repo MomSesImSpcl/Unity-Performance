@@ -60,7 +60,7 @@ Remote objects are interpolated and therefore late; an RPC runs when it arrives 
 ## Hit stop, slow motion, pause
 
 - **`Time.timeScale` stays at 1.** The network does not slow down with it: NGO advances its time by `Time.unscaledDeltaTime`, while `FixedUpdate`, animation and even `Smooth` follow the scale [engine, NGO 2.13 source]. The client falls out of step with the match.
-- Hit stop: picture of the two figures, only for the player who hit: [combat](combat.md#timetimescale-one-owner-never-save-set-and-restore). A light one may start with the predicted contact, the one for a kill waits.
+- Hit stop: picture of the two figures, only for the player who hit: [hit stop](hit-stop-time.md#timetimescale-one-owner-never-save-set-and-restore). A light one may start with the predicted contact, the one for a kill waits.
 - Slow motion for everybody is a rule: the server slows its own simulation. Everything else fakes it with picture and sound.
 - The menu does not pause the match; say so in the menu.
 

@@ -1,6 +1,6 @@
 # Defense and damage: parry, shield block, dodge, taking damage, low health
 
-What the player feels when an attack comes in. Telegraphs, fairness and hit stop: [combat](../game-feel/combat.md). Form of the recipes: [reading recipes](reading-recipes.md).
+What the player feels when an attack comes in. Telegraphs and fairness: [combat](../game-feel/combat.md); [hit stop](../game-feel/hit-stop-time.md). Form of the recipes: [reading recipes](reading-recipes.md).
 
 ## Successful parry (deflect, perfect block, counter window)
 

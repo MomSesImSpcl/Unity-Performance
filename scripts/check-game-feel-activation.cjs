@@ -33,7 +33,7 @@ const FEATURES = [
   ['Create a damage overlay.', 'damage overlay vignette screen edge', /defend-damage|visual-feedback|game-feel\//, 'post-processing-recipes/'],
   ['Create ambient rain.', 'rain particles ambient sound weather', /game-feel\/environment/, 'particle-recipes/rain'],
   ['Create a particle effect entirely through C#.', 'ParticleSystem from C# burst when something is hit', /game-feel\/visual-feedback|game-feel-recipes\//, 'particle-'],
-  ['Make an existing attack feel heavier.', 'attack heavier weight hit stop anticipation', /melee-hits|game-feel\/combat/, ''],
+  ['Make an existing attack feel heavier.', 'attack heavier weight hit stop anticipation', /melee-hits|game-feel\/(combat|hit-stop-time)/, ''],
 ];
 
 /** Requests that stay free of game feel pages. */
@@ -51,7 +51,7 @@ const INTERNAL = [
 const CODE = [
   ['Assets/Fx/Editor/BuildFx.cs', 'static class B { static void Make() { new GameObject("Fx").AddComponent<ParticleSystem>(); } }', 'visual-feedback'],
   ['Assets/Player/Motor.cs', 'class Motor { CharacterController c; void Jump() {} }', 'jump'],
-  ['Assets/Combat/Stop.cs', 'class Stop { void Go() { Time.timeScale = 0.05f; } }', 'combat'],
+  ['Assets/Combat/Stop.cs', 'class Stop { void Go() { Time.timeScale = 0.05f; } }', 'hit-stop-time'],
   ['Assets/Ui/Slot.cs', 'class Slot : MonoBehaviour, IBeginDragHandler, IDropHandler {}', 'interface'],
   ['Assets/Combat/Sword.cs', 'class Sword { void Hit(Enemy e) { e.TakeDamage(5); } }', 'combat'],
   ['Assets/Data/Store.cs', 'class Store { public byte[] Write(Item i) => null; }', ''],

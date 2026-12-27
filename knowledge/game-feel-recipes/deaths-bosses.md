@@ -1,6 +1,6 @@
 # Deaths and bosses: enemy death, boss death, boss phase transition, transformation
 
-Endings and turning points of a fight. Hit stop, slow motion and group rules: [combat](../game-feel/combat.md). Form of the recipes: [reading recipes](reading-recipes.md).
+Endings and turning points of a fight. Group rules: [combat](../game-feel/combat.md); [hit stop and slow motion](../game-feel/hit-stop-time.md). Form of the recipes: [reading recipes](reading-recipes.md).
 
 ## Enemy death (kill, defeat, destroyed enemy)
 
