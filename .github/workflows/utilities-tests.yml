@@ -1,0 +1,68 @@
+# Runs the EditMode tests of the package in utilities/ in Unity, on every pull request and push to main that changes it.
+# Without such a change the job is skipped, which a required check counts as passed. A paths filter on the workflow would
+# leave that check waiting forever.
+# Secrets (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD) are never given to pull requests from forks;
+# for those the job fails with a note, and the owner runs the tests locally before merging.
+# Never switch this to pull_request_target: that runs fork code with the secrets.
+name: Utilities tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  # Lets the owner run the check on a branch whose pushes start no workflow, such as the release PR.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: utilities-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      utilities: ${{ steps.diff.outputs.utilities }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # The first parent is main for a pull request's merge commit, and the commit before for a squash merge.
+      - id: diff
+        run: git diff --quiet HEAD^1 HEAD -- utilities .github/workflows/utilities-tests.yml && echo "utilities=false" >> "$GITHUB_OUTPUT" || echo "utilities=true" >> "$GITHUB_OUTPUT"
+
+  editmode:
+    name: EditMode tests
+    needs: changes
+    # Runs unless the job above says there is no change, so an error there never skips the tests.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.utilities != 'false') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Stop on fork pull requests
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Pull requests from forks get no Unity license. The owner runs the tests locally before merging."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: utilities/Library
+          key: utilities-Library-${{ hashFiles('utilities/Packages/manifest.json', 'utilities/Packages/packages-lock.json', 'utilities/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: utilities-Library-
+
+      - uses: game-ci/unity-test-runner@fa6ced25861c16ef56187828c43f76d00df43a23 # v4.3.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: utilities
+          testMode: editmode
+          # The action defaults to image version 3, which has no tags for this Unity version.
+          containerRegistryImageVersion: 4

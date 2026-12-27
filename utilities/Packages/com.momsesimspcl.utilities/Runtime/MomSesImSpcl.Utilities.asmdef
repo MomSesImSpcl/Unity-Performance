@@ -1,0 +1,34 @@
+{
+    "name": "MomSesImSpcl.Utilities",
+    "rootNamespace": "MomSesImSpcl.Utilities",
+    "references": [
+        "Unity.Mathematics",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "MOMSESIMSPCL_UGUI"
+        },
+        {
+            "name": "com.unity.modules.animation",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_ANIMATION"
+        },
+        {
+            "name": "com.unity.modules.particlesystem",
+            "expression": "1.0.0",
+            "define": "MOMSESIMSPCL_PARTICLESYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

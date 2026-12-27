@@ -1,0 +1,25 @@
+{
+    "name": "com.momsesimspcl.utilities",
+    "version": "5.0.1",
+    "displayName": "MomSesImSpcl Utilities",
+    "description": "Extension methods, data types, components and editor helpers for Unity. Optional integrations for Netcode for GameObjects and FMOD compile only when those plugins are installed.",
+    "unity": "6000.6",
+    "dependencies": {
+        "com.unity.mathematics": "1.3.3"
+    },
+    "keywords": [
+        "utilities",
+        "extensions",
+        "helpers"
+    ],
+    "author": {
+        "name": "MomSesImSpcl",
+        "url": "https://github.com/MomSesImSpcl"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/MomSesImSpcl/Unity-Handbook.git",
+        "directory": "utilities/Packages/com.momsesimspcl.utilities"
+    }
+}

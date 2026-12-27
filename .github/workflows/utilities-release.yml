@@ -1,0 +1,26 @@
+# For the package in utilities/ only; the plugin's own releases (vX.Y.Z) are made by hand.
+# Keeps one open release pull request that collects merged changes to the package since its last release, from their
+# Conventional Commits titles (feat:, fix:, feat!:). Merging it bumps package.json, updates CHANGELOG.md,
+# tags utilities-vX.Y.Z and publishes the GitHub release.
+# Pull requests and pushes made with GITHUB_TOKEN start no workflows, so the release PR's test check is
+# started by hand: gh workflow run utilities-tests.yml --ref <release PR branch>.
+name: Utilities release
+
+on:
+  push:
+    branches: [main]
+    paths: ['utilities/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: utilities/release-please-config.json
+          manifest-file: utilities/.release-please-manifest.json

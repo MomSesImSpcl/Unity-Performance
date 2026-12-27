@@ -1,0 +1,42 @@
+{
+    "name": "MomSesImSpcl.Utilities.FMOD.Tests",
+    "rootNamespace": "MomSesImSpcl.Utilities.Tests",
+    "references": [
+        "MomSesImSpcl.Utilities.FMOD",
+        "FMODUnity",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "FMOD"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.fmod.fmod-for-unity",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        },
+        {
+            "name": "com.fmod.fmod-for-unity.v204",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        },
+        {
+            "name": "com.firelight.fmod-for-unity",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        }
+    ],
+    "noEngineReferences": false
+}
