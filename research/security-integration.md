@@ -54,7 +54,7 @@ New:
 
 ```text
 - a helper, extension method or shared utility: [reuse](reuse.md)
-- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet, Fusion: [netcode-permissions](netcode-permissions.md)
+- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet: [netcode-permissions](netcode-permissions.md)
 - movement, shots, hits and abilities over the network, lag compensation, enemies behind walls: [movement-hits](movement-hits.md)
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)

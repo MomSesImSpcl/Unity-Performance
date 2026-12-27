@@ -11,7 +11,7 @@ One row per Unity package you replace. The first column holds the package name f
 | Unity package | Use instead | Docs | Notes |
 | --- | --- | --- | --- |
 <!-- Example (rows inside this comment are ignored):
-| `com.unity.inputsystem` | Rewired | https://guavaman.com/projects/rewired/docs/ | All input goes through Rewired; never add the Input System. |
+| `com.unity.inputsystem` | MyInput | https://example.com/my-input/docs | All input goes through MyInput; never add the Input System. |
 -->
 
 ## Other tools the project uses
@@ -21,5 +21,5 @@ Tools with no Unity package counterpart, so agents do not rebuild what they alre
 | Tool | Covers | Docs | Notes |
 | --- | --- | --- | --- |
 <!-- Example:
-| Odin Inspector | Custom Inspectors and drawers | https://odininspector.com/documentation | Prefer Odin attributes over hand-written editors. |
+| MyInspector | Custom Inspectors and drawers | https://example.com/my-inspector/docs | Prefer its attributes over hand-written editors. |
 -->

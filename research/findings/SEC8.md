@@ -20,10 +20,6 @@
 - Claim: app unchanged, account licensed, device genuine; the documentation says not to use it as the only means and to look at the data before acting on it.
 - Source: https://developer.android.com/google/play/integrity/overview. Evidence: E1 (vendor)
 
-### SEC8-F04: Fusion: `RpcSources` filters who may send; static RPCs have no filter
-- Claim: `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` is the form for requests; `RpcSources.All` lets every client send; `RpcInfo.Source` names the sender.
-- Source: https://doc.photonengine.com/fusion/current/manual/data-transfer/rpcs. Evidence: E1
-
 ### SEC8-F05: Lag compensation is a history on the server, no deterministic simulation
 - Claim: the server keeps past positions, places the other players where the shooter saw them at the time of the shot, tests the hit there and applies the result now. The price: a player can be hit after reaching cover.
 - Source: https://www.gabrielgambetta.com/lag-compensation.html. Evidence: recommendation; same method in SEC2-F08

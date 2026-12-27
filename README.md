@@ -254,8 +254,9 @@ The copy doesn't update with the plugin; copy it again after upgrading.
 
 ### Package overrides (optional)
 
-If your project replaces a Unity package with its own choice (Rewired instead of
-the Input System, Odin instead of custom Inspectors), tell the plugin once per
+If your project replaces a Unity package with its own choice (another input
+library instead of the Input System, an Inspector library instead of custom
+Inspectors), tell the plugin once per
 project:
 
 ```bash
@@ -512,8 +513,8 @@ one line and its docs, in 15 group files, so Claude checks for an existing
 package before writing a new system. A request for new functionality ("add a
 crafting system") gets one line pointing to the catalog, once per session.
 
-A project can replace a Unity package with its own choice (for example Rewired
-instead of the Input System): copy `templates/package-overrides.md` to
+A project can replace a Unity package with its own choice (for example another
+input library instead of the Input System): copy `templates/package-overrides.md` to
 `.unity-handbook/package-overrides.md` in the project, commit it, and add rows with
 your own docs links. The hooks read that file: the catalog line names every
 override, and an asset edit names those for its area, each with its link; a row

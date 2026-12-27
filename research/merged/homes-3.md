@@ -567,7 +567,6 @@ Z163-F06 | compiler |
 Z163-F07 | concurrency |
 Z163-F08 | concurrency |
 Z177-F01 | measurement |
-Z177-F02 | measurement |
 Z177-F03 | measurement |
 Z177-F04 | measurement |
 Z177-F05 | measurement |

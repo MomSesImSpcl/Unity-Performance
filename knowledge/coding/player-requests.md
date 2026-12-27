@@ -104,7 +104,7 @@ Call the `TryX` method without a network: the same request twice, two players in
 
 ## Open only if
 
-- you set up RPC attributes or ownership in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet or Fusion: [netcode permissions](netcode-permissions.md)
+- you set up RPC attributes or ownership in Netcode for GameObjects, Netcode for Entities, Mirror or FishNet: [netcode permissions](netcode-permissions.md)
 - the request moves a character, fires a weapon or hits something: [movement and hits](movement-hits.md)
 - it changes items or currency: [items and currency](items-currency.md)
 - it is about rewards, cooldowns over days, scores or random results: [rewards and time](rewards-time.md)

@@ -415,11 +415,11 @@ const editInput = () => runRoute('hooks/asset-route.cjs', { session_id: `${route
 if (editInput().includes('Project overrides')) errors.push('asset-route: named overrides without an overrides file');
 fs.mkdirSync(path.join(tmpProject, '.unity-handbook'));
 fs.writeFileSync(path.join(tmpProject, '.unity-handbook', 'package-overrides.md'), read('templates/package-overrides.md') +
-  '\n| `com.unity.inputsystem` | Rewired | https://example.com/rewired | |\n| Odin Inspector | Inspectors | | |\n');
-if (!editInput().includes('Rewired (docs: https://example.com/rewired)')) errors.push('asset-route: input override not named');
-if (!routeIn('Add a crafting system', tmpProject).includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
+  '\n| `com.unity.inputsystem` | MyInput | https://example.com/my-input | |\n| MyInspector | Inspectors | | |\n');
+if (!editInput().includes('MyInput (docs: https://example.com/my-input)')) errors.push('asset-route: input override not named');
+if (!routeIn('Add a crafting system', tmpProject).includes('MyInspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
 fs.renameSync(path.join(tmpProject, '.unity-handbook'), path.join(tmpProject, '.unity-perf'));
-if (!editInput().includes('Rewired (docs: https://example.com/rewired)')) errors.push('asset-route: overrides in the old folder not read');
+if (!editInput().includes('MyInput (docs: https://example.com/my-input)')) errors.push('asset-route: overrides in the old folder not read');
 fs.rmSync(tmpProject, { recursive: true, force: true });
 // The overrides file belongs to the project: its reader uses only reads, and no hook passes it to a write call.
 if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/package-overrides.cjs: uses a non-read fs call');

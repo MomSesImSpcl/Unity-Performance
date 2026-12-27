@@ -3,7 +3,7 @@
 - URL: per finding; packages from the Unity registry, GitHub clones
 - Retrieved: 2026-12-25; version/revision: Netcode for GameObjects (NGO) 3.3.1, Unity Netcode 7.3.0, Mirror ff17fbd (2026-11-18), FishNet 0b89e8b (2026-12-17)
 - License: Unity Companion License (NGO, Netcode), MIT (Mirror), FishNet licence of the repository; described in own words
-- Status: done for NGO, Netcode, Mirror, FishNet permission code; Photon Fusion from its documentation only (SEC8-F04)
+- Status: done for NGO, Netcode, Mirror, FishNet permission code
 
 Method: package source read, nothing run. Evidence E1 means documentation, "source" means the shipped C# source of the named version. The attributes and settings named on the pages compile in Unity 6000.7.1f1 against the packages that ship with it (NGO 3.2.1, Netcode 7.2.0); their behaviour in a running session was not tested.
 
