@@ -59,9 +59,12 @@ Read but used by no page: B04, B07, B08, D03, D18.
 | C# on the pages | Compiles with C# 9 against Unity 6000.7.1f1 and the packages of that version. |
 | Formulas and small logic | Run outside Unity at 20 to 400 frames per second: jump height, input buffer and coyote time, steering, side-view camera, easing, smoothing and springs, number counter. |
 | Ordinary requests lead to the pages | `scripts/check-game-feel-activation.cjs`, with requests written before the pages. |
+| Agents follow the pages: Claude Code | One session per request, code compiled outside Unity, results judged by the author of the pages, not blind. All 10 requests that a player notices (6 written before the pages, 4 after) opened game feel pages before the first edit; all 5 internal ones opened none. Two borderline ones (a jump press lost before landing, coins that count double in the air) opened them too. |
+| Agents follow the pages: Codex, no hooks | Health bar, shop, chest, dash and double jump opened game feel pages before the first edit, a leak fix none. The double jump got no pose or sound of its own in 10 of 10 sessions, with four versions of the rule, with and without a plugin that asks for the smallest change. Since the core rule says what the basic response consists of, a chest opens its lid (before: it vanished) and a dash colors the player (before: nothing), one session each. Since it asks for a closing line, 9 of 9 answers said what the player sees and hears, or that nothing was added. |
 
 ## What nobody has checked
 
+- Nothing on these pages has run in Unity yet, and nobody has compared the results side by side as video.
 - Whether a value is pleasant. That needs a person who plays, with the sound on and a controller in hand.
 - Vibration strengths: no study and no trial on real controllers.
 - Sound examples were compiled, not heard.

@@ -103,10 +103,11 @@ Fix the jump first, then build levels, and keep one such distance between ledge 
 
 ## Double jump, air control
 
+- **The air jump gets its own pose and its own sound in the frame of the press**, or nobody learns that it is used up: [values](../game-feel-recipes/jump-landing.md#double-jump-air-jump).
 - **Replace the vertical speed, do not add to it**: at 10 m/s down an added 11 m/s gives nearly nothing (calculated).
 - Coyote time counts as the ground jump. After it, the press uses the air jump.
 - Decide what a press shortly before the landing does while an air jump is left: air jump at once, or wait for the ground if it comes within the buffer time.
-- Pose and sound differ from the first jump, or nobody learns that it is used up. Air control: [movement](movement.md#air-dash-roll-slide-climb-swing).
+- Air control: [movement](movement.md#air-dash-roll-slide-climb-swing).
 
 ## Landing strength: fall speed and height
 
