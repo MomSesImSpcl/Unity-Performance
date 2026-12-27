@@ -261,7 +261,7 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | S20 | Android Keystore | https://developer.android.com/privacy-and-security/keystore | done | extraction |
 | S21 | Apple Keychain services | https://developer.apple.com/documentation/security/keychain-services | done | keychain |
 | S32 | CCD dashboard | https://docs.unity.com/en-us/ccd/dashboard | done | private buckets |
-| S37 | FMOD Unreal settings | https://d1s9dnlmdewoh1.cloudfront.net/2.03/unreal/settings.html | done | bank key |
+| S37 | Audio middleware, Unreal settings | left out: paid product | done | bank key |
 | S38 | Addressables content catalogs | https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/build-content-catalogs.html | done | 2.7.6 |
 | S39 | .NET ProtectedData | https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata | done | DPAPI |
 | S51 | Unity 6000.7: LoadingResourcesatRuntime | https://docs.unity3d.com/6000.7/Documentation/Manual/LoadingResourcesatRuntime.html | done | offline docs |
