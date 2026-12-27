@@ -4113,7 +4113,7 @@ var require_parse = __commonJS2({
     var fs2 = require("fs");
     var path = require("path");
     var { Parser: Parser2, Language: Language2 } = require_web_tree_sitter2();
-    var WASM_DIR = process.env.UNITY_PERF_WASM_DIR || __dirname;
+    var WASM_DIR = process.env.UNITY_HANDBOOK_WASM_DIR || __dirname;
     var parserPromise;
     function getParser() {
       parserPromise ??= (async () => {
@@ -4499,7 +4499,7 @@ function serve() {
   const handle2 = async (msg) => {
     switch (msg.method) {
       case "initialize":
-        return { protocolVersion: msg.params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "unity-perf-helpers", version: "1.0.0" } };
+        return { protocolVersion: msg.params?.protocolVersion ?? "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "unity-handbook-helpers", version: "1.0.0" } };
       case "ping":
         return {};
       case "tools/list":

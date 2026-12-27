@@ -26,9 +26,9 @@ process.stdin.on('end', async () => {
   const core = path.join(root, 'rules', 'unity-csharp-core.md');
   const coding = path.join(root, 'knowledge', 'coding', 'INDEX.md');
   const reuse = path.join(root, 'knowledge', 'coding', 'reuse.md');
-  const promotion = promotionHint(data.cwd); // '' unless package-first mode is set (plugin options or unity-perf.json).
+  const promotion = promotionHint(data.cwd); // '' unless package-first mode is set (plugin options or unity-handbook.json).
   const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
-  const marker = session && path.join(os.tmpdir(), `unity-perf-cs-review-${session}`);
+  const marker = session && path.join(os.tmpdir(), `unity-handbook-cs-review-${session}`);
   let firstThisSession = true;
   if (marker) {
     try { fs.writeFileSync(marker, '', { flag: 'wx' }); } catch { firstThisSession = false; } // Exists: already sent.

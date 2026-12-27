@@ -89,7 +89,7 @@ function serve() {
   const handle = async (msg) => {
     switch (msg.method) {
       case 'initialize':
-        return { protocolVersion: msg.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'unity-perf-helpers', version: '1.0.0' } };
+        return { protocolVersion: msg.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'unity-handbook-helpers', version: '1.0.0' } };
       case 'ping':
         return {};
       case 'tools/list':

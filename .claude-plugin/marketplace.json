@@ -1,15 +1,18 @@
 {
-  "name": "gqy-plugins",
+  "name": "unity-handbook",
   "owner": {
     "name": "MomSesImSpcl",
     "url": "https://github.com/MomSesImSpcl"
   },
   "description": "Claude Code plugins for Unity / C# game client development.",
+  "renames": {
+    "unity-perf": "unity-handbook"
+  },
   "plugins": [
     {
-      "name": "unity-perf",
+      "name": "unity-handbook",
       "source": "./",
-      "description": "Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring. Plus an opt-in skill for game protection, off by default.",
+      "description": "Handbook for Unity / C# game development. Five skills: performance optimization, zero-GC engineering plans, code standards & review, content and editor authoring, and finding your way in an existing project and changing it safely. Plus an opt-in skill for game protection, off by default.",
       "category": "development",
       "tags": [
         "unity",

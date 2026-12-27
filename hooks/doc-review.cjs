@@ -33,7 +33,7 @@ function review(data) {
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const topic = path.join(root, 'knowledge', 'coding', 'other-languages-style.md');
   const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
-  const marker = session && path.join(os.tmpdir(), `unity-perf-doc-review-${session}`);
+  const marker = session && path.join(os.tmpdir(), `unity-handbook-doc-review-${session}`);
   let first = true;
   if (marker) {
     try { fs.writeFileSync(marker, '', { flag: 'wx' }); } catch { first = false; } // Exists: already sent.

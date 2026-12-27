@@ -1,13 +1,13 @@
 {
-  "name": "unity-perf",
-  "version": "2.28.0",
-  "description": "Unity / C# performance optimization and code standards skill library. Four skills: performance optimization, zero-GC engineering plans, code standards & review, and content and editor authoring. Plus an opt-in skill for game protection, off by default.",
+  "name": "unity-handbook",
+  "version": "3.0.0",
+  "description": "Handbook for Unity / C# game development. Five skills: performance optimization, zero-GC engineering plans, code standards & review, content and editor authoring, and finding your way in an existing project and changing it safely. Plus an opt-in skill for game protection, off by default.",
   "author": {
     "name": "MomSesImSpcl"
   },
   "license": "MIT",
   "mcpServers": {
-    "unity-perf-helpers": {
+    "unity-handbook-helpers": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/dist/helper-index.cjs"],
       "alwaysLoad": true
@@ -17,13 +17,13 @@
     "promotion_mode": {
       "type": "string",
       "title": "Package-first mode",
-      "description": "Default for every project: disabled, local, contributor or maintainer. New project-agnostic code goes straight into the shared package (a git submodule under Packages/). A project's unity-perf.json overrides it.",
+      "description": "Default for every project: disabled, local or maintainer. New project-agnostic code goes straight into the shared package (a git submodule under Packages/). A project's unity-handbook.json overrides it.",
       "default": ""
     },
     "promotion_enabled": {
       "type": "boolean",
       "title": "Package-first (legacy)",
-      "description": "Legacy on/off used when no mode is set: on means contributor.",
+      "description": "Legacy on/off used when no mode is set: on means local.",
       "default": false
     },
     "promotion_package": {
@@ -35,7 +35,7 @@
     "promotion_repo": {
       "type": "string",
       "title": "Shared package repository",
-      "description": "GitHub owner/name of that package's repository, for example MomSesImSpcl/Utilities.",
+      "description": "GitHub owner/name of that package's repository, for example MomSesImSpcl/Unity-Handbook.",
       "default": ""
     }
   },

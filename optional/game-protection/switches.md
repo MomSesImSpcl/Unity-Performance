@@ -1,6 +1,6 @@
 # Protection switches
 
-*Opt-in page of the [game protection module](INDEX.md). It counts only for switches that are on in the project's `unity-perf.json`.*
+*Opt-in page of the [game protection module](INDEX.md). It counts only for switches that are on in the project's `unity-handbook.json`.*
 
 ```json
 { "protection": { "build": true, "code": { "il2cpp": true, "obfuscation": false } } }

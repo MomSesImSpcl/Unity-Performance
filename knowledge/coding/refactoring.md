@@ -1,6 +1,6 @@
 # Refactoring: split a large class, untangle references, clean up existing code
 
-The core lens: cohesion looks at *reasons to change*, coupling looks at *blast radius* — the number of files one requirement change forces you to touch is a direct measurement of coupling. What a new class or system should look like: [new class](new-class.md), [systems](systems.md). Finding everything a change affects, and handing over a half-finished one: the project's own guide for that, if it has one (for example the plugin Unity-Project-Architecture).
+The core lens: cohesion looks at *reasons to change*, coupling looks at *blast radius* — the number of files one requirement change forces you to touch is a direct measurement of coupling. What a new class or system should look like: [new class](new-class.md), [systems](systems.md). Finding everything a change affects: [change safely](../project-guide/change-safely.md); migrating in steps: [old code](../project-guide/old-code.md); handing over a half-finished one: [handover](../project-guide/handover.md).
 
 ## Signs that a class does too much
 

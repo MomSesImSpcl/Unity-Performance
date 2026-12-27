@@ -6,10 +6,10 @@ const path = require('path');
 const { Parser, Language } = require('web-tree-sitter');
 
 /**
- * The folder of both .wasm files: `UNITY_PERF_WASM_DIR`, else this file's folder.
+ * The folder of both .wasm files: `UNITY_HANDBOOK_WASM_DIR`, else this file's folder.
  * The bundle sits in dist/ next to both .wasm files; tests and the build copy them there.
  */
-const WASM_DIR = process.env.UNITY_PERF_WASM_DIR || __dirname;
+const WASM_DIR = process.env.UNITY_HANDBOOK_WASM_DIR || __dirname;
 /** @type {Promise<Parser>|undefined} The shared parser, set by the first {@link getParser} call. */
 let parserPromise;
 

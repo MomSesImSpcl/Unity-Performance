@@ -1,8 +1,8 @@
 # Package overrides
 
-Copy this file to `.unity-perf/package-overrides.md` in your project and commit it there. Plugin updates never touch that copy: the plugin only reads it.
+Copy this file to `.unity-handbook/package-overrides.md` in your project and commit it there. Plugin updates never touch that copy: the plugin only reads it.
 
-Your project's own choices win over the Unity packages the Unity-Performance plugin suggests. Agents read this file before suggesting or using a Unity package. They never create, edit or migrate it unless you ask, and they never fill in a docs link: add each link yourself.
+Your project's own choices win over the Unity packages the Unity-Handbook plugin suggests. Agents read this file before suggesting or using a Unity package. They never create, edit or migrate it unless you ask, and they never fill in a docs link: add each link yourself.
 
 ## Replaces a Unity package
 

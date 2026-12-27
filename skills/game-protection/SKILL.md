@@ -5,7 +5,7 @@ description: Protect a Unity game against cloning, copying, asset theft, repacka
 
 # game-protection
 
-Opt-in. Each protection method has a switch in the project's `unity-perf.json`; all are off by default. A method that is on is applied in the work it fits. Everything else here counts only for a task in which the user asks for protection.
+Opt-in. Each protection method has a switch in the project's `unity-handbook.json`; all are off by default. A method that is on is applied in the work it fits. Everything else here counts only for a task in which the user asks for protection.
 
 ## 1. Read the switches
 
@@ -14,7 +14,7 @@ Run `node "<folder of this file>/../../optional/game-protection/settings.cjs" "<
 - **The task is not about protection:** apply the printed rules that fit it, and nothing else from here. If no switch is on, stop reading and do the task without this skill.
 - **The user asks about protection:** go on below, also when no switch is on.
 
-If the command fails (no `node`, a missing file, a wrong folder), say so, and read `protection` in `unity-perf.json` and the matching sections of [the switches](../../optional/game-protection/switches.md) yourself. A failed command never means that no switch is on.
+If the command fails (no `node`, a missing file, a wrong folder), say so, and read `protection` in `unity-handbook.json` and the matching sections of [the switches](../../optional/game-protection/switches.md) yourself. A failed command never means that no switch is on.
 
 ## 2. Switch methods on or off
 
@@ -22,9 +22,9 @@ Only when the user asks for it. The names and rules are in [the switches](../../
 
 1. If the user names no method, propose the few that fit the project and what they cost. Do not switch a whole category on because one method of it was asked for.
 2. Name a conflict that the project shows, such as `obfuscation` or `il2cpp` in a game with C# mods, or a backend that a method needs and the project does not have.
-3. Write `protection` in `unity-perf.json`, keep everything else in the file, run the command of step 1 to check it, and show the lines.
+3. Write `protection` in `unity-handbook.json` (a project with the old `unity-perf.json`: rename that file, never create a second one), keep everything else in the file, run the command of step 1 to check it, and show the lines.
 4. Switching on changes nothing that exists: offer to bring the present code and build settings in line. Rules arrive at the next session start; in this session, apply them from now on.
-5. Once a switch is on: if the project is also used with Codex, which gets nothing at session start, offer this line for its `AGENTS.md`: `Protection switches are on in unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill.`
+5. Once a switch is on: if the project is also used with Codex, which gets nothing at session start, offer this line for its `AGENTS.md`: `Protection switches are on in unity-handbook.json: before changing code, assets, build or release settings, read them with the game-protection skill.`
 
 ## 3. Advice and audits
 

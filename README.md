@@ -1,10 +1,14 @@
-# Unity Performance
+# Unity Handbook
 
 > Based on [tianzhiying/Unity-perf](https://github.com/tianzhiying/Unity-perf) (MIT).
 
 A Claude Code and Codex plugin for **Unity / C# game development**: performance
 optimization, zero-GC engineering, code standards and review, content and editor
-how-to, and a catalog of Unity packages.
+how-to, finding your way in an existing project, and a catalog of Unity packages.
+The folder [`utilities/`](utilities/README.md) holds a Unity package with ready-made
+helpers, which you install on its own.
+
+Up to 2.28.0 it was called Unity-Performance (`unity-perf`): [what to change](MIGRATION.md).
 
 It works for any target: PC, console, mobile, web and XR. Rules that only apply
 to one platform are tagged and live in their own topics, so a PC project never
@@ -29,7 +33,7 @@ and a warning when the project is on a Unity version the rules do not target.
   stand apart in `numbers/`. See [Layout](#layout).
 - **Everything else behind a two-level index.** Rendering, shaders, effects,
   platforms and packages: Claude reads a short top index, opens one category index,
-  then only the matching topics. 620 topic files in all.
+  then only the matching topics. 655 topic files in all.
 - **Automatic write-time checks.** The core rulebook is in context from the start, and a `PostToolUse` hook checks every `.cs` edit
   against a 4.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
@@ -56,6 +60,10 @@ and a warning when the project is on a Unity version the rules do not target.
   the asset pipeline and Build Profiles. Hooks have Claude search the topics
   with each request in a Unity project, and open the area an edited asset
   touches (see [Authoring hooks](#authoring-hooks-claude-code)).
+- **Work in an existing project.** `knowledge/project-guide/` covers how to find your way,
+  what a change can break (also prefabs, saves, other programs), old code, a project map and
+  handing work over. A project that names its map gets it at every session start, with the
+  paths in it that no longer exist (see [Project settings](#project-settings-optional)).
 - **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
   checklist, choosing netcode, script templates) opens only when asked for.
 - **Package catalog and project overrides.** `knowledge/packages/` lists every
@@ -81,6 +89,7 @@ and what was not: [research notes](research/shader-authoring/README.md).
 | `unity-performance` | stutter, frame drops, low FPS, overheating, GC allocation, memory leaks, DrawCalls, overdraw, slow loading, build size, profiling, crash rates — or just "optimize X" | Sets non-negotiable acceptance targets, then walks profiling → diagnosis → fix → verification. Topics cover profiling, engine/rendering, UGUI + TMP, memory & GC internals, C# hot paths, Span/SIMD, Jobs/Burst/DOTS, IL2CPP tricks, benchmarking, baseline anti-patterns, and on-device acceptance plus live-ops triage. |
 | `csharp-zero-gc` | "make X zero-GC", zero allocation, GC spikes, per-frame allocation budgets, object pooling, GC regression guards | Produces an *engineering plan*, not a one-off fix: commitment tiers, acceptance criteria, a zero-alloc pattern library, library selection, and Analyzer + CI guardrails so the result survives six months of commits. |
 | `unity-authoring` | creating content or editor tooling: animations and the Animator, Timeline, Cinemachine, shaders, materials, decals, lighting, post-processing, VFX, 2D, XR, level design, ProBuilder, Terrain, NavMesh, Input System, game feel, custom Inspectors and editor windows, Presets, Build Profiles; or one of the on-demand guides | Opens only the authoring topic for the area the task touches, plus the performance topics it links. The guides (Git setup, project settings review, netcode choice, script templates) open only on request. |
+| `project-guide` | finding something or its owner in an unfamiliar or large project; what a rename, move, delete or replaced system would break; migrating old code in steps; a project map; handover or resuming; an architecture audit | Opens one page of `knowledge/project-guide/` for the situation. Reads the project's map first if it has one, and creates documents only after you say yes. |
 | `game-protection` | only an explicit request for protection: audit theft risks, compare obfuscators or DRM, secure a confidential demo or playtest, plan an IP strategy, switch protection methods on or off | Opt-in. Threat model, audit, options with trade-offs, and a switch per protection method. All off by default; see [Game protection](#game-protection-optional). |
 | `code-standards` | writing or editing any Unity C# script, coding standards, "write it to spec", cohesion & coupling, design pattern selection, naming conventions, design-dimension code review | Writing Unity C# applies the core write rules (`rules/unity-csharp-core.md`) so code is fast and allocation-free from the start. Can also define standards or run a multi-perspective review protocol. Primary language is C#/Unity; an optional category carries Go, C++, Java and Lua rules. |
 
@@ -89,11 +98,12 @@ and what was not: [research notes](research/shader-authoring/README.md).
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
 rules/unity-csharp-core.md       core C# write rules, in every Unity session and for every .cs edit (4.4 KB)
-knowledge/INDEX.md               top index: 8 categories + 13 optional, one line each
+knowledge/INDEX.md               top index: 9 categories + 13 optional, one line each
 knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
 knowledge/<category>/<topic>.md  one technique or rule (median 3.04 KB)
 knowledge/coding/INDEX.md        table "You write X, read Y"; Claude gets it at the start of every session in a Unity project
 knowledge/coding/                C# rules grouped by what you write; an entry page per activity links its detail pages
+knowledge/project-guide/         work in an existing project: find your way, change safely, project map, handover
 numbers/                         measurements behind the rules, linked from them, not searched
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
@@ -112,6 +122,7 @@ optional/game-protection/        opt-in: protect a game against copying and leak
                                  reads only the switches a project turned on
 AGENTS.md                        how to extend this repository (projects that use the plugin never load it)
 templates/package-overrides.md   template for a project's own package choices
+templates/project-docs/          project map, system page, decision, handover
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
 templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
@@ -120,10 +131,11 @@ templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for 
 templates/DayNight.cs            clock for sun, moon, sky colors, fog, street lamps
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
+utilities/                       Unity package com.momsesimspcl.utilities in its own small Unity project
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
 
-Four skills share one knowledge tree; the fifth, `game-protection`, is opt-in
+Five skills share one knowledge tree; the sixth, `game-protection`, is opt-in
 and does not use it. Claude opens the top index, the
 one category index that matches, then only the matching topics. Workflows
 (full performance review, symptom diagnosis, device acceptance, zero-GC plan,
@@ -202,24 +214,25 @@ the code-standards `SKILL.md` and two workflow files) for you to remove.
 ## Install
 
 ```bash
-/plugin marketplace add MomSesImSpcl/Unity-Performance
-/plugin install unity-perf@gqy-plugins
+/plugin marketplace add MomSesImSpcl/Unity-Handbook
+/plugin install unity-handbook@unity-handbook
 ```
 
 Then start a new session (or run `/reload-plugins`). `code-standards` loads
-automatically whenever Claude edits C#. `unity-performance`, `csharp-zero-gc`
-and `unity-authoring` load when your request matches them (stutter, FPS,
-zero-GC, content or editor work and so on), `game-protection` only when you ask
+automatically whenever Claude edits C#. `unity-performance`, `csharp-zero-gc`,
+`unity-authoring` and `project-guide` load when your request matches them (stutter, FPS,
+zero-GC, content or editor work, an unfamiliar project and so on), `game-protection` only when you ask
 for protection, and Claude suggests the first three when edited code looks like
 it needs one. To call one
 explicitly:
 
 ```
-/unity-perf:unity-performance
-/unity-perf:csharp-zero-gc
-/unity-perf:code-standards
-/unity-perf:unity-authoring
-/unity-perf:game-protection
+/unity-handbook:unity-performance
+/unity-handbook:csharp-zero-gc
+/unity-handbook:code-standards
+/unity-handbook:unity-authoring
+/unity-handbook:project-guide
+/unity-handbook:game-protection
 ```
 
 ### Core rules without the plugin (optional)
@@ -246,7 +259,7 @@ the Input System, Odin instead of custom Inspectors), tell the plugin once per
 project:
 
 ```bash
-mkdir -p .unity-perf && cp <plugin>/templates/package-overrides.md .unity-perf/
+mkdir -p .unity-handbook && cp <plugin>/templates/package-overrides.md .unity-handbook/
 ```
 
 Then add one row per replacement with your own docs link, and commit the file.
@@ -258,7 +271,7 @@ overrides](#package-catalog-and-project-overrides).
 ### Game protection (optional)
 
 Help with protecting your own game, its code, art and unreleased content against copying, repackaging and AI-assisted
-cloning. Each method has its own switch in the project's `unity-perf.json`, and all are off by default:
+cloning. Each method has its own switch in the project's `unity-handbook.json`, and all are off by default:
 
 ```json
 {
@@ -283,11 +296,11 @@ its methods; what is missing is off. Ask the agent to switch a method on, or edi
 | `studio` | `secretsAndAccess`, `agentLimits` |
 
 What each one does, costs and conflicts with: [switches](optional/game-protection/switches.md). For an audit, a plan or a
-comparison of products, ask for it or call `/unity-perf:game-protection`; that needs no switch and changes nothing. The agent
+comparison of products, ask for it or call `/unity-handbook:game-protection`; that needs no switch and changes nothing. The agent
 never buys anything, creates accounts or accepts terms.
 
 In Codex, which runs no hooks of this plugin, also add this line to the project's `AGENTS.md`: "Protection switches are on in
-unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill."
+unity-handbook.json: before changing code, assets, build or release settings, read them with the game-protection skill."
 
 To remove the module, delete `optional/game-protection/`, `skills/game-protection/`,
 `research/game-protection/`, `hooks/session-protection.cjs` with its entry in `hooks/hooks.json`,
@@ -304,24 +317,30 @@ set when you enable it and stored under `pluginConfigs` in your user `settings.j
 open uses them without a file in the project. Other people who install the plugin
 keep their own options (mode `disabled` by default).
 
-Settings for one project live in `unity-perf.json` at the project root
+Settings for one project live in `unity-handbook.json` at the project root
 (the folder that holds `Assets/`). Commit it; each field it sets overrides your
 plugin options (for example `"mode": "disabled"` turns it off in one project).
 Without file and options every setting keeps its default. Codex has no plugin
-options, so there only this file turns it on. Today it holds two settings,
-`protection` (see [Game protection](#game-protection-optional)) and
-package-first development:
+options, so there only this file turns it on. A project that still has the old
+`unity-perf.json` keeps working: it is read while the new file is missing. The file
+holds three settings, `protection` (see [Game protection](#game-protection-optional)),
+the project map and package-first development:
 
 ```json
 {
+  "map": "Docs/project-map.md",
   "promotion": {
     "mode": "maintainer",
     "package": "com.momsesimspcl.utilities",
-    "repo": "MomSesImSpcl/Utilities"
+    "repo": "MomSesImSpcl/Unity-Handbook"
   }
 }
 ```
 
+- `map`: the path of the [project map](knowledge/project-guide/project-map.md), one page that says
+  where each feature is and who owns its state. The session-start hook names it, also after a long
+  conversation was shortened, together with paths in it that no longer exist. Without a map it adds
+  nothing, except in a project with 500 scripts or more: there Claude suggests one.
 - `promotion.mode` (default `disabled`): where new project-agnostic code goes
   (no types from the project's own assemblies, no project rules). With any other
   mode, Claude decides before writing and puts it straight into the shared package,
@@ -331,15 +350,14 @@ package-first development:
   then commits the updated submodule.
   - `disabled`: use the package, never change it.
   - `local`: commit on a branch in the submodule; no upstream PR.
-  - `contributor`: one upstream PR per helper group; the package owner merges.
-  - `maintainer`: as contributor, then run the package tests and enable
+  - `maintainer`: one upstream PR per helper group; run the package tests and enable
     auto-merge, so the PR merges once its required checks pass. Needs a
     repository ruleset on `main` with a required status check (the package's
     test job); without one, auto-merge would merge untested, so Claude leaves
     the merge to you. Claude never changes the repository rules or required checks.
 
-  The legacy `promotion.enabled` still works: `true` means `contributor`,
-  `false` means `disabled`; `mode` wins when both are set. The full rule:
+  The mode `contributor` is gone and counts as `local`, as does the legacy
+  `promotion.enabled: true`; `false` means `disabled`; `mode` wins when both are set. The full rule:
   [reuse and extension methods](knowledge/coding/reuse.md).
 - `promotion.package` and `promotion.repo`: the package name and its Git
   repository. Use your own; if either is missing, Claude asks instead of guessing.
@@ -350,11 +368,25 @@ the submodule: not installed, installed but not a submodule, uncommitted
 changes, or commits ahead of or behind upstream `main`. It has Claude suggest
 the fix in one line (adding or converting the submodule only after you say yes).
 
+### Utilities package (optional)
+
+[`utilities/`](utilities/README.md) is a small Unity project with the package
+`com.momsesimspcl.utilities`: extension methods, data types, components and editor helpers
+in the style of these rules. The plugin does not need it. Install it in the Package Manager
+with *Add package from git URL*:
+
+```
+https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.momsesimspcl.utilities
+```
+
+Only the owner and collaborators add to it. It has its own version and releases
+(`utilities-vX.Y.Z`), apart from the plugin's (`vX.Y.Z`).
+
 ### Try it without installing
 
 ```bash
-git clone https://github.com/MomSesImSpcl/Unity-Performance.git
-claude --plugin-dir ./Unity-Performance
+git clone https://github.com/MomSesImSpcl/Unity-Handbook.git
+claude --plugin-dir ./Unity-Handbook
 ```
 
 ## Requirements
@@ -482,7 +514,7 @@ crafting system") gets one line pointing to the catalog, once per session.
 
 A project can replace a Unity package with its own choice (for example Rewired
 instead of the Input System): copy `templates/package-overrides.md` to
-`.unity-perf/package-overrides.md` in the project, commit it, and add rows with
+`.unity-handbook/package-overrides.md` in the project, commit it, and add rows with
 your own docs links. The hooks read that file: the catalog line names every
 override, and an asset edit names those for its area, each with its link; a row
 without a link makes Claude ask for one. The file lives in your project, so plugin updates never touch it, and no
@@ -508,7 +540,9 @@ node scripts/validate-skills.cjs
 `node scripts/validate-game-protection.cjs` checks the opt-in protection module: silent when
 nothing is switched on, every switch in every place it must stand, removable.
 
-CI (`.github/workflows/validate.yml`) runs both checks on every pull request.
+CI (`.github/workflows/validate.yml`) runs both checks on every pull request. Two more
+workflows, `utilities-tests.yml` and `utilities-release.yml`, belong to the package in
+[`utilities/`](utilities/AGENTS.md).
 
 After changes to the pages on requests, items, rewards or outside data, also run
 `node scripts/check-security-activation.cjs`: search and table must lead to them, and

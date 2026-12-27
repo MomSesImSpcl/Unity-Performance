@@ -20,7 +20,7 @@ const h = require(BUNDLE);
  * @returns {string} The copy's folder.
  */
 function copyProject(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-index-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-index-'));
   fs.cpSync(FIXTURE, dir, { recursive: true });
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
@@ -173,7 +173,7 @@ test('find_helper answers over MCP stdio and falls back when no project is found
   const exited = new Promise((resolve) => child.once('exit', resolve));
   child.stdin.end(); // The server exits when its client closes stdin.
   await exited;
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-empty-'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-empty-'));
   t.after(() => fs.rmSync(empty, { recursive: true, force: true }));
   assert.match(await h.findHelper('anything', empty), /search with grep instead/);
 });

@@ -2,7 +2,7 @@
 
 Detail page of [save data](save-data.md).
 
-## What survives a changed save type
+## Old save after an update: what survives a changed save type, by save version and format
 
 | Format | Add a field | Remove a field | Newer file in an older build |
 | --- | --- | --- | --- |
