@@ -36,7 +36,7 @@ Answer them before writing the class (one line each in the design or in the clas
 - **Forbidden unless allowed**: an unknown role, phase or message does nothing.
 - **States as an explicit machine** (lobby, running, finished): each request names the states in which it is valid.
 
-## Topologies and what they cannot promise
+## Server, host or client authoritative: topologies and what they cannot promise
 
 | Who runs the simulation | Fits | What nobody can promise |
 | --- | --- | --- |
