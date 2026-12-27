@@ -10,8 +10,8 @@ public sealed class CameraShake : MonoBehaviour
     [SerializeField, Tooltip("Largest pitch, yaw and roll in degrees. With a crosshair keep pitch and yaw under 0.5. 2D: only roll.")]
     Vector3 maxAngles = new Vector3(1f, 1f, 1.5f);
 
-    [SerializeField, Tooltip("Largest shift in meters. In 3D it can push the camera into walls: keep it small or 0. 2D: about 2 % of the view height.")]
-    Vector2 maxShift = new Vector2(0.05f, 0.05f);
+    [SerializeField, Tooltip("Largest shift in units, for 2D: about 2 % of the view height. In 3D leave it at 0, it can push the camera into walls.")]
+    Vector2 maxShift = Vector2.zero;
 
     [SerializeField, Min(0.1f), Tooltip("Swings per second. Low feels heavy (8), high feels sharp (20).")]
     float frequency = 14f;
