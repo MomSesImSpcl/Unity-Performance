@@ -74,6 +74,6 @@ For card games and card-like menus. The rules (deck, hand, costs) change at once
 | sound | 0 and contact | one tone | paper, then tone by level | build-up, hit, tail |
 
 **Build**: the strong form with shader is [merge two cards](../shader-recipes/card-transitions.md), the particles [card reveal](../particle-recipes/card-reveal.md). The result appears where the player's eye is: at the card that did not move.
-**Repeat, cancel**: many merges in a row: calm form, full form for the last or for a new level. The result can be dragged at once; that ends the animation at rest size. Offer undo while no other player has seen the result.
+**Repeat, cancel**: many merges in a row: calm form, full form for the last or for a new level. The result can be dragged at once; that ends the animation at rest size. Undo only where the rules have it, no other player has seen the result and nothing was drawn by chance.
 **Mistakes**: both cards vanish and the result comes from elsewhere; white flash over the whole screen; the player has to compare from memory.
-**Check**: merge, then undo, then merge again quickly. Is it clear without sound what was won?
+**Check**: merge three pairs quickly. Is it clear without sound what was won?

@@ -4,8 +4,8 @@ The show around something the player has already received. Why, how big, what ma
 
 ## Reward reveal (chest, loot, item presentation, pack opening)
 
-**Perception**: "This is what I got, and this is how good it is." **Fits / not**: chests, quest rewards, end of a level. Common finds during play need only name and picture at the edge of the screen.
-**Trigger**: `0` = the player opens it. Item and save are done before.
+**Perception**: "This is what I got, and this is how good it is." **Fits / not**: chests, quest rewards, end of a level. Common finds during play need only name and picture at the edge of the screen. Draws paid with real money: no build-up and no light, and the odds stand before the payment ([honest rewards](../game-feel/rewards.md#honest-rewards)).
+**Trigger**: `0` = the player opens it. The item is drawn, booked and saved before the show; online the server has answered, until then only the first row plays.
 
 | Part | Start | Calm | Standard | Strong, rare only |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ The show around something the player has already received. Why, how big, what ma
 | ring and streaks upward at the figure | 0 | none | 0.5 s | 0.8 s, light |
 | **what is new**: "health 100 to 110", new skill | 0.3 s | in the menu | under the text | under the text |
 | mark on the menu: points to spend | 0 | dot | dot and number | dot and number |
-| vibration | 0 | none | tick | short pulse |
+| vibration: [tick, short pulse](../game-feel/haptics.md#start-values-for-a-gamepad-and-what-the-recipes-mean) | 0 | none | tick | short pulse |
 
 **Build**: effect at the figure: [level-up in reward effects](../particle-recipes/rewards.md). In a fight everything stays short and off the enemies, and the choice waits until the player opens it. If the game gives full health on level-up, the health bar shows it as healing.
 **Repeat, cancel**: three levels at once: one message "Level 4 to 7", one sound. Death in the same moment: the message moves to the next calm screen.

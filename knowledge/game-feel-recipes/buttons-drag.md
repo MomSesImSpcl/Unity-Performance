@@ -14,9 +14,9 @@ Three things a player uses all the time, so the calm column is the usual choice.
 | **back to rest** | release | 0.08 s | 0.1 s | 0.15 s with 5 % overshoot |
 | **sound of the accepted action** | release or Submit | quiet click | click | click with a tone per kind of action |
 | hover sound | enter | none | none | tick, at most every 0.08 s |
-| vibration (gamepad, on Submit) | Submit | none | tick | tick |
+| vibration (gamepad): [tick](../game-feel/haptics.md#start-values-for-a-gamepad-and-what-the-recipes-mean) | Submit | none | none | tick, not for moving the focus |
 
-**Build**: colors and states of the look: [buttons in shaders](../shader-recipes/ui-controls.md), else the transition of the UI system. Scale a child, not the button: a hit area that shrinks under the pointer flickers at the edge. The result of the action (panel opens, item bought) is the main feedback and starts in the same frame.
+**Build**: colors and states of the look: [buttons in shaders](../shader-recipes/ui-controls.md), else the transition of the UI system. Scale a child, not the button: a hit area that shrinks under the pointer flickers at the edge. The result of the action (panel opens, item bought) is the main feedback; the panel starts in the same frame, a purchase when it is booked.
 **Repeat, cancel**: slid off and released: back to rest, no sound. Quick clicks each count and each restart the scale from the current value. A button that waits for a server ignores further presses and shows it; do not clear the gamepad focus while it waits ([focus](../game-feel/interface.md#gamepad-and-keyboard-focus)).
 **Mistakes**: the action waits for the end of the animation; press and release both click; disabled looks like pressed; animation on scaled time stands still in the pause menu.
 **Check**: press, slide off, release: nothing may happen. Go through the whole menu with the gamepad only. Click ten times quickly: ten actions, one size.
@@ -28,16 +28,16 @@ Three things a player uses all the time, so the calm column is the usual choice.
 
 | Part | Start | Calm | Standard | Strong |
 | --- | --- | --- | --- | --- |
-| **front of the bar and the number** jump to the true value | 0 | at once | at once | at once |
+| **number**, and at damage the **front of the bar**, jump to the true value | 0 | at once | at once | at once |
 | **lost part** stays pale, then shrinks | 0.4 s after the last hit | 0.3 s | 60 % of the bar per second | 60 % of the bar per second |
 | flash of the frame or bar | 0 | none | 0.1 s | 0.1 s, brighter with the damage |
-| shake of the bar, sideways | 0 | none | none | 4 units, 0.15 s |
-| healing: pale part shows the new value, front follows | 0 | 0.3 s | 0.4 s | 0.4 s with a sweep |
+| own bar shakes sideways, damage only | 0 | none | 4 units, 0.15 s | 8 units, 0.15 s |
+| healing: light part marks the new value at once, front fills up to it | 0 | 0.3 s | 0.4 s | 0.4 s with a sweep |
 
-**Build**: [bar with a delayed part](../shader-recipes/ui-meters.md) holds shader and code. The front never animates down: a player who dies at "20 %" was lied to. Enemies: bar appears with the first damage and fades 3 s after the last. Low health is a state of its own: [low health](defend-damage.md#low-health-critical-state-heartbeat-red-edge); the rest of the hit: [taking damage](defend-damage.md).
-**Repeat, cancel**: each hit restarts the 0.4 s, so a series shows its whole sum; after 1.5 s under fire the pale part shrinks anyway. New target, respawn or reuse from the pool: both parts jump without animation. Largest value changed: keep the true number, no damage effect.
+**Build**: [bar with a delayed part](../shader-recipes/ui-meters.md) holds shader and code. The front never shows more than there is: a player who dies at "20 %" was lied to. Enemies: bar appears with the first damage and fades 3 s after the last. Low health is a state of its own: [low health](defend-damage.md#low-health-critical-state-heartbeat-red-edge); the rest of the hit: [taking damage](defend-damage.md).
+**Repeat, cancel**: each hit restarts the 0.4 s, so a series shows its whole sum; after 1.5 s under fire the pale part shrinks anyway. A hit while healing fills: the front takes the true value at once. New target, respawn or reuse from the pool: both parts jump without animation. Largest value changed: keep the true number, no damage effect.
 **Mistakes**: smoothing the front with `Lerp`; overshoot; a bar over every unhurt enemy; damage and healing that differ by color only.
-**Check**: three hits in 0.5 s, then a heal during the shrink. Do front and number equal the real value in every frame? In gray, can you tell damage from healing?
+**Check**: three hits in 0.5 s, then a heal during the shrink. Is the number right in every frame, and the front never above it? In gray, can you tell damage from healing?
 
 ## Inventory drag and drop (move, swap, stack, equip)
 
@@ -47,7 +47,7 @@ Three things a player uses all the time, so the calm column is the usual choice.
 | Part | Start | Calm | Standard | Strong |
 | --- | --- | --- | --- | --- |
 | **item lifts**, old slot keeps a faint copy (40 %) | take, 0 | shadow | scale 1.08, shadow, 0.08 s | scale 1.15, shadow, 0.1 s |
-| **valid slots light up**, invalid ones darken | take, 0 | border | border and fill | and slow pulse |
+| **valid slots light up**, invalid ones darken | take, 0 | border | border and fill | border, fill, slow pulse |
 | **slot under the pointer shows the result**: swap, "12 + 5", refuse sign | entering a slot | at once | at once | at once |
 | **drop accepted**: item snaps to the slot | drop, 0 | 0.06 s | 0.1 s | 0.12 s, slot bounces 5 % |
 | **sound of the material**: take, put down | 0 of each | put down only | both | both, by weight |
@@ -55,5 +55,5 @@ Three things a player uses all the time, so the calm column is the usual choice.
 
 **Build**: the item stays in its slot in the model until the drop; the drop is one move that checks and changes both sides: [items](../coding/items-currency.md#change-everything-in-one-step). Drag a separate picture on the top layer that ignores the pointer, or it covers the slot below. Draw it above the finger on touch. Online the item lies in the new slot in a waiting look until the server agrees.
 **Repeat, cancel**: Escape, right click, closed window, lost focus, lost pointer capture and an item removed by the game all end the drag and hide the picture. A new take during the snap starts at once.
-**Mistakes**: item vanishes from the model while it hangs on the pointer; tiny threshold turns taps into drags ([touch](../game-feel/input-response.md#touch)); all slots pulse all the time; no way to do it with click and click.
+**Mistakes**: item vanishes from the model while it hangs on the pointer; tiny threshold turns taps into drags ([touch](../game-feel/input-response.md#touch)); slots that pulse without a drag; no way to do it with click and click.
 **Check**: drop outside, on the same slot, on a full stack, and close the window while dragging: the number of items is the same each time. Then the same moves with the gamepad.
