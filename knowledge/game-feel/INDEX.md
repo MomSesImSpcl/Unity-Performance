@@ -2,18 +2,23 @@
 
 Open when you build or change something a player triggers or notices: a jump, an attack, a hit, a pickup, a door, a button, a card, a reward, a camera, an effect, a sound. Requests rarely say "feedback" or "polish"; the thing itself decides. Leave it closed for internal code, tools, builds and servers. Unity 6.7.
 
-## Decide before you write
+## The basic response: build this unasked, and no more
 
-1. **Meaning.** What must the player know at this moment, and what already tells them? Look at a similar action in the project and match its speed, strength and style. A calm game stays calm.
-2. **Answer first.** Every input shows a visible or audible answer in the frame that handles it, even if the action itself has a wind-up, waits for a server or is refused.
-3. **Level.** Rare and important may be strong; frequent must be small. Pick the level before the effects: [feedback plan](feedback-plan.md).
-4. **Readable.** The next decision of the player (enemy, telegraph, landing place, price) stays visible while the effect runs.
-5. **Everyone.** Nothing important through one sense only; shake, flashes and vibration can be turned down: [options](comfort-options.md).
-6. **Clean.** It survives repetition, overlap, cancel, pause, pooling and scene change, and never changes rules, damage, difficulty or gameplay random numbers.
+1. **Look first.** What must the player know at this moment, and what already tells them? If it reads clearly, add nothing. Otherwise match the speed, strength and style of a similar event in the project. A calm game stays calm.
+2. **Answer in the frame that handles the input**, visibly or audibly, even if the action has a wind-up, waits for a server or is refused. Read presses in `Update`, not in `FixedUpdate`.
+3. **The thing itself moves, and one sound.** Pose, scale, offset or color; often: 5 to 10 % for 0.1 to 0.2 s, rare and important: up to 25 % for 0.2 to 0.5 s [start]. Fast start, slow end. The sound starts in the same frame, without silence at the start of the clip, and varies a little if it repeats.
+4. **The result is stronger than the attempt**: hit above swing, purchase above click; all of it starts in the frame of the contact. Shake, freeze, slow motion, screen flash and vibration are not part of the basic response: only for strong, rare events, and after reading their page.
+5. **Rules do not wait for it.** Damage, items and money change at once. Feedback never changes rules, difficulty or gameplay random numbers. Online, show a reward, a hit marker or a new balance only when it is confirmed.
+6. **One owner, clean end.** One place starts the feedback of an event. The rest value stands in a field; a second start begins at the current value; the end is exactly the rest value; `OnDisable` resets. It survives ten starts in two seconds, cancel, pause, pooling and scene change. Menus run on unscaled time.
+7. **Readable for everyone.** The next decision (enemy, telegraph, landing place, price) stays visible. Nothing important through one sense or by color alone. Shake, flashes and vibration follow the player's [options](comfort-options.md); at most three flashes in any second over the whole screen.
 
-**How far to go unasked:** build the basic response with what the project has (its tween, audio, camera and effect code; no new package or manager). Name further ideas in one line instead of adding them. A finished request that needs nothing more is a good result; removing an effect can be one too. Missing sounds or art: leave serialized fields for them and say so.
+Use what the project has (tween, audio, camera, effects): no new package, no feedback manager. Name further ideas in one line instead of adding them; removing an effect can be the answer too. Missing sound or art: a serialized field, silent when empty, and say so. What you did not see or hear while the game ran, name as open.
+
+**Asked for more** ("heavier", "juicier", "feels late"): take the recipe or the page below, and change timing and the reaction of the target before you add effects.
 
 ## Pages
+
+One interaction from start to end (timing, values, calm to strong): [recipes](../game-feel-recipes/INDEX.md). For the rest:
 
 | You build | Read |
 | --- | --- |
@@ -34,11 +39,11 @@ Open when you build or change something a player triggers or notices: a jump, an
 | rewards, loot, level-up, score, combos, failure | [rewards](rewards.md) |
 | grass, water, weather, footsteps, props that react | [environment](environment.md) |
 | feedback for actions that a server confirms | [multiplayer](multiplayer.md) |
-| reduced motion, shake, flashes, color, XR comfort | [comfort-options](comfort-options.md) |
-| how much of all this fits the genre and style; the project's own direction | [genres-styles](genres-styles.md) |
-| checking the result: latency, frames, video, playtest | [check-feel](check-feel.md) |
+| options: reduced motion, shake, flash limits, second sense, XR comfort | [comfort-options](comfort-options.md) |
+| a project you do not know yet: its own direction; what genre and style bear | [genres-styles](genres-styles.md) |
+| checking the result: frames, delay, stress cases, playtest; what a symptom such as "floaty" means | [check-feel](check-feel.md) |
 
-One interaction from start to end (timing, values, variants): [recipes](../game-feel-recipes/INDEX.md). How to build the effect itself: [particles](../particle-recipes/INDEX.md), [shaders](../shader-recipes/INDEX.md), [screen effects](../post-processing-recipes/INDEX.md), [lighting](../lighting-recipes/INDEX.md); code rules: [while you write C#](../coding/INDEX.md).
+How to build the effect itself: [particles](../particle-recipes/INDEX.md), [shaders](../shader-recipes/INDEX.md), [screen effects](../post-processing-recipes/INDEX.md), [lighting](../lighting-recipes/INDEX.md); code rules: [while you write C#](../coding/INDEX.md).
 
 ## Marks in these pages
 

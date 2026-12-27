@@ -9,24 +9,33 @@ using UnityEngine.Rendering;
 /// <summary>
 /// Records consecutive frames in Play mode as one contact sheet (PNG, pictures numbered from 0) and their times as text: delay after an
 /// input, peak, end, overlap. Any render pipeline; release builds drop every call.<br/>
-/// Do not put it in an Editor folder. Keep the Game view in front and focused, or pass a camera.
+/// Do not put it in an Editor folder. Keep the Game view in front and focused.<br/>
+/// Batch mode has no Game view and no end of frame: a camera is recorded, late in LateUpdate, after the cameras have moved.
 /// </summary>
 [AddComponentMenu("")]
+[DefaultExecutionOrder(32000)]
 public sealed class FeelCapture : MonoBehaviour
 {
     /// <summary>Starts a recording; picture 0 is the frame of this call. Ignored while one runs, so the call may stand in an event that repeats.</summary>
     /// <param name="frames">Number of pictures, up to 120.</param>
     /// <param name="path">PNG to write, for example Logs/hit.png (in a build below Application.persistentDataPath). The times go beside it as .txt.</param>
-    /// <param name="camera">Null: the Game view with its UI. A camera: only its picture, without Overlay UI; the only way in batch mode.</param>
+    /// <param name="camera">Null: the Game view with its UI, in batch mode Camera.main. A camera: only its picture, without Overlay UI.</param>
     /// <param name="fps">Frame rate to hold while recording, for example 30, 60 or 120. 0 leaves the project's setting.</param>
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
     public static void Begin(int frames, string path, Camera camera = null, int fps = 60)
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (_running) return;
+        if (Application.isBatchMode && !camera) camera = Camera.main;
         _running = new GameObject(nameof(FeelCapture)).AddComponent<FeelCapture>();
         DontDestroyOnLoad(_running.gameObject);
-        _running.StartCoroutine(_running.Record(Mathf.Clamp(frames, 1, 120), path, camera, fps));
+        IEnumerator record = _running.Record(Mathf.Clamp(frames, 1, 120), path, camera, fps);
+        if (!Application.isBatchMode) _running.StartCoroutine(record);
+        else
+        {
+            _running._batchRecord = record;
+            record.MoveNext(); // prepares the buffers; LateUpdate takes the pictures
+        }
 #endif
     }
 
@@ -53,6 +62,11 @@ public sealed class FeelCapture : MonoBehaviour
     Vector2[] _times;
     string[] _notes = Array.Empty<string>();
     int _count, _oldFps, _oldVSync;
+    /// <summary>The recording in batch mode, where no coroutine reaches the end of a frame.</summary>
+    IEnumerator _batchRecord;
+
+    /// <summary>Takes one picture per frame in batch mode.</summary>
+    void LateUpdate() => _batchRecord?.MoveNext();
 
     /// <summary>Takes the pictures at the end of each frame, then writes the files and removes this object.</summary>
     IEnumerator Record(int frames, string path, Camera camera, int fps)
@@ -67,8 +81,7 @@ public sealed class FeelCapture : MonoBehaviour
         for (int i = 0; i < frames; i++) _cells[i] = RenderTexture.GetTemporary(cell.x, cell.y, 0);
         (_times, _notes) = (new Vector2[frames], new string[frames]);
         float start = Time.time;
-        // Batch mode never reaches an end of frame: there the picture is taken after Update, before cameras move in LateUpdate.
-        object endOfFrame = Application.isBatchMode ? null : new WaitForEndOfFrame();
+        var endOfFrame = new WaitForEndOfFrame();
         for (; _count < frames; _count++)
         {
             yield return endOfFrame;
