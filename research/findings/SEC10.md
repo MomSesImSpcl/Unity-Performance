@@ -2,7 +2,7 @@
 
 - Retrieved: 2026-12-26; own tests, plus the toolkit's manual where marked
 - Setup: Unity 6000.7.1f1, Windows 10 x64 release players, i7-5930K. A paid toolkit with protected values, protected saves and detectors (licensed copy, version of December 2026; its name is left out on purpose), EOS plugin for Unity 6.3.2 with a product of its own in Epic's developer portal. Timing as in SEC9: 800 ms warm-up, 9 samples of at least 40 ms, 6 starts, the first discarded, CPU load below 30 % before and after.
-- Cheats were simulated inside the test program; no real speed tool, memory editor or wall cheat was used. Garbage is counted per call, apart from the time: exact on CoreCLR, on IL2CPP about 1.0 to 1.15 times the real figure.
+- Cheats were simulated inside the test program; no real speed tool, memory editor or wall cheat was used. Garbage is counted per call, apart from the time: exact on CoreCLR. On IL2CPP it is the growth of the heap: it includes the rounding of the allocator (128 B on CoreCLR show as 146 B) and misses objects that fill places freed earlier, so a figure below the one of CoreCLR is too low and a 0 means "none seen".
 - Status: done for Windows. Not tested: Android, iOS, WebGL, macOS, Linux; a real speed tool, memory editor or wall cheat; play of several hours.
 
 ## Findings
@@ -76,7 +76,7 @@
 - Claim: a protected `int` in a Burst job stops the player build (`BC1001` for reading, `BC1045` for writing). In the Editor there is only a log entry, and all Burst jobs of that compile run as managed code. Components, systems and jobs without Burst work, except for the protected `string` (manual).
 - Evidence: E5, Entities and Burst of Unity 6000.7
 
-### SEC10-F12: Protected numbers make no garbage, protected text and every access to protected prefs do
+### SEC10-F12: Protected `int`, `float` and vectors make no garbage; protected `decimal`, `BigInteger`, `Guid`, text and prefs do
 - Claim, bytes per call, CoreCLR / IL2CPP:
 
 | Call | Write | Read |
@@ -88,8 +88,9 @@
 | `Guid` | 40 / 64 | 0 / 0 |
 | protected prefs, `int` | 392 / 549 | 392 / 541 |
 | protected prefs, 100 letters | 936 / 1,081 | 1,160 / 1,327 |
-| protected prefs kept in one file, `int` | 32 / 0 to 8 | 0 / 0 |
+| protected prefs kept in one file, `int` | 32 / about 48 | 0 / 0 |
 
+- The 48 B come from the run of SEC10-F18 with one write per frame over 10,000 frames. Counted over 500 calls the heap showed 0 to 8 B, because the objects filled freed places.
 - An encrypted file of 1 MB: write 1.0 MB, read 3.4 / 4.9 MB; `File.ReadAllBytes` alone 1.0 MB.
 - Use: keep text and prefs values in a plain field and touch the protected copy only when the value changes.
 - Evidence: E5
