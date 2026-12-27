@@ -27,6 +27,10 @@ Rule: [protected values and detectors](../knowledge/coding/cheat-detection.md#pr
 - Change a value, plain and protected: `int` 1.9 and 25 / 1.7 and 46 ns; `float` 2.8 and 31 / 2.5 and 63 ns; `Vector3` 2.8 and 63 / 2.5 and 77 ns. No garbage.
 - Sum over an array of 4,096 `int`, per element: 0.35 and 6.2 / 0.64 and 18 ns.
 - Size: `int` 16 bytes, `float` 20, `Vector3` 32.
+- Protected prefs, one `int`: write 17.9 / 18.4 µs, read 20.0 / 21.1 µs. Kept in one file in memory: write 0.053 / 0.19 µs, read 0.024 / 0.081 µs, save 1,000 entries 4.4 / 1.5 to 3.8 ms.
+- Encrypted file of 1 MB: write 4.0 / 19.9 ms, read 3.2 / 21.5 ms; `File.ReadAllBytes` alone 0.35 / 0.68 ms.
+- Frame of about 0.3 ms: 150 changed protected values or all wall checks within the scatter of 0.05 ms; all detectors except the one for injected code, a clock check every 3 s and one prefs write per frame about 0.03 ms and 33 / 48 B of garbage.
+- Hash of all game files: 0.34 / 0.38 s with one thread, 0.18 / 0.33 s with four; longest frame meanwhile 51 / 6 ms.
 
 ## Start with Easy Anti-Cheat
 
