@@ -4,7 +4,7 @@ Read this whole page before you write the code. It applies to `Update`, `LateUpd
 
 ## Which form to use
 
-- **The same work for hundreds of objects or more every frame** (units, bullets, buffs, their timers): one [manager loop](#many-objects-that-update-every-frame), not an `Update` or a coroutine per object.
+- **The same work for hundreds of objects or more every frame** (units, bullets, buffs, their timers): one [manager loop](#many-objects-that-update-every-frame), not an `Update` or a coroutine per object. Projectiles: already from [a few dozen](many-object-gameplay.md).
 - **One object, every frame**: `Update` or `LateUpdate`. They perform better than a per-frame coroutine that never waits on long work.
 - **A delay or a sequence of steps**: a [coroutine with a cached wait](#coroutines-and-other-waits), or an `async` method where you need a return value or exception propagation.
 - **Others react when something happens**: an [event](#events), not a check every frame.
