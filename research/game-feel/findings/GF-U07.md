@@ -8,7 +8,7 @@
 ## Findings
 ### GF-U07-F01: For event shake use an ImpulseSource and an ImpulseListener extension
 - Evidence: engine
-- Says: CinemachineImpulseSource.GenerateImpulse from code; the camera needs the listener (or ExternalImpulseListener for other objects). Listener Gain (default 1) multiplies the signal: the place for a user shake setting.
+- Says: CinemachineImpulseSource.GenerateImpulse from code; the camera needs the listener (or ExternalImpulseListener for other objects). Listener Gain (default 1) multiplies only the impulse. The reaction noise uses the impulse before Gain, times its own Amplitude Gain (read in CinemachineImpulseListener.cs, 6.7.0), so a player's shake setting has to scale both.
 - When: hits, explosions, landings
 - Where: CinemachineImpulse, ImpulseListener docs
 - For: camera, combat, accessibility

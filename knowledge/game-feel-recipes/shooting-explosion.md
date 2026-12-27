@@ -11,16 +11,16 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | --- | --- | --- | --- | --- |
 | **shot sound**, hard start, cut silence | 0 | soft | clear, 3 to 5 variants | with low layer |
 | **weapon kicks back**, slow return | 0 | 2 cm, 0.1 s | 5 cm, 0.15 s | 8 cm, 0.2 s |
-| **muzzle flash** | 0 | 0.04 s | 0.05 s, new angle each shot | 0.06 s with light |
+| **muzzle flash**, small in automatic fire (see Repeat) | 0 | 0.04 s | 0.05 s, new angle each shot | 0.06 s with light |
 | tracer or projectile | 0 | thin | clear | bright |
 | camera kick against the shot | 0 | none | 0.3°, back in 0.1 s | 0.8°, back in 0.15 s |
 | smoke, casing | 0.03 s | none | 1 puff, casing | 3 puffs, casing |
-| vibration | 0 | none | 0.3 for 0.04 s | 0.6 for 0.06 s |
+| vibration | 0 | none | tick | 0.6 for 0.06 s |
 | hit sign at the target | impact | small | spark, sound, marker | same, stronger |
 
 **Recoil that moves the aim is a rule**, the kick of the picture is not: keep two values. For sustained fire let the sideways part come back faster than the upward one, so that it settles into a climb the player can learn to counter.
-**Build**: [muzzle flash, tracer, impact](../particle-recipes/muzzle-impact.md); light 0.06 s: [flash light](../lighting-recipes/moving-lights.md#explosion-values-of-the-flash). Impact smoke lasts longer and is denser than muzzle smoke, so that both are told apart. The flash sits beside the aim point, not on it. Looks take their random numbers from another source than the spread.
-**Repeat, cancel**: automatic fire: first shot full, from the third on 60 %, camera offset with a ceiling; one loop with an end sound, or a cap of voices. Vibration as one low continuous signal. More than three shots per second: no full-screen flash, no exposure change. Weapon switched or player dead: loop, vibration and light end in this frame.
+**Build**: [muzzle flash, tracer, impact](../particle-recipes/muzzle-impact.md); light 0.06 s: [flash light](../lighting-recipes/moving-lights.md#flicker-flash-pulse-beacon). Impact smoke lasts longer and is denser than muzzle smoke, so that both are told apart. The flash sits beside the aim point, not on it.
+**Repeat, cancel**: automatic fire: first shot full, from the third on 60 %, camera offset with a ceiling; one loop with an end sound, or a cap of voices. Vibration as one weak continuous signal, not a pulse per shot. More than three shots per second pass the [flash limit](../game-feel/comfort-options.md#flash-limits-photosensitive-epilepsy): keep all muzzle flashes visible at the same time under about 1 % of the screen together, or flash at most three times per second and show the other shots by kick, smoke and sound. The light on the surroundings then stays steady and weak instead of flashing; no full-screen flash, no exposure change. Weapon switched or player dead: loop, vibration and light end in this frame.
 **Empty**: a dry click at the press and the ammunition display moves; never silence.
 **Mistakes**: every shot shakes like an explosion; flash hides the target; the sound of the hit is lost under the next shot; fire presses are ignored during the cooldown without a sign.
 **Check**: hold the trigger for five seconds: can you still aim, and do you hear which shots hit?
@@ -36,10 +36,10 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | **steps with their own sounds**: magazine out, in | 0.2 T, 0.6 T | two clicks | clicks by material | with a jolt of the weapon |
 | **ready**: bolt or lock, weapon comes up | 0.9 T | click | click, 0.1 s | click with overshoot |
 | ammunition display | when the magazine is in | number | number pops 10 % | and the bar fills |
-| vibration at "in" and "ready" | same | none | 0.2 for 0.03 s | 0.4 for 0.04 s |
+| vibration | same | none | tick at "ready" | tick at "in" and "ready" |
 
 **Build**: rounds are added in the moment "magazine in", which is a time in the rules, not an Animation Event. Several short clips or steps with a spring kick instead of one long clip make variation and interruption cheap. With eyes on the enemy the sound must tell the progress.
-**Repeat, cancel**: pressing again does nothing. Sprint, dodge, weapon switch cancel: before "in" nothing is gained, after it the rounds stay. Shell by shell: each one counts, fire ends the loop. A fire press in the last 0.2 s is kept and fires on "ready".
+**Repeat, cancel**: pressing again does nothing. Sprint, dodge, weapon switch cancel: before "in" nothing is gained, after it the rounds stay. Shell by shell: each one counts, fire ends the loop. A fire press in the last 0.1 s is kept and fires on "ready" ([buffer](../game-feel/input-response.md)).
 **Mistakes**: display full at the start or only after the last movement of the hand; the clip is longer than the rule; reload cannot be broken off when an enemy appears.
 **Check**: look at the enemy, not at the weapon: do you fire at the first possible moment?
 
@@ -54,11 +54,11 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | **launch**: burst at the hand, sound, recoil of the arm | release | sound | small burst | burst, light, kick 0.2 |
 | **core and tail**, direction readable in a still picture | flight | core, short tail | tail 0.3 s | tail 0.5 s, light |
 | flight sound, bound to the object | flight | none | quiet | clear, rises when it comes near |
-| **impact**: sound and burst along the surface | contact | small | burst, target reacts | burst, ring, 0.05 s stop |
+| **impact**: sound and burst along the surface | contact | small | burst, target reacts | burst, ring; heavy spells 0.06 s stop |
 | rest: embers, scorch mark | after contact | none | 0.5 s | 2 s |
-| vibration | launch, contact | none | 0.2 and 0.4 | 0.4 and 0.7 |
+| vibration | launch, contact | none | tick, 0.5 for 0.1 s | 0.6 for 0.06 s, 0.8 for 0.16 s |
 
-**Build**: effect by element: [magic projectile](../particle-recipes/magic-projectile.md). The visible size of the core is the hit volume; a halo beyond it is much weaker. The flight takes time, so press and launch need a complete answer of their own. The tail is detached at the impact and fades alone. Returning or homing objects: limit the time of the way (one shipped game: 1.5 s) by raising the speed.
+**Build**: effect by element: [magic projectile](../particle-recipes/magic-projectile.md). The visible size of the core is the hit volume; a halo beyond it is much weaker. Press and launch need a complete answer of their own, because the impact comes later. The tail is detached at the impact and fades alone. Returning or homing objects: limit the time of the way (one shipped game: 1.5 s) by raising the speed.
 **Projectiles of enemies**: slower, in the color reserved for danger, with a dark or light edge that stands out from every ground; launch sound from their direction.
 **Repeat, cancel**: interrupted during the cast: light collapses in 0.1 s, no launch. End of the range: shrinks and fades without the impact. Teleport or reuse from the pool: clear the trail first.
 **Mistakes**: the impact plays at the centre of the target instead of at the contact point; a white ball without direction; full explosion for a miss against a wall; the tail disappears with the projectile.
@@ -82,9 +82,9 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | stop | 0 | none | none | 0.06 s, only the player's own |
 | vibration by distance | 0 | 0.3 for 0.1 s | 0.6 for 0.2 s | 1 for 0.35 s |
 
-**Build**: layers and materials: [explosion](../particle-recipes/explosion.md); picture close by: [screen part](../post-processing-recipes/speed-impact.md). The ring ends at the radius of the damage. After about 0.3 s the middle is thin enough to see enemies behind it. Damage does not depend on particles.
-**Repeat, cancel**: chain: one full, the others within 0.2 s smaller; add shake only up to the ceiling; one screen flash, at most three per second. In pause the sound stops only through `AudioListener.pause`, not through `timeScale`.
+**Build**: layers and materials: [explosion](../particle-recipes/explosion.md); picture close by: [screen part](../post-processing-recipes/speed-impact.md). The ring ends at the radius of the damage. After about 0.3 s the middle is thin enough to see enemies behind it. Damage does not depend on particles. Throwing characters is a rule ([knockback](../game-feel/movement.md)); props and loose parts may always fly.
+**Repeat, cancel**: chain: one full, the others within 0.2 s smaller; add shake only up to the ceiling; one screen flash.
 **Mistakes**: smoke hides the fight for two seconds; the same strength at 5 m and at 50 m; the drawn radius is smaller than the damage; sound a little earlier than the picture.
 **Check**: throw three in a row into a group: do you still know where the enemies are, and who died?
 
-Sources: Chmielarz, Making the gun come to life, https://www.theastronauts.com/2019/03/making-gun-come-to-life/; Nijman, The Art of Screenshake, https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games; Rosen, An Indie Approach to Procedural Animation, GDC 2014, https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach; Mattson, A Second Shot, GDC 2024, https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf; Napoli, Recalling the Leviathan Axe, https://gamedeveloper.com/design/recalling-the-leviathan-axe; Riot Games, Clarity in League, https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/; Kao et al., Juicy Game Feedback, 2024, https://doi.org/10.1145/3613904.3642656; Swink, Game Feel, chapters 9, 15 and 19.
+Sources: Chmielarz, Making the gun come to life, https://www.theastronauts.com/2019/03/making-gun-come-to-life/; Nijman, The Art of Screenshake, https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games; Rosen, An Indie Approach to Procedural Animation, GDC 2014, https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach; Napoli, Recalling the Leviathan Axe, https://gamedeveloper.com/design/recalling-the-leviathan-axe; Riot Games, Clarity in League, https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/.

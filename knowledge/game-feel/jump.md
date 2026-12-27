@@ -16,9 +16,9 @@ Open when a character jumps, falls or lands, in 2D or 3D. Buffer and coyote time
 (Calculated.) A jump that feels wrong in length: change the time and leave the height, because levels are built on the height.
 
 - Give the character its own gravity. `Physics.gravity` would change every other object.
-- **The height must not depend on the frame rate.** The usual loop "change speed, then move" loses launch speed × step / 2: a jump of 2 m reaches 1.82 m at 30 and 1.96 m at 144 frames per second. With the mean of old and new speed, as below, it is 2.00 m at both, and 2.01 to 2.04 m with the softer top switched on (calculated with this code). With gravity from the physics engine, compare the reached height in Play mode and add gravity × step / 2 to the launch speed if it is low.
+- **The height must not depend on the frame rate.** The usual loop "change speed, then move" loses launch speed × step / 2: a jump of 2 m reaches 1.82 m at 30 and 1.96 m at 144 frames per second. With the mean of old and new speed, as below, it is 2.00 m at both (calculated with this code). A dynamic `Rigidbody` or `Rigidbody2D` has the loss too: add gravity × step / 2 to the launch speed and compare the reached height in Play mode.
 
-## Code: variable height, top, fall, terminal speed
+## Jump code: variable height, soft top, fall gravity, terminal speed
 
 ```csharp
 [Serializable]
@@ -28,7 +28,7 @@ public sealed class JumpMotion
     [Tooltip("Seconds from take-off to the top."), Min(0.05f)] [SerializeField] private float _timeToTop = 0.36f;
     [Tooltip("Height still gained after an early release, in metres."), Min(0f)] [SerializeField] private float _cutHeight = 0.3f;
     [Tooltip("Gravity while falling, times gravity while rising."), Range(1f, 3f)] [SerializeField] private float _fallGravity = 1.8f;
-    [Tooltip("Gravity near the top while the button is held. 1 = off."), Range(0.3f, 1f)] [SerializeField] private float _topGravity = 0.5f;
+    [Tooltip("Gravity near the top while the button is held. 1 = off."), Range(0.3f, 1f)] [SerializeField] private float _topGravity = 1f;
     [Tooltip("Vertical speed that counts as near the top, as a share of launch speed."), Range(0f, 0.4f)] [SerializeField] private float _topRange = 0.15f;
     [Tooltip("Highest fall speed in m/s."), Min(1f)] [SerializeField] private float _maxFall = 18f;
 
@@ -61,39 +61,45 @@ public sealed class JumpMotion
     }
 }
 ```
-```csharp
-// CharacterController, in Update. _held = _jumpAction.action.IsPressed()
-way.y = _jump.Step(dt, _held);
-CollisionFlags hit = _controller.Move(way);
-if ((hit & CollisionFlags.Above) != 0 && _jump.Speed > 0f) _jump.Stop();   // head bump
-if ((hit & CollisionFlags.Below) != 0 && _jump.Speed < 0f) _jump.Stop();   // stands: gravity does not pile up
-```
 
-A kinematic body calls `Step` in `FixedUpdate` with its own gravity off and moves by the result (`Rigidbody2D.Slide`, `MovePosition`).
-
-- **Early release**: cap the upward speed at one fixed small value, once, only while rising. Set to zero, the jump stops as if it hit a ceiling; without a cap even a tap jumps nearly full height. The shortest hop is the cut height plus what was gained before the release: with these values 0.8 to 1.0 m after 0.05 s (calculated).
-- **Fall gravity** 1.5 to 2 times [start]; Super Mario Bros. is described with about 3, Super Mario 64 with about 2. Twice the gravity gives 0.71 of the fall time and 1.41 of the landing speed (calculated).
-- **Softer top** only while the button is held, so that a tap stays short: more time to aim the landing. It adds height: 2 % with 0.15, 14 % with 0.38 (calculated).
+- **Early release**: cap the upward speed at one fixed small value, once, only while rising. Set to zero, the jump stops as if it hit a ceiling; without a cap even a tap jumps nearly full height. The shortest hop is the cut height plus what was gained before the release: with these values 0.8 to 1.0 m after 0.05 s, but only 0.3 m for a buffered press that is released before the jump starts (calculated). Choose the cut height so that this hop is of use.
+- **Fall gravity** 1.5 to 2 times [start]. Twice the gravity gives 0.71 of the fall time and 1.41 of the landing speed (calculated).
+- **Softer top** (`_topGravity` 0.5) for precise platformers: more time to aim the landing, only while the button is held, so that a tap stays short. It adds height: 2 % with a range of 0.15, 14 % with 0.38 (calculated).
 - **Terminal speed**: without one long drops feel wrong, with a very low one the character seems to hang on a parachute. Start at 1.5 to 2 times the launch speed [start]. A faster fall on "down" is an action of its own.
 
-## Values from shipped games, as start values
+## Apply the jump: CharacterController, Rigidbody, Rigidbody2D.Slide
 
-| | Celeste (published code; tile 8 pixels) | Super Mario Bros. (read from a rebuilt copy) |
-| --- | --- | --- |
-| launch | 13 tiles/s, kept up to 0.2 s while held | set at once |
-| height | | 1.5 tiles for a tap, 5 for about 0.5 s of holding |
-| gravity | 113 tiles/s², half of it near the top while held | falling about 3 times rising |
-| fall speed | 20 tiles/s, 30 when pressing down | capped |
-| coyote time | 0.1 s | |
+```csharp
+// CharacterController, in Update, after the press was read. way: horizontal way of this frame
+if (dt <= 0f) return;                                         // pause, hit stop: Move(0) does not press down and can report "in the air"
+way.y = _motion.Step(dt, _jumpAction.action.IsPressed());
+if (_grounded && _motion.Speed <= 0f) way.y -= _groundPull * dt;     // m/s: top speed × tan(steepest slope)
+CollisionFlags hit = _controller.Move(way);
+_grounded = (hit & CollisionFlags.Below) != 0;
+if (_grounded && _motion.Speed < 0f) _motion.Stop();                 // gravity does not pile up, a fall starts at 0
+if ((hit & CollisionFlags.Above) != 0 && _motion.Speed > 0f) _motion.Stop();     // head bump
+```
 
-Super Mario Bros. places most platforms at 4 tiles, below the highest jump, so that the character lands on the flat part of the arc. Fix the jump first, then build levels, and keep that distance (ledges at about 80 % of the height) everywhere.
+- One `Move` per frame, Min Move Distance 0, or small steps at high frame rates are dropped [engine]. It is not carried by a platform: add the platform's way of this frame.
+- **2D, kinematic**: `Rigidbody2D.Slide` in `FixedUpdate` takes a velocity, so pass way / dt. Set `SlideMovement.gravity` to zero (default 0, -9.81) and `surfaceAnchor` to zero while rising (default: 1 unit down, which holds the character on the ground) [engine].
+- **3D, kinematic**: `MovePosition` goes through walls and floors [engine]; without own shape casts take the `CharacterController`.
+- **Dynamic `Rigidbody`** in `FixedUpdate`, Use Gravity off: launch and early release set the vertical part of `linearVelocity` once, gravity comes in every step from `AddForce(Vector3.down * pull, ForceMode.Acceleration)` with the `pull` of `Step`. Ceiling and floor then stop the body by themselves, and `linearVelocity` is not written in every step ([rule](../coding/physics.md#moving-bodies)).
+
+## Two shipped games to compare with: Celeste, Super Mario Bros.
+
+Values of these games, for their size, levels and difficulty; not right values for another one.
+
+- Celeste (published code, tiles of 8 pixels): launch 13 tiles/s, kept up to 0.2 s while held; gravity 113 tiles/s², half of it near the top while held; fall speed at most 20 tiles/s, 30 when pressing down; coyote time 0.1 s.
+- Super Mario Bros. (read from a rebuilt copy): 1.5 tiles for a tap, 5 for about 0.5 s of holding; gravity while falling about 3 times the rising one (Super Mario 64: about 2). Most platforms are 4 tiles up, below the highest jump, so that the character lands on the flat part of the arc.
+
+Fix the jump first, then build levels, and keep one such distance between ledge and highest point everywhere.
 
 ## Forgiveness
 
-- Coyote time and jump buffer: 0.1 s each [start]. Correct them before you touch the arc: "the jump did not come" is a missing buffer.
+- Coyote time and jump buffer: 0.1 s each [start], before you touch the arc: "the jump did not come" is a missing buffer.
 - **Corner help**: only the corner of the head hits a ceiling: move the character sideways past it, at most half a tile (Celeste: 4 of 8 pixels), if there is room. Feet a little below the edge while moving toward it: lift onto it.
 - Keep the challenge: the same help everywhere, and nothing wider where precision is the point of the room.
-- 3D: a shadow or marker below the character shows the landing place; landing areas about five character widths wide; long special jumps with a fixed length are easier to judge than variable ones.
+- 3D: a shadow or marker below the character shows the landing place; wide landing areas (Super Mario 64 rarely asks for less than about five character widths); long special jumps with a fixed length are easier to judge than variable ones.
 
 ## Double jump, air control
 
@@ -102,27 +108,24 @@ Super Mario Bros. places most platforms at 4 tiles, below the highest jump, so t
 - Decide what a press shortly before the landing does while an air jump is left: air jump at once, or wait for the ground if it comes within the buffer time.
 - Pose and sound differ from the first jump, or nobody learns that it is used up. Air control: [movement](movement.md#air-dash-roll-slide-climb-swing).
 
-## Landing by fall speed
+## Landing strength: fall speed and height
 
-- Take strength from the speed just before `Stop()`, 0 to 1 over the terminal speed, not from a second collision event. Below about 15 % [start]: nothing but a step sound, or every curb gets a landing.
+- **Strength = fall speed just before `Stop()` / landing speed of a full jump** (launch speed × √fall gravity, 14.9 m/s with the values above), at most 1. Not from a second collision event, and not over the terminal speed: a routine jump would already land at 0.83. Below about 0.4, a fall of a sixth of the jump height [start]: nothing but a step sound, or every curb gets a landing.
+- At the terminal speed all falls are equal, here from 2.9 m on (calculated). So tell a **long fall** by the height since the top of the arc, from about 2.5 jump heights [start].
 - **A routine landing takes no control away.** Squash, dust and sound play over running. A buffered jump starts in the same step.
 - A heavy landing with a lock is a rule (fall damage, stealth): only if the design has it, short, and with a roll as a way out: [recipe](../game-feel-recipes/jump-landing.md).
-- The camera does not copy each jump: hold its height until the character lands higher or leaves the frame, then follow softly: [camera](camera.md).
-- Dust: [ground contact](../particle-recipes/ground-contact.md). Sound at contact, never earlier: [sound](sound.md).
+- The camera does not copy each jump: [follow](camera.md). Dust: [ground contact](../particle-recipes/ground-contact.md). Sound at contact, never earlier: [sound](sound.md).
 
 ## Edge cases that break jumps
 
 | Case | Do |
 | --- | --- |
-| ground check still true in the first steps after take-off | allow a jump only while not rising |
-| ledge or stairs downward | press down while grounded ([slopes](movement.md#slopes-walls-corners)); start the fall with vertical speed 0 |
+| ground check still true in the first steps after take-off | allow a jump only while not rising: [code](input-response.md#input-buffer-and-coyote-time-jump-buffer-grace-time) |
 | jump on a slope | set the vertical speed, do not use the normal of the ground |
-| moving platform | add its velocity at take-off and keep it a few frames after it stopped; test "rising" relative to the platform |
-| head bump | upward speed to 0, or the character sticks to the ceiling |
-| `CharacterController` loses the ground at high frame rates | Min Move Distance 0 [engine]; `isGrounded` tells only about the last `Move` [engine] |
-| respawn, teleport, cutscene | `Stop()` and clear the input window |
-| long frame | one frame of 150 ms cost jumps in a platformer, 75 ms did not (31 people) [study]: load and collect garbage elsewhere |
+| moving platform | add its velocity at take-off and keep it about 0.1 s [start] after it stopped; test "rising" relative to the platform |
+| respawn, teleport, cutscene, `OnDisable` | `Stop()`, horizontal velocity 0, clear the input window, no landing effect |
+| long frame | one frame of 150 ms cost success in hard jumps, 75 ms did not (31 people, one platformer) [study]: load and collect garbage elsewhere |
 
-Check: a full press reaches the same height at 30 and 144 frames per second, a tap differs by one frame of rising at most; jump at the last pixel of a ledge, 0.1 s before landing, under a low ceiling, on a lift going up and down.
+Check: a full press reaches the same height at 30 and 144 frames per second, a tap differs by one frame of rising at most; jump at the last pixel of a ledge, 0.1 s before landing, uphill, under a low ceiling, on a lift going up and down; open the pause menu while standing: no landing sound afterwards.
 
-Sources: Swink, Game Feel, chapters 13 and 15; Celeste player code, https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs; Thorson, Celeste and Forgiveness, https://www.maddymakesgames.com/articles/celeste_and_forgiveness/, and Designing Celeste, GDC 2017, https://gdcvault.com/play/1024307/Level-Design-Workshop-Designing-Celeste; Keren, Scroll Back, 2015, https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers; Nesky, 50 Camera Mistakes, GDC 2014, https://gdcvault.com/play/1020460/50-Camera; Tokey et al., Frametime Spikes in Platformer Games, 2026, https://web.cs.wpi.edu/~claypool/papers/spikes-fdg-26/paper.pdf; Unity: https://docs.unity3d.com/6000.7/Documentation/ScriptReference/CharacterController-isGrounded.html, https://docs.unity3d.com/6000.7/Documentation/Manual/class-CharacterController.html.
+Sources: Swink, Game Feel, chapters 13 and 15; Celeste player code, https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs; Thorson, Celeste and Forgiveness, https://www.maddymakesgames.com/articles/celeste_and_forgiveness/; Tokey et al., Frametime Spikes in Platformer Games, 2026, https://web.cs.wpi.edu/~claypool/papers/spikes-fdg-26/paper.pdf; Unity, https://docs.unity3d.com/6000.7/Documentation/Manual/class-CharacterController.html, https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Rigidbody2D.Slide.html.

@@ -5,7 +5,7 @@ Things in the world that the player takes, puts down, carries and joins. Cards a
 ## Item pickup (coin, ammo, loot, collectible)
 
 **Perception**: "Mine. I know what it was." **Fits / not**: everything that is collected. Coins many times a minute: calm column. Rare items: Standard, then the [reward reveal](rewards-progress.md) if it deserves one.
-**Trigger**: the item is credited. `0` = that frame. On a server: hide it and play the soft sound at once, add counter and name after the answer.
+**Trigger**: the item is credited. `0` = that frame. On a server: at once it only reacts a little (small hop, soft sound); it leaves, and counter and name appear, after the answer: [multiplayer](../game-feel/multiplayer.md).
 
 | Part | Start | Calm | Standard | Strong |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Things in the world that the player takes, puts down, carries and joins. Cards a
 | attraction before contact | within 1.5 m | none | speeds up over 0.2 s | radius 3 m |
 | vibration | 0 | none | none | tick |
 
-**Build**: credit first, then release the item and move a visual copy; the collider goes off in the same frame. Flying icons: [coins to a counter](../particle-recipes/ui-collection.md). Attraction only for things the player always wants; it never pulls through walls and stops when the bag is full.
+**Build**: credit first, then release the item and move a visual copy; the collider goes off in the same frame. Flying icons: [coins to a counter](../particle-recipes/ui-collection.md). Attraction is a rule (it changes reach): only if the design wants it, for things the player always takes, not through walls, not with a full bag.
 **Repeat, cancel**: coins in a row: raise the pitch by one step each up to eight, back after 1 s without a coin; equal sounds within 0.05 s become one. The counter pulse restarts, it does not add up. Full bag: the item stays, with one short [refusal](doors-breaking-use.md#failed-interaction-locked-refused-not-possible) per approach, not per frame.
 **Mistakes**: money arrives with the animation, so that a scene change loses it; item vanishes without going anywhere; a fanfare for every coin; rarity shown by color only.
 **Check**: collect 20 coins in 2 s: one rising phrase, no noise. Can you say what you picked up without reading?
@@ -55,10 +55,10 @@ Things in the world that the player takes, puts down, carries and joins. Cards a
 | wind-up before the release | 0 | none | 0.06 s | 0.12 s, charged longer on purpose |
 | **release**: object leaves fast, arm follows through | after the wind-up | 0.2 s | 0.25 s | 0.35 s |
 | **sound of air** | release | none | short | by speed |
-| **impact**: sound, dust by strength | contact | sound | sound, 4 to 8 | burst, shake 0.2 |
+| **impact**: sound, dust by strength | contact | sound | sound, 4 to 8 | burst, shake 0.3 |
 
-**Build**: carrying code and values: [props that physics moves](../game-feel/movement.md#props-that-physics-moves-push-carry-throw). Throw velocity = aim direction × throw speed + the velocity of the thrower along the aim. Collision between object and thrower off for 0.2 s. `Interpolate` on while held and in flight. The shown path uses the same gravity and speed as the throw, with a fixed number of points. Impact strength from `Collision.impulse`. No blend into the pose of release and catch.
-**Repeat, cancel**: hit, death and scene change drop the object with the speed it has; it never stays without gravity. A thrown object that comes back (axe, boomerang) flies faster from far away, so that the way never takes more than 1.5 s (God of War).
+**Build**: carrying code and values: [props that physics moves](../game-feel/movement.md#props-that-physics-moves-push-carry-throw). Throw velocity = aim direction × throw speed + the velocity of the thrower along the aim. Collision between object and thrower off for 0.2 s. Gravity of the held body off until the release, `Interpolate` on until the end of the flight. The shown path uses the same gravity and speed as the throw, with a fixed number of points. Impact strength from `Collision.impulse`. No blend into the pose of release and catch.
+**Repeat, cancel**: hit, death and scene change drop the object with the speed it has; it never stays without gravity. A thrown object that comes back (axe, boomerang) flies faster from far away, so that the way has an upper time (God of War: 1.5 s).
 **Mistakes**: heavy shown by a late reaction instead of slow acceleration; object pushed through walls while carried (hold it by forces, not by its Transform); object hits the thrower at the release; every small contact makes a sound.
 **Check**: throw a light and a heavy thing with the sound off: which was heavier? Walk against a wall while carrying. Throw while running forward and backward.
 

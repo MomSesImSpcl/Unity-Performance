@@ -15,7 +15,7 @@ Things that are used. Which object the button means: [picking a target](../game-
 | **sound of the movement, then the stop** | with the leaf, at the stop | quiet | hinge, stop | grinding, low stop |
 | overshoot at the stop, back | stop | none | 2 degrees | none, but dust falls |
 | air, light, sound of the other room | opening | sound fades in 0.3 s | and light | and dust in the light |
-| shake | stop | none | none | 0.15, gates only |
+| shake | stop | none | none | 0.3, gates only |
 
 **Build**: body as a kinematic `Rigidbody` moved in `FixedUpdate` ([moving bodies](../coding/physics.md#moving-bodies)). It opens away from the player, or stops at the player instead of pushing through. Enemies and paths see the state, not the angle. Hand on the handle only if the camera shows it, and never at the price of moving the player around for more than 0.2 s.
 **Repeat, cancel**: pressing during the movement turns it around from the current angle with the same speed. Loading behind the door starts at `0`, or earlier when the player comes near; if it takes longer, the latch part gets longer, not the empty pause after it.
@@ -36,7 +36,7 @@ Things that are used. Which object the button means: [picking a target](../game-
 | dust | 0 | 3 | 8 | 16, thin after 1 s |
 | content becomes visible | 0.05 s | at once | pops up | pops up, small light |
 | pieces disappear: sink or shrink | after | 1.5 s | 3 s | 6 s |
-| shake | 0 | none | none | 0.2 |
+| shake | 0 | none | none | 0.3 |
 
 **Build**: pieces are prepared beforehand and come from the pool ([spawning](../coding/spawning.md)); same position, rotation and velocity as the whole object, plus the direction of the hit. The collider for the player goes off at `0`; pieces do not collide with characters and are a little darker than live objects, so that nobody takes them for one. Rewards are decided by the rules, not by the pieces. Dust and splinters: [explosion and debris](../particle-recipes/explosion.md), [impacts by material](../particle-recipes/muzzle-impact.md).
 **Repeat, cancel**: ten crates in one swing: full sound for the first two, the others quieter with 0.03 s between them, a common limit for live pieces, oldest go first. Saved as broken at `0`.
@@ -55,9 +55,9 @@ Things that are used. Which object the button means: [picking a target](../game-
 | progress for a hold | 0 until S | ring | ring, tone rises | ring, tone, vibration rises |
 | **object shows its new state** and keeps it | S | color and shape | light, position | sequence of 0.5 s |
 | **sound of success**, other than the press | S | soft tone | two rising tones | tone and machine sound |
-| **what changed elsewhere** | S + 0.1 s | sound from there | short look or marker | camera shows it, can be skipped |
+| **what changed elsewhere** | S + 0.1 s | sound from there | sound and light or marker | camera shows it, can be skipped |
 
-**Build**: the state belongs to the object, so that a returning player still sees it. The place of the change matters more than the lever: a sound with position, a light along the cable, a mark. Take the camera away only for rare changes that are far off, once, and give control back at any input. Prompt shows the binding of the device in use.
+**Build**: the state belongs to the object, so that a returning player still sees it. The place of the change matters more than the lever: a sound with position, a light along the cable, a mark. Take the camera away only for rare changes that are far off, once, in single player, and give control back at any input. Prompt shows the binding of the device in use.
 **Repeat, cancel**: letting go during a hold: progress runs back in 0.3 s instead of jumping to 0. Already used: the prompt is gone or says so. Several players: the one who used it gets the full answer, others see the object change.
 **Mistakes**: success sound at the press although the result can still fail; long animation of the character for each small switch; prompt covers the object; nothing visible changes on the lever itself.
 **Check**: use it, turn away, come back: can you tell that it is done? Ask somebody what the lever did.
