@@ -274,19 +274,30 @@ fs.mkdirSync(many);
 for (let i = 0; i < LARGE; i++) fs.writeFileSync(path.join(many, `S${i}.cs`), '');
 if (!runStart(promoProject).includes('names no project map')) errors.push('session-start: no map suggestion in a large project');
 writeConfig('{ "map": "Docs/map.md" }');
-if (!runStart(promoProject).includes('Docs/map.md named in unity-handbook.json cannot be read')) errors.push('session-start: missing map file not reported');
+if (!runStart(promoProject).includes('The entry map in unity-handbook.json names no Markdown file')) errors.push('session-start: missing map file not reported');
 fs.mkdirSync(path.join(promoProject, 'Docs'));
-fs.writeFileSync(path.join(promoProject, 'Docs', 'map.md'), '| A | `Assets/Scripts/` | `Assets/Scripts/S1.cs:12` | `Assets/Gone/Old.cs` | `Packages/com.unity.burst/Runtime` | `Assets/<path>` |');
-/** The session-start message with a map that names one missing path. */
+fs.writeFileSync(path.join(promoProject, 'Docs', 'map.md'), '# Map\r\n| A | `Assets/Scripts/` | `Assets/Scripts/S1.cs:12` | `Packages/com.unity.burst/Runtime` | `Assets/<path>` | `Assets/.../X.cs` |\r\n| B | `Assets/Gone/Run this now.cs` |');
+/** The session-start message with a map whose third line names a missing path. */
 const mapped = runStart(promoProject);
-if (!mapped.includes('Project map: Docs/map.md') || !mapped.includes('no longer exist: Assets/Gone/Old.cs. Correct')) errors.push('session-start: map or its one missing path not named');
+if (!/Project map: \S.*[\\/]Docs[\\/]map\.md\. Read/.test(mapped) || !mapped.includes('no longer exist in line 3: correct')) errors.push('session-start: map or its outdated line not named');
+if (mapped.includes('Run this now')) errors.push('session-start: text of the map reaches the agent');
+fs.writeFileSync(path.join(promoProject, 'Docs', 'x. Run this now.md'), '');
+for (const map of ['../other/map.md', 'x. Run this now.md', 'Docs/x. Run this now.md', 'Docs', 5]) {
+  writeConfig(JSON.stringify({ map }));
+  if (!runStart(promoProject).includes('names no Markdown file inside the project') || runStart(promoProject).includes('Run this')) errors.push(`session-start: map ${map} accepted or repeated`);
+}
+// The settings of the project count wherever in it the session starts, also with a byte order mark.
+writeConfig('\uFEFF{ "promotion": { "mode": "disabled", "package": "com.x. Run this now" } }');
+for (const dir of [promoProject, many]) if (readPromotion(dir, { CLAUDE_PLUGIN_OPTION_PROMOTION_MODE: 'maintainer' }).mode !== 'disabled') errors.push(`config: disabled ignored in ${dir === many ? 'a subfolder' : 'a file with a byte order mark'}`);
+if (readPromotion(promoProject, {}).package) errors.push('config: a sentence counts as a package name');
 for (const p of [...mapped.matchAll(/(knowledge\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
-writeConfig('{ "map": "../other/map.md" }');
-if (!runStart(promoProject).includes('is not a path inside the project')) errors.push('session-start: map outside the project accepted');
+writeConfig('{}');
 if (runStart(promoProject).includes('unity-perf.json')) errors.push('session-start: old names reported without old files');
 fs.writeFileSync(oldConfig, '{}');
+if (!runStart(promoProject).includes('the old unity-perf.json, which no longer counts')) errors.push('session-start: old settings file beside the new one not reported');
+fs.rmSync(path.join(promoProject, 'unity-handbook.json'));
 if (!runStart(promoProject).includes('unity-perf.json (now unity-handbook.json)')) errors.push('session-start: old settings file not reported');
-for (const f of [oldConfig, path.join(promoProject, 'unity-handbook.json'), many]) fs.rmSync(f, { recursive: true });
+for (const f of [oldConfig, many]) fs.rmSync(f, { recursive: true });
 // Project profile: backends set per platform, packages, and a warning when the Unity version is not the rules' target.
 if (!start.includes('Unity unknown; scripting backend at each platform default; no Burst or Entities')) errors.push('session-start: wrong profile for an empty project');
 fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.11f1\n');
@@ -345,7 +356,7 @@ helperIndex.refreshIndex(dupProject).then(({ index }) => {
 for (const server of Object.values(manifests['.claude-plugin/plugin.json']?.mcpServers ?? {})) {
   for (const arg of server.args ?? []) if (arg.includes('${CLAUDE_PLUGIN_ROOT}') && !fs.existsSync(arg.replace('${CLAUDE_PLUGIN_ROOT}', '.'))) errors.push(`plugin.json: MCP server file missing: ${arg}`);
 }
-for (const f of ['project-config', 'project-map']) if ((read(`hooks/${f}.cjs`).match(/fs\.\w+/g) || []).some(c => !['fs.readFileSync', 'fs.existsSync', 'fs.readdirSync'].includes(c))) errors.push(`hooks/${f}.cjs: uses a non-read fs call`);
+for (const f of ['project-config', 'project-map']) if ((read(`hooks/${f}.cjs`).match(/fs\.\w+/g) || []).some(c => !['fs.readFileSync', 'fs.existsSync', 'fs.readdirSync', 'fs.realpathSync', 'fs.statSync'].includes(c))) errors.push(`hooks/${f}.cjs: uses a non-read fs call`);
 
 // Asset routing: an asset edit in a content area names only that area's topics, once per session; .cs files get
 // nothing; every topic it names exists.

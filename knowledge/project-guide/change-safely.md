@@ -1,12 +1,12 @@
 # Change or extend existing code: where it belongs, what it can break, what to check
 
-For every change to something that exists. Depth follows the risk: for a private rule with known callers, look at its owner, the method and its tests; for a public interface, saved or network data, shared state, platform code or start-up order, go through the table below.
+For every change to something that exists. Depth follows the risk: for a private rule with known callers that no scene, prefab, animation clip or string uses, look at its owner, the method and its tests; for a public interface, a serialized field, type or asset (also a private `[SerializeField]` field), saved or network data, shared state, platform code or start-up order, go through the table below.
 
 ## Before you write: where an addition belongs
 
 Know the behavior that is asked for, the current owner, whether it already exists elsewhere, the place meant for such additions, and how you will check it. Unknown users are a risk to name, not proof that there are none.
 
-Take the first that fits: use what exists, extend it, combine existing parts, write it locally in the owning system, create a new system. Do not force a wrong fit: if the meaning differs, separate code is right; say what the difference is. The same code can stand for different game rules.
+Take the first that fits: use what exists, extend it, combine existing parts, write it locally in the owning system, create a new system. Do not force a wrong fit: if the meaning differs, separate code is right; say what the difference is. The same code can stand for different game rules. General code without a game rule follows [reuse](../coding/reuse.md) instead; package-first wins where it is switched on.
 
 Look for existing factories, registries, component lists, installers, bootstraps and packages first. Never add a second manager, event bus, save service, scene loader or start-up because you did not know the first. Good: a new quest condition in the existing registry. Bad: a second quest manager. Right exception: a minigame with its own lifetime and no shared state.
 
@@ -24,7 +24,7 @@ Keep the error handling, lifetime and checks that are there. Name an unrelated p
 | lasting data and other programs | saves, network messages, RPCs, web services, package users, mods | old data, mixed versions, recovery after errors |
 | behavior | who owns the state, checks, timing, order, prediction, what callers silently expect | everything of it |
 
-A method that many classes call: add the new form beside the old one, move the callers, then remove the old one; or change all callers at once if they are all in this repository. Search direct users first; go to their users only where the promise passes on. An inner change that keeps the behavior needs no list of the whole graph.
+A method that many classes call: add the new form beside the old one, move the callers, then remove the old one; or change all callers at once if they are all in this repository. Either way, check scenes, clips, strings and outside users before the old form goes. Search direct users first; go to their users only where the promise passes on. An inner change that keeps the behavior needs no list of the whole graph.
 
 For each risky link note: what changes, who uses it, where you saw it, how you will check it. Say how you know it: **seen** in current files, **assumed** from a pattern, **tested** (in which setup), or **unknown**.
 
@@ -47,10 +47,10 @@ Files that players already have: [formats and versions](../coding/save-formats.m
 | a serialized field, type or asset | old assets: base prefab, variants, scene overrides; values kept, no missing scripts |
 | assembly, package, public API | every affected user and platform compiles; tests of the package |
 | loading by name, reflection | a real player build for the affected backend |
-| save or network format | old data, mixed versions, failed and repeated requests |
+| save or network format | old data, mixed versions, failed and repeated requests; for network state also late join and reconnect ([tests](../networking/testing-debugging.md)) |
 | Entities or a mix with GameObjects | right world, baking, system order, clean-up of the bridge |
 | documents | paths, names and owners in them are right |
 
-Use the project's own test commands; for a small change run the tests of that part, not the whole suite. Without Unity, check code, settings, asset text and the diff, and name the import, play and build checks that did not run. Tell an old failure from a new one. Never lower the goal silently, and never write "checked" without saying what ran.
+Use the project's own test commands; for a small change that only one part can feel, run the tests of that part; for shared code, also those of its users. Without Unity, check code, settings, asset text and the diff, and name the import, play and build checks that did not run. Tell an old failure from a new one. Never lower the goal silently, and never write "checked" without saying what ran.
 
 At the end: compare with the request, read your own diff, update the [project map](project-map.md#keep-it-right) if owners, places or interfaces changed.

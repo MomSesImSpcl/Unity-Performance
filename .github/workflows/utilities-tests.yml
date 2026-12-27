@@ -17,8 +17,9 @@ on:
 permissions:
   contents: read
 
+# A new push replaces the run of the same pull request; every push to main keeps its own run.
 concurrency:
-  group: utilities-tests-${{ github.ref }}
+  group: utilities-tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -29,10 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
-      # The first parent is main for a pull request's merge commit, and the commit before for a squash merge.
+          fetch-depth: 0
+      # A push is compared with the commit main had before it, a pull request's merge commit with its first parent, main.
+      # An unknown commit makes git fail, which counts as a change.
       - id: diff
-        run: git diff --quiet HEAD^1 HEAD -- utilities .github/workflows/utilities-tests.yml && echo "utilities=false" >> "$GITHUB_OUTPUT" || echo "utilities=true" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: git diff --quiet "$BASE" HEAD -- utilities .github/workflows/utilities-tests.yml && echo "utilities=false" >> "$GITHUB_OUTPUT" || echo "utilities=true" >> "$GITHUB_OUTPUT"
 
   editmode:
     name: EditMode tests

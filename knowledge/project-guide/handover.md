@@ -15,7 +15,7 @@ Before you stop, write down, where the project keeps such notes ([template](../.
 
 ## Work in parallel
 
-- Agree who works on which feature or files, and settle a shared interface before both sides start. A note is not a lock: two agents in one working copy overwrite each other, so use separate branches or worktrees.
+- Agree who works on which feature or files, and settle a shared interface before both sides start. A note is not a lock: two agents in one working copy overwrite each other, and separate branches alone do not help. Give each its own worktree or clone, with its own branch.
 - One note per task instead of one file that everybody edits.
 - After joining branches, join the documents too and run the affected checks on the joined state. A test on each branch alone says nothing about both together.
 - Never delete the branch or worktree of another session or reset its changes to solve a conflict.

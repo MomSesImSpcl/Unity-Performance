@@ -2,7 +2,7 @@
 
 Unity's built-in modules and registry packages, each with a docs link. Before writing a system or tool, open its group and use a package that covers it.
 
-- The project's choices win: read its `.unity-handbook/package-overrides.md` if it exists ([template](../../templates/package-overrides.md)). Never create, edit or migrate it unless the user asks; never invent a docs link.
+- The project's choices win: read its `.unity-handbook/package-overrides.md`, or in an older project `.unity-perf/package-overrides.md`, if it exists ([template](../../templates/package-overrides.md)). Never create, edit or migrate it unless the user asks; never invent a docs link.
 - Check `Packages/manifest.json` first: use installed packages; suggest a missing one in one line with why; add it only after the user says yes.
 - Installed package's docs (offline, exact version): `search_knowledge`, or grep `Library/PackageCache/<package>@*/Documentation~`. Nothing there (modules, Burst, URP): web link.
 - Performance rules: each area's category. Deprecated or replaced: [replacements](replacements.md).

@@ -3,6 +3,7 @@
 // Unknown or missing columns are ignored so older files keep working after a plugin update.
 const fs = require('fs');
 const path = require('path');
+const { projectRoot } = require('./project-config.cjs');
 
 /** Path of the project's package overrides file, relative to the project root. */
 const OVERRIDES_FILE = '.unity-handbook/package-overrides.md';
@@ -19,18 +20,19 @@ const OLD_OVERRIDES_FILE = '.unity-perf/package-overrides.md';
  */
 
 /**
- * Returns the table rows of the overrides file in the project at cwd, or [] when the file is absent or unreadable.
+ * Returns the table rows of the overrides file in the project a session works in, or [] when the file is absent or unreadable.
  * Skips HTML comments, header and separator rows, and rows without a name or use.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @returns {Override[]} The rows, in file order.
  */
 function readOverrides(cwd) {
+  const root = projectRoot(cwd);
   /**
    * Reads one file of the project.
    * @param {string} file The path relative to the project root.
    * @returns {string} The content, or `''` when the file is missing or unreadable.
    */
-  const read = (file) => { try { return fs.readFileSync(path.join(cwd || process.cwd(), file), 'utf8'); } catch { return ''; } };
+  const read = (file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return ''; } };
   const text = read(OVERRIDES_FILE) || read(OLD_OVERRIDES_FILE);
   const rows = [];
   for (const raw of text.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {

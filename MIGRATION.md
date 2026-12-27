@@ -32,11 +32,13 @@
 - `knowledge/project-guide/` and the skill `project-guide`: find your way in an existing project, change it safely, trace
   assets, owners, old code, project map, handover, audit on request. It comes from Unity-Project-Architecture; what the
   coding pages already said is linked, not repeated.
-- New setting `map`: the session start names the project's map and the paths in it that no longer exist, also after a long
-  conversation was shortened. A project with 500 scripts or more and no map gets one line that suggests one.
+- New setting `map`: the session start names the project's map and the lines in it whose paths no longer exist, also after a
+  long conversation was shortened. A project with 500 scripts or more and no map gets one line that suggests one.
 - `templates/project-docs/`: project map, system page, decision, handover.
 - `utilities/`: the package `com.momsesimspcl.utilities` 5.0.1, code unchanged, with its tests and releases
   (`utilities-vX.Y.Z`). Only the owner and collaborators add to it, so the mode `contributor` is gone.
+- The settings of a project count wherever in it the session starts; before, `promotion` was read only when it started in the
+  project root.
 - The check for a package behind its upstream counts only commits that touch the package.
 
 ## Forty-sixth follow-up: security, shared systems, AI, saves, opt-in game protection

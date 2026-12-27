@@ -1,9 +1,9 @@
-// The project map in the session-start text: names the map a project sets as `map` in unity-handbook.json and the paths
-// in it that no longer exist, or tells Claude to suggest a map in a large project that has none.
+// The project map in the session-start text: names the map a project sets as `map` in unity-handbook.json and the lines
+// of it whose paths no longer exist, or tells Claude to suggest a map in a large project that has none.
 // A session starts again after a long conversation is shortened, so the map comes back then too. Reads files only.
 const fs = require('fs');
 const path = require('path');
-const { CONFIG_FILE, configFile } = require('./project-config.cjs');
+const { CONFIG_FILE, configFile, projectSetting } = require('./project-config.cjs');
 
 /** From this many scripts below Assets/ a project counts as large. A chosen limit, not a measured one. */
 const LARGE = 500;
@@ -31,20 +31,41 @@ function isLarge(root) {
 }
 
 /**
- * The project paths in a map that no longer exist. Checked are paths in backticks that start with Assets/,
+ * The lines of a map that name a path which no longer exists. Checked are paths in backticks that start with Assets/,
  * ProjectSettings/ or the folder of a package that lies in Packages/; patterns and placeholders are left out.
- * The map may come from someone else's repository and its text reaches the agent: only plain path characters count.
+ * Only line numbers leave this function: the map may come from someone else's repository, and its text would reach the
+ * agent as part of this hook's instructions.
  * @param {string} root The Unity project root.
  * @param {string} text The map's Markdown text.
- * @returns {string[]} The missing paths, each once.
+ * @returns {number[]} The line numbers, counted from 1.
  */
-function missingPaths(root, text) {
-  const found = new Set();
-  for (const [, p] of text.matchAll(/`((?:Assets|Packages|ProjectSettings)\/[\w .()+@&/-]{1,150})(?::\d+)?`/g)) {
-    if (p.startsWith('Packages/') && !fs.existsSync(path.join(root, ...p.split('/').slice(0, 2)))) continue; // From the registry: not in this folder.
-    if (!p.split('/').includes('..') && !fs.existsSync(path.join(root, p))) found.add(p);
+function outdatedLines(root, text) {
+  return text.split('\n').flatMap((line, i) => {
+    const gone = [...line.matchAll(/`((?:Assets|Packages|ProjectSettings)\/[^`<>*?{}|"]{1,200}?)(?::\d+)?`/g)].some(([, p]) => {
+      const parts = p.split('/');
+      if (parts.some(s => /^\.+$/.test(s))) return false; // `..` leads out of the project, `...` stands for something.
+      if (parts[0] === 'Packages' && !fs.existsSync(path.join(root, ...parts.slice(0, 2)))) return false; // From the registry: not in this folder.
+      return !fs.existsSync(path.join(root, p));
+    });
+    return gone ? [i + 1] : [];
+  });
+}
+
+/**
+ * The map file a project names, if it is an ordinary Markdown file inside the project.
+ * @param {string} root The Unity project root.
+ * @param {*} map The setting `map` as written in the file.
+ * @returns {string|null} The absolute path, or `null` when the value is no such file or reads like a sentence.
+ */
+function mapFile(root, map) {
+  if (typeof map !== 'string' || !/^[^\n\r]{1,150}\.md$/i.test(map) || /[.:;,!?]\s/.test(map)) return null;
+  try {
+    const file = fs.realpathSync(path.join(root, map.replace(/\\/g, '/')));
+    const inside = path.relative(fs.realpathSync(root), file);
+    return !inside.startsWith('..') && !path.isAbsolute(inside) && fs.statSync(file).isFile() ? file : null;
+  } catch {
+    return null; // Missing or unreadable.
   }
-  return [...found];
 }
 
 /**
@@ -55,22 +76,18 @@ function missingPaths(root, text) {
  */
 function mapHint(root, plugin) {
   const guide = path.join(plugin, 'knowledge', 'project-guide');
-  let map;
-  try { map = JSON.parse(fs.readFileSync(configFile(root), 'utf8').replace(/^\uFEFF/, ''))?.map; } catch { /* No or invalid settings: no map. */ }
-  if (typeof map !== 'string' || !/^[\w .()+@&/-]{1,150}$/.test(map) || path.isAbsolute(map) || map.split('/').includes('..')) {
-    if (map !== undefined) return ` The entry map in ${path.basename(configFile(root))} is not a path inside the project: tell the user.`;
+  const map = projectSetting(root, 'map');
+  if (map === undefined) {
     if (!isLarge(root)) return '';
     return ` This project is large and names no project map. Work in it as ${path.join(guide, 'INDEX.md')} describes; at the first task in which you had to ` +
       `find your way, suggest a map in one line, and write it (${path.join(guide, 'project-map.md')}) and set map in ${CONFIG_FILE} only after the user says yes.`;
   }
-  let text;
-  try { text = fs.readFileSync(path.join(root, map), 'utf8'); } catch {
-    return ` The project map ${map} named in ${path.basename(configFile(root))} cannot be read: tell the user.`;
-  }
-  const missing = missingPaths(root, text);
-  return ` Project map: ${map}. Read it before you search for code or decide where new code goes, and correct it in the same change when an owner, a place or an ` +
+  const file = mapFile(root, map);
+  if (!file) return ` The entry map in ${path.basename(configFile(root))} names no Markdown file inside the project: tell the user.`;
+  const lines = outdatedLines(root, fs.readFileSync(file, 'utf8'));
+  return ` Project map: ${file}. Read it before you search for code or decide where new code goes, and correct it in the same change when an owner, a place or an ` +
     `interface changes (${path.join(guide, 'project-map.md')}); how to work in existing code: ${path.join(guide, 'INDEX.md')}.` +
-    (missing.length ? ` These paths in the map no longer exist: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ` and ${missing.length - 5} more` : ''}. Correct them when you know the new place.` : '');
+    (lines.length ? ` The map names paths that no longer exist in line ${lines.slice(0, 10).join(', ')}${lines.length > 10 ? ` and ${lines.length - 10} more` : ''}: correct them when you know the new place.` : '');
 }
 
 module.exports = { LARGE, mapHint };

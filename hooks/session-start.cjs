@@ -43,8 +43,8 @@ process.stdin.on('end', () => {
     `Logic needed twice or clearly general becomes a shared helper as ${reuse} describes.`;
   text += ` ${projectProfile(root, plugin)}`;
   text += mapHint(root, plugin) + oldNamesHint(root);
-  const promotion = readPromotion(cwd);
-  if (promotion.enabled) text += ` ${promotionHint(cwd)}`;
+  const promotion = readPromotion(root);
+  if (promotion.enabled) text += ` ${promotionHint(root)}`;
   if (promotion.enabled && promotion.package) text += ` ${packageStatus(root, promotion)}`;
   say(text);
 });

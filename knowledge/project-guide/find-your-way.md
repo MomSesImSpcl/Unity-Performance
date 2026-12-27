@@ -38,7 +38,7 @@ Search for the exact name once you know it; before that, for words of the featur
 
 ```text
 rg --files Assets Packages -g '*.asmdef' -g '*.asmref'
-rg -n 'guid: <guid of the script>' Assets -g '*.prefab' -g '*.unity' -g '*.asset'
+rg -l '<guid of the script>' Assets Packages ProjectSettings
 ```
 
 ## What kind of project is it
@@ -54,7 +54,7 @@ Tell it from installed packages together with code that really uses them; an ins
 | packages, several repositories, mods | which copy can be edited, which version is pinned, [who uses it outside the repository](change-safely.md#old-clients-mods-other-repositories-users-outside-the-project) |
 | Addressables, additive or streamed scenes | who loads and releases, what happens on unload and re-entry |
 
-Folder, namespace, assembly, package and repository are five different things and need not match. A namespace or a folder named `Editor` does not prove what is compiled where: the `.asmdef` files do.
+Folder, namespace, assembly, package and repository are five different things and need not match. Below an `.asmdef`, that file's platforms decide what is compiled where, not a folder named `Editor`; without one, Unity's special folders (`Editor`, `Plugins`) decide. A namespace decides nothing.
 
 ## How much to read
 

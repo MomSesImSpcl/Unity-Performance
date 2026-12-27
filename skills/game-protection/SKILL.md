@@ -14,7 +14,7 @@ Run `node "<folder of this file>/../../optional/game-protection/settings.cjs" "<
 - **The task is not about protection:** apply the printed rules that fit it, and nothing else from here. If no switch is on, stop reading and do the task without this skill.
 - **The user asks about protection:** go on below, also when no switch is on.
 
-If the command fails (no `node`, a missing file, a wrong folder), say so, and read `protection` in `unity-handbook.json` and the matching sections of [the switches](../../optional/game-protection/switches.md) yourself. A failed command never means that no switch is on.
+If the command fails (no `node`, a missing file, a wrong folder), say so, and read `protection` in `unity-handbook.json` (in an older project `unity-perf.json`, if only that exists) and the matching sections of [the switches](../../optional/game-protection/switches.md) yourself. A failed command never means that no switch is on.
 
 ## 2. Switch methods on or off
 

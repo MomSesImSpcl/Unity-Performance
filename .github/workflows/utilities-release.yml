@@ -2,8 +2,8 @@
 # Keeps one open release pull request that collects merged changes to the package since its last release, from their
 # Conventional Commits titles (feat:, fix:, feat!:). Merging it bumps package.json, updates CHANGELOG.md,
 # tags utilities-vX.Y.Z and publishes the GitHub release.
-# Pull requests and pushes made with GITHUB_TOKEN start no workflows, so the release PR's test check is
-# started by hand: gh workflow run utilities-tests.yml --ref <release PR branch>.
+# Pull requests and pushes made with GITHUB_TOKEN start no workflows, so the release PR's checks are started by hand:
+# gh workflow run utilities-tests.yml --ref <release PR branch>, and the same with validate.yml.
 name: Utilities release
 
 on:

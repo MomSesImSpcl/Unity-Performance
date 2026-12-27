@@ -13,7 +13,7 @@ Name it in `unity-handbook.json` in the project root, with its path from there (
 { "map": "Docs/project-map.md" }
 ```
 
-From then on every session, also after a long conversation was shortened, starts with the path of the map and with the paths in it that no longer exist (Claude Code; elsewhere name the map in the project's `AGENTS.md`).
+From then on every session, also after a long conversation was shortened, starts with the path of the map and with the lines in it whose paths no longer exist (Claude Code; elsewhere name the map in the project's `AGENTS.md`).
 
 ## Document the structure of a game: what goes in the map and what does not
 

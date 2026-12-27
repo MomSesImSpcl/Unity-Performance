@@ -63,7 +63,7 @@ and a warning when the project is on a Unity version the rules do not target.
 - **Work in an existing project.** `knowledge/project-guide/` covers how to find your way,
   what a change can break (also prefabs, saves, other programs), old code, a project map and
   handing work over. A project that names its map gets it at every session start, with the
-  paths in it that no longer exist (see [Project settings](#project-settings-optional)).
+  lines whose paths no longer exist (see [Project settings](#project-settings-optional)).
 - **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
   checklist, choosing netcode, script templates) opens only when asked for.
 - **Package catalog and project overrides.** `knowledge/packages/` lists every
@@ -339,7 +339,7 @@ the project map and package-first development:
 
 - `map`: the path of the [project map](knowledge/project-guide/project-map.md), one page that says
   where each feature is and who owns its state. The session-start hook names it, also after a long
-  conversation was shortened, together with paths in it that no longer exist. Without a map it adds
+  conversation was shortened, together with the lines whose paths no longer exist. Without a map it adds
   nothing, except in a project with 500 scripts or more: there Claude suggests one.
 - `promotion.mode` (default `disabled`): where new project-agnostic code goes
   (no types from the project's own assemblies, no project rules). With any other

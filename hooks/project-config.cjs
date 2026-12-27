@@ -11,8 +11,18 @@ const CONFIG_FILE = 'unity-handbook.json';
 const OLD_CONFIG_FILE = 'unity-perf.json';
 
 /**
+ * The Unity project a session works in, which may have started in a subfolder or one folder above it.
+ * @param {string|undefined} cwd The session's folder; `process.cwd()` when empty.
+ * @returns {string} The project root, or the session's folder when there is no Unity project or no index bundle.
+ */
+function projectRoot(cwd) {
+  const start = cwd || process.cwd();
+  try { return require('../dist/helper-index.cjs').findUnityRoot(start) ?? start; } catch { return start; }
+}
+
+/**
  * The settings file of a project: {@link CONFIG_FILE}, or {@link OLD_CONFIG_FILE} when only that one exists.
- * @param {string} root The project folder.
+ * @param {string} root The project root.
  * @returns {string} The absolute path; it names {@link CONFIG_FILE} when neither file exists.
  */
 function configFile(root) {
@@ -74,21 +84,21 @@ function userPromotion(env = process.env) {
 }
 
 /**
- * The promotion object of the project's unity-handbook.json, or {} when the file is missing or invalid.
- * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
- * @returns {object} The `promotion` object as written in the file, not validated, or `{}`.
+ * One setting of a project as written in its settings file, not validated.
+ * @param {string|undefined} cwd The session's folder; `process.cwd()` when empty.
+ * @param {string} key The name of the setting.
+ * @returns {*} The value, or undefined when it, the file or valid JSON is missing.
  */
-function projectPromotion(cwd) {
+function projectSetting(cwd, key) {
   try {
-    const p = JSON.parse(fs.readFileSync(configFile(cwd || process.cwd()), 'utf8'))?.promotion;
-    return p && typeof p === 'object' ? p : {};
+    return JSON.parse(fs.readFileSync(configFile(projectRoot(cwd)), 'utf8').replace(/^\uFEFF/, ''))?.[key];
   } catch {
-    return {}; // No file or invalid JSON: the user's defaults apply.
+    return undefined; // No file or invalid JSON: the defaults apply.
   }
 }
 
 /**
- * Returns the settings for the project at cwd: each field the project sets wins over the user's default.
+ * Returns the settings for the project a session works in: each field the project sets wins over the user's default.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @param {Object<string, string|undefined>} [env] The environment holding the user's plugin options; `process.env`
  * by default.
@@ -96,13 +106,14 @@ function projectPromotion(cwd) {
  */
 function readPromotion(cwd, env = process.env) {
   const user = userPromotion(env);
-  const project = projectPromotion(cwd);
+  const project = projectSetting(cwd, 'promotion') || {};
   /**
-   * Trims a value from unity-handbook.json.
+   * Trims a name from unity-handbook.json. The file may come from someone else's repository and the name reaches the
+   * agent, so a value with spaces, which could be a sentence, does not count.
    * @param {*} v The value.
-   * @returns {string|undefined} The trimmed string, or undefined when `v` is not a string.
+   * @returns {string|undefined} The trimmed name, or undefined when `v` is no name or address.
    */
-  const str = (v) => (typeof v === 'string' ? v.trim() : undefined);
+  const str = (v) => (typeof v === 'string' && /^[\w.:/@~-]{0,150}$/.test(v.trim()) ? v.trim() : undefined);
   const mode = toMode(project.mode, project.enabled) ?? user.mode ?? 'disabled';
   return { mode, enabled: mode !== 'disabled', package: str(project.package) ?? user.package ?? '', repo: str(project.repo) ?? user.repo ?? '' };
 }
@@ -141,10 +152,10 @@ function promotionHint(cwd) {
  * @returns {string} The sentence with a leading space, or `''` when no old name is left.
  */
 function oldNamesHint(root) {
-  const old = [[OLD_CONFIG_FILE, CONFIG_FILE], ['.unity-perf', '.unity-handbook']].filter(([name]) => fs.existsSync(path.join(root, name)));
-  if (!old.length) return '';
-  return ` This project still has ${old.map(([name, current]) => `${name} (now ${current})`).join(' and ')}: the old name counts only while the new one is missing, ` +
-    'so never create the new one beside it. Suggest renaming in one line; do it after a yes.';
+  return [[OLD_CONFIG_FILE, CONFIG_FILE], ['.unity-perf', '.unity-handbook']].filter(([name]) => fs.existsSync(path.join(root, name))).map(([name, current]) =>
+    fs.existsSync(path.join(root, current))
+      ? ` This project has ${current} and the old ${name}, which no longer counts: suggest in one line to compare both and delete the old one; do it after a yes.`
+      : ` This project still has ${name} (now ${current}), which counts only while the new one is missing, so never create the new one beside it: suggest renaming it in one line; do it after a yes.`).join('');
 }
 
-module.exports = { CONFIG_FILE, configFile, oldNamesHint, MODES, readPromotion, promotionHint };
+module.exports = { CONFIG_FILE, projectRoot, configFile, projectSetting, oldNamesHint, MODES, readPromotion, promotionHint };

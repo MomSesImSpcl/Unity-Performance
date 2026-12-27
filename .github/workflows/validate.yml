@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # For branches whose pushes start no workflow, such as the release pull request of the Utilities package.
+  workflow_dispatch:
 jobs:
   validate:
     runs-on: ubuntu-latest
