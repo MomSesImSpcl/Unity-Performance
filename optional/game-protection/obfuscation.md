@@ -2,7 +2,7 @@
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Obfuscation makes shipped code harder to read. It does not remove the code, hides nothing that must run, and protects no asset. Products: [protection products](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md).
+Obfuscation makes shipped code harder to read. It does not remove the code, hides nothing that must run, and protects no asset. Tools: [protection tools](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md).
 
 ## Decide
 

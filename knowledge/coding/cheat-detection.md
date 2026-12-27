@@ -1,6 +1,6 @@
 # Cheat detection, anti-cheat products and bans
 
-Read this only when somebody asks for it: cheat detection, suspicious players, statistics on aim or progress, reports, bans, appeals, Easy Anti-Cheat, BattlEye, VAC, Play Integrity, App Attest, protected ("obscured") values against memory editors, speed hack and wall hack detectors. What the server refuses anyway stands in [requests from players](player-requests.md), and that comes first: whatever the server decides itself needs no detection.
+Read this only when somebody asks for it: cheat detection, suspicious players, statistics on aim or progress, reports, bans, appeals, Easy Anti-Cheat, VAC, Play Integrity, App Attest, protected ("obscured") values against memory editors, speed hack and wall hack detectors. What the server refuses anyway stands in [requests from players](player-requests.md), and that comes first: whatever the server decides itself needs no detection.
 
 **Kind of project.** Competitive multiplayer and shared economies. Not for offline games and co-op among friends. Collecting data about players, a product on their machine and every penalty are decisions of the owner of the project: propose them with the reasons, do not build them in unasked.
 
@@ -53,7 +53,7 @@ They make changes on the player's machine harder and replace none of the server'
 | --- | --- | --- |
 | platform bans | VAC and game bans on Steam | only for multiplayer; a ban is public and also affects the owner of a shared library |
 | proof of app and device | Play Integrity, App Attest | the server judges it; old, rooted and unsupported devices exist, so plan the answer "unknown" |
-| program on the PC | Easy Anti-Cheat, BattlEye | some use a kernel driver; which platforms, Linux and Steam Deck are supported and how they are switched on; what is collected; [in a Unity build](#easy-anti-cheat-in-a-unity-build) |
+| program on the PC | Easy Anti-Cheat | some use a kernel driver; which platforms, Linux and Steam Deck are supported and how they are switched on; what is collected; [in a Unity build](#easy-anti-cheat-in-a-unity-build) |
 | toolkit inside the game | protected values, protected saves and detectors, bought or written yourself | slows down memory editors and edited saves, also in an offline game whose owner wants that; [its limits](#protected-values-and-detectors-inside-the-game) |
 
 Ask the vendor, and test in your own build: all target platforms and architectures, IL2CPP or CoreCLR, start time and frame time, behaviour when the service is down, mods and overlays, development and test builds, what players are told, costs, how to leave again. Statements about how much a product catches are advertising until measured in your game.
