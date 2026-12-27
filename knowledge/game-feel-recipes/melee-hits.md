@@ -38,7 +38,7 @@ No camera effect: it is kept for heavy hits. Miss: swing sound and recovery, not
 | stop | 0 | none | 0.06 s | 0.1 s |
 | sparks, dust at the feet | 0 | few | 10 | 16 and a ring |
 | vibration | 0 | 0.4 for 0.08 s | 0.8 for 0.16 s | 1 for 0.2 s |
-| camera kick in the direction of the blow | 0 | none | 0.2 | 0.4 |
+| camera kick in the direction of the blow | 0 | none | 0.5°, in 2D 0.1 m | 1°, in 2D 0.2 m |
 | recovery of the attacker | 0 | 0.25 s | 0.35 s | 0.5 s |
 
 **Build**: something moves in the frame of the press (shoulder, weapon back). Stagger, slide and recovery are rules: if the game has no such rule, the target only jolts by 10 to 25 % and comes back; offer the rest. The stop asks the owner of `Time.timeScale`, it does not set it: [hit stop](../game-feel/hit-stop-time.md#timetimescale-one-owner-never-save-set-and-restore). Screen part: [heavy hit](../post-processing-recipes/speed-impact.md).

@@ -51,7 +51,7 @@ Everything that hits from a distance. Aiming: [aim](../game-feel/aim-selection.m
 | Part | Start | Calm | Standard | Strong |
 | --- | --- | --- | --- | --- |
 | **cast pose** and gathering light | press | 0.05 s | 0.1 s | 0.25 s, heavy spells |
-| **launch**: burst at the hand, sound, recoil of the arm | release | sound | small burst | burst, light, kick 0.2 |
+| **launch**: burst at the hand, sound, recoil of the arm | release | sound | small burst | burst, light, camera kick 0.5° |
 | **core and tail**, direction readable in a still picture | flight | core, short tail | tail 0.3 s | tail 0.5 s, light |
 | flight sound, bound to the object | flight | none | quiet | clear, rises when it comes near |
 | **impact**: sound and burst along the surface | contact | small | burst, target reacts | burst, ring; heavy spells 0.06 s stop |
