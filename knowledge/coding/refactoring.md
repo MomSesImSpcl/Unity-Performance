@@ -1,6 +1,6 @@
 # Refactoring: split a large class, untangle references, clean up existing code
 
-The core lens: cohesion looks at *reasons to change*, coupling looks at *blast radius* — the number of files one requirement change forces you to touch is a direct measurement of coupling. What a new class or system should look like: [new class](new-class.md), [systems](systems.md).
+The core lens: cohesion looks at *reasons to change*, coupling looks at *blast radius* — the number of files one requirement change forces you to touch is a direct measurement of coupling. What a new class or system should look like: [new class](new-class.md), [systems](systems.md). Finding everything a change affects, and handing over a half-finished one: the project's own guide for that, if it has one (for example the plugin Unity-Project-Architecture).
 
 ## Signs that a class does too much
 
@@ -41,7 +41,7 @@ They are signs, not proof of a problem.
 
 ## Habits
 
-- **Clean up incrementally, every day, and budget time for it.** Stop at production standard: refactor when it helps someone, not for its own sake.
+- **Clean up incrementally, every day, and budget time for it**, in the code the current task touches. Name an unrelated problem in one line instead of fixing it on the side, unless the cleanup is the task. Stop at production standard: refactor when it helps someone, not for its own sake.
 - **Plan, then adapt.** Expect to prune and rewrite as requirements change.
 - **Consistency over preference:** treat similar things the same way (naming, folders, resources); one style guide the whole team follows, so the project reads as if one author wrote it.
 

@@ -6,7 +6,7 @@ Read this page before you write a helper, extension method, utility class or oth
 
 - **[HARD RULE] Search before you write**: before writing a helper, search for one that already does it, in this order: the project's own code, the installed packages (including a configured shared helper package), then the engine and BCL API (`Mathf`, `Vector3`, `UnityEngine.Pool`, `System.Linq` off hot paths). If the helper search tool is available, use it first: search with `find_helper`, confirm a match with LSP hover where a C# language server runs, then read the file; without the tool (Codex, or the server not running), run `node <plugin>/dist/helper-index.cjs find "<query>"` in a shell, else grep `Assets/`, `Packages/` and `Library/PackageCache/`. A second copy of existing logic is rejected in review; extend or fix the existing one instead.
 - **Use what Unity already has**; examples from Unity's C# style guide: Hexagonal Tilemap, `UnityEngine.Pool`. The best code is no code.
-- **DRY means one copy of the logic, not never repeated text.** Two copy-pasted methods that differ only in which particle system and clip they use (`PlayExplosionA`, `PlayExplosionB`) become one method that takes both as arguments.
+- **DRY means one copy of the logic, not never repeated text.** Two copy-pasted methods that differ only in which particle system and clip they use (`PlayExplosionA`, `PlayExplosionB`) become one method that takes both as arguments. Similar code can stand for different rules: merge it only if a change to one must always change the other. A shop price and a repair price that share a formula today stay two methods. A shared method that keeps gaining parameters and branches for single callers was the wrong merge: split it again.
 
 ## Where shared code goes
 
