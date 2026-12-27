@@ -11,6 +11,8 @@ Measurements behind the rules, for doubts about a rule. You do not need them to 
 - A plain ScrollRect holding every item pays about 2-3 µs per item in every frame it scrolls, with no rebuild at all, plus a slow open: 1,000 two-graphic cells cost 1.8 ms per frame and 0.18 s to create, 10,000 cost 29 ms and 1.2 s (6000.7.1f1 IL2CPP player, i7-5930K; slower on CoreCLR).
 - Fixed-height rows, hand recycler: It allocates nothing, rebuilds no layout and cost 0.04 ms per frame at 1,000 items and 0.19 ms at 10,000 in the same player.
 - LoopScrollRect 1.1.6: Its frame time is within noise of the hand recycler, but it allocates 116 B per frame (379 B on CoreCLR) and rebuilds its layout as rows cross the edge (0.8 times per frame in the test).
+- Elements per row: a crafting window with 400 recipes and recycled rows, one inventory change per frame, main thread, median of 5 runs, IL2CPP Master / CoreCLR (6000.7.1f1, i7-5930K). Three labels and a marker graphic per row: 81.7 / 85.5 µs. Without the marker: 77.1 / 66.6. Two labels instead of three: 75.7 / 60.9. Both: 70.1 / 54.0. While scrolling 24 px per frame: 141 / 168 µs against 113 / 121 µs with both. The CoreCLR runs spread by up to 20 %.
+- The same window, the check "can this be crafted" for every visible row: reading the ingredients as `List<T>` instead of `IReadOnlyList<T>` took 70.0 instead of 81.7 µs per frame on IL2CPP Master; on CoreCLR the difference was within the spread.
 
 ## uGUI: masks, shadows, blur and particles
 
