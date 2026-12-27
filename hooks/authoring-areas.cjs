@@ -78,8 +78,7 @@ const AREAS = [
  * @type {{name: string, file: string, code: RegExp}[]}
  */
 const FEEL = [
-  { name: 'time scale', file: 'hit-stop-time', code: /\bTime\.timeScale\s*=[^=]/ },
-  { name: 'attacks and hits', file: 'combat', code: /TakeDamage|ApplyDamage|DealDamage|Knockback|Parry|Hitbox|Hurtbox|\bAttack\w*\(/ },
+  { name: 'hits and time scale', file: 'combat', code: /\bTime\.timeScale\s*=[^=]|TakeDamage|ApplyDamage|DealDamage|Knockback|Parry|Hitbox|Hurtbox|\bAttack\w*\(/ },
   { name: 'jumping and landing', file: 'jump', code: /Jump|Coyote|\bOnLand/ },
   { name: 'camera', file: 'camera', code: /\bCinemachine[A-Z]\w+|\.(?:fieldOfView|orthographicSize)\s*[-+*]?=[^=]/ },
   { name: 'interface', file: 'interface', code: /\bI(?:Pointer|Drag|BeginDrag|EndDrag|Drop|Submit)\w*Handler\b|\b(?:ClickEvent|PointerDownEvent|onClick)\b/ },

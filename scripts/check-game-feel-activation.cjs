@@ -33,7 +33,7 @@ const FEATURES = [
   ['Create a damage overlay.', 'damage overlay vignette screen edge', /defend-damage|visual-feedback|game-feel\//, 'post-processing-recipes/'],
   ['Create ambient rain.', 'rain particles ambient sound weather', /game-feel\/environment/, 'particle-recipes/rain'],
   ['Create a particle effect entirely through C#.', 'ParticleSystem from C# burst when something is hit', /game-feel\/visual-feedback|game-feel-recipes\//, 'particle-'],
-  ['Make an existing attack feel heavier.', 'attack heavier weight hit stop anticipation', /melee-hits|game-feel\/(combat|hit-stop-time)/, ''],
+  ['Make an existing attack feel heavier.', 'attack heavier weight hit stop anticipation', /melee-hits|game-feel\/combat/, ''],
 ];
 
 /** Requests that stay free of game feel pages. */
@@ -51,7 +51,7 @@ const INTERNAL = [
 const CODE = [
   ['Assets/Fx/Editor/BuildFx.cs', 'static class B { static void Make() { new GameObject("Fx").AddComponent<ParticleSystem>(); } }', 'visual-feedback'],
   ['Assets/Player/Motor.cs', 'class Motor { CharacterController c; void Jump() {} }', 'jump'],
-  ['Assets/Combat/Stop.cs', 'class Stop { void Go() { Time.timeScale = 0.05f; } }', 'hit-stop-time'],
+  ['Assets/Combat/Stop.cs', 'class Stop { void Go() { Time.timeScale = 0.05f; } }', 'combat'],
   ['Assets/Ui/Slot.cs', 'class Slot : MonoBehaviour, IBeginDragHandler, IDropHandler {}', 'interface'],
   ['Assets/Combat/Sword.cs', 'class Sword { void Hit(Enemy e) { e.TakeDamage(5); } }', 'combat'],
   ['Assets/Data/Store.cs', 'class Store { public byte[] Write(Item i) => null; }', ''],
@@ -109,7 +109,7 @@ async function main() {
       const named = edit(`${id}-${i}`, file, code);
       check(page ? named.includes(page) : !named.length, `.cs hook ${file}: wanted ${page || 'silence'}, got ${named.join(', ') || 'silence'}`);
     });
-    const all = 'class A { AudioSource s; ParticleSystem p; void Attack() { Time.timeScale = 0f; } }';
+    const all = 'class A { AudioSource s; ParticleSystem p; Animator a; void Attack() { a.SetTrigger(1); } }';
     const seen = [edit(`${id}-long`, 'Assets/A.cs', all), edit(`${id}-long`, 'Assets/A.cs', all), edit(`${id}-long`, 'Assets/A.cs', all)];
     check(seen[0].length === 2 && seen[1].length === 2 && !seen[2].length, `.cs hook: pages per edit ${seen.map(s => s.join('+') || 'none').join(' | ')}, wanted two, two others, none`);
   } finally {
