@@ -1,4 +1,5 @@
 // The Unity asset types that point to a content or editor-workflow area's topics, for asset-route.cjs (PostToolUse),
+// the game feel pages for player-facing code, for cs-review.cjs (PostToolUse),
 // and the package catalog hint, for prompt-route.cjs (UserPromptSubmit).
 // Each area is announced at most once per session (marker file in the system temp folder) to save context.
 // A file name alone is an authoring topic; a path with a folder (rendering-engine/x.md) is relative to knowledge/.
@@ -23,7 +24,7 @@ const { OVERRIDES_FILE, readOverrides, describe } = require('./package-overrides
 const AREAS = [
   { name: 'animation import and rigs', files: ['animation-import-rigs.md'],
     ext: ['.fbx'] },
-  { name: 'Animator and Animation window', files: ['animation-animator-setup.md'],
+  { name: 'Animator and Animation window', files: ['animation-animator-setup.md', 'game-feel/animation-motion.md'],
     ext: ['.anim', '.controller', '.overridecontroller', '.mask'] },
   { name: 'Animation Rigging and Timeline', files: ['animation-rigging-timeline.md'], packages: ['com.unity.animation.rigging', 'com.unity.timeline'],
     ext: ['.playable', '.signal'] },
@@ -40,13 +41,13 @@ const AREAS = [
   { name: 'camera stacking and captures', files: ['cameras-stacking-capture.md'],
     ext: ['.rendertexture'] },
   { name: 'creating visual effects (pick pages from the indexes)', packages: ['com.unity.visualeffectgraph'],
-    files: ['vfx-authoring.md', 'particle-recipes/INDEX.md', 'particle-techniques/INDEX.md', 'particle-authoring/INDEX.md'],
+    files: ['vfx-authoring.md', 'particle-recipes/INDEX.md', 'particle-techniques/INDEX.md', 'particle-authoring/INDEX.md', 'game-feel/visual-feedback.md'],
     ext: ['.vfx', '.vfxoperator', '.vfxblock'] },
   { name: '2D art pipeline', files: ['2d/2d-art-pipeline.md'], packages: ['com.unity.2d.sprite', 'com.unity.2d.psdimporter', 'com.unity.2d.aseprite'],
     ext: ['.spriteatlas', '.spriteatlasv2', '.psb', '.aseprite', '.ase'] },
   { name: 'terrain', files: ['level-terrain.md'], packages: ['com.unity.terrain-tools'],
     ext: ['.terrainlayer', '.brush'] },
-  { name: 'Input System', files: ['input-system.md'], packages: ['com.unity.inputsystem'],
+  { name: 'Input System', files: ['input-system.md', 'game-feel/input-response.md'], packages: ['com.unity.inputsystem'],
     ext: ['.inputactions'] },
   { name: 'asset pipeline and prefabs', files: ['asset-pipeline-prefabs.md'],
     ext: ['.preset'] },
@@ -54,9 +55,9 @@ const AREAS = [
     ext: ['.spriteatlas', '.spriteatlasv2'] },
   { name: 'rigidbodies and colliders', files: ['coding/physics.md', 'coding/colliders.md', 'coding/physics-settings.md'],
     ext: ['.physicmaterial', '.physicsmaterial2d'] },
-  { name: 'audio', files: ['audio/audio.md', 'audio/audio-profiler-memory.md'],
+  { name: 'audio', files: ['audio/audio.md', 'audio/audio-profiler-memory.md', 'game-feel/sound.md'],
     ext: ['.wav', '.ogg', '.mp3', '.aif', '.aiff', '.mixer'] },
-  { name: 'UI Toolkit', files: ['coding/ui-toolkit.md', 'coding/ui-toolkit-styling.md', 'coding/ui-toolkit-rendering.md'], packages: ['com.unity.modules.uielements'],
+  { name: 'UI Toolkit', files: ['coding/ui-toolkit.md', 'coding/ui-toolkit-styling.md', 'coding/ui-toolkit-rendering.md', 'game-feel/interface.md'], packages: ['com.unity.modules.uielements'],
     ext: ['.uxml', '.uss', '.tss'] },
   { name: 'VFX data assets and Custom HLSL', files: ['vfx/vfx-data-assets-hlsl.md'],
     ext: ['.pcache', '.vf'] },
@@ -71,6 +72,43 @@ const AREAS = [
   { name: 'code formatting', files: ['coding/project-conventions.md'],
     ext: ['.editorconfig'] },
 ];
+
+/**
+ * Player-facing code that a .cs edit can show, with the game feel page for it, for cs-review.cjs. The first match counts most.
+ * @type {{name: string, file: string, code: RegExp}[]}
+ */
+const FEEL = [
+  { name: 'time scale', file: 'hit-stop-time', code: /\bTime\.timeScale\s*=[^=]/ },
+  { name: 'attacks and hits', file: 'combat', code: /TakeDamage|ApplyDamage|DealDamage|Knockback|Parry|Hitbox|Hurtbox|\bAttack\w*\(/ },
+  { name: 'jumping and landing', file: 'jump', code: /Jump|Coyote|\bOnLand/ },
+  { name: 'camera', file: 'camera', code: /\bCinemachine[A-Z]\w+|\.(?:fieldOfView|orthographicSize)\s*[-+*]?=[^=]/ },
+  { name: 'interface', file: 'interface', code: /\bI(?:Pointer|Drag|BeginDrag|EndDrag|Drop|Submit)\w*Handler\b|\b(?:ClickEvent|PointerDownEvent|onClick)\b/ },
+  { name: 'rewards and progress', file: 'rewards', code: /LevelUp|Achievement|Reward|LootDrop/ },
+  { name: 'movement', file: 'movement', code: /\b(?:CharacterController|linearVelocity\w*|AddForce\w*)\b/ },
+  { name: 'input', file: 'input-response', code: /\bInputAction\w*|\bInput\.Get|\bWasPressedThisFrame\b/ },
+  { name: 'effects', file: 'visual-feedback', code: /\b(?:ParticleSystem|VisualEffect|TrailRenderer)\b/ },
+  { name: 'vibration', file: 'haptics', code: /\b(?:SetMotorSpeeds|SendHapticImpulse|HapticImpulse\w*)\b|\bHandheld\.Vibrate/ },
+  { name: 'sound', file: 'sound', code: /\b(?:AudioSource|PlayOneShot|AudioResource)\b/ },
+  { name: 'character animation', file: 'animation-motion', code: /\.(?:SetTrigger|CrossFade\w*)\(/ },
+];
+
+/**
+ * One line that names the game feel pages for what a .cs file does, each page once per session and two per edit, so a later edit
+ * can still bring a new page. Reads the edited file and marks the pages through {@link unannounced}.
+ * @param {string} file The absolute path of the edited .cs file.
+ * @param {string|undefined} sessionId The hook's `session_id`.
+ * @param {string} root The plugin root.
+ * @returns {string} The line, starting with a space, or `''` for tests, internal code and pages named before.
+ */
+function feelHint(file, sessionId, root) {
+  if (/[\\/]Tests?[\\/]/.test(file)) return '';
+  let code;
+  try { code = fs.readFileSync(file, 'utf8'); } catch { return ''; } // Moved or deleted since the edit.
+  const fresh = unannounced(FEEL.filter(f => f.code.test(code)).map(f => ({ ...f, name: `game feel: ${f.name}` })), sessionId, 2);
+  if (!fresh.length) return '';
+  return ` The player notices this code (${fresh.map(f => f.name.slice(11)).join(', ')}): unless you read them for this task, check it against ` +
+    `${fresh.map(f => topicPath(root, `game-feel/${f.file}.md`)).join(' and ')}. Unasked, only the basic response belongs in it; adding nothing can be right.`;
+}
 
 /**
  * Resolves an area file to its path: a bare name is an authoring topic, a path with a folder is relative to knowledge/.
@@ -89,15 +127,16 @@ function topicPath(root, file) {
  * @template {{name: string}} T
  * @param {T[]} areas The areas that matched; only their `name` is read.
  * @param {string|undefined} sessionId The hook's `session_id`.
+ * @param {number} [limit] At most this many areas; the others stay unmarked for a later call.
  * @returns {T[]} The areas from `areas` not announced before in this session.
  */
-function unannounced(areas, sessionId) {
+function unannounced(areas, sessionId, limit = Infinity) {
   const session = String(sessionId ?? '').replace(/[^\w-]/g, '');
-  if (!session) return areas;
+  if (!session) return areas.slice(0, limit);
   const marker = path.join(os.tmpdir(), `unity-perf-authoring-${session}`);
   let seen = [];
   try { seen = fs.readFileSync(marker, 'utf8').split('\n'); } catch { /* First announcement this session. */ }
-  const fresh = areas.filter(a => !seen.includes(a.name));
+  const fresh = areas.filter(a => !seen.includes(a.name)).slice(0, limit);
   if (fresh.length) {
     try { fs.writeFileSync(marker, [...seen, ...fresh.map(a => a.name)].filter(Boolean).join('\n')); } catch { /* Still announce. */ }
   }
@@ -157,4 +196,4 @@ function featureHint(prompt, sessionId, root, cwd) {
     (own.length ? ` The project's own choices (${OVERRIDES_FILE}) win: ${own.map(describe).join('; ')}.` : '');
 }
 
-module.exports = { AREAS, unannounced, message, topicPath, featureHint };
+module.exports = { AREAS, FEEL, unannounced, message, topicPath, featureHint, feelHint };

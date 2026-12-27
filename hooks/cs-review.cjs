@@ -1,6 +1,7 @@
 // PostToolUse hook: after a .cs file is written or edited, tell Claude to check it against the core write rules.
 // The pages in knowledge/coding carry the hot-code rules; profiling and reviews stay on request.
 // Skill triggering by description alone loads code-standards on too few C# tasks (see evals/).
+// Code that the player notices also gets the game feel page for it, once per page and session.
 // The full instructions go out once per session; later .cs edits get a one-line reminder to save context.
 // When the project has a helper index (built by the find_helper server), the edit also updates it and names
 // likely duplicates of the methods it added.
@@ -9,6 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { promotionHint } = require('./project-config.cjs');
+const { feelHint } = require('./authoring-areas.cjs');
 /** The raw hook input, collected from stdin until it ends. */
 let input = '';
 process.stdin.on('data', (chunk) => { input += chunk; });
@@ -41,7 +43,7 @@ process.stdin.on('end', async () => {
       `Search for an existing helper before writing one (find_helper, else grep); shared logic goes where ${reuse} describes. ` +
       (promotion && `${promotion} `) + 'Skip all of this if you already did it for these changes.'
     : `C# file changed: ${filePath}. Same check as earlier this session against ${core}; skip if already done.`;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + duplicates } }));
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + feelHint(path.resolve(data.cwd ?? '', filePath), data.session_id, root) + duplicates } }));
 });
 
 /**
