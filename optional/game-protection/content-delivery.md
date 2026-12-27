@@ -46,7 +46,7 @@ Remote delivery is worth it for protection when content must appear at a date or
 - **Patches:** encrypt with a new random value per build and every byte changes, so the store sends the whole file again. Encrypt only files that really changed.
 - Order: compress, then encrypt. Encrypted data does not compress.
 - `AssetBundle.LoadFromStream` can read through your own decrypting stream. The stream must allow seeking.
-- FMOD can load encrypted banks with a key set in its settings. The key is in the game.
+- Audio middleware can offer encrypted sound banks with a key in its settings. The key is in the game.
 - Keys per player from a server: store them with Android Keystore, the Apple keychain or Windows DPAPI. These protect against other programs and users, not against the player.
 
 **Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md)):

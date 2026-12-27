@@ -1,50 +1,29 @@
 # Obfuscation and hardening products
 Read 2026-12-25. Source IDs: see ../sources.md.
 
-One block per product. A field that is not listed was not stated on the pages read. Independent evidence: none found for any product below (one web search on obfuscation studies; none evaluates a named product). Removal steps: none of the pages read describes them.
+One block per product or kind of product. Paid products are left unnamed on purpose; O-F02, O-F04, O-F06 and O-F10 only described one and are gone. A field that is not listed was not stated on the pages read. Independent evidence: none found for any product below (one web search on obfuscation studies; none evaluates a named product). Removal steps: none of the pages read describes them.
 
 ## Findings
-### O-F01: GuardingPearSoftware Obfuscator (Unity)
-- Claim: Unity-specific obfuscator that runs inside the normal build. Renames identifiers, obfuscates strings, offers further layers, and takes MonoBehaviours, ScriptableObjects, serialization and reflection into account. A DoNotRename attribute keeps names.
-- Conditions: Renaming: Mono, IL2CPP and CoreCLR, all Unity build targets. One protection scheme described on the overview page works on Mono and CoreCLR only, not IL2CPP. The vendor states renaming breaks string-based reflection and can break loading of data saved with old names.
-- Source: C01 (description), O25 (rename guide)
+### O-F01: An obfuscator made for Unity renames on all three backends
+- Claim: It runs inside the normal build, renames identifiers, obfuscates strings and takes MonoBehaviours, ScriptableObjects, serialization and reflection into account. An attribute keeps names.
+- Conditions: Renaming: Mono, IL2CPP and CoreCLR, all Unity build targets. One further scheme works on Mono and CoreCLR only. The vendor states that renaming breaks string-based reflection and can break loading of data saved with old names.
+- Source: C01, O25 (paid product, name and link left out)
 - Evidence: V
 - Use: Exclude reflected, serialized and RPC names before release; test loading of old saves.
 
-### O-F02: Obfuscator Free and Obfuscator Pro on the Asset Store
-- Claim: Both listings (version 2027) are current: Free released Dec 18 2026, Pro Dec 21 2026, latest version 2027.2.0, original Unity version 2022.3.62. Pro showed EUR 46 on sale from EUR 92, tax excluded.
-- Conditions: Price as served on 2026-12-25; it varies by region and date. The publisher name was not in the text read, so the link to O-F01 is not confirmed.
-- Source: O15, O16
-- Evidence: V
-- Use: Check the publisher and backend support on the listing before buying.
-
-### O-F03: Asset Store listing 48919 is deprecated
-- Claim: The listing at ID 48919 says it is no longer available for purchase and no longer supported by its publisher.
-- Conditions: A third-party blog attributes that ID to Beebyte Obfuscator; the page text read does not name it. The Beebyte site was not reachable.
-- Source: C07
+### O-F03: A store listing of an obfuscator can be deprecated
+- Claim: One listing says that it is no longer for sale and no longer supported by its publisher.
+- Conditions: One listing, read on 2026-12-25.
+- Source: C07 (paid product, name and link left out)
 - Evidence: E1 (store page)
-- Use: Do not start a new project on it without confirming its state with the publisher's own notes.
+- Use: Check that a tool is still sold and supported before a project depends on it.
 
-### O-F04: Eazfuscator.NET
-- Claim: Commercial .NET obfuscator with code virtualization. Single developer licence USD 399 (shown discounted to 339), site licence USD 1,699 (1,444); perpetual, with 1 year of support and upgrades; renewal USD 99 and 419.
-- Conditions: Prices on 2026-12-25 during a sale. Its Unity and IL2CPP compatibility page was not found (404 and no search hit).
-- Source: C09, O02
-- Evidence: V
-- Use: Do not assume Unity support; ask the vendor or test.
-
-### O-F05: .NET Reactor
-- Claim: Protector for .NET assemblies with NecroBit, virtualization and standard obfuscation; GUI, command line and IDE add-ins. The vendor says it supports .NET Framework and .NET 5 to 11, including Unity assemblies. From USD 249.
-- Conditions: Version 7.7.5.0, 17 Dec 2026. No statement on IL2CPP or Burst read.
-- Source: C11, O04
+### O-F05: A general .NET protector that names Unity says nothing about IL2CPP
+- Claim: It replaces method bodies and virtualizes methods; the vendor names Unity assemblies.
+- Conditions: No statement on IL2CPP or Burst read.
+- Source: C11, O04 (paid product, name and link left out)
 - Evidence: V
 - Use: Protections that replace method bodies act on IL; verify any Unity use with an IL2CPP and a Mono build first.
-
-### O-F06: Dotfuscator
-- Claim: .NET obfuscator with renaming, control-flow obfuscation, string encryption, runtime checks and tamper detection.
-- Conditions: The page read names .NET, C# and MAUI, not Unity. No price read (pricing URL 404).
-- Source: C12
-- Evidence: V
-- Use: Not a Unity-specific choice on the evidence read.
 
 ### O-F07: Obfuscar
 - Claim: Open source .NET obfuscator under MIT with basic features. Releases are current (3.0.6, December 2026).
@@ -53,40 +32,33 @@ One block per product. A field that is not listed was not stated on the pages re
 - Evidence: E1 (repository)
 - Use: A free option for Mono-style assemblies if you write and test the Unity exclusions yourself.
 
-### O-F08: Babel Obfuscator
-- Claim: .NET obfuscator with renaming, control flow, string encryption, MSBuild task and CLI. A map file decodes stack traces. Ultimate adds NuGet, macOS and Linux build hosts and unattended CI.
-- Conditions: Targets .NET 10, .NET Framework and .NET Standard; Unity not named in the text read. The single developer licence covers two Windows workstations and no build server. Price not read.
-- Source: C19, C14
+### O-F08: The license of a .NET obfuscator can exclude build servers
+- Claim: The single developer license covers two Windows workstations and no build server; unattended runs need the highest edition. A map file decodes stack traces.
+- Conditions: One vendor; Unity not named in the text read.
+- Source: C14, C19 (paid product, name and link left out)
 - Evidence: V
-- Use: CI use needs the higher licence.
+- Use: Read the license for build servers before you plan automatic builds.
 
-### O-F09: DexGuard
-- Claim: Android hardening: obfuscation, encryption, virtualization, injected integrity checks and runtime protection; builds differ from each other. Integrates with Gradle.
-- Conditions: Commercial; price not public on the page read. Unity not named there.
-- Source: C03
+### O-F09: Hardening for Android works on the app layer
+- Claim: Obfuscation, encryption, virtualization, injected integrity checks and run time protection, built with Gradle; builds differ from each other. For iOS a similar product names Unity.
+- Conditions: Two products of one vendor; Unity is not named for Android.
+- Source: C03, C04 (paid product, name and link left out)
 - Evidence: V
-- Use: Android layer only; it says nothing about other platforms.
+- Use: It says nothing about Unity's native library; ask, and test with your Unity version.
 
-### O-F10: iXGuard
-- Claim: iOS hardening for native and cross-platform apps and SDKs, Unity named.
-- Conditions: Commercial; price not public on the page read.
-- Source: C04
-- Evidence: V
-- Use: Candidate for iOS Unity builds; test with your Unity version.
-
-### O-F11: Appdome
-- Claim: Service that adds mobile app security, including code obfuscation, to Android and iOS apps without code changes by the developer.
-- Conditions: The front page read does not name Unity; price not read. Using a build service means handing your binary to a third party.
-- Source: C15
+### O-F11: Hardening as a service works on the finished app
+- Claim: A service adds mobile app security, code obfuscation included, to Android and iOS apps without code changes by the developer.
+- Conditions: The page read does not name Unity. Using it means handing your binary to a third party.
+- Source: C15 (paid product, name and link left out)
 - Evidence: V
 - Use: Check data handling and lock-in before use.
 
-### O-F12: Denuvo (Irdeto)
-- Claim: Game protection against pre-release leaks, piracy and cheating, for PC, console and mobile, including leak tracing.
-- Conditions: Vendor statements only; price not public; no Unity or back end detail on the pages read. A press report of the Subnautica 2 leak shows leaks still occur in general; it says nothing measured about this product.
-- Source: C05, O19
+### O-F12: Tamper protection for large releases is bought by contract
+- Claim: Vendor offers protection against pre-release leaks, piracy and cheating, for PC, console and mobile, including leak tracing.
+- Conditions: Vendor statements only; price not public; no Unity or back end detail on the pages read.
+- Source: C05, O19 (paid product, name and link left out)
 - Evidence: V
-- Use: A commercial option for larger releases, bought by contract.
+- Use: A commercial option for larger releases.
 
 ### O-F13: Obfuz
 - Claim: Open source (MIT) Unity obfuscator: symbol and constant obfuscation, control-flow flattening, call and expression obfuscation, random virtual machine, in-memory variable encryption, code watermark. Says it supports Unity 2019+, Tuanjie, all platforms, Mono and IL2CPP, DOTS and HybridCLR, with automatic handling of MonoBehaviour names.
@@ -95,19 +67,19 @@ One block per product. A field that is not listed was not stated on the pages re
 - Evidence: V
 - Use: Free and source-available; the DOTS claim is untested here.
 
-### O-F14: Mfuscator: IL2CPP Encryption
-- Claim: Asset Store tool for IL2CPP builds (encryption), version 2.2.0, released Dec 10 2026, EUR 36.79 on sale from EUR 73.59.
-- Conditions: Tax excluded; details of what it covers were not extracted.
-- Source: O17
+### O-F14: Encryption tools for IL2CPP builds exist
+- Claim: A store tool encrypts IL2CPP builds.
+- Conditions: Details of what it covers were not extracted.
+- Source: O17 (paid product, name and link left out)
 - Evidence: V
 - Use: It targets the IL2CPP side that .NET obfuscators do not reach.
 
-### O-F15: Native protectors VMProtect, Themida and Code Virtualizer
-- Claim: Commercial native-code protection and virtualization tools exist; Oreans lists releases dated 2025 and 2026.
-- Conditions: Product level only; no Unity statement read.
-- Source: O20, O21
+### O-F15: Protectors for native programs are no Unity workflow
+- Claim: Commercial native-code protection and virtualization tools exist and are updated.
+- Conditions: No Unity statement read.
+- Source: O20, O21 (paid product, name and link left out)
 - Evidence: V
-- Use: Not a Unity workflow; check platform rules and antivirus effects before considering one.
+- Use: Check platform rules and antivirus effects before considering one.
 
 ### O-F16: HybridCLR changes what code a Player can load
 - Claim: HybridCLR (MIT) adds an interpreter to IL2CPP so that assemblies can be loaded dynamically.
@@ -166,10 +138,9 @@ One block per product. A field that is not listed was not stated on the pages re
 - Use: Keep these names when renaming.
 
 ## Open
-- Beebyte: current state, price and support. beebyte.co.uk gave no page; only the deprecated listing was read.
-- Digital.ai (page 403), Promon (404), Verimatrix (404), Zimperium (product page read, nothing Unity-specific found): no usable rows.
+- Four more vendors of app hardening: pages not readable or nothing about Unity in them.
 - Burst and AOT statements: none found on the pages read, apart from Obfuz's DOTS claim.
-- Mapping file formats and crash decoding, except Babel's map file.
+- Mapping file formats and crash decoding, except the map file of O-F08.
 - What breaks SendMessage, Animation Events, UnityEvent, JSON, DI, Addressables: only the vendor statement on reflection, serialized data and RPC names (O-F01) was read. The Unity pages were not checked for this.
 - Independent evaluations of any product, and documented removal steps: none found.
 - Unity's own obfuscation options: none read.

@@ -2,7 +2,7 @@
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Obfuscation makes shipped code harder to read. It does not remove the code, hides nothing that must run, and protects no asset. Products: [protection products](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md).
+Obfuscation makes shipped code harder to read. It does not remove the code, hides nothing that must run, and protects no asset. Tools: [protection tools](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md).
 
 ## Decide
 
@@ -58,7 +58,7 @@ Renaming breaks whatever finds a type or member **by text at run time or in save
 | Netcode for GameObjects, Mirror, FishNet, Netcode for Entities | Code generation computes identifiers for messages and types, often from names. Client and server must agree | Build both from the same mapping, or keep network types. Check whether the tool runs before or after the network code generation | R |
 | Entities, systems, jobs | Code generation and type registration at start | Keep the assemblies out unless the vendor names support | R |
 | Burst | Compiles from the assemblies. A vendor's virtual machine or text decryption is managed code and cannot run in a Burst job | Leave Burst assemblies out. Burst code is native already | R |
-| FMOD, Steamworks, native plug-ins | Entry points and callbacks are found by name; layouts must not change | Keep wrapper assemblies out | R |
+| Audio middleware, Steamworks, native plug-ins | Entry points and callbacks are found by name; layouts must not change | Keep wrapper assemblies out | R |
 | Public API for mods | Mods link to names | Never rename it | R |
 
 ## Test the obfuscated build

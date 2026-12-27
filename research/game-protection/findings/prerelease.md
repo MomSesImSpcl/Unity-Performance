@@ -72,15 +72,15 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E1
 - Use: Treat the link as sensitive; upload a new build rather than reusing links.
 
-### P-F11: PlaytestCloud states encryption and hardened operations
+### P-F11: A hosted playtest service states encryption and hardened operations
 - Claim: The vendor says platform data is encrypted at rest and in transit and its hardware is managed and encrypted.
 - Conditions: Vendor statement; the page read did not answer whether testers receive the build.
 - Source: P19
 - Evidence: V
 - Use: Ask for NDA, access removal and footage handling in writing.
 
-### P-F12: Antidote says it watermarks footage with the player ID on its streaming servers
-- Claim: The build runs on Antidote's streaming servers, where its SDK adds a watermark with the player ID to link footage to a session.
+### P-F12: A hosted playtest service says it watermarks footage with the player ID on its streaming servers
+- Claim: The build runs on the vendor's streaming servers, where its SDK adds a watermark with the player ID to link footage to a session.
 - Conditions: Vendor statement. A watermark traces; it does not stop recording.
 - Source: P20
 - Evidence: V
@@ -100,8 +100,8 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E1
 - Use: Assume footage can be captured; make it traceable.
 
-### P-F15: Parsec advertises SSO, session durations and watermarked streams
-- Claim: Parsec for teams says admins can enforce SSO, set session durations and watermark streams. Listed prices: USD 8.33 and USD 30 per user per month, paid annually.
+### P-F15: A remote desktop service for teams advertises SSO, session durations and watermarked streams
+- Claim: The vendor says admins can enforce SSO, set session durations and watermark streams.
 - Conditions: Which plan includes watermarking was not determined.
 - Source: P22
 - Evidence: V
@@ -121,4 +121,4 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Whether revoking a key or tester removes already downloaded files: no page read says so.
 - Google Play closed and open test limits, tester removal: not extracted.
 - NDA practice and console programs: nothing public read.
-- PlaytestCloud: build handling and footage watermarking not answered by the page read.
+- The service of P-F11: build handling and footage watermarking not answered by the page read.
