@@ -45,7 +45,7 @@ Only when the task is about it:
 | login, accounts, tokens, a web API or cloud function, admin commands, debug menu or developer console | [accounts-api](accounts-api.md) |
 | the plan of a multiplayer game, online economy or persistent world: who owns which state, server, host or client | [who-decides](who-decides.md) |
 | a change in code you do not know yet or in a large project: where things are, where an addition belongs, when to stop looking | [find-your-way](../project-guide/find-your-way.md) |
-| rename, move, delete or replace something that other code, scenes, prefabs, saves or clients use; a migration in steps | [change-safely](../project-guide/change-safely.md) |
+| rename, move, delete or replace something that other code, scenes, prefabs, saves or clients use; remove dead or unused code; a migration in steps | [change-safely](../project-guide/change-safely.md) |
 | handover to another session, going on after a break, a map of the project | [project guide](../project-guide/INDEX.md) |
 | no new code: a review of existing code or a pull request, or a clean-up | [review](review.md) |
 | code for networking, animation, cameras and rendering, lighting, shaders, particles, 2D, audio, video or one target platform | the matching category in the [knowledge index](../INDEX.md) |

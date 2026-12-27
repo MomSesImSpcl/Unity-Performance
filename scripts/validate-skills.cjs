@@ -176,6 +176,23 @@ const second = runHook({ session_id: session, tool_input: { file_path: 'Assets/B
 if (runHook({ session_id: session, tool_input: { file_path: 'README.md' } })) errors.push('hook: reacted to a non-.cs file');
 if (!first.includes('documentation rules') || second.length >= first.length) errors.push('hook: unexpected full/reminder messages');
 for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`hook: names missing file ${p}`);
+// Page hints: named by what the new code uses, once per session, and not when the transcript shows that the page was read.
+/** A made-up transcript in which one coding page was opened. */
+const transcript = path.join(require('os').tmpdir(), `unity-handbook-transcript-${session}.jsonl`);
+fs.writeFileSync(transcript, JSON.stringify({ name: 'Read', input: { file_path: 'C:\\x\\knowledge\\coding\\spawning.md' } }));
+/**
+ * Runs the .cs hook on one edit in the session with that transcript.
+ * @param {object} edit The tool input besides the path.
+ * @returns {string} The hook's `additionalContext`.
+ */
+const pageRun = (edit) => runHook({ session_id: session, transcript_path: transcript, tool_input: { file_path: 'Assets/C.cs', ...edit } });
+/** The message for a tween on a spawned object. */
+const pages = pageRun({ new_string: 'var a = Instantiate(prefab); a.transform.DOScale(1f, 0.2f);' });
+if (!pages.includes('tweens.md') || pages.includes('spawning.md') || !fs.existsSync(pages.match(/\S+tweens\.md/)?.[0] ?? '')) errors.push(`hook: wrong page hint: ${pages}`);
+if (/tweens\.md/.test(pageRun({ content: 'transform.DOMove(b, 1f);' }))) errors.push('hook: the same page named twice in a session');
+if (/not opened this session/.test(pageRun({ new_string: 'int health = 3; // Updated' }))) errors.push('hook: page hint without a reason');
+for (const [, name] of read('hooks/cs-review.cjs').matchAll(/^ {2}\['([\w-]+)', \//gm)) if (!fs.existsSync(`knowledge/coding/${name}.md`)) errors.push(`hook: page hint names missing page ${name}`);
+fs.rmSync(transcript, { force: true });
 fs.rmSync(path.join(require('os').tmpdir(), `unity-handbook-cs-review-${session}`), { force: true });
 // Package-first: only a project or user that sets a mode other than disabled gets the step, with its package;
 // no file, a disabled mode or invalid JSON add nothing, and no hook writes the file.

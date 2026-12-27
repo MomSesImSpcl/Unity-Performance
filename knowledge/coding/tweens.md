@@ -2,6 +2,8 @@
 
 Read this whole page before you write the code. It applies to values that code moves over time: fades, moves, scale pops, count-ups, sequences of them, camera and UI animation without an Animator. Which UI properties are cheap to animate: [UI](ui.md). Coroutines and other waits: [timers and events](timers-events.md).
 
+**A TextMeshPro text whose own or parent's scale is tweened needs `isTextObjectScaleStatic` off** (check the prefab, copies of a shared text prefab often have it on). With it on, a text that starts at scale 0 stays blurred or invisible until something else rebuilds it ([TextMeshPro](textmeshpro.md)).
+
 ## Which form
 
 | Library | Replaces | How it reaches zero allocation | Key constraints | When it fits |

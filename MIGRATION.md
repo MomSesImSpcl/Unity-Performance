@@ -40,6 +40,9 @@
 - The settings of a project count wherever in it the session starts; before, `promotion` was read only when it started in the
   project root.
 - The check for a package behind its upstream counts only commits that touch the package.
+- The `.cs` hook names the coding pages for what the new code uses (tweens, UI, spawning, saves, physics and others), each once per session and only
+  while Claude has not opened it. In our test in a large project agents opened few pages, and one left out a rule that stood on such a page.
+- New section on removing dead or unused code in `project-guide/change-safely.md`; the tween page names the TextMeshPro setting that blurs scaled text.
 - `find_helper` also searches packages that `Packages/manifest.json` loads through `file:`, for example from a submodule in
   `External/`.
 

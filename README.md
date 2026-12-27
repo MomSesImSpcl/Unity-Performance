@@ -466,7 +466,9 @@ the description is worded. So the plugin ships a `PostToolUse` hook
 (`hooks/hooks.json`, `hooks/cs-review.cjs`): after Claude writes or edits a `.cs`
 file, it tells Claude to check the change against `rules/unity-csharp-core.md`,
 including the documentation rules, and to read the matching page of the table
-"While you write C#" if it wrote the code without it. The rules and the table are
+"While you write C#" if it wrote the code without it. It also names the pages for
+what the new code uses (tweens, UI, spawning, saves, physics and others), each once
+per session and only while Claude has not opened it. The rules and the table are
 already in context: the session-start hook adds them in every Unity project, in
 separate commands, because Claude Code cuts hook text over 10,000 characters. The
 `.cs` hook suggests packages that would help (adding one only after you say yes)

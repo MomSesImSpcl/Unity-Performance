@@ -30,6 +30,13 @@ For each risky link note: what changes, who uses it, where you saw it, how you w
 
 Example: a renamed serialized field also touches a prefab override and a key in a custom JSON save. `FormerlySerializedAs` covers the first, the save needs a migration of its own, and a clean compile proves neither.
 
+## Remove dead or unused code
+
+- **No C# user does not prove it is unused.** Search its name in prefabs, scenes, assets, animation clips and strings, and look for attributes that start it (`[RuntimeInitializeOnLoadMethod]`, Inspector buttons). Something switched off in a prefab can be switched on by code.
+- **Follow what the removal leaves behind**: a field, base class, interface, event, `using` or file (with its `.meta`) that only the removed code needed is unused now too. Search again until nothing new turns up.
+- Only remove. No rewriting, moving or renaming on the side. A value that a prefab still stores for a removed field does no harm.
+- **Leave what may be wanted and name it with the reason in one line each**: empty methods that a prefab calls, commented-out tools, parameters with a TODO. Without version control, say so before you delete what nobody can restore.
+
 ## Old clients, mods, other repositories: users outside the project
 
 Old clients, a deployed server, saves of players, mods and other repositories do not show up in any search. Before you delete or change something public, find out which versions must work together and test old with new where the project supports it. If you cannot reach a user or service, name it and what stays unchecked.
