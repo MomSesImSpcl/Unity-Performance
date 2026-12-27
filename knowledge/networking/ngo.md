@@ -1,17 +1,18 @@
 ## Netcode for GameObjects (NGO) **[NGO]**
 
-Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs. NGO 3.x (Unity 6.7) renames assemblies and moves `NetworkTime` and `NetworkTimeSystem` to `Unity.Netcode.GameObjects.Timing`.
+Open only when the project uses Netcode for GameObjects. The library-agnostic rules in this folder still apply; this page maps them to NGO APIs. NGO 3.x (Unity 6.7) renames assemblies and moves `NetworkTime`, `NetworkTimeSystem` and `NetworkTickSystem` to `Unity.Netcode.GameObjects.Timing`. `NetworkObject.InScenePlaced` replaces `IsSceneObject` since 2.13; in 3.2 the old name no longer compiles.
 
 ### Spawning and roles
 
 - **[HARD RULE] Gate by role in `OnNetworkSpawn`**, not `Awake`/`Start`: when `!IsOwner`, disable the player's input, camera follow and local controllers (`PlayerInput`, `CharacterController`); when `!IsServer`, disable server-only behaviours (`enabled = false`) so authoritative logic (spawn placement, rule checks) runs only on the server.
 - Only the server spawns and despawns `NetworkObject`s; the server owns them unless spawned with ownership (`SpawnWithOwnership`).
+- **Objects placed in the scene: `Despawn(false)`**, and `gameObject.SetActive(false)` in `OnNetworkDespawn`. `Despawn()` also destroys the server's object, and a player who joins later loads the scene with a copy that does nothing.
 
 ### State and messages
 
 - **`NetworkVariable<T>`** for continuous state; by default only the server writes it, clients read. Subscribe `OnValueChanged` in `OnNetworkSpawn` and unsubscribe in `OnNetworkDespawn`.
 - **`NetworkList<T>`** for collections such as a player inventory; RPCs announce the pick-up/use events.
-- **RPCs**: `[Rpc(SendTo.Server)]` for client-to-server requests; the method name must end in `Rpc` (e.g. `UseItemRpc`). `[ServerRpc]`/`[ClientRpc]` are the legacy syntax; don't use them in new code. The server validates every RPC argument before writing state ([authority](authority-topology.md)).
+- **RPCs**: `[Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]` for client-to-server requests about the caller's own object. **Always state `InvokePermission`**: the default of `[Rpc]` lets every client call the method on every object, unlike the old `[ServerRpc]`; messages of the server to clients need `RpcInvokePermission.Server`. It exists since NGO 2.7; before that compare the sender with `OwnerClientId` in the method ([permissions](../coding/netcode-permissions.md)). The method name must end in `Rpc` (e.g. `UseItemRpc`). `[ServerRpc]`/`[ClientRpc]` are the legacy syntax; don't use them in new code. The server validates every RPC argument before writing state ([authority](authority-topology.md)).
 
 ### NetworkTransform
 

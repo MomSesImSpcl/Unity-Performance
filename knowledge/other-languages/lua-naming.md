@@ -13,4 +13,4 @@ Lua has no mandated community casing standard (the standard library is all-lower
 | Event / protocol names | Identical to the C# and server-side literals; don't restyle | Cross-language symbols follow the defining side |
 
 - **[HARD RULE] Before adding a per-file header that `local`izes the library functions you use** (`local ipairs = ipairs`, etc., per project custom), check whether the project already has a shared header template — if it does, use it.
-- All the [semantic naming rules](../design/semantic-naming.md) (boolean and function semantics, units in names, no information-free words) apply equally to Lua.
+- All the [semantic naming rules](../coding/new-class.md#what-names-say) (boolean and function semantics, units in names, no information-free words) apply equally to Lua.

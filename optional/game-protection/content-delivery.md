@@ -1,0 +1,73 @@
+# Delivering content: access, integrity, encryption
+
+*Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
+
+Seven things that are often confused:
+
+| Property | Means | Does not mean |
+| :--- | :--- | :--- |
+| Access control | Only entitled accounts can download | Nobody passes the file on afterwards |
+| Confidentiality | Unreadable without the key | Unreadable for a player whose game holds the key |
+| Integrity | Changes by accident are noticed (CRC, hash) | Changes on purpose are noticed: an attacker computes a new hash |
+| Authenticity | A signature shows that it came from you | Secret, or impossible to copy |
+| Provenance | Signed statement about the origin | True, or impossible to remove |
+| Compression | Smaller | Protected. Unity's own tools open built archives |
+| Obfuscation | Harder to read | Secret |
+
+## Hold content back until it is due
+
+Remote delivery is worth it for protection when content must appear at a date or only for owners. Otherwise it only adds servers and an online requirement.
+
+- **Put a file on the server when it may be seen.** Unity content catalogs list addresses, names and dependencies. A catalog with next month's boss gives it away, though the bundle itself is blocked. Keep one catalog per release and publish it with the content.
+- **Hashed file names** hide the name in the address, not the content.
+- **Let your backend decide.** It checks the player's ownership and returns a signed address with a short lifetime. CloudFront checks the expiry when the request starts; Cloudflare R2 allows one second to seven days. Whoever has such an address can use it until then.
+- **Never ship the signing key or a bucket token.** Unity's Cloud Content Delivery has private buckets with tokens; a token inside the game belongs to everybody.
+- In Addressables, `WebRequestOverride` adds your token to each request and `InternalIdTransformFunc` changes addresses. Set them before the first load.
+- **Encrypted preload:** ship the content early in encrypted form and hand out the key at release. This is a sound use of encryption, because the key is really absent until that day. Use a new key for each release.
+
+## Detect changed content
+
+- The CRC that Unity stores per AssetBundle finds damaged downloads. It is no signature.
+- For your own updates: sign a manifest with the hashes of all files, keep the private key off the build machines where you can, check the signature with a public key inside the game, then check each file against its hash. Include a version number and refuse one that is lower than the last accepted one, or someone replays an old manifest. For a self-made launcher use an implementation of The Update Framework instead of your own scheme.
+- For the signature use RSA: `RSA.Create()`, `ImportParameters` with modulus and exponent, `VerifyData(…, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)`. `ECDsa.Create()` and `ImportRSAPublicKey` compile, but throw on Mono and IL2CPP ([tested in Players](../../research/game-protection/benchmarks/README.md), Windows).
+- Check the hash on the file as you downloaded it, before Unity stores it. For LZMA bundles Unity may recompress the cached copy, so a file hash then fails on good content. For bundles that Unity downloads itself (`UnityWebRequestAssetBundle`, Addressables) only a CRC is possible. It finds damage; also in a signed manifest it does not stop a change on purpose, because a file can be padded until its 32-bit value fits.
+- Stores already do this for what they deliver (Steam, App Store, Google Play). A second check pays only for content you deliver yourself.
+- A check inside the game stops transport errors and simple exchange on the way. A person who changes the game can remove it.
+- Do not check player files that mods may change ([modding](modding.md)).
+
+## Encrypting files on the device
+
+**What it does:** common asset viewers no longer open the files. **What it does not do:** the game must decrypt them, so key and method are in the game.
+
+- Use it for content that is on disk before its release (key comes later), or against casual copying when a loading cost is acceptable.
+- Leave it out for everything else: it costs loading time and memory, breaks partial loading of a bundle, makes patches larger and mod support harder.
+- Never invent a cipher, and do not call XOR encryption. Use AES-CBC with a new random IV per file, then HMAC-SHA256 over IV and ciphertext with a second key, and compare the HMAC with `CryptographicOperations.FixedTimeEquals` before you decrypt. Or use a maintained native library. `AesGcm` compiles too, but throws `PlatformNotSupportedException` on Mono and IL2CPP and works only on CoreCLR. Test in a Player of each backend and platform you ship.
+- **Partial loading:** Unity reads parts of an LZ4 bundle from disk. A file that is encrypted as a whole must be decrypted completely first, in memory or into a cache file. Before the release date, or against casual copying, a cache file in plain form makes the encryption pointless. For an encrypted preload it is the right way: once the key is public, decrypt once, store the plain bundle and load it with `LoadFromFile`.
+- **Patches:** encrypt with a new random value per build and every byte changes, so the store sends the whole file again. Encrypt only files that really changed.
+- Order: compress, then encrypt. Encrypted data does not compress.
+- `AssetBundle.LoadFromStream` can read through your own decrypting stream. The stream must allow seeking.
+- FMOD can load encrypted banks with a key set in its settings. The key is in the game.
+- Keys per player from a server: store them with Android Keystore, the Apple keychain or Windows DPAPI. These protect against other programs and users, not against the player.
+
+**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md)):
+
+| Way | IL2CPP | CoreCLR | Additional peak memory |
+| :--- | ---: | ---: | ---: |
+| `LoadFromFile` | 30 ms | 34 ms | 34 to 38 MiB |
+| with CRC check | 156 ms | 166 ms | 43 to 47 MiB |
+| SHA-256 of the file first | 596 ms | 333 ms | 34 to 46 MiB |
+| AES in managed code, then `LoadFromMemory` | 1084 ms | 180 ms | 246 to 351 MiB |
+
+So check a downloaded bundle **once after the download**, not at each load, and keep managed AES under IL2CPP away from everything a player waits for. For large content use small bundles or a native library, and measure on the weakest target device.
+
+## Before you choose
+
+1. Must the game start offline? Then content and keys must be there before; plan a grace period.
+2. What happens when the service is down on release day, or closed in some years? Prepare a last version that needs no key.
+3. How do you take back a broken release? Keep the last catalog and bundles, and allow the rollback in the signature's version rule on purpose.
+4. Who pays for the traffic of your own delivery network, also when a file is shared or fetched again and again?
+
+**Check:** without entitlement, a request for an unreleased file fails; an expired address fails; a changed manifest is refused; the game starts offline as planned.
+**Undo:** build the content into the Player again, or publish the previous catalog.
+
+*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F18, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*

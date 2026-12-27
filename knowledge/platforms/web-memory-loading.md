@@ -1,6 +1,6 @@
 ## Web: memory, GC, loading, caching [Web]
 
-Open when a Unity Web build crashes on memory, loads slowly or stutters. Settings and budgets: [Web](web.md). Allocation rules: [gc-allocation](../gc-allocation/INDEX.md).
+Open when a Unity Web build crashes on memory, loads slowly or stutters. Settings and budgets: [Web](web.md). Allocation rules: [garbage](../coding/garbage.md).
 
 ### Memory
 - The Unity heap is one contiguous block that grows up to **Maximum Memory Size** (2048 MB by default and recommended, at most 16384 MB; Firefox and Chrome have known bugs above 2048 MB). Growth can crash the app if the browser finds no contiguous block, so keep the heap small and measure with the Profiler.
@@ -17,7 +17,7 @@ Open when a Unity Web build crashes on memory, loads slowly or stutters. Setting
 - A loaded bundle stays whole in memory (no file-system caching on Web): unload unused ones promptly with `AssetBundle.Unload`.
 - Bundles decompress on the main thread after download and block it. LZMA is unavailable; bundles use LZ4. Add Brotli or gzip at the server for a smaller download.
 - Classes used only in a bundle can be stripped from the main build: set `BuildPlayerOptions.assetBundleManifestPath`.
-- **Data Caching** (Publishing Settings) keeps `.data` in IndexedDB, which can hold files over the HTTP cache limit. Override `cacheControl(url)` in a custom Web template only to change defaults: `must-revalidate`, `immutable` or `no-store`. Bundle URLs must return `must-revalidate` to stay cached.
+- **Data Caching** (Publishing Settings) keeps `.data` in IndexedDB, which can hold files over the HTTP cache limit. Override `cacheControl(url)` in a custom Web template only to change defaults: `must-revalidate`, `immutable` or `no-store`. Bundle URLs must return `must-revalidate` to stay cached. Save files on Web: [save files](../coding/save-files.md#web).
 
 ### Runtime
 - Background tabs: some browsers throttle to about 1 update per second; content runs only with **Run In Background**. `Time.time` then advances slowly while `Time.maximumDeltaTime` is under 1 s.

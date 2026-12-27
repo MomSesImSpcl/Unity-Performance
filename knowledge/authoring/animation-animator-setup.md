@@ -2,7 +2,7 @@
 
 Open when: building an Animator Controller (states, parameters, transitions, layers, Avatar Masks, blend trees), setting up root motion, keyframing clips, editing curves or adding Animation Events.
 
-Cost, events, root motion and transition pitfalls: [Animator cost](../animation/animator-cost.md), [Animator binding](../animation/animator-binding.md). Hash parameter names: [B9](../unity-api/antipatterns-b1-b9.md).
+Cost, events, root motion and transition pitfalls: [Animator cost](../animation/animator-cost.md), [Animator binding](../animation/animator-binding.md). Hash parameter names: [B9](../coding/unity-api-calls.md#animator-parameters-shader-properties-and-materials).
 
 ## States and transitions
 

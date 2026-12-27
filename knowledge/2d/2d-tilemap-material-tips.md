@@ -1,6 +1,6 @@
 # 2D tilemap, material and VFX tips
 
-2D lights and sprites: [2D rendering and lights](2d-rendering.md). Tilemap colliders (Delaunay, Composite Merge): [Physics colliders and 2D](../physics/physics-colliders-2d.md).
+2D lights and sprites: [2D rendering and lights](2d-rendering.md). Tilemap colliders (Delaunay, Composite Merge): [Physics colliders and 2D](../coding/physics-2d.md#tilemap-colliders-and-custom-outlines).
 
 - **[2D]** Level colliders that never move: mark them **Static** for batching.
 - **[2D]** Lit sprites: set the normal and mask maps as Secondary Textures of each sprite so one sprite material serves them all and they can batch (the e-book: one draw call instead of hundreds). Per-sprite materials that can't batch cost performance; check with the Frame Debugger.

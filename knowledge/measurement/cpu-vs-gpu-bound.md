@@ -6,7 +6,7 @@ Look at what the end of the main-thread Timeline is waiting on:
 |------|------|------|
 | High proportion of `Gfx.WaitForPresentOnGfxThread` **and** the render thread sits in `Gfx.PresentFrame` / `<GraphicsAPI>.WaitForLastPresent` | The GPU can't keep up; the CPU is waiting | GPU-bound → [GPU load](../rendering-engine/gpu-load.md). If the render thread is instead busy in `Camera.Render`: render-thread bound (too many cameras, poor culling, poor batching) → cut cameras to one, fix culling, Frame Debugger |
 | High proportion of `WaitForTargetFPS` | You hit the target frame rate and are waiting on vsync | No bottleneck (or there's budget to spare) |
-| User scripts / engine modules fill the frame | CPU-bound | [algorithms](../algorithms/INDEX.md) and [GC allocation sources](../gc-allocation/INDEX.md) / the corresponding system |
+| User scripts / engine modules fill the frame | CPU-bound | [loops](../coding/loops.md), [lookups](../coding/lookups.md) and [garbage](../coding/garbage.md) / the corresponding system |
 | The render thread's `Gfx.*` is saturated while the GPU is idle | Too many DrawCalls submitted (a CPU-side rendering bottleneck) | Batching / GPU Resident Drawer |
 | Render thread waits in `Gfx.WaitForCommands` | Render thread is ready; the main thread is the bottleneck | Main-thread CPU work (scripts, physics, animation, UI) |
 | Main thread waits in `WaitForJobGroupID` | Job sync point: the main thread needs job results before workers finish | Schedule jobs earlier / complete later, Burst-compile, parallelize long single jobs, fewer sync points; Timeline **Flow Events** show schedule vs. completion |

@@ -27,7 +27,7 @@ For many duplicates playing fixed animations (crowds), skip the Animator and bak
 
 ## Single values and UI
 
-The Animator is built for blending skeletal animation: it uses temporary blend buffers and copies sampled curve data. Don't use it to animate single values such as a UI element's alpha. Use easing functions or a tween library, which write only while animating; for UI this is already a rule in the [rebuild trigger inventory](../ui/rebuild-triggers.md) (Animator attached to UI). Parameter names: hash them once, see [B9](../unity-api/antipatterns-b1-b9.md).
+The Animator is built for blending skeletal animation: it uses temporary blend buffers and copies sampled curve data. Don't use it to animate single values such as a UI element's alpha. Use easing functions or a tween library, which write only while animating; for UI this is already a rule in the [rebuild trigger inventory](../coding/ugui.md#what-rebuilds-a-canvas) (Animator attached to UI). Parameter names: hash them once, see [B9](../coding/unity-api-calls.md#animator-parameters-shader-properties-and-materials).
 
 ## Rigging order and clip reuse
 

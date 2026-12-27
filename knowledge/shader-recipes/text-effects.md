@@ -38,4 +38,4 @@ text.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
 ```
 Shake: random offset up to 2 units, changed 20 times a second. Fade in letter by letter: write the alpha of `colors32` and pass `Colors32`. UI Toolkit: `TextElement.PostProcessTextVertices` (Manual: Create custom text animation).
 
-Keep the outline darker than the face and long text free of effects. More: [TextMesh Pro](../ui/textmeshpro.md), [UI surfaces](ui-surfaces-text.md).
+Keep the outline darker than the face and long text free of effects. More: [TextMesh Pro](../coding/textmeshpro.md), [UI surfaces](ui-surfaces-text.md).

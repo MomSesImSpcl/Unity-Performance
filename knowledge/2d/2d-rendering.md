@@ -1,6 +1,6 @@
 # 2D rendering and lights
 
-URP 2D Renderer: sprites, tilemaps, 2D lights. Light batch breakers and 2D profiling: [2D light batching and profiling](2d-lights-profiling.md). 2D physics: [Physics colliders and 2D](../physics/physics-colliders-2d.md). Skeletal 2D: [2D animation](../animation/2d-animation.md).
+URP 2D Renderer: sprites, tilemaps, 2D lights. Light batch breakers and 2D profiling: [2D light batching and profiling](2d-lights-profiling.md). 2D physics: [Physics colliders and 2D](../coding/physics-2d.md). Skeletal 2D: [2D animation](../animation/2d-animation.md).
 
 ## 2D lights
 

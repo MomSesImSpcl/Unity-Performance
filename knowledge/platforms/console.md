@@ -16,7 +16,7 @@ Open only when the project ships on Xbox or PlayStation. Platform-holder documen
 
 ### Build
 
-- **PlayStation** (IL2CPP only): use faster IL2CPP optimization levels during development; for profiling and release select **Optimized Compile, Remove Unused Code, Optimized link**. General IL2CPP rules: [IL2CPP and compile time](../compiler-runtime/il2cpp-compile-time.md).
+- **PlayStation** (IL2CPP only): use faster IL2CPP optimization levels during development; for profiling and release select **Optimized Compile, Remove Unused Code, Optimized link**. General IL2CPP rules: [IL2CPP and compile time](../coding/build-settings.md).
 
 ### Audio
 

@@ -1,6 +1,6 @@
 # Particle System jobs and VFX Graph settings
 
-System choice, capacity, bounds: [Particles and VFX](particles-vfx.md). Jobs and Burst in general: [Job System](../jobs-burst-dots/job-system.md).
+System choice, capacity, bounds: [Particles and VFX](particles-vfx.md). Jobs and Burst in general: [Job System](../coding/burst-jobs.md).
 
 ## Particle System jobs (CPU system, custom per-particle code)
 

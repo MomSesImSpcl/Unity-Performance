@@ -15,9 +15,9 @@ Open when: adding input actions or controls, switching action maps, upgrading fr
 - **PlayerInput** component: one per player; Create Actions makes a default asset. Behavior: Invoke Unity Events (wire in the Inspector), Invoke C# Events or Send Messages (`OnJump(InputValue v)`). `PlayerInputManager` handles local multiplayer joining.
 - **From a script**: `[SerializeField] private InputActionReference _move;` then `_move.action.Enable()` in `OnEnable`, `Disable()` in `OnDisable`; read `_move.action.ReadValue<Vector2>()` in `Update`, or `WasPressedThisFrame()` for buttons.
 - **Generated class**: tick Generate C# Class on the asset for typed access (`_controls.Player.Jump`); create once, `Enable()`/`Disable()` with the owner, `Dispose()` on destroy.
-- Every `performed +=` needs a matching `-=` in `OnDisable`; subscribe a method, not a fresh lambda ([closures](../gc-allocation/closures-delegates.md)).
+- Every `performed +=` needs a matching `-=` in `OnDisable`; subscribe a method, not a fresh lambda ([closures](../coding/delegates.md)).
 - Context switch: `playerInput.SwitchCurrentActionMap("UI")`, or disable one map and enable another.
-- An input reader asset that wraps actions behind C# events: [ScriptableObject patterns](../design/scriptableobjects-patterns.md).
+- An input reader asset that wraps actions behind C# events: [ScriptableObject patterns](../coding/scriptableobjects.md#input-reader).
 - UI: the EventSystem needs `InputSystemUIInputModule` (the Inspector offers to replace `StandaloneInputModule`).
 
 ## Upgrading from the Input Manager

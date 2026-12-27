@@ -1,5 +1,5 @@
 // PostToolUse hook: after a source file in a language other than C# is written or edited, tell Claude to document it
-// to the same standard as C# (knowledge/design/documentation-all-languages.md). C# files are covered by cs-review.cjs.
+// to the same standard as C# (knowledge/coding/other-languages-style.md). C# files are covered by cs-review.cjs.
 // The full instruction goes out once per session; later edits get a one-line reminder to save context.
 const fs = require('fs');
 const os = require('os');
@@ -31,7 +31,7 @@ function review(data) {
   const filePath = data.tool_input?.file_path ?? '';
   if (!isDocumentedSource(filePath)) return '';
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
-  const topic = path.join(root, 'knowledge', 'design', 'documentation-all-languages.md');
+  const topic = path.join(root, 'knowledge', 'coding', 'other-languages-style.md');
   const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
   const marker = session && path.join(os.tmpdir(), `unity-perf-doc-review-${session}`);
   let first = true;

@@ -6,7 +6,7 @@ Open when targeting Xbox, Steam, Linux or Web, or shrinking a build.
 - [`com.unity.microsoft.gdk.tools`](https://docs.unity3d.com/Packages/com.unity.microsoft.gdk.tools@1.7/manual/index.html): Editor tools for Microsoft GDK builds: GDK Settings and Game Config assets.
 - [`com.unity.microsoft.gdk.intelligent-delivery`](https://docs.unity3d.com/Packages/com.unity.microsoft.gdk.intelligent-delivery@1.0/manual/index.html): Microsoft Store deployment with smaller installs and updates, built on Addressables.
 - [`com.unity.steamworks-api`](https://docs.unity3d.com/Packages/com.unity.steamworks-api@1.1/manual/index.html): C# access to Valve's Steam toolkit (achievements, leaderboards, networking).
-- [`com.unity.platformtoolkit`](https://docs.unity3d.com/Packages/com.unity.platformtoolkit@1.2/manual/index.html): One API for accounts, achievements and save data across multiple platforms.
+- [`com.unity.platformtoolkit`](https://docs.unity3d.com/Packages/com.unity.platformtoolkit@1.2/manual/index.html): One API for accounts, achievements and save data across multiple platforms. Saves per platform: [save files](../coding/save-files.md#where-and-when-per-platform).
 - [`com.unity.web.stripping-tool`](https://docs.unity3d.com/Packages/com.unity.web.stripping-tool@1.4/manual/index.html): Shrinks Web builds by removing unused engine code from the WebAssembly binary.
 - [`com.unity.sysroot.base`](https://docs.unity3d.com/Packages/com.unity.sysroot.base@1.1/manual/index.html): Sysroot and toolchain base for Linux IL2CPP players, with cross-compilation.
 - [`com.unity.sdk.linux-arm64`](https://docs.unity3d.com/Packages/com.unity.sdk.linux-arm64@1.1/manual/index.html): Arm64 sysroot for IL2CPP Linux and Embedded Linux players; needs a host toolchain.
