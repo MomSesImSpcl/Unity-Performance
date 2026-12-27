@@ -3,7 +3,7 @@
 - Retrieved: 2026-12-26; own tests, plus the toolkit's manual where marked
 - Setup: Unity 6000.7.1f1, Windows 10 x64 release players, i7-5930K. A paid toolkit with protected values, protected saves and detectors (licensed copy, version of December 2026; its name is left out on purpose), EOS plugin for Unity 6.3.2 with a product of its own in Epic's developer portal. Timing as in SEC9: 800 ms warm-up, 9 samples of at least 40 ms, 6 starts, the first discarded, CPU load below 30 % before and after.
 - Cheats were simulated inside the test program; no real speed tool, memory editor or wall cheat was used. Garbage is counted per call, apart from the time: exact on CoreCLR, on IL2CPP about 1.0 to 1.15 times the real figure.
-- Status: partial. Open: time of the toolkit's parts beyond SEC10-F01 (saves, file hash, wall checks, all detectors together) on both backends. Not tested: Android, iOS, WebGL.
+- Status: done for Windows. Not tested: Android, iOS, WebGL, macOS, Linux; a real speed tool, memory editor or wall cheat; play of several hours.
 
 ## Findings
 
@@ -88,7 +88,7 @@
 | `Guid` | 40 / 64 | 0 / 0 |
 | protected prefs, `int` | 392 / 549 | 392 / 541 |
 | protected prefs, 100 letters | 936 / 1,081 | 1,160 / 1,327 |
-| protected prefs kept in one file, `int` | 32 / 8 | 0 / 0 |
+| protected prefs kept in one file, `int` | 32 / 0 to 8 | 0 / 0 |
 
 - An encrypted file of 1 MB: write 1.0 MB, read 3.4 / 4.9 MB; `File.ReadAllBytes` alone 1.0 MB.
 - Use: keep text and prefs values in a plain field and touch the protected copy only when the value changes.
@@ -129,4 +129,31 @@
 - Range of the starts with it: 12.4 to 13.2 s and once 23.4 s on CoreCLR, 11.2 to 12.0 s on IL2CPP. The slow start also passed the load check; its cause is unknown.
 - Garbage, on its own: about 8 KB in the whole measured time on CoreCLR, the same with and without it; none seen on IL2CPP.
 - Conditions: 5 pairs per backend after one discarded, order swapped every pair, CPU load below 30 % before and after. Nearly empty scene with 4,000 moving transforms, 640 x 360. Service already installed, Internet available, no protected session (`BeginSession`) opened. Whether the 0.11 ms grow with the scene is not known.
+- Evidence: E5
+
+### SEC10-F18: Saves are the expensive part of the toolkit, its detectors cost about 0.03 ms per frame together
+- Claim, medians of 2 starts with 7 samples each:
+
+| Call | CoreCLR | IL2CPP | Without protection, CoreCLR / IL2CPP |
+| --- | --- | --- | --- |
+| write one number, vector or `Quaternion` | 12 to 26 ns | 24 to 42 ns | see SEC10-F01 |
+| read one | 4 to 36 ns | 7 to 48 ns | |
+| protected prefs, `int`, write | 17.9 µs | 18.4 µs | 16.0 / 15.3 µs |
+| protected prefs, `int`, read | 20.0 µs | 21.1 µs | 8.9 / 7.1 µs |
+| protected prefs kept in one file, `int`, write | 0.053 µs | 0.19 µs | |
+| the same, read | 0.024 µs | 0.081 µs | |
+| the same, save 1,000 entries | 4.4 ms | 1.5 and 3.8 ms | |
+| the same, load 1,000 entries | 0.30 ms | 0.91 ms | |
+| encrypted file, 10 KB, write | 2.3 ms | 5.3 ms | 2.7 / 2.7 ms |
+| encrypted file, 10 KB, read | 0.16 ms | 0.45 ms | 0.05 / 0.16 ms |
+| encrypted file, 1 MB, write | 4.0 ms | 19.9 ms | 5.8 / 5.6 ms |
+| encrypted file, 1 MB, read | 3.2 ms | 21.5 ms | 0.35 / 0.68 ms |
+| file with a check only, 1 MB, read | 3.0 ms | 5.1 ms | 0.35 / 0.68 ms |
+| hash of all game files, 1 thread | 0.34 s | 0.38 s | |
+| hash of all game files, 4 threads | 0.18 s | 0.33 s | |
+
+- During the hash one frame took 45 to 51 ms on CoreCLR and 4 to 6 ms on IL2CPP.
+- Frame time, plain test scene about 0.3 ms: 150 protected values changed per frame, and the wall checks one by one or together, stayed within the scatter of about 0.05 ms. All detectors except the one for injected code, a clock check every 3 s and one write to the one-file prefs per frame: about 0.03 ms more in the median, 33 B of garbage per frame on CoreCLR and 48 B on IL2CPP, nearly all of it on CoreCLR from the prefs write.
+- Conditions: CPU load below 30 % before and after. File cache warm; one disk. CoreCLR hashed 126 files, IL2CPP 18. The scene is nearly empty, so a loaded processor can show other figures.
+- Use: hold protected values in one file in memory and save it at a checkpoint, a pause or a loading screen, not with every change; compute the hash at a loading screen.
 - Evidence: E5
