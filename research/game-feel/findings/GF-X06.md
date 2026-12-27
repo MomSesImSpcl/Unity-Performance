@@ -9,7 +9,7 @@
 ## Findings
 ### GF-X06-F01: Nothing flashes more than 3 times per second unless below the flash thresholds (2.3.1, level A)
 - Evidence: practice
-- Says: Passes with at most three general or red flashes in any one second, or with a combined concurrent flashing area of at most 0.006 steradians within any 10 degree field (25 % of it). At the reference 1024x768 viewing this is about a 341x256 px block. 2.3.2 (AAA) drops the area and threshold exceptions.
+- Says: Passes with at most three general or red flashes in any one second, or with a combined concurrent flashing area of at most 0.006 steradians within any 10 degree field (25 % of it). At the reference 1024x768 viewing the 10 degree field is about a 341x256 px block; a quarter of it is 21,824 px, about 3 % of that screen. 2.3.2 (AAA) drops the area and threshold exceptions.
 - When: everything on a page, tested at the largest viewing scale; closer viewing or zoom makes "passing" areas riskier; VR is not addressed
 - Where: Understanding 2.3.1
 - For: accessibility, ui, particles
@@ -36,7 +36,7 @@
 - For: ui, accessibility
 
 ## Conflicts
-- Area: WCAG 25 % of a 10 degree field, XAG 118 about 20 % of the screen. They are different measures; the XAG one is stricter for game screens.
+- Area: WCAG 25 % of a 10 degree field, XAG 118 about 20 % of the screen. They are different measures: at the reference viewing WCAG allows about 3 % of the screen, so it is the stricter one there; a television far away fills a smaller field of view.
 
 ## Follow up
 - ITU-R BT.1702 (flashing in television).

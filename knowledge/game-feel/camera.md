@@ -67,7 +67,7 @@ private void LateUpdate()                                              // side v
 
 - A cut changes what "up on the stick" means. Cut only where the character is safe or stands still.
 - The new picture shows something known from the old one, and left stays left.
-- **A fast, smooth flight makes more people sick than a cut.** Cut, or take 0.5 s and more with soft ends [start].
+- **A fast, smooth flight can make people sicker than a cut.** Cut, or take 0.5 s and more with soft ends [start].
 - End a cutscene with the view that the player needs next.
 - Cinemachine: Default Blend for all, Custom Blends by camera name for exceptions, style Cut for teleports.
 
@@ -96,7 +96,7 @@ private void LateUpdate()                                              // side v
 | XR | none | |
 
 - World events lose strength with distance; the hit on the player does not.
-- Unscaled time during a hit stop, or the camera freezes in a crooked pose. Off when the pause menu opens, back to 0 on scene change.
+- Unscaled time during a [hit stop](hit-stop-time.md), or the camera freezes in a crooked pose. Off when the pause menu opens, back to 0 on scene change.
 - The player's setting multiplies the result, 0 to 100 %, and at 0 nothing moves. Kick, bob and sway hang on the same or a neighboring setting: [comfort options](comfort-options.md).
 
 ## Cinemachine Impulse: rotation only, player setting, hit stop

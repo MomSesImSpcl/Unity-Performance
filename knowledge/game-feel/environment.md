@@ -28,7 +28,7 @@ Open when the surroundings move, react to the player or make a sound. The effect
 
 - **One component owns direction, strength and gust.** Grass, trees, smoke, cloth, rain and sound read it. Each with its own random wind looks like separate toys.
 - Gusts run across the field as a wave and swell over 1 to 3 s [start]; between them it is nearly still.
-- **`WindZone` reaches** trees of the Terrain and Particle Systems with the External Forces module, not the grass of the Terrain (own values in the Terrain Settings) [engine]. With Main or Turbulence at 0 there is no wind [engine]. Shaders of your own need global values. VFX Graph 17.7 has no input for it: pass the wind as an exposed property. `Cloth` takes `externalAcceleration` [engine].
+- **`WindZone` reaches** trees of the Terrain and Particle Systems with the External Forces module, not the grass of the Terrain (own values in the Terrain Settings) [engine]. With Turbulence at 0 the trees stand still, whatever Main says [engine]. Shaders of your own need global values. VFX Graph 17.7 has no input for it: pass the wind as an exposed property. `Cloth` takes `externalAcceleration` [engine].
 - The wind can carry a message, for example the way to the goal in an open world instead of an arrow. Then its direction is used for nothing else.
 
 ```csharp

@@ -120,6 +120,7 @@ AGENTS.md                        how to extend this repository (projects that us
 templates/package-overrides.md   template for a project's own package choices
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
+templates/FeelCapture.cs         saves consecutive frames around a moment in Play mode as one picture, with frame times
 templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
 templates/LightLook.cs           Editor script that lights a scene in a few lines, with before and after picture
 templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for lights
