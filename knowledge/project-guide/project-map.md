@@ -18,6 +18,8 @@ From then on every session, also after a long conversation was shortened, starts
 ## Document the structure of a game: what goes in the map and what does not
 
 - **Map:** Unity version and main packages, start-up, one row per feature: owner of its state, path, how to check it. Borders to packages, content, network and saves. Words with a special meaning in this project. Write paths in backticks, from the project root (`Assets/Scripts/Inventory/`), so that the check finds them.
+- **In the map, also a table "I want to change … | go to"** for the usual tasks. Before you name a file, look at who calls it: the same rule often exists twice, and only one copy is used in the game. Name that one, and say what the other is for.
+- **In the map, also what breaks without a compile error:** methods that only prefabs, scenes or animation clips call, lists filled in the Inspector, names in strings, ids in saves and network messages, code that must run the same on every client. Search the prefabs and scenes for it; the code alone does not show it.
 - **System page,** only for what is expensive or unclear to find out: purpose, what it owns and does not own, entry points, [contract](owners.md#contract-of-existing-code-what-it-promises-order-failures), where additions go, what must stay true, tests.
 - **Decision,** only for a choice with consequences: reason, what was rejected, when to look at it again.
 - Not: lists of all classes, methods or assets, or what the code already says.
