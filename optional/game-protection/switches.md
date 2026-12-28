@@ -79,7 +79,7 @@ Changing build profiles or using reflection: release builds use a high *Managed 
 
 ### obfuscation
 
-Writing or changing valuable logic (formulas, drop and spawn rules, AI decisions, generation: what a clone needs and nobody can rebuild just by playing): keep it in a plain C# assembly of its own with a small public surface, so that renaming it breaks nothing. The Unity side only passes input in and shows the result. In there no lookups by name (`Type.GetType`, `Invoke("...")`, `SendMessage`, enum texts), no `MonoBehaviour`, no serialized or network types.
+Writing or changing valuable logic (formulas, drop and spawn rules, AI decisions, generation: what a clone needs and nobody can rebuild just by playing): keep it in an assembly of its own with a small public surface, so that renaming it breaks nothing. The Unity side only passes input in and shows the result. In there no lookups by name (`Type.GetType`, `Invoke("...")`, `SendMessage`, enum texts), no `MonoBehaviour`, no serialized or network types.
 
 - Use the tool that is already in the project. If there is none, prepare the assembly, name candidates from [protection products](protection-products.md) and let the user choose and install.
 - Only that assembly, renaming first. No costly steps in code that runs each frame. Scripts and serialized fields outside keep their names, so choose neutral ones ([structure](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs)). Leave out Burst, Entities, network code and the API for mods.
