@@ -137,7 +137,7 @@ One block per product or kind of product. Paid products are left unnamed on purp
 - Evidence: E1
 - Use: Keep these names when renaming.
 
-O-F24 to O-F36 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
+O-F24 to O-F37 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
 
 ### O-F24: Renaming one plain C# assembly breaks nothing
 - Claim: Obfuscar 3.0.6 on that assembly passes 37 of 37 checks on both backends, Obfuz 4.0.0 on IL2CPP too, with new names only and with all its protections. Multiplayer works, also against the plain build. The step takes 2 to 5 s per build.
@@ -168,11 +168,11 @@ O-F24 to O-F36 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Win
 - Use: Neutral names for scripts, numbers behind the stronger protections.
 
 ### O-F28: Unity stores the names of script files
-- Claim: `globalgamemanagers.assets` holds an entry for the script files of the game, plain C# files included: the file name, the name of the assembly, and, if a class has the same name as its file, its class name and namespace. Neither tool changes them. Of 29 classes in one file with another name only the file name stands there.
-- Conditions: Both backends.
+- Claim: `globalgamemanagers.assets` holds an entry for the script files of the game, plain C# files included: the file name, the name of the assembly, and one class name with its namespace. It is the class with the same name as the file, or else the first class or struct in the file (an enum before it was skipped). Neither tool changes them. Seen in six files of four projects. After renaming three files of the protected assembly their first classes still stood there; after an empty class with the name of the file was put at the top of each, only that name did, and none of six searched names was left anywhere in three obfuscated builds.
+- Conditions: Both backends; the empty class on IL2CPP only. An earlier version of this finding said that only the file name is stored when no class matches; that was wrong.
 - Source: own test
-- Evidence: E4
-- Use: Neutral names for files and assembly, and no file named after its class, in the protected assembly.
+- Evidence: E5
+- Use: Neutral names for files and assembly, and an empty class named like the file, in the protected assembly.
 
 ### O-F29: With an exception list, renaming all game code breaks nothing
 - Claim: Both tools pass 37 of 37 checks on both backends, and host and client work with each other and with the plain build. Obfuscar first broke multiplayer: `typeinherits='UnityEngine.MonoBehaviour'` did not match a script that derives from `NetworkBehaviour`, so the script was renamed. One rule with `typeinherits='Unity.Netcode.NetworkBehaviour'` repaired it. The step takes 2.4 to 3.7 s.
@@ -229,6 +229,13 @@ O-F24 to O-F36 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Win
 - Source: own test, text search
 - Evidence: E5
 - Use: No secrets in these texts.
+
+### O-F37: Inspector texts can be kept out of the Player
+- Claim: `#if UNITY_EDITOR` around the attribute line, and an own class with `[Conditional("UNITY_EDITOR")]` that derives from `TooltipAttribute` or `HeaderAttribute`: in the assembly compiled for a CoreCLR Player none of the texts is left, and the class has the same serialized fields as without attributes. The same class with normal attributes holds all three texts (tooltip, header, context menu). In the Inspector the derived tooltip shows; the derived header is not drawn, because its drawer does not apply to derived classes.
+- Conditions: Compiled for the Player and compared, not run in a Player. IL2CPP gets its input from the same compile step; not looked at there.
+- Source: own test
+- Evidence: E4
+- Use: For CoreCLR, stripping below High, and `[ContextMenu]` everywhere.
 
 ## Open
 - Anything outside Windows x64: none of the own tests ran on another platform.
