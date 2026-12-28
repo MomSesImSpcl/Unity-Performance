@@ -32,7 +32,7 @@ To pin a release, add its tag:
 https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.momsesimspcl.utilities#utilities-v5.0.1
 ```
 
-The package had a repository of its own, `MomSesImSpcl/Utilities`, up to 5.0.1. The old address gives that version and gets no updates: replace it with the one above.
+The package had a repository of its own, `MomSesImSpcl/Utilities`, up to 5.0.1. That repository is gone and its address no longer works: replace it with the one above.
 
 ## Assemblies and optional integrations
 
