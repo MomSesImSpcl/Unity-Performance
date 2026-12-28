@@ -88,4 +88,4 @@ So check a downloaded bundle **once after the download**, not at each load, and 
 **Check:** without entitlement, a request for an unreleased file fails; an expired address fails; a changed manifest is refused; the game starts offline as planned.
 **Undo:** build the content into the Player again, or publish the previous catalog.
 
-*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F21, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*
+*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F22, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*

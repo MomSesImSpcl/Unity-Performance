@@ -149,6 +149,13 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E4
 - Use: Ask the stream after loading.
 
+### S-F22: Asset viewers open plain bundles, but not encrypted ones; scenes and Resources stay open
+- Claim: Two free tools took texture, mesh, sounds, prefab and ScriptableObject out of a plain LZ4 bundle within 5 s, with and without type trees (the prefab as a file only with one of them). Out of the same bundle encrypted with `EncryptedBundleStream` they took nothing. The assets of the scene and of `Resources` came out of every build. In all builds the game showed texture, mesh and prefab and played both sounds, one of them streamed, without a hole while other assets loaded.
+- Conditions: Unity 6000.7.1f1, Windows x64 release players, 2026-12-28; plain on IL2CPP, encrypted on IL2CPP and CoreCLR. AssetRipper 2.1.0 (S64) and AssetStudioMod 0.20.0 (S65) with their default settings. Nobody searched for the key.
+- Source: own test
+- Evidence: E5
+- Use: What is worth protecting comes from an encrypted bundle, not from a scene of the build or `Resources`.
+
 ## Open
 - Built-in encryption or signing for AssetBundles, Archive files or content directories in 6000.7: the integrity page names none; a full search of the manual was not done.
 - Addressables duplicates, bundle dependencies, Build Layout report details, Localization, sprite atlases: not extracted.
