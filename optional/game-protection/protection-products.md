@@ -2,7 +2,7 @@
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Read on 2026-12-25 from public pages; nothing was bought or requested. The two free tools were tested on Windows x64 with Unity 6000.7. Almost every statement is the maker's own. **For no tool was an independent test of its effect found**, and none of the pages read describes how to remove the tool. Paid products are left unnamed on purpose. Decide first whether you need one: [obfuscation](obfuscation.md).
+Read on 2026-12-25 from public pages; nothing was bought or requested. The two free tools were tested on Windows x64 with Unity 6000.7. Almost every statement is the maker's own. **For no tool was an independent test of its effect found** (own small test of the free ones: [obfuscation](obfuscation.md#what-it-costs-an-attacker-measured)), and none of the pages read describes how to remove the tool. Paid products are left unnamed on purpose. Decide first whether you need one: [obfuscation](obfuscation.md).
 
 ## Free tools with open source code
 

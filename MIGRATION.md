@@ -1,5 +1,18 @@
 # Skill structure migration
 
+## Forty-ninth follow-up: obfuscation and encrypted assets, measured
+
+3.3.0. Nothing to do for you: no page moved and no setting changed. Everything here is in the opt-in module `optional/game-protection/`,
+off by default, and tested on Windows x64 only.
+
+- `obfuscation.md`: what two free obfuscators do with plain C#, `MonoBehaviour` code, Netcode for GameObjects, Entities and Netcode for
+  Entities on IL2CPP and CoreCLR, the exceptions they need, the cost of each step, and what it costs an attacker: twelve of twelve runs
+  of an AI agent got through, so it only delays. New: naming rules, inspector texts, both tools in one build, a check that the tool did
+  something at all.
+- `content-delivery.md` and new templates `EncryptedBundleStream.cs` (with tests) and `EncryptedBundleProvider.cs`: encrypted bundles,
+  scenes and Addressables, loaded without a long frame.
+- The evidence is in `research/game-protection/findings/`: O-F24 to O-F40 and S-F23 to S-F26.
+
 ## Forty-eighth follow-up: techniques for common game features
 
 3.2.0. Nothing to do for you: no page moved and no setting changed.

@@ -83,6 +83,7 @@ Writing or changing valuable logic (formulas, drop and spawn rules, AI decisions
 
 - Use the tool that is already in the project. If there is none, prepare the assembly, name candidates from [protection products](protection-products.md) and let the user choose and install.
 - Only that assembly, renaming first. No costly steps in code that runs each frame. Write normal names and XML comments; the tool renames at build time. Scripts, serialized fields and network types keep their names, so choose a neutral one where the name leads to something secret, and explain it in the XML comment ([structure](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs)). Leave out Burst, Entities, network code and the API for mods; what works there if the user wants it anyway: [Entities, Burst and Netcode for Entities](obfuscation.md#entities-burst-and-netcode-for-entities).
+- Say plainly that it delays a reader and stops nobody; a rule or number that must stay secret goes to a server.
 - Archive the mapping file per version, privately. Let the build fail when it is missing or lists far fewer names than before: a tool can fail while the build reports success.
 - Conflict: C# mods. Test list and compatibility: [obfuscation](obfuscation.md).
 

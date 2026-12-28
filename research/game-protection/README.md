@@ -32,7 +32,7 @@ Classes of [TASK.md](../TASK.md), plus one:
 | [development-security](findings/development-security.md) | D-F01 to D-F38 | studio-access |
 | [coding-agents](findings/coding-agents.md) | A-F01 to A-F22 | coding-agents |
 | [code-exposure](findings/code-exposure.md) | C-F01 to C-F19 | code-exposure, demo-builds |
-| [obfuscation-products](findings/obfuscation-products.md) | O-F01 to O-F37 | obfuscation, protection-products |
+| [obfuscation-products](findings/obfuscation-products.md) | O-F01 to O-F40 | obfuscation, protection-products |
 | [assets](findings/assets.md) | S-F01 to S-F26 | build-contents, asset-classes, content-delivery |
 | [prerelease](findings/prerelease.md) | P-F01 to P-F16 | demo-builds, playtests |
 | [server-authority](findings/server-authority.md) | V-F01 to V-F17 | server-side, integrity |
@@ -41,7 +41,7 @@ Classes of [TASK.md](../TASK.md), plus one:
 | [detection-legal](findings/detection-legal.md) | L-F01 to L-F21 | clones-and-law |
 | [modding](findings/modding.md) | M-F01 to M-F13 | modding |
 
-What each topic could not answer is under **Open** in its file. The largest gaps: no independent test of any Unity obfuscator or hardening product; no study of language models on obfuscated IL or on IL2CPP output; Epic, console and Amazon GameLift Streams test features; trademark registration; the terms of most stores for automated searches.
+What each topic could not answer is under **Open** in its file. The largest gaps: no independent test of any Unity obfuscator or hardening product; no study of language models on obfuscated IL or on IL2CPP output (only an own small test, O-F38); Epic, console and Amazon GameLift Streams test features; trademark registration; the terms of most stores for automated searches.
 
 ## Activation tests
 

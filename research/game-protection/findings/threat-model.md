@@ -150,7 +150,7 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Use: Gameplay and screen design can be copied without touching your files. Code and asset protection does not address it; legal and product measures do.
 
 ## Open
-- Evaluations of LLM recovery from obfuscated .NET IL or IL2CPP output: web search found none.
+- Evaluations of LLM recovery from obfuscated .NET IL or IL2CPP output: web search found none. Own small test: O-F38 in [obfuscation-products](obfuscation-products.md).
 - Evaluation of screenshot or gameplay video to a working clone of a given game: none found. V-GameGym and GameCraft-Bench measure generation from specifications or samples.
 - A repackaged Unity APK case: the Unity Discussions thread found by search refused automated fetch (403), so it is not used.
 - How Space Marine 2's build left the company: not stated in the article read.

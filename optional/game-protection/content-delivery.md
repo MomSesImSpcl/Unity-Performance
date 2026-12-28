@@ -37,7 +37,7 @@ Remote delivery is worth it for protection when content must appear at a date or
 
 ## Encrypting files on the device
 
-**What it does:** ready-made asset viewers no longer open the files. **What it does not do:** the game must decrypt them, so key and method are in the game. Somebody who searches the game for the key still gets the content, or takes it from the running game (memory, graphics capture).
+**What it does:** ready-made asset viewers no longer open the files. **What it does not do:** the game must decrypt them, so key and method are in the game. Somebody who searches the game for the key still gets the content, or takes it from the running game (memory, graphics capture). While a file is open, its key lies in memory as well. In an own test an AI agent decrypted the file within minutes in all twelve runs, however the key was hidden: [measured](obfuscation.md#what-it-costs-an-attacker-measured).
 
 - Use it for content that is on disk before its release (key comes later), or against casual copying when a loading cost is acceptable.
 - Leave it out for everything else: it costs loading time, makes patches larger and mod support harder.

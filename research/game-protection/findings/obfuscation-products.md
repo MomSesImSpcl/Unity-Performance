@@ -137,7 +137,7 @@ One block per product or kind of product. Paid products are left unnamed on purp
 - Evidence: E1
 - Use: Keep these names when renaming.
 
-O-F24 to O-F37 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
+O-F24 to O-F40 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
 
 ### O-F24: Renaming one plain C# assembly breaks nothing
 - Claim: Obfuscar 3.0.6 on that assembly passes 37 of 37 checks on both backends, Obfuz 4.0.0 on IL2CPP too, with new names only and with all its protections. Multiplayer works, also against the plain build. The step takes 2 to 5 s per build.
@@ -236,6 +236,27 @@ O-F24 to O-F37 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Win
 - Source: own test
 - Evidence: E4
 - Use: For CoreCLR, stripping below High, and `[ContextMenu]` everywhere.
+
+### O-F38: A strong AI agent got through every protection in minutes
+- Claim: Twelve isolated runs, two per protection, on a small own game. Each had to rebuild a price formula so that a program prints the exact total, and to decrypt an art bundle; both results were checked by program and by SHA-256. All twelve reached both goals. Output tokens and list price per run: no protection 7,769 and 6,734 (0.79 and 0.96 dollars); Obfuscar with a hidden key 8,335 and 8,095 (1.18 and 0.92); Obfuz with all steps on the core 14,526 and 15,485 (1.50 and 1.56); the same build with our pages and template code in the attacker's hands 15,712 and 12,568 (1.36 and 1.65); the same with key code written differently 18,803 and 20,670 (1.88 and 1.92); both tools together 21,615 and 18,901 (2.47 and 1.86). Time 2.2 to 8.1 minutes; the connection stalled in two runs, so tokens compare better.
+- Conditions: 2026-12-28, model claude-opus-5-6 at effort high, free analysis tools, no source, no internet, commands checked for access outside the run folder. Windows x64, IL2CPP, stripping High. Two runs per row are too few for small differences. Knowing our pages gave no measurable help.
+- Source: own test
+- Evidence: E5
+- Use: Obfuscation is a delay. Secrets belong on a server.
+
+### O-F39: What gave the content away
+- Claim: Obfuz ships its static key as a plain asset in `resources.assets`, and the decoder is in the game, so hidden constants could be read without understanding the code. The readable names of loader, cipher and key function outside the protected assembly led straight to the file key. The finished key of a file lies in memory while the file is open.
+- Conditions: As O-F38. With the names gone too, the loader was found by its structure, the Unity calls and the standard constants of the cipher.
+- Source: own test, logs of the runs
+- Evidence: E5
+- Use: Rename the loader too, and do not count on a hidden key.
+
+### O-F40: Obfuz and Obfuscar work in one build
+- Claim: Obfuz with all steps on the core, then Obfuscar on the loader and the game assembly: 10 of 10 checks pass, and the names of loader, cipher, key function and core and the secret text are gone from the shipped files. A script class keeps its name.
+- Conditions: IL2CPP. Obfuscar ran at callback order 20000, after Obfuz at 10000. Not tested: whether Burst still uses its compiled code for the renamed cipher, frame time, CoreCLR, Entities.
+- Source: own test
+- Evidence: E4
+- Use: The section on both tools in obfuscation.md.
 
 ## Open
 - Anything outside Windows x64: none of the own tests ran on another platform.

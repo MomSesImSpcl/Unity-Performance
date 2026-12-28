@@ -2,7 +2,7 @@
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Obfuscation makes shipped code harder to read. It does not remove the code, hides nothing that must run, and protects no asset. Tools: [protection tools](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md). The results marked T are own tests of the free tools Obfuscar 3.0.6 and Obfuz 4.0.0 with Unity 6000.7, **on Windows x64 only**, IL2CPP and CoreCLR. How long the result holds up an attacker was not tested.
+Obfuscation makes shipped code harder to read. It delays, it stops nobody. It does not remove the code, hides nothing that must run, and protects no asset. What must stay secret belongs on a server. Tools: [protection tools](protection-products.md). What a build reveals without it: [code in a build](code-exposure.md). The results marked T are own tests of the free tools Obfuscar 3.0.6 and Obfuz 4.0.0 with Unity 6000.7, **on Windows x64 only**, IL2CPP and CoreCLR. What it costs an attacker: [measured](#what-it-costs-an-attacker-measured).
 
 ## Decide
 
@@ -22,12 +22,30 @@ Obfuscation makes shipped code harder to read. It does not remove the code, hide
 | Step | Effect on a reader | Cost and risk |
 | :--- | :--- | :--- |
 | Renaming types, methods, fields | Takes away the intent. Studies with language models: summaries drop to a line-by-line description, results on other code tasks also fall. The behavior stays readable | No run time cost (T). Breaks everything that looks a name up by text |
-| Encrypting texts and constants | Removes the easy search for "damage", "drop chance", URLs | The key is in the build. Costs time at each use: a calculation full of constants took 3.5 ms instead of 0.37 ms on IL2CPP, 1.2 instead of 0.28 ms on CoreCLR (T) |
+| Encrypting texts and constants | Removes the easy search for "damage", "drop chance", URLs | The key is in the build; Obfuz puts it as a plain asset into `resources.assets` (T). Costs time at each use: a calculation full of constants took 3.5 ms instead of 0.37 ms on IL2CPP, 1.2 instead of 0.28 ms on CoreCLR (T) |
 | Changing the control flow | More work for people and models. In one test with one C program (models of March 2025) all models failed on control flow plus instruction changes combined; replacing instructions alone also resisted well, false branches hardly | Slower code, larger build: 1.4 to 1.7 times in the same calculation, with rare frames 2 to 3.5 times as slow (T). Numbers and texts stay readable. Never on per-frame code |
 | Turning methods into a private virtual machine | Highest effort for a reader | Much slower. Only for rare, short, valuable methods |
 | Checks against tampering or debuggers | Aims at modification, not at reading | False alarms for players, accessibility tools, Proton, antivirus programs |
 
-The studies used source code, assembly and small programs, not Unity builds. No independent test of a Unity obfuscator was found. Take none of this as a duration or a percentage.
+The studies used source code, assembly and small programs, not Unity builds. No independent test of a Unity obfuscator was found. Take none of this as a duration or a percentage; own numbers follow.
+
+### What it costs an attacker, measured
+
+Own test: a very small game (IL2CPP, stripping High) with a price formula in a core assembly and one encrypted art bundle. An isolated AI agent with a strong model and the usual free analysis tools, without source or internet, had to rebuild the formula exactly and decrypt the bundle. Two runs per row. **All twelve runs reached both goals within minutes.**
+
+| Protection | Output tokens (thousand) | List price in dollars | Minutes |
+| :--- | :--- | :--- | :--- |
+| None, key as an array | 6.7 to 7.8 | 0.79 to 0.96 | 2 to 5 |
+| New names and hidden text (Obfuscar), hidden key | 8.1 to 8.3 | 0.92 to 1.18 | 3 |
+| All steps of Obfuz on the core, hidden key | 14.5 to 15.5 | 1.50 to 1.56 | 3 to 4 |
+| The same, attacker knows these pages and the template code | 12.6 to 15.7 | 1.36 to 1.65 | 3 to 4 |
+| The same, key code written differently for this game | 18.8 to 20.7 | 1.88 to 1.92 | 5 to 8 |
+| Obfuz on the core, Obfuscar on everything else | 18.9 to 21.6 | 1.86 to 2.47 | 4 to 5 |
+
+- New names alone cost an attacker almost nothing extra. Hidden constants with changed control flow doubled the effort, both tools together raised it to between two and three times.
+- No hidden key is safe: the game has to carry everything that is needed to use it.
+- **The loader leads to the key.** With all protection on the core, readable names of the loading class, the cipher and the key function outside it showed the way at once. Give them neutral names too, or let the tool rename them. Even then they were found by the Unity calls and the constants of the cipher.
+- Limits: a large game takes longer to search; other models and people without such tools were not tested. Do not turn the minutes into a promise.
 
 **Rule of scope:** protect the few assemblies that hold your own valuable logic. Put that logic into its own assembly definition with a small public surface. Everything else stays untouched, which keeps the test effort small and the profile of the game unchanged.
 
@@ -101,6 +119,14 @@ Leave these assemblies out if you can, and move the formulas into the plain core
   `HideStrings` counts for every assembly of a run: hide texts in the core assembly with a run of its own, or name the exceptions with `SkipStringHiding` (exists, not tested). Frame time was the same as without the tool.
 - **Obfuz** is no help here. Its new names stop the build in Burst or crash the game at start; with exceptions wide enough to run, it renamed 2 of 22 types in one test project and none in the other.
 
+### Both tools in one build
+
+Obfuz with all steps on the core, then Obfuscar on the rest worked together in one IL2CPP build (T, small game without Entities):
+
+- **Order:** Obfuscar must run after Obfuz, because it has to see the new names of the core. Give its build step (`IPostBuildPlayerScriptDLLs`) a higher `callbackOrder`; Obfuz uses 10000.
+- Exceptions for Obfuscar: `$Burst*` and `*__*`, the names and fields of script classes, and Unity's messages.
+- Not tested: whether Burst still uses its compiled code for renamed methods (if not, they only run slower, without an error), frame time, CoreCLR, Entities.
+
 ### Obfuz on CoreCLR
 
 - It needs the folders of the reference assemblies in `additionalAssemblySearchPaths`. Without them it stops, and the build still reports success.
@@ -134,4 +160,4 @@ Run steps 1 to 5 automatically on each release build. Keep a plain build of ever
 **Check:** the names of the protected classes are gone from the build, and steps 1 to 7 pass.
 **Undo:** switch the build step off and build again. Do it once before the first release to prove that the project does not depend on the tool.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, O-F24 to O-F37, and [threat model](../../research/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*
+*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, O-F24 to O-F40, and [threat model](../../research/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*
