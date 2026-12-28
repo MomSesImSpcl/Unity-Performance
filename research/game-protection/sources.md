@@ -275,6 +275,8 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | S59 | Unity 6000.7: PlayerSettings.GetPreloadedAssets | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PlayerSettings.GetPreloadedAssets.html | done | offline docs |
 | S60 | Unity 6000.7: class-GraphicsSettings | https://docs.unity3d.com/6000.7/Documentation/Manual/class-GraphicsSettings.html | done | offline docs |
 | S61 | Unity 6000.7: AssetBundles-Integrity | https://docs.unity3d.com/6000.7/Documentation/Manual/AssetBundles-Integrity.html | done | offline docs |
+| S62 | Unity 6000.7: AssetBundle.LoadFromStream | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetBundle.LoadFromStream.html | done | read 2026-12-28 |
+| S63 | RFC 8439: ChaCha20 and Poly1305 | https://www.rfc-editor.org/rfc/rfc8439 | partial | construction of cipher and tag |
 
 ## T: Threats and reverse engineering studies
 

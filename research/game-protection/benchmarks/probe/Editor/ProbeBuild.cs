@@ -65,6 +65,8 @@ public static class ProbeBuild
         using ICryptoTransform t = aes.CreateEncryptor(key, new byte[16]);
         byte[] plain = File.ReadAllBytes(dir + "/content");
         File.WriteAllBytes(dir + "/content.aes", t.TransformFinalBlock(plain, 0, plain.Length));
+        EncryptedBundleStream.Encrypt(dir + "/content", dir + "/content.enc", key);
+        LibraryCipherStream.Encrypt(dir + "/content", dir + "/content.ctr", key);
     }
 
     // PROBE_CFGS: name:backend:strip:flags(dev,lines,full,list,all,found,clean),...  "found" approves what the build before contained

@@ -137,6 +137,43 @@ One block per product or kind of product. Paid products are left unnamed on purp
 - Evidence: E1
 - Use: Keep these names when renaming.
 
+O-F24 to O-F28 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
+
+### O-F24: Renaming one plain C# assembly breaks nothing
+- Claim: Obfuscar 3.0.6 on that assembly passes 37 of 37 checks on both backends, Obfuz 4.0.0 on IL2CPP too, with new names only and with all its protections. Multiplayer works, also against the plain build. The step takes 2 to 5 s per build.
+- Conditions: Obfuz on CoreCLR is not covered, see O-F26.
+- Source: own test
+- Evidence: E5
+- Use: Limit the tool to one assembly.
+
+### O-F25: Renaming all game code breaks 13 to 16 of 37 checks without own exceptions
+- Claim: Obfuz (names only) passes 21 on IL2CPP. It breaks methods called by UnityEvents, animation events, `SendMessage`, `Invoke` and `StartCoroutine` by text, `Type.GetType` by text, enum texts, injection by name, old JSON saves, MemoryPack, and a prefab in a bundle whose private field has only `[SerializeReference]`. With all protections the build stops in the Burst compiler. Obfuscar with the usual Unity exceptions passes 23 on IL2CPP and 24 on CoreCLR; it also breaks Entities, `RuntimeInitializeOnLoadMethod` and multiplayer.
+- Conditions: Without an exception list made for the game.
+- Source: own test
+- Evidence: E5
+- Use: The list of what to keep in obfuscation.md.
+
+### O-F26: Obfuz can fail without stopping the build
+- Claim: With a missing rule file, or on CoreCLR with its default settings ("Assembly netstandard not found"), the log says "Obfuscation failed." and the build still reports success. The game works and is unprotected.
+- Conditions: Obfuz 4.0.0.
+- Source: own test
+- Evidence: E4
+- Use: Let the build fail when that line or no mapping file appears.
+
+### O-F27: What a reader still finds
+- Claim: In the protected assembly no name of a type, method or field is left with either tool. Nine secret values (eight numbers, one text) in the decompiled IL2CPP code: 9 without protection, 9 with new names by Obfuz, 8 with Obfuscar, which hides the text only, 0 with all protections of Obfuz. Names of MonoBehaviours, ScriptableObjects and `[Serializable]` classes stay with both tools, also when all game code is renamed.
+- Conditions: Searched as plain values. Whether somebody can compute them back was not tested.
+- Source: own test
+- Evidence: E5
+- Use: Neutral names for scripts, numbers behind the stronger protections.
+
+### O-F28: Unity stores the names of script files
+- Claim: `globalgamemanagers.assets` holds an entry for the script files of the game, plain C# files included: the file name, the name of the assembly, and, if a class has the same name as its file, its class name and namespace. Neither tool changes them. Of 29 classes in one file with another name only the file name stands there.
+- Conditions: Both backends.
+- Source: own test
+- Evidence: E4
+- Use: Neutral names for files and assembly, and no file named after its class, in the protected assembly.
+
 ## Open
 - Four more vendors of app hardening: pages not readable or nothing about Unity in them.
 - Burst and AOT statements: none found on the pages read, apart from Obfuz's DOTS claim.

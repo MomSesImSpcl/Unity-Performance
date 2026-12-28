@@ -1,10 +1,12 @@
 using System;
+using System.Collections;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Unity.Collections;
 using Unity.Jobs;
+using Unity.Profiling;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -31,8 +33,38 @@ public sealed class Main : MonoBehaviour
         data.Dispose();
         string[] args = Environment.GetCommandLineArgs();
         int at = Array.IndexOf(args, "-case");
-        if (at >= 0) Measure(args[at + 1], args[at + 2], args[at + 3]);
+        StartCoroutine(Run(args, at));
+    }
+
+    private static IEnumerator Run(string[] args, int at)
+    {
+        if (at >= 0)
+        {
+            for (int i = 0; i < 5; i++) yield return null;
+#if ENABLE_IL2CPP
+            UnityEngine.Scripting.GarbageCollector.GCMode = UnityEngine.Scripting.GarbageCollector.Mode.Disabled;
+#endif
+            long allocated = Allocated();
+            string line;
+            try { line = Measure(args[at + 1], args[at + 2]); }
+            catch (Exception e) { line = args[at + 1] + "," + e.GetType().Name + ",0,0,0,0,0"; }
+            allocated = Allocated() - allocated;
+            yield return null;
+            File.AppendAllText(args[at + 3], line + "," + allocated + "," + (s_encrypted?.IsDamaged == true ? "damaged" : "whole") + "\n");
+        }
         Application.Quit();
+    }
+
+    private static EncryptedBundleStream s_encrypted;
+
+    /// <summary>All bytes allocated so far. Release players have no garbage counter: CoreCLR counts itself, on IL2CPP the collector is off and the heap only grows.</summary>
+    private static long Allocated()
+    {
+#if ENABLE_IL2CPP
+        return GC.GetTotalMemory(false);
+#else
+        return (long)typeof(GC).GetMethod("GetTotalAllocatedBytes", new[] { typeof(bool) }).Invoke(null, new object[] { true });
+#endif
     }
 
     private static uint Peak()
@@ -41,7 +73,7 @@ public sealed class Main : MonoBehaviour
         return (uint)(c.peakPagefile.ToUInt64() / 1024 / 1024);
     }
 
-    private static void Measure(string name, string dir, string outFile)
+    private static string Measure(string name, string dir)
     {
         string plain = Path.Combine(dir, "content"), secret = Path.Combine(dir, "content.aes"), crcFile = Path.Combine(dir, "crc.txt");
         uint crc = uint.Parse(File.ReadAllText(crcFile));
@@ -51,9 +83,14 @@ public sealed class Main : MonoBehaviour
         long managed = GC.GetTotalMemory(false);
         var watch = Stopwatch.StartNew();
         AssetBundle bundle = null;
-        switch (name)
+        bool one = name.EndsWith("1", StringComparison.Ordinal); // loads one of the eight assets
+        switch (one ? name.Substring(0, name.Length - 1) : name)
         {
             case "file": bundle = AssetBundle.LoadFromFile(plain); break;
+            case "filestream": bundle = AssetBundle.LoadFromStream(new FileStream(plain, FileMode.Open, FileAccess.Read, FileShare.Read, 1), 0, 65536); break;
+            case "burst": bundle = AssetBundle.LoadFromStream(s_encrypted = new EncryptedBundleStream(Path.Combine(dir, "content.enc"), key), 0, 65536); break;
+            case "plaincode": bundle = AssetBundle.LoadFromStream(new PlainCodeStream(Path.Combine(dir, "content.enc"), key), 0, 65536); break;
+            case "library": bundle = AssetBundle.LoadFromStream(new LibraryCipherStream(Path.Combine(dir, "content.ctr"), key), 0, 65536); break;
             case "crc": bundle = AssetBundle.LoadFromFile(plain, crc); break;
             case "memory": bundle = AssetBundle.LoadFromMemory(File.ReadAllBytes(plain)); break;
             case "sha256":
@@ -70,8 +107,9 @@ public sealed class Main : MonoBehaviour
                 break;
         }
         double open = watch.Elapsed.TotalMilliseconds;
-        UnityEngine.Object[] all = bundle.LoadAllAssets();
+        if (bundle == null) return name + ",no bundle";
+        UnityEngine.Object[] all = one ? new[] { bundle.LoadAsset(bundle.GetAllAssetNames()[3]) } : bundle.LoadAllAssets();
         double total = watch.Elapsed.TotalMilliseconds;
-        File.AppendAllText(outFile, FormattableString.Invariant($"{name},{open:F1},{total:F1},{all.Length},{before},{Peak()},{(GC.GetTotalMemory(false) - managed) / 1048576}\n"));
+        return FormattableString.Invariant($"{name},{open:F1},{total:F1},{Array.FindAll(all, o => o != null).Length},{before},{Peak()},{(GC.GetTotalMemory(false) - managed) / 1048576}");
     }
 }

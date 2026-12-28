@@ -37,28 +37,46 @@ Remote delivery is worth it for protection when content must appear at a date or
 
 ## Encrypting files on the device
 
-**What it does:** common asset viewers no longer open the files. **What it does not do:** the game must decrypt them, so key and method are in the game.
+**What it does:** ready-made asset viewers no longer open the files. **What it does not do:** the game must decrypt them, so key and method are in the game. Somebody who searches the game for the key still gets the content, or takes it from the running game (memory, graphics capture).
 
 - Use it for content that is on disk before its release (key comes later), or against casual copying when a loading cost is acceptable.
-- Leave it out for everything else: it costs loading time and memory, breaks partial loading of a bundle, makes patches larger and mod support harder.
-- Never invent a cipher, and do not call XOR encryption. Use AES-CBC with a new random IV per file, then HMAC-SHA256 over IV and ciphertext with a second key, and compare the HMAC with `CryptographicOperations.FixedTimeEquals` before you decrypt. Or use a maintained native library. `AesGcm` compiles too, but throws `PlatformNotSupportedException` on Mono and IL2CPP and works only on CoreCLR. Test in a Player of each backend and platform you ship.
+- Leave it out for everything else: it costs loading time, makes patches larger and mod support harder.
+- **It covers only the bundles you encrypt.** Scenes in the build, `Resources` and Unity's own data files stay open. Load what is worth protecting from an encrypted bundle, and check that no scene of the build refers to it: then a plain copy is in the build too.
+- **For bundles that load while the game runs:** [EncryptedBundleStream.cs](templates/EncryptedBundleStream.cs), next section.
+- Never invent a cipher, and do not call XOR encryption. For a file that is decrypted once as a whole use AES-CBC with a new random IV per file, then HMAC-SHA256 over IV and ciphertext with a second key, and compare the HMAC with `CryptographicOperations.FixedTimeEquals` before you decrypt. Or use a maintained native library. `AesGcm` compiles too, but throws `PlatformNotSupportedException` on Mono and IL2CPP and works only on CoreCLR. Test in a Player of each backend and platform you ship.
 - **Partial loading:** Unity reads parts of an LZ4 bundle from disk. A file that is encrypted as a whole must be decrypted completely first, in memory or into a cache file. Before the release date, or against casual copying, a cache file in plain form makes the encryption pointless. For an encrypted preload it is the right way: once the key is public, decrypt once, store the plain bundle and load it with `LoadFromFile`.
 - **Patches:** encrypt with a new random value per build and every byte changes, so the store sends the whole file again. Encrypt only files that really changed.
 - Order: compress, then encrypt. Encrypted data does not compress.
-- `AssetBundle.LoadFromStream` can read through your own decrypting stream. The stream must allow seeking.
 - Audio middleware can offer encrypted sound banks with a key in its settings. The key is in the game.
 - Keys per player from a server: store them with Android Keystore, the Apple keychain or Windows DPAPI. These protect against other programs and users, not against the player.
 
-**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md)):
+### Encrypted AssetBundle that Unity reads through a stream
 
-| Way | IL2CPP | CoreCLR | Additional peak memory |
-| :--- | ---: | ---: | ---: |
-| `LoadFromFile` | 30 ms | 34 ms | 34 to 38 MiB |
-| with CRC check | 156 ms | 166 ms | 43 to 47 MiB |
-| SHA-256 of the file first | 596 ms | 333 ms | 34 to 46 MiB |
-| AES in managed code, then `LoadFromMemory` | 1084 ms | 180 ms | 246 to 351 MiB |
+[EncryptedBundleStream.cs](templates/EncryptedBundleStream.cs) decrypts blocks of 64 KiB while Unity reads (ChaCha20-Poly1305, RFC 8439, compiled by Burst), so single assets load without the rest of the bundle. No plain copy is written. [Its tests](templates/EncryptedBundleStreamTests.cs) run in Edit Mode.
 
-So check a downloaded bundle **once after the download**, not at each load, and keep managed AES under IL2CPP away from everything a player waits for. For large content use small bundles or a native library, and measure on the weakest target device.
+1. Build LZ4 bundles (`ChunkBasedCompression`), then call `EncryptedBundleStream.Encrypt` in the build. LZMA bundles would be unpacked into memory completely.
+2. In the game: `AssetBundle.LoadFromStream(stream, 0, 65536)`. Keep the stream until after `Unload`, then dispose it. Each open bundle needs a stream of its own.
+3. **Check `IsDamaged` after loading.** Unity only logs the exception of a stream and returns the damaged assets anyway. A file that is cut off throws in the constructor.
+4. Burst must be on in the release build: without it the same code takes 5 to 8 times as long.
+5. It opens a real file. On Android `StreamingAssets` is an address inside the package: copy the file to `Application.persistentDataPath` first. Tested on Windows only.
+
+A different key for each file is not needed: every file has its own random value. An older version of the same file is accepted; the signed manifest above prevents that.
+
+### What checking and decrypting cost
+
+**Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB with 8 textures, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle)):
+
+| Way | IL2CPP | CoreCLR | Additional peak memory | Garbage per load |
+| :--- | ---: | ---: | ---: | ---: |
+| `LoadFromFile` | 30 ms | 34 ms | 34 to 42 MiB | 0.02 to 0.04 MiB |
+| with CRC check | 156 ms | 166 ms | 43 to 47 MiB | – |
+| SHA-256 of the file first | 596 ms | 333 ms | 34 to 46 MiB | – |
+| **`EncryptedBundleStream`** | **122 ms** | **124 ms** | 30 to 31 MiB | 0.2 to 0.3 MiB |
+| the same, one of the 8 textures (plain file: 6 and 14 ms) | 17 ms | 28 ms | 18 to 19 MiB | 0.2 to 0.3 MiB |
+| AES and HMAC of .NET in the same kind of stream | 1521 ms | 340 ms | 31 to 32 MiB | 0.4 to 0.8 MiB |
+| AES of the whole file, then `LoadFromMemory` | 1084 ms | 180 ms | 246 to 351 MiB | 128 to 213 MiB |
+
+So check a downloaded bundle **once after the download**, not at each load, and keep the cryptography of .NET under IL2CPP away from everything a player waits for. About 70 % of the stream's extra time is not the cipher: a plain `FileStream` needs 97 and 94 ms. Phones and slow disks were not measured: measure on the weakest target device.
 
 ## Before you choose
 
@@ -70,4 +88,4 @@ So check a downloaded bundle **once after the download**, not at each load, and 
 **Check:** without entitlement, a request for an unreleased file fails; an expired address fails; a changed manifest is refused; the game starts offline as planned.
 **Undo:** build the content into the Player again, or publish the previous catalog.
 
-*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F18, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*
+*Evidence: [findings](../../research/game-protection/findings/assets.md) S-F03, S-F06, S-F08 to S-F21, [integrity](../../research/game-protection/findings/integrity.md) I-F17, [watermarking](../../research/game-protection/findings/watermarking.md) W-F01 to W-F03. Patch size, traffic and encrypted preload are reasoning.*

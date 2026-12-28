@@ -37,7 +37,7 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 
 ## 2. Cost of checking and decrypting a bundle
 
-**Question:** what do a CRC check, a SHA-256 hash and AES decryption add to loading an LZ4 AssetBundle?
+**Question:** what do a CRC check, a SHA-256 hash, AES decryption and a decrypting stream add to loading an LZ4 AssetBundle?
 
 **Method:** one bundle with eight 2048 x 2048 noise textures, one case per process, several processes per case, median reported: load from file; load from file with CRC; read into memory and load; hash the file, then load from file; read, decrypt with AES-CBC, load from memory. Time to the open bundle and to all loaded assets; peak of committed memory. The file cache is warm.
 
@@ -54,8 +54,23 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - The CRC check reads the whole bundle first: about 0.13 s more for this size, with nearly the same memory.
 - `System.Security.Cryptography` is much slower under IL2CPP than under CoreCLR: AES about 1 s against 0.06 s on top of the load from memory, SHA-256 about 0.57 s against 0.30 s on top of the load from file.
 - Loading from memory costs a copy of the bundle. Decrypting needs a second one for the encrypted bytes: 6 to 10 times the additional peak memory of `LoadFromFile`.
-- Noise textures do not compress, so a real bundle of the same size on disk holds more content. Only one size, one desktop processor and one library were measured. AES-GCM, streams, phones and a cold cache were not.
+- Noise textures do not compress, so a real bundle of the same size on disk holds more content. Only one size, one desktop processor and one library were measured. AES-GCM, phones and a cold cache were not.
 - 15 rounds is the upper limit of the script: the last five rounds still differed by more than 5 % in at least one case.
+
+**Streams** (2026-12-28, same PC, bundle and method; processor load before and after 28 % and 15 % for IL2CPP, 10 % and 19 % for CoreCLR). "One" loads one of the eight textures. Garbage: all bytes allocated during the load, on IL2CPP the growth of the heap with the collector switched off, on CoreCLR `GC.GetTotalAllocatedBytes`; the profiler's garbage counter reads 0 in release players.
+
+| Case | IL2CPP: loaded, ms | CoreCLR: loaded, ms | IL2CPP / CoreCLR: peak memory, MiB more | IL2CPP / CoreCLR: garbage, KiB |
+| :--- | ---: | ---: | ---: | ---: |
+| `LoadFromFile` | 30 (27 to 33) | 34 (31 to 39) | 38 / 42 | 16 / 38 |
+| `LoadFromStream`, plain `FileStream` | 97 (32 to 127) | 94 (91 to 101) | 47 / 43 | 168 / 44 |
+| [EncryptedBundleStream](../../../optional/game-protection/templates/EncryptedBundleStream.cs) | 122 (113 to 214) | 124 (122 to 142) | 31 / 30 | 240 / 269 |
+| The same code without Burst | 948 (914 to 1228) | 566 (515 to 706) | 32 / 30 | 236 / 239 |
+| AES-256 in counter mode and HMAC-SHA256 of .NET, same blocks | 1521 (1441 to 2516) | 340 (315 to 471) | 32 / 31 | 840 / 454 |
+| One, `LoadFromFile` | 6 (6 to 11) | 14 (10 to 15) | 13 / 13 | 16 / 39 |
+| One, EncryptedBundleStream | 17 (17 to 24) | 28 (27 to 44) | 19 / 18 | 240 / 270 |
+| One, whole file with AES-CBC, `LoadFromMemory` | 1131 (1014 to 1821) | 165 (162 to 179) | 250 / 341 | 131,096 / 218,472 |
+
+- Of the 64 KiB block buffer, every stream needs one: it is part of the garbage. What the rest consists of was not examined.
 
 
 ## 3. Which cryptography calls work in a Player?
@@ -76,12 +91,12 @@ Not run on other platforms. The same builds tested the content check: without a 
 
 ## Repeat the tests
 
-1. New Unity project with the packages Burst and Collections. Copy [probe](probe/) to `Assets/Probe`, move `Core.cs` into a folder of its own with an assembly definition `SecretCoreAssembly`, and add [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) to the `Editor` folder.
+1. New Unity project with the packages Burst and Collections. Copy [probe](probe/) to `Assets/Probe`, move `Core.cs` into a folder of its own with an assembly definition `SecretCoreAssembly`, add [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) to the `Editor` folder and [EncryptedBundleStream.cs](../../../optional/game-protection/templates/EncryptedBundleStream.cs) to `Assets/Probe`, with unsafe code allowed. A copy of that file without its Burst attributes and with the class name `PlainCodeStream` is the case without Burst.
 2. Put a text file `internal_notes.json` with the text `STREAMING_NOTE_7738` into `Assets/StreamingAssets`. Create the folders `Assets/Art` and `Assets/Resources`.
 3. Set `PROBE_OUT` to an empty folder and `PROBE_CFGS` to the variants, for example `il-high:il2cpp:High:-,clr-min:coreclr:Minimal:-`, and start the Editor with `-batchmode -quit -executeMethod ProbeBuild.Run`. Flags after the third colon: `dev`, `lines`, `full`, `list`, `all`, `found`, `clean`, joined by `+`. Only in a throwaway project: the probe changes backend and stripping, and deletes `ProjectSettings/BuildContentAllowlist.txt` and the folders of earlier variants in `PROBE_OUT`.
 4. In `markers.txt` replace `BUILD_FOLDER_NAME` by a part of your build path. Run `node scan.mjs <PROBE_OUT> probe/markers.txt`. It finds only Windows and Linux builds; it skips macOS, Android and Web builds without a message.
 5. Start a Player with `-batchmode -nographics -crypto <result file>` for test 3.
-6. Run `node bundle-load.mjs <PROBE_OUT>/bundle <csv file> IL2CPP=<player.exe> CoreCLR=<player.exe>` on a quiet machine.
+6. Run `node bundle-load.mjs <PROBE_OUT>/bundle <csv file> IL2CPP=<player.exe> CoreCLR=<player.exe>` on a quiet machine. The environment variable `CASES` picks the cases, for example `file,filestream,burst,plaincode,library,file1,burst1,aes1`.
 
 ## 4. Ready to run, not measured
 

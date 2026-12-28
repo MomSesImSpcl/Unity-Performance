@@ -128,6 +128,27 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E1
 - Use: A bundle key inside the build is only delay. Fetch per-content keys from a server after an entitlement check if the content must stay closed.
 
+### S-F19: What Unity demands from a stream for LoadFromStream
+- Claim: The stream must start with the bundle, allow reading and seeking, accept calls from any native thread, and return the real count for reads past the end instead of throwing. It must live longer than the bundle. LZMA bundles are decompressed to memory; LZ4 and uncompressed ones are read from the stream directly. The read buffer is 32 KB by default.
+- Conditions: 6000.7. Read 2026-12-28.
+- Source: S62 (AssetBundle.LoadFromStream)
+- Evidence: E1
+- Use: Encrypt in blocks and keep one stream per open bundle.
+
+### S-F20: A decrypting stream with Burst costs about 0.09 s per 43 MiB, managed cryptography up to 1.5 s
+- Claim: All 8 textures of a 43 MiB LZ4 bundle: `LoadFromFile` 30 / 34 ms (IL2CPP / CoreCLR), a plain `FileStream` 97 / 94 ms, ChaCha20-Poly1305 in blocks of 64 KiB 122 / 124 ms with Burst and 948 / 566 ms without, AES-256 in counter mode with HMAC-SHA256 from .NET 1521 / 340 ms. Peak memory like a normal load. Garbage 0.24 / 0.26 MiB per load, against 0.02 / 0.04 MiB from the file and 128 / 213 MiB when the whole file is decrypted first.
+- Conditions: Unity 6000.7.1f1, Windows x64 release players, 2026-12-28, one PC, warm file cache, 15 rounds. Cipher: RFC 8439 (S63), checked against OpenSSL 3.5.7.
+- Source: own measurement, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: Template `EncryptedBundleStream`.
+
+### S-F21: Unity goes on after a stream reports damage
+- Claim: With one changed bit in the header, the first or a middle block, or two swapped blocks, the stream throws, Unity logs the exception and `LoadAllAssets` still returns all 8 assets. Only a flag in the stream shows it to the game. A file that is cut off is refused in the constructor.
+- Conditions: As S-F20, both backends.
+- Source: own test
+- Evidence: E4
+- Use: Ask the stream after loading.
+
 ## Open
 - Built-in encryption or signing for AssetBundles, Archive files or content directories in 6000.7: the integrity page names none; a full search of the manual was not done.
 - Addressables duplicates, bundle dependencies, Build Layout report details, Localization, sprite atlases: not extracted.

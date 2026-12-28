@@ -22,7 +22,7 @@ Obfuscation makes shipped code harder to read. It does not remove the code, hide
 | Step | Effect on a reader | Cost and risk |
 | :--- | :--- | :--- |
 | Renaming types, methods, fields | Takes away the intent. Studies with language models: summaries drop to a line-by-line description, results on other code tasks also fall. The behavior stays readable | No run time cost, says a vendor. Breaks everything that looks a name up by text |
-| Encrypting texts and constants | Removes the easy search for "Shop", "price", URLs | The key is in the build. Costs time where texts are used often |
+| Encrypting texts and constants | Removes the easy search for "damage", "drop chance", URLs | The key is in the build. Costs time where texts are used often |
 | Changing the control flow | More work for people and models. In one test with one C program (models of March 2025) all models failed on control flow plus instruction changes combined; replacing instructions alone also resisted well, false branches hardly | Slower code, larger build. Never on per-frame code |
 | Turning methods into a private virtual machine | Highest effort for a reader | Much slower. Only for rare, short, valuable methods |
 | Checks against tampering or debuggers | Aims at modification, not at reading | False alarms for players, accessibility tools, Proton, antivirus programs |
@@ -30,6 +30,24 @@ Obfuscation makes shipped code harder to read. It does not remove the code, hide
 The studies used source code, assembly and small programs, not Unity builds. No independent test of a Unity obfuscator was found. Take none of this as a duration or a percentage.
 
 **Rule of scope:** protect the few assemblies that hold your own valuable logic. Put that logic into its own assembly definition with a small public surface. Everything else stays untouched, which keeps the test effort small and the profile of the game unchanged.
+
+## Structure the code: one core assembly with what a clone needs
+
+In a test game, renaming all game code broke 16 of 37 Unity features; renaming one plain C# assembly broke none (Unity 6000.7, IL2CPP, free tool Obfuz without own exceptions). So do not widen the scope. Move into the protected assembly what somebody would need to build the game again. Ask of each class: **could somebody rebuild it just by playing?**
+
+| No: into the core assembly | Yes, or Unity needs the name: stays outside |
+| :--- | :--- |
+| Formulas: damage, economy, progression, difficulty | `MonoBehaviour` and `ScriptableObject` classes, UI, input, sound |
+| Rules for drops, spawns, rewards | Methods called by UnityEvents, animation events, `SendMessage` |
+| Decisions of AI and simulated characters | Types of saves and network messages, enums whose names are stored or shown |
+| Generation of levels and content | Burst jobs, Entities, generated code |
+| Rules for how systems affect each other | The API for mods |
+
+- **The core is plain C#.** The Unity side passes input in and shows the result; it translates between the types of the core and those of saves and network. Such a core can also be tested without a scene and moved to a server later.
+- **Two levels inside.** All protections only for code that runs seldom; for code that runs each frame, new names only.
+- **What stays outside keeps its names.** A script `BossRageController` with a field `rageThreshold` explains the rule behind it. Give scripts next to the core neutral names, and leave explaining texts out of release logs. Renaming a serialized field in an existing project needs `[FormerlySerializedAs]`.
+- **File names show too.** Unity writes the file name of every script into the build, and the class name with its namespace when a class is named like its file. No tool removes that. In the core give files, folder and assembly neutral names, and name no file after its class.
+- **Limit:** what players see can be copied without opening the game. This protects the exact rules and numbers behind it, which take long to balance.
 
 ## What breaks
 
@@ -86,4 +104,4 @@ Run steps 1 to 5 automatically on each release build. Keep a plain build of ever
 **Check:** the names of the protected classes are gone from the build, and steps 1 to 7 pass.
 **Undo:** switch the build step off and build again. Do it once before the first release to prove that the project does not depend on the tool.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, and [threat model](../../research/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*
+*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01, O-F13, O-F17 to O-F22, O-F24, O-F25, O-F28, and [threat model](../../research/game-protection/findings/threat-model.md) T-F06, T-F07, T-F12. Rows with basis R are untested.*
