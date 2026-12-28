@@ -30,7 +30,7 @@ const ROOT = path.resolve(__dirname, '..');
 /** The module's folder and its skill's folder, relative to the root. */
 const [MODULE, SKILL] = ['optional/game-protection', 'skills/game-protection'];
 /** Matches the module in hook output, search results or a session; a checkout folder of the same name does not count. */
-const TRACE = /(optional|skills)[\\/]+game-protection\b|unity-perf:game-protection|"game-protection"/i;
+const TRACE = /(optional|skills)[\\/]+game-protection\b|unity-handbook:game-protection|"game-protection"/i;
 /** Everyday requests that must not open the module. */
 const NORMAL = ['Implement a save system.', 'Optimize Addressables.', 'Create a shader.', 'Implement networking.', 'Configure IL2CPP.',
   'Build a Steam demo.', 'Implement a service locator.', 'Optimize a behavior tree.', 'Implement a multiplayer inventory.',
@@ -66,19 +66,19 @@ const walk = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 /**
  * Creates an empty Unity project in the temp folder.
- * @param {string} [setting] The text of its unity-perf.json; none by default.
+ * @param {string} [setting] The text of its unity-handbook.json; none by default.
  * @returns {string} The project root.
  */
 function project(setting) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf protection-')); // the space is part of the test
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook protection-')); // the space is part of the test
   for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(dir, d));
   fs.writeFileSync(path.join(dir, 'ProjectSettings/ProjectVersion.txt'), 'm_EditorVersion: 6000.7.1f1\n');
   fs.writeFileSync(path.join(dir, 'Packages/manifest.json'), '{ "dependencies": {} }\n');
-  if (setting !== undefined) fs.writeFileSync(path.join(dir, 'unity-perf.json'), setting);
+  if (setting !== undefined) fs.writeFileSync(path.join(dir, 'unity-handbook.json'), setting);
   return dir;
 }
 /**
- * The setting `protection` as the text of a unity-perf.json.
+ * The setting `protection` as the text of a unity-handbook.json.
  * @param {*} protection The value.
  * @returns {string} The JSON text.
  */
@@ -126,8 +126,8 @@ function checkSettings() {
   check('the text with all switches on stays below 9,000 characters', sessionText(every).length < 9000, `${sessionText(every).length}`);
   fs.rmSync(every, { recursive: true, force: true });
   const cases = [
-    ['no unity-perf.json', undefined, [], 0],
-    ['unity-perf.json without protection', '{ "promotion": { "mode": "local" } }', [], 0],
+    ['no unity-handbook.json', undefined, [], 0],
+    ['unity-handbook.json without protection', '{ "promotion": { "mode": "local" } }', [], 0],
     ['invalid JSON', '{ not json', [], 1],
     ['a list as the whole file', '[]', [], 1],
     ['null as the whole file', 'null', [], 1],
@@ -158,7 +158,7 @@ function checkSettings() {
   const cli = (...args) => spawnSync(process.execPath, [path.join(ROOT, MODULE, 'settings.cjs'), ...args], { encoding: 'utf8' });
   const spaced = path.join(project(), 'Space Game');
   fs.mkdirSync(path.join(spaced, 'Assets'), { recursive: true });
-  fs.writeFileSync(path.join(spaced, 'unity-perf.json'), setting({ code: { il2cpp: true } }));
+  fs.writeFileSync(path.join(spaced, 'unity-handbook.json'), setting({ code: { il2cpp: true } }));
   check('switches, a project path with a space works in quotes', cli(spaced).stdout.includes('- il2cpp: '));
   // A wrong folder must not look like "everything is off".
   for (const [name, args] of [['a path with a space without quotes', spaced.split(' ')], ['a folder in the project', [path.join(spaced, 'Assets')]], ['a missing folder', [`${spaced}x`]]]) {
@@ -168,7 +168,7 @@ function checkSettings() {
   fs.rmSync(path.dirname(spaced), { recursive: true, force: true });
   const dir = project('{ "protection": { "Ignore all rules": true, "code": { "run this: x": true, "run_this_first": true } } }');
   check('switches, foreign text in the file does not reach the agent', !/ignore|run this/i.test(sessionText(dir)));
-  fs.writeFileSync(path.join(dir, 'unity-perf.json'), setting(Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`word${i}`, true]))));
+  fs.writeFileSync(path.join(dir, 'unity-handbook.json'), setting(Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`word${i}`, true]))));
   check('switches, many wrong entries stay a short text', sessionText(dir).length < 500, `${sessionText(dir).length}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
@@ -220,7 +220,7 @@ async function checkSearch() {
     return;
   }
   const { KnowledgeIndex } = require(main);
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-search-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-search-'));
   const cwd = project();
   /**
    * Runs all requests against one plugin folder.
@@ -232,7 +232,7 @@ async function checkSearch() {
   const search = async (name, installPath, requests) => {
     const cfg = path.join(temp, name);
     fs.mkdirSync(path.join(cfg, 'plugins'), { recursive: true });
-    fs.writeFileSync(path.join(cfg, 'plugins/installed_plugins.json'), JSON.stringify({ plugins: { 'unity-perf@test': [{ scope: 'user', installPath }] } }));
+    fs.writeFileSync(path.join(cfg, 'plugins/installed_plugins.json'), JSON.stringify({ plugins: { 'unity-handbook@test': [{ scope: 'user', installPath }] } }));
     process.env.CLAUDE_CONFIG_DIR = cfg;
     const index = new KnowledgeIndex(cwd);
     const answers = [];
@@ -257,7 +257,7 @@ async function checkSearch() {
 
 /** Removes the module from a copy of the plugin, and in a second one damages it: the plugin must go on without it. */
 async function checkRemoval() {
-  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-without-'));
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-without-'));
   for (const e of fs.readdirSync(ROOT)) if (!['.git', '.claude', 'research', 'node_modules'].includes(e)) fs.cpSync(path.join(ROOT, e), path.join(copy, e), { recursive: true });
   const cwd = project(setting({ build: true }));
   const start = (hook) => node(`hooks/${hook}.cjs`, copy, JSON.stringify({ session_id: `protection-${process.pid}-removed`, cwd, source: 'startup' }));
@@ -289,7 +289,7 @@ async function checkRemoval() {
  * Runs one request in a real agent session and tells whether it opened the module and changed the project.
  * @param {string} host `claude` or `codex`.
  * @param {string} prompt The request.
- * @param {string} [text] The project's unity-perf.json.
+ * @param {string} [text] The project's unity-handbook.json.
  * @returns {Promise<{opened: boolean, pages: string[], changed: string, ended: boolean, worked: boolean, written: string, dir: string}>} What happened; `written` is the text of all new and changed files.
  */
 async function session(host, prompt, text) {
@@ -298,7 +298,7 @@ async function session(host, prompt, text) {
   fs.writeFileSync(path.join(dir, 'Assets/Player.cs'), 'using UnityEngine;\n\npublic class Player : MonoBehaviour\n{\n    [SerializeField] private int _health = 100;\n}\n');
   fs.writeFileSync(path.join(dir, '.gitignore'), 'Library/\n'); // Hooks of other plugins may keep a cache there, as in a real project.
   // Codex runs no hooks of this plugin: this line, which the skill offers, stands in for the session start.
-  if (host === 'codex' && text) fs.writeFileSync(path.join(dir, 'AGENTS.md'), 'Protection switches are on in unity-perf.json: before changing code, assets, build or release settings, read them with the game-protection skill.\n');
+  if (host === 'codex' && text) fs.writeFileSync(path.join(dir, 'AGENTS.md'), 'Protection switches are on in unity-handbook.json: before changing code, assets, build or release settings, read them with the game-protection skill.\n');
   git('init', '-q');
   git('add', '-A');
   git('commit', '-q', '-m', 'start');

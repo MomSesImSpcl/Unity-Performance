@@ -1,0 +1,20 @@
+{
+    "name": "MomSesImSpcl.Utilities.Odin.Editor",
+    "rootNamespace": "MomSesImSpcl.Utilities.Editor",
+    "references": [
+        "MomSesImSpcl.Utilities"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ODIN_INSPECTOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

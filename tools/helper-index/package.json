@@ -1,5 +1,5 @@
 {
-  "name": "unity-perf-helper-index",
+  "name": "unity-handbook-helper-index",
   "private": true,
   "description": "Builds dist/helper-index.cjs: the C# helper index, the find_helper MCP server and the duplicate check of the .cs hook.",
   "scripts": {

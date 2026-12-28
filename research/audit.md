@@ -3479,7 +3479,7 @@ Techniques:
 - Graphics Jobs Split
 - Avoid tessellation; compute over geometry shaders
 - Wavefront occupancy, Async Compute
-- PIX, Razor, Superluminal
+- PIX, Razor
 
 Issues:
 - No Sources line; PlayStation option names unverifiable publicly
@@ -3496,7 +3496,7 @@ Techniques:
 - Graphics Jobs Split on DX12/Vulkan
 - Windows Addressables LZ4, CRC
 - Run In Background for Frame Debugger
-- CPU profilers: Superluminal, VTune, uProf, Samply, PIX
+- CPU profilers: VTune, uProf, Samply, PIX
 
 Issues:
 - No Sources line

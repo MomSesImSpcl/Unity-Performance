@@ -1,6 +1,6 @@
 ## Replacements the package docs state
 
-Use the right-hand side for new work unless the project overrides it (`.unity-perf/package-overrides.md`). Performance detail lives in the linked topics.
+Use the right-hand side for new work unless the project overrides it (`.unity-handbook/package-overrides.md`). Performance detail lives in the linked topics.
 
 | Instead of | Use | Docs say |
 | --- | --- | --- |

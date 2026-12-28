@@ -1,8 +1,9 @@
-// Reads the protection switches of a Unity project: `protection` in unity-perf.json at the project root.
+// Reads the protection switches of a Unity project: `protection` in unity-handbook.json at the project root.
 // Usage: node settings.cjs "<project root>", prints the rules of the switches that are on. Read-only.
 // The switches are the `### name` headings of switches.md; everything missing, false or misspelled is off.
 const fs = require('fs');
 const path = require('path');
+const { configFile } = require('../../hooks/project-config.cjs');
 
 /** The page with one section per switch. */
 const PAGE = path.join(__dirname, 'switches.md');
@@ -35,15 +36,17 @@ function allSwitches() {
  */
 function readSwitches(root) {
   const off = (...problems) => ({ on: [], problems });
+  const settings = configFile(root);
+  const name = path.basename(settings);
   let file;
   try {
     // shortcut: a category written twice counts only the last time and is not reported, until someone needs a JSON parser of its own here
-    file = JSON.parse(fs.readFileSync(path.join(root, 'unity-perf.json'), 'utf8').replace(/^\uFEFF/, ''));
+    file = JSON.parse(fs.readFileSync(settings, 'utf8').replace(/^\uFEFF/, ''));
   } catch (e) {
-    return e.code === 'ENOENT' ? off() : off(`unity-perf.json cannot be read: ${e.code ?? 'no valid JSON'}`);
+    return e.code === 'ENOENT' ? off() : off(`${name} cannot be read: ${e.code ?? 'no valid JSON'}`);
   }
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  if (!isObject(file)) return off('unity-perf.json must be an object');
+  if (!isObject(file)) return off(`${name} must be an object`);
   const all = allSwitches();
   const p = file.protection;
   if (p === undefined) {
@@ -79,9 +82,9 @@ function readSwitches(root) {
  */
 function sessionText(root) {
   const { on, problems } = readSwitches(root);
-  const wrong = problems.length ? `Protection setting in unity-perf.json, tell the user: ${problems.join('; ')}. Wrong entries are off.` : '';
+  const wrong = problems.length ? `Protection setting in ${path.basename(configFile(root))}, tell the user: ${problems.join('; ')}. Wrong entries are off.` : '';
   if (!on.length) return wrong;
-  return ['Protection switches of this project (unity-perf.json). Each is the user\'s approval: apply the rule by yourself in work it fits, and only there. ' +
+  return [`Protection switches of this project (${path.basename(configFile(root))}). ` + 'Each is the user\'s approval: apply the rule by yourself in work it fits, and only there. ' +
     `Before you do so for the first time, read the section with its name in ${PAGE.replaceAll('\\', '/')}. ` +
     'Never buy anything, start a trial, create an account, sign in for the user, enter payment data, accept terms or contact a vendor, also not when asked: say what the user has to do.',
   ...on.map(s => `- ${s.name}: ${s.rule}`), ...(wrong ? [wrong] : [])].join('\n');

@@ -349,7 +349,7 @@ Unity libraries named in the Q sources (tweening, observable collections, DI con
 
 | ID | Title | URL | Status | Notes |
 | --- | --- | --- | --- | --- |
-| S01 | PrimeTween, DOTween, LitMotion, ObservableCollections, VContainer, Reflex, Extenject, Init(args) | https://github.com/KyryloKuzyk/PrimeTween | done | S01.md (12 findings): PrimeTween license and pool capacity, vendor tween benchmarks, UnsafeUtility pin API obsolete in 6.7 and throwing on CoreCLR, backend #if chains and CoreCLR, VContainer 1.20.0 static reset, ObservableCollections.R3 allocation; also https://github.com/Cysharp/ObservableCollections, https://github.com/hadashiA/VContainer, https://github.com/gustavopsantos/Reflex, https://github.com/Mathijs-Bakker/Extenject |
+| S01 | PrimeTween, DOTween, LitMotion, ObservableCollections, VContainer, Reflex, Extenject | https://github.com/KyryloKuzyk/PrimeTween | done | S01.md (11 findings): PrimeTween license and pool capacity, vendor tween benchmarks, UnsafeUtility pin API obsolete in 6.7 and throwing on CoreCLR, backend #if chains and CoreCLR, VContainer 1.20.0 static reset, ObservableCollections.R3 allocation; also https://github.com/Cysharp/ObservableCollections, https://github.com/hadashiA/VContainer, https://github.com/gustavopsantos/Reflex, https://github.com/Mathijs-Bakker/Extenject |
 
 ## Z
 
@@ -710,7 +710,7 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z176 | Unity Manual profiler counters reference | https://docs.unity3d.com/6000.6/Documentation/Manual/profiler-counters-reference.html | skipped | covered, CoreCLR-only, historical or paywalled: reason per row in Z010.md triage table |
 
-| Z177 | Superluminal for Unity | https://superluminal.eu/applications/unity/ | done | Z177.md |
+| Z177 | Profiling tools group; its first source, a paid profiler, was taken out | none | done | Z177.md |
 
 | Z178 | InspectCode command-line tool | https://www.jetbrains.com/help/resharper/InspectCode.html | done | read for N01 |
 
@@ -1764,7 +1764,6 @@ Secondary sources discovered while researching. Added by batch; same columns.
 
 | Z703 | Cox, Floating-Point Printing and Parsing Can Be Simple And Fast | https://research.swtch.com/fp | done | F03 (C# 9 and Burst ports of the unrounded-scaling core: exact, BSD-3-Clause; on Mono 2-2.6 times faster than csFastFloat on 17-digit text and 4-30 ti |
 
-| Z704 | Superluminal documentation, Unity support | https://superluminal.eu/docs/documentation.html | done | read and cited in Z177.md |
 
 | Z705 | Intel VTune Cookbook: Profiling games built with Unity (2025.4) | https://www.intel.com/content/www/us/en/docs/vtune-profiler/cookbook/2025-4/profiling-games-built-with-unity.html | done | read and cited in Z177.md |
 
@@ -2318,9 +2317,9 @@ One row per findings file; the address of each statement stands at the finding.
 | SEC5 | Server time, rewards, random numbers | https://docs.unity.com/en-us/cloud-code/3.2/scripts/use-cases/server-time-anti-cheat<br>https://docs.unity.com/en-us/cloud-code/3.2/cheat-prevention<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Time-realtimeSinceStartupAsDouble.html<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Random.html<br>https://learn.microsoft.com/en-us/dotnet/api/system.random<br>https://developer.apple.com/app-store/review/guidelines/ | done | 7 findings. Timings from a console program, not a player |
 | SEC6 | Login, tokens, leaderboards, Kubernetes, Agones, GitHub Actions, Unity Transport encryption | https://partner.steamgames.com/doc/features/auth<br>https://partner.steamgames.com/doc/features/leaderboards<br>https://docs.unity.com/en-us/authentication/session-management<br>https://kubernetes.io/docs/concepts/security/security-checklist/<br>https://agones.dev/site/docs/advanced/service-accounts/<br>https://docs.github.com/en/actions/reference/security/secure-use<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PlayerPrefs.html<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Application-targetFrameRate.html | done | 9 findings. EOS login page not readable without JavaScript |
 | SEC7 | AssetBundles, images, Steam Workshop, .NET sandboxing | https://docs.unity.com/en-us/engine/6000.7/manual/assets-and-media/assets-managing-runtime/assetbundles-section/asset-bundles-integrity<br>https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/code-access-security-apis-obsolete<br>https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide<br>https://www.w3.org/TR/png-3/#11IHDR<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ImageConversion.LoadImage.html<br>https://partner.steamgames.com/doc/features/workshop/implementation | done | 4 findings. |
-| SEC8 | Fog of war, lag compensation, platform checks, anti-cheat products | https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war<br>https://partner.steamgames.com/doc/features/anticheat<br>https://developer.android.com/google/play/integrity/overview<br>https://doc.photonengine.com/fusion/current/manual/data-transfer/rpcs<br>https://www.gabrielgambetta.com/lag-compensation.html<br>https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity<br>https://www.battleye.com/<br>https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck<br>https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux<br>https://onlineservices.epicgames.com/llms.txt<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 10 findings. Vendor claims marked; Epic's anti-cheat page not readable without JavaScript |
+| SEC8 | Fog of war, lag compensation, platform checks, anti-cheat products | https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war<br>https://partner.steamgames.com/doc/features/anticheat<br>https://developer.android.com/google/play/integrity/overview<br>https://www.gabrielgambetta.com/lag-compensation.html<br>https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity<br>https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck<br>https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux<br>https://onlineservices.epicgames.com/llms.txt<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 10 findings. Vendor claims marked; Epic's anti-cheat page not readable without JavaScript |
 | SEC9 | Own measurement: checked reader, request limit, random numbers, hit tests | none, own benchmark | done | 3 findings. CoreCLR and IL2CPP players on Windows; Mono not measured |
-| SEC10 | Own test: Anti-Cheat Toolkit 6.9.3 and Easy Anti-Cheat with the EOS plugin 6.3.2 in Unity 6000.7 | https://docs.codestage.net/actk/manual/obscured-types.html<br>https://docs.codestage.net/actk/manual/detectors.html<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | partial | 17 findings. Timing of the toolkit on IL2CPP open; Android, iOS and WebGL not tested |
+| SEC10 | Own test: a paid toolkit inside the game (name left out on purpose) and Easy Anti-Cheat with the EOS plugin 6.3.2 in Unity 6000.7 | own test; https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 18 findings. Windows only; Android, iOS and WebGL not tested |
 
 
 ## Systems
@@ -2351,11 +2350,6 @@ Service locators, behavior trees, save data (2026-12-25). IDs: findings file + n
 | BT1-11 | mackysoft/Yggdrasil | https://github.com/mackysoft/Yggdrasil | skipped | here (done in Z862-F47, V51A-F05; 41f7a5e7, MIT |
 | BT1-12 | Unreal Engine: Behavior Tree Overview | https://dev.epicgames.com/documentation/unreal-engine/behavior-tree-in-unreal-engine-overview | done | 5.9 documentation, licence not stated; BT1-F08, F11, F17, F21 |
 | BT1-13 | Unreal Engine: Behavior Tree node reference, Decorators | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-behavior-tree-node-reference-decorators | done | licence not stated; BT1-F12, F17 |
-| BT1-14 | Opsive: Behavior Designer, Conditional Aborts | https://opsive.com/support/documentation/behavior-designer/conditional-aborts/ | done | 2026-12-25, licence not stated; BT1-F08, F23 |
-| BT1-15 | Opsive: Behavior Designer, Behavior Manager | https://opsive.com/support/documentation/behavior-designer/behavior-manager/ | done | 2026-12-25, licence not stated; BT1-F13, F21, F23 |
-| BT1-16 | Opsive: Behavior Designer Pro, overview, new tasks, requirements | https://opsive.com/support/documentation/behavior-designer-pro/overview/ | partial | requirements page only through a search result; 2026-12-25, licence not stated; BT1-F19, F23 |
-| BT1-17 | NodeCanvas change log and forum | https://nodecanvas.paradoxnotion.com/?p=216 | partial | 3.4.2f, licence not stated; BT1-F23 |
-| BT1-18 | Panda BT 2, Asset Store page | https://marketplace.unity.com/packages/tools/behavior-ai/panda-bt-2-274073 | partial | search result only; version not confirmed, commercial; BT1-F23 |
 | BT1-19 | Game AI Pro 1, chapter 4: Behavior Selection Algorithms | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf | partial | strengths and weaknesses, planners; copyright Taylor & Francis; BT1-F20 |
 | BT1-20 | Game AI Pro 1, chapter 6: The Behavior Tree Starter Kit | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter06_The_Behavior_Tree_Starter_Kit.pdf | partial | section 6.4; copyright Taylor & Francis; BT1-F15 |
 | BT1-21 | Game AI Pro 1, chapter 14: LOD Trader | http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf | partial | copyright Taylor & Francis; BT1-F22 |

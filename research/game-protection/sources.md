@@ -36,18 +36,16 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 
 | ID | Title | URL | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| C01 | GuardingPear Obfuscator description | https://docs.guardingpearsoftware.com/manual/Obfuscator/Description.html | done | features |
-| C03 | DexGuard | https://www.guardsquare.com/dexguard | done | vendor |
-| C04 | iXGuard | https://www.guardsquare.com/ixguard | done | vendor |
-| C05 | Denuvo Anti-Tamper | https://irdeto.com/denuvo/anti-tamper | partial | vendor |
-| C07 | Asset Store 48919 | https://assetstore.unity.com/packages/tools/utilities/obfuscator-48919 | done | deprecated |
-| C09 | Eazfuscator.NET | https://www.gapotchenko.com/eazfuscator.net | partial | vendor |
-| C11 | .NET Reactor | https://www.eziriz.com/dotnet_reactor.htm | done | vendor |
-| C12 | Dotfuscator | https://www.preemptive.com/products/dotfuscator/ | done | vendor |
+| C01 | Obfuscator made for Unity, description | left out: paid product | done | features |
+| C03 | Android app hardening | left out: paid product | done | vendor |
+| C04 | iOS app hardening | left out: paid product | done | vendor |
+| C05 | Commercial tamper protection | left out: paid product | partial | vendor |
+| C07 | Store listing of an obfuscator | left out: paid product | done | deprecated |
+| C11 | .NET protector | left out: paid product | done | vendor |
 | C13 | Obfuscar | https://github.com/obfuscar/obfuscar | done | MIT |
-| C14 | Babel | https://www.babelfor.net/ | partial | vendor |
-| C15 | Appdome | https://www.appdome.com/ | partial | front page |
-| C19 | Babel Obfuscator | https://www.babelfor.net/products/babel-obfuscator/ | done | vendor |
+| C14 | .NET obfuscator | left out: paid product | partial | vendor |
+| C15 | App hardening as a service | left out: paid product | partial | front page |
+| C19 | .NET obfuscator, product page | left out: paid product | done | vendor |
 | C20 | Obfuz | https://github.com/focus-creative-games/obfuz | done | repository |
 | C21 | HybridCLR | https://github.com/focus-creative-games/hybridclr | done | repository |
 | C41 | Play Console: deobfuscate or symbolicate crashes | https://support.google.com/googleplay/android-developer/answer/9848633?hl=en | done | mapping and symbol files, 800 MB |
@@ -148,9 +146,9 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | I14 | Use Play App Signing | https://support.google.com/googleplay/android-developer/answer/9842756 | done | |
 | I17 | Play Integrity setup | https://developer.android.com/google/play/integrity/setup | done | |
 | I51 | SmartScreen reputation | https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation | done | |
-| I52 | TechPowerUp Denuvo test, page 1 | https://www.techpowerup.com/review/denuvo-performance-loss-test/ | done | DMC5 |
-| I56 | PC Gamer FF15 Denuvo test | https://www.pcgamer.com/denuvo-drm-performance-final-fantasy-15/ | done | |
-| I57 | TechPowerUp conclusion | https://www.techpowerup.com/review/denuvo-performance-loss-test/3.html | done | |
+| I52 | TechPowerUp: performance test of tamper protection, page 1 | left out: paid product | done | DMC5 |
+| I56 | PC Gamer: performance test of tamper protection | left out: paid product | done |  |
+| I57 | TechPowerUp: the same test, conclusion | left out: paid product | done |  |
 | I59 | Search summary, EV and SmartScreen | https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options | partial | not read in full |
 
 ## L: Law and detection
@@ -203,23 +201,16 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 
 | ID | Title | URL | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| O02 | Eazfuscator purchase | https://www.gapotchenko.com/eazfuscator.net/purchase | done | prices 2026-12-25 |
-| O04 | .NET Reactor download | https://www.eziriz.com/reactor_download.htm | done | 7.7.5.0, 17 Dec 2026 |
+| O04 | .NET protector, download page | left out: paid product | done | current in December 2026 |
 | O07 | Obfuscar releases | https://github.com/obfuscar/obfuscar/releases | done | 3.0.6 |
 | O09 | Obfuz releases | https://github.com/focus-creative-games/obfuz/releases | done | v4.0.0, 2026-09 |
 | O10 | Obfuz README | https://raw.githubusercontent.com/focus-creative-games/obfuz/main/README.md | done | features |
 | O14 | Obfuz licence | https://github.com/focus-creative-games/obfuz/blob/main/LICENSE | done | MIT |
-| O15 | Obfuscator Free listing | https://assetstore.unity.com/packages/tools/utilities/obfuscator-free-89420 | done | Dec 2026 |
-| O16 | Obfuscator Pro listing | https://assetstore.unity.com/packages/tools/utilities/obfuscator-pro-plug-and-play-code-protection-v2027-89589 | done | Dec 2026, price |
-| O17 | Mfuscator listing | https://assetstore.unity.com/packages/tools/utilities/mfuscator-il2cpp-encryption-256631 | done | Dec 2026, price |
-| O18 | Digital.ai | https://digital.ai/products/application-security/application-protection/ | failed | 403 |
-| O19 | Denuvo by Irdeto for games | https://irdeto.com/video-games | done | vendor |
-| O20 | VMProtect | https://vmpsoft.com/ | partial | exists |
-| O21 | Oreans Themida | https://www.oreans.com/Themida.php | done | release dates |
-| O22 | Promon | https://promon.io/solutions/mobile-games | failed | 404 |
-| O23 | Zimperium MAPS | https://zimperium.com/maps | partial | nothing used |
-| O24 | Verimatrix | https://www.verimatrix.com/cybersecurity/application-shielding/ | failed | 404 |
-| O25 | GuardingPear rename guide | https://docs.guardingpearsoftware.com/manual/Obfuscator/Guides/1_Rename/Rename.html | done | backends, breakage |
+| O17 | Store listing of an IL2CPP encryption tool | left out: paid product | done | Dec 2026 |
+| O19 | Commercial tamper protection for games | left out: paid product | done | vendor |
+| O20 | Protector for native programs | left out: paid product | partial | exists |
+| O21 | Protectors for native programs | left out: paid product | done | release dates |
+| O25 | Obfuscator made for Unity, rename guide | left out: paid product | done | backends, breakage |
 | O31 | When Names Disappear (abstract) | https://arxiv.org/abs/2510.03178 | done | October 2025 |
 | O32 | LLM and human comprehension of obfuscated code (abstract) | https://arxiv.org/abs/2606.31725 | done | 2026 |
 
@@ -248,9 +239,9 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | P14 | Test a beta version | https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/ | done | 90 days |
 | P15 | Play testing tracks | https://support.google.com/googleplay/android-developer/answer/9845334 | done | internal |
 | P16 | Play internal app sharing | https://support.google.com/googleplay/android-developer/answer/9844679 | done | limits |
-| P19 | PlaytestCloud security | https://www.playtestcloud.com/security | partial | vendor |
-| P20 | Antidote footage leaks FAQ | https://antidote.gg/faqconc/how-do-you-prevent-gameplay-footage-leaks-during-playtesting-sessions/ | done | vendor |
-| P22 | Parsec for Teams | https://parsec.app/teams | partial | pricing |
+| P19 | Hosted playtest service, security page | left out: paid product | partial | vendor |
+| P20 | Hosted playtest service, questions about leaks | left out: paid product | done | vendor |
+| P22 | Remote desktop service for teams | left out: paid product | partial |  |
 | P24 | Unity Render Streaming 3.1 | https://docs.unity3d.com/Packages/com.unity.renderstreaming@3.1/manual/index.html | done | WebRTC |
 | P25 | AVD watermarking | https://learn.microsoft.com/en-us/azure/virtual-desktop/watermarking | done | QR |
 | P26 | AVD screen capture protection | https://learn.microsoft.com/en-us/azure/virtual-desktop/screen-capture-protection | done | limits |
@@ -270,7 +261,7 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | S20 | Android Keystore | https://developer.android.com/privacy-and-security/keystore | done | extraction |
 | S21 | Apple Keychain services | https://developer.apple.com/documentation/security/keychain-services | done | keychain |
 | S32 | CCD dashboard | https://docs.unity.com/en-us/ccd/dashboard | done | private buckets |
-| S37 | FMOD Unreal settings | https://d1s9dnlmdewoh1.cloudfront.net/2.03/unreal/settings.html | done | bank key |
+| S37 | Audio middleware, Unreal settings | left out: paid product | done | bank key |
 | S38 | Addressables content catalogs | https://docs.unity3d.com/Packages/com.unity.addressables@2.7/manual/build-content-catalogs.html | done | 2.7.6 |
 | S39 | .NET ProtectedData | https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata | done | DPAPI |
 | S51 | Unity 6000.7: LoadingResourcesatRuntime | https://docs.unity3d.com/6000.7/Documentation/Manual/LoadingResourcesatRuntime.html | done | offline docs |

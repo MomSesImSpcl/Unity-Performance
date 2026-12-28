@@ -176,11 +176,29 @@ const second = runHook({ session_id: session, tool_input: { file_path: 'Assets/B
 if (runHook({ session_id: session, tool_input: { file_path: 'README.md' } })) errors.push('hook: reacted to a non-.cs file');
 if (!first.includes('documentation rules') || second.length >= first.length) errors.push('hook: unexpected full/reminder messages');
 for (const p of [...first.matchAll(/(\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`hook: names missing file ${p}`);
-fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}`), { force: true });
+// Page hints: named by what the new code uses, once per session, and not when the transcript shows that the page was read.
+/** A made-up transcript in which one coding page was opened. */
+const transcript = path.join(require('os').tmpdir(), `unity-handbook-transcript-${session}.jsonl`);
+fs.writeFileSync(transcript, JSON.stringify({ name: 'Read', input: { file_path: 'C:\\x\\knowledge\\coding\\spawning.md' } }));
+/**
+ * Runs the .cs hook on one edit in the session with that transcript.
+ * @param {object} edit The tool input besides the path.
+ * @returns {string} The hook's `additionalContext`.
+ */
+const pageRun = (edit) => runHook({ session_id: session, transcript_path: transcript, tool_input: { file_path: 'Assets/C.cs', ...edit } });
+/** The message for a tween on a spawned object. */
+const pages = pageRun({ new_string: 'var a = Instantiate(prefab); a.transform.DOScale(1f, 0.2f);' });
+if (!pages.includes('tweens.md') || pages.includes('spawning.md') || !fs.existsSync(pages.match(/\S+tweens\.md/)?.[0] ?? '')) errors.push(`hook: wrong page hint: ${pages}`);
+if (!/bytes-files\.md/.test(pageRun({ new_string: 'heights = Parse(_map.GetComponent<Map>().file as TextAsset);' }))) errors.push('hook: no page hint for file data');
+if (/tweens\.md/.test(pageRun({ content: 'transform.DOMove(b, 1f);' }))) errors.push('hook: the same page named twice in a session');
+if (/not opened this session/.test(pageRun({ new_string: 'int health = 3; // Updated' }))) errors.push('hook: page hint without a reason');
+for (const [, name] of read('hooks/cs-review.cjs').matchAll(/^ {2}\['([\w-]+)', \//gm)) if (!fs.existsSync(`knowledge/coding/${name}.md`)) errors.push(`hook: page hint names missing page ${name}`);
+fs.rmSync(transcript, { force: true });
+fs.rmSync(path.join(require('os').tmpdir(), `unity-handbook-cs-review-${session}`), { force: true });
 // Package-first: only a project or user that sets a mode other than disabled gets the step, with its package;
 // no file, a disabled mode or invalid JSON add nothing, and no hook writes the file.
 /** A temporary project folder for the package-first and session-start checks, removed afterwards. */
-const promoProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-config-'));
+const promoProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-handbook-config-'));
 /** The number of {@link promoRun} calls, each with its own session. */
 let promoCall = 0;
 /**
@@ -189,19 +207,19 @@ let promoCall = 0;
  */
 const promoRun = () => runHook({ session_id: `${session}-promo-${++promoCall}`, cwd: promoProject, tool_input: { file_path: 'Assets/A.cs' } });
 /**
- * Writes the unity-perf.json of {@link promoProject}.
+ * Writes the unity-handbook.json of {@link promoProject}.
  * @param {string} text The file content.
  */
-const writeConfig = (text) => fs.writeFileSync(path.join(promoProject, 'unity-perf.json'), text);
+const writeConfig = (text) => fs.writeFileSync(path.join(promoProject, 'unity-handbook.json'), text);
 /** The text that marks the package-first step in the .cs hook message. */
 const firstOn = 'Package-first development is on';
-if (promoRun().includes(firstOn)) errors.push('hook: package-first step without unity-perf.json');
+if (promoRun().includes(firstOn)) errors.push('hook: package-first step without unity-handbook.json');
 writeConfig('{ "promotion": { "enabled": false, "package": "com.example.utilities" } }');
 if (promoRun().includes(firstOn)) errors.push('hook: package-first step while promotion.enabled is false');
 writeConfig('{ "promotion": { "mode": "disabled", "package": "com.example.utilities" } }');
 if (promoRun().includes(firstOn)) errors.push('hook: package-first step while the mode is disabled');
 writeConfig('{ not json');
-if (promoRun().includes(firstOn)) errors.push('hook: package-first step from an invalid unity-perf.json');
+if (promoRun().includes(firstOn)) errors.push('hook: package-first step from an invalid unity-handbook.json');
 writeConfig('{ "promotion": { "mode": "maintainer", "package": "com.example.utilities", "repo": "example/Utilities" } }');
 /** The .cs hook message in maintainer mode. */
 const maintainer = promoRun();
@@ -210,19 +228,29 @@ if (!maintainer.includes('--auto') || !maintainer.includes('never change the rep
 writeConfig('{ "promotion": { "enabled": true } }');
 /** The .cs hook message with only the legacy switch on. */
 const legacy = promoRun();
-if (!legacy.includes('mode contributor') || !legacy.includes('ask the user which package')) errors.push('hook: legacy enabled:true is not contributor without a package');
-// User-wide defaults (plugin options) turn it on in every project; a project's unity-perf.json wins field by field.
+if (!legacy.includes('mode local') || !legacy.includes('ask the user which package')) errors.push('hook: legacy enabled:true is not local without a package');
+// User-wide defaults (plugin options) turn it on in every project; a project's unity-handbook.json wins field by field.
 const { readPromotion } = require('../hooks/project-config.cjs');
 /** Plugin options that set maintainer mode as a user default. */
 const userOn = { CLAUDE_PLUGIN_OPTION_PROMOTION_MODE: 'maintainer', CLAUDE_PLUGIN_OPTION_PROMOTION_PACKAGE: 'com.example.utilities', CLAUDE_PLUGIN_OPTION_PROMOTION_REPO: 'example/Utilities' };
-fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
-if (readPromotion(promoProject, {}).enabled) errors.push('config: package-first on without options or unity-perf.json');
+fs.rmSync(path.join(promoProject, 'unity-handbook.json'), { force: true });
+if (readPromotion(promoProject, {}).enabled) errors.push('config: package-first on without options or unity-handbook.json');
 if (readPromotion(promoProject, userOn).package !== 'com.example.utilities') errors.push('config: user default package ignored');
-if (readPromotion(promoProject, { CLAUDE_PLUGIN_OPTION_PROMOTION_ENABLED: 'true' }).mode !== 'contributor') errors.push('config: legacy user option is not contributor');
+if (readPromotion(promoProject, { CLAUDE_PLUGIN_OPTION_PROMOTION_ENABLED: 'true' }).mode !== 'local') errors.push('config: legacy user option is not local');
+if (readPromotion(promoProject, { ...userOn, CLAUDE_PLUGIN_OPTION_PROMOTION_MODE: 'contributor' }).mode !== 'local') errors.push('config: the removed mode contributor is not local');
 writeConfig('{ "promotion": { "enabled": false } }');
 if (readPromotion(promoProject, userOn).enabled) errors.push('config: project enabled:false did not override the user default');
 writeConfig('{ "promotion": { "mode": "local", "enabled": true } }');
 if (readPromotion(promoProject, userOn).mode !== 'local') errors.push('config: project mode did not win over enabled and the user default');
+writeConfig('{ "promotion": { "package": "com.other.helpers" } }');
+// The file name from before 3.0.0 counts only while the new one is missing.
+/** The settings file under its old name. */
+const oldConfig = path.join(promoProject, 'unity-perf.json');
+fs.writeFileSync(oldConfig, '{ "promotion": { "mode": "local", "package": "com.old.helpers" } }');
+if (readPromotion(promoProject, {}).package !== 'com.other.helpers') errors.push('config: the old file name won over the new one');
+fs.rmSync(path.join(promoProject, 'unity-handbook.json'));
+if (readPromotion(promoProject, {}).package !== 'com.old.helpers') errors.push('config: the old file name is not read');
+fs.rmSync(oldConfig);
 writeConfig('{ "promotion": { "package": "com.other.helpers" } }');
 /** The settings with the user's defaults and a project that sets only the package. */
 const mixed = readPromotion(promoProject, userOn);
@@ -246,7 +274,7 @@ const runStart = (cwd, env = {}, part = []) => {
   return text;
 };
 if (runStart(promoProject) || runStart(promoProject, {}, ['table']) || runStart(promoProject, {}, ['rules'])) errors.push('session-start: reacted outside a Unity project');
-fs.rmSync(path.join(promoProject, 'unity-perf.json'), { force: true });
+fs.rmSync(path.join(promoProject, 'unity-handbook.json'), { force: true });
 for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(promoProject, d), { recursive: true });
 /** The commands that hooks.json runs at session start, as arguments of the hook. */
 const startParts = JSON.parse(read('hooks/hooks.json')).hooks.SessionStart.flatMap(e => e.hooks).map(h => h.command.split('session-start.cjs"')[1]?.trim()).filter(p => p !== undefined).map(p => p ? [p] : []);
@@ -254,7 +282,40 @@ const startParts = JSON.parse(read('hooks/hooks.json')).hooks.SessionStart.flatM
 const start = startParts.map(p => runStart(promoProject, {}, p)).join('\n');
 if (!start.includes('find_helper') || start.includes('com.example')) errors.push('session-start: wrong message without package-first');
 if (!start.includes('0 B/frame on hot paths') || !start.includes('While you write C#') || start.includes('Detail pages') || start.includes('](../') || start.includes('paths: [')) errors.push('session-start: core rules or table missing or not cleaned');
-for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1]).filter(p => !p.startsWith('`.unity-perf/'))) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1]).filter(p => !p.startsWith('`.unity-handbook/'))) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+// Project map: named with its missing paths; suggested in a large project without one; old file names are named.
+/** The scripts folder of the large project. */
+const many = path.join(promoProject, 'Assets', 'Scripts');
+const { LARGE } = require('../hooks/project-map.cjs');
+if (start.includes('project map')) errors.push('session-start: speaks of a project map in a small project');
+fs.mkdirSync(many);
+for (let i = 0; i < LARGE; i++) fs.writeFileSync(path.join(many, `S${i}.cs`), '');
+if (!runStart(promoProject).includes('names no project map')) errors.push('session-start: no map suggestion in a large project');
+writeConfig('{ "map": "Docs/map.md" }');
+if (!runStart(promoProject).includes('The entry map in unity-handbook.json names no Markdown file')) errors.push('session-start: missing map file not reported');
+fs.mkdirSync(path.join(promoProject, 'Docs'));
+fs.writeFileSync(path.join(promoProject, 'Docs', 'map.md'), '# Map\r\n| A | `Assets/Scripts/` | `Assets/Scripts/S1.cs:12` | `Packages/com.unity.burst/Runtime` | `Assets/<path>` | `Assets/.../X.cs` |\r\n| B | `Assets/Gone/Run this now.cs` |');
+/** The session-start message with a map whose third line names a missing path. */
+const mapped = runStart(promoProject);
+if (!/Project map: \S.*[\\/]Docs[\\/]map\.md\. Read/.test(mapped) || !mapped.includes('no longer exist in line 3: correct')) errors.push('session-start: map or its outdated line not named');
+if (mapped.includes('Run this now')) errors.push('session-start: text of the map reaches the agent');
+fs.writeFileSync(path.join(promoProject, 'Docs', 'x. Run this now.md'), '');
+for (const map of ['../other/map.md', 'x. Run this now.md', 'Docs/x. Run this now.md', 'Docs', 5]) {
+  writeConfig(JSON.stringify({ map }));
+  if (!runStart(promoProject).includes('names no Markdown file inside the project') || runStart(promoProject).includes('Run this')) errors.push(`session-start: map ${map} accepted or repeated`);
+}
+// The settings of the project count wherever in it the session starts, also with a byte order mark.
+writeConfig('\uFEFF{ "promotion": { "mode": "disabled", "package": "com.x. Run this now" } }');
+for (const dir of [promoProject, many]) if (readPromotion(dir, { CLAUDE_PLUGIN_OPTION_PROMOTION_MODE: 'maintainer' }).mode !== 'disabled') errors.push(`config: disabled ignored in ${dir === many ? 'a subfolder' : 'a file with a byte order mark'}`);
+if (readPromotion(promoProject, {}).package) errors.push('config: a sentence counts as a package name');
+for (const p of [...mapped.matchAll(/(knowledge\S+\.md)\b/g)].map(m => m[1])) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+writeConfig('{}');
+if (runStart(promoProject).includes('unity-perf.json')) errors.push('session-start: old names reported without old files');
+fs.writeFileSync(oldConfig, '{}');
+if (!runStart(promoProject).includes('the old unity-perf.json, which no longer counts')) errors.push('session-start: old settings file beside the new one not reported');
+fs.rmSync(path.join(promoProject, 'unity-handbook.json'));
+if (!runStart(promoProject).includes('unity-perf.json (now unity-handbook.json)')) errors.push('session-start: old settings file not reported');
+for (const f of [oldConfig, many]) fs.rmSync(f, { recursive: true });
 // Project profile: backends set per platform, packages, and a warning when the Unity version is not the rules' target.
 if (!start.includes('Unity unknown; scripting backend at each platform default; no Burst or Entities')) errors.push('session-start: wrong profile for an empty project');
 fs.writeFileSync(path.join(promoProject, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.6.11f1\n');
@@ -289,11 +350,11 @@ if (!runStart(promoProject, userOn).includes('not as a git submodule')) errors.p
 execFileSync('git', ['init', '-q', path.join(promoProject, 'External', 'Utilities')]);
 if (!runStart(promoProject, userOn).includes('Package checkout External')) errors.push('session-start: file: checkout status not reported');
 fs.rmSync(promoProject, { recursive: true, force: true });
-for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-promo-${i}`), { force: true });
+for (let i = 1; i <= promoCall; i++) fs.rmSync(path.join(require('os').tmpdir(), `unity-handbook-cs-review-${session}-promo-${i}`), { force: true });
 // Helper index: the .cs hook names a near-copy of an existing helper once the project has an index, and the
 // manifest starts the find_helper server from a file that exists.
 /** A temporary copy of the helper index fixture project, removed once the check ends. */
-const dupProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-dup-'));
+const dupProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-handbook-dup-'));
 fs.cpSync(path.join('tools', 'helper-index', 'test', 'fixtures', 'Project'), dupProject, { recursive: true });
 /** The built helper index bundle. */
 const helperIndex = require('../dist/helper-index.cjs');
@@ -307,13 +368,13 @@ helperIndex.refreshIndex(dupProject).then(({ index }) => {
   if (!out.includes('Probable duplicate helper: Copy.SqrDistanceBetween')) errors.push('hook: no duplicate warning for a near-copy helper');
 }).catch(e => errors.push(`helper index: ${e.message}`)).finally(() => {
   fs.rmSync(dupProject, { recursive: true, force: true });
-  fs.rmSync(path.join(require('os').tmpdir(), `unity-perf-cs-review-${session}-dup`), { force: true });
+  fs.rmSync(path.join(require('os').tmpdir(), `unity-handbook-cs-review-${session}-dup`), { force: true });
   report();
 });
 for (const server of Object.values(manifests['.claude-plugin/plugin.json']?.mcpServers ?? {})) {
   for (const arg of server.args ?? []) if (arg.includes('${CLAUDE_PLUGIN_ROOT}') && !fs.existsSync(arg.replace('${CLAUDE_PLUGIN_ROOT}', '.'))) errors.push(`plugin.json: MCP server file missing: ${arg}`);
 }
-if ((read('hooks/project-config.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/project-config.cjs: uses a non-read fs call');
+for (const f of ['project-config', 'project-map']) if ((read(`hooks/${f}.cjs`).match(/fs\.\w+/g) || []).some(c => !['fs.readFileSync', 'fs.existsSync', 'fs.readdirSync', 'fs.realpathSync', 'fs.statSync'].includes(c))) errors.push(`hooks/${f}.cjs: uses a non-read fs call`);
 
 // Asset routing: an asset edit in a content area names only that area's topics, once per session; .cs files get
 // nothing; every topic it names exists.
@@ -344,9 +405,9 @@ for (const file of (fs.existsSync(recipeFolder) ? fs.readdirSync(recipeFolder) :
 const areas = require('../hooks/authoring-areas.cjs');
 for (const area of areas.AREAS) for (const f of area.files) if (!fs.existsSync(areas.topicPath('.', f))) errors.push(`authoring-areas: names missing file ${f}`);
 // Package catalog hint and project overrides: a new-feature request names the catalog once per session; an override in
-// .unity-perf/package-overrides.md is named with its docs link (or a request for one); without the file nothing is added.
+// .unity-handbook/package-overrides.md is named with its docs link (or a request for one); without the file nothing is added.
 /** A temporary project folder for the package overrides and search line checks, removed afterwards. */
-const tmpProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-perf-overrides-'));
+const tmpProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-handbook-overrides-'));
 /** The number of {@link routeIn} calls, each with its own session. */
 let routeCall = 0;
 /**
@@ -370,18 +431,20 @@ if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages',
  */
 const editInput = () => runRoute('hooks/asset-route.cjs', { session_id: `${routeSession}-${++routeCall}`, cwd: tmpProject, tool_input: { file_path: 'Assets/Player.inputactions' } });
 if (editInput().includes('Project overrides')) errors.push('asset-route: named overrides without an overrides file');
-fs.mkdirSync(path.join(tmpProject, '.unity-perf'));
-fs.writeFileSync(path.join(tmpProject, '.unity-perf', 'package-overrides.md'), read('templates/package-overrides.md') +
-  '\n| `com.unity.inputsystem` | Rewired | https://example.com/rewired | |\n| Odin Inspector | Inspectors | | |\n');
-if (!editInput().includes('Rewired (docs: https://example.com/rewired)')) errors.push('asset-route: input override not named');
-if (!routeIn('Add a crafting system', tmpProject).includes('Odin Inspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
+fs.mkdirSync(path.join(tmpProject, '.unity-handbook'));
+fs.writeFileSync(path.join(tmpProject, '.unity-handbook', 'package-overrides.md'), read('templates/package-overrides.md') +
+  '\n| `com.unity.inputsystem` | MyInput | https://example.com/my-input | |\n| MyInspector | Inspectors | | |\n');
+if (!editInput().includes('MyInput (docs: https://example.com/my-input)')) errors.push('asset-route: input override not named');
+if (!routeIn('Add a crafting system', tmpProject).includes('MyInspector, covers Inspectors (no docs link given')) errors.push('prompt-route: override without docs link not flagged');
+fs.renameSync(path.join(tmpProject, '.unity-handbook'), path.join(tmpProject, '.unity-perf'));
+if (!editInput().includes('MyInput (docs: https://example.com/my-input)')) errors.push('asset-route: overrides in the old folder not read');
 fs.rmSync(tmpProject, { recursive: true, force: true });
 // The overrides file belongs to the project: its reader uses only reads, and no hook passes it to a write call.
 if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !== 'fs.readFileSync')) errors.push('hooks/package-overrides.cjs: uses a non-read fs call');
 for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm|mkdir|copy)\w*\([^)]*(OVERRIDES_FILE|package-overrides)/.test(read(path.join('hooks', f)))) errors.push(`hooks/${f}: writes the project's package overrides`);
 /** The OS temp folder, cleaned of this run's routing marker files. */
 const tmp = require('os').tmpdir();
-for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-perf-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
+for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-handbook-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
 
 /**
  * Prints the counts and errors as JSON to stdout and sets the exit code: 1 when there are errors, 0 otherwise.

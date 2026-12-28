@@ -54,7 +54,7 @@ New:
 
 ```text
 - a helper, extension method or shared utility: [reuse](reuse.md)
-- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet, Fusion: [netcode-permissions](netcode-permissions.md)
+- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet: [netcode-permissions](netcode-permissions.md)
 - movement, shots, hits and abilities over the network, lag compensation, enemies behind walls: [movement-hits](movement-hits.md)
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)
@@ -352,5 +352,5 @@ None of these decides a rule today; the pages name no figures for them.
    - Threat-modelling methods such as STRIDE: `who-decides` asks the same questions per value (who decides, who may see it).
    - Data protection law: differs per country and changes; an agent must not give legal advice. `accounts-api` keeps what is always right: collect little, set an end date, deletion and export.
    - Comparison of anti-cheat products: out of date quickly and mostly vendor claims. `cheat-detection` holds the questions to ask.
-3. **Anti-cheat products in a build**: decided, two are tried in empty test projects. Anti-Cheat Toolkit (the owner has a licence) and Easy Anti-Cheat. The second needs a product and key files from the owner's Epic developer account.
+3. **Anti-cheat products in a build**: decided, two are tried in empty test projects: a paid toolkit that runs inside the game (the owner has a licence) and Easy Anti-Cheat. The second needs a product and key files from the owner's Epic developer account.
 4. **Test with agents**: decided, together with the test of the regrouped pages, scored separately. Six multiplayer requests that do not mention security (pickup, shop, shooting, daily reward, loading a mod, chat) and two offline ones that must stay free of server rules, two attempts each. Pass: the page was opened, and the finished code refuses the hostile cases of `templates/RequestTests.cs`.

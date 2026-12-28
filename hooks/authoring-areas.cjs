@@ -84,7 +84,7 @@ function topicPath(root, file) {
 
 /**
  * Returns the areas not yet announced in this session, and marks them announced.
- * Reads and rewrites the marker file `unity-perf-authoring-<session>` in the OS temp folder. Without a session id every
+ * Reads and rewrites the marker file `unity-handbook-authoring-<session>` in the OS temp folder. Without a session id every
  * area counts as new and nothing is written; a failed write is ignored, so the areas are still announced.
  * @template {{name: string}} T
  * @param {T[]} areas The areas that matched; only their `name` is read.
@@ -94,7 +94,7 @@ function topicPath(root, file) {
 function unannounced(areas, sessionId) {
   const session = String(sessionId ?? '').replace(/[^\w-]/g, '');
   if (!session) return areas;
-  const marker = path.join(os.tmpdir(), `unity-perf-authoring-${session}`);
+  const marker = path.join(os.tmpdir(), `unity-handbook-authoring-${session}`);
   let seen = [];
   try { seen = fs.readFileSync(marker, 'utf8').split('\n'); } catch { /* First announcement this session. */ }
   const fresh = areas.filter(a => !seen.includes(a.name));

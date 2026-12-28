@@ -1,0 +1,33 @@
+{
+    "name": "MomSesImSpcl.Utilities.Tests.Performance",
+    "rootNamespace": "MomSesImSpcl.Utilities.Tests",
+    "references": [
+        "MomSesImSpcl.Utilities",
+        "Unity.Mathematics",
+        "Unity.PerformanceTesting",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "MOMSESIMSPCL_PERFORMANCE_TESTING"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework.performance",
+            "expression": "3.0.0",
+            "define": "MOMSESIMSPCL_PERFORMANCE_TESTING"
+        }
+    ],
+    "noEngineReferences": false
+}

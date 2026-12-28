@@ -1,0 +1,34 @@
+{
+    "name": "MomSesImSpcl.Utilities.Tests.Editor",
+    "rootNamespace": "MomSesImSpcl.Utilities.Tests",
+    "references": [
+        "MomSesImSpcl.Utilities",
+        "MomSesImSpcl.Utilities.Editor",
+        "Unity.Mathematics",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "2.0.0",
+            "define": "MOMSESIMSPCL_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

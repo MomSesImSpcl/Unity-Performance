@@ -1,11 +1,14 @@
-// Reads the project's own package choices from .unity-perf/package-overrides.md (copied from
+// Reads the project's own package choices from .unity-handbook/package-overrides.md (copied from
 // templates/package-overrides.md by the user). Read-only: no hook ever creates, rewrites or migrates this file.
 // Unknown or missing columns are ignored so older files keep working after a plugin update.
 const fs = require('fs');
 const path = require('path');
+const { projectRoot } = require('./project-config.cjs');
 
 /** Path of the project's package overrides file, relative to the project root. */
-const OVERRIDES_FILE = '.unity-perf/package-overrides.md';
+const OVERRIDES_FILE = '.unity-handbook/package-overrides.md';
+/** Its path before 3.0.0, still read in projects that have no {@link OVERRIDES_FILE}. */
+const OLD_OVERRIDES_FILE = '.unity-perf/package-overrides.md';
 
 /**
  * One row of the overrides table.
@@ -17,18 +20,20 @@ const OVERRIDES_FILE = '.unity-perf/package-overrides.md';
  */
 
 /**
- * Returns the table rows of the overrides file in the project at cwd, or [] when the file is absent or unreadable.
+ * Returns the table rows of the overrides file in the project a session works in, or [] when the file is absent or unreadable.
  * Skips HTML comments, header and separator rows, and rows without a name or use.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @returns {Override[]} The rows, in file order.
  */
 function readOverrides(cwd) {
-  let text;
-  try {
-    text = fs.readFileSync(path.join(cwd || process.cwd(), OVERRIDES_FILE), 'utf8');
-  } catch {
-    return []; // No file: the project has no overrides.
-  }
+  const root = projectRoot(cwd);
+  /**
+   * Reads one file of the project.
+   * @param {string} file The path relative to the project root.
+   * @returns {string} The content, or `''` when the file is missing or unreadable.
+   */
+  const read = (file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return ''; } };
+  const text = read(OVERRIDES_FILE) || read(OLD_OVERRIDES_FILE);
   const rows = [];
   for (const raw of text.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
     const line = raw.trim();

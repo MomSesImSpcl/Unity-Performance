@@ -55,7 +55,7 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 
 ### W-F09: Session watermarking of video traces a leak afterwards
 - Claim: A/B watermarking makes two variants of each segment and gives each session its own sequence, which can be read back from a leaked copy. It acts after a leak and can be attacked by combining several copies (collusion).
-- Conditions: Commercial (for example Irdeto TraceMark with AWS MediaLive). Needs segmented streaming.
+- Conditions: Commercial (for example with AWS MediaLive). Needs segmented streaming.
 - Source: W60 (search summary of AWS and vendor pages, not read in full)
 - Evidence: V
 - Use: For trailers or remote playtests streamed as video. For most small studios a visible per-tester overlay is simpler (E0).

@@ -39,5 +39,5 @@ Take the first option whose condition fits.
 
 - you write several classes that work together: [systems](systems.md)
 - you need undo, replay, buffs, an adapter for an SDK or a facade: [design patterns](design-patterns.md)
-- you have to find who owns existing code, what a change affects, or hand unfinished work over: the project's own map or guide for that, if it has one (for example the plugin Unity-Project-Architecture)
+- you have to find who owns existing code, what a change affects, or hand unfinished work over: [work in an existing project](../project-guide/INDEX.md)
 - you clean up code that already took the wrong way: [refactoring](refactoring.md), [anti-patterns](review.md#anti-patterns)

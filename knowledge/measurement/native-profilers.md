@@ -22,4 +22,4 @@ Native CPU profilers on a Unity player (tool matrix: [profiling tools](profiling
 ### Mono JIT frames
 
 - Players cannot write a perf map or jitdump, so Linux and Android tools never name Mono JIT frames.
-- Windows: every Mono player publishes JIT method names through ETW (`UNITY_DISABLE_ETW_PROFILING=1` turns it off), so ETW tools name them (Superluminal, WPA, PerfView; ultra expected, not run). VTune names them in a Development Mono player started with `-profiler-enable-vtune-markers`. Windows Development players also send Unity markers to VTune, PIX and Superluminal without a plug-in.
+- Windows: every Mono player publishes JIT method names through ETW (`UNITY_DISABLE_ETW_PROFILING=1` turns it off), so ETW tools name them (WPA, PerfView; ultra expected, not run). VTune names them in a Development Mono player started with `-profiler-enable-vtune-markers`. Windows Development players also send Unity markers to VTune and PIX without a plug-in.

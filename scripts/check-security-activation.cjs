@@ -116,7 +116,7 @@ async function main() {
   const shell = execFileSync('node', [path.join(search, 'src', 'main.js'), 'search', request, '--scope', 'project', '--dir', root], { encoding: 'utf8' });
   check(wanted.some(p => pages(shell).includes(p)), `shell search "${request}": none of ${wanted.join(', ')}`);
 
-  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-perf-security-'));
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'unity-handbook-security-'));
   try {
     for (const dir of ['Assets', 'Packages', 'ProjectSettings']) fs.mkdirSync(path.join(project, dir));
     fs.writeFileSync(path.join(project, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.7.1f1\n');

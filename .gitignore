@@ -3,3 +3,5 @@ Thumbs.db
 *.swp
 *~
 node_modules/
+# Unity hides folders that end in ~, such as Documentation~; they belong to the package.
+!*~/

@@ -56,7 +56,7 @@ For a review of screens on a `Canvas`. The rules behind them: [uGUI](ugui.md). F
 1. uGUI rebuild (`CanvasUpdate.Layout`, `CanvasUpdate.PostLayout`, `Graphic.OnPopulateMesh`) < 1 ms in the Profiler (mobile)
 2. Dynamic elements and the static frame live on different Canvases
 3. Project-wide, the number of checked Raycast Targets equals the number of genuinely interactive elements
-4. No enabled Layout Group / ContentSizeFitter at runtime (a `LoopScrollRect` is the exception: it needs the layout group on its content, [lists](ugui-lists.md))
+4. No enabled Layout Group / ContentSizeFitter at runtime ([lists](ugui-lists.md))
 5. All long lists are virtualized
 6. All text updates go through SetText / a dirty check; GC Alloc in the Profiler's UI section is 0
 7. Hidden views are `canvas.enabled = false`, not covered up and still rendering

@@ -1,8 +1,8 @@
 # Particle sources and extraction limits
 
-Inspected on 2026-12-22/23. [Machine-readable inventory](source-inventory.json) keeps all 126 unique URLs from the brief plus 109 discovered/version-specific locators. Counts describe URL entries, including version comparisons and alternate transports, not 235 independent tutorials.
+Inspected on 2026-12-22/23. [Machine-readable inventory](source-inventory.json) keeps all 126 unique URLs from the brief plus 107 discovered/version-specific locators. Counts describe URL entries, including version comparisons and alternate transports, not 233 independent tutorials.
 
-Status: **119 entries with relevant sections inspected**, 65 discovery catalogs, 18 partial pages, 6 access-blocked entries, 20 superseded/duplicate locators, 6 unavailable paths and 1 tree-only sample. Every original locator is triaged; catalogs remain discovery aids, not implementation evidence. A successful HTTP response alone is not extraction evidence. The 34 additional inspected entries include specific written lessons and scoped sample files, not complete sites/projects. This is a broad authoring expansion, not exhaustive recursive research.
+Status: **118 entries with relevant sections inspected**, 65 discovery catalogs, 18 partial pages, 6 access-blocked entries, 19 superseded/duplicate locators, 6 unavailable paths and 1 tree-only sample. Every original locator is triaged; catalogs remain discovery aids, not implementation evidence. A successful HTTP response alone is not extraction evidence. The 33 additional inspected entries include specific written lessons and scoped sample files, not complete sites/projects. This is a broad authoring expansion, not exhaustive recursive research.
 
 ## Official documentation
 

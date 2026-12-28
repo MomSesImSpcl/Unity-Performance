@@ -1,5 +1,55 @@
 # Skill structure migration
 
+## Unity Handbook: new name, project guide, Utilities package
+
+3.0.0 joins three repositories: Unity-Performance (this one), Unity-Project-Architecture and Utilities.
+
+**What you have to do**
+
+| You have | Do |
+| --- | --- |
+| the plugin installed as `unity-perf` | update the marketplace (`/plugin marketplace update gqy-plugins`). Claude Code moves the plugin and its options to the new name `unity-handbook`; the marketplace keeps its old name on your machine and still updates |
+| a project whose `.claude/settings.json` names `unity-perf@gqy-plugins` | replace both entries by the new ones below. The old ones work only on machines that already have the plugin; a new machine cannot install it from them |
+| Codex | add the marketplace again and install `unity-handbook` |
+| `unity-perf.json` in a project | rename it to `unity-handbook.json`. The old name is still read while the new file is missing |
+| `.unity-perf/package-overrides.md` | move it to `.unity-handbook/`. The old folder is still read while the new file is missing |
+| `promotion.mode: "contributor"` or `enabled: true` | it now counts as `local`: commits stay in your submodule, no pull requests. For the old behavior with merges by your own repository's checks set `maintainer` |
+| text or commands with `/unity-perf:…` | `/unity-handbook:…`; the skill names after the colon are the same |
+| the plugin Unity-Project-Architecture | uninstall it: its guide is part of this plugin |
+| the package from `MomSesImSpcl/Utilities` | new address: `https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.momsesimspcl.utilities`. As a submodule: add this repository instead, the package lies in `utilities/Packages/` |
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "unity-handbook": { "source": { "source": "github", "repo": "MomSesImSpcl/Unity-Handbook" } }
+  },
+  "enabledPlugins": { "unity-handbook@unity-handbook": true }
+}
+```
+
+**What is new**
+
+- `knowledge/project-guide/` and the skill `project-guide`: find your way in an existing project, change it safely, trace
+  assets, owners, old code, project map, handover, audit on request. It comes from Unity-Project-Architecture; what the
+  coding pages already said is linked, not repeated.
+- New setting `map`: the session start names the project's map and the lines in it whose paths no longer exist, also after a
+  long conversation was shortened. A project with 500 scripts or more and no map gets one line that suggests one.
+- `templates/project-docs/`: project map, system page, decision, handover.
+- `utilities/`: the package `com.momsesimspcl.utilities` 5.0.1, code unchanged, with its tests and releases
+  (`utilities-vX.Y.Z`). Only the owner and collaborators add to it, so the mode `contributor` is gone.
+- The settings of a project count wherever in it the session starts; before, `promotion` was read only when it started in the
+  project root.
+- The check for a package behind its upstream counts only commits that touch the package.
+- The `.cs` hook names the coding pages for what the new code uses (tweens, UI, spawning, saves, physics and others), each once per session and only
+  while Claude has not opened it. In our test in a large project agents opened few pages, and one left out a rule that stood on such a page.
+- `ugui-lists.md` no longer recommends a library for rows of different height and grids; it says how to extend the own recycler.
+- Loading a text file on a worker (`text-parsing.md`): a second load is remembered and started afterwards; the page used to say refuse it, which left the
+  data of the wrong file in the game. `async-threads.md` says what a second call may do while the first still runs.
+- The project map also has a table by task and names what breaks without a compile error (template and page).
+- New section on removing dead or unused code in `project-guide/change-safely.md`; the tween page names the TextMeshPro setting that blurs scaled text.
+- `find_helper` also searches packages that `Packages/manifest.json` loads through `file:`, for example from a submodule in
+  `External/`.
+
 ## Forty-sixth follow-up: security, shared systems, AI, saves, opt-in game protection
 
 - 2.28.0: new pages in `knowledge/coding/` for requests from players, items and currency, rewards and time, data from outside,
@@ -340,7 +390,7 @@
   engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
   (BurstTriangulator, quadratic refinement).
 - New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
-  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists, the
   built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
   ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
   time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),

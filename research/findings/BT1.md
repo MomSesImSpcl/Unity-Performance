@@ -83,14 +83,13 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
   | Unity Behavior `Sequence`, `Try In Order` | no; watched conditions restart the composite (F03) | child 0 | child 0 |
   | NPBehave `Sequence`, `Selector` | no; observing decorators stop it by event (`Stops`) | child 0 | child 0 |
   | Fluid Behavior Tree `Sequence`, `Selector` | no; no abort feature | child 0 after the tree resets | child 0 |
-  | Behavior Designer composites | no, unless the composite's Abort Type watches its conditionals (default None) | not read | not read |
   | Unreal composites | no; decorators with Observer Aborts react to blackboard events | not read | not read |
 
 - Mechanism: without memory or reactivity spelled out, a guard written as the first child of a plain sequence is tested once, on entry, and never while the action runs.
 - Conditions: an agent that writes or ports a tree states for every composite: "resume" (memory) or "reactive", and what the index does on failure and on abort. "Sequence with memory" is not a synonym for "resumes the running child": in BehaviorTree.CPP the plain Sequence already does that.
 - Applies to: any hand-written tree
 - Unity 6.7: available as is (semantics)
-- Evidence: E2 (BehaviorTree.CPP 4a4d1ca `src/controls/sequence_node.cpp` 32-103, `reactive_sequence.cpp` 25-96, `reactive_fallback.cpp` 25-96, `sequence_with_memory_node.cpp` 24-98; Fluid 2781317 `Sequence.cs` 7-19, `CompositeBase.cs` 5-14), E3 (NPBehave a1bc967 `Composite/Selector.cs` 16-60), E1 (Unity Behavior as in F03; Behavior Designer and Unreal documentation pages)
+- Evidence: E2 (BehaviorTree.CPP 4a4d1ca `src/controls/sequence_node.cpp` 32-103, `reactive_sequence.cpp` 25-96, `reactive_fallback.cpp` 25-96, `sequence_with_memory_node.cpp` 24-98; Fluid 2781317 `Sequence.cs` 7-19, `CompositeBase.cs` 5-14), E3 (NPBehave a1bc967 `Composite/Selector.cs` 16-60), E1 (Unity Behavior as in F03; Unreal documentation pages)
 - Overlaps: none
 
 ### BT1-F09: Order at an interruption: most libraries end the old branch first, BehaviorTree.CPP's reactive nodes start the new one first
@@ -140,12 +139,12 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
 
 ### BT1-F13: Repeat over children that finish at once is an endless loop inside one tick; every library has its own brake
 - Topics: algorithms-collections, csharp-general
-- Claim: Unity Behavior repeats at most once per `Time.frameCount` by default and otherwise gives up after 1 s; Behavior Designer stops a tick before a task runs twice, or after a set number of task executions; BehaviorTree.CPP yields RUNNING between cycles only when the tree has a wake-up signal, otherwise it loops on.
+- Claim: Unity Behavior repeats at most once per `Time.frameCount` by default and otherwise gives up after 1 s; another way, seen in the documentation of a commercial tool, is to stop a tick before a task runs twice, or after a set number of task executions; BehaviorTree.CPP yields RUNNING between cycles only when the tree has a wake-up signal, otherwise it loops on.
 - Mechanism: `Repeat Forever` over instantly finishing leaves never returns Running.
 - Conditions: hand-written: a repeat returns Running after each completed child cycle and goes on at the next think; add a cap on evaluated nodes per agent and tick, which logs in development builds. Unity Behavior's frame check also means that ticking a graph several times in one frame does not advance a repeat.
 - Applies to: any hand-written tree
 - Unity 6.7: available as is
-- Evidence: E1 (Unity Behavior `RepeaterModifier.cs` 32-66, `BehaviorGraphModule.cs` 90-95; Behavior Designer "Behavior Manager" page), E2 (BehaviorTree.CPP `src/decorators/repeat_node.cpp` 35-95)
+- Evidence: E1 (Unity Behavior `RepeaterModifier.cs` 32-66, `BehaviorGraphModule.cs` 90-95; product documentation of the commercial tool, read 2026-12-25), E2 (BehaviorTree.CPP `src/decorators/repeat_node.cpp` 35-95)
 
 ### BT1-F14: Random and weighted choices are drawn once on entry and stored; a reactive restart draws again
 - Topics: algorithms-collections, allocation-gc
@@ -207,7 +206,6 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
   | --- | --- | --- | --- |
   | EntitiesBT (MIT) | one blob per tree, runtime copy of node states and data per entity | managed delegates found through a dictionary by node type; the job that ticks chunks has no `[BurstCompile]`, nor has any file of its packages | package 1.4.0 on Entities 0.14 preview; last commit 2022-05; does not fit Entities 1.x |
   | DOTS-BehaviorTree (MIT) | one entity per node and agent, links and results as components | adds and removes components through a command buffer per step, so one node transition per frame and an archetype change each time; default path `WithoutBurst().Run()` | Entities 0.17, last commit 2021-09 |
-  | Behavior Designer Pro (commercial) | not documented on the pages read | Burst jobs over Entities traverse the tree, also for GameObject tasks; entity tasks are structs | documented for Unity 2022.3.11 or newer with Entities 1.3.8; the vendor excludes Web; vendor advice: GameObject tasks below about 50 agents |
   | Trove Utility AI 0.3.5, State Machines 0.1.6 (MIT) | actions and considerations in dynamic buffers on the agent, no structural change | caller invokes the update from its own job and spreads agents over frames; state machines use generated polymorphic structs | Entities 1.4.2, last commit 2026-04 |
   | crashkonijn GOAP 3.1.2 (Apache-2.0) | planner graph | Burst `IJob` for the search, managed agents and actions | Unity 2022.3 or newer, last commit 2026-10 |
 
@@ -215,7 +213,7 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
 - Conditions: own design for Entities: tree in a `BlobAssetReference` (held once per agent group, not per node), state in one `IComponentData`, `IJobEntity` with `ScheduleParallel`, no component added or removed on a branch change (an enum in the state, or enableable components when a system per action is wanted). Leaves in a job cannot touch GameObjects: they write an intent (move target, animation id, attack request) into the state or a queue, and a main-thread step after the job applies it. For GameObject games the same works with `NativeArray` state and `IJobParallelFor`; batches of 64 or more agents keep false sharing to the batch edges.
 - Applies to: Burst; Entities 1.x and 6.x
 - Unity 6.7: available as is (own code); listed ECS projects need checking against Entities 6.x
-- Evidence: E3 (EntitiesBT `Core/MetaNodeRegister.cs` 100-170, `Entities/VirtualMachineSystem.cs` 27-108; DOTS-BehaviorTree a944c88 `Source/Systems/BTUpdateTreeSystem.cs` 21-185), E1 (package manifests, Trove `performance.md`, Opsive pages); repository search on GitHub, 2026-12-25
+- Evidence: E3 (EntitiesBT `Core/MetaNodeRegister.cs` 100-170, `Entities/VirtualMachineSystem.cs` 27-108; DOTS-BehaviorTree a944c88 `Source/Systems/BTUpdateTreeSystem.cs` 21-185), E1 (package manifests, Trove `performance.md`); repository search on GitHub, 2026-12-25
 - Overlaps: `knowledge/coding/burst-compiler.md` 28-29, `knowledge/coding/false-sharing.md`, `knowledge/jobs-burst-dots/ecs-systems.md`, `ecs-chunk-design.md`
 
 ### BT1-F20: Which decision method: by the shape of the problem and by who edits it
@@ -229,7 +227,7 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
 
 ### BT1-F21: Think rate: 5 to 10 decisions per second stay below human reaction time; what must stay per frame is movement and the execution of the current action
 - Topics: algorithms-collections, concurrency
-- Claim: Rabin (Game AI Pro 2, chapter 5) gives about 0.2 s for a simple expected reaction and about 0.4 s when friend and foe must be told apart. A think interval of 0.1-0.2 s therefore is not visible as slow reaction if the design wants human-like delays anyway. Behavior Designer's manager ticks per frame, per interval or manually; Unreal services run at their own interval inside the active subtree; Trove leaves the distribution to the caller and recommends spreading.
+- Claim: Rabin (Game AI Pro 2, chapter 5) gives about 0.2 s for a simple expected reaction and about 0.4 s when friend and foe must be told apart. A think interval of 0.1-0.2 s therefore is not visible as slow reaction if the design wants human-like delays anyway. Unreal services run at their own interval inside the active subtree; Trove leaves the distribution to the caller and recommends spreading.
 - Mechanism: with N agents, interval T and frame time f, each frame handles about N * f / T agents; the worst reaction is T plus one frame (plus the perception interval, if perception is older than the decision).
 - Conditions:
   - Split: decision at T; the running leaf's movement, steering and aim per frame or at the physics rate; animation by the engine; perception at its own interval before the decision that reads it.
@@ -238,7 +236,7 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
   - Damage, death, stun and scripted commands do not wait for the interval: they set the dirty bit or end the leaf at once.
 - Applies to: any
 - Unity 6.7: available as is
-- Evidence: E2 (Game AI Pro 2, chapter 5), E1 (Behavior Designer "Behavior Manager" page, Unreal overview page, Trove `performance.md`); formulas derived
+- Evidence: E2 (Game AI Pro 2, chapter 5), E1 (Unreal overview page, Trove `performance.md`); formulas derived
 - Overlaps: `knowledge/unity-api/many-object-gameplay.md`, `knowledge/unity-api/update-architecture.md`, `knowledge/coding/main-thread-slicing.md` (rate reduction)
 
 ### BT1-F22: Budgets: a ring queue gives a bounded wait, a time budget breaks determinism, distance alone is a poor level of detail
@@ -263,15 +261,11 @@ Method: source reading and documentation. No Unity run, no benchmark by this fil
   | --- | --- | --- | --- |
   | NPBehave | MIT | event-driven, code only, one object tree per agent (F17) | release 1.3.0 of 2025-03, code last changed 2022-11 |
   | Fluid Behavior Tree | MIT | code builder, one object tree per agent, recursive walk from the root through the active composites, memory composites only, no conditional aborts (interrupt by `Reset()`, which ends active tasks) | release 2.3.0 of 2024-11, repository active 2026-05 |
-  | Behavior Designer | commercial | manager ticks all trees; per frame, interval or manual; conditional aborts on composites | documentation online |
-  | Behavior Designer Pro | commercial | Burst jobs over Entities, needs Entities also for GameObject tasks, not for Web by the vendor's page | documentation online |
-  | NodeCanvas | commercial | behavior trees, state machines, dialogue; "Dynamic" option re-checks conditions of earlier children, not their actions | 3.4.2f lists Unity 6.6 support, no 6.7 entry seen |
-  | Panda BT 2 | commercial | trees as text scripts, parsed once; tasks are C# methods | version and date not confirmed |
 
 - Conditions: none was run here; costs unknown except Yggdrasil and Unity Behavior (V51A-F05). Choose by editing needs first.
 - Applies to: managed Unity code
 - Unity 6.7: unverified for all
-- Evidence: E1 (vendor pages, changelog), E3 (NPBehave and Fluid source: `BehaviorTree/BehaviorTree.cs` 17-84, `Tasks/TaskBase.cs`); GitHub metadata of 2026-12-25
+- Evidence: E3 (NPBehave and Fluid source: `BehaviorTree/BehaviorTree.cs` 17-84, `Tasks/TaskBase.cs`); GitHub metadata of 2026-12-25
 - Overlaps: `knowledge/packages/world-gameplay.md`
 
 ## Coverage audit
@@ -334,7 +328,6 @@ P1 to P3 decide rules; P6 and P7 are cheap functional checks; P4 and P5 only if 
 
 - F04, F05 (clone survives) and F02 (late timers) are read from code, not run: P6, P7.
 - Unreal's source is not public without an account, so its order of abort and start, its node memory and its search were not read; only documentation was used.
-- Behavior Designer, NodeCanvas and Panda BT: vendor pages only; version and date of Panda BT 2 not confirmed.
 - Trove, crashkonijn GOAP: manifest and documentation read, no compile test with Entities 6.x or Unity 6000.7.
 - No independent Unity measurement of an interpreter over a flat tree, of event-driven against polled trees, or of ECS trees was found.
 - The absence of a living open-source ECS behavior tree rests on GitHub keyword searches of one day.
@@ -369,7 +362,5 @@ P1 to P3 decide rules; P6 and P7 are cheap functional checks; P4 and P5 only if 
 | PhilSA/Trove | b59aaafa2cf32d6848c37903072b616202150948 (2026-04-14) | MIT |
 | crashkonijn/GOAP | 7fb29cfe59dc61aa8cf1f69880d3ef95fc29126c (2026-10-21) | Apache-2.0 |
 | Unreal Engine documentation: Behavior Tree Overview, Decorators reference | 5.9 pages | not stated |
-| Opsive documentation: Behavior Manager, Conditional Aborts, Behavior Designer Pro overview, new tasks, requirements | 2026-12-25 | not stated |
 | Game AI Pro 1 (chapters 4, 6, 14, 17), 2 (chapter 5), 3 (chapters 9, 11) | PDFs of gameaipro.com | copyright of the publisher, free to read |
-| NodeCanvas change log and forum | 3.4.2f | not stated |
 | Unity Discussions, "An update on Behavior" | posts of 2025-02-10 and 2025-04-10 | not stated |

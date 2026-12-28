@@ -1,22 +1,45 @@
 // Reads the plugin settings: the user's defaults (Claude Code plugin options, passed to hooks as
-// CLAUDE_PLUGIN_OPTION_* variables) overridden by the project's own unity-perf.json at the project root.
+// CLAUDE_PLUGIN_OPTION_* variables) overridden by the project's own unity-handbook.json at the project root.
 // Read-only: no hook ever creates or rewrites the file. A missing, unreadable or malformed file means the
 // user's defaults; without those, the built-in defaults (package-first development off).
 const fs = require('fs');
 const path = require('path');
 
 /** File name of the project's plugin settings, at the project root. */
-const CONFIG_FILE = 'unity-perf.json';
+const CONFIG_FILE = 'unity-handbook.json';
+/** Its name before 3.0.0, still read in projects that have no {@link CONFIG_FILE}. */
+const OLD_CONFIG_FILE = 'unity-perf.json';
+
+/**
+ * The Unity project a session works in, which may have started in a subfolder or one folder above it.
+ * @param {string|undefined} cwd The session's folder; `process.cwd()` when empty.
+ * @returns {string} The project root, or the session's folder when there is no Unity project or no index bundle.
+ */
+function projectRoot(cwd) {
+  const start = cwd || process.cwd();
+  try { return require('../dist/helper-index.cjs').findUnityRoot(start) ?? start; } catch { return start; }
+}
+
+/**
+ * The settings file of a project: {@link CONFIG_FILE}, or {@link OLD_CONFIG_FILE} when only that one exists.
+ * @param {string} root The project root.
+ * @returns {string} The absolute path; it names {@link CONFIG_FILE} when neither file exists.
+ */
+function configFile(root) {
+  const old = path.join(root, OLD_CONFIG_FILE);
+  const current = path.join(root, CONFIG_FILE);
+  return !fs.existsSync(current) && fs.existsSync(old) ? old : current;
+}
 
 /**
  * How Claude works with the shared helper package, from least to most autonomous:
- * `disabled` uses the package without changing it; `local` extends it without upstream PRs; `contributor` also
- * opens upstream PRs for the owner to merge; `maintainer` also merges them once the required checks pass.
+ * `disabled` uses the package without changing it; `local` extends it without upstream PRs; `maintainer` also opens
+ * upstream PRs and merges them once the required checks pass.
  */
-const MODES = ['disabled', 'local', 'contributor', 'maintainer'];
+const MODES = ['disabled', 'local', 'maintainer'];
 
 /**
- * Package-first settings (the `promotion` object in unity-perf.json, kept under its old name).
+ * Package-first settings (the `promotion` object in unity-handbook.json, kept under its old name).
  * @typedef {object} Promotion
  * @property {string} mode One of {@link MODES}.
  * @property {boolean} enabled True if the mode is not `disabled`, false otherwise.
@@ -25,8 +48,8 @@ const MODES = ['disabled', 'local', 'contributor', 'maintainer'];
  */
 
 /**
- * Turns a mode setting into one of {@link MODES}. A legacy `enabled` flag maps `true` to `contributor`, which is
- * what promotion did before modes existed, and `false` to `disabled`.
+ * Turns a mode setting into one of {@link MODES}. The mode `contributor`, which 3.0.0 removed, and a legacy `enabled`
+ * flag of `true` become `local`, so nobody's pull requests start merging by themselves; `false` becomes `disabled`.
  * @param {*} mode The `mode` value, any type.
  * @param {*} enabled The legacy `enabled` value, any type.
  * @returns {string|undefined} The mode, or undefined when neither value is set or valid.
@@ -34,7 +57,8 @@ const MODES = ['disabled', 'local', 'contributor', 'maintainer'];
 function toMode(mode, enabled) {
   const m = typeof mode === 'string' ? mode.trim().toLowerCase() : '';
   if (MODES.includes(m)) return m;
-  if (typeof enabled === 'boolean') return enabled ? 'contributor' : 'disabled';
+  if (m === 'contributor') return 'local';
+  if (typeof enabled === 'boolean') return enabled ? 'local' : 'disabled';
   return undefined;
 }
 
@@ -60,21 +84,21 @@ function userPromotion(env = process.env) {
 }
 
 /**
- * The promotion object of the project's unity-perf.json, or {} when the file is missing or invalid.
- * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
- * @returns {object} The `promotion` object as written in the file, not validated, or `{}`.
+ * One setting of a project as written in its settings file, not validated.
+ * @param {string|undefined} cwd The session's folder; `process.cwd()` when empty.
+ * @param {string} key The name of the setting.
+ * @returns {*} The value, or undefined when it, the file or valid JSON is missing.
  */
-function projectPromotion(cwd) {
+function projectSetting(cwd, key) {
   try {
-    const p = JSON.parse(fs.readFileSync(path.join(cwd || process.cwd(), CONFIG_FILE), 'utf8'))?.promotion;
-    return p && typeof p === 'object' ? p : {};
+    return JSON.parse(fs.readFileSync(configFile(projectRoot(cwd)), 'utf8').replace(/^\uFEFF/, ''))?.[key];
   } catch {
-    return {}; // No file or invalid JSON: the user's defaults apply.
+    return undefined; // No file or invalid JSON: the defaults apply.
   }
 }
 
 /**
- * Returns the settings for the project at cwd: each field the project sets wins over the user's default.
+ * Returns the settings for the project a session works in: each field the project sets wins over the user's default.
  * @param {string|undefined} cwd The project folder; `process.cwd()` when empty.
  * @param {Object<string, string|undefined>} [env] The environment holding the user's plugin options; `process.env`
  * by default.
@@ -82,13 +106,14 @@ function projectPromotion(cwd) {
  */
 function readPromotion(cwd, env = process.env) {
   const user = userPromotion(env);
-  const project = projectPromotion(cwd);
+  const project = projectSetting(cwd, 'promotion') || {};
   /**
-   * Trims a value from unity-perf.json.
+   * Trims a name from unity-handbook.json. The file may come from someone else's repository and the name reaches the
+   * agent, so a value with spaces, which could be a sentence, does not count.
    * @param {*} v The value.
-   * @returns {string|undefined} The trimmed string, or undefined when `v` is not a string.
+   * @returns {string|undefined} The trimmed name, or undefined when `v` is no name or address.
    */
-  const str = (v) => (typeof v === 'string' ? v.trim() : undefined);
+  const str = (v) => (typeof v === 'string' && /^[\w.:/@~-]{0,150}$/.test(v.trim()) ? v.trim() : undefined);
   const mode = toMode(project.mode, project.enabled) ?? user.mode ?? 'disabled';
   return { mode, enabled: mode !== 'disabled', package: str(project.package) ?? user.package ?? '', repo: str(project.repo) ?? user.repo ?? '' };
 }
@@ -96,8 +121,6 @@ function readPromotion(cwd, env = process.env) {
 /** What Claude does with a finished helper group in each mode after `disabled`. */
 const MODE_STEPS = {
   local: 'commit it on a local branch in the submodule and open no upstream pull request',
-  contributor: 'commit it on its own branch in the submodule and open one pull request per helper group upstream, ' +
-    'with a Conventional Commits title; never merge it',
   maintainer: 'commit it on its own branch in the submodule, open one pull request per helper group upstream with a ' +
     'Conventional Commits title, run the package tests, and enable auto-merge (`gh pr merge --auto --squash`) so it ' +
     'merges once the required checks pass; first confirm `main` has a required status check (`gh api ' +
@@ -123,4 +146,16 @@ function promotionHint(cwd) {
     'then commit the updated submodule in the project.';
 }
 
-module.exports = { CONFIG_FILE, MODES, readPromotion, promotionHint };
+/**
+ * One sentence that has Claude suggest the new names, while a project still uses those from before 3.0.0.
+ * @param {string} root The project folder.
+ * @returns {string} The sentence with a leading space, or `''` when no old name is left.
+ */
+function oldNamesHint(root) {
+  return [[OLD_CONFIG_FILE, CONFIG_FILE], ['.unity-perf', '.unity-handbook']].filter(([name]) => fs.existsSync(path.join(root, name))).map(([name, current]) =>
+    fs.existsSync(path.join(root, current))
+      ? ` This project has ${current} and the old ${name}, which no longer counts: suggest in one line to compare both and delete the old one; do it after a yes.`
+      : ` This project still has ${name} (now ${current}), which counts only while the new one is missing, so never create the new one beside it: suggest renaming it in one line; do it after a yes.`).join('');
+}
+
+module.exports = { CONFIG_FILE, projectRoot, configFile, projectSetting, oldNamesHint, MODES, readPromotion, promotionHint };

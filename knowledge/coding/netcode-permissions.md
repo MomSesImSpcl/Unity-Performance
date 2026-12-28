@@ -15,7 +15,6 @@ Read this when you write or change RPCs, commands, synced variables, spawning, v
 | Netcode for Entities, `ICommandData`, `IInputComponentData` | the owner of the ghost (`GhostOwner`, `AutoCommandTarget`) | the connection |
 | Mirror `[Command]` | the owner (`requiresAuthority = true`) | last parameter `NetworkConnectionToClient sender = null` |
 | FishNet `[ServerRpc]` | the owner (`RequireOwnership = true`) | last parameter `NetworkConnection conn = null` |
-| Photon Fusion `[Rpc]` | what `RpcSources` says: `InputAuthority` for requests about the own object; `All` lets everyone; static RPCs are not filtered | `RpcInfo.Source` |
 
 The library compares the owner. It never checks whether the values make sense or whether the action is allowed now.
 
@@ -51,12 +50,12 @@ void MatchEndedRpc(int winner) { }                    // an announcement of the 
 - `NetworkStreamDriver.RequireConnectionApproval` with an `IApprovalRpcCommand` keeps clients out until you add `ConnectionApproved`.
 - The interpolation delay for lag compensation is reported by the client: limit it, see [hits](movement-hits.md#hits).
 
-## Mirror, FishNet, Fusion
+## Mirror, FishNet
 
 - `requiresAuthority = false` and `RequireOwnership = false` are for objects of the world. Then the sender parameter is not optional: read it and check it.
 - Synced variables go to all observers by default. For what only the owner may know: Mirror `syncMode = SyncMode.Owner`, FishNet `ReadPermission.OwnerOnly` in the settings of the SyncType.
-- What a client sees: interest management (Mirror), observer conditions (FishNet; often only the scene condition is set). Neither hides by distance or sight until you set it up. For Fusion look it up in its documentation.
-- Where clients share the authority (distributed authority in NGO, shared mode in Fusion) the owner decides. No setting changes that, see [who decides](who-decides.md#topologies-and-what-they-cannot-promise).
+- What a client sees: interest management (Mirror), observer conditions (FishNet; often only the scene condition is set). Neither hides by distance or sight until you set it up. With another library, look these points up in its documentation.
+- Where clients share the authority (distributed authority in NGO, similar modes of other libraries) the owner decides. No setting changes that, see [who decides](who-decides.md#server-host-or-client-authoritative-topologies-and-what-they-cannot-promise).
 
 ## Tests
 
