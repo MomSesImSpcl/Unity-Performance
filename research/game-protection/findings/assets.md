@@ -128,6 +128,62 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E1
 - Use: A bundle key inside the build is only delay. Fetch per-content keys from a server after an entitlement check if the content must stay closed.
 
+### S-F19: What Unity demands from a stream for LoadFromStream
+- Claim: The stream must start with the bundle, allow reading and seeking, accept calls from any native thread, and return the real count for reads past the end instead of throwing. It must live longer than the bundle. LZMA bundles are decompressed to memory; LZ4 and uncompressed ones are read from the stream directly. The read buffer is 32 KB by default.
+- Conditions: 6000.7. Read 2026-12-28.
+- Source: S62 (AssetBundle.LoadFromStream)
+- Evidence: E1
+- Use: Encrypt in blocks and keep one stream per open bundle.
+
+### S-F20: A decrypting stream with Burst costs about 0.09 s per 43 MiB, managed cryptography up to 1.5 s
+- Claim: All 8 textures of a 43 MiB LZ4 bundle: `LoadFromFile` 30 / 34 ms (IL2CPP / CoreCLR), a plain `FileStream` 97 / 94 ms, an own decrypting stream 122 / 124 ms with Burst and 948 / 566 ms without, AES-256 in counter mode with HMAC-SHA256 from .NET 1521 / 340 ms. Peak memory like a normal load. Garbage 0.24 / 0.26 MiB per load, against 0.02 / 0.04 MiB from the file and 128 / 213 MiB when the whole file is decrypted first.
+- Conditions: Unity 6000.7.1f1, Windows x64 release players, 2026-12-28, one PC, warm file cache, 15 rounds.
+- Source: own measurement, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: Numbers in content-delivery.md.
+
+### S-F21: Unity goes on after a stream reports damage
+- Claim: With one changed bit in the header, the first or a middle block, or two swapped blocks, the stream throws, Unity logs the exception and `LoadAllAssets` still returns all 8 assets. Only a flag in the stream shows it to the game. A file that is cut off is refused in the constructor.
+- Conditions: As S-F20, both backends.
+- Source: own test
+- Evidence: E4
+- Use: Ask the stream after loading.
+
+### S-F22: Asset viewers open plain bundles, but not encrypted ones; scenes and Resources stay open
+- Claim: Two free tools took texture, mesh, sounds, prefab and ScriptableObject out of a plain LZ4 bundle within 5 s, with and without type trees (the prefab as a file only with one of them). Out of the same bundle encrypted they took nothing. The assets of the scene and of `Resources` came out of every build. In all builds the game showed texture, mesh and prefab and played both sounds, one of them streamed, without a hole while other assets loaded.
+- Conditions: Unity 6000.7.1f1, Windows x64 release players, 2026-12-28; plain on IL2CPP, encrypted on IL2CPP and CoreCLR. AssetRipper 2.1.0 (S64) and AssetStudioMod 0.20.0 (S65) with their default settings. Nobody searched for the key.
+- Source: own test
+- Evidence: E5
+- Use: What is worth protecting comes from an encrypted bundle, not from a scene of the build or `Resources`.
+
+### S-F23: Addressables have no encryption, but an own bundle provider can add it
+- Claim: Neither code nor documentation of the package mentions encryption; `AssetBundleProvider` opens local files with `AssetBundle.LoadFromFileAsync`. Two free viewers took a ScriptableObject with its values out of the plain local groups within 1 s, one of them also the prefab. With an own bundle provider and encrypted bundles, asset, prefab and scene load, also with `WaitForCompletion` and a second time; after release all files are closed; a wrong key gives a failed operation. The viewers found nothing of the test content.
+- Conditions: Addressables 4.2.0, Unity 6000.7.1f1, Windows x64 release players, IL2CPP (stripping High) and CoreCLR (Minimal), 2026-12-28. Local groups only; no remote group and no cache.
+- Source: package source; own test
+- Evidence: E5
+- Use: Section on Addressables in content-delivery.md.
+
+### S-F24: Whole scenes work from an encrypted bundle, without longer frames
+- Claim: A scene bundle and the bundle with its shared assets, both read through a decrypting stream, gave mesh, textures, script data, sound and baked light, twice in a row, and closed their files. An engine class that only this scene used was in the build with and without `assetBundleManifestPath`. Two free viewers took texture, mesh, data and sound out of the plain scene bundle and only names of scripts out of the encrypted build. Load time and longest frame were the same as from the plain bundle (22 to 25 ms and 12 to 14 ms, later rounds).
+- Conditions: As S-F23; scene bundle of 1.8 MB, shared bundle of 1.4 MB. Why the class survived without the manifest path was not examined.
+- Source: own test, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: What S-F22 leaves open in scenes can move into an encrypted bundle.
+
+### S-F25: Loaded asynchronously, decryption does not lengthen a frame
+- Claim: 42.7 MiB, 8 textures. `LoadFromStreamAsync` and `LoadAllAssetsAsync`: longest frame 0.8 ms encrypted and 0.8 ms from the plain file (IL2CPP), 2.1 and 1.4 ms (CoreCLR). Synchronous: 122 / 127 ms against 35 / 35 ms. The reads run on a loading thread and take 98 to 105 ms with decryption, 13 to 14 ms from a plain `FileStream`. Garbage of a later load: 8 KB for the stream and 70 KB for Unity's buffer with `managedReadBufferSize` 65536, 12 and 37 KB with 32768, at the same speed. Before the streams shared their block, each one allocated 70 KB.
+- Conditions: As S-F20, but with a graphics device; 15 rounds, three per process.
+- Source: own measurement, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: Asynchronous loading, buffer of 32 KiB.
+
+### S-F26: Balance numbers in an encrypted file are not found by a search
+- Claim: A level curve and drop chances stood readable in `sharedassets0.assets` when a ScriptableObject held them. Written by the build into an encrypted file without field names they were found nowhere in the build, and the game read the same numbers. The names of the fields stay in `global-metadata.dat` unless the assembly is obfuscated. Reading took 22 ms, once.
+- Conditions: Unity 6000.7.1f1, IL2CPP, Windows x64, one run, 2026-12-28. Nobody searched for the key.
+- Source: own test
+- Evidence: E5
+- Use: Section on balance numbers.
+
 ## Open
 - Built-in encryption or signing for AssetBundles, Archive files or content directories in 6000.7: the integrity page names none; a full search of the manual was not done.
 - Addressables duplicates, bundle dependencies, Build Layout report details, Localization, sprite atlases: not extracted.

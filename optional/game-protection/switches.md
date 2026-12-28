@@ -79,11 +79,12 @@ Changing build profiles or using reflection: release builds use a high *Managed 
 
 ### obfuscation
 
-Writing or changing valuable logic: keep it in an assembly of its own with a small public surface, so that renaming it breaks nothing. In there no lookups by name (`Type.GetType`, `Invoke("...")`, `SendMessage`, enum texts), no `MonoBehaviour`, no serialized or network types.
+Writing or changing valuable logic (formulas, drop and spawn rules, AI decisions, generation: what a clone needs and nobody can rebuild just by playing): keep it in an assembly of its own with a small public surface, so that renaming it breaks nothing. The Unity side only passes input in and shows the result. In there no lookups by name (`Type.GetType`, `Invoke("...")`, `SendMessage`, enum texts), no `MonoBehaviour`, no serialized or network types.
 
 - Use the tool that is already in the project. If there is none, prepare the assembly, name candidates from [protection products](protection-products.md) and let the user choose and install.
-- Only that assembly, renaming first. No costly steps in code that runs each frame. Leave out Burst, Entities, network code and the API for mods.
-- Archive the mapping file per version, privately.
+- Only that assembly, renaming first. No costly steps in code that runs each frame. Write normal names and XML comments; the tool renames at build time. Scripts, serialized fields and network types keep their names, so choose a neutral one where the name leads to something secret, and explain it in the XML comment ([structure](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs)). Leave out Burst, Entities, network code and the API for mods; what works there if the user wants it anyway: [Entities, Burst and Netcode for Entities](obfuscation.md#entities-burst-and-netcode-for-entities).
+- Say plainly that it delays a reader and stops nobody; a rule or number that must stay secret goes to a server.
+- Archive the mapping file per version, privately. Let the build fail when it is missing or lists far fewer names than before: a tool can fail while the build reports success.
 - Conflict: C# mods. Test list and compatibility: [obfuscation](obfuscation.md).
 
 ## content
@@ -108,13 +109,18 @@ Writing code that loads content from your own server: check a signed manifest fi
 
 ### encryptedBundles
 
-Writing code that loads protected bundles: they are encrypted on disk with AES-CBC and a random IV, protected by an HMAC, and decrypted during loading, off the main thread and hidden behind a loading screen or preload. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
+Writing code that loads protected bundles: they are encrypted on disk, and Unity reads them with `AssetBundle.LoadFromStreamAsync` through a stream that checks and decrypts one block at a time. Load asynchronously: the synchronous calls put the whole decryption into one frame. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
 
-- Encrypt only the bundles that need it, keep them small, encrypt only changed files again. Compress before encrypting.
+- There is no ready code for it in the handbook. Write the stream for this project, with tests for a changed, a cut and an old file, and encrypt as the last step of the content build.
+- Addressables have no encryption of their own; an own bundle provider can add it for local groups. Whole scenes work too.
+- Balance numbers of a `ScriptableObject` stand in the build in plain form: [balance numbers](content-delivery.md#balance-numbers).
+- Let the stream report damage and ask it after loading: Unity only logs a damaged block and returns the assets anyway.
+- Encrypt only the bundles that need it, and encrypt only changed files again. Compress with LZ4 before encrypting. Nothing in the build may refer to those assets directly, or a plain copy ships too.
+- Tested on Windows x64 only. The stream needs a real file: bundles in `StreamingAssets` on Android, local Addressables groups included, probably fail unless they are copied out of the app first.
 - Never write the decrypted file to disk. Exception: bundles of `encryptedPreload`, once their key is public.
 - `AesGcm` compiles but throws on Mono and IL2CPP.
-- Managed AES took about 1 s for 43 MiB under IL2CPP on a desktop PC, 0.2 s under CoreCLR, with 6 to 10 times the memory of a normal load.
-- Conflicts: loading parts of a bundle from disk, content mods.
+- 43 MiB on a desktop PC: 0.12 s instead of 0.03 s, with no more memory than a normal load. AES of .NET over the whole file took about 1 s under IL2CPP and 0.2 s under CoreCLR, with 6 to 10 times the memory.
+- Conflict: content mods.
 - Details: [content delivery](content-delivery.md).
 
 ### encryptedPreload

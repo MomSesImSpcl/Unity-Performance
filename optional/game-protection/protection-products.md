@@ -2,14 +2,14 @@
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Read on 2026-12-25 from public pages only; nothing was bought, tested or requested. Almost every statement is the maker's own. **For no tool was an independent test of its effect found**, and none of the pages read describes how to remove the tool. Paid products are left unnamed on purpose. Decide first whether you need one: [obfuscation](obfuscation.md).
+Read on 2026-12-25 from public pages; nothing was bought or requested. The two free tools were tested on Windows x64 with Unity 6000.7. Almost every statement is the maker's own. **For no tool was an independent test of its effect found** (own small test of the free ones: [obfuscation](obfuscation.md#what-it-costs-an-attacker-measured)), and none of the pages read describes how to remove the tool. Paid products are left unnamed on purpose. Decide first whether you need one: [obfuscation](obfuscation.md).
 
 ## Free tools with open source code
 
 | Tool | State | Backends and platforms | Covers | Known limits |
 | :--- | :--- | :--- | :--- | :--- |
-| Obfuz | MIT, 4.0.0 of September 2026 | Made for Unity 2019 and later, Mono and IL2CPP, says all platforms and DOTS | Names, constants, control flow, calls, private virtual machine for methods, code watermark | Inspector `UnityEvent` methods and reflection need exclusions; start-up order with preloaded assets; no performance figures; documentation partly Chinese |
-| Obfuscar | MIT, 3.0.6, December 2026 | General .NET tool, no statement on Unity found | Mainly names | You write and test all Unity exclusions |
+| Obfuz | MIT, 4.0.0 of September 2026 | Made for Unity 2019 and later, Mono and IL2CPP, says all platforms and DOTS | Names, constants, control flow, calls, private virtual machine for methods, code watermark | Inspector `UnityEvent` methods and reflection need exclusions; start-up order with preloaded assets; documentation partly Chinese. Tested: works for plain C# and `MonoBehaviour` code on IL2CPP and CoreCLR; not for Entities and Burst; can fail while the build reports success; hiding constants is slow |
+| Obfuscar | MIT, 3.0.6, December 2026 | General .NET tool, no statement on Unity found | Mainly names, texts | You write and test all Unity exclusions and the build step. Tested: works on IL2CPP and CoreCLR for plain C#, `MonoBehaviour` code, Netcode for GameObjects, Entities and Netcode for Entities. Numbers stay readable |
 
 A general .NET tool works on assemblies before IL2CPP or in a Mono or CoreCLR player. It does not know Unity's name rules unless you write the exclusions.
 
@@ -47,7 +47,8 @@ A "no" or silence on 1, 4 or 6 rules a product out for a game that will be patch
 
 ## Choosing
 
-- No budget, IL2CPP, a few valuable classes: try Obfuz on that one assembly, names first.
+- No budget, a few valuable classes in a plain C# assembly: Obfuz or Obfuscar on that one assembly, names first. Both work on IL2CPP and CoreCLR without run time cost. Only Obfuz also hides numbers, and that only for code that runs seldom.
+- No budget, names in Entities or Netcode for Entities code: Obfuscar, with exceptions for generated code: [obfuscation](obfuscation.md#entities-burst-and-netcode-for-entities).
 - Mono or CoreCLR on desktop: changing to IL2CPP removes the readable assemblies from the build before any purchase. Check speed and mod support first.
 - Mobile with purchases: server validation and platform integrity first ([integrity](integrity.md)), hardening after that.
 - A large PC release: a contract product is a business decision about the first weeks, with an exit date agreed in advance.
@@ -55,4 +56,4 @@ A "no" or silence on 1, 4 or 6 rules a product out for a game that will be patch
 **Check:** the test list in [obfuscation](obfuscation.md).
 **Undo:** keep the tool as a separate build step, and prove once that a release without it works.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01 to O-F22, class V unless noted there; missing numbers were entries that only described a paid product. The choices are reasoning.*
+*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01 to O-F34, class V unless noted there; missing numbers were entries that only described a paid product. The choices are reasoning.*

@@ -33,11 +33,11 @@ Pick by threat, not by row order. "Strong" and similar words describe how the me
 | The same for a solo game, only as protection | The same | The same | G | logic | Connection duty for buyers | [server](server-side.md) |
 | Signed, short-lived download addresses | Early or unpaid access to content | Files after the download | A for remote content with a date or price, else B | doc | Backend, traffic | [delivery](content-delivery.md) |
 | Encrypted preload, key at release | Leak before the date | Everything after the date | B | logic | Key service on release day | [delivery](content-delivery.md) |
-| Encrypted bundles with the key in the game | Common asset viewers | Anyone who looks for the key | B against casual copying, F against persons with time | doc | Loading time, memory, patches, mods | [delivery](content-delivery.md) |
+| Encrypted bundles with the key in the game | Common asset viewers | Anyone who looks for the key | B against casual copying, F against persons with time | test | Loading time, patches, mods | [delivery](content-delivery.md) |
 | CRC as protection | Intentional changes | All of them | F | doc | – | [delivery](content-delivery.md) |
 | Compression or hashed names as protection | Reading files | All of it | F | doc | – | [delivery](content-delivery.md) |
-| Renaming by an obfuscator | Quick understanding of code | Behavior, assets | B | test, not on Unity | Names in data and reflection; full test per release | [obfuscation](obfuscation.md) |
-| Control flow changes, text encryption | The same | The same | B for single classes, G for the whole game | test, not on Unity | Speed, size | [obfuscation](obfuscation.md) |
+| Renaming by an obfuscator | Quick understanding of code | Behavior, assets | B | own test, small game | Names in data and reflection; full test per release | [obfuscation](obfuscation.md) |
+| Control flow changes, text encryption | The same | The same | B for single classes, G for the whole game | own test, small game | Speed, size | [obfuscation](obfuscation.md) |
 | Private virtual machine for methods | Reading a short, valuable method | The method's effect | C | test, not on Unity | Much slower code | [obfuscation](obfuscation.md) |
 | Commercial hardening for mobile | Repackaging, changes, reading | Persons with time | C | vendor | License; crash reports | [products](protection-products.md) |
 | Commercial DRM | Copies in the first sales phase | Code reading, art, imitation | C; G for small games | vendor, test of single games | Contract, offline limits, preservation | [integrity](integrity.md) |

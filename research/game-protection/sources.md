@@ -275,6 +275,9 @@ Read on 2026-12-25, in the format of [the main source inventory](../sources.md).
 | S59 | Unity 6000.7: PlayerSettings.GetPreloadedAssets | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PlayerSettings.GetPreloadedAssets.html | done | offline docs |
 | S60 | Unity 6000.7: class-GraphicsSettings | https://docs.unity3d.com/6000.7/Documentation/Manual/class-GraphicsSettings.html | done | offline docs |
 | S61 | Unity 6000.7: AssetBundles-Integrity | https://docs.unity3d.com/6000.7/Documentation/Manual/AssetBundles-Integrity.html | done | offline docs |
+| S62 | Unity 6000.7: AssetBundle.LoadFromStream | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AssetBundle.LoadFromStream.html | done | read 2026-12-28 |
+| S64 | AssetRipper 2.1.0 | https://github.com/AssetRipper/AssetRipper | done | tool run on own builds, 2026-12-28 |
+| S65 | AssetStudioMod 0.20.0 | https://github.com/aelurum/AssetStudio | done | tool run on own builds, 2026-12-28 |
 
 ## T: Threats and reverse engineering studies
 
