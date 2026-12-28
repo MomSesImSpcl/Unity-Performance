@@ -156,6 +156,34 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E5
 - Use: What is worth protecting comes from an encrypted bundle, not from a scene of the build or `Resources`.
 
+### S-F23: Addressables have no encryption, but an own bundle provider can add it
+- Claim: Neither code nor documentation of the package mentions encryption; `AssetBundleProvider` opens local files with `AssetBundle.LoadFromFileAsync`. Two free viewers took a ScriptableObject with its values out of the plain local groups within 1 s, one of them also the prefab. With `EncryptedBundleProvider` in the groups and the four bundles encrypted between content build and player build, asset, prefab and scene load, also with `WaitForCompletion` and a second time; after release all files are closed; a wrong key gives a failed operation. The viewers found nothing of the test content.
+- Conditions: Addressables 4.2.0, Unity 6000.7.1f1, Windows x64 release players, IL2CPP (stripping High) and CoreCLR (Minimal), 2026-12-28. Local groups only; no remote group and no cache.
+- Source: package source; own test
+- Evidence: E5
+- Use: Template `EncryptedBundleProvider`.
+
+### S-F24: Whole scenes work from an encrypted bundle, without longer frames
+- Claim: A scene bundle and the bundle with its shared assets, both read through `EncryptedBundleStream`, gave mesh, textures, script data, sound and baked light, twice in a row, and closed their files. An engine class that only this scene used was in the build with and without `assetBundleManifestPath`. Two free viewers took texture, mesh, data and sound out of the plain scene bundle and only names of scripts out of the encrypted build. Load time and longest frame were the same as from the plain bundle (22 to 25 ms and 12 to 14 ms, later rounds).
+- Conditions: As S-F23; scene bundle of 1.8 MB, shared bundle of 1.4 MB. Why the class survived without the manifest path was not examined.
+- Source: own test, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: What S-F22 leaves open in scenes can move into an encrypted bundle.
+
+### S-F25: Loaded asynchronously, decryption does not lengthen a frame
+- Claim: 42.7 MiB, 8 textures. `LoadFromStreamAsync` and `LoadAllAssetsAsync`: longest frame 0.8 ms encrypted and 0.8 ms from the plain file (IL2CPP), 2.1 and 1.4 ms (CoreCLR). Synchronous: 122 / 127 ms against 35 / 35 ms. The reads run on a loading thread and take 98 to 105 ms with decryption, 13 to 14 ms from a plain `FileStream`. Garbage of a later load: 8 KB for the stream and 70 KB for Unity's buffer with `managedReadBufferSize` 65536, 12 and 37 KB with 32768, at the same speed. Before the streams shared their block, each one allocated 70 KB.
+- Conditions: As S-F20, but with a graphics device; 15 rounds, three per process.
+- Source: own measurement, [benchmarks](../benchmarks/README.md) part 2
+- Evidence: E5
+- Use: Asynchronous loading, buffer of 32 KiB.
+
+### S-F26: Balance numbers in an encrypted file are not found by a search
+- Claim: A level curve and drop chances stood readable in `sharedassets0.assets` when a ScriptableObject held them. Written by the build into an encrypted file without field names they were found nowhere in the build, and the game read the same numbers. The names of the fields stay in `global-metadata.dat` unless the assembly is obfuscated. Reading took 22 ms, once.
+- Conditions: Unity 6000.7.1f1, IL2CPP, Windows x64, one run, 2026-12-28. Nobody searched for the key.
+- Source: own test
+- Evidence: E5
+- Use: Section on balance numbers.
+
 ## Open
 - Built-in encryption or signing for AssetBundles, Archive files or content directories in 6000.7: the integrity page names none; a full search of the manual was not done.
 - Addressables duplicates, bundle dependencies, Build Layout report details, Localization, sprite atlases: not extracted.

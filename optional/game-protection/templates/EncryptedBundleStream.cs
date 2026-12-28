@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Security.Cryptography;
+using System.Threading;
 using Unity.Burst;
 using Unity.Mathematics;
 
@@ -22,7 +23,9 @@ public sealed unsafe class EncryptedBundleStream : Stream
     private readonly byte[] _key;
     /// <summary>8 random bytes, then the length of the plain file. Every tag covers it.</summary>
     private readonly byte[] _header = new byte[HeaderSize];
-    private readonly byte[] _chunk = new byte[ChunkSize + TagSize];
+    /// <summary>The buffer of the last closed stream, so that files opened one after the other share one.</summary>
+    private static byte[] s_spare;
+    private byte[] _chunk = Interlocked.Exchange(ref s_spare, null) ?? new byte[ChunkSize + TagSize];
     private long _chunkIndex = -1;
     private long _position;
 
@@ -121,7 +124,12 @@ public sealed unsafe class EncryptedBundleStream : Stream
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _file.Dispose();
+        if (disposing)
+        {
+            _file.Dispose();
+            _chunkIndex = -1; // a read after this must fail at the closed file, not return data of the next stream
+            if (Interlocked.Exchange(ref _chunk, null) is { } chunk) s_spare = chunk;
+        }
         base.Dispose(disposing);
     }
 

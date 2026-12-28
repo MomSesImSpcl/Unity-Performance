@@ -70,7 +70,22 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 | One, EncryptedBundleStream | 17 (17 to 24) | 28 (27 to 44) | 19 / 18 | 240 / 270 |
 | One, whole file with AES-CBC, `LoadFromMemory` | 1131 (1014 to 1821) | 165 (162 to 179) | 250 / 341 | 131,096 / 218,472 |
 
-- Of the 64 KiB block buffer, every stream needs one: it is part of the garbage. What the rest consists of was not examined.
+- Of the 64 KiB block buffer, every stream needed one: it is part of the garbage. The rest is mostly the read buffer that Unity allocates in the size passed to `LoadFromStream`.
+
+**Hitches while loading** (2026-12-28, same PC and bundle, `-batchmode` with a graphics device; 5 processes per case in mixed order with three loads each; processor load before and after 15 % and 8 %; a first run at 13 % and 14 % gave the same picture). Frames ran without a limit. Garbage as above, IL2CPP counts in steps of 4 KB. The stream is the version that hands its block on to the next stream.
+
+| Case | IL2CPP: loaded, ms | IL2CPP: longest frame, ms | CoreCLR: loaded, ms | CoreCLR: longest frame, ms | IL2CPP: garbage of a later load, KB |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `LoadFromFile`, synchronous | 34 (29 to 42) | 35 (30 to 43) | 34 (29 to 45) | 35 (30 to 48) | 0 |
+| `LoadFromFileAsync` | 37 (27 to 45) | 0.8 (0.4 to 2.1) | 36 (28 to 45) | 1.4 (0.4 to 13.3) | 0 |
+| `LoadFromStreamAsync`, plain `FileStream` | 32 (24 to 283) | 0.5 (0.5 to 1.9) | 32 (28 to 108) | 1.3 (0.3 to 12.6) | 78 |
+| EncryptedBundleStream, synchronous | 121 (112 to 127) | 122 (113 to 128) | 125 (110 to 155) | 127 (111 to 160) | 8 |
+| EncryptedBundleStream, asynchronous | 128 (113 to 158) | 0.8 (0.5 to 1.7) | 121 (111 to 163) | 2.1 (0.5 to 14.7) | 78 |
+| The same, read buffer 32 KiB instead of 64 KiB | 117 (107 to 132) | 0.8 (0.5 to 1.7) | 123 (109 to 159) | 2.2 (0.3 to 14.9) | 49 |
+| Scene bundle, plain, asynchronous | 25 (21 to 32) | 13.0 (12.4 to 14.4) | 30 (23 to 48) | 13.9 (12.9 to 21.4) | 8 |
+| Scene bundle and shared bundle, encrypted, asynchronous | 22 (21 to 29) | 11.9 (11.5 to 12.9) | 23 (22 to 56) | 13.5 (12.3 to 29.9) | 152 |
+
+- All reads of the encrypted bundle together take 98 to 105 ms, those of a plain `FileStream` 13 to 14 ms. The 94 to 97 ms for a plain `FileStream` in the table before did not come back: here only single loads took 100 ms and more, mostly the first one of a process.
 
 
 ## 3. Which cryptography calls work in a Player?

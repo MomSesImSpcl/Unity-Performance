@@ -60,6 +60,26 @@ public sealed class EncryptedBundleStreamTests
         Assert.Throws<InvalidDataException>(() => new EncryptedBundleStream(_encrypted, Key));
     }
 
+    /// <summary>A closed stream hands its buffer to the next one: it must not read from it any more, and two open streams must not share it.</summary>
+    [Test]
+    public void ClosedStreamLeavesItsBuffer()
+    {
+        byte[] plain = Write(200000), first = new byte[100], second = new byte[100];
+        var closed = new EncryptedBundleStream(_encrypted, Key);
+        closed.Read(first, 0, 100);
+        closed.Dispose();
+        closed.Dispose();
+        using EncryptedBundleStream one = new(_encrypted, Key), two = new(_encrypted, Key) { Position = 70000 };
+        one.Read(first, 0, 100);
+        two.Read(second, 0, 100);
+        closed.Position = 0;
+        Assert.Throws<ObjectDisposedException>(() => closed.Read(new byte[100], 0, 100));
+        one.Position = 100;
+        one.Read(first, 0, 100);
+        Assert.AreEqual(plain.Skip(100).Take(100).ToArray(), first);
+        Assert.AreEqual(plain.Skip(70000).Take(100).ToArray(), second);
+    }
+
     private byte[] Write(int size)
     {
         byte[] plain = new byte[size];

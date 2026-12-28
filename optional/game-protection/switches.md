@@ -108,9 +108,11 @@ Writing code that loads content from your own server: check a signed manifest fi
 
 ### encryptedBundles
 
-Writing code that loads protected bundles: they are encrypted on disk, and Unity reads them with `AssetBundle.LoadFromStream` through a stream that checks and decrypts one block at a time (template `EncryptedBundleStream`), behind a loading screen or as a preload. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
+Writing code that loads protected bundles: they are encrypted on disk, and Unity reads them with `AssetBundle.LoadFromStreamAsync` through a stream that checks and decrypts one block at a time (template `EncryptedBundleStream`). Load asynchronously: the synchronous calls put the whole decryption into one frame. The key is in the game, so this stops asset viewers only; put nothing into a bundle that must stay secret.
 
 - Set up: copy [EncryptedBundleStream.cs](templates/EncryptedBundleStream.cs) into an assembly with *Allow 'unsafe' Code* and the packages Burst and Mathematics, and its [tests](templates/EncryptedBundleStreamTests.cs) into a test assembly. Encrypt as the last step of the content build.
+- Addressables: they have no encryption of their own. Copy [EncryptedBundleProvider.cs](templates/EncryptedBundleProvider.cs) too, choose it in the local groups that need it, and encrypt their bundles between the content build and the player build. Whole scenes work both ways, as a bundle and as an Addressables scene.
+- Balance numbers of a `ScriptableObject` stand in the build in plain form: [balance numbers](content-delivery.md#balance-numbers).
 - Check `IsDamaged` after loading: Unity only logs a damaged block and returns the assets anyway.
 - Encrypt only the bundles that need it, and encrypt only changed files again. Compress with LZ4 before encrypting. Nothing in the build may refer to those assets directly, or a plain copy ships too.
 - Never write the decrypted file to disk. Exception: bundles of `encryptedPreload`, once their key is public.
