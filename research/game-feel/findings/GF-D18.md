@@ -1,4 +1,4 @@
-# GF-D18: High dynamic range audio in Frostbite, Moellerstedt and colleagues (DICE), with a Wwise-side account, n.d. / 2013
+# GF-D18: High dynamic range audio in Frostbite, Moellerstedt and colleagues (DICE), with an account from the maker of an audio middleware, n.d. / 2013
 
 - Source: https://www.slideshare.net/slideshow/adaptive-mixing-in-frostbite/3128152 ; https://designingsound.org/2013/06/21/finding-your-way-with-high-dynamic-range-audio-in-wwise/
 - Read: slide text only (no notes); article whole, through a summarizing fetch

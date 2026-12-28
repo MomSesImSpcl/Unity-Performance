@@ -2,6 +2,8 @@
 
 ## Forty-seventh follow-up: game feel
 
+3.1.0. Nothing to do for you: no page moved and no setting changed.
+
 - New categories `knowledge/game-feel/` (when an action needs feedback, how strong, when not, per topic) and
   `knowledge/game-feel-recipes/` (single interactions from start to end, calm to strong). The basic response is built unasked,
   anything more is named in one line. The evidence is in `research/game-feel/`.
@@ -15,6 +17,8 @@
   with Cinemachine 6.7, which uses the class names of version 3.
 - New template `templates/FeelCapture.cs` (consecutive frames of Play mode in one picture) and new check
   `scripts/check-game-feel-activation.cjs`.
+- A dash widens the field of view by at most 6 degrees; `post-processing-recipes/speed-impact.md` still said 12.
+- The texts of the Utilities package describe what `[AsEnum]` works on (any struct that converts to and from an integer) without naming a product.
 
 ## Unity Handbook: new name, project guide, Utilities package
 

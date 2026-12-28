@@ -108,6 +108,6 @@ Needs `using UnityEngine.Audio;`. Only for projects without an audio system of t
 
 - Leave a serialized `AudioResource` field (takes clip and container), check it for null and stay silent. Name the missing sounds in your answer: "heavy hit on wood, 0.3 s".
 - No generated beeps, no clip made for something else, no `Resources.Load` with a guessed path.
-- The project has its own audio layer (audio manager, FMOD, Wwise): call it the way the other events are called, with no Audio Sources beside it.
+- The project has its own audio layer (audio manager, audio middleware): call it the way the other events are called, with no Audio Sources beside it.
 
 Sources: Unity 6.7 documentation: Audio Random Container, AudioSource, AudioListener.pause, AudioMixer; Cañal-Bruland, Müller, Lach, Spence, Auditory contributions to visual anticipation in tennis, 2018, https://doi.org/10.1016/j.psychsport.2018.02.001; Fujisaki et al., on sound and look of a struck object, 2014, https://doi.org/10.1167/14.4.12 (abstract); Wube, Friday Facts 341, https://factorio.com/blog/post/fff-341; PC Gamer on the sound of Overwatch, https://pcgamer.com/how-overwatch-uses-sound-to-pinpoint-threats-you-cant-see.

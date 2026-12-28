@@ -79,7 +79,7 @@ Read on 2026-12-26 and 27. One row per source or group of sources; the findings 
 | [GF-D15](findings/GF-D15.md) (3) | Making the gun come to life, Adrian Chmielarz (The Astronauts), 2019 | whole (through a summarizing fetch) | no |
 | [GF-D16](findings/GF-D16.md) (1) | The Art of Screenshake (report of the talk), Jan Willem Nijman (Vlambeer), 2013 | written report only; talk video not watched | no |
 | [GF-D17](findings/GF-D17.md) (3) | Overwatch, play by sound: importance mixing, Lawlor and Neumann (Blizzard), 2016 | press reports (first one partly); talk abstract only; Audiokinetic write-up refused the fetch | no |
-| [GF-D18](findings/GF-D18.md) (3) | High dynamic range audio in Frostbite, Moellerstedt and colleagues (DICE), with a Wwise-side account, n.d. / 2013 | slide text only (no notes); article whole, through a summarizing fetch | no |
+| [GF-D18](findings/GF-D18.md) (3) | High dynamic range audio in Frostbite, Moellerstedt and colleagues (DICE), with an account from the maker of an audio middleware, n.d. / 2013 | slide text only (no notes); article whole, through a summarizing fetch | no |
 | [GF-D19](findings/GF-D19.md) (3) | Sound limits and aggregation in Factorio (Friday Facts 341 and 396), Wube, 2020 and 2024 | whole (through a summarizing fetch) | no |
 | [GF-D20](findings/GF-D20.md) (5) | Latency compensating methods in client/server games, Yahn Bernier (Valve), 2001 | whole | yes, read the PDF |
 | [GF-D21](findings/GF-D21.md) (3) | GGPO developer guide and rollback notes, Tony Cannon (GGPO) with Infil and Jacob Bell, n.d. | whole (through a summarizing fetch) | no |
