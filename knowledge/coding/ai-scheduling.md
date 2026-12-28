@@ -19,6 +19,7 @@ Detail page of [AI behavior](ai-behavior.md). For some hundred agents and more, 
 - **Time budget** (stop after x ms): adapts to the load, but which agents think then depends on the machine. Always at least one agent per frame.
 - **Priorities grow with waiting time** (importance × time since the last think), else unimportant agents never think.
 - **Expensive requests** (paths, many raycasts) go into a queue: one request per agent, a newer one replaces it, the agent keeps its old path until the answer is there. Batch them: [engine APIs](jobs-engine-apis.md).
+- **A target that moves**: ask for a new path when it has moved by more than a tenth of its distance from the agent since the last answer, not on a fixed clock. On open ground the direction is then at most 6 degrees wrong, far agents ask seldom and near ones often. Under about 2 m walk straight at it.
 
 ## Detail by importance
 

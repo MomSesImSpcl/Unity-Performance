@@ -1,6 +1,6 @@
 # Haptics: gamepad rumble, phone vibration, XR controllers
 
-Open when a controller or phone vibrates in play, or should. Levels and what wins between picture, sound and vibration: [feedback plan](feedback-plan.md). This page holds the rules and start values, not the motor code.
+Open when a controller or phone vibrates in play, or should. Levels and what wins between picture, sound and vibration: [feedback plan](feedback-plan.md). This page holds the rules and start values, not the motor code. Code that mixes several pulses, stops the motors and plays taps on phones: [rumble and phone taps](../coding/haptics.md).
 
 ## When vibration helps
 
@@ -66,7 +66,7 @@ Set both motors to 0, or call `InputSystem.ResetHaptics()`, at each of these:
 
 ## Phones
 
-- `Handheld.Vibrate()` has no strength and no length [engine]: too coarse for taps and hits. Finer feedback needs a native plug-in; ask before you add one, and leave vibration out until then.
+- `Handheld.Vibrate()` has no strength and no length [engine]: too coarse for taps and hits. Finer feedback needs a native plug-in; ask before you add one, and leave vibration out until then. Three short taps with a few lines of own native code: [phone taps](../coding/haptics.md#phone-haptics-taps-through-vibrationeffect-and-uiimpactfeedbackgenerator).
 - With a plug-in: use the system's own patterns (selection, light and heavy impact, success, warning, error) in their documented meaning. A key click is 10 to 20 ms [start]. On Android check `hasAmplitudeControl`: without it every strength plays at full power. Custom vibration may not follow the system's touch feedback setting, so read that setting.
 
 ## XR controllers

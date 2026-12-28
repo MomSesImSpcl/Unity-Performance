@@ -24,8 +24,9 @@ Read the matching page before you write the code, not after. Several can match. 
 | a struct, an array or list of structs, a grid, the data of many units, particles or agents | [data-layout](data-layout.md) |
 | anything found by key or kept in order: inventories, item tables, registries, caches, queues, priorities, sorting | [lookups](lookups.md) |
 | nearest target, range, line of sight, rays, overlaps, hits and triggers, moving a `Rigidbody` or `CharacterController`, colliders (3D and 2D) | [physics](physics.md) |
-| NPCs, enemies or units that walk on a NavMesh | [navmesh](navmesh.md) |
-| NPC decisions: behavior trees, state machines, blackboards, utility scores, AI for many agents | [ai-behavior](ai-behavior.md) |
+| NPCs, enemies or units that walk to a place: on a NavMesh | [navmesh](navmesh.md) |
+| units that walk on cells: tiles, building grid, tower defense, turn-based movement range, A* | [grid-paths](grid-paths.md) |
+| NPC decisions: behavior trees, state machines, blackboards, utility scores, planners (GOAP), AI for many agents | [ai-behavior](ai-behavior.md) |
 | save games, autosave, settings, persistent worlds and loading them | [save-data](save-data.md) |
 | text made at run time: score, timer and damage labels, building, comparing or parsing strings | [text](text.md) |
 | code that runs per frame, per object or per event and must not create garbage: boxing, lambdas, LINQ, `foreach`, temporary lists and buffers | [garbage](garbage.md) |
@@ -34,6 +35,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | rewards, waiting times and chance: daily login, cooldowns over sessions, offline earnings, quests, leaderboard, season, loot, dealing cards | [rewards-time](rewards-time.md) |
 | network messages, binary or large text files, config tables, a serializer (`JsonUtility`, System.Text.Json, MemoryPack, protobuf) | [bytes-files](bytes-files.md); if somebody else wrote the data or can change it (other players, shared files, downloads, a web API) also [outside-data](outside-data.md) |
 | any user interface: HUD, menu, bars, inventory, shop, chat, popup, name tag (uGUI, UI Toolkit, TextMeshPro) | [ui](ui.md) |
+| sounds from code: a sound manager, footsteps, shots, volume sliders, pause of the sound, music in bars | [sounds-from-code](../audio/sounds-from-code.md) |
 
 Only when the task is about it:
 
@@ -66,10 +68,14 @@ The pages above link to these. Open one directly when the code is only about its
 - behavior tree nodes, sequences, parallel, repeat, a tree as data: [behavior-trees](behavior-trees.md)
 - AI for some hundred agents or more, a time budget, lockstep, Burst or ECS: [ai-scheduling](ai-scheduling.md)
 - the package `com.unity.behavior`: [unity-behavior](unity-behavior.md)
+- GOAP, action planner, sequences of actions an NPC finds itself, goals, costs, preconditions and effects: [ai-planning](ai-planning.md)
+- flow fields, hordes, RTS group orders, units that push each other at one goal and never stop: [crowds](crowds.md)
 - save files on mobile, Web or consoles, the swap of old and new, `PlayerPrefs`: [save-files](save-files.md)
 - versions of a save type, its serializer, compression, saves that players edit: [save-formats](save-formats.md)
 - large worlds, regions, logs, SQLite, loading a save without a freeze: [save-worlds](save-worlds.md)
 - cloud saves and saves on a server: [save-sync](save-sync.md)
+- saving placed and spawned GameObjects, references between them, several systems in one save, quick load: [save-objects](save-objects.md)
+- several saves in a menu, pictures of the saves, overwrite, delete: [save-slots](save-slots.md)
 - the engine's batch jobs: many raycasts, overlap checks, path queries, moved Transforms, generated meshes: [jobs-engine-apis](jobs-engine-apis.md)
 - long work spread over frames, `Task.Run`, `Awaitable` background work: [main-thread-slicing](main-thread-slicing.md)
 - counters or sums written by several threads: [false-sharing](false-sharing.md)
@@ -92,6 +98,12 @@ The pages above link to these. Open one directly when the code is only about its
 - `GC.Collect`, loading phases with large allocations, arrays of hundreds of thousands of elements, a class with a finalizer, thousands of `WeakReference`s, types searched by reflection at run time: [gc-strategy](gc-strategy.md)
 - compressing data (GZip, Brotli, LZ4, Zstandard), reading or writing CSV, reading large text files line by line or whole files without blocking the frame, structured log files: [io-libraries](io-libraries.md)
 - tweens and easing in code: fades, moves, scale pops, sequences, `PrimeTween`: [tweens](tweens.md)
+- springs: recoil, wobble, squash and stretch, a pop that takes a new hit in the middle, frame rate independent: [springs](springs.md)
+- camera shake, hit stop, slow motion and pause together, `Time.timeScale`: [shake-hitstop](shake-hitstop.md)
+- gamepad rumble, vibration and taps on phones: [haptics](haptics.md)
+- hundreds of floating damage numbers: [damage-numbers](damage-numbers.md)
+- coins, gems or XP that fly over a uGUI canvas to a counter: [ui-collection](../particle-recipes/ui-collection.md)
+- a uGUI list with rows of different height, a horizontal list, a grid of slots, chat, endless or snapping lists, jump to a row: [ugui-variable-lists](ugui-variable-lists.md)
 - dependency injection with a container: `VContainer`, `LifetimeScope`, `[Inject]`: [dependency-injection](dependency-injection.md)
 - objects that search for neighbours, the nearest target or everything in range among many others, without physics colliders: [spatial-grids](spatial-grids.md)
 - loot tables, spawn tables, card draws and other random picks by weight: [random-picks](random-picks.md)
@@ -121,7 +133,7 @@ The pages above link to these. Open one directly when the code is only about its
 - a state machine, commands with undo and redo, resetting an Animator: [state-machines](state-machines.md)
 - lambdas and methods passed as callbacks, `Comparison<T>`, `list.Sort`: [delegates](delegates.md)
 - function pointers (`delegate*`), `[SkipLocalsInit]`, `ref` returns: [function-pointers](function-pointers.md)
-- log calls and debug drawing: [logging](logging.md)
+- log calls and debug drawing, a log window in the game, log lines in bug reports, console commands for testers: [logging](logging.md)
 - `Regex`: [regex](regex.md)
 - uGUI: `Canvas`, `Image`, `Button`, `ScrollRect`, layout groups, `CanvasGroup`, TextMeshPro (`SetText`): [ugui](ugui.md)
 - UI Toolkit: `VisualElement`, UXML, `PanelRenderer`, `UIDocument`, `ListView`, `Q<T>()`, `RegisterCallback`, data binding: [ui-toolkit](ui-toolkit.md)

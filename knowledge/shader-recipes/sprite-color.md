@@ -40,3 +40,14 @@ The Dither node uses the same table in screen space, so its dots swim over a mov
 Pixel-perfect output is not a shader task: Pixel Perfect Camera, one Pixels Per Unit everywhere, Filter Mode Point, Compression None, Grid Snapping **Upscale Render Texture** if sprites rotate. [2D setup](../2d/2d-art-pipeline.md).
 
 Values per sprite: a material instance. Glowing regions: [sprite lighting](sprite-lighting.md). More: [color](../shader-techniques/color-gradients.md), [retro](retro.md).
+
+## Smooth pixel art at sizes that are no whole multiple: free zoom, rotation, UI scaling
+
+At a size that is not a whole multiple of the texels, with Point some pixels become wider than others and crawl, with Bilinear all is soft. One bilinear sample at a moved position keeps each texel flat and blends only over one screen pixel at its border:
+```hlsl
+float2 size; _MainTex.GetDimensions(size.x, size.y);
+float2 px = uv * size, w = max(fwidth(px), 1e-5), border = floor(px + 0.5);
+float2 at = (border + clamp((px - border) / w, -0.5, 0.5)) / size;
+c = SAMPLE_TEXTURE2D_GRAD(_MainTex, sampler_LinearClamp, at, ddx(uv), ddy(uv));
+```
+Import with Bilinear and at least 1 texel of padding or extruded edges in an atlas. It costs 0.026 / 0.025 ms per full screen, a plain sprite 0.013. Only from one screen pixel per texel upwards; smaller than that it gets soft and flickers: Generate Mipmaps and a plain sample. At whole multiples without rotation the Pixel Perfect Camera needs no shader.

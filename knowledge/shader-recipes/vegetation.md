@@ -7,7 +7,7 @@ Unity 6.7 / URP 17.7. Green cards become plants by three things: dark roots with
 **Grass**, in this order
 1. Color: root (0.02 0.05 0.01) → tip (0.18 0.30 0.05) over the height; patches of 5 to 10 m mixed 30 % with dry yellow (0.35 0.30 0.08).
 2. Normal 70 % towards up `(0, 1, 0)`: the meadow is lit as one surface instead of flickering cards.
-3. Light from behind, then wind, then [actors that push it aside](../shader-techniques/interaction-fields.md).
+3. Light from behind, then wind, then [actors that push it aside](../shader-techniques/interaction-fields.md); in a side view the plants also [swing back](../shader-techniques/interaction-fields.md#plants-in-a-side-view-that-bend-away-from-a-character-and-swing-back).
 
 ```hlsl
 // all passes, world space. weight 0 root, 1 tip (uv.y); height above the root in meters (UV2.x); flutter 0 grass, 1 leaves

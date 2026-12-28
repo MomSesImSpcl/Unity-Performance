@@ -138,6 +138,9 @@ templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for 
 templates/DayNight.cs            clock for sun, moon, sky colors, fog, street lamps
 templates/PostEffect*            own screen effect to copy: shader, Volume component, renderer feature
 templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: component and shader
+templates/SoundPlayer.cs         sounds from cue assets (SoundCue.cs) with a voice pool; Music.cs, MusicPart.cs: music in step
+templates/UprightSprite.cs       2D character as an upright card in a 3D scene, with shadow; shader in shaders/
+templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
 utilities/                       Unity package com.momsesimspcl.utilities in its own small Unity project
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```

@@ -17,6 +17,8 @@ float3 hsv = RgbToHsv(saturate(c)); hsv.x = frac(hsv.x + _HueShift);  // 0.5 = o
 c = HsvToRgb(hsv);
 ```
 
+**Hue shift of HDR colors**: `RgbToHsv` needs `saturate` and cuts off everything above 1. A turn around the gray axis does not: `float s, k; sincos(_HueShift * TWO_PI, s, k); c = max(0, c * k + cross(0.57735, c) * s + dot(c, 1.0 / 3) * (1 - k));`. Gray stays gray, but the brightness changes with strong colors: pure blue turned to green looks about ten times as bright, and half way between two primaries the largest channel falls to two thirds, which can take a glow below the threshold of Bloom.
+
 **Fire ramp**: `float3 fire = saturate(float3(t * 3, t * 3 - 1, t * 3 - 2)) * lerp(1, 4, t);` runs from black over red and orange to white. In general go from dark and saturated to bright and pale, and change the hue on the way: shadows towards blue or violet, light towards yellow. A ramp that only changes brightness looks like plastic.
 
 **Keep the hue of a glow**: a color of (4, 0.2, 0.1) turns into orange or white under tone mapping. Raise the intensity only in the core and keep the falloff at 1 to 2. A color glows when its brightest part exceeds the **Threshold** of the Bloom override (default 0.9) and Bloom **Intensity** is above 0 (default 0). Color property: `[HDR]`, Graph Mode HDR. [Look values](../shader-authoring/look-values.md).

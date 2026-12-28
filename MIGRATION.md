@@ -1,5 +1,17 @@
 # Skill structure migration
 
+## Forty-eighth follow-up: techniques for common game features
+
+3.2.0. Nothing to do for you: no page moved and no setting changed.
+
+- New pages in `knowledge/coding/`: `ai-planning`, `grid-paths`, `crowds`, `springs`, `shake-hitstop`, `haptics`, `damage-numbers`,
+  `ugui-variable-lists`, `save-objects`, `save-slots`. In other folders: `animation/clips-by-code`, `audio/sounds-from-code`,
+  `audio/music-occlusion`, `shader-recipes/sprite-status`, `shader-recipes/upright-sprites`.
+- New sections on networking, input, logging, editor tools, timers, particles, lightning, flying icons, sprite glow and plants in a
+  side view. New templates: a sound player with cue assets, music in step, upright sprites, plants.
+- The game feel pages say when a feedback is needed and how strong; the new pages hold the code and link there.
+- Corrected: the low health pulse in `shader-recipes/ui-meters.md` starts at 35 %, as on the other pages; it still said 25 %.
+
 ## Forty-seventh follow-up: game feel
 
 3.1.0. Nothing to do for you: no page moved and no setting changed.

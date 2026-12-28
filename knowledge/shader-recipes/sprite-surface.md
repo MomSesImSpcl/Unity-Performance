@@ -19,9 +19,11 @@ Duration 0.8 s. From below: `n = lerp(n, localUV.y, 0.6)`.
 4. `c = lerp(c, ice, 0.85 * g) + 0.6 * 4 * g * (1 - g)`: the last term is the white frost front.
 5. Stop the Animator; thaw by running `_Freeze` back in 0.4 s.
 
+**Poison, gold, stone, shock, fire, curse**, and a look that grows from the point of the hit: [status looks](sprite-status.md).
+
 **Wobble, heat, underwater** (moves the picture, not the outline): `uv.x += sin(localUV.y * 19 + t * 4) * 1.5 * texel.x * anchor`, anchor = `localUV.y` for something that stands. Needs a Full Rect mesh and empty border; return alpha 0 outside the sprite rect.
 
-**Wind on the mesh**: Position (Object) → `x += sin(t * 2 + worldX * 0.6) * 0.08 * h * h` → Vertex Position, `h` = height above the root in units. A Full Rect sprite has 4 corners and only shears; a bend needs more vertices (Custom Outline).
+**Wind on the mesh**: Position (Object) → `x += sin(t * 2 + worldX * 0.6) * 0.08 * h * h` → Vertex Position, `h` = height above the root in units. A Full Rect sprite has 4 corners and only shears; a bend needs more vertices (Custom Outline). Grass and reeds that bend away from a character and swing back: [plants in a side view](../shader-techniques/interaction-fields.md#plants-in-a-side-view-that-bend-away-from-a-character-and-swing-back).
 
 **Refraction (glass, water, shockwave).** The 2D Renderer never fills the Opaque Texture, so Scene Color stays empty. Use its own copy:
 1. 2D Renderer asset > Camera Sorting Layer Texture > **Foremost Sorting Layer** = last layer to show through.

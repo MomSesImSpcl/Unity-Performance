@@ -70,3 +70,22 @@ Rule: [save formats](../knowledge/coding/save-formats.md). A MemoryPack file wit
 ## Unity API on a worker
 
 Rule: [what may run on the worker](../knowledge/coding/save-data.md#what-may-run-on-the-worker). Called once from `Task.Run`: `Application.persistentDataPath`, `PlayerPrefs`, `Transform.position`, `GameObject.name`, `Time`, `new GameObject`. The Editor threw for each; both release players returned a value without a message. `JsonUtility` on plain classes and `Debug.Log` worked everywhere.
+
+## Scene objects
+
+Rule: [saving scene objects](../knowledge/coding/save-objects.md). 998 objects, each with its place, a health value, a reference to another object and a short list, 69,872 bytes; placed and spawned ones mixed.
+
+| | IL2CPP / CoreCLR |
+| --- | --- |
+| write into a kept buffer | 0.36 / 0.63 ms, 0 B |
+| load into the objects that are there | 0.44 / 1.6 ms |
+| load into an empty scene, all objects made anew | 7.9 / 16 ms |
+
+300 files with one changed byte, read past the checksum: none threw an exception.
+
+## Slots
+
+Rule: [save slots](../knowledge/coding/save-slots.md). 100 slots of 1 MB with a picture of 12 KB each, files in the cache of the system.
+
+- Read only the front of each file: 19 / 7.6 ms. Read all files: 72 / 30 ms.
+- Picture at 1280 x 720: small copy on the GPU and `AsyncGPUReadback` 0.031 / 0.040 ms, callback 0.045 / 0.12 ms, the encoder on a worker. `ReadPixels` and `EncodeToPNG` at full size: 37 ms on the main thread.

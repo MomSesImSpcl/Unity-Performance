@@ -60,6 +60,44 @@ float FieldUpdate(float2 uv)
 - Trail moves with the player: `_PrevOrigin` missing or its sign swapped.
 - Later hits missing: the array was first set with a smaller length; always send all 8.
 
+## Plants in a side view that bend away from a character and swing back
+
+For platformers and 2.5D games: grass, reeds, wheat, bushes, thousands of them.
+
+The array of actors above has no memory: a plant is straight again in the frame in which the character is gone. In a side view the ground is a line, so a **row of 256 numbers** is enough memory for all plants on the screen: one bend per 12.5 cm of ground, 32 m wide. C# lets every number swing like a spring, the vertex shader reads the number at the root of its plant. The cost depends on the 256 cells, not on the plants, and there is no object, collider or script per plant.
+
+Copy [PlantField.cs](../../templates/PlantField.cs) (one in the scene), [PlantStrip.cs](../../templates/PlantStrip.cs) (one per stretch of ground) and [PlantStrip.shader](../../templates/shaders/PlantStrip.shader). `field.Add(feet, 0.6f)` in `OnEnable` of every character, `field.Remove(feet)` in `OnDisable`.
+
+```csharp
+int i = Mathf.FloorToInt(x / CellSize) & 255;      // a place keeps its cell for good: nothing is moved when the camera moves, also left of 0
+
+// a step of the spring. Held by a character: stiffness 400, damping 1. Free: 120 and 0.25, two or three swings to be seen
+speed = (speed + (target - bend) * stiffness * dt) / (1 + 2 * damping * Mathf.Sqrt(stiffness) * dt);
+bend += speed * dt;
+```
+
+```hlsl
+// vertex stage. x: position of the root of the plant, not of the vertex, or the plant tears
+float x = rootWS.x / 0.125 - 0.5; int cell = (int)floor(x);
+float bend = lerp(CellBend(cell, rootWS.y), CellBend(cell + 1, rootWS.y), x - cell);   // LOAD_TEXTURE2D(_PlantField, int2(cell & 255, 0))
+```
+
+- **The row repeats every 32 m**, so the view has to be narrower, or a plant 32 m beside the character bends with it: orthographic size below 9 at 16:9, below 6.8 at 21:9. Wider: 0.25 m per cell in PlantField.cs and in PlantStrip.shader gives 64 m.
+- **Clear the cells that come in** when the window moves, all of them after a jump of the camera. Otherwise plants on the right swing from a character who was on the left 32 m ago.
+- **The side is fixed when somebody enters a cell** and stays until all have left. With the sign of the distance alone, a plant flips over in the moment in which the character passes its root.
+- **Steps of at most 1/60 s.** With the damping at the start of the step (`speed -= speed * c * dt`), the held spring explodes below 25 fps; in the form above it stays calm. Exact at every step length: [springs](../coding/springs.md).
+- **Every scene with plants needs the field**: without it the shader reads a gray stand-in texture, and the plants lean.
+- **Sleep**: nobody inside and all numbers near 0 means no steps and no upload.
+- **Height of the ground in the second channel**, so that somebody on the bridge bends nothing below it.
+- **Texture**: 256 x 1, RGFloat, filled with `GetPixelData<Vector2>(0).CopyFrom(array)` and `Apply(false)`; `SetPixelData(array, 0)` makes garbage in every call (48 B on CoreCLR). With 8 bit a slow swing moves in steps. Read it with `LOAD_TEXTURE2D`: the shader blends the two cells itself, also over the seam.
+- **Bend to a circle**, or the plant gets longer when it is pushed: [bend formula](vertex-deformation.md). At least 4 quads one above the other per plant.
+- **All plants of a stretch in one mesh**: root and height of its plant in the second UV channel, at most 6,500 plants with 16-bit indices, bounds larger by the height of the plants. One mesh behind the characters, one in front of them.
+- **Wind** from the root position inside the strip, not from the world position: a parallax layer moves with the camera, and the wind would run with it.
+- **Only a few plants (up to about 50)** that also drop something or can be cut: one object each with a script is less work.
+- **Seen from above or in 3D**: the trail texture above, 2D instead of a row.
+
+[Costs against the actor array and against one script per plant](../../numbers/plants.md).
+
 [Energy shields](../shader-recipes/energy.md), [vegetation](../shader-recipes/vegetation.md), [compute](../shader-authoring/compute.md).
 
 Sources: URP 17.7 `ScriptableRenderer.cs` (time).
