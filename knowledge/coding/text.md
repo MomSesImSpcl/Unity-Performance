@@ -75,4 +75,5 @@ Keep `Enum.ToString`, `Enum.IsDefined` and `Enum.TryParse` out of per-frame code
 - you save, load, compare or parse `float` or `double` as text: [float and double text](float-text.md)
 - you convert enums to or from text often, or want generated methods: [enum text](enum-text.md)
 - text changes with the language: [localization](localization.md)
+- hundreds of damage numbers float over the enemies: [damage numbers](damage-numbers.md)
 - you set up fonts and text objects: [TextMeshPro](textmeshpro.md), [UI Toolkit fonts](ui-toolkit-text.md)

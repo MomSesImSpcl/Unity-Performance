@@ -215,3 +215,5 @@ public abstract class AutoSave : MonoBehaviour
 - the save type will change, you pick a serializer, compress, or read files players can edit: [save formats](save-formats.md)
 - the capture is too slow, the world is large, or loading freezes: [large worlds](save-worlds.md)
 - saves go to a cloud or a server: [sync and servers](save-sync.md)
+- play moves, spawns or removes GameObjects, saves refer to other objects, or several systems write into one save: [scene objects](save-objects.md)
+- a menu with several saves, pictures of the saves, overwrite and delete: [save slots](save-slots.md)

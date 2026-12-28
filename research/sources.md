@@ -2394,3 +2394,19 @@ Service locators, behavior trees, save data (2026-12-25). IDs: findings file + n
 | SL2 | Probe SL2: cost of one access to a shared service (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25) | <session scratchpad>/sys | done | SL2.md |
 | BT2 | Probe BT2: one reactive tree in nine forms, sleep share, blackboard shapes (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25; Burst 2.0.0) | <session scratchpad>/sys | done | BT2.md |
 | SD2 | Probe SD2: capture, serialize, load, commit, regions, kill tests, file and thread checks, one file on two backends (scratch Unity 6000.7.1f1 project, Windows x64 non-development IL2CPP Master and CoreCLR players, i7-5930K, 2026-12-25; MemoryPack 1.22.0) | <session scratchpad>/sys | done | SD2.md |
+
+## Techniques for common game features
+
+Own simulations, tests and measurements (2026-12-27) with the public pages they rest on.
+
+| ID | Title | URL | Status | Notes |
+| --- | --- | --- | --- | --- |
+| NET1 | Own simulation and test: prediction clock, changes over a lossy channel, rounded rotations, visibility border, replay with Rigidbody | https://docs.unity3d.com/Packages/com.unity.netcode@6.6/manual/index.html<br>https://gafferongames.com/post/snapshot_compression/ | done | 5 findings |
+| PF1 | Own measurement: A* and flow fields on a grid, NavMesh paths, crowds with one goal | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AI.NavMesh.CalculatePath.html | done | 8 findings |
+| SAV1 | Own test: scene objects, references, blocks of several systems, slots | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Build.IProcessSceneWithReport.OnProcessScene.html<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ImageConversion.EncodeArrayToJPG.html | done | 10 findings; extends SD2 |
+| FX1 | Own measurement: shared Particle Systems, end of an effect, damage numbers, coroutine runner; count over finished effects | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/ParticleSystem.Emit.html | done | 6 findings |
+| SPR1 | Own measurement: glow from coarse mips and baked, smooth pixel art, many effects in one shader, shadows of upright sprites, plants in a side view | none, own measurement | done | 22 findings |
+| PCL1 | Own test: planner table with bit facts, clips through the Playables API, log lines from any thread | https://docs.unity3d.com/6000.7/Documentation/Manual/Playables-Graph.html<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/Application-logMessageReceivedThreaded.html | done | 20 findings |
+| GF1 | Own test: springs, camera shake, one owner of the time scale, rumble and phone haptics, flying icons, lists with rows of different height, lightning | https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineImpulseListener.html<br>https://developer.android.com/develop/ui/views/haptics/haptics-principles<br>https://developer.apple.com/documentation/uikit/uiimpactfeedbackgenerator | done | 40 findings; haptics not run on a phone |
+| AUD1 | Own test: sound player with voice pool, clicks, music on the bar, occlusion | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AudioSource.PlayScheduled.html<br>https://docs.unity3d.com/6000.7/Documentation/ScriptReference/AudioListener-pause.html | done | 21 findings; mixer rules from the documentation only |
+| EDT1 | Own test: conditional fields, type picker, required fields, rebinding, lost devices | https://docs.unity3d.com/6000.7/Documentation/ScriptReference/PropertyAttribute-applyToCollection.html<br>https://docs.unity3d.com/Packages/com.unity.inputsystem@6.7/manual/index.html | done | 13 findings |

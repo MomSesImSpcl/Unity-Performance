@@ -13,7 +13,7 @@ Read this whole page before you write the code. Where it applies: NPC and enemy 
   - **Designers edit it, up to a few hundred agents**: [Unity Behavior](unity-behavior.md).
   - **Designers edit it or it is loaded, for more agents than that**: [a tree as data](behavior-trees.md#a-tree-as-data).
 - **Many options valid at once that differ by degree** (which target, which weapon, which cover): a score per option, at that one decision inside a tree or state. Keep the choice until it ends or another option beats it by a margin.
-- **Sequences of actions nobody wrote down**: a planner (GOAP), only when the design wants surprising plans. HTN when designers keep control: they write how a task splits into steps. Plan rarely, check each step before it runs.
+- **Sequences of actions nobody wrote down** (find a weapon, load it, attack; gather, craft, eat): a planner (GOAP), only when many actions combine in more ways than you want to write and the design accepts plans that nobody chose. With up to 64 yes or no facts, plan once at load into a table that answers every state: no search per agent ([AI planning](ai-planning.md)). With a search per agent, plan rarely. Check each step before it runs. HTN when designers keep control: they write how a task splits into steps.
 
 Common mix: a state machine for the modes, a tree or plain code inside each.
 
@@ -90,3 +90,4 @@ public static class GuardBrain
 - you need sequences, parallel, repeat, random choices, a blackboard for a group, or the tree is data: [behavior tree rules](behavior-trees.md)
 - some hundred agents or more, a time budget, lockstep, Burst or ECS: [many agents](ai-scheduling.md)
 - the project uses `com.unity.behavior`: [Unity Behavior](unity-behavior.md)
+- an NPC has to find sequences of actions by itself (GOAP: goals, costs, preconditions, effects): [AI planning](ai-planning.md)

@@ -84,7 +84,7 @@ public sealed class SoundVoices : MonoBehaviour
 }
 ```
 
-Needs `using UnityEngine.Audio;`. Only for projects without an audio system of their own. One such object per kind of sound stands in the scene, not on the enemy: an enemy that goes back to the pool would cut off its own death sound. Pool or `PlayOneShot`: [main-thread costs](../audio/audio-main-thread.md).
+Needs `using UnityEngine.Audio;`. Only for projects without an audio system of their own. Sounds that follow an object, can be stopped or faded, or give way by priority: [play sounds from code](../audio/sounds-from-code.md). One such object per kind of sound stands in the scene, not on the enemy: an enemy that goes back to the pool would cut off its own death sound. Pool or `PlayOneShot`: [main-thread costs](../audio/audio-main-thread.md).
 
 ## Ducking and music
 

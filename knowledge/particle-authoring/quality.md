@@ -9,6 +9,23 @@ Unity 6.7. Derived estimates, not measured platform budgets:
 
 Do not impose a universal particle limit. A few full-screen smoke cards may cost more than thousands of tiny sparks. Measure [GPU load](../rendering-engine/gpu-load.md), [module cost](../vfx/particle-system-cost.md), [particle jobs](../vfx/particle-system-jobs-vfx-settings.md) and [capture procedure](../measurement/capture-procedure.md); do not duplicate their policy in recipes.
 
+## How many systems and particles finished effects have: count, duration, Max Particles
+
+Count over about 2,000 stylized game effects made by artists, one-shots and loops; a starting point, not a limit: 3 systems, 5 to 9 in the large ones; 25 particles alive, 80 to 110 in the richest tenth; one-shots last 0.4 to 0.5 s, the longest tenth over 1.2 s. The picture comes from single particles whose size and color curves do the work: one flash (0.1 to 0.2 s), one growing ring or star mesh (0.3 to 0.4 s), 5 to 30 stretched sparks that brake (Limit Velocity), a few puffs that live longest. Nine of ten systems use Size and Color over Lifetime and no sorting.
+
+| Effect | Length | Particles |
+| --- | --- | --- |
+| muzzle flash | 0.05 to 0.35 s | burst of about 6 |
+| hit | 0.2 to 0.3 s | 3 systems |
+| explosion, small | 0.3 to 0.6 s | 3 to 5 systems |
+| fire, loop | life 0.45 to 0.8 s | 8 to 27 per s |
+| fog, loop | life 6 to 8 s | few per s |
+| portal rim, loop | life 0.65 to 0.8 s | about 6 per s and layer |
+
+**Max Particles** is left at 1000 in most ready-made effects. Set it to the number that can be alive: it is the only thing that stops a mistake in the rate.
+
+## Quality tiers: what to reduce first
+
 | Tier | Preserve / reduce first |
 | --- | --- |
 | Minimal | Correct contact position, timing, color/shape identity; one flash/mesh/sprite, no lights/distortion |

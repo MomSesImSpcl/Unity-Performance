@@ -82,7 +82,7 @@ private void LateUpdate()
 - One value from 0 to 1 for the whole camera. Events add to it (0.3 for a significant event, 0.5 to 0.7 for a major one) and it falls evenly to 0, in 0.5 to 1 s from full [start].
 - **The movement uses the square of it**: 0.3, 0.6 and 0.9 give 9, 36 and 81 %. So a heavy hit differs clearly and the end is soft. Shake values in the recipes are the number before squaring; below 0.3 a single event is hardly visible: 0.2 gives 4 %, about 2 pixels at 1080p with the table below (calculated).
 - **A ceiling per kind of event**: small ones cannot lift the value above 0.3 to 0.4 [start], or ten bullets look like a grenade.
-- Smooth noise over time, another row of the noise per axis; `Mathf.PerlinNoise` gives about 0 to 1, so use `2 * n - 1`. 10 to 20 changes per second [start]. A new random number per frame shakes differently at every frame rate.
+- Smooth noise over time, another row of the noise per axis; `Mathf.PerlinNoise` gives about 0 to 1, so use `2 * n - 1`. 10 to 20 changes per second [start]. A new random number per frame shakes differently at every frame rate. Code without Cinemachine: [camera shake](../coding/shake-hitstop.md#camera-shake-from-several-sources-cinemachineimpulsesource-or-your-own).
 
 | Camera | Axes | At full strength [start] |
 | --- | --- | --- |

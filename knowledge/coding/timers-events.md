@@ -64,6 +64,71 @@ When thousands of MonoBehaviours each have their own Update, the engine→manage
 - **Awaitable in coroutines**: `yield return Awaitable.WaitForSecondsAsync(...)` works instead of `new WaitForSeconds`; yielding a generic `Awaitable<T>` from a coroutine is not supported.
 - **Await each `Awaitable` once**: an instance returns to its pool once awaited, so await each one exactly once and never keep it after completion.
 
+### Thousands of coroutines that take a step every frame: own sequence runner
+
+The cost of coroutines is in the steps, not in the waits. 10,000 coroutines that wait half a second cost less per frame than the noise of the test (0.05 ms), 10,000 with a step in every frame 4.0 / 5.1 ms; the runner below does those in 0.065 / 0.032 ms (IL2CPP / CoreCLR). Starting one costs 0.71 / 4.1 µs and 441 B as a coroutine, 0.057 / 0.025 µs and 24 B there (bytes: CoreCLR). ([numbers](../../numbers/timers.md))
+
+- **Thousands that only wait** (`WaitForSeconds`): coroutines are fine.
+- **Hundreds or more that take a step in each frame**, all doing the same: [one loop over data](#many-objects-that-update-every-frame).
+- **Hundreds or more that take a step in each frame, each with its own sequence** (scripted enemies, bullet patterns, many little scenes): iterators that yield the seconds until their next step, run by one loop.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// Runs iterators that yield the seconds until their next step. One instance, ticked from one Update.
+public sealed class Sequences
+{
+    struct Entry { public double Due; public IEnumerator<float> Steps; public int Id; }
+
+    Entry[] entries = new Entry[64];
+    int count, lastId;
+
+    public int Count => count;
+
+    /// First step in the next Tick. The number is for Stop.
+    public int Run(IEnumerator<float> steps, double now)
+    {
+        if (count == entries.Length) Array.Resize(ref entries, count * 2);
+        entries[count++] = new Entry { Due = now, Steps = steps, Id = ++lastId };
+        return lastId;
+    }
+
+    public void Stop(int id)
+    {
+        for (int i = 0; i < count; i++)
+            if (entries[i].Id == id) { entries[i].Steps = null; entries[i].Due = 0; return; }   // Tick takes it out: Stop may be called by a step
+    }
+
+    public void Tick(double now)
+    {
+        for (int i = count - 1; i >= 0; i--)
+        {
+            if (now < entries[i].Due) continue;
+            IEnumerator<float> steps = entries[i].Steps;
+            bool more = false;
+            try { more = steps != null && steps.MoveNext(); }
+            catch (Exception e) { Debug.LogException(e); }
+            if (more && entries[i].Steps != null) entries[i].Due = now + steps.Current;
+            else { entries[i] = entries[--count]; entries[count] = default; }
+        }
+    }
+}
+```
+
+```csharp
+IEnumerator<float> Blink(SpriteRenderer body)
+{
+    for (int i = 0; i < 6 && body != null; i++) { body.enabled = !body.enabled; yield return 0.1f; }
+}
+```
+
+- Yield 0 for the next frame. For real time call `Tick` with `Time.unscaledTimeAsDouble`.
+- **A sequence does not end with its GameObject**, unlike a coroutine: test the object after each `yield`, as above, or `Stop` it in `OnDisable` by the number that `Run` returned.
+- An exception ends only its own sequence.
+- A sequence that starts another and waits for it: yield from it in a loop (`while (inner.MoveNext()) yield return inner.Current;`).
+
 ### Waiting for a condition
 
 - **Every polling wait needs a timeout and an invalidation guard** (`while(!cond) await Delay/yield`, where cond depends on normalizedTime or a flag set by a callback). Without them it can run forever: the object gets destroyed (an NRE inside the lambda swallowed by the Task), normalizedTime freezes once the Animator is disabled, OnComplete never arrives after a tween is Killed. The condition is never satisfied and the loop spins every N ms until the process exits.

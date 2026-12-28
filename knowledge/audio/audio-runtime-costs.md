@@ -13,6 +13,6 @@ Import settings and load types: [Audio](audio.md). Starting, culling and seeking
 
 ## Runtime-created clips
 
-- `DownloadHandlerAudioClip` decompresses fully by default: set `compressed` (decode CPU at playback) or `streamAudio`. Dispose the `UnityWebRequest` after taking a non-streamed clip. `AudioClip.Create` stores 32-bit samples. `Microphone.Start` allocates length x frequency at once: loop a short buffer. Destroy such clips yourself.
+- `DownloadHandlerAudioClip` decompresses fully by default: set `compressed` (decode CPU at playback) or `streamAudio`. Dispose the `UnityWebRequest` after taking a non-streamed clip. `AudioClip.Create` stores 32-bit samples. `Microphone.Start` allocates length x frequency at once: loop a short buffer. Destroy such clips yourself. **A restart of the audio system** (`AudioSettings.Reset`, some device changes) deletes the samples of clips made or changed in code, while `loadState` still says `Loaded`: make them again in `AudioSettings.OnAudioConfigurationChanged`. Clips from assets come back by themselves.
 
 Source: https://docs.unity.com/en-us/engine/6000.7/manual/audio/optimization
