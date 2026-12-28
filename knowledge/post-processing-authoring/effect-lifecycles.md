@@ -15,7 +15,7 @@ static float Envelope(float age, float up, float hold, float down)
 ```
 Pulse that starts and ends at 0: `Mathf.Sin(Mathf.PI * Mathf.Clamp01(age / length))`.
 
-**Clock**: hit, menu and slow-motion effects use `Time.unscaledDeltaTime`; weather and states that should stop in pause use `Time.deltaTime`.
+**Clock**: hit and slow-motion effects use `Time.unscaledDeltaTime`, because a hit stop or slow motion changes `Time.timeScale`. That clock also runs on during pause: skip their step while the game is paused, or a hit fades behind the pause menu. Ask the project's pause flag, not `Time.timeScale == 0`, which is also true in a [hit stop](../game-feel/hit-stop-time.md). Effects of the menu itself always run unscaled; weather and states that should stop in pause use `Time.deltaTime`.
 
 **The same effect again while it runs**: restart the age but never jump down: `strength = Mathf.Max(current, Envelope(age, ...))`. Ten hits per second must not flash ten times.
 

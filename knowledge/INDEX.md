@@ -4,6 +4,7 @@ Open the matching category index, then only the topics you need; never load whol
 
 - [coding](coding/INDEX.md): everything you write in C#, by what you write: classes, systems and architecture, lifecycle, events, loops, data structures, text, garbage, files, physics, UI, Burst, jobs, SIMD, ECS, IL2CPP, libraries, code review, access to shared systems, AI behavior, save data, requests from players, items and rewards, mods, accounts
 - [project-guide](project-guide/INDEX.md): work in an existing project: find your way, change it safely, trace assets, project map, old code, handover
+- [game-feel](game-feel/INDEX.md): anything the player does, sees, hears or feels: input, movement, hits, camera, sound, interface, rewards; whole interactions: [recipes](game-feel-recipes/INDEX.md)
 - [rendering-engine](rendering-engine/INDEX.md): draw calls, GPU, URP, LOD, assets, loading, tiers
 - [lighting](lighting/INDEX.md): paths, lights, shadows, GI/lightmap cost
 - [vfx](vfx/INDEX.md): Particle System, VFX Graph, decals, trails

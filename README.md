@@ -56,7 +56,7 @@ and a warning when the project is on a Unity version the rules do not target.
 - **Stricter zero-GC tests.** Allocation tests must prove the measured code ran.
 - **Content and editor how-to, by area.** `knowledge/authoring/` covers
   animation, Timeline, Cinemachine, shaders, lighting, post-processing, VFX,
-  2D, XR, level design, NPC navigation, Input System, game feel, editor tools,
+  2D, XR, level design, NPC navigation, Input System, editor tools,
   the asset pipeline and Build Profiles. Hooks have Claude search the topics
   with each request in a Unity project, and open the area an edited asset
   touches (see [Authoring hooks](#authoring-hooks-claude-code)).
@@ -64,6 +64,10 @@ and a warning when the project is on a Unity version the rules do not target.
   what a change can break (also prefabs, saves, other programs), old code, a project map and
   handing work over. A project that names its map gets it at every session start, with the
   lines whose paths no longer exist (see [Project settings](#project-settings-optional)).
+- **Game feel without asking for it.** A request for a jump, a hit, a shop
+  button or an effect also leads to `knowledge/game-feel/`: what the player must
+  notice, how strong, and when adding nothing is right (see
+  [Game feel](#game-feel)).
 - **On-demand guides.** `knowledge/guides/` (Unity with Git, project settings
   checklist, choosing netcode, script templates) opens only when asked for.
 - **Package catalog and project overrides.** `knowledge/packages/` lists every
@@ -107,6 +111,8 @@ knowledge/project-guide/         work in an existing project: find your way, cha
 numbers/                         measurements behind the rules, linked from them, not searched
 knowledge/workflows/             review, diagnosis, acceptance and plan procedures
 knowledge/authoring/             content and editor how-to, opened by area
+knowledge/game-feel/             what the player does, sees, hears and feels: which feedback, how strong, when none
+knowledge/game-feel-recipes/     about 50 interactions from jump to reward, each calm, standard and strong
 knowledge/particle-authoring/    Unity 6.7 modules, art, assets, generation, troubleshooting
 knowledge/particle-techniques/   composable VFX building blocks
 knowledge/particle-recipes/      25 effect families with labeled starting configurations
@@ -125,6 +131,7 @@ templates/package-overrides.md   template for a project's own package choices
 templates/project-docs/          project map, system page, decision, handover
 templates/shaders/               copy-ready URP shaders and ShaderPreview.cs, which renders a shader to pictures
 templates/EffectCapture.cs       Editor script that renders a particle prefab at several times into one picture
+templates/FeelCapture.cs         saves consecutive frames around a moment in Play mode as one picture, with frame times
 templates/PostLook.cs            Editor script that builds a look as a Volume Profile and takes a picture of it
 templates/LightLook.cs           Editor script that lights a scene in a few lines, with before and after picture
 templates/LightMotion.cs         flicker, pulse, flash, rotation and curves for lights
@@ -146,6 +153,19 @@ pseudo-optimization checks live in one file
 csharp-zero-gc.
 
 Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
+
+### Game feel
+
+"Implement a double jump" or "add a purchase confirmation" says nothing about
+feedback, yet the player judges it. A core rule and a row in the table that every
+Unity session starts with lead such work to the [game feel pages](knowledge/game-feel/INDEX.md)
+and to [recipes](knowledge/game-feel-recipes/INDEX.md) for whole interactions. After an
+edit, the `.cs` hook names the page for what the code does (a hit, a drag, a time
+scale), each page once per session; code that no player notices stays quiet.
+Unasked, Claude builds only the basic response with what the project has and names
+further ideas in one line. Every value is marked as a start value, an engine fact or
+measured with players. What was tested, and what only a person can judge:
+[research](research/game-feel/README.md).
 
 ### Particle and VFX creation (Unity 6.7)
 
@@ -470,7 +490,8 @@ including the documentation rules, and to read the matching page of the table
 what the new code uses (tweens, UI, spawning, saves, physics and others), each once
 per session and only while Claude has not opened it. The rules and the table are
 already in context: the session-start hook adds them in every Unity project, in
-separate commands, because Claude Code cuts hook text over 10,000 characters. The
+separate commands, because Claude Code cuts hook text over 10,000 characters. For code the
+player notices the hook also names the [game feel](#game-feel) page. The
 `.cs` hook suggests packages that would help (adding one only after you say yes)
 and runs no profiling, benchmark or review unless asked.
 When package-first development is on (see [Project
@@ -507,7 +528,8 @@ installed. Two more hooks point it to the topics:
   `knowledge/`.
 
 Codex does not run them; there, the `unity-authoring` skill opens the authoring
-index.
+index and names the game feel pages, and `code-standards` opens the core rules and
+the table that lead to them. Reminders after an edit exist only in Claude Code.
 
 ### Package catalog and project overrides
 
@@ -551,6 +573,11 @@ workflows, `utilities-tests.yml` and `utilities-release.yml`, belong to the pack
 After changes to the pages on requests, items, rewards or outside data, also run
 `node scripts/check-security-activation.cjs`: search and table must lead to them, and
 unrelated tasks must stay light. It needs the knowledge-index plugin, so CI skips it.
+
+After changes to the game feel pages, the hooks or the table, run
+`node scripts/check-game-feel-activation.cjs`: ordinary requests such as a jump or a
+shop button must lead to them, internal work must not. It checks what is offered, not
+whether an agent uses it. Its search part needs the knowledge-index plugin.
 
 The helper index is built from `tools/helper-index/src/` into `dist/` (the
 bundle plus the tree-sitter WASM runtime and C# grammar). Plugins have no install

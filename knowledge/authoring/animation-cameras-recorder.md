@@ -6,7 +6,7 @@ Camera render cost: [Cameras, lights and shadows](../lighting/cameras-lights-sha
 
 ## Cinemachine basics
 
-- Package Cinemachine. Names differ by major version: CM 2 `CinemachineVirtualCamera` (GameObject > Cinemachine > Virtual Camera), CM 3 `CinemachineCamera`. Check the installed version before writing code.
+- Package Cinemachine. Names differ by major version: CM 2 `CinemachineVirtualCamera` (GameObject > Cinemachine > Virtual Camera), CM 3 and the 6.7 version that comes with Unity 6000.7 `CinemachineCamera` (the old class is still there, but deprecated). Check the installed version before writing code.
 - One real `Camera` with a `CinemachineBrain`; any number of Cinemachine cameras. The Brain applies the live one (highest Priority among active) and blends using its Default Blend.
 - Follow = object to track (or a target group), Look At = object to aim at. Body (CM 3: Position Control) picks the move algorithm, Aim (Rotation Control) the rotation; tune offset, damping and screen composition; Extensions add behaviors.
 - Gameplay follow camera: Follow and Look At = the player.
