@@ -137,25 +137,25 @@ One block per product or kind of product. Paid products are left unnamed on purp
 - Evidence: E1
 - Use: Keep these names when renaming.
 
-O-F24 to O-F28 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
+O-F24 to O-F36 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Windows x64 release players, IL2CPP with stripping High and CoreCLR with stripping Minimal. One small test game with 37 checks (scene references, serialization, UnityEvents, animation events, calls by text, enums, injection, JSON, MemoryPack, Burst, Entities, Addressables) and a host with a client in Netcode for GameObjects. Its valuable logic is a plain C# assembly of its own.
 
 ### O-F24: Renaming one plain C# assembly breaks nothing
 - Claim: Obfuscar 3.0.6 on that assembly passes 37 of 37 checks on both backends, Obfuz 4.0.0 on IL2CPP too, with new names only and with all its protections. Multiplayer works, also against the plain build. The step takes 2 to 5 s per build.
-- Conditions: Obfuz on CoreCLR is not covered, see O-F26.
+- Conditions: Obfuz on CoreCLR needs the search paths of O-F26, then new names pass 37 of 37 and multiplayer too; all protections together fail there, see O-F33.
 - Source: own test
 - Evidence: E5
 - Use: Limit the tool to one assembly.
 
 ### O-F25: Renaming all game code breaks 13 to 16 of 37 checks without own exceptions
 - Claim: Obfuz (names only) passes 21 on IL2CPP. It breaks methods called by UnityEvents, animation events, `SendMessage`, `Invoke` and `StartCoroutine` by text, `Type.GetType` by text, enum texts, injection by name, old JSON saves, MemoryPack, and a prefab in a bundle whose private field has only `[SerializeReference]`. With all protections the build stops in the Burst compiler. Obfuscar with the usual Unity exceptions passes 23 on IL2CPP and 24 on CoreCLR; it also breaks Entities, `RuntimeInitializeOnLoadMethod` and multiplayer.
-- Conditions: Without an exception list made for the game.
+- Conditions: Without an exception list made for the game. With one: O-F29.
 - Source: own test
 - Evidence: E5
 - Use: The list of what to keep in obfuscation.md.
 
 ### O-F26: Obfuz can fail without stopping the build
 - Claim: With a missing rule file, or on CoreCLR with its default settings ("Assembly netstandard not found"), the log says "Obfuscation failed." and the build still reports success. The game works and is unprotected.
-- Conditions: Obfuz 4.0.0.
+- Conditions: Obfuz 4.0.0. On CoreCLR it works once `additionalAssemblySearchPaths` lists the folders of all reference assemblies, `BCLExtensions`, `NetStandard` and the shared .NET runtime of the editor.
 - Source: own test
 - Evidence: E4
 - Use: Let the build fail when that line or no mapping file appears.
@@ -174,7 +174,64 @@ O-F24 to O-F28 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Win
 - Evidence: E4
 - Use: Neutral names for files and assembly, and no file named after its class, in the protected assembly.
 
+### O-F29: With an exception list, renaming all game code breaks nothing
+- Claim: Both tools pass 37 of 37 checks on both backends, and host and client work with each other and with the plain build. Obfuscar first broke multiplayer: `typeinherits='UnityEngine.MonoBehaviour'` did not match a script that derives from `NetworkBehaviour`, so the script was renamed. One rule with `typeinherits='Unity.Netcode.NetworkBehaviour'` repaired it. The step takes 2.4 to 3.7 s.
+- Conditions: Exception list written for this game. Still readable outside the valuable assembly: all scripts, ScriptableObjects and `[Serializable]` classes, 21 of 29 other types with Obfuscar and 19 of 29 with Obfuz.
+- Source: own test
+- Evidence: E5
+- Use: Possible, but little is gained for a list that has to grow with the game.
+
+### O-F30: Entities and Burst: Obfuscar works with exceptions, Obfuz does not
+- Claim: 21 checks (systems, jobs, a generic job, shared, buffer and enableable components, a baked subscene with a prefab, blob data, a function pointer). Obfuscar renamed all 22 own types and passes 21 of 21 on both backends if the generated registry, `__GEN`, `*__*` and `$Burst*` keep their names. Without these exceptions: 2 of 21 on CoreCLR ("must be registered with the TypeManager"), a crash on IL2CPP. With `HideStrings` the build stops with BC1016 (seen in the project of O-F31). Obfuz: new names stop the build, because Burst does not find a renamed type that is an argument of a generic job; constants stop it with BC1042, calls and control flow with BC1040. With exceptions wide enough to build it passes 21 of 21, but only 2 of the 22 types have a new name. Its expression step passes too, but changed only a few places, because the tool leaves methods with `[BurstCompile]` alone.
+- Conditions: One small test project (Entities 6.7.0, 120 lines of logic). Frame time of a job over 200,000 entities: 2.17 ms on IL2CPP and 2.16 on CoreCLR plain, 2.17 on both with Obfuscar.
+- Source: own test
+- Evidence: E5
+- Use: The section on Entities in obfuscation.md.
+
+### O-F31: Netcode for Entities: the same picture
+- Claim: 9 checks (connection, RPC both ways, ghost with fields, buffer and enableable component, input event, prediction). Obfuscar with the exceptions of O-F30 renamed 17 own types, RPC and ghost types included, and passes all on both backends, also against the plain build in both directions. Without the exceptions there is no result, or `InvalidRpc` against the plain build. Obfuz stops the build in a generated input helper; with `*_Generated_*` left out it builds and crashes at start on both backends; with wider exceptions it runs, but none of the own types has a new name.
+- Conditions: Netcode for Entities 7.2.0, Entities 6.7.0, client and server on one machine. Not explained: an unprotected IL2CPP server with an unprotected CoreCLR client failed once in five runs.
+- Source: own test
+- Evidence: E5
+- Use: The section on Entities in obfuscation.md.
+
+### O-F32: What each protection costs and hides
+- Claim: Calculation of 0.37 ms per frame on IL2CPP and 0.28 ms on CoreCLR, median. New names with either tool: no difference. Obfuz, one step at a time, IL2CPP and CoreCLR: expressions 0.48 and 0.22 ms, control flow 0.53 and 0.47 ms (95th percentile 1.23 and 1.11 against 0.60 and 0.32), calls 0.66 ms and broken, constants 3.50 and 1.23 ms, all together 4.23 ms and broken. Garbage and start time do not change. Of nine secret values in the decompiled code, constants leave 0 on IL2CPP and 1 on CoreCLR; every other single step leaves 8 or 9.
+- Conditions: The code is full of constants, so this is an unfavorable case for that step. The evaluation stack step cannot be judged: at its default of 5 % it changed nothing in this assembly.
+- Source: own test, several processes per build in mixed order, processor load below 13 % before and after
+- Evidence: E5
+- Use: Hide constants only in code that runs seldom.
+
+### O-F33: Call obfuscation fails on CoreCLR
+- Claim: `MethodAccessException`: the generated proxy class calls a private method. The game hangs at that point, also with all protections switched on. The same build settings pass 37 of 37 on IL2CPP.
+- Conditions: Obfuz 4.0.0.
+- Source: own test
+- Evidence: E4
+- Use: Leave that step out on CoreCLR.
+
+### O-F34: Decoding an exception
+- Claim: Obfuz's command-line tool turned a log back into the original names with the mapping file. Obfuscar has no tool; `Mapping.txt` has to be read by hand, with the parameter types, because one new name stands for many methods. With `KeepPublicApi` public names stay readable in the log.
+- Conditions: One managed exception per tool.
+- Source: own test
+- Evidence: E4
+- Use: Archive the mapping file with each release.
+
+### O-F35: XML comments are not in the build, class names are
+- Claim: In a second test game 0 of 51 `<summary>` texts were found in the assemblies or in `global-metadata.dat`, but 15 of 23 class names. In the test game of this page: 0 of 2 summary texts of the valuable assembly, its class name is there.
+- Conditions: Builds without obfuscation, IL2CPP and CoreCLR.
+- Source: own test, text search
+- Evidence: E5
+- Use: Comment freely; put the meaning into the comment when a name has to be neutral.
+
+### O-F36: Texts of inspector attributes depend on the stripping level
+- Claim: Searched for the texts that stand in the source of Unity's own packages in the build. IL2CPP with stripping High: 1 of 92 `[Tooltip]` texts (a single common word that also stands elsewhere) and 0 of 17 `[AddComponentMenu]` texts; the classes `TooltipAttribute`, `HeaderAttribute`, `RangeAttribute` and `AddComponentMenu` are gone, already in the assemblies that the linker hands to IL2CPP. The text of a `[ContextMenu]` is still there. CoreCLR: 88 of 92 tooltips with Minimal and Low, 77 with Medium.
+- Conditions: Not tested: CoreCLR with High, IL2CPP below High. The missing tooltips on CoreCLR can belong to code that was not compiled or was stripped.
+- Source: own test, text search
+- Evidence: E5
+- Use: No secrets in these texts.
+
 ## Open
+- Anything outside Windows x64: none of the own tests ran on another platform.
 - Four more vendors of app hardening: pages not readable or nothing about Unity in them.
 - Burst and AOT statements: none found on the pages read, apart from Obfuz's DOTS claim.
 - Mapping file formats and crash decoding, except the map file of O-F08.

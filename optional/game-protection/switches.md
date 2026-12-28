@@ -82,8 +82,8 @@ Changing build profiles or using reflection: release builds use a high *Managed 
 Writing or changing valuable logic (formulas, drop and spawn rules, AI decisions, generation: what a clone needs and nobody can rebuild just by playing): keep it in an assembly of its own with a small public surface, so that renaming it breaks nothing. The Unity side only passes input in and shows the result. In there no lookups by name (`Type.GetType`, `Invoke("...")`, `SendMessage`, enum texts), no `MonoBehaviour`, no serialized or network types.
 
 - Use the tool that is already in the project. If there is none, prepare the assembly, name candidates from [protection products](protection-products.md) and let the user choose and install.
-- Only that assembly, renaming first. No costly steps in code that runs each frame. Scripts and serialized fields outside keep their names, so choose neutral ones ([structure](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs)). Leave out Burst, Entities, network code and the API for mods.
-- Archive the mapping file per version, privately.
+- Only that assembly, renaming first. No costly steps in code that runs each frame. Write normal names and XML comments; the tool renames at build time. Scripts, serialized fields and network types keep their names, so choose a neutral one where the name leads to something secret, and explain it in the XML comment ([structure](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs)). Leave out Burst, Entities, network code and the API for mods; what works there if the user wants it anyway: [Entities, Burst and Netcode for Entities](obfuscation.md#entities-burst-and-netcode-for-entities).
+- Archive the mapping file per version, privately. Let the build fail when it is missing or lists far fewer names than before: a tool can fail while the build reports success.
 - Conflict: C# mods. Test list and compatibility: [obfuscation](obfuscation.md).
 
 ## content
@@ -115,6 +115,7 @@ Writing code that loads protected bundles: they are encrypted on disk, and Unity
 - Balance numbers of a `ScriptableObject` stand in the build in plain form: [balance numbers](content-delivery.md#balance-numbers).
 - Check `IsDamaged` after loading: Unity only logs a damaged block and returns the assets anyway.
 - Encrypt only the bundles that need it, and encrypt only changed files again. Compress with LZ4 before encrypting. Nothing in the build may refer to those assets directly, or a plain copy ships too.
+- Tested on Windows x64 only. The stream needs a real file: bundles in `StreamingAssets` on Android, local Addressables groups included, probably fail unless they are copied out of the app first.
 - Never write the decrypted file to disk. Exception: bundles of `encryptedPreload`, once their key is public.
 - `AesGcm` compiles but throws on Mono and IL2CPP.
 - 43 MiB on a desktop PC: 0.12 s instead of 0.03 s, with no more memory than a normal load. AES of .NET over the whole file took about 1 s under IL2CPP and 0.2 s under CoreCLR, with 6 to 10 times the memory.

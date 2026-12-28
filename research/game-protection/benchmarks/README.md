@@ -117,7 +117,6 @@ Not run on other platforms. The same builds tested the content check: without a 
 
 | Question | Baseline and variants | Measure | Notes |
 | :--- | :--- | :--- | :--- |
-| Cost of renaming, text encryption, control flow changes | The same commit: plain, one step at a time, then combined. One obfuscator, on one assembly and on all | Build time, size, start time, frame time (median, P95, P99, worst), garbage per frame, crash report readable | Needs a product installed. A free one is enough to test the method |
 | Stripping level against size and exposure | Minimal, Low, Medium, High on a project with several packages | Size, hits in the exposure test, failing reflection tests | The synthetic project is too small for a size statement |
 | Patch size with encrypted bundles | Bundle set, one texture changed: plain LZ4; AES with a new random value per build; AES only for changed files | Size of the store's patch | Needs the store's build tool, not its account |
 | Loading on a slow disk and a phone | The cases of test 2 | Time, peak memory, battery | Cold file cache: restart between runs |

@@ -32,7 +32,7 @@ Classes of [TASK.md](../TASK.md), plus one:
 | [development-security](findings/development-security.md) | D-F01 to D-F38 | studio-access |
 | [coding-agents](findings/coding-agents.md) | A-F01 to A-F22 | coding-agents |
 | [code-exposure](findings/code-exposure.md) | C-F01 to C-F19 | code-exposure, demo-builds |
-| [obfuscation-products](findings/obfuscation-products.md) | O-F01 to O-F28 | obfuscation, protection-products |
+| [obfuscation-products](findings/obfuscation-products.md) | O-F01 to O-F36 | obfuscation, protection-products |
 | [assets](findings/assets.md) | S-F01 to S-F26 | build-contents, asset-classes, content-delivery |
 | [prerelease](findings/prerelease.md) | P-F01 to P-F16 | demo-builds, playtests |
 | [server-authority](findings/server-authority.md) | V-F01 to V-F17 | server-side, integrity |

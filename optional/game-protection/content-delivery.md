@@ -59,7 +59,7 @@ Remote delivery is worth it for protection when content must appear at a date or
 3. **Check `IsDamaged` after loading.** Unity only logs the exception of a stream and returns the damaged assets anyway. A file that is cut off throws in the constructor.
 4. Burst must be on in the release build: without it the same code takes 5 to 8 times as long.
 5. Garbage: Unity allocates a read buffer of the size you pass for each open bundle (64 KiB: 70 KB, 32 KiB: 37 KB, equally fast here). The stream adds 8 KB, because streams that are opened one after the other share their block of 64 KiB; streams open at the same time have one each.
-6. It opens a real file. On Android `StreamingAssets` is an address inside the package: copy the file to `Application.persistentDataPath` first. Tested on Windows only.
+6. **Tested on Windows x64 only.** The stream opens a real file with `FileStream`. On Android, `StreamingAssets` lies packed inside the app, so a bundle shipped there probably cannot be opened: copy it to `Application.persistentDataPath` first. Files that were downloaded or unpacked should work. None of this was tried on a device.
 
 A different key for each file is not needed: every file has its own random value. An older version of the same file is accepted; the signed manifest above prevents that.
 
@@ -72,6 +72,7 @@ A different key for each file is not needed: every file has its own random value
   2. Build the content, then encrypt each bundle file in place (write to a second file, then exchange them), then build the player with *Do not Build Addressables content on Player Build*. Otherwise the player build writes plain bundles again.
   3. Assets, prefabs, scenes and `WaitForCompletion` work as before. A wrong key or a cut file shows as a failed load. A damaged block inside a bundle is only logged.
   4. Local groups only: it neither downloads nor caches. For remote content download the file yourself.
+  5. Tested on Windows x64 only. On Android local groups lie in `StreamingAssets` inside the app, where the stream probably cannot open them (untested).
 
 ### Balance numbers
 

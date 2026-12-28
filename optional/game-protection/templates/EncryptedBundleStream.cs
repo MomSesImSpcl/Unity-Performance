@@ -13,6 +13,7 @@ using Unity.Mathematics;
 /// Ready-made asset viewers no longer open such a file. The game holds the key, so somebody who searches the game for it still gets the content.
 /// Cipher: ChaCha20-Poly1305 (RFC 8439), one nonce and one tag per chunk of 64 KiB. An older version of the same file passes the check.
 /// Keep the stream open until the bundle is unloaded, then dispose it. Not safe for use by two threads at once.
+/// Opens a real file: a bundle in StreamingAssets on Android lies packed inside the app and probably has to be copied out first. Tested on Windows only.
 /// Needs the packages Burst and Mathematics and an assembly definition with <c>Allow 'unsafe' Code</c>. Without Burst it takes five to eight times as long.
 /// </remarks>
 public sealed unsafe class EncryptedBundleStream : Stream

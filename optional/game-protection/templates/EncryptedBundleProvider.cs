@@ -8,6 +8,7 @@ using UnityEngine.ResourceManagement.ResourceProviders;
 /// <summary>
 /// Lets Addressables read local bundles that <see cref="EncryptedBundleStream.Encrypt"/> wrote. Choose it in the group as Asset Bundle Provider
 /// and set <see cref="KeyFor"/> before the first load. Remote bundles need a download of their own first.
+/// Tested on Windows only. On Android local bundles lie packed inside the app, where the stream probably cannot open them.
 /// </summary>
 [DisplayName("Encrypted Bundle Provider")]
 public sealed class EncryptedBundleProvider : ResourceProviderBase
