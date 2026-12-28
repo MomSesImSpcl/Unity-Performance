@@ -29,7 +29,7 @@ v5 is a breaking rebuild. [MIGRATION.md](MIGRATION.md) lists every removed, rena
 
 - `MomSesImSpcl.Utilities.Netcode`: Netcode for GameObjects 2.11.0+ integration (`RpcTarget.NotServerAndSender`).
 - `MomSesImSpcl.Utilities.FMOD`: FMOD for Unity 2.03+ integration (`EventReference.PlayOneShot` with parameters, `BankReference`). FMOD installed as a folder in `Assets` needs the `FMOD` scripting define.
-- `[AsEnum]` works on Anti-Cheat Toolkit's ObscuredXxx integer fields.
+- `[AsEnum]` works on fields of any struct that converts to and from an integer.
 - Tests for the runtime, editor and integration code.
 
 ### Removed

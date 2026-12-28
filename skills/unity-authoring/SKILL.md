@@ -9,6 +9,7 @@ Practical how-to for content and editor work. Read [the authoring index](../../k
 
 ## Choose the task
 
+- **Anything the player does, sees, hears or feels** (also when the request does not mention feedback): decide its feedback with [game feel](../../knowledge/game-feel/INDEX.md) before you build it, besides the page of the area below. Adding nothing can be right.
 - **Creating or changing content in one area** (an animation, a shader, the lighting, an effect, a level blockout, NPC navigation, input actions, an editor tool): open that area's authoring topic and its linked performance topics, then do the work. When the work includes C#, the [core write rules](../../rules/unity-csharp-core.md) apply as for any code.
 - **Lighting a scene** (time of day, weather, rooms, 2D, wrong shadows): take a [lighting recipe](../../knowledge/lighting-recipes/INDEX.md).
 - **Creating a look or a screen effect** (mood, color grading, glow, blur, damage, transitions): take a [recipe](../../knowledge/post-processing-recipes/INDEX.md), or go [from a wish to values](../../knowledge/post-processing-authoring/look-from-a-wish.md); own shaders: [post-processing creation](../../knowledge/post-processing-authoring/INDEX.md). Light and looks: render, look, correct, then done.

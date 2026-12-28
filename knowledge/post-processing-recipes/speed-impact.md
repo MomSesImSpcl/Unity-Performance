@@ -5,7 +5,7 @@ Unity 6.7 / URP 17.7. Speed = the borders stretch and the middle stays sharp. Im
 | Moment | Values | Timing |
 | --- | --- | --- |
 | Sprint | zoom blur 0.25, field of view +6 | in 0.4 s, out 0.3 s |
-| Dash, boost | zoom blur 0.8, field of view +12, fringes 0.4 | in 0.05 s, hold 0.12 s, out 0.25 s |
+| Dash, boost | zoom blur 0.8, field of view +6, fringes 0.4 | in 0.05 s, hold 0.12 s, out 0.25 s |
 | Heavy hit | hit stop 0.06 s, exposure +0.6 for 0.05 s, fringes 0.7, vignette 0.3 | fringes gone after 0.25 s |
 | Explosion close by | exposure +1.2, bloom +1, [shockwave](shockwave.md) | flash 0.08 s, smoke and saturation -40 for 1 to 2 s |
 | Car, flight | Motion Blur Camera And Objects, intensity 0.6, clamp 0.08 | always |

@@ -37,7 +37,7 @@ Upgrade in this order:
 | Assembly `MomSesImSpcl` (asmdef GUID `682192562fa5113408a38b895f98338f`, kept) | `MomSesImSpcl.Utilities` |
 | Assembly `MomSesImSpclEditor` | `MomSesImSpcl.Utilities.Editor` |
 | — | `MomSesImSpcl.Utilities.Odin.Editor` (the Odin `ChildLabelDrawer`): compiled only when `ODIN_INSPECTOR` is defined. The runtime `MomSesImSpcl.Utilities.Odin` of PR 1 is gone since group D. |
-| Hand-set scripting defines `TMP`, `ANIMATION`, `DOTWEEN`, `FMOD`, `UNITASK`, `ZLINQ`, `NETCODE`, `REWIRED`, `ACTK_IS_HERE`, `STEAMWORKS_NET`, `VR_BUILD` | None, except `FMOD` for an FMOD install in `Assets` (*Third-party integrations*). Code that needs an optional Unity package compiles when the package is installed (`versionDefines`): `com.unity.ugui` (FPS, TMP and Selectable extensions), `com.unity.modules.animation` (AnimatorExtensions), `com.unity.modules.particlesystem` (ColorOverLifetimeExtensions). |
+| Hand-set scripting defines `TMP`, `ANIMATION`, `DOTWEEN`, `FMOD`, `UNITASK`, `ZLINQ`, `NETCODE`, `REWIRED`, `STEAMWORKS_NET`, `VR_BUILD` and the one for protected integers | None, except `FMOD` for an FMOD install in `Assets` (*Third-party integrations*). Code that needs an optional Unity package compiles when the package is installed (`versionDefines`): `com.unity.ugui` (FPS, TMP and Selectable extensions), `com.unity.modules.animation` (AnimatorExtensions), `com.unity.modules.particlesystem` (ColorOverLifetimeExtensions). |
 | Required packages: Mathematics, Collections, Burst, Netcode, TextMeshPro | Required: `com.unity.mathematics` only. |
 
 ## Namespaces *(PR 1)*
@@ -62,7 +62,7 @@ v4's `Math` and `Console` clashed with `System.Math` and `System.Console`; they 
 | `TweenExtensions`, `CameraShake`, `LightFlicker` | DOTween |
 | `UniTaskExtensions` | UniTask |
 | `ValueEnumerableExtensions` | ZLinq |
-| `ObscuredIntExtensions`, ObscuredXxx support in `AsEnumDrawer` | Anti-Cheat Toolkit. The drawer supports ObscuredXxx fields again since group G, without ACTk code (*Third-party integrations*). |
+| The `AsEnum` extension for protected integers, their support in `AsEnumDrawer` | The package that defines the protected type. The drawer supports such fields again since group G, for any struct that converts to and from an integer (*Third-party integrations*). |
 | `RpcTargetExtensions` | Netcode for GameObjects. Back since group G (*Third-party integrations*). |
 | `PlatformDetector.Platform.SteamDeck` and its detection | Steamworks.NET |
 | `RuntimeCodeExecutor`, `ICodeGenerator`, the bundled Roslyn, `System.Collections.Immutable`, `System.Reflection.Metadata` and `System.Runtime.CompilerServices.Unsafe` DLLs | Roslyn |
@@ -593,8 +593,8 @@ Group G kept only what the plugins don't do themselves. For the rest:
 | `CameraShake`, `LightFlicker` | DOTween | `Camera.DOShakePosition` or Cinemachine Impulse; a looping `Light.DOIntensity` tween. |
 | `InputActionEventDataExtensions.HorizontalDirection`/`VerticalDirection` | Rewired | Compare the sign of `GetAxis()` yourself (v4 mapped 0 to Left/Down). |
 | `CustomRewiredStandaloneInputModule` and its editor | Rewired | Rewired's `RewiredStandaloneInputModule`; uGUI's automatic navigation already skips non-interactable Selectables. |
-| `ObscuredIntExtensions.AsEnum` | Anti-Cheat Toolkit | `((int)obscuredValue).AsEnum<T>()`. |
-| ObscuredXxx in `AsEnumDrawer` behind `ACTK_IS_HERE` | Anti-Cheat Toolkit | Back without a define: `[AsEnum]` works on any struct field with `implicit` or `explicit` operators to and from an integer type, which every ObscuredXxx integer type has. |
+| `AsEnum` on a protected integer | The package that defines the type | `((int)protectedValue).AsEnum<T>()`. |
+| Protected integers in `AsEnumDrawer` behind a define | The package that defines the type | Back without a define: `[AsEnum]` works on any struct field with `implicit` or `explicit` operators to and from an integer type. |
 | `PlatformDetector.Platform.SteamDeck` | Steamworks.NET | `SteamUtils.IsRunningOnSteamHardware() == ESteamHardwareType.k_ESteamHardwareTypeSteamDeck`, after Steam is initialized (Steamworks.NET 2025.165.0 removed `IsSteamRunningOnSteamDeck`). It also works for Windows builds under Proton, which v4's Linux-only check missed. |
 | `UniTaskExtensions.GetResult` | UniTask | `await`; or `GetAwaiter().GetResult()` once `Status.IsCompleted()`. `ObjectPoolExtensions.PreloadAsync` returns `Awaitable`: call `.AsUniTask()` on it. |
 | `ValueEnumerableExtensions.ToArrayPoolSlice` | ZLinq | ZLinq's `ToArrayPool()`, which returns a disposable `PooledArray<T>`. |
