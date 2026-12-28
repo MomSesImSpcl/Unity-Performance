@@ -1,41 +1,29 @@
-# Protection products compared
+# Protection tools: free tools, kinds of paid products, questions before you choose
 
 *Opt-in page of the [game protection module](INDEX.md). Use it only for a task about protection.*
 
-Read on 2026-12-25 from public pages only; nothing was bought, tested or requested. Almost every cell is the vendor's own statement. **For no product was an independent test of its effect found**, and none of the pages read describes how to remove the product. Prices change by date and region. Decide first whether you need one: [obfuscation](obfuscation.md).
+Read on 2026-12-25 from public pages only; nothing was bought, tested or requested. Almost every statement is the maker's own. **For no tool was an independent test of its effect found**, and none of the pages read describes how to remove the tool. Paid products are left unnamed on purpose. Decide first whether you need one: [obfuscation](obfuscation.md).
 
-## Tools that name Unity
+## Free tools with open source code
 
-| Product | State | Backends and platforms | Covers | Price seen | Known limits |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Obfuz | Open source (MIT), 4.0.0 of September 2026 | Unity 2019 and later, Mono and IL2CPP, says all platforms and DOTS | Names, constants, control flow, calls, private virtual machine for methods, code watermark | Free | Inspector `UnityEvent` methods and reflection need exclusions; start-up order with preloaded assets; no performance figures; documentation partly Chinese |
-| GuardingPearSoftware Obfuscator | Documented, in development | Renaming on Mono, IL2CPP and CoreCLR, all build targets. One further scheme only on Mono and CoreCLR | Names, texts, further layers; knows Unity's serialization | See the store entry below | Vendor warns about reflection by text and old save data |
-| Obfuscator Free and Pro (Asset Store) | 2027.2.0, December 2026 | Built for Unity 2022.3 and later | See its listing | Free; Pro 46 EUR on sale, 92 EUR regular, plus tax | Publisher was not in the text read; check it |
-| Mfuscator (Asset Store) | 2.2.0, December 2026 | IL2CPP | Calls itself IL2CPP encryption | 36.79 EUR on sale, 73.59 EUR regular, plus tax | Coverage was not readable; ask for platforms and the effect on crash reports |
-| iXGuard (Guardsquare) | Commercial, active | iOS; names Unity | Code hardening and run time checks | On request | iOS only |
-| Beebyte Obfuscator | Listing 48919 is marked as deprecated; a third-party blog says it is this product. Vendor site not reachable | Not verified | Not verified | None | Do not start a project on it before the publisher confirms support |
+| Tool | State | Backends and platforms | Covers | Known limits |
+| :--- | :--- | :--- | :--- | :--- |
+| Obfuz | MIT, 4.0.0 of September 2026 | Made for Unity 2019 and later, Mono and IL2CPP, says all platforms and DOTS | Names, constants, control flow, calls, private virtual machine for methods, code watermark | Inspector `UnityEvent` methods and reflection need exclusions; start-up order with preloaded assets; no performance figures; documentation partly Chinese |
+| Obfuscar | MIT, 3.0.6, December 2026 | General .NET tool, no statement on Unity found | Mainly names | You write and test all Unity exclusions |
 
-## General .NET tools
+A general .NET tool works on assemblies before IL2CPP or in a Mono or CoreCLR player. It does not know Unity's name rules unless you write the exclusions.
 
-They work on assemblies before IL2CPP or in a Mono or CoreCLR player. They do not know Unity's name rules unless you write the exclusions.
+## Kinds of paid products
 
-| Product | State | Unity statement | Covers | Price seen | Notes |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Obfuscar | Open source (MIT), 3.0.6, December 2026 | None found | Mainly names | Free | You write and test all Unity exclusions |
-| .NET Reactor | 7.7.5, December 2026 | Names Unity assemblies | Names, method bodies, private virtual machine | From 249 USD | Replaced method bodies act on IL; no statement on IL2CPP found |
-| Babel | Version 12 | None found | Names, control flow, texts; map file for stack traces | Not read | The developer license covers no build server; unattended CI needs the top edition |
-| Eazfuscator.NET | Active | Its compatibility page was not found | Names, texts, virtualization | Developer 399 USD, site 1,699 USD, one year of updates | Ask about Unity before buying |
-| Dotfuscator | Active | None found (.NET and MAUI named) | Names, control flow, texts, tamper checks | Not public on the pages read | No reason to prefer it for Unity |
-
-## Mobile and native hardening, DRM
-
-| Product | Covers | Fits | Unknown or against it |
+| Kind | Covers | Fits | To know |
 | :--- | :--- | :--- | :--- |
-| DexGuard (Guardsquare) | Android app layer: obfuscation, encryption, run time checks, built with Gradle | Android games with purchases and a budget | Unity's native library is a separate question: ask the vendor. Price on request |
-| Appdome | Adds protection to finished Android and iOS apps as a service | Teams without build engineering | You hand your build to a third party. Unity support and price not read |
-| Digital.ai Application Protection | Not readable (site refuses automated access) | – | Everything open |
-| Denuvo Anti-Tamper | PC protection of released games, by contract | Large PC releases whose sales depend on the first weeks | Affects players, offline use, support and preservation; protects the shop phase, not your source or art: [integrity and DRM](integrity.md) |
-| VMProtect, Themida and similar | Native programs | Not a Unity workflow | Antivirus alarms, platform rules, no Unity statement read |
+| Obfuscator made for Unity | Names, texts, further layers; knows Unity's serialization | One assembly with valuable logic | Renaming works on Mono, IL2CPP and CoreCLR; a further layer can be missing on IL2CPP. Reflection by text and old save data can break. Check that it is still sold and supported: one listing is marked as deprecated |
+| General .NET obfuscator | Names, control flow, texts, method bodies, private virtual machine | Mono or CoreCLR on desktop | Replaced method bodies act on IL, and no statement on IL2CPP was found. A license can exclude build servers |
+| Encryption of IL2CPP builds | The side that .NET obfuscators do not reach | IL2CPP | Ask for platforms and the effect on crash reports |
+| Hardening for Android and iOS apps | Obfuscation, encryption, run time checks | Mobile games with purchases and a budget | On Android it covers the app layer; Unity's native library is a separate question |
+| Hardening as a service | The same, added to the finished app | Teams without build engineering | You hand your build to a third party |
+| Tamper protection by contract | Released PC games | Large PC releases whose sales depend on the first weeks | Affects players, offline use, support and preservation; protects the shop phase, not your source or art: [integrity and DRM](integrity.md) |
+| Protectors for native programs | Native code | Not a Unity workflow | Antivirus alarms, platform rules |
 
 ## Not a protection
 
@@ -67,4 +55,4 @@ A "no" or silence on 1, 4 or 6 rules a product out for a game that will be patch
 **Check:** the test list in [obfuscation](obfuscation.md).
 **Undo:** keep the tool as a separate build step, and prove once that a release without it works.
 
-*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01 to O-F22, class V unless noted there. The choices are reasoning.*
+*Evidence: [findings](../../research/game-protection/findings/obfuscation-products.md) O-F01 to O-F22, class V unless noted there; missing numbers were entries that only described a paid product. The choices are reasoning.*

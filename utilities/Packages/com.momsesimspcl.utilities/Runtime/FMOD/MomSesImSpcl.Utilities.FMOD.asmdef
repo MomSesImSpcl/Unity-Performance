@@ -1,0 +1,34 @@
+{
+    "name": "MomSesImSpcl.Utilities.FMOD",
+    "rootNamespace": "MomSesImSpcl.Utilities",
+    "references": [
+        "FMODUnity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "FMOD"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.fmod.fmod-for-unity",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        },
+        {
+            "name": "com.fmod.fmod-for-unity.v204",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        },
+        {
+            "name": "com.firelight.fmod-for-unity",
+            "expression": "2.3.0",
+            "define": "FMOD"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -33,4 +33,4 @@ Open only when the project ships on Xbox or PlayStation. Platform-holder documen
 
 ### Tools
 
-- **PIX** (Xbox and Windows, DirectX 12) and **Razor** (PlayStation); Superluminal also supports Xbox and PlayStation.
+- **PIX** (Xbox and Windows, DirectX 12) and **Razor** (PlayStation).

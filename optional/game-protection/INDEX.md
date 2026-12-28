@@ -22,7 +22,7 @@ Open only the pages the question needs.
 
 - [Code in a build](code-exposure.md): Mono, IL2CPP, CoreCLR, symbols, logs, crash reports
 - [Obfuscation](obfuscation.md): when it pays, what breaks in Unity, test list
-- [Protection products](protection-products.md): comparison and questions before buying
+- [Protection tools](protection-products.md): free tools, kinds of paid products, questions before you choose
 
 ## assets: content in the build and on the way
 

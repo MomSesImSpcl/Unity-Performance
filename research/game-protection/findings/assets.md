@@ -100,10 +100,10 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Evidence: E1
 - Use: An option for your own origin; keep the secret off the client.
 
-### S-F15: FMOD can load encrypted banks with a key held by the game
-- Claim: FMOD's advanced settings take an encryptionkey for loading encrypted banks.
+### S-F15: Audio middleware can load encrypted banks with a key held by the game
+- Claim: The advanced settings of one audio middleware take a key for loading encrypted banks.
 - Conditions: The key is in the game. The Unity settings page could not be read.
-- Source: S37 (Unreal integration settings)
+- Source: S37 (Unreal integration settings; paid product, name and link left out)
 - Evidence: E1
 - Use: Delays casual copying of audio only.
 
@@ -134,5 +134,5 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Import settings (max size, compression, Read/Write, mesh optimisation, stripping of unused data) as delivery factors: the settings exist (model importer page), effects not extracted.
 - Addressables AssetBundle encryption page: 404.
 - Azure Front Door and Azure CDN token auth: pages not extracted.
-- Wwise bank or file package encryption: no official page found; a forum answer in search results says it is not built in.
+- Bank or file package encryption of a second audio middleware: no official page found; a forum answer in search results says it is not built in.
 - YooAsset encryption hooks: README and repository page showed no statement.

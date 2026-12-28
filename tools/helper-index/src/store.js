@@ -5,7 +5,7 @@ const path = require('path');
 const { extractEntries } = require('./parse');
 const { Bm25, entryTokens } = require('./bm25');
 
-/** The folders below a project root that are indexed. */
+/** The folders below a project root that are always indexed; {@link scopeOf} adds local packages. */
 const SCOPE = ['Assets', 'Packages', path.join('Library', 'PackageCache')];
 /** The format version of the saved index; an index of another version is rebuilt from scratch. */
 const INDEX_VERSION = 3; // 2: private members indexed and marked. 3: <remarks>, <param> and <returns> indexed.
@@ -50,6 +50,33 @@ const indexPath = (root) => path.join(root, 'Library', 'UnityPerfIndex', 'index.
  */
 const toKey = (root, file) => path.relative(root, file).split(path.sep).join('/');
 
+/**
+ * True when a file or folder lies in one of the folders.
+ * @param {string[]} scope The folders' keys, as {@link scopeOf} returns them.
+ * @param {string} key The key of the file or folder.
+ * @returns {boolean} True if it is one of the folders or lies below one, false otherwise.
+ */
+const inScope = (scope, key) => scope.some(s => key === s || key.startsWith(`${s}/`));
+
+/**
+ * The folders to index: Assets, Packages, Library/PackageCache and the folders of packages that Packages/manifest.json
+ * loads from elsewhere through "file:" (a submodule in External/, for example).
+ * @param {string} root The Unity project root.
+ * @returns {string[]} The folders' keys, as {@link toKey} returns them.
+ */
+function scopeOf(root) {
+  const scope = SCOPE.map(s => toKey(root, path.join(root, s)));
+  let dependencies;
+  try { ({ dependencies } = JSON.parse(fs.readFileSync(path.join(root, 'Packages', 'manifest.json'), 'utf8').replace(/^\uFEFF/, ''))); } catch { /* No or broken manifest: no local packages. */ }
+  for (const v of Object.values(dependencies ?? {})) {
+    if (typeof v !== 'string' || !v.startsWith('file:')) continue;
+    const dir = path.resolve(root, 'Packages', v.slice(5)), key = toKey(root, dir);
+    // shortcut: a package on another drive is left out, its key would not be relative; store absolute keys if someone needs it.
+    if (!path.isAbsolute(key) && !inScope(scope, key) && fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) scope.push(key);
+  }
+  return scope;
+}
+
 /** Test folders (Tests, Unity.Collections.Tests) hold no helpers to reuse and crowd the results. */
 const TEST_DIR = /(^|\.)Tests?$/i;
 
@@ -74,7 +101,7 @@ function listSources(root) {
       else if (e.name.endsWith('.cs')) files.push(full);
     }
   };
-  for (const s of SCOPE) walk(path.join(root, s));
+  for (const s of scopeOf(root)) walk(path.join(root, s));
   return files;
 }
 
@@ -205,7 +232,7 @@ async function checkEdit(filePath) {
   const root = findUnityRoot(path.dirname(file));
   if (!root) return [];
   const key = toKey(root, file);
-  if (!SCOPE.some(s => key.startsWith(`${s.split(path.sep).join('/')}/`))) return [];
+  if (!inScope(scopeOf(root), key)) return [];
   const index = loadIndex(root);
   if (!index) return [];
   let stat;

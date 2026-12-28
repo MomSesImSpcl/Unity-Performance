@@ -41,7 +41,7 @@ Pages follow what someone writes. No `security/` or `anti-cheat/` category: nobo
 
 | Someone writes | Entry page | Detail pages, opened by the entry page's "Open only if" |
 | --- | --- | --- |
-| a multiplayer feature: RPC, command, pickup, door, chat, ability, card hand, fog of war | `player-requests.md` | `netcode-permissions.md` (what NGO, Netcode for Entities, Mirror, FishNet, Fusion check and what not), `movement-hits.md` (server checks for movement, shots, lag compensation) |
+| a multiplayer feature: RPC, command, pickup, door, chat, ability, card hand, fog of war | `player-requests.md` | `netcode-permissions.md` (what NGO, Netcode for Entities, Mirror, FishNet check and what not), `movement-hits.md` (server checks for movement, shots, lag compensation) |
 | inventory, items, shop, currency, crafting, loot, trade, auction | `items-currency.md` | `transactions.md` (database: isolation, repeated requests, ledger, outbox), `purchases.md` (real money) |
 | daily reward, cooldown, offline progress, quest, achievement, leaderboard, season, loot roll, card dealing | `rewards-time.md` | |
 | reader for packets, files, downloads; parser; remote config; anything that comes from outside | `outside-data.md` | |

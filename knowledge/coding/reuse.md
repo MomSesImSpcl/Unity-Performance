@@ -23,10 +23,9 @@ Read this page before you write a helper, extension method, utility class or oth
 
 ## Package-first development
 
-- **[DEFAULT] Package-first development (opt-in)**: with a mode set (plugin options or `promotion.mode` in `unity-perf.json`), decide where code goes **before** writing it. Project-agnostic code (helpers, types, components, editor tools, package fixes) goes straight into the shared package, even with one caller. Edit the package only in its git submodule (`Packages/<package>`, or via a `file:` dependency; never `Library/PackageCache`), by its rules, with tests; the project commits the updated submodule. Modes:
+- **[DEFAULT] Package-first development (opt-in)**: with a mode set (plugin options or `promotion.mode` in `unity-handbook.json`), decide where code goes **before** writing it. Project-agnostic code (helpers, types, components, editor tools, package fixes) goes straight into the shared package, even with one caller. Edit the package only in its git submodule (`Packages/<package>`, or via a `file:` dependency; never `Library/PackageCache`), by its rules, with tests; the project commits the updated submodule. Modes:
   - `disabled` (default): use the package, never change it.
   - `local`: commit on a local branch in the submodule (pushed to the user's fork); no upstream PR.
-  - `contributor`: one branch and upstream PR per helper group, Conventional Commits title; the owner merges.
-  - `maintainer`: as contributor, run the package tests, auto-merge only if `main` requires a status check (else the user merges). Never change the repository rules or required checks.
+  - `maintainer`: one branch and upstream PR per helper group, Conventional Commits title; run the package tests, auto-merge only if `main` requires a status check (else the user merges). Never change the repository rules or required checks.
 
   Local work never waits for upstream. Before the next change, merge upstream `main` into the submodule branch and rerun the tests.

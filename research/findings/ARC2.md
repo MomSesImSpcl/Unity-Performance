@@ -35,7 +35,7 @@ What the pages already say is linked, not repeated.
 - Conditions: every abstract or shared `MonoBehaviour` or `ScriptableObject` base that uses an event method. A `sealed` class needs none of it.
 - Applies to: all backends.
 - Unity 6.6: available as is. Unity's own bases follow the pattern: the page for custom Adaptive Performance scalers and `Tilemaps.TileBase.OnEnable` show `override` plus the `base.` call (offline docs 6000.6.11f1). The general rule is not written on the `Awake` page.
-- Evidence: E1 for the pattern; the skipped base method is reported by users since 2009 (discussions.unity.com/t/7183 and /t/25421) and by the Animancer author (kybernetik.com.au/cs-unity/docs/introduction/methods/messages). Not run here.
+- Evidence: E1 for the pattern; the skipped base method is reported by users since 2009 (discussions.unity.com/t/7183 and /t/25421) and by a public C# guide for Unity (kybernetik.com.au/cs-unity/docs/introduction/methods/messages). Not run here.
 - Overlaps: none found (searched `base.Awake`, hidden, `protected virtual`).
 - Where: systems "Abstract base class or interface", new bullet.
 - Sentence: "**Event methods in a base component**: declare `Awake`, `OnEnable`, `OnDisable` and `OnDestroy` as `protected virtual` and call `base.` first in every override. A `private` one in the base is skipped without a warning as soon as a subclass has a method of the same name, so its registrations never happen."

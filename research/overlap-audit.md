@@ -14,7 +14,7 @@ For Mark's rule (HANDOFF.md Decisions, 2026-12-22): one measured pick per job; u
 | Candidates | LitMotion 2.0.2, PrimeTween 1.5.3, DOTween 1.3.045; hand easing loop; USS transitions (UI Toolkit) |
 | Evidence | None of ours. Vendor (S01-F03; 2022.3 IL2CPP, Apple M1/M2): LitMotion and PrimeTween start several times faster than DOTween, 0 B against about 730 B; update LitMotion leads. No hand-loop comparison (S01-F12) |
 | Leader | LitMotion, vendor numbers only (start, update, allocation) |
-| Blockers | PrimeTween source-available: a library, template or asset must depend on its npm package (S01-F01); Burst only in PRO. DOTween download deferred (Asset Store sign-in, Decisions 2026-12-17); CoreCLR load untested. LitMotion: `main` fixes CoreCLR pinning (S01-F05) |
+| Blockers | PrimeTween source-available: a library, template or asset must depend on its npm package (S01-F01); no Burst in the free edition. DOTween download deferred (Asset Store sign-in, Decisions 2026-12-17); CoreCLR load untested. LitMotion: `main` fixes CoreCLR pinning (S01-F05) |
 
 ## 2. DI containers: Decided on 6.6, held by Mark (D1)
 
@@ -99,9 +99,9 @@ For Mark's rule (HANDOFF.md Decisions, 2026-12-22): one measured pick per job; u
 | | |
 |---|---|
 | Knowledge | P guides/netcode-choice.md:9-13 ("Never pick one silently"); P packages/multiplayer.md:5-7 |
-| Candidates | Replication: NGO 3.x, Mirror, Fish-Net, Photon PUN, DarkRift 2, Forge. Transport: Unity Transport, LiteNetLib 2.1.5 |
+| Candidates | Replication: NGO 3.x, Mirror, Fish-Net, DarkRift 2, Forge. Transport: Unity Transport, LiteNetLib 2.1.5 |
 | Evidence | None timed; J15-F11: LiteNetLib's `ReceiveFrom` allocates four objects per datagram |
-| Blockers | Features differ (prediction, topology, hosting); PUN is a paid service |
+| Blockers | Features differ (prediction, topology, hosting) |
 
 ## 11. Physics: Open (Ph1, Ph2)
 
@@ -125,7 +125,7 @@ For Mark's rule (HANDOFF.md Decisions, 2026-12-22): one measured pick per job; u
 | Compression (library-selection-more.md:12; P assets-delivery.md:10) | `System.IO.Compression`, NativeCompressions, SharpZipLib | None | Open: C1; NativeCompressions has no Web or console library |
 | HTTP (library-selection-more.md:16; P replacements.md:8) | `UnityWebRequest`, `HttpClient` + YetAnotherHttpHandler | None (6.7 routes `HttpClient` through `UnityHttpMessageHandler`, P03-F20) | Open, optional; YAHH is for HTTP/2 |
 | Asset builds (P replacements.md:9) | Addressables, SBP AssetBundles | None; docs pick | Open, optional |
-| Native profilers (measurement/native-profilers.md:9-25) | Superluminal, VTune, uProf, Tracy, PIX | Overhead unmeasured | Picked by OS and CPU (line 13); in scope? |
+| Native profilers (measurement/native-profilers.md:9-25) | VTune, uProf, Tracy, PIX | Overhead unmeasured | Picked by OS and CPU (line 13); in scope? |
 
 ## Probes needed
 

@@ -1,0 +1,8 @@
+{
+  "extraKnownMarketplaces": {
+    "unity-handbook": { "source": { "source": "github", "repo": "MomSesImSpcl/Unity-Handbook" } }
+  },
+  "enabledPlugins": {
+    "unity-handbook@unity-handbook": true
+  }
+}

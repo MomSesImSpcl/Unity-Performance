@@ -1,8 +1,8 @@
 # Package overrides
 
-Copy this file to `.unity-perf/package-overrides.md` in your project and commit it there. Plugin updates never touch that copy: the plugin only reads it.
+Copy this file to `.unity-handbook/package-overrides.md` in your project and commit it there. Plugin updates never touch that copy: the plugin only reads it.
 
-Your project's own choices win over the Unity packages the Unity-Performance plugin suggests. Agents read this file before suggesting or using a Unity package. They never create, edit or migrate it unless you ask, and they never fill in a docs link: add each link yourself.
+Your project's own choices win over the Unity packages the Unity-Handbook plugin suggests. Agents read this file before suggesting or using a Unity package. They never create, edit or migrate it unless you ask, and they never fill in a docs link: add each link yourself.
 
 ## Replaces a Unity package
 
@@ -11,7 +11,7 @@ One row per Unity package you replace. The first column holds the package name f
 | Unity package | Use instead | Docs | Notes |
 | --- | --- | --- | --- |
 <!-- Example (rows inside this comment are ignored):
-| `com.unity.inputsystem` | Rewired | https://guavaman.com/projects/rewired/docs/ | All input goes through Rewired; never add the Input System. |
+| `com.unity.inputsystem` | MyInput | https://example.com/my-input/docs | All input goes through MyInput; never add the Input System. |
 -->
 
 ## Other tools the project uses
@@ -21,5 +21,5 @@ Tools with no Unity package counterpart, so agents do not rebuild what they alre
 | Tool | Covers | Docs | Notes |
 | --- | --- | --- | --- |
 <!-- Example:
-| Odin Inspector | Custom Inspectors and drawers | https://odininspector.com/documentation | Prefer Odin attributes over hand-written editors. |
+| MyInspector | Custom Inspectors and drawers | https://example.com/my-inspector/docs | Prefer its attributes over hand-written editors. |
 -->

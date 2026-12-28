@@ -12,10 +12,10 @@
   },
   "summary": {
     "catalog": 65,
-    "inspected": 119,
+    "inspected": 118,
     "partial": 18,
     "blocked": 6,
-    "superseded": 20,
+    "superseded": 19,
     "unavailable": 6,
     "discovery-only": 1
   },
@@ -1269,14 +1269,6 @@
       "canonicalUrl": "https://realtimevfx.com/t/unity-vfx-chain-lightning-effect/27281"
     },
     {
-      "url": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511",
-      "status": "inspected",
-      "note": "Read written posts: 3D-texture wave height and baked splash example; crop/padding tradeoff. No external shader topology or EmberGen asset imported.",
-      "httpStatus": 200,
-      "title": "Water Shader [Unity, URP, Amplify] - Real Time VFX",
-      "canonicalUrl": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511"
-    },
-    {
       "url": "https://realtimevfx.com/t/waterfall-scene-made-with-the-help-of-shader-graph/11086",
       "status": "inspected",
       "httpStatus": 200,
@@ -1778,13 +1770,6 @@
       "status": "superseded",
       "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
       "duplicateOf": "https://realtimevfx.com/t/made-a-toxic-waterfall-in-unity/18599"
-    },
-    {
-      "url": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511.json",
-      "httpStatus": 200,
-      "status": "superseded",
-      "note": "Alternate text transport for the canonical forum entry; same public posts, not independent evidence.",
-      "duplicateOf": "https://realtimevfx.com/t/water-shader-unity-urp-amplify/15511"
     },
     {
       "url": "https://realtimevfx.com/t/heres-lightning-strikes-made-with-shader-graph-and-vfx-graph/15186.json",

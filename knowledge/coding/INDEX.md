@@ -44,6 +44,9 @@ Only when the task is about it:
 | mods, Steam Workshop, custom levels, images or archives from players, uploads | [mods](mods.md) |
 | login, accounts, tokens, a web API or cloud function, admin commands, debug menu or developer console | [accounts-api](accounts-api.md) |
 | the plan of a multiplayer game, online economy or persistent world: who owns which state, server, host or client | [who-decides](who-decides.md) |
+| a change in code you do not know yet or in a large project: where things are, where an addition belongs, when to stop looking | [find-your-way](../project-guide/find-your-way.md) |
+| rename, move, delete or replace something that other code, scenes, prefabs, saves or clients use; remove dead or unused code; a migration in steps | [change-safely](../project-guide/change-safely.md) |
+| handover to another session, going on after a break, a map of the project | [project guide](../project-guide/INDEX.md) |
 | no new code: a review of existing code or a pull request, or a clean-up | [review](review.md) |
 | code for networking, animation, cameras and rendering, lighting, shaders, particles, 2D, audio, video or one target platform | the matching category in the [knowledge index](../INDEX.md) |
 
@@ -52,7 +55,7 @@ Only when the task is about it:
 The pages above link to these. Open one directly when the code is only about its case.
 
 - options of assembly definitions, splitting a project into assemblies, client and server assemblies, an own package (`package.json`): [assemblies-packages](assemblies-packages.md)
-- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet, Fusion: [netcode-permissions](netcode-permissions.md)
+- who may call an RPC, who sees an object, connection approval in Netcode for GameObjects, Netcode for Entities, Mirror, FishNet: [netcode-permissions](netcode-permissions.md)
 - movement, shots, hits and abilities over the network, lag compensation, enemies behind walls: [movement-hits](movement-hits.md)
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)

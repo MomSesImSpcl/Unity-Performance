@@ -28,10 +28,9 @@ Streaming costs servers per hour of play, adds delay that changes how action gam
 | TestFlight | Up to 100 internal and 10,000 external testers, 90 days per build, review of the first external build. A build that has not expired stays usable after release: end it yourself |
 | Google Play internal testing | Up to 100 testers |
 | Google Play internal app sharing | Up to 100 people per link, link ends after 60 days |
-| Antidote | Says that the game runs on its servers and shows the player's ID on the picture (vendor) |
-| PlaytestCloud | Says that data is encrypted and its devices are managed (vendor). Whether testers get a file was not stated on the page read; ask |
+| Hosted playtest services | One says that the game runs on its servers and shows the player's ID on the picture, another that data is encrypted and its devices are managed (vendors). Whether testers get a file was not always stated; ask |
 | Azure Virtual Desktop | Can block screen capture and show a QR code that names the session. A camera still works, and on macOS some programs ignore the block |
-| Parsec for Teams | Advertises single sign-on, session time limits and marked streams; which plan includes them was not clear |
+| Remote desktop services for teams | One advertises single sign-on, session time limits and marked streams; which plan includes them was not clear |
 | Unity Render Streaming | Sends a Unity app to a browser over WebRTC from your own server. You build access control yourself; check its support status first |
 
 Not found in public documentation: Epic's test features, Amazon GameLift Streams details, console programs. Ask there directly.

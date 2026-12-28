@@ -83,20 +83,20 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Use: Not a protection of code or content.
 
 ### I-F13: Steam Deck and Steam Machine run Windows builds through Proton
-- Claim: Proton is a compatibility layer for Windows games on Linux. It supports some anti-cheat middleware, including Easy Anti-Cheat and BattlEye.
+- Claim: Proton is a compatibility layer for Windows games on Linux. It supports some anti-cheat middleware, including Easy Anti-Cheat.
 - Source: I11
 - Evidence: E1
 - Use: Any protection added to a Windows build must be tested under Proton. Check the middleware's Linux setting before shipping.
 
-### I-F14: Denuvo sells anti-tamper for PC, console and mobile
-- Claim: The vendor offers protection against pre-release leaks, piracy and cheating, and says performance is preserved.
+### I-F14: Commercial tamper protection covers PC, console and mobile
+- Claim: One vendor offers protection against pre-release leaks, piracy and cheating, and says performance is preserved.
 - Conditions: Price, licensing and activation rules are not on the page read.
 - Source: C05
 - Evidence: V
 - Use: A commercial licence decision; ask the vendor for platforms and offline behaviour.
 
-### I-F15: One clean test found about 3 to 4 % CPU-side cost for Denuvo
-- Claim: TechPowerUp compared a Devil May Cry 5 executable without Denuvo (from a test branch later removed) with the protected release, at several resolutions, clock speeds and core counts. Loss stayed about 3 to 4 % across CPU configurations; no big losses where the GPU limits.
+### I-F15: One clean test found about 3 to 4 % CPU-side cost for commercial tamper protection
+- Claim: TechPowerUp compared a Devil May Cry 5 executable without the protection (from a test branch later removed) with the protected release, at several resolutions, clock speeds and core counts. Loss stayed about 3 to 4 % across CPU configurations; no big losses where the GPU limits.
 - Conditions: One game, one integration (2019). A user-reported larger gap was traced on the conclusion page to another cause.
 - Source: I52, I57
 - Evidence: E2
@@ -104,7 +104,7 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 
 ### I-F16: A second test found small differences in both directions
 - Claim: PC Gamer compared Final Fantasy XV demo and release builds with low GPU load. One scene was 3.5 % slower and another 5.6 % faster in the release build; load times differed slightly and repeatably.
-- Conditions: Demo and release may differ in more than Denuvo.
+- Conditions: Demo and release may differ in more than the protection.
 - Source: I56
 - Evidence: E2
 - Use: The cost depends on how functions are chosen for protection.
@@ -125,7 +125,7 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 - Epic ownership verification: the Epic docs page returned no text.
 - GOG DRM-free policy: the page address returned 404.
 - A Valve statement about the limits of VAC: not found in the integration page.
-- Denuvo activation and offline rules, and licensing reported in press: not read.
+- Activation and offline rules of commercial tamper protection, and licensing reported in press: not read.
 - Offline behaviour of Play Integrity and of Steam ownership checks: not found.
 - What notarization does not check, beyond "not App Review": not stated.
 - Console integrity rules: not public in what was read.

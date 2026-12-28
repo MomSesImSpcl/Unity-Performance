@@ -1,6 +1,6 @@
 // SessionStart hook: in a Unity project, tell Claude before any code is written that existing helpers are searched
 // with find_helper first, give a one-line project profile (Unity version, scripting backends, Burst and Entities, and
-// whether the rules target this Unity version), and, when package-first development is on, how the shared package stands: not installed or
+// whether the rules target this Unity version), the project's map and its outdated paths, and, when package-first development is on, how the shared package stands: not installed or
 // not a git submodule yet (suggest the setup), or a submodule with uncommitted, unsubmitted or upstream changes.
 // With the argument `table` or `rules` it gives only the "While you write C#" table or the core write rules, so they shape
 // the first draft. Three commands, because Claude Code keeps at most 10,000 characters of each hook command: longer
@@ -10,7 +10,8 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { readPromotion, promotionHint } = require('./project-config.cjs');
+const { readPromotion, promotionHint, oldNamesHint } = require('./project-config.cjs');
+const { mapHint } = require('./project-map.cjs');
 
 /** The raw hook input, collected from stdin until it ends. */
 let input = '';
@@ -35,14 +36,15 @@ process.stdin.on('end', () => {
   if (part) return say(writeRules(plugin, part));
   const reuse = path.join(plugin, 'knowledge', 'coding', 'reuse.md');
   let text = 'Unity project: to find C# code by what it does ("where is X handled", "is there something that does Y"), search ' +
-    'with the unity-perf find_helper tool first, before grep; it ranks members by name, signature and doc comment ' +
+    'with the find_helper tool first, before grep; it ranks members by name, signature and doc comment ' +
     '(if it is not in your tool list, load it with tool search; on error, grep Assets/, Packages/ and ' +
     'Library/PackageCache/). Always do so before writing a helper, extension method or utility, to find an existing ' +
     'one; confirm a match with LSP hover if available, then read the file. ' +
     `Logic needed twice or clearly general becomes a shared helper as ${reuse} describes.`;
   text += ` ${projectProfile(root, plugin)}`;
-  const promotion = readPromotion(cwd);
-  if (promotion.enabled) text += ` ${promotionHint(cwd)}`;
+  text += mapHint(root, plugin) + oldNamesHint(root);
+  const promotion = readPromotion(root);
+  if (promotion.enabled) text += ` ${promotionHint(root)}`;
   if (promotion.enabled && promotion.package) text += ` ${packageStatus(root, promotion)}`;
   say(text);
 });
@@ -191,7 +193,8 @@ function packageStatus(root, promotion) {
   if (git('status', '--porcelain')) notes.push('uncommitted changes');
   const ahead = Number(git('rev-list', '--count', 'origin/main..HEAD')) || 0;
   if (ahead) notes.push(`${ahead} commit(s) not on upstream main (unsubmitted, pending or rejected work)`);
-  const behind = Number(git('rev-list', '--count', 'HEAD..origin/main')) || 0;
+  // Only commits that touch the package: its repository can hold more, and that changes more often.
+  const behind = Number(git('rev-list', '--count', 'HEAD..origin/main', '--', '.')) || 0;
   if (behind) notes.push(`${behind} upstream commit(s) not merged in`);
   if (!notes.length) return '';
   return `Package checkout ${path.relative(root, dir) || dir} (branch ${git('rev-parse', '--abbrev-ref', 'HEAD') || 'unknown'}): ${notes.join('; ')}, as of the last fetch. ` +
