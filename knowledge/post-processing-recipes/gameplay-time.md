@@ -7,10 +7,10 @@ Unity 6.7 / URP 17.7. The effect must say "time changed" at the first frame, the
 | Slow motion, bullet time | saturation -30, contrast 12, temperature -10, fringes 0.35, vignette 0.3 | in 0.12 s, out 0.35 s |
 | Time stop | world loses color behind a growing front (below) | front reaches everything in 1 to 1.5 s, back in 0.4 s |
 | Rewind | [video tape look](style-retro.md), [glitch rows](glitch.md) 0.3 | hard cut in, 0.2 s out |
-| Hit stop | nothing for 0.05 to 0.1 s of stopped time; then the [impact](speed-impact.md) | |
+| Hit stop, not for every hit | nothing while the time stands; then the [impact](speed-impact.md) | [which hits, how long](../game-feel/hit-stop-time.md) |
 | Focus, aim | background blur 0.5, saturation -20 except targets | in 0.2 s |
 
-- Drive every value with `Time.unscaledDeltaTime`; with a scaled clock the effect freezes together with the game.
+- Drive every value with `Time.unscaledDeltaTime`; with a scaled clock the effect freezes together with the game. Skip the step while the game is [paused](../post-processing-authoring/effect-lifecycles.md).
 - URP's Motion Blur gets weaker in slow motion on its own because things move less per frame. That is right; do not add a fake one.
 - Rewind and time stop need stored game state. Post only shows them.
 

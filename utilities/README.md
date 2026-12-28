@@ -46,7 +46,7 @@ Optional integrations compile only when their plugin is installed:
 | `MomSesImSpcl.Utilities.FMOD` | FMOD for Unity as the package `com.fmod.fmod-for-unity.v204` (the 2.04 tarball from fmod.com), `com.fmod.fmod-for-unity` or `com.firelight.fmod-for-unity`, version 2.3.0 or newer. For a folder install in `Assets/Plugins/FMOD` (Asset Store 2.03), add `FMOD` to *Player Settings → Scripting Define Symbols*; remove it again if you remove FMOD. |
 | `MomSesImSpcl.Utilities.Odin.Editor` | Odin Inspector (`ODIN_INSPECTOR`): a `[ChildLabel]` drawer for Odin. Odin sets the define itself, but it stays after Odin is removed: remove it from *Scripting Define Symbols* together with Odin, or this assembly fails to compile. |
 
-`[AsEnum]` also works on Anti-Cheat Toolkit's ObscuredXxx integer fields, with no setup. The other plugin helpers of v4 were dropped; [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) (*Third-party integrations*) lists what to use instead.
+`[AsEnum]` also works on fields of any struct that converts to and from an integer, with no setup. The other plugin helpers of v4 were dropped; [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) (*Third-party integrations*) lists what to use instead.
 
 ## Design rules
 

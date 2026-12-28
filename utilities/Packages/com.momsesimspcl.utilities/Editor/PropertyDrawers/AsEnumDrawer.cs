@@ -8,7 +8,7 @@ namespace MomSesImSpcl.Utilities.Editor
 {
     /// <summary>
     /// Draws an integer field marked with <see cref="AsEnumAttribute"/> as a popup of the enum's values, or as a flags field for a <see cref="FlagsAttribute"/> enum. <br/>
-    /// <i>Also draws a struct field that converts to and from an integer type through <c>implicit</c> or <c>explicit</c> operators, such as Anti-Cheat Toolkit's <c>ObscuredInt</c>.</i> <br/>
+    /// <i>Also draws a struct field that converts to and from an integer type through <c>implicit</c> or <c>explicit</c> operators.</i> <br/>
     /// <i>Draws a warning and the default field when the field is neither, the type isn't an enum, or it is a <see cref="FlagsAttribute"/> enum backed by <see cref="long"/> or <see cref="ulong"/>.</i>
     /// </summary>
     [CustomPropertyDrawer(typeof(AsEnumAttribute))]

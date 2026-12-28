@@ -5,6 +5,7 @@ Read the matching page before you write the code, not after. Several can match. 
 | You write | Read first |
 | --- | --- |
 | any new or changed class, component, struct, interface, event or method: structure, names, XML docs | [new-class](new-class.md) |
+| anything the player does, sees, hears or feels: a jump, attack, hit, pickup, door, button, card, reward, camera, effect, sound; also when the request does not mention feedback | [game feel](../game-feel/INDEX.md), besides the row for the code |
 | a choice between several ways to build something: singleton, reference or ScriptableObject; event or call; inheritance or components; one scene or several; Addressables; Entities; MVP; a dependency injection container, async or reactive library; save format; networking model. When to decide and when to ask first | [architecture](architecture.md) |
 | a new project, folder, assembly definition (`.asmdef`), test assembly, scene, prefab, package or asset loaded at runtime; moved or renamed files | [project-structure](project-structure.md) |
 | a system of several classes, or systems that talk to each other: dependencies, events, interfaces, variants of one thing, state machine | [systems](systems.md) |
