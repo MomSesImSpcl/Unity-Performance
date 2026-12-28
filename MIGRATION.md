@@ -42,6 +42,7 @@
 - The check for a package behind its upstream counts only commits that touch the package.
 - The `.cs` hook names the coding pages for what the new code uses (tweens, UI, spawning, saves, physics and others), each once per session and only
   while Claude has not opened it. In our test in a large project agents opened few pages, and one left out a rule that stood on such a page.
+- `ugui-lists.md` no longer recommends a library for rows of different height and grids; it says how to extend the own recycler.
 - Loading a text file on a worker (`text-parsing.md`): a second load is remembered and started afterwards; the page used to say refuse it, which left the
   data of the wrong file in the game. `async-threads.md` says what a second call may do while the first still runs.
 - The project map also has a table by task and names what breaks without a compile error (template and page).
@@ -389,7 +390,7 @@
   engine per scripting backend: xLua, NuLua, Lua-CSharp) and `algorithms/triangulation.md`
   (BurstTriangulator, quadratic refinement).
 - New measured picks in existing topics: VYaml for YAML, Moira for weighted picks, a flat Burst grid over trees,
-  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists (LoopScrollRect for variable sizes), the
+  `UnityEngine.Pool`, a hand recycler for fixed-height uGUI lists, the
   built-in `Shadow` and `Outline`, a camera-canvas ParticleSystem for UI particles, ORCA for crowds on open
   ground, and mesh routes for building once or deforming every frame. New costs without a pick: transport CPU
   time, `NavMeshAgent` avoidance quality, serialized dictionaries (`HashSet` fields are not serialized),
