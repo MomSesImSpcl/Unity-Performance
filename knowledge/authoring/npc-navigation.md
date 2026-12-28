@@ -18,7 +18,7 @@ Open when: setting up NavMesh, agents, areas, links or obstacles, runtime baking
 ## Driving the agent
 
 - `agent.SetDestination(target)` returns false if no path can start. Snap clicked or random points first: `NavMesh.SamplePosition(point, out NavMeshHit hit, maxDistance, NavMesh.AllAreas)`.
-- Arrival: `!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance`. `agent.pathStatus == NavMeshPathStatus.PathPartial` means the target is unreachable.
+- Arrival: `!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance`. `agent.pathStatus == NavMeshPathStatus.PathPartial` means that no complete way was found: the target is unreachable, or the search ended at its node limit, which happens between very many small obstacles ([measured](../coding/grid-paths.md)).
 - Re-path when the target moved past a threshold or on a timer, not every frame.
 
 ## Baking at runtime

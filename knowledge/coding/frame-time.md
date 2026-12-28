@@ -11,7 +11,7 @@
 
 ## Pause and slow motion
 
-**Scaled vs unscaled**: `Time.time`/`deltaTime` follow `timeScale` (0 pauses; `Update` still runs). `unscaledTime`/`unscaledDeltaTime` ignore scale and caps: use them for work that keeps full speed during slow motion, such as UI interaction animation.
+**Scaled vs unscaled**: `Time.time`/`deltaTime` follow `timeScale` (0 pauses; `Update` still runs). `unscaledTime`/`unscaledDeltaTime` ignore scale and caps: use them for work that keeps full speed during slow motion, such as UI interaction animation. Hit stops, slow motion and a pause menu in one game need [one owner of the time scale](shake-hitstop.md#hit-stop-slow-motion-and-pause-one-owner-of-timetimescale).
 
 ## Fixed steps
 

@@ -29,3 +29,24 @@ Measured in 6000.7.1f1 IL2CPP players (CoreCLR close), 1280x720, i7-5930K, GTX 1
 ## Smart Strings
 
 - Measured (6000.7.1f1, i7-5930K, IL2CPP Release): `Smart.Format` cost 11.3 µs and 850 B per call against 0.91-0.94 µs and 64 B for `string.Format` (18x the time on Mono Release); parsing once saved 10-25% of the time, `FormatInto` about 30% of the time and 55% of the bytes but still allocated 379 B per call, `AppendSmart` 441 B.
+
+## Flying icons
+
+Rule: [pooled Images or one graphic](../knowledge/particle-recipes/ui-collection.md#pooled-images-or-one-graphic). Icons that fly all the time over a canvas of 1280 x 720; main thread per frame above the empty canvas, median of 5 rounds in random order.
+
+| Icons | one graphic | pooled `Image` objects, one loop | object with a coroutine, made and destroyed |
+| --- | --- | --- | --- |
+| 10 | 0.028 / 0.024 ms | 0.042 / 0.047 ms | 0.040 / 0.055 ms |
+| 50 | 0.033 / 0.028 ms | 0.051 / 0.069 ms | 0.080 / 0.11 ms |
+| 200 | 0.098 / 0.060 ms | 0.27 / 0.28 ms | 0.35 / 0.38 ms, 1,899 B per icon (CoreCLR) |
+
+## List with rows of different height
+
+Rule: [variable lists](../knowledge/coding/ugui-variable-lists.md). Chat lines of one to four lines in a view of 400 x 600, scrolled by 45 units per frame; main thread per frame above a scene without a list, mean over the run, median of the rounds.
+
+| List | per frame | garbage per frame (CoreCLR) | first frame |
+| --- | --- | --- | --- |
+| `VariableList`, 1,000 rows | 0.11 / 0.13 ms | 0 B | 1.6 / 2.1 ms |
+| `VariableList`, 10,000 rows | 0.12 / 0.15 ms | 0 B | 2.6 / 2.4 ms |
+| pooled cells under a `VerticalLayoutGroup`, 1,000 rows | 0.30 / 0.41 ms | 410 B | 2.8 / 4.0 ms |
+| 1,000 real rows under a `VerticalLayoutGroup` | 1.9 / 2.8 ms | 0 B | 117 / 175 ms |

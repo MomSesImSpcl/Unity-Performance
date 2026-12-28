@@ -95,7 +95,7 @@ A spring keeps its speed when the target changes or a new push comes, so it can 
 | following without swing | 1 to 2 Hz | 1 | 0 | 0.93 to 0.46 s |
 
 - A push (hit, shot, click) **adds speed** to the spring; it does not restart it. Limit the speed, or ten hits in a row throw it out of the picture.
-- The step must be the exact solution or small fixed substeps. A plain `velocity += force * dt` once per frame changes its swing with the frame rate and grows without end when frames are long: with damping 0.6 from 5.4 Hz at 30 fps and from 2.7 Hz at 15 fps (calculated).
+- The step must be the exact solution ([code](../coding/springs.md)) or small fixed substeps. A plain `velocity += force * dt` once per frame changes its swing with the frame rate and grows without end when frames are long: with damping 0.6 from 5.4 Hz at 30 fps and from 2.7 Hz at 15 fps (calculated).
 - A spring has no fixed end: nothing waits for it. Set the rest value and stop when offset and speed are tiny.
 
 ## Interrupted tweens

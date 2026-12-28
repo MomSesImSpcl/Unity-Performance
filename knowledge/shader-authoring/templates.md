@@ -10,6 +10,8 @@ Unity 6.7 / URP 17.7. The files lie in the folder `templates/shaders/` of **this
 | Sprite: flash, outline, dissolve | [UrpSprite.shader](../../templates/shaders/UrpSprite.shader) + noise | `EffectColor(uv, local, tint)` | `_FlashAmount`, `_Dissolve`; Mesh Type Full Rect |
 | Particle: smoke to glow, soft fade | [UrpParticle.shader](../../templates/shaders/UrpParticle.shader) | `EffectColor(input)` | `_Additive` 0 smoke, 1 glow; `_SoftDistance` needs the [scene depth](../shader-techniques/depth.md) |
 | uGUI Image: button, bar, panel | [UguiEffect.shader](../../templates/shaders/UguiEffect.shader) + noise + `UiEffectSize.cs` | `EffectColor(local, image)` | `_Fill` 0 to 1, `_Radius`, `_BorderWidth` in UI units |
+| 2D character or tree as a card in a 3D scene | [UprightSprite.shader](../../templates/shaders/UprightSprite.shader) + [UprightSprite.cs](../../templates/UprightSprite.cs) | `SpriteColor(uv)`, `CardRightWS()` | quad with the pivot at the feet |
+| Plants in a side view | [PlantStrip.shader](../../templates/shaders/PlantStrip.shader) + [PlantField.cs](../../templates/PlantField.cs), [PlantStrip.cs](../../templates/PlantStrip.cs) | `Frag`, wind in `Vert` | draws without light in both renderers |
 | Whole screen | [UrpFullscreen.shader](../../templates/shaders/UrpFullscreen.shader) | `EffectColor(uv)`, read with `SampleSource(uv)` | Full Screen Pass Renderer Feature, Fetch Color Buffer on |
 
 **Helpers**

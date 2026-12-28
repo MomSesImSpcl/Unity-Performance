@@ -44,7 +44,7 @@ At scale 0.3 the physics steps come only 15 times per real second (0.02 s step).
 
 ## `Time.timeScale`: one owner, never save, set and restore
 
-Two scripts that save and restore break each other: a hit saves 1 and sets 0, the menu opens, saves 0 and sets 0. The hit ends and sets 1: the game runs behind the menu. The menu closes and sets 0: the game is frozen for good.
+Two scripts that save and restore break each other: a hit saves 1 and sets 0, the menu opens, saves 0 and sets 0. The hit ends and sets 1: the game runs behind the menu. The menu closes and sets 0: the game is frozen for good. Code: [one owner of the time scale](../coding/shake-hitstop.md#hit-stop-slow-motion-and-pause-one-owner-of-timetimescale).
 
 - **One component writes `timeScale`** (and `fixedDeltaTime`). Others hand in a request: scale, and a length or "until I release it". Each frame it decides anew: pause menu open: 0; else the lowest scale of all living requests; else the base speed, which is a value too if the game has a speed option.
 - **Unscaled clock for the end of a request**, standing still while the pause menu is open, or slow motion is over when the menu closes. `WaitForSeconds` never returns at scale 0 [engine].

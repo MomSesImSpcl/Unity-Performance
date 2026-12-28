@@ -14,7 +14,7 @@ c = lerp(c, lerp(_Low, _High, smoothstep(0.2, 0.5, _MeterValue)) * lerp(0.8, 1.1
 float tick = abs(frac(x * _Count + 0.5) - 0.5) * _RectSize.x / _Count;  // units to the next tick
 c *= lerp(0.55, 1, saturate(tick / px - 0.5));
 ```
-C#: `if (Time.time > hitTime + 0.4f) delayed = Mathf.MoveTowards(delayed, value, 0.6f * Time.deltaTime);`. When healing, set `_Delayed` first and let the value follow. Damage part pale yellow (1 0.85 0.55), track 0.09 0.10 0.13. The mask is a rounded box; the fill needs no round end of its own. Below 0.25 pulse the fill by `0.8 + 0.2 * sin(t * 9)`.
+C#: `if (Time.time > hitTime + 0.4f) delayed = Mathf.MoveTowards(delayed, value, 0.6f * Time.deltaTime);`. When healing, set `_Delayed` first and let the value follow. Damage part pale yellow (1 0.85 0.55), track 0.09 0.10 0.13. The mask is a rounded box; the fill needs no round end of its own. Below 0.35 pulse the fill by `0.8 + 0.2 * sin(t * 9)`.
 
 **Cooldown over an icon** (clockwise from the top)
 ```hlsl

@@ -22,7 +22,7 @@ Open only when the project uses Netcode for GameObjects. The library-agnostic ru
 
 ### Latency
 
-- NGO uses non-deterministic built-in physics: no true rollback prediction. Use client anticipation: `AnticipatedNetworkVariable<T>` (scalars, colors, health, score) and `AnticipatedNetworkTransform`.
+- NGO has no rollback prediction built in; an own layer can [replay `Rigidbody` ticks](latency-prediction.md#replaying-with-rigidbody-physics). Use client anticipation: `AnticipatedNetworkVariable<T>` (scalars, colors, health, score) and `AnticipatedNetworkTransform`.
 - `StaleDataHandling.Ignore` keeps the anticipated value against server updates older than the last request (stops flicker on fast-changing state); `StaleDataHandling.Reanticipate` treats them as normal updates and replays inputs.
 - Call `Smooth(from, to, duration)` to blend server corrections instead of snapping.
 
