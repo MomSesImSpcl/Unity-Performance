@@ -44,6 +44,14 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - `CheckUpload` stopped the untouched IL2CPP output because of its private folder, and let the CoreCLR output pass.
 - Not tested: other platforms, build profiles, a large game.
 
+**Signed downloads** (2027-01-01, Unity 6000.7.1f1, Windows x64, stripping High, IL2CPP and CoreCLR): [SignedContent.cs](../../../optional/game-protection/templates/SignedContent.cs) in a player against a small web server on the same PC.
+
+- Refused, with the old content still in use: a changed file, a file of 30 MiB in place of a few bytes (stopped while it arrived), a missing file, a changed list, a list signed with a foreign key, a list for testers, a missing list, an older list (also after a restart and in a new installation of a newer game).
+- A cancelled update and one stopped by a disk error went on later and became complete. An LZ4 AssetBundle loads under its hash as file name.
+- Cost, CoreCLR and IL2CPP: checking a list of 301 files 1.7 and 1.3 ms; checking and taking over a file of 40 MiB 287 and 560 ms on a worker. Longest frame during an update with 301 files and 40 MiB: 6.8 and 5.1 ms.
+- Edit Mode tests: every single byte of a list changed, and the list cut at every length: always refused.
+- Not tested: other platforms, a real delivery network, phones.
+
 ## 2. Cost of checking and decrypting a bundle
 
 **Question:** what do a CRC check, a SHA-256 hash, AES decryption and a decrypting stream add to loading an LZ4 AssetBundle?
