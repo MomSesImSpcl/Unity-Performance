@@ -14,7 +14,7 @@ All paths are under [`Packages/com.momsesimspcl.utilities`](Packages/com.momsesi
 | Data types: `SelectableList`, `Optional`, `SerializedTuple`, `ShuffleBag`, `WeightedShuffleBag`, `ObservableDictionary`, `PooledArray`, `InterfaceReference`, … | `Runtime/Data` |
 | Utilities: random helpers on `Unity.Mathematics.Random` (`SharedRandom`, `RandomExtensions`), `MathUtility`, `Easing`, `DebugDraw`, `PlayerLoopHelper`, `PlatformDetector`, logging (`UnityLogger`, `RichTextColor`) | `Runtime/Utilities` |
 | Components: `Letterbox`, `CameraHelper`, `FPS`, `TransformViewer`, `EditorComponent`, `InspectorComment`, … | `Runtime/Components` |
-| Attributes and editor helpers: `[AsEnum]`, `[ChildLabel]`, `[ElementName]`, `[TupleLabels]`, drawers for `Optional`, `SelectableList` and `InterfaceReference`, the editor `ProgressBar`, build-time stripping of `EditorComponent`s | `Runtime/Attributes`, `Editor` |
+| Attributes and editor helpers: `[EditorTooltip]` and `[EditorHeader]` (texts that never get into a build), `[AsEnum]`, `[ChildLabel]`, `[ElementName]`, `[TupleLabels]`, drawers for `Optional`, `SelectableList` and `InterfaceReference`, the editor `ProgressBar`, build-time stripping of `EditorComponent`s | `Runtime/Attributes`, `Editor` |
 
 ## Requirements and installation
 

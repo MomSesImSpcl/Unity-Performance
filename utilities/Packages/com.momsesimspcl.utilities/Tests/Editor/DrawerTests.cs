@@ -1,9 +1,13 @@
 using System;
+using System.Linq;
 using MomSesImSpcl.Utilities.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
+using ProgressBar = MomSesImSpcl.Utilities.Editor.ProgressBar;
 
 namespace MomSesImSpcl.Utilities.Tests
 {
@@ -121,9 +125,82 @@ namespace MomSesImSpcl.Utilities.Tests
             Assert.AreEqual("01:05", ProgressBar.FormatRemaining(TimeSpan.FromSeconds(65)));
             Assert.AreEqual("2:00:05", ProgressBar.FormatRemaining(TimeSpan.FromSeconds(7205)));
         }
+
+        /// <summary>
+        /// <see cref="EditorTooltipAttribute"/> and <see cref="EditorHeaderAttribute"/> show the same as Unity's own in a UI Toolkit Inspector, which skips a header of a derived class without its own drawer.
+        /// </summary>
+        [Test]
+        public void EditorOnlyAttributes_LookLikeUnitys()
+        {
+            var _holder = ScriptableObject.CreateInstance<HeaderHolder>();
+            var _window = ScriptableObject.CreateInstance<EditorWindow>(); // A property field stays empty until it is in a window.
+
+            try
+            {
+                _window.Show();
+                using var _serializedObject = new SerializedObject(_holder);
+
+                foreach (var (_unity, _own) in new[] { (nameof(HeaderHolder.unityLine), nameof(HeaderHolder.ownLine)), (nameof(HeaderHolder.unityLines), nameof(HeaderHolder.ownLines)), (nameof(HeaderHolder.unityArray), nameof(HeaderHolder.ownArray)) })
+                {
+                    var _expected = _serializedObject.FindProperty(_unity);
+                    var _actual = _serializedObject.FindProperty(_own);
+
+                    Assert.AreEqual("The tooltip", _actual.tooltip, _own);
+                    Assert.AreEqual(_expected.tooltip, _actual.tooltip, _own);
+                    Assert.AreEqual(GetHeader(_window, _expected), GetHeader(_window, _actual), _own);
+                    Assert.IsNotNull(GetHeader(_window, _actual), _own);
+                }
+            }
+            finally
+            {
+                _window.Close();
+                Object.DestroyImmediate(_holder);
+            }
+
+            return;
+
+            static string GetHeader(EditorWindow _Window, SerializedProperty _Property)
+            {
+                var _field = new PropertyField();
+                _Window.rootVisualElement.Add(_field);
+                _field.BindProperty(_Property);
+                return _field.Query<Label>(className: "unity-header-drawer__label").ToList().Select(_Label => _Label.text).SingleOrDefault();
+            }
+        }
         #endregion
 
         #region Types
+        /// <summary>
+        /// The same headers and tooltips from Unity and from this package.
+        /// </summary>
+        private sealed class HeaderHolder : ScriptableObject
+        {
+            /// <summary>
+            /// Unity's attributes on one line.
+            /// </summary>
+            [Header("One line"), Tooltip("The tooltip")] public int unityLine;
+            /// <summary>
+            /// The package's attributes on one line, next to another attribute with a drawer.
+            /// </summary>
+            [EditorHeader("One line"), EditorTooltip("The tooltip"), UnityEngine.Range(0, 10)] public int ownLine;
+            /// <summary>
+            /// Unity's header with a line break.
+            /// </summary>
+            [Header("Two\nlines"), Tooltip("The tooltip")] public int unityLines;
+            /// <summary>
+            /// The package's header with a line break.
+            /// </summary>
+            [EditorHeader("Two\nlines"), EditorTooltip("The tooltip")] public int ownLines;
+            /// <summary>
+            /// Unity's header above an array.
+            /// </summary>
+            [Header("Array"), Tooltip("The tooltip")] public int[] unityArray = { 1, 2 };
+            /// <summary>
+            /// The package's header above an array.
+            /// </summary>
+            [EditorHeader("Array"), EditorTooltip("The tooltip")] public int[] ownArray = { 1, 2 };
+        }
+
         /// <summary>
         /// A flags enum.
         /// </summary>
