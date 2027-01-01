@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Fifty-fifth follow-up: tester number for playtests
+
+3.8.0. Nothing to do for you: the code runs only in a project that copies it.
+
+- New template `optional/game-protection/templates/TesterMark.cs` with its assembly definition and tests: shows the number of a tester over the
+  picture of a playtest build and writes it into the log and the crash report. Release builds do not contain it.
+- The switch `testerMarks` and the page on leak tracing name it.
+
 ## Fifty-fourth follow-up: signed downloads
 
 3.7.0. Nothing to do for you: the code runs only in a project that copies it.

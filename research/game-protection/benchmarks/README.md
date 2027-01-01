@@ -52,6 +52,14 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - Edit Mode tests: every single byte of a list changed, and the list cut at every length: always refused.
 - Not tested: other platforms, a real delivery network, phones.
 
+**Tester number** (2027-01-01, Unity 6000.7.1f1, Windows x64, Built-in Render Pipeline, 1280x720, stripping High, IL2CPP and CoreCLR): [TesterMark.cs](../../../optional/game-protection/templates/TesterMark.cs) in playtest and release builds of the same small game.
+
+- The finished files of the release builds contain none of its names and texts, those of the playtest builds do. The folder that Unity marks as not to ship was left out.
+- The number of the account and the number of the file appear in the picture and in `Player.log`. After a forced crash, the log in the crash folder contains it.
+- Readable by eye in the middle quarter of a screenshot, scaled to 854x480 and saved as JPEG with quality 20.
+- Cost: no garbage, and no difference in frame time above the noise (0.344 ms with and without on IL2CPP, 0.352 and 0.350 ms on CoreCLR). A first version that drew each number as text made 1.3 to 1.6 KB of garbage per frame and took 0.12 ms: IMGUI makes 40 bytes for each text it draws.
+- Not tested: URP and HDRP, HDR output, other platforms, a video filmed from the screen, the upload of a crash report to Unity.
+
 ## 2. Cost of checking and decrypting a bundle
 
 **Question:** what do a CRC check, a SHA-256 hash, AES decryption and a decrypting stream add to loading an LZ4 AssetBundle?

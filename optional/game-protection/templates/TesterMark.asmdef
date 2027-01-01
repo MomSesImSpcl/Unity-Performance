@@ -1,0 +1,4 @@
+{
+    "name": "TesterMark",
+    "defineConstraints": ["PLAYTEST || UNITY_EDITOR"]
+}

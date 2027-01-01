@@ -19,9 +19,14 @@ A mark does not stop a leak. It can tell you which copy leaked. It is worth it w
 
 **Default for a private test:** a visible number per account, drawn by the game after sign-in, plus the same number in logs. Add builds per recipient only for press and partners, and small differences only for the most secret material.
 
+**Ready code:** [TesterMark.cs](templates/TesterMark.cs) with its [assembly](templates/TesterMark.asmdef). It repeats the number over the whole picture and moves it slowly, so that half of a picture still contains a whole number. It writes it into the log and hands it to Unity's crash reporting. Without a valid number it shows `NO NUMBER`.
+
+- **Testers sign in:** one build for all, the server sends the number.
+- **A copy per person, on desktop:** build once, then put a file with the number into each finished copy. This saves the build per person. The recipient can delete or change the file; then the picture shows `NO NUMBER` or a number that is not in your list. Where that is not enough, compile the number into a build per person.
+
 ## Keep the list
 
-- A number, not a name, in the picture. The list that connects numbers and people is kept apart, with access for two or three people.
+- A number, not a name, in the picture. Draw it at random with 6 digits: with numbers that count up, a tester can take the one of somebody else. The list that connects numbers and people is kept apart, with access for two or three people.
 - Write for each copy: number, recipient, date, build, file hash, channel, end date.
 - **Before you accuse anybody:** a mark shows which copy was the source, not who passed it on. Accounts get stolen, screens get filmed by others, marks can be copied onto other pictures. A person compares, asks and decides. No automatic punishment.
 

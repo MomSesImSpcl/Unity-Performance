@@ -197,6 +197,8 @@ Changing start-up, saves, performance-critical code or the release step: the pro
 
 Working on a playtest or press build: it shows a visible number per account or recipient, also in logs and crash reports, and no name. The overlay sits in an assembly with a define constraint (`<symbol> || UNITY_EDITOR`), so that release builds do not contain it.
 
+- Set up: copy [TesterMark.cs](templates/TesterMark.cs) and [TesterMark.asmdef](templates/TesterMark.asmdef) into a folder of their own, the tests ([TesterMarkTests.cs](templates/TesterMarkTests.cs)) into an `Editor` folder, and set the symbol `PLAYTEST` only for playtest builds. After sign-in call `TesterMark.Show(number)` inside `#if PLAYTEST || UNITY_EDITOR`, or put `tester-number.txt` into each finished copy, never into the project.
+- Numbers are digits only and random, so nobody can guess another one. With `cleanRelease` on, add `word TesterMark` to `ProjectSettings/ReleaseCheck.txt`: a release that contains it is reported.
 - The list of numbers and people stays outside the project.
 - Testers must be told before they start; write the notice as a draft and let the user publish it.
 - Details: [leak tracing](leak-tracing.md).
