@@ -105,6 +105,7 @@ Writing code that downloads protected content: the project's backend checks the 
 
 Writing code that loads content from your own server: check a signed manifest first (public key in the game, version number that is never lower than the last accepted one), then each file against its hash, once after the download and not at each load.
 
+- Set up: copy [SignedContent.cs](templates/SignedContent.cs) into the game, [SignContent.cs](templates/SignContent.cs) and [SignedContentTests.cs](templates/SignedContentTests.cs) into an `Editor` folder. `SignContent` creates the keys and the files for the server, `SignedContent.UpdateAsync` fetches, checks and switches to a new version only when it is complete.
 - The private key never enters the repository or the client. Use `RSA.VerifyData`, no own scheme; `ECDsa.Create()` and `ImportRSAPublicKey` compile but throw on Mono and IL2CPP.
 - Bundles too: download the file yourself (`DownloadHandlerFile`), check its SHA-256, then `LoadFromFile`. For bundles that Unity downloads and caches itself only a CRC is possible: pass it, it finds damage, but say that it does not stop a change on purpose. General rules: `knowledge/coding/outside-data.md`.
 - Not for files a store delivers, and not for the mod folder.

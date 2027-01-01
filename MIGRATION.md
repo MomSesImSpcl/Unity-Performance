@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Fifty-fourth follow-up: signed downloads
+
+3.7.0. Nothing to do for you: the code runs only in a project that copies it.
+
+- New templates `optional/game-protection/templates/SignedContent.cs` and `SignContent.cs` with tests, for games that load content from their own
+  server. A new version counts only if its list is signed, not older than the last one, and every file fits its hash.
+- The switch `signedManifest` and the page on content delivery name them.
+
 ## Fifty-third follow-up: a guard for requests from players
 
 3.6.0. Nothing to do for you: the guard runs only in a project that copies it.
