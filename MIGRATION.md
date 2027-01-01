@@ -1,5 +1,13 @@
 # Skill structure migration
 
+## Fifty-second follow-up: a check for release builds
+
+3.5.0. Nothing to do for you: the check runs only in a project that copies it.
+
+- New template `optional/game-protection/templates/ReleaseCheck.cs` with tests. It stops a release build with debug files, unsuitable settings,
+  editor-only tools or the default keys of Obfuz, reports telling names, and keeps a list of what each public version showed.
+- The switch `cleanRelease` names it, and the pages on build contents, code in a build and obfuscation point to it.
+
 ## Fifty-first follow-up: overlays and the code check
 
 3.4.1. Nothing to do for you. Corrected in `knowledge/coding/cheat-detection.md`: four common overlays and recording tools load DLLs into a

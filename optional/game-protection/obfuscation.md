@@ -114,6 +114,10 @@ Leave these assemblies out if you can, and move the formulas into the plain core
 
 Both tools worked together in one IL2CPP build (T, small game without Entities): one with all steps on the core assembly, the other with new names for the rest. The order matters, because the second tool has to see the new names of the first. Not tested: whether Burst still uses its compiled code for renamed methods (if not, they only run slower, without an error), frame time, CoreCLR, Entities.
 
+### Obfuz: set your own keys
+
+Obfuz ships with default keys, and everybody can read them in its source. Before the first release set the static key, the dynamic key and the key of the encryption VM to your own values and create the key files again. [ReleaseCheck.cs](templates/ReleaseCheck.cs) stops a release build that still uses one of the defaults.
+
 ### Obfuz on CoreCLR
 
 - With its default settings it stops, and the build still reports success: [check that the tool did something](#test-the-obfuscated-build).

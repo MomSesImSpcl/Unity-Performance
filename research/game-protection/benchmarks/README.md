@@ -35,6 +35,15 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - With CoreCLR the assemblies are in the folder `Managed` next to the program, not below `..._Data`.
 - `BuildReport.packedAssets` was empty in builds that could reuse the content of the build before. A check that reads it must treat an empty list as "not checked" and ask for a clean build. [BuildContentCheck.cs](../../../optional/game-protection/templates/BuildContentCheck.cs) does: it stopped the build for unlisted assets, it stopped it for an empty list, and a clean build with everything on the list succeeded.
 
+**Release check** (2027-01-01, Unity 6000.7.1f1, Windows x64, small test game): [ReleaseCheck.cs](../../../optional/game-protection/templates/ReleaseCheck.cs) in 20 builds.
+
+- Stopped before the build started: Mono, CoreCLR, stripping *Minimal* and *Disabled*, source lines in IL2CPP, full stack traces for normal logs, default keys of Obfuz 4.0.0, a typing error in the rules, an editor-only script, and a dedicated server on Mono while the game itself used IL2CPP.
+- Stopped after the build, on IL2CPP and CoreCLR: an editor-only asset, copied PDB files. On CoreCLR also a cached build whose report lists no assets.
+- Passed: a clean release on IL2CPP and on CoreCLR with `allow managed`, and a Development Build, which is not checked.
+- The search found a log text in `global-metadata.dat` (IL2CPP) and in the game's assembly (CoreCLR). The name of an unused static class was in `globalgamemanagers.assets` on both, at stripping level High.
+- `CheckUpload` stopped the untouched IL2CPP output because of its private folder, and let the CoreCLR output pass.
+- Not tested: other platforms, build profiles, a large game.
+
 ## 2. Cost of checking and decrypting a bundle
 
 **Question:** what do a CRC check, a SHA-256 hash, AES decryption and a decrypting stream add to loading an LZ4 AssetBundle?

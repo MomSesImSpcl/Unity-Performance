@@ -47,6 +47,9 @@ Writing logs, or changing player settings, build scripts or packaging: release b
 
 - IL2CPP *Stacktrace Information*: *Method Name*. Development Build, Script Debugging, Deep Profiling and *Copy PDB files*: off.
 - Keep crash reports readable: upload the symbols from the build job with the crash service the project already has.
+- Set up: copy [ReleaseCheck.cs](templates/ReleaseCheck.cs) (tests: [ReleaseCheckTests.cs](templates/ReleaseCheckTests.cs)) into an `Editor` folder. It stops a release build with debug files, source lines in IL2CPP, full stack traces for normal logs, Mono or CoreCLR, a stripping level below Medium, or a key that Obfuz ships with. Exceptions, editor-only tools and telling names stand in `ProjectSettings/ReleaseCheck.txt`, described in the file. A game with C# mods writes `allow managed`.
+- A Development Build passes unchecked, and IL2CPP always puts its private folder next to the build. So let the upload job call `ReleaseCheck.CheckUpload(folder)` with the files that it uploads.
+- Direct `Debug.Log` calls do not stop the build: `Library/ReleaseReport.txt` lists them.
 - Keep the project's logger; add the condition there. Errors that support needs may stay, without secrets or unreleased names.
 - Details: [code in a build](code-exposure.md).
 
