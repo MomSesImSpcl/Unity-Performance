@@ -63,7 +63,7 @@ The pages above link to these. Open one directly when the code is only about its
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)
 - running dedicated servers: containers, secrets, deployment: [server-hosting](server-hosting.md)
-- cheat detection, anti-cheat products, bans; only when asked for: [cheat-detection](cheat-detection.md)
+- cheat detection, anti-cheat products, checks against memory editors, speed hacks, wall hacks and edited saves; only when asked for: [cheat-detection](cheat-detection.md)
 - service locators, services per scene, match or player, start-up order of systems: [service-locator](service-locator.md)
 - behavior tree nodes, sequences, parallel, repeat, a tree as data: [behavior-trees](behavior-trees.md)
 - AI for some hundred agents or more, a time budget, lockstep, Burst or ECS: [ai-scheduling](ai-scheduling.md)

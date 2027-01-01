@@ -95,7 +95,7 @@ public struct RateLimit
 ## A request that is refused
 
 - Leave the state as it was and send the true state back if the client has already shown something else.
-- **A refused request is no proof of cheating**: latency, lost packets and bugs cause most of them. Count them per player and kind, do not kick or ban on them ([detection](cheat-detection.md)).
+- **A refused request is no proof of cheating**: latency, lost packets and bugs cause most of them. Count them per player and kind; only the rate over time says something ([detection](cheat-detection.md)).
 - No log line with a built string per refused message: a client could fill the disk and cost more than the request. Count, and log the sum.
 
 ## Tests
