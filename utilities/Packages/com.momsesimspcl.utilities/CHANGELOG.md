@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.0](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.0.1...utilities-v5.1.0) (2027-01-01)
+
+
+### Features
+
+* add EditorTooltip and EditorHeader, whose texts never reach a build ([#135](https://github.com/MomSesImSpcl/Unity-Handbook/issues/135)) ([d3bb30b](https://github.com/MomSesImSpcl/Unity-Handbook/commit/d3bb30bea3c8941ebd9c8c058163ff34416667f9))
+
 ## [5.0.1] - 2026-12-08
 
 ### Fixed
