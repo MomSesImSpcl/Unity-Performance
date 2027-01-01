@@ -56,7 +56,7 @@ Against memory editors, speed tools, wall hacks, edited saves and a changed cloc
 | speed check (game time against a second clock) | double speed in 2 to 3 s, 5 to 10 % faster in 5 to 6 s | somebody who changes the check | strong, if every pause and slow motion of the game goes through it |
 | wall check (does a wall still hide what is behind it) | see-through walls, mostly in 2 to 3 s | a program that only reads positions | strong |
 | watching the memory for searches | a tool that searches all of it | a tool that knows its addresses | weak: crash dumps and debuggers read it too |
-| code check (game or engine code changed, foreign DLL) | changed methods and loaded DLLs, in about 2 s | a method that is only called, a cheat in the kernel | changed game code: strong. DLLs and engine code: weak, overlays and recording tools do that too |
+| code check (game or engine code changed, foreign DLL) | changed methods and loaded DLLs, in about 2 s | a method that is only called, a cheat in the kernel | changed game code: strong. foreign DLLs: weak, the Steam overlay and OBS load some too. Changed engine code: better, the overlays of NVIDIA, Discord and Steam and OBS changed none (Direct3D 12), other tools may |
 | clock of a server for daily rewards | a changed date | nothing without a server: a date set forward cannot be noticed offline | no answer is no cheating |
 | hash of the game files, compared on a server | one changed byte | a cheat that sends the right hash, changes in memory | mods and overlays add files |
 

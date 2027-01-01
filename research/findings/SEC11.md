@@ -14,4 +14,5 @@
 6. Code check: changed game code (IL2CPP) after about 2 s, changed code of the engine on IL2CPP, CoreCLR and Mono after 1 to 2 s. Neither speed tool changed the engine's code, so this does not replace the speed check.
 7. Known tools with the final versions, five attacks three times each: 15 of 15 noticed on IL2CPP and on CoreCLR, money and save unchanged, double speed reached.
 8. Normal play on each of both players: 4 x 30 minutes, and 4 x 20 minutes with pauses, slow motion and stutters: no report.
-9. Nothing inside the game noticed: foreign code that calls the game's own method (only its DLL showed), positions read from outside, an old save, a date set forward without a server, a faked right file hash.
+9. Overlays of NVIDIA, Discord and Steam and OBS Game Capture, IL2CPP and CoreCLR, Direct3D 12, runs of seconds to minutes: no report, no changed code in game or engine. Steam and OBS load a DLL into the game, which shows as a weak sign. Direct3D 11, Vulkan and other tools not tested.
+10. Nothing inside the game noticed: foreign code that calls the game's own method (only its DLL showed), positions read from outside, an old save, a date set forward without a server, a faked right file hash.
