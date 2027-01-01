@@ -21,3 +21,10 @@ A first series was thrown away: without the warm-up the CoreCLR samples of the r
 ### SEC9-F03: Costs of the other checks on the pages
 - Claim, ns per call, CoreCLR and IL2CPP: `RateLimit.Allow` 3.4 and 3.5; range test of an enum 2.3 and 2.4; `Enum.IsDefined(typeof(T), int)` 15 and 367, both with garbage collections; `RandomNumberGenerator.GetInt32(52)` 105 and 112; `UnityEngine.Random.Range(0, 52)` 13 and 6.3.
 - Evidence: E5. The console value of SEC5-F03 (376 ns on CoreCLR) came from a single short run and is replaced by this one for players.
+
+### SEC9-F04: The request guard costs 1 to 4 ns more than the limit alone
+- Retrieved: 2027-01-01, own measurement with [`templates/RequestGuard.cs`](../../templates/RequestGuard.cs)
+- Claim, ns per call, CoreCLR and IL2CPP: new number 6.3 to 7.1 and 9.7 to 9.9; repeated number 6.7 to 7.4 and 10.0 to 10.1; the limit alone in the same loop 5.0 to 5.3 and 6.3 to 6.4. No allocation, 32 bytes per player and kind of request.
+- Claim: 400,000 hostile numbers per player build (repeated, late, far ahead) got the same verdict as from a full memory of all numbers. Of 100,000 requests in 10 seconds with a limit of 2 per second and a burst of 5, 24 came through.
+- Conditions: Unity 6000.7.1f1, Windows x64 release players, IL2CPP Release, 800 guards in an array, median of 20 rounds, two starts per player. Not tested: a real network library, other platforms.
+- Evidence: E5
