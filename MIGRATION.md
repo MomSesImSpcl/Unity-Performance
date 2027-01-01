@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Fifty-seventh follow-up: tooltips and headers that stay in the Editor
+
+3.9.1. Nothing to do for you: only advice changed.
+
+- `optional/game-protection/obfuscation.md` recommends `[EditorTooltip]` and `[EditorHeader]` from the Utilities package for protected games: same look in
+  the Inspector, no text in the build. Everywhere else `[Tooltip]` and `[Header]` stay the rule.
+
 ## Fifty-sixth follow-up: servers that players host
 
 3.9.0. Nothing to do for you: only advice changed.

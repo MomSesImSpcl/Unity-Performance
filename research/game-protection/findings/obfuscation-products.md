@@ -225,17 +225,18 @@ O-F24 to O-F38 are own tests of 2026-12-27 and 2026-12-28: Unity 6000.7.1f1, Win
 
 ### O-F36: Texts of inspector attributes depend on the stripping level
 - Claim: Searched for the texts that stand in the source of Unity's own packages in the build. IL2CPP with stripping High: 1 of 92 `[Tooltip]` texts (a single common word that also stands elsewhere) and 0 of 17 `[AddComponentMenu]` texts; the classes `TooltipAttribute`, `HeaderAttribute`, `RangeAttribute` and `AddComponentMenu` are gone, already in the assemblies that the linker hands to IL2CPP. The text of a `[ContextMenu]` is still there. CoreCLR: 88 of 92 tooltips with Minimal and Low, 77 with Medium.
-- Conditions: Not tested: CoreCLR with High, IL2CPP below High. The missing tooltips on CoreCLR can belong to code that was not compiled or was stripped.
+- Conditions: CoreCLR with High and IL2CPP with Minimal are in O-F37. The missing tooltips on CoreCLR can belong to code that was not compiled or was stripped.
 - Source: own test, text search
 - Evidence: E5
 - Use: No secrets in these texts.
 
 ### O-F37: Inspector texts can be kept out of the Player
 - Claim: `#if UNITY_EDITOR` around the attribute line, and an own class with `[Conditional("UNITY_EDITOR")]` that derives from `TooltipAttribute` or `HeaderAttribute`: in the assembly compiled for a CoreCLR Player none of the texts is left, and the class has the same serialized fields as without attributes. The same class with normal attributes holds all three texts (tooltip, header, context menu). In the Inspector the derived tooltip shows; the derived header is not drawn, because its drawer does not apply to derived classes.
-- Conditions: Compiled for the Player and compared, not run in a Player. IL2CPP gets its input from the same compile step; not looked at there.
+- Claim, run in Players (2027-01-01): `EditorTooltip` and `EditorHeader` of the Utilities package next to Unity's attributes on the same fields, in five builds: IL2CPP with High, Minimal and High as a Development Build, CoreCLR with High and Minimal. None of the own texts is in any build. Unity's texts are in three: IL2CPP Minimal, CoreCLR High and CoreCLR Minimal. In all five every value of a scene, a prefab and an asset loaded: number, private field, list of a serializable class, `[SerializeReference]`, asset reference, property with a serialized backing field. With its own drawer the header has the same height and place as Unity's in IMGUI and UI Toolkit.
+- Conditions: Unity 6000.7.1f1, Windows x64, small test project, text search. No Inspector extension installed. `[ContextMenu]` was not part of the run in Players.
 - Source: own test
-- Evidence: E4
-- Use: For CoreCLR, stripping below High, and `[ContextMenu]` everywhere.
+- Evidence: E5
+- Use: For CoreCLR and for IL2CPP below High; `[ContextMenu]` needs `#if` everywhere.
 
 ### O-F38: A strong AI agent got through every protection in minutes
 - Claim: Twelve isolated runs, two per protection, on a small own game. Each had to rebuild a price formula so that a program prints the exact total, and to decrypt an art bundle; both results were checked by program and by SHA-256. All twelve reached both goals. Output tokens and list price per run: no protection 7,769 and 6,734 (0.79 and 0.96 dollars); Obfuscar with a hidden key 8,335 and 8,095 (1.18 and 0.92); Obfuz with all steps on the core 14,526 and 15,485 (1.50 and 1.56); the same build with our pages and template code in the attacker's hands 15,712 and 12,568 (1.36 and 1.65); the same with key code written differently 18,803 and 20,670 (1.88 and 1.92); both tools together 21,615 and 18,901 (2.47 and 1.86). Time 2.2 to 8.1 minutes; the connection stalled in two runs, so tokens compare better.
