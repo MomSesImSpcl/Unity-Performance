@@ -39,7 +39,7 @@ Signing is about trust, not about copying. It costs little and has no effect on 
 ## Never make players pay for it
 
 - A check that fails must not destroy anything: no deleted saves, no silent sabotage, no changes to other programs, security software or the system. Say what is wrong and how to fix it.
-- **React in steps**: allow, limit online features, ask to reinstall. Never a ban from one signal.
+- One signal proves nothing. What follows from it is decided by the owner of the game.
 - **Outage:** when your service or the platform's does not answer, let owners play. Fix a grace period for offline use before release.
 - Collect only what the decision needs. Device data is personal data in the EU.
 - Write and test the version without the check before the first release. You need it for the end of service, for a broken provider and for archives.

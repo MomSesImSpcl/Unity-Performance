@@ -81,5 +81,5 @@ For the online version of each type. Without other players, trading or a shared 
 ## Open only if
 
 - you look for the netcode library itself: [choosing netcode](../guides/netcode-choice.md)
-- somebody asks for anti-cheat software, protected values in memory, cheat detection or bans: [detection](cheat-detection.md)
+- somebody asks for anti-cheat software, protected values in memory, cheat detection: [detection](cheat-detection.md)
 - a backend, login or admin tools are part of it: [accounts and web API](accounts-api.md), [running servers](server-hosting.md)

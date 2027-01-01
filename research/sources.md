@@ -2320,6 +2320,7 @@ One row per findings file; the address of each statement stands at the finding.
 | SEC8 | Fog of war, lag compensation, platform checks, anti-cheat products | https://technology.riotgames.com/news/demolishing-wallhacks-valorants-fog-war<br>https://partner.steamgames.com/doc/features/anticheat<br>https://developer.android.com/google/play/integrity/overview<br>https://www.gabrielgambetta.com/lag-compensation.html<br>https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity<br>https://onlineservices.epicgames.com/news/epic-online-services-launches-anti-cheat-support-for-linux-mac-and-steam-deck<br>https://phoronix.com/news/Easy-Anti-Cheat-Better-Linux<br>https://onlineservices.epicgames.com/llms.txt<br>https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 10 findings. Vendor claims marked; Epic's anti-cheat page not readable without JavaScript |
 | SEC9 | Own measurement: checked reader, request limit, random numbers, hit tests | none, own benchmark | done | 3 findings. CoreCLR and IL2CPP players on Windows; Mono not measured |
 | SEC10 | Own test: a paid toolkit inside the game (name left out on purpose) and Easy Anti-Cheat with the EOS plugin 6.3.2 in Unity 6000.7 | own test; https://github.com/EOS-Contrib/eos_plugin_for_unity | done | 18 findings. Windows only; Android, iOS and WebGL not tested |
+| SEC11 | Own test: cheats against a Unity game, and own checks against them, also with Entities and Netcode for Entities | own test | done | 9 findings. Windows only; code not published |
 
 
 ## Systems

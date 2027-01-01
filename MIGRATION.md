@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Fiftieth follow-up: cheat detection without advice on penalties
+
+3.4.0. Nothing to do for you: no page moved and no setting changed.
+
+- `knowledge/coding/cheat-detection.md` is only about noticing. The section on penalties, bans and appeals is gone: what a game does
+  with a report is decided by its owner.
+- New there: kinds of checks inside the game, what each one notices and misses, and how sure a report is. Tested on Windows x64 only.
+- The templates for encrypted bundles of 3.3.0 are gone. Copies in your project keep working; change them for your game.
+
 ## Forty-ninth follow-up: obfuscation and encrypted assets, measured
 
 3.3.0. Nothing to do for you: no page moved and no setting changed. Everything here is in the opt-in module `optional/game-protection/`,
