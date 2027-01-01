@@ -46,6 +46,7 @@ Reliable delivery means that a message arrives once per connection. It does not 
 
 - **State answers most of it**: `taken`, "door is open", "already voted". Prefer requests that name the wanted state (`SetOpen(true)`) to toggles.
 - **Where a repeat would give or cost something again** (buy, craft, open a pack, claim): the client creates an id per click and sends it with every repeat; the server keeps the ids it has carried out with parameters and result. A repeat gets the stored result, the same id with other parameters is refused. In memory for a match, in the same database transaction for lasting items ([transactions](transactions.md#the-same-request-again)).
+- **Where a repeat must do nothing and the match keeps the state** (ability, purchase within a round, vote): the client counts its requests of one kind and sends the number, a repeat keeps its number. [`templates/RequestGuard.cs`](../../templates/RequestGuard.cs) lets each number through once, refuses those 64 or more behind the newest, and holds the limit per player as well. It remembers no result: answer a repeat with the current state. A new connection gets a new guard.
 - **Sequence numbers** for inputs and for state where only the newest counts: ignore everything not newer, compared as `(int)(a - b) > 0` for `uint` and `(short)(a - b) > 0` for `ushort`, so that wrap-around works.
 - **Reconnect**: the account keeps its state, the connection does not. End the old connection of the account before the new one gets rights, look the player up by connection for every request, and store no permission in the client's message.
 - **Disconnect in the middle** of a trade or craft: the server finishes or undoes it by itself.
@@ -63,7 +64,7 @@ Everything that reaches a client can be read there, whether the UI shows it or n
 
 ## Limits per player
 
-One small struct per player and kind of request: no allocation, no timer, no dictionary per message. **Keep it in a plain field or an array element.** In a property, a `readonly` field or a `List<T>` the call changes a copy, compiles, and limits nothing.
+One small struct per player and kind of request: no allocation, no timer, no dictionary per message. **Keep it in a plain field or an array element.** In a property, a `readonly` field or a `List<T>` the call changes a copy, compiles, and limits nothing. Requests with a number use `RequestGuard` instead, whose file already contains this struct.
 
 ```csharp
 public struct RateLimit

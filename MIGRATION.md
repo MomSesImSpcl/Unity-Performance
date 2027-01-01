@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Fifty-third follow-up: a guard for requests from players
+
+3.6.0. Nothing to do for you: the guard runs only in a project that copies it.
+
+- New template `templates/RequestGuard.cs` with tests, for the server of a multiplayer game. It limits requests per player and lets each
+  numbered request through once. `knowledge/coding/player-requests.md` says when to use it and when a request id in the database is needed.
+
 ## Fifty-second follow-up: a check for release builds
 
 3.5.0. Nothing to do for you: the check runs only in a project that copies it.
