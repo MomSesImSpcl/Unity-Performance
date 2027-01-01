@@ -56,6 +56,8 @@ Do this with your own build, on the files you upload:
 
 Any hit goes back to the table above. What stays: the names and logic of the features you ship.
 
+[ReleaseCheck.cs](templates/ReleaseCheck.cs) does most of it: it stops a release build with wrong settings or debug files, and `ReleaseCheck.CheckUpload(folder)` checks the files you upload. Set up: switch `cleanRelease` in [switches](switches.md).
+
 **Check:** the three steps run on the build machine and stop the upload on a hit.
 **Undo:** each row is one build setting or one packaging step. Going back to Mono needs a full test, as does going to IL2CPP.
 

@@ -32,6 +32,12 @@ Settings and folder rules fail silently. Compare the finished build with an appr
 
 [BuildContentCheck.cs](templates/BuildContentCheck.cs) does step 1 and 2 for a Player build. Copy it into an `Editor` folder only when the user approved that measure. The files of a failed build stay on disk, so the upload step must depend on the result of the build.
 
+### Tools stay in the Editor, and know what is already public
+
+- **Generators, balancing tools and source tables** lie in an `Editor` folder or an Editor assembly. The game gets only the finished values. In `ProjectSettings/ReleaseCheck.txt` a line such as `editor-only Assets/Balancing/*` lets [ReleaseCheck.cs](templates/ReleaseCheck.cs) stop a release build that contains one of them, script or asset.
+- **Telling names:** a line such as `word Falcon` does the search of step 3. It reports a hit and renames nothing. Each spelling needs its own line.
+- **List of public versions:** what one public build showed stays known, also after an update. Protection therefore starts with the first public build, demo and playtest included. After publishing, *Tools > Release Check > Last Build Was Published* adds the version, its telling names and the assets that no earlier version had to `ProjectSettings/PublicVersions.txt`. Keep this file private.
+
 Content that is built apart from the Player needs its own compare:
 
 - **Own AssetBundles:** `BuildReport.GetLatestReport()` right after `BuildPipeline.BuildAssetBundles`, then `packedAssets`.
