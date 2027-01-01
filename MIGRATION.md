@@ -1,5 +1,10 @@
 # Skill structure migration
 
+## Fifty-first follow-up: overlays and the code check
+
+3.4.1. Nothing to do for you. Corrected in `knowledge/coding/cheat-detection.md`: four common overlays and recording tools load DLLs into a
+game, but did not change the code of the engine.
+
 ## Fiftieth follow-up: cheat detection without advice on penalties
 
 3.4.0. Nothing to do for you: no page moved and no setting changed.
