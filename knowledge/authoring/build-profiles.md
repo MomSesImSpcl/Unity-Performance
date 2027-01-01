@@ -16,6 +16,7 @@ Open when: setting up build configurations (debug, test, release, demo), per-bui
 
 - Client: a profile on the desktop/mobile platform with menus, UI and all gameplay scenes.
 - Server: a profile on the **Dedicated Server** platform (Windows/Linux/macOS Server, installed as a module per OS). It builds headless and defines `UNITY_SERVER`.
+- A Linux server built with Unity 6000.7.1f1 needs glibc 2.34 or newer (Debian 12, Ubuntu 22.04). On Debian 11 it stops at start with `GLIBC_2.34 not found`. Ask the hoster, or tell players who host.
 - Override the server's scene list with server scenes only, and guard client-only code with `#if !UNITY_SERVER` (audio, UI, VFX, input) so it isn't compiled in.
 - Server builds drop audio, lighting threads, render/UI/input/audio PlayerLoop callbacks and GPU-only texture/mesh data (Read/Write off); **Enable Dedicated Server Optimizations** also drops shaders and fonts. Addressables and subscenes keep GPU data. A normal player in `-batchmode -nographics` strips nothing.
 - Topology and role selection: [Authority and topology](../networking/authority-topology.md), [network testing](../networking/testing-debugging.md).

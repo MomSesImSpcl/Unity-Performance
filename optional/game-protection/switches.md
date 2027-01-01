@@ -139,12 +139,12 @@ Preparing content that must be on disk before its release date: ship it encrypte
 
 ### serverLogic
 
-Writing rules, formulas or data that are worth hiding in an online game with servers of its own: they run on the server, and the client gets only the result it may show now. Plain server classes sit in an assembly with the define constraint `UNITY_SERVER || UNITY_EDITOR`, so that they are not in the client build but work in the Editor. Not in a game that players host themselves: its client needs this code.
+Writing rules, formulas or data that are worth hiding in an online game with servers of its own: they run on the server, and the client gets only the result it may show now. Plain server classes sit in an assembly with the define constraint `UNITY_SERVER || UNITY_EDITOR`, so that they are not in the client build but work in the Editor. If players host the game with a separate server program, that program is public: no studio keys, admin addresses or unreleased content in it, and the same protection as the client.
 
 - `NetworkBehaviour`s, network prefabs and the declarations of remote calls stay in the shared assembly, the same on both sides. They reach the server class through an interface that the server assembly registers, or inside `#if UNITY_SERVER || UNITY_EDITOR`.
 - Movement, camera, input and combat feel stay on the device.
 - An offline game gets no server for protection alone. Say so instead of adding one.
-- Conflicts: offline play, and games that players host themselves, whose client needs the server code. Checks against cheating are a different subject: `knowledge/coding/player-requests.md`.
+- Conflicts: offline play, and hosting from the menu of the game, because the client then needs the server code. Rules for both ways of hosting: [when players host the server](server-side.md#when-players-host-the-server). Checks against cheating are a different subject: `knowledge/coding/player-requests.md`.
 - Details: [server side](server-side.md).
 
 ## ownership

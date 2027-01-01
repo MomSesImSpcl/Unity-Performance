@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Fifty-sixth follow-up: servers that players host
+
+3.9.0. Nothing to do for you: only advice changed.
+
+- `optional/game-protection/server-side.md` has a new section for games whose server program is in the hands of players: what must not be in it, how to
+  protect it like the client, and how to protect the players from the host. The switch `serverLogic` no longer excludes such games.
+- `knowledge/coding/accounts-api.md` says how a player joins such a server without giving a login to the host.
+- `knowledge/authoring/build-profiles.md` names the glibc version that a Linux server needs.
+
 ## Fifty-fifth follow-up: tester number for playtests
 
 3.8.0. Nothing to do for you: the code runs only in a project that copies it.

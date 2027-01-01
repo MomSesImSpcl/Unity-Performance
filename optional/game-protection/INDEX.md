@@ -10,7 +10,7 @@ Open only the pages the question needs.
 
 - [Threats](threats.md): what a copy can be made from, who does it, what AI changes, order of work. **Start here for a strategy**
 - [All measures](options.md): table with threat, class, evidence, cost
-- [Starting points](profiles.md): thirteen kinds of game and build, minimal and advanced
+- [Starting points](profiles.md): fourteen kinds of game and build, minimal and advanced
 - [Checklists](checklists.md): exposure audit, demo or test build, release, incident
 
 ## development: people, repositories, machines
@@ -37,7 +37,7 @@ Open only the pages the question needs.
 
 ## server: logic that does not ship
 
-- [Server side](server-side.md): what belongs there, rules, costs, end of service
+- [Server side](server-side.md): what belongs there, servers that players host, costs, end of service
 
 ## integrity: signing, ownership, DRM
 

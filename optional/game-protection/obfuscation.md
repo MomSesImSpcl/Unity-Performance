@@ -96,7 +96,7 @@ Renaming breaks whatever finds a type or member **by text at run time or in save
 | `JsonUtility` | Same as Unity serialization | Keep names | V |
 | MessagePack with text keys, contractless | Names in the data | Numeric keys | R |
 | MemoryPack, MessagePack with numeric keys | Order or number counts, not the name | Test unions and version changes | R |
-| Netcode for GameObjects | Scripts derive from `NetworkBehaviour`, not directly from `MonoBehaviour` | Keep classes that inherit from `Unity.Netcode.NetworkBehaviour`; then client and server work, also against a plain build | T |
+| Netcode for GameObjects | Scripts derive from `NetworkBehaviour`, not directly from `MonoBehaviour` | Keep classes that inherit from `Unity.Netcode.NetworkBehaviour`; then client and server work, also against a plain build and as a dedicated server | T |
 | Mirror, FishNet | Code generation computes identifiers for messages and types, often from names. Client and server must agree | Build both from the same mapping, or keep network types. Check whether the tool runs before or after the network code generation | R |
 | Entities, systems, jobs, Netcode for Entities | Generated code registers the types at start. Without exceptions the game crashes or stops with "Unknown Type" | Leave the assemblies out, or use Obfuscar with exceptions for generated code: [section](#entities-burst-and-netcode-for-entities). Not Obfuz | T |
 | Burst | Compiles from the assemblies after the tool. Hidden texts or constants, call and control flow changes stop the build (BC1016, BC1040, BC1042) | New names at most, no other step. Burst code is native already | T |
