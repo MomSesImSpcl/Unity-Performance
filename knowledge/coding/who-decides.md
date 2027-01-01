@@ -41,6 +41,7 @@ Answer them before writing the class (one line each in the design or in the clas
 | Who runs the simulation | Fits | What nobody can promise |
 | --- | --- | --- |
 | dedicated server | competitive games, shared economies | that clients play without help (aim assistance, bots), or do not read what was sent to them |
+| dedicated server on the machine of a player or a rented one | communities, private worlds, mods | anything against its host, who can change the program, its data and its clock |
 | player as host | co-op, private matches | anything against the host, who sees and decides everything and can end the match |
 | distributed authority (each client owns part) | casual co-op with many objects | that an owner reports the truth about its objects |
 | deterministic lockstep or rollback between peers | fighting, strategy | hidden information: every peer has the whole state. Changed results show up as different checksums |
@@ -48,7 +49,7 @@ Answer them before writing the class (one line each in the design or in the clas
 
 **Less trust in the host without paying for servers:**
 
-- Ranked results, items and currency are given only by the backend, never by the host's word. Private matches count for nothing lasting.
+- Ranked results, items and currency are given only by the backend, never by the host's word. Private matches and hosted worlds count for nothing outside them.
 - All clients report the result; the backend accepts agreement and marks differences for a look. It does not help when all players of the match work together.
 - The backend checks what is possible: match started, long enough, score below the maximum per minute.
 - For deterministic games: store inputs and simulate disputed matches again.

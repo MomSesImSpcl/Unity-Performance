@@ -30,6 +30,7 @@ Pick by threat, not by row order. "Strong" and similar words describe how the me
 | Measure | Threat | Leaves open | Class | Evidence | Cost and burden | Page |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Logic and data on a server, online game | Reading rules, cheating | What can be observed | A | doc | Delay, running costs, end of service | [server](server-side.md) |
+| Server program for players protected like the client, studio code left out | Reading rules, keys and plans in the server | What the program must contain to run | A if players host | logic, own test | A second build to check | [server](server-side.md#when-players-host-the-server) |
 | The same for a solo game, only as protection | The same | The same | G | logic | Connection duty for buyers | [server](server-side.md) |
 | Signed, short-lived download addresses | Early or unpaid access to content | Files after the download | A for remote content with a date or price, else B | doc | Backend, traffic | [delivery](content-delivery.md) |
 | Encrypted preload, key at release | Leak before the date | Everything after the date | B | logic | Key service on release day | [delivery](content-delivery.md) |

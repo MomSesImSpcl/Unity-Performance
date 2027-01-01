@@ -60,6 +60,14 @@ Own synthetic projects only. State: 2026-12-25. Unity 6000.7.1f1, Windows, Playe
 - Cost: no garbage, and no difference in frame time above the noise (0.344 ms with and without on IL2CPP, 0.352 and 0.350 ms on CoreCLR). A first version that drew each number as text made 1.3 to 1.6 KB of garbage per frame and took 0.12 ms: IMGUI makes 40 bytes for each text it draws.
 - Not tested: URP and HDRP, HDR output, other platforms, a video filmed from the screen, the upload of a crash report to Unity.
 
+**Servers that players host** (2027-01-01, Unity 6000.7.1f1, Netcode for GameObjects 3.2.1, stripping High): a small shop game with shared rules, server rules behind `UNITY_SERVER || UNITY_EDITOR` and studio code behind `STUDIO_SERVER || UNITY_EDITOR`. Six Windows clients and six Windows dedicated servers: plain, Obfuscar 3.0.6 (names) and Obfuz 4.0.0 (names, constants, control flow), each on IL2CPP and CoreCLR; one more server with the studio code; four Linux servers.
+
+- Connections: each client joined each Windows server, asked for a price and a reward and compared the price with its own. 329 of 330 joins gave the right result. One client with Obfuscar on IL2CPP was let in by a server of the same kind and then got no answer within 25 s. The cause is unknown; it did not come back in 288 further joins, 52 of them with this pair.
+- Texts in the finished files: the class, method and item names of the server rules were in every plain server and in no client. With Obfuscar the method name was gone, with Obfuz the item names too. The class name was in `globalgamemanagers.assets` of every server. The key and the address of the studio were only in the server built with `STUDIO_SERVER`.
+- A join ticket that had run out, was for another server, was signed with a foreign key, was empty or had been used before: refused on all seven Windows servers, and the client got the reason.
+- Linux: IL2CPP (plain and with both tools) and CoreCLR (Obfuz) built, with the same names in the files. They need glibc 2.34 and did not start on the Debian 11 of the test PC.
+- Not tested: a running Linux server, hosting from the menu of the game, other network libraries, an attack on a server program.
+
 ## 2. Cost of checking and decrypting a bundle
 
 **Question:** what do a CRC check, a SHA-256 hash, AES decryption and a decrypting stream add to loading an LZ4 AssetBundle?

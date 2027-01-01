@@ -11,6 +11,12 @@ Read this whole page before you write the code. It applies when the game knows p
   - Steam: `GetAuthTicketForWebApi` and the Web API `AuthenticateUserTicket` for a backend; `GetAuthSessionTicket` and `BeginAuthSession` for a game server. The first result of `BeginAuthSession` is only a format check, the player counts as known only after a `ValidateAuthTicketResponse_t` with `k_EAuthSessionResponseOK`. The same callback reports an invalid or cancelled ticket and a missing licence, also later: then the player leaves the match.
   - A ticket for one service is refused by another: check the audience.
 - **Joining a game server**: the backend issues a short-lived ticket for this player, this match, this server, usable once. The game server checks it on joining and binds the account to the connection. From then on the connection is the identity.
+- **Joining a server that a player hosts**: the host can read everything that arrives there. Never send a password, an access token or a ticket that is valid elsewhere.
+  - The backend signs the ticket with a private key, the hosted server checks it with the public key. A shared secret (HMAC) would let every host write tickets for anybody.
+  - The ticket names the address to which the client really connects, not a name that the server states. Otherwise a host passes it on and enters another server as this player.
+  - Valid for about a minute, usable once. The server takes the time from the backend: the clock of the host's PC may be wrong.
+  - The id in it is valid for this server only, so that hosts cannot put their lists of players together.
+  - With Steam no ticket of your own is needed: give `GetAuthSessionTicket` the identity of this server as `pIdentityRemote`. That is the address to which the client connects; the server's Steam ID only if it comes from somebody other than the server. `BeginAuthSession` refuses a ticket that was used before.
 - **Guest accounts**: lost with the token on the device. Offer linking before something of value exists.
 
 ## Tokens in the player
