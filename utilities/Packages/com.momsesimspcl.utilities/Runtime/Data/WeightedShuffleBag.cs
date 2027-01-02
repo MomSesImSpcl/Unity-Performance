@@ -10,7 +10,7 @@ namespace MomSesImSpcl.Utilities
     /// Draws outcomes at random, each exactly as often as its relative weight per cycle: a bag holds every outcome <c>weight / gcd</c> times, shuffled, and is refilled when empty. <br/>
     /// <i>Weights are reduced by their greatest common divisor, so 50/50 is a bag of 2 and 30/70 a bag of 10; the bag holds <c>sum(weight) / gcd</c> items.</i> <br/>
     /// <i>Only the outcomes are serialized. The bag is rebuilt on the next <see cref="Draw()"/> after Unity loads the outcomes, e.g. on domain reload or after an Inspector edit, so a cycle in progress starts over then.</i> <br/>
-    /// <i>Outcomes with a weight of 0 or less are kept but never drawn, with a warning when the bag is filled.</i> <br/>
+    /// <i>Outcomes with a weight of 0 or less are kept but never drawn, with a warning when Unity loads them.</i> <br/>
     /// <b>Not thread-safe.</b>
     /// </summary>
     /// <typeparam name="T">The type of the outcomes.</typeparam>
@@ -18,15 +18,19 @@ namespace MomSesImSpcl.Utilities
     public sealed class WeightedShuffleBag<T> : ISerializationCallbackReceiver
     {
         #region Inspector Fields
-        [Tooltip("The possible outcomes and their relative weights; a weight of 0 or less is ignored.")]
+        [EditorTooltip("The possible outcomes and their relative weights; a weight of 0 or less is ignored.")]
         [SerializeField] private List<SerializedKeyValuePair<T, int>> outcomes = new();
         #endregion
 
         #region Fields
         /// <summary>
-        /// The outcomes left to draw in this cycle, shuffled; drawn from the end.
+        /// The outcomes left to draw in this cycle; drawn from the end.
         /// </summary>
         [NonSerialized] private List<T>? bag;
+        /// <summary>
+        /// True once <see cref="bag"/> is shuffled. The first draw of a cycle shuffles, with the random numbers of that draw.
+        /// </summary>
+        [NonSerialized] private bool isShuffled;
         #endregion
 
         #region Properties
@@ -46,7 +50,8 @@ namespace MomSesImSpcl.Utilities
 
         #region Constructors
         /// <summary>
-        /// Creates a <see cref="WeightedShuffleBag{T}"/> with the given outcomes, and fills the bag using <see cref="SharedRandom"/>.
+        /// Creates a <see cref="WeightedShuffleBag{T}"/> with the given outcomes, and fills the bag. <br/>
+        /// <i>The first draw shuffles it.</i>
         /// </summary>
         /// <param name="_Outcomes">The outcomes and their relative weights.</param>
         /// <exception cref="ArgumentNullException">When <c>_Outcomes</c> is <c>null</c>.</exception>
@@ -69,7 +74,7 @@ namespace MomSesImSpcl.Utilities
                 throw new ArgumentException("At least one outcome must be provided.", nameof(_Outcomes));
             }
 
-            this.Refill(ref SharedRandom.Instance);
+            this.Refill();
         }
         #endregion
 
@@ -80,7 +85,7 @@ namespace MomSesImSpcl.Utilities
         /// </summary>
         /// <param name="_Outcome">The outcome.</param>
         /// <param name="_Weight">The relative weight of the outcome.</param>
-        /// <param name="_Refill">True to start a new cycle now, shuffled with <see cref="SharedRandom"/>.</param>
+        /// <param name="_Refill">True to start a new cycle now.</param>
         /// <exception cref="ArgumentOutOfRangeException">When <c>_Weight</c> is 0 or less.</exception>
         public void Add(T _Outcome, int _Weight, bool _Refill = false)
         {
@@ -93,7 +98,7 @@ namespace MomSesImSpcl.Utilities
 
             if (_Refill)
             {
-                this.Refill(ref SharedRandom.Instance);
+                this.Refill();
             }
         }
 
@@ -102,7 +107,7 @@ namespace MomSesImSpcl.Utilities
         /// <i>It leaves the bag at the next refill, or now with <c>_Refill</c>.</i>
         /// </summary>
         /// <param name="_Outcome">The outcome to remove.</param>
-        /// <param name="_Refill">True to start a new cycle now, shuffled with <see cref="SharedRandom"/>.</param>
+        /// <param name="_Refill">True to start a new cycle now.</param>
         /// <returns>True if the outcome was removed, false if it wasn't found.</returns>
         public bool Remove(T _Outcome, bool _Refill = false)
         {
@@ -117,7 +122,7 @@ namespace MomSesImSpcl.Utilities
 
                 if (_Refill)
                 {
-                    this.Refill(ref SharedRandom.Instance);
+                    this.Refill();
                 }
 
                 return true;
@@ -147,16 +152,16 @@ namespace MomSesImSpcl.Utilities
 
         /// <summary>
         /// Draws an outcome, refilling the bag first if it is empty. <br/>
-        /// <i><c>_Random</c> shuffles the refills; pass the same seeded <see cref="Random"/> for a reproducible sequence.</i>
+        /// <i><c>_Random</c> shuffles each cycle at its first draw; pass the same seeded <see cref="Random"/> to every draw for a reproducible sequence.</i>
         /// </summary>
-        /// <param name="_Random">Shuffles the bag on a refill.</param>
+        /// <param name="_Random">Shuffles the bag at the first draw of a cycle.</param>
         /// <returns>The outcome.</returns>
         /// <exception cref="InvalidOperationException">When no outcome has a weight above 0.</exception>
         public T Draw(ref Random _Random)
         {
             if (this.IsEmpty)
             {
-                this.Refill(ref _Random);
+                this.Refill();
             }
 
             if (this.IsEmpty)
@@ -164,23 +169,30 @@ namespace MomSesImSpcl.Utilities
                 throw new InvalidOperationException("Cannot draw from a WeightedShuffleBag without an outcome of weight above 0.");
             }
 
+            if (!this.isShuffled)
+            {
+                this.bag!.Shuffle(ref _Random);
+                this.isShuffled = true;
+            }
+
             return this.bag!.Pop();
         }
 
         /// <summary>
-        /// Discards the rest of this cycle and starts a new one, shuffled with <see cref="SharedRandom"/>.
+        /// Discards the rest of this cycle and starts a new one. <br/>
+        /// <i>The next draw shuffles it.</i>
         /// </summary>
         public void Reset()
         {
-            this.Refill(ref SharedRandom.Instance);
+            this.Refill();
         }
 
         /// <summary>
-        /// Fills the bag with every outcome <c>weight / gcd</c> times and shuffles it; skips weights of 0 or less with a warning.
+        /// Fills the bag with every outcome <c>weight / gcd</c> times, not shuffled yet; skips weights of 0 or less.
         /// </summary>
-        /// <param name="_Random">Shuffles the bag.</param>
-        private void Refill(ref Random _Random)
+        private void Refill()
         {
+            this.isShuffled = false;
             this.bag ??= new List<T>();
             this.bag.Clear();
             var _gcd = 0;
@@ -205,8 +217,6 @@ namespace MomSesImSpcl.Utilities
                     this.bag.Add(_outcome.Key);
                 }
             }
-
-            this.bag.Shuffle(ref _Random);
         }
 
         /// <inheritdoc/>
@@ -220,11 +230,12 @@ namespace MomSesImSpcl.Utilities
             this.outcomes ??= new List<SerializedKeyValuePair<T, int>>();
             this.bag?.Clear();
 
-            foreach (var _outcome in this.outcomes)
+            for (var i = 0; i < this.outcomes.Count; i++)
             {
-                if (_outcome.Value <= 0)
+                if (this.outcomes[i].Value <= 0)
                 {
-                    Debug.LogWarning($"WeightedShuffleBag: the outcome {_outcome.Key} has weight {_outcome.Value} and is never drawn.");
+                    // The row instead of the outcome: the name of a UnityEngine.Object can't be read while Unity loads.
+                    Debug.LogWarning($"WeightedShuffleBag: the outcome in row {i} has weight {this.outcomes[i].Value} and is never drawn.");
                 }
             }
         }

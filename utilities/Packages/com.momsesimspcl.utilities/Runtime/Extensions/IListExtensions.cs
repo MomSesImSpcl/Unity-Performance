@@ -8,6 +8,7 @@ namespace MomSesImSpcl.Utilities
 {
     /// <summary>
     /// Contains extension methods for <see cref="IList{T}"/>, which also cover arrays and <see cref="List{T}"/>. <br/>
+    /// <i>Methods that add, remove or move elements need a list that can change its size, so they throw on arrays.</i> <br/>
     /// <i>The random helpers without a <see cref="Random"/> parameter use <see cref="SharedRandom"/> and are main-thread only.</i>
     /// </summary>
     // ReSharper disable once InconsistentNaming
@@ -134,8 +135,11 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_OldIndex">The current index of the element.</param>
         /// <param name="_NewIndex">The index the element ends up at.</param>
         /// <typeparam name="T">The element type.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">When an index is outside the list; the list is unchanged then.</exception>
         public static void Move<T>(this IList<T> _IList, int _OldIndex, int _NewIndex)
         {
+            if ((uint)_NewIndex >= (uint)_IList.Count) throw new ArgumentOutOfRangeException(nameof(_NewIndex), _NewIndex, $"Must be in [0, {_IList.Count}).");
+
             var _item = _IList[_OldIndex];
             _IList.RemoveAt(_OldIndex);
             _IList.Insert(_NewIndex, _item);

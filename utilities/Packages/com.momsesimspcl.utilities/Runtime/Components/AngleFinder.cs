@@ -11,9 +11,9 @@ namespace MomSesImSpcl.Utilities
     {
 #if UNITY_EDITOR
         #region Inspector Fields
-        [Tooltip("Hold a mouse button in the Game view: the angle from this GameObject to the cursor, counter-clockwise from the screen's right, in [-180, 180].")]
+        [EditorTooltip("Hold a mouse button in the Game view: the angle from this GameObject to the cursor, counter-clockwise from the screen's right, in [-180, 180].")]
         [SerializeField] private float signedAngle;
-        [Tooltip("Hold a mouse button in the Game view: the angle from this GameObject to the cursor, counter-clockwise from the screen's right, in [0, 360).")]
+        [EditorTooltip("Hold a mouse button in the Game view: the angle from this GameObject to the cursor, counter-clockwise from the screen's right, in [0, 360).")]
         [SerializeField] private float unsignedAngle;
         #endregion
 

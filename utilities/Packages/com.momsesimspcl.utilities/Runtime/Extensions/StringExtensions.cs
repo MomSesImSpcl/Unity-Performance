@@ -514,6 +514,7 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Folder">The folder to start the relative path at, or <c>null</c> for the project folder.</param>
         /// <returns>The relative path with forward slashes; for a path outside the project, the whole path with forward slashes.</returns>
         /// <exception cref="ArgumentException">When <paramref name="_Folder"/> is not part of <paramref name="_AbsolutePath"/>.</exception>
+        [Obsolete("Finds the folder by its text only, so a folder whose name contains it gives a wrong path. Use Path.GetRelativePath.")]
         public static string ToRelativePath(this string _AbsolutePath, string? _Folder = null)
         {
             var _path = _AbsolutePath.Replace('\\', '/');

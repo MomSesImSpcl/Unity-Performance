@@ -26,9 +26,9 @@ namespace MomSesImSpcl.Utilities
         #endregion
 
         #region Inspector Fields
-        [Tooltip("The value, used only when it is set.")]
+        [EditorTooltip("The value, used only when it is set.")]
         [SerializeField, FormerlySerializedAs("vector4")] private T value; // "vector4": loads v4's Float4Parameter data into Optional<Vector4>.
-        [Tooltip("Whether the value is set.")]
+        [EditorTooltip("Whether the value is set.")]
         [SerializeField] private bool hasValue;
         #endregion
 

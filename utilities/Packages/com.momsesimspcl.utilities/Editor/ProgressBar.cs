@@ -26,13 +26,13 @@ namespace MomSesImSpcl.Utilities.Editor
         #endregion
 
         #region Inspector Fields
-        [Tooltip("The number of completed steps.")]
+        [EditorTooltip("The number of completed steps.")]
         [SerializeField] private ulong value;
-        [Tooltip("The number of steps the process has.")]
+        [EditorTooltip("The number of steps the process has.")]
         [SerializeField] private ulong max;
-        [Tooltip("The estimated remaining time, as text.")]
+        [EditorTooltip("The estimated remaining time, as text.")]
         [SerializeField] private string remainingTime = string.Empty;
-        [Tooltip("When the process started, in UTC ticks.")]
+        [EditorTooltip("When the process started, in UTC ticks.")]
         [SerializeField] private long startTicks;
         #endregion
 

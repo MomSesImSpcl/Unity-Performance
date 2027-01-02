@@ -25,9 +25,9 @@ namespace MomSesImSpcl.Utilities
         #endregion
 
         #region Inspector Fields
-        [Tooltip("The first item.")]
+        [EditorTooltip("The first item.")]
         [SerializeField] private T1 item1;
-        [Tooltip("The second item.")]
+        [EditorTooltip("The second item.")]
         [SerializeField] private T2 item2;
         #endregion
 

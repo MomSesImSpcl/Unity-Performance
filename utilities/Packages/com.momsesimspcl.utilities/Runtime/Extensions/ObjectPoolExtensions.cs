@@ -1,6 +1,8 @@
+using System;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.Pool;
+using Object = UnityEngine.Object;
 
 namespace MomSesImSpcl.Utilities
 {
@@ -24,6 +26,7 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_CancellationToken">Cancels the instantiation.</param>
         /// <typeparam name="T">The pooled <see cref="Component"/> type.</typeparam>
         /// <returns>Completes once every copy is in the pool.</returns>
+        [Obsolete("Fills the pool with objects it did not create, so its counts are wrong afterwards. Create the objects with Object.InstantiateAsync, let the pool's createFunc hand them out first, then call Get and Release once per object.")]
         public static async Awaitable PreloadAsync<T>(this IObjectPool<T> _Pool, T _Prefab, int _Count, Transform _Parent, Vector3 _Position, Quaternion _Rotation, CancellationToken _CancellationToken = default) where T : Component
         {
             foreach (var _instance in await Object.InstantiateAsync(_Prefab, _Count, _Parent, _Position, _Rotation, _CancellationToken))
