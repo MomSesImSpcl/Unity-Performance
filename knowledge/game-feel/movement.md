@@ -16,12 +16,12 @@ The own velocity decides, the animation follows and never delays it ([animation]
 ## Acceleration code: tune in seconds, not in m/s² (`CharacterController`, `Rigidbody`)
 
 ```csharp
-[Tooltip("Top speed in m/s."), Min(0.1f)] [SerializeField] private float _speed = 6f;
-[Tooltip("Seconds from standing to top speed."), Min(0.01f)] [SerializeField] private float _startTime = 0.1f;
-[Tooltip("Seconds from top speed to standing after release."), Min(0.01f)] [SerializeField] private float _stopTime = 0.08f;
-[Tooltip("Seconds from top speed to standing when pushing the other way."), Min(0.01f)] [SerializeField] private float _brakeTime = 0.06f;
-[Tooltip("Seconds in which a surplus as large as the top speed runs out (after a dash, slope or boost)."), Min(0.01f)] [SerializeField] private float _surplusTime = 0.25f;    // at the start time every boost ends like a wall
-[Tooltip("Share of this control that is left in the air."), Range(0f, 1f)] [SerializeField] private float _airControl = 0.65f;
+[EditorTooltip("Top speed in m/s."), Min(0.1f)] [SerializeField] private float _speed = 6f;
+[EditorTooltip("Seconds from standing to top speed."), Min(0.01f)] [SerializeField] private float _startTime = 0.1f;
+[EditorTooltip("Seconds from top speed to standing after release."), Min(0.01f)] [SerializeField] private float _stopTime = 0.08f;
+[EditorTooltip("Seconds from top speed to standing when pushing the other way."), Min(0.01f)] [SerializeField] private float _brakeTime = 0.06f;
+[EditorTooltip("Seconds in which a surplus as large as the top speed runs out (after a dash, slope or boost)."), Min(0.01f)] [SerializeField] private float _surplusTime = 0.25f;    // at the start time every boost ends like a wall
+[EditorTooltip("Share of this control that is left in the air."), Range(0f, 1f)] [SerializeField] private float _airControl = 0.65f;
 
 // velocity: horizontal. wanted: stick direction in the world, length 0 to _speed
 private Vector3 Steer(Vector3 velocity, Vector3 wanted, bool grounded, float dt)

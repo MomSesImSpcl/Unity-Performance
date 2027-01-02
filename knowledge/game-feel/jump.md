@@ -24,13 +24,13 @@ Open when a character jumps, falls or lands, in 2D or 3D. Buffer and coyote time
 [Serializable]
 public sealed class JumpMotion
 {
-    [Tooltip("Height of a full jump in metres."), Min(0.1f)] [SerializeField] private float _height = 2f;
-    [Tooltip("Seconds from take-off to the top."), Min(0.05f)] [SerializeField] private float _timeToTop = 0.36f;
-    [Tooltip("Height still gained after an early release, in metres."), Min(0f)] [SerializeField] private float _cutHeight = 0.3f;
-    [Tooltip("Gravity while falling, times gravity while rising."), Range(1f, 3f)] [SerializeField] private float _fallGravity = 1.8f;
-    [Tooltip("Gravity near the top while the button is held. 1 = off."), Range(0.3f, 1f)] [SerializeField] private float _topGravity = 1f;
-    [Tooltip("Vertical speed that counts as near the top, as a share of launch speed."), Range(0f, 0.4f)] [SerializeField] private float _topRange = 0.15f;
-    [Tooltip("Highest fall speed in m/s."), Min(1f)] [SerializeField] private float _maxFall = 18f;
+    [EditorTooltip("Height of a full jump in metres."), Min(0.1f)] [SerializeField] private float _height = 2f;
+    [EditorTooltip("Seconds from take-off to the top."), Min(0.05f)] [SerializeField] private float _timeToTop = 0.36f;
+    [EditorTooltip("Height still gained after an early release, in metres."), Min(0f)] [SerializeField] private float _cutHeight = 0.3f;
+    [EditorTooltip("Gravity while falling, times gravity while rising."), Range(1f, 3f)] [SerializeField] private float _fallGravity = 1.8f;
+    [EditorTooltip("Gravity near the top while the button is held. 1 = off."), Range(0.3f, 1f)] [SerializeField] private float _topGravity = 1f;
+    [EditorTooltip("Vertical speed that counts as near the top, as a share of launch speed."), Range(0f, 0.4f)] [SerializeField] private float _topRange = 0.15f;
+    [EditorTooltip("Highest fall speed in m/s."), Min(1f)] [SerializeField] private float _maxFall = 18f;
 
     private bool _canCut;
 

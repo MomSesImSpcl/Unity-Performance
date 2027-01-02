@@ -48,9 +48,9 @@ A press just before the action is possible waits for it; a press just after it s
 [Serializable]
 public sealed class ActionWindow
 {
-    [Tooltip("Seconds a press waits for its moment. Always longer than one fixed step, or presses get lost.")]
+    [EditorTooltip("Seconds a press waits for its moment. Always longer than one fixed step, or presses get lost.")]
     [SerializeField, Range(0.03f, 0.3f)] private float _buffer = 0.1f;
-    [Tooltip("Seconds the action stays allowed after its condition ended (coyote time).")]
+    [EditorTooltip("Seconds the action stays allowed after its condition ended (coyote time).")]
     [SerializeField, Range(0f, 0.3f)] private float _grace = 0.1f;
 
     private double _pressUntil = -1d;

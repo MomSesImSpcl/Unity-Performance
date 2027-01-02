@@ -31,8 +31,8 @@ Open when an `Animator`, a clip or a pose from code belongs to somebody the play
 private static readonly int AttackState = Animator.StringToHash("Base Layer.Attack");
 private static readonly int HitState = Animator.StringToHash("Base Layer.Hit");
 
-[SerializeField, Range(0f, 0.2f), Tooltip("Blend into the attack, in seconds.")] private float _attackBlend = 0.05f;
-[SerializeField, Range(0f, 0.5f), Tooltip("From input to strike, in seconds.")] private float _strikeDelay = 0.1f;
+[SerializeField, Range(0f, 0.2f), EditorTooltip("Blend into the attack, in seconds.")] private float _attackBlend = 0.05f;
+[SerializeField, Range(0f, 0.5f), EditorTooltip("From input to strike, in seconds.")] private float _strikeDelay = 0.1f;
 
 private void StartAttack()
 {
