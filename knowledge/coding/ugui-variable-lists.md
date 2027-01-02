@@ -6,284 +6,27 @@ For a `ScrollRect` whose rows differ in height, for a chat that loads older mess
 
 The list keeps one array with the start of every row. A binary search finds the first visible row. Row `i` always uses cell `i % cells`, so there is no list of free cells and no search for one. Nothing is allocated while it scrolls, and no layout is rebuilt.
 
-```csharp
-using System;
-using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
+Copy [`templates/VariableList.cs`](../../templates/VariableList.cs) (tests: [`VariableListTests.cs`](../../templates/VariableListTests.cs)) unless the project has such a list already. Derive from `VariableList<TCell>` and write `Bind`, which fills the cell and returns the height it needs; [grid](#grid-inventory-shop-level-select) and [chat](#chat-newest-message-at-the-bottom-older-messages-loaded-at-the-top) below are complete examples. The component sits on the object with the `ScrollRect`.
 
-/// List with rows of different height. Sits on the object with the ScrollRect; only the visible rows have a cell.
-/// Positions run from the start edge: the top, or the bottom with _fromEnd. Horizontal: left or right, and every height is a width.
-[RequireComponent(typeof(ScrollRect))]
-public abstract class VariableList<TCell> : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IScrollHandler where TCell : Component
-{
-    private const int NoRow = int.MinValue;
+| Member of `VariableList<TCell>` | What it does |
+| --- | --- |
+| `protected abstract float Bind(TCell cell, int row)` | Yours: fills the cell, returns its height in whole units |
+| `Insert(row, height)` | Adds a row. The height may be a guess above 0, `Bind` corrects it. What is visible stays where it is, unless the list stands at its start edge |
+| `SetHeight(row, height)` | Changes a height from outside; `Bind` does it by itself |
+| `Rebind()` | The data has changed: binds all visible rows again |
+| `Clear()` | Removes all rows and goes back to the start edge |
+| `ScrollTo(row, align)`, `GlideTo(row, align)` | [Jump or glide to a row](#jump-to-a-row-glide-to-a-row) |
+| `Count`, `Length`, `Scroll` | Number of rows, all heights together, distance from the start edge of the list to the start edge of the view |
+| `protected virtual void Awake()` | Call `base.Awake()` first if you override it |
 
-    [SerializeField] private TCell _prefab;
-    [SerializeField] private bool _horizontal;
-    [SerializeField] private bool _fromEnd;                         // chat: row 0 is the newest message, at the lower edge
-    [SerializeField] private bool _loop;                            // endless; the heights must be right from the start
-    [SerializeField] private bool _snap;                            // comes to rest on a row
-    [SerializeField, Range(0f, 1f)] private float _snapAlign = 0.5f;   // 0 start edge, 0.5 middle, 1 end edge
-
-    private ScrollRect _scroll;
-    private RectTransform _view, _content;
-    private TCell[] _cells = Array.Empty<TCell>();
-    private int[] _rows = Array.Empty<int>();       // the row that each cell shows
-    private float[] _top = new float[64];           // start of each row; one more entry holds the length of the list
-    private float _origin;                          // where the pivot of the content lies in the list
-    private float _glideSpeed, _glideTime, _glideAlign, _glideBehind;
-    private int _glideRow;
-    private bool _isGliding, _hasChanged;
-    private Vector2 _viewSize;
-
-    public int Count { get; private set; }
-    public float Length => _top[Count];
-
-    /// How far the list is scrolled: distance from its start edge to the start edge of the view.
-    public float Scroll
-    {
-        get => _origin + Sign * _content.anchoredPosition[Axis];
-        private set => _content.anchoredPosition = Along(_content.anchoredPosition, Sign * (value - _origin));
-    }
-
-    private int Axis => _horizontal ? 0 : 1;
-    private bool StartsHigh => _horizontal == _fromEnd;   // the start edge is the top or the right one
-    private float Sign => StartsHigh ? 1f : -1f;
-
-    // The same vector with another value in the direction of the list
-    private Vector2 Along(Vector2 vector, float value)
-    {
-        vector[Axis] = value;
-        return vector;
-    }
-
-    /// Fills the cell and returns the height it needs, in whole units.
-    protected abstract float Bind(TCell cell, int row);
-
-    /// Adds a row. The height may be a guess, Bind corrects it. What is visible stays where it is, unless the list stands at its start edge.
-    public void Insert(int row, float height)
-    {
-        if (Count + 2 > _top.Length) Array.Resize(ref _top, _top.Length * 2);
-        if (_content != null && _top[row] <= Scroll && Scroll > 1f) _origin += height;   // null: a panel that was never open
-        for (int i = Count; i >= row; i--) _top[i + 1] = _top[i] + height;
-        if (row < Count || _loop) ForgetCells();
-        if (row <= _glideRow) _glideRow++;
-        Count++;
-        _hasChanged = true;
-    }
-
-    public void SetHeight(int row, float height)
-    {
-        float change = height - (_top[row + 1] - _top[row]);
-        if (_top[row] < Scroll) _origin += change;   // it begins outside the view: what follows stays
-        for (int i = row + 1; i <= Count; i++) _top[i] += change;
-        _hasChanged = true;
-    }
-
-    /// The data has changed: bind all visible rows again.
-    public void Rebind()
-    {
-        ForgetCells();
-        _hasChanged = true;
-    }
-
-    public void Clear()
-    {
-        Rebind();
-        Count = 0;
-        _origin = 0f;
-        _isGliding = false;
-        _scroll.StopMovement();
-        Scroll = 0f;
-    }
-
-    public void ScrollTo(int row, float align)
-    {
-        _isGliding = false;
-        _scroll.StopMovement();
-        do
-        {
-            Scroll = ScrollFor(row, align);
-            Refresh();   // may measure rows around the target and so move it
-        }
-        while (Mathf.Abs(ScrollFor(row, align) - Scroll) > 0.5f);
-    }
-
-    public void GlideTo(int row, float align) => Glide(row, align, 0f);
-
-    protected virtual void Awake()
-    {
-        _scroll = GetComponent<ScrollRect>();
-        _content = _scroll.content;
-        _view = _scroll.viewport != null ? _scroll.viewport : (RectTransform)_scroll.transform;
-        if (_loop) _scroll.movementType = ScrollRect.MovementType.Unrestricted;
-        SetToStartEdge(_content);
-        _scroll.onValueChanged.AddListener(_ => Refresh());   // comes from ScrollRect.LateUpdate, before the frame is drawn
-    }
-
-    private void LateUpdate()
-    {
-        if (_viewSize != _view.rect.size) Rebind();   // another width: other heights
-        if (_isGliding) MoveGlide();
-        if (_hasChanged) Refresh();
-    }
-
-    private void Refresh()
-    {
-        bool isPlaced = !_hasChanged;
-        _viewSize = _view.rect.size;
-        int first = RowAt(Scroll), last = LastRow();
-        for (int row = first; row <= last; row++)
-        {
-            if (row - first >= _cells.Length) { AddCells(last - first + 3); row = first - 1; continue; }
-            int cell = Mod(row, _cells.Length);
-            if (_rows[cell] == row) continue;
-            _rows[cell] = row;
-            isPlaced = false;
-            int item = Mod(row, Count);
-            float height = Bind(_cells[cell], item);
-            if (height == _top[item + 1] - _top[item]) continue;
-            SetHeight(item, height);
-            first = RowAt(Scroll);
-            last = LastRow();
-            row = first - 1;   // each row is bound only once, so this ends
-        }
-        if (_hasChanged) FitContent();
-        if (!isPlaced) PlaceCells();
-    }
-
-    // The pivot moves with the origin. So a longer list neither moves the visible rows nor a running drag.
-    private void FitContent()
-    {
-        _hasChanged = false;
-        float length = Mathf.Max(Length, 1f);
-        if (Length <= _viewSize[Axis]) _origin = 0f;
-        _content.sizeDelta = Along(_content.sizeDelta, length);
-        _content.pivot = Along(_content.pivot, StartsHigh ? 1f - _origin / length : _origin / length);
-    }
-
-    private void PlaceCells()
-    {
-        for (int i = 0; i < _cells.Length; i++)
-        {
-            var cell = (RectTransform)_cells[i].transform;
-            if (_rows[i] == NoRow) { cell.anchoredPosition = Along(Vector2.zero, Sign * 100000f); continue; }   // unused: out of the view
-            int item = Mod(_rows[i], Count);
-            cell.anchoredPosition = Along(Vector2.zero, -Sign * TopOf(_rows[i]));
-            cell.sizeDelta = Along(Vector2.zero, _top[item + 1] - _top[item]);
-        }
-    }
-
-    private void AddCells(int count)
-    {
-        int old = _cells.Length;
-        Array.Resize(ref _cells, count);
-        Array.Resize(ref _rows, count);
-        for (int i = old; i < count; i++)
-        {
-            _cells[i] = Instantiate(_prefab, _content);
-            SetToStartEdge((RectTransform)_cells[i].transform);
-        }
-        ForgetCells();   // a cell belongs to row % count
-    }
-
-    private void ForgetCells() => Array.Fill(_rows, NoRow);
-
-    private void SetToStartEdge(RectTransform rect)
-    {
-        float edge = StartsHigh ? 1f : 0f;
-        rect.anchorMin = Along(Vector2.zero, edge);
-        rect.anchorMax = Along(Vector2.one, edge);
-        rect.pivot = Along(new Vector2(0.5f, 0.5f), edge);
-        rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = Along(Vector2.zero, rect.sizeDelta[Axis]);
-    }
-
-    // Rows of an endless list count on: row Count is row 0 of the next round, -1 the last row of the round before.
-    private int RowAt(float position)
-    {
-        int round = _loop && Count > 0 ? Mathf.FloorToInt(position / Length) : 0;
-        position -= round * Length;
-        int low = 0, high = Mathf.Max(Count - 1, 0);
-        while (low < high)
-        {
-            int middle = (low + high + 1) / 2;
-            if (_top[middle] <= position) low = middle; else high = middle - 1;
-        }
-        return low + round * Count;
-    }
-
-    private int LastRow() => Count == 0 ? -1 : RowAt(Scroll + _viewSize[Axis]);
-
-    private float TopOf(int row)
-    {
-        int item = Mod(row, Count);
-        return _top[item] + (row - item) / Count * Length;
-    }
-
-    private static int Mod(int value, int count) => (value % count + count) % count;
-
-    private float ScrollFor(int row, float align)
-    {
-        if (Count == 0) return 0f;
-        int item = Mod(row, Count);
-        float view = _view.rect.size[Axis], wanted = TopOf(row) + align * (_top[item + 1] - _top[item] - view);
-        return _loop ? wanted : Mathf.Clamp(wanted, 0f, Mathf.Max(0f, Length - view));
-    }
-
-    private void Glide(int row, float align, float speed)
-    {
-        _glideBehind = Scroll - ScrollFor(row, align);
-        _glideTime = speed * _glideBehind < 0f ? Mathf.Clamp(-2f * _glideBehind / speed, 0.1f, 0.3f) : 0.2f;   // goes on at the speed of the finger
-        _glideSpeed = speed;
-        _glideRow = row;
-        _glideAlign = align;
-        _isGliding = true;
-        _scroll.StopMovement();
-    }
-
-    // Moves the distance, not the position: far down a long list the last small steps would round to nothing.
-    private void MoveGlide()
-    {
-        _glideBehind = Mathf.SmoothDamp(_glideBehind, 0f, ref _glideSpeed, _glideTime, float.PositiveInfinity, Time.unscaledDeltaTime);
-        if (Mathf.Abs(_glideBehind) < 0.25f && Mathf.Abs(_glideSpeed) < 5f) _glideBehind = 0f;
-        float goal = ScrollFor(_glideRow, _glideAlign);
-        Scroll = goal + _glideBehind;
-        float placed = Scroll - goal;
-        Refresh();
-        _glideBehind += Scroll - ScrollFor(_glideRow, _glideAlign) - placed;   // a row on the way was measured: the goal has moved
-        _isGliding = _glideBehind != 0f;
-    }
-
-    public void OnBeginDrag(PointerEventData data) => _isGliding = false;
-    public void OnScroll(PointerEventData data) => _isGliding = false;
-
-    public void OnEndDrag(PointerEventData data)
-    {
-        if (!_snap || Count == 0) return;
-        float speed = Sign * _scroll.velocity[Axis];
-        float rest = Scroll + speed / -Mathf.Log(_scroll.decelerationRate);   // where it would come to rest by itself
-        float point = rest + _snapAlign * _view.rect.size[Axis], best = float.PositiveInfinity;
-        int near = RowAt(point), nearest = near;
-        for (int row = near - 1; row <= near + 1; row++)
-        {
-            if (!_loop && (row < 0 || row >= Count)) continue;
-            int item = Mod(row, Count);
-            float distance = Mathf.Abs(TopOf(row) + _snapAlign * (_top[item + 1] - _top[item]) - point);
-            if (distance < best) { best = distance; nearest = row; }
-        }
-        Glide(nearest, _snapAlign, speed);
-    }
-}
-```
+Inspector: the prefab of the cell, **Horizontal**, **From End**, **Loop**, **Snap** and **Snap Align** (where a row comes to rest: 0 start edge, 0.5 middle, 1 end edge). Positions run from the start edge: the top, or the bottom with From End.
 
 ## Set up and fill the list
 
 Scrolling 1,000 rows by 45 units per frame cost 0.11 / 0.13 ms per frame on the main thread, against 0.30 / 0.41 ms for pooled cells under a `VerticalLayoutGroup` and 1.9 / 2.8 ms for 1,000 real rows (IL2CPP / CoreCLR). Garbage per frame, counted on CoreCLR: 0, 410 and 0 bytes.
 
 - **Set up**: a `ScrollRect` with only one direction on, the same as on the list, and a viewport that has a [`RectMask2D`](ugui.md#draw-calls-and-render-mode), and an empty content object. The list sets anchors, pivot and size of the content. No layout group and no `ContentSizeFitter` on content or cell.
-- **Fill** with `Insert(Count, height)` per row, also while the panel has never been open (a chat that is still closed). `Clear`, `ScrollTo` and `GlideTo` need the `Awake` of the list. Adding at the end is one addition. Inserting at row 0 moves the whole array: 9.9 / 10 µs at 10,000 rows.
+- **Fill** with `Insert(Count, height)` per row, also while the panel has never been open (a chat that is still closed). `Clear`, `ScrollTo`, `GlideTo` and `Scroll` need the `Awake` of the list. Adding at the end is one addition. Inserting at row 0 moves the whole array: 9.9 / 10 µs at 10,000 rows.
 - **Heights in whole units** (`Mathf.Ceil`). The starts are sums; whole numbers stay exact.
 - **Data of a row changed**: `Rebind()`. The height follows from `Bind`.
 - **A row is removed**: there is no call for one row. `Clear()` and insert the rest again. After `Rebind()` alone the list still asks for a row that the data no longer has.
@@ -332,7 +75,7 @@ public sealed class SlotGrid : VariableList<SlotLine>
 
 ## Row height that is only known after the text is set
 
-Insert the row with a typical height. `Bind` fills the cell and returns the real height. The list corrects its array when a row becomes visible for the first time, and the rows the player already sees stay where they are: a row that begins outside the view grows away from them. The scrollbar gets more exact while the player scrolls. The same happens after the width changes, for example when a phone is turned.
+Insert the row with a typical height. `Bind` fills the cell and returns the real height. The list corrects its array when a row becomes visible for the first time, and the rows the player already sees stay where they are: a row before them, or one that begins outside the view, grows away from them. The scrollbar gets more exact while the player scrolls. The same happens after the width changes, for example when a phone is turned.
 
 ## Chat: newest message at the bottom, older messages loaded at the top
 
