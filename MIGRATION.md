@@ -1,5 +1,15 @@
 # Skill structure migration
 
+## Sixty-first follow-up: a loader for data mods
+
+3.12.0. Nothing to do for existing projects.
+
+- New files to copy: `templates/ModLoader.cs` with tests. One folder per mod with a `mod.json`; the loader checks and orders the mods, switches off a
+  broken one and starts without mods after a crash.
+- `knowledge/coding/mods.md`: how to use it, and the rules for ids, versions, order, saves and hashes.
+- **Worth a look in existing projects**: `JsonUtility` ends the whole game on a small file with very many brackets inside each other. It matters
+  wherever you read JSON from players, mods or the web (`knowledge/coding/outside-data.md`, Nesting).
+
 ## Sixtieth follow-up: what answers and tables give away
 
 3.11.0. Only for games that use the protection module. Nothing to do.

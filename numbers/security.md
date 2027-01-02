@@ -1,4 +1,4 @@
-# Numbers: checked messages, random numbers, request limits, hit tests of a server, protected values, Easy Anti-Cheat
+# Numbers: checked messages, deep JSON, mods, random numbers, request limits, hit tests of a server, protected values, Easy Anti-Cheat
 
 Measurements behind the rules, for doubts about a rule. You do not need them to apply it. Setup: Unity 6000.7.1f1, Windows x64 players without graphics, i7-5930K, CoreCLR and IL2CPP Master, median of 5 runs, 0 B unless stated. Values are CoreCLR / IL2CPP. Mono was not measured.
 
@@ -7,6 +7,13 @@ Measurements behind the rules, for doubts about a rule. You do not need them to 
 Rule: [data from outside](../knowledge/coding/outside-data.md#making-such-code-faster).
 
 - 64 entities of 24 bytes, six fields, each with its range check, ns per entity: the reader of the page 4.9 / 5.6; one length check per entity and the fields read at fixed offsets 5.4 / 5.6; the same without range checks 2.3 / 2.3.
+
+## Deep JSON and loading mods
+
+Rules: [nesting](../knowledge/coding/outside-data.md#what-to-check-and-before-what), [a loader for mods](../knowledge/coding/mods.md#a-loader-to-start-from). Unity 6000.7.1f1, Windows, CoreCLR / IL2CPP.
+
+- `JsonUtility.FromJson` with brackets inside each other: the process ends between 11,600 and 11,900 / 11,900 and 12,300 levels on the main thread, between 12,600 and 13,200 on a worker, the same for `[` and `{`. The Editor (Mono) throws a `StackOverflowException` instead, which can be caught.
+- `ModLoader`, 50 mods with 200 files each that all require each other in a row: find, check and order 28 to 99 / 45 to 98 ms; the note before each mod 0.25 / 0.4 ms. `ComputeHash` of one mod with 10 MB in 200 files: 61 to 69 / 155 to 158 ms, the first time after the files were written 1.3 / 1.5 s.
 
 ## Range test, limit, random number
 

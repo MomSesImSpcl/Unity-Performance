@@ -141,6 +141,7 @@ templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: c
 templates/SoundPlayer.cs         sounds from cue assets (SoundCue.cs) with a voice pool; Music.cs, MusicPart.cs: music in step
 templates/UprightSprite.cs       2D character as an upright card in a 3D scene, with shadow; shader in shaders/
 templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
+templates/ModLoader.cs           data mods: finds, checks and orders them, switches off broken ones, starts without mods after a crash
 utilities/                       Unity package com.momsesimspcl.utilities in its own small Unity project
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```
