@@ -21,6 +21,32 @@ function projectRoot(cwd) {
 }
 
 /**
+ * Whether a hook should speak: the session runs in a Unity project, or the edited file lies in one.
+ * @param {object} data The hook input: `cwd` and, after an edit, `tool_input.file_path`.
+ * @returns {boolean} True if either is so, false otherwise or when the index bundle is missing.
+ */
+function inUnityProject(data) {
+  const start = data.cwd || process.cwd();
+  const file = data.tool_input?.file_path;
+  try {
+    const { findUnityRoot } = require('../dist/helper-index.cjs');
+    return Boolean(findUnityRoot(start) || (file && findUnityRoot(path.dirname(path.resolve(start, file)))));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The name under which a hook remembers what it already said. Agents that Claude starts get their own: they have not
+ * seen what the main conversation was told.
+ * @param {object} data The hook input: `session_id` and, inside such an agent, `agent_id`.
+ * @returns {string} The name, safe for a file name; `''` without a session.
+ */
+function sessionKey(data) {
+  return [data.session_id, data.agent_id].filter(Boolean).join('-').replace(/[^\w-]/g, '');
+}
+
+/**
  * The settings file of a project: {@link CONFIG_FILE}, or {@link OLD_CONFIG_FILE} when only that one exists.
  * @param {string} root The project root.
  * @returns {string} The absolute path; it names {@link CONFIG_FILE} when neither file exists.
@@ -158,4 +184,4 @@ function oldNamesHint(root) {
       : ` This project still has ${name} (now ${current}), which counts only while the new one is missing, so never create the new one beside it: suggest renaming it in one line; do it after a yes.`).join('');
 }
 
-module.exports = { CONFIG_FILE, projectRoot, configFile, projectSetting, oldNamesHint, MODES, readPromotion, promotionHint };
+module.exports = { CONFIG_FILE, inUnityProject, sessionKey, projectRoot, configFile, projectSetting, oldNamesHint, MODES, readPromotion, promotionHint };

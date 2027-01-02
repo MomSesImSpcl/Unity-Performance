@@ -96,7 +96,7 @@ const FEEL = [
  * One line that names the game feel pages for what a .cs file does, each page once per session and two per edit, so a later edit
  * can still bring a new page. Reads the edited file and marks the pages through {@link unannounced}.
  * @param {string} file The absolute path of the edited .cs file.
- * @param {string|undefined} sessionId The hook's `session_id`.
+ * @param {string|undefined} sessionId The name of `sessionKey` in project-config.cjs, or the hook's `session_id`.
  * @param {string} root The plugin root.
  * @returns {string} The line, starting with a space, or `''` for tests, internal code and pages named before.
  */
@@ -126,7 +126,7 @@ function topicPath(root, file) {
  * area counts as new and nothing is written; a failed write is ignored, so the areas are still announced.
  * @template {{name: string}} T
  * @param {T[]} areas The areas that matched; only their `name` is read.
- * @param {string|undefined} sessionId The hook's `session_id`.
+ * @param {string|undefined} sessionId The name of `sessionKey` in project-config.cjs, or the hook's `session_id`.
  * @param {number} [limit] At most this many areas; the others stay unmarked for a later call.
  * @returns {T[]} The areas from `areas` not announced before in this session.
  */

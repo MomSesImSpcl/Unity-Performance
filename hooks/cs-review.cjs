@@ -6,11 +6,12 @@
 // Each edit also names, once per session, the coding pages for what the new code uses that no Read call has opened yet.
 // When the project has a helper index (built by the find_helper server), the edit also updates it and names
 // likely duplicates of the methods it added.
+// Silent when neither the session nor the file is in a Unity project.
 // Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { promotionHint } = require('./project-config.cjs');
+const { inUnityProject, sessionKey, promotionHint } = require('./project-config.cjs');
 const { feelHint } = require('./authoring-areas.cjs');
 /** The raw hook input, collected from stdin until it ends. */
 let input = '';
@@ -38,14 +39,14 @@ process.stdin.on('end', async () => {
     return; // Malformed input: stay silent rather than block the edit.
   }
   const filePath = data.tool_input?.file_path ?? '';
-  if (!filePath.toLowerCase().endsWith('.cs')) return;
+  if (!filePath.toLowerCase().endsWith('.cs') || !inUnityProject(data)) return;
   const duplicates = await findDuplicates(path.resolve(data.cwd ?? '', filePath));
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const core = path.join(root, 'rules', 'unity-csharp-core.md');
   const coding = path.join(root, 'knowledge', 'coding', 'INDEX.md');
   const reuse = path.join(root, 'knowledge', 'coding', 'reuse.md');
   const promotion = promotionHint(data.cwd); // '' unless package-first mode is set (plugin options or unity-handbook.json).
-  const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
+  const session = sessionKey(data);
   const marker = session && path.join(os.tmpdir(), `unity-handbook-cs-review-${session}`);
   let firstThisSession = true;
   if (marker) {
@@ -60,7 +61,7 @@ process.stdin.on('end', async () => {
       `Search for an existing helper before writing one (find_helper, else grep); shared logic goes where ${reuse} describes. ` +
       (promotion && `${promotion} `) + 'Skip all of this if you already did it for these changes.'
     : `C# file changed: ${filePath}. Same check as earlier this session against ${core}; skip if already done.`;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + pages + feelHint(path.resolve(data.cwd ?? '', filePath), data.session_id, root) + duplicates } }));
+  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: additionalContext + pages + feelHint(path.resolve(data.cwd ?? '', filePath), session, root) + duplicates } }));
 });
 
 /**
@@ -79,7 +80,9 @@ function pagesToOpen(data, marker, folder) {
   try { seen = fs.readFileSync(marker, 'utf8'); } catch { /* No session: name them every time. */ }
   const done = new Set(seen.split('\n'));
   try {
-    for (const [, name] of fs.readFileSync(data.transcript_path, 'utf8').matchAll(/"file_path":\s*"[^"]*knowledge[\\/]+coding[\\/]+([\w-]+)\.md"/g)) done.add(name);
+    // An agent that Claude started has its own transcript, in a folder beside the main one.
+    const transcript = data.agent_id ? data.transcript_path.replace(/\.jsonl$/, `/subagents/agent-${data.agent_id}.jsonl`) : data.transcript_path;
+    for (const [, name] of fs.readFileSync(transcript, 'utf8').matchAll(/"file_path":\s*"[^"]*knowledge[\\/]+coding[\\/]+([\w-]+)\.md"/g)) done.add(name);
   } catch { /* No transcript: only the marker counts. */ }
   const open = matched.filter(name => !done.has(name));
   if (!open.length) return '';

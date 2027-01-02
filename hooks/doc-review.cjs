@@ -1,9 +1,11 @@
 // PostToolUse hook: after a source file in a language other than C# is written or edited, tell Claude to document it
 // to the same standard as C# (knowledge/coding/other-languages-style.md). C# files are covered by cs-review.cjs.
+// Silent when neither the session nor the file is in a Unity project.
 // The full instruction goes out once per session; later edits get a one-line reminder to save context.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { inUnityProject, sessionKey } = require('./project-config.cjs');
 
 /** Extensions of source files this hook covers; data, markup and config files are left out. */
 const CODE = new Set(['.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.jslib', '.py', '.c', '.h', '.cc', '.cpp', '.hpp',
@@ -24,15 +26,15 @@ function isDocumentedSource(filePath) {
 /**
  * Sends the reminder for the edited file, once in full per session.
  * Writes an empty marker file in the OS temp folder to remember that the full text was sent.
- * @param {object} data The hook input: `tool_input.file_path` and `session_id`.
+ * @param {object} data The hook input: `tool_input.file_path`, `cwd`, `session_id` and `agent_id`.
  * @returns {string} The hook output as JSON, or `''` when the file is not covered.
  */
 function review(data) {
   const filePath = data.tool_input?.file_path ?? '';
-  if (!isDocumentedSource(filePath)) return '';
+  if (!isDocumentedSource(filePath) || !inUnityProject(data)) return '';
   const root = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const topic = path.join(root, 'knowledge', 'coding', 'other-languages-style.md');
-  const session = String(data.session_id ?? '').replace(/[^\w-]/g, '');
+  const session = sessionKey(data);
   const marker = session && path.join(os.tmpdir(), `unity-handbook-doc-review-${session}`);
   let first = true;
   if (marker) {

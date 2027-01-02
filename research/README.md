@@ -3,6 +3,7 @@
 The proof behind the general C#/.NET, CPU, loop, SIMD, memory-layout, compiler, numeric and concurrency rules. The first findings were checked in Unity 6.6, later ones in 6.7; each says which. Not part of the knowledge base: skills, hooks and indexes never load this folder.
 
 - [sources.md](sources.md): every source with its research status.
+- [search-line.md](search-line.md): what the line about `search_knowledge` changes.
 - `findings/<ID>.md`: what one source yielded, one file per source ID from `sources.md`.
 
 Some findings name working papers such as `fixes.md`, `audit.md` or `bug-reports.md`. They were removed after 3.13.0; the Git history has them.

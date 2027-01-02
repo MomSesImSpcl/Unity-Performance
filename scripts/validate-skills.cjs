@@ -199,6 +199,7 @@ fs.rmSync(path.join(require('os').tmpdir(), `unity-handbook-cs-review-${session}
 // no file, a disabled mode or invalid JSON add nothing, and no hook writes the file.
 /** A temporary project folder for the package-first and session-start checks, removed afterwards. */
 const promoProject = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-handbook-config-'));
+for (const d of ['Assets', 'ProjectSettings']) fs.mkdirSync(path.join(promoProject, d)); // Outside a Unity project the .cs hook is silent.
 /** The number of {@link promoRun} calls, each with its own session. */
 let promoCall = 0;
 /**
@@ -273,16 +274,27 @@ const runStart = (cwd, env = {}, part = []) => {
   if (text.length > 9500) errors.push(`session-start ${part}: ${text.length} characters, Claude Code would cut it: split it into another command`);
   return text;
 };
-if (runStart(promoProject) || runStart(promoProject, {}, ['table']) || runStart(promoProject, {}, ['rules'])) errors.push('session-start: reacted outside a Unity project');
+/** A folder without a Unity project, removed again at once. */
+const plainFolder = fs.mkdtempSync(path.join(require('os').tmpdir(), 'unity-handbook-plain-'));
+for (const part of [[], ['table'], ['rules'], ['subagent']]) if (runStart(plainFolder, {}, part)) errors.push(`session-start ${part}: reacted outside a Unity project`);
+fs.rmSync(plainFolder, { recursive: true });
 fs.rmSync(path.join(promoProject, 'unity-handbook.json'), { force: true });
-for (const d of ['Assets', 'ProjectSettings', 'Packages']) fs.mkdirSync(path.join(promoProject, d), { recursive: true });
+fs.mkdirSync(path.join(promoProject, 'Packages'));
+/** The hooks of hooks.json by event. */
+const hookConfig = JSON.parse(read('hooks/hooks.json')).hooks;
 /** The commands that hooks.json runs at session start, as arguments of the hook. */
-const startParts = JSON.parse(read('hooks/hooks.json')).hooks.SessionStart.flatMap(e => e.hooks).map(h => h.command.split('session-start.cjs"')[1]?.trim()).filter(p => p !== undefined).map(p => p ? [p] : []);
+const startParts = hookConfig.SessionStart.flatMap(e => e.hooks).map(h => h.command.split('session-start.cjs"')[1]?.trim()).filter(p => p !== undefined).map(p => p ? [p] : []);
 /** Everything the session start says in a Unity project without package-first. */
 const start = startParts.map(p => runStart(promoProject, {}, p)).join('\n');
 if (!start.includes('find_helper') || start.includes('com.example')) errors.push('session-start: wrong message without package-first');
 if (!start.includes('0 B/frame on hot paths') || !start.includes('While you write C#') || start.includes('Detail pages') || start.includes('](../') || start.includes('paths: [')) errors.push('session-start: core rules or table missing or not cleaned');
 for (const p of [...start.matchAll(/(\S+\.md)\b/g)].map(m => m[1]).filter(p => !p.startsWith('`.unity-handbook/'))) if (!fs.existsSync(p)) errors.push(`session-start: names missing file ${p}`);
+// An agent that Claude starts gets a short pointer to the rules and the table instead of their text.
+if (!hookConfig.SubagentStart?.[0].hooks[0].command.endsWith('session-start.cjs" subagent')) errors.push('hooks.json: agents that Claude starts get no pointer');
+/** The pointer for such an agent. */
+const pointer = runStart(promoProject, {}, ['subagent']);
+if (!pointer.includes('unity-csharp-core.md') || !pointer.includes('search_knowledge') || pointer.length > 1000) errors.push('session-start subagent: wrong pointer');
+for (const [p] of pointer.matchAll(/\S+\.md\b/g)) if (!fs.existsSync(p)) errors.push(`session-start subagent: names missing file ${p}`);
 // Project map: named with its missing paths; suggested in a large project without one; old file names are named.
 /** The scripts folder of the large project. */
 const many = path.join(promoProject, 'Assets', 'Scripts');
@@ -419,9 +431,35 @@ let routeCall = 0;
 const routeIn = (prompt, cwd) => runRoute('hooks/prompt-route.cjs', { session_id: `${routeSession}-${++routeCall}`, prompt, cwd });
 // The search line goes out with every request in a Unity project, word for word as tested; elsewhere and on broken input
 // the hook stays silent.
-if (routeIn('Make the lake foam at the shore', tmpProject)) errors.push('prompt-route: spoke outside a Unity project');
+for (const prompt of ['Make the lake foam at the shore', 'Create a build tool for my website']) if (routeIn(prompt, tmpProject)) errors.push(`prompt-route: spoke outside a Unity project: ${prompt}`);
+/** The edit hooks, each with a file it speaks about. */
+const editHooks = { 'cs-review': 'Assets/A.cs', 'doc-review': 'Assets/tool.py', 'asset-route': 'Assets/Hit.vfx' };
+/**
+ * Runs an edit hook in a folder without a Unity project.
+ * @param {string} hook The name of the hook.
+ * @param {string} file_path The edited file.
+ * @param {object} [more] More hook input.
+ * @returns {string} The hook's `additionalContext`, or `''`.
+ */
+const editIn = (hook, file_path, more) => runRoute(`hooks/${hook}.cjs`, { session_id: `${routeSession}-outside`, cwd: tmpProject, tool_input: { file_path }, ...more });
+for (const [hook, file] of Object.entries(editHooks)) if (editIn(hook, file)) errors.push(`${hook}: spoke outside a Unity project`);
 if (execFileSync('node', ['hooks/prompt-route.cjs'], { input: 'no JSON', encoding: 'utf8' })) errors.push('prompt-route: spoke on broken input');
 for (const d of ['Assets', 'ProjectSettings']) fs.mkdirSync(path.join(tmpProject, d));
+// The edited file's own project counts too, and an agent that Claude started gets the full message although the main conversation had it.
+for (const [hook, file] of Object.entries(editHooks)) {
+  const inside = path.join(tmpProject, file);
+  const main = editIn(hook, inside, { cwd: require('os').tmpdir() });
+  if (!main) errors.push(`${hook}: silent for a file in a Unity project outside the session's folder`);
+  if (editIn(hook, inside) === main) errors.push(`${hook}: full message twice in one session`);
+  if (editIn(hook, inside, { agent_id: 'a1' }) !== main) errors.push(`${hook}: no full message for an agent that Claude started`);
+}
+// Such an agent's own transcript counts, not that of the main conversation.
+fs.mkdirSync(path.join(tmpProject, 'main', 'subagents'), { recursive: true });
+fs.writeFileSync(path.join(tmpProject, 'main.jsonl'), '{"file_path":"x/knowledge/coding/spawning.md"}');
+fs.writeFileSync(path.join(tmpProject, 'main', 'subagents', 'agent-a2.jsonl'), '{"file_path":"x/knowledge/coding/tweens.md"}');
+/** The .cs hook's message for an agent that read the page on tweens while the main conversation read the one on spawning. */
+const agentPages = editIn('cs-review', 'Assets/A.cs', { agent_id: 'a2', transcript_path: path.join(tmpProject, 'main.jsonl'), tool_input: { file_path: 'Assets/A.cs', new_string: 'Instantiate(a).transform.DOScale(1f, 1f);' } });
+if (!agentPages.includes('spawning.md') || agentPages.includes('tweens.md')) errors.push('cs-review: wrong pages for an agent that Claude started');
 if (routeIn('Make the lake foam at the shore', tmpProject) !== 'For Unity work, before answering or coding, call search_knowledge with a query in Unity terms; ' +
   `if that tool is missing, open ${path.join('knowledge', 'INDEX.md')}. When the request is not about Unity, there is nothing to look up.`) errors.push('prompt-route: search line missing or changed');
 if (!routeIn('Add a crafting system', tmpProject).includes(path.join('packages', 'INDEX.md'))) errors.push('prompt-route: no package catalog hint for a new system');
@@ -444,7 +482,7 @@ if ((read('hooks/package-overrides.cjs').match(/fs\.\w+/g) || []).some(c => c !=
 for (const f of fs.readdirSync('hooks')) if (/fs\.(write|append|rename|unlink|rm|mkdir|copy)\w*\([^)]*(OVERRIDES_FILE|package-overrides)/.test(read(path.join('hooks', f)))) errors.push(`hooks/${f}: writes the project's package overrides`);
 /** The OS temp folder, cleaned of this run's routing marker files. */
 const tmp = require('os').tmpdir();
-for (const f of fs.readdirSync(tmp).filter(f => f.startsWith(`unity-handbook-authoring-${routeSession}`))) fs.rmSync(path.join(tmp, f), { force: true });
+for (const f of fs.readdirSync(tmp).filter(f => f.startsWith('unity-handbook-') && f.includes(routeSession))) fs.rmSync(path.join(tmp, f), { force: true });
 
 /**
  * Prints the counts and errors as JSON to stdout and sets the exit code: 1 when there are errors, 0 otherwise.
