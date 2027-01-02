@@ -12,9 +12,9 @@ namespace MomSesImSpcl.Utilities
     public struct BankReference
     {
         #region Inspector Fields
-        [Tooltip("The FMOD bank.")]
+        [EditorTooltip("The FMOD bank.")]
         [SerializeField, BankRef] private string bank;
-        [Tooltip("Loads the sample data together with the bank.")]
+        [EditorTooltip("Loads the sample data together with the bank.")]
         [SerializeField] private bool preloadSamples;
         #endregion
 

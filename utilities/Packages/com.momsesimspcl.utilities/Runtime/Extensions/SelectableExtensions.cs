@@ -31,8 +31,13 @@ namespace MomSesImSpcl.Utilities
         {
             _Previous = _Selectable;
 
-            // Every Selectable can be visited at most once before the walk must be in a loop.
-            for (var i = Selectable.allSelectableCount; i >= 0; i--)
+            // Finds a loop without a list of visited objects: compares with an object passed earlier, and moves that mark on after 1, 2, 4, 8... steps.
+            // Selectable.allSelectableCount is no limit, it leaves out disabled objects.
+            var _mark = _Selectable;
+            var _stepsToNextMark = 1;
+            var _steps = 0;
+
+            while (true)
             {
                 var _next = _Direction switch
                 {
@@ -59,9 +64,19 @@ namespace MomSesImSpcl.Utilities
                 }
 
                 _Previous = _next;
-            }
 
-            return null;
+                if (_next == _mark)
+                {
+                    return null;
+                }
+
+                if (++_steps == _stepsToNextMark)
+                {
+                    _mark = _next;
+                    _stepsToNextMark *= 2;
+                    _steps = 0;
+                }
+            }
         }
 
         /// <summary>

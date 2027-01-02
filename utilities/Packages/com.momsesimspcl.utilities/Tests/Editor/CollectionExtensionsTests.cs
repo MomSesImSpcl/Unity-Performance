@@ -148,6 +148,21 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
+        /// <see cref="IListExtensions.Move{T}(IList{T}, int, int)"/> leaves the list unchanged for a target outside it; up to 5.1.1 the element was lost.
+        /// </summary>
+        [TestCase(3)]
+        [TestCase(-1)]
+        public void Move_TargetOutside_KeepsElement(int _NewIndex)
+        {
+            var _list = new List<string> { "a", "b", "c" };
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => _list.Move(0, _NewIndex));
+            CollectionAssert.AreEqual(new[] { "a", "b", "c" }, _list);
+            _list.Move(0, 2);
+            CollectionAssert.AreEqual(new[] { "b", "c", "a" }, _list);
+        }
+
+        /// <summary>
         /// The remaining list helpers.
         /// </summary>
         [Test]
@@ -189,7 +204,7 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
-        /// Pins how <see cref="ObjectPool{T}"/> counts objects that didn't come from <see cref="ObjectPool{T}.Get()"/>, as <see cref="ObjectPoolExtensions.PreloadAsync{T}"/> releases them; its docs warn about this.
+        /// Pins how <see cref="ObjectPool{T}"/> counts objects that didn't come from <see cref="ObjectPool{T}.Get()"/>, as <c>ObjectPoolExtensions.PreloadAsync</c> releases them; that is why it is obsolete.
         /// </summary>
         [Test]
         public void ObjectPool_ReleaseOfForeignObjects_SkewsCounts()

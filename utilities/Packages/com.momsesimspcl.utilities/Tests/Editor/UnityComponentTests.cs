@@ -217,6 +217,33 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
+        /// <see cref="SelectableExtensions.FindNextInteractable(Selectable, MoveDirection)"/> passes any number of disabled objects; up to 5.1.1 it gave up, because <see cref="Selectable.allSelectableCount"/> leaves them out.
+        /// </summary>
+        [Test, Timeout(5000)]
+        public void FindNextInteractable_PassesDisabledObjects()
+        {
+            var _start = this.CreateButton(true);
+            var _end = this.CreateButton(true);
+            var _last = _start;
+
+            for (var i = 0; i < 20; i++)
+            {
+                var _disabled = this.CreateButton(true);
+                _disabled.enabled = false;
+                _disabled.interactable = false;
+                LinkRight(_last, _disabled);
+                _last = _disabled;
+            }
+
+            LinkRight(_last, _end);
+            Assert.AreSame(_end, _start.FindNextInteractable(MoveDirection.Right, out var _previous));
+            Assert.AreSame(_last, _previous);
+
+            LinkRight(_last, _last);
+            Assert.IsNull(_start.FindNextInteractable(MoveDirection.Right), "A loop at the end still ends the walk.");
+        }
+
+        /// <summary>
         /// <see cref="SelectableExtensions.FindNextInteractable(Selectable, MoveDirection)"/> skips a <see cref="Selectable"/> in a non-interactable <see cref="CanvasGroup"/>.
         /// </summary>
         [Test]

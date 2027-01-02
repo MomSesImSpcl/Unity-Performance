@@ -12,17 +12,17 @@ namespace MomSesImSpcl.Utilities
     public struct OscillationSettings
     {
         #region Inspector Fields
-        [Tooltip("Multiplies the time; higher values oscillate faster.")]
+        [EditorTooltip("Multiplies the time; higher values oscillate faster.")]
         [SerializeField] private float speed;
-        [Tooltip("Largest distance from the original value, per axis.")]
+        [EditorTooltip("Largest distance from the original value, per axis.")]
         [SerializeField] private Vector3 amplitude;
-        [Tooltip("Sine frequency per axis, relative to the speed. Different values per axis avoid a straight-line wobble.")]
+        [EditorTooltip("Sine frequency per axis, relative to the speed. Different values per axis avoid a straight-line wobble.")]
         [SerializeField] private Vector3 frequency;
-        [Tooltip("How fast the Perlin noise changes, relative to the speed. Higher values look more random.")]
+        [EditorTooltip("How fast the Perlin noise changes, relative to the speed. Higher values look more random.")]
         [SerializeField] private float noiseScale;
-        [Tooltip("Seconds over which the oscillation grows from nothing to its full amplitude. 0 starts at full amplitude.")]
+        [EditorTooltip("Seconds over which the oscillation grows from nothing to its full amplitude. 0 starts at full amplitude.")]
         [SerializeField] private float fadeInDuration;
-        [Tooltip("Mirrors the oscillation around the original value.")]
+        [EditorTooltip("Mirrors the oscillation around the original value.")]
         [SerializeField] private bool invert;
         #endregion
 

@@ -15,7 +15,7 @@ namespace MomSesImSpcl.Utilities
     public sealed class ShuffleBag<T>
     {
         #region Inspector Fields
-        [Tooltip("The bag the outcomes are drawn from.")]
+        [EditorTooltip("The bag the outcomes are drawn from.")]
         [SerializeField] private WeightedShuffleBag<T> bag;
         #endregion
 

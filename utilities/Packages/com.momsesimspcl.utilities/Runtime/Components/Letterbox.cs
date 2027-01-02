@@ -11,9 +11,9 @@ namespace MomSesImSpcl.Utilities
     public sealed class Letterbox : MonoBehaviour
     {
         #region Inspector Fields
-        [Tooltip("The width part of the maximum aspect ratio, e.g. 21 for 21:9.")]
+        [EditorTooltip("The width part of the maximum aspect ratio, e.g. 21 for 21:9.")]
         [SerializeField, Min(1)] private int maxAspectWidth = 21;
-        [Tooltip("The height part of the maximum aspect ratio, e.g. 9 for 21:9.")]
+        [EditorTooltip("The height part of the maximum aspect ratio, e.g. 9 for 21:9.")]
         [SerializeField, Min(1)] private int maxAspectHeight = 9;
         #endregion
 

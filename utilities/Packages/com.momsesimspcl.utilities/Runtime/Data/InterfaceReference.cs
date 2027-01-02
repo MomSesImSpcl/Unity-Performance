@@ -16,7 +16,7 @@ namespace MomSesImSpcl.Utilities
     public sealed class InterfaceReference<T> where T : class
     {
         #region Inspector Fields
-        [Tooltip("The Object that implements the interface.")]
+        [EditorTooltip("The Object that implements the interface.")]
         [SerializeField, FormerlySerializedAs("interfaceReference")] private Object? target;
         #endregion
 

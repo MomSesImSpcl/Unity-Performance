@@ -128,10 +128,9 @@ namespace MomSesImSpcl.Utilities.Tests
             Assert.AreEqual(" x", "   x".TrimStartMax(2));
             Assert.AreEqual(2, "\t x".LeadingWhitespacesCount());
             Assert.AreEqual("<a href=\"p\" line=\"3\">c</a>", "p".ToHyperlink("c", 3));
-            Assert.AreEqual("Assets/A/B.cs", @"C:\Project\Assets\A\B.cs".ToRelativePath("Assets"));
-            Assert.Throws<ArgumentException>(() => "C:/x".ToRelativePath("Assets"));
         }
 
+#pragma warning disable CS0618 // Obsolete, but it has to work until it is removed.
         /// <summary>
         /// <see cref="StringExtensions.ToRelativePath"/> converts a path inside the project, with either separator.
         /// </summary>
@@ -140,6 +139,8 @@ namespace MomSesImSpcl.Utilities.Tests
         {
             var _windowsPath = Application.dataPath.Replace('/', '\\') + @"\Scripts\A.cs";
             Assert.AreEqual("Assets/Scripts/A.cs", _windowsPath.ToRelativePath());
+            Assert.AreEqual("Assets/A/B.cs", @"C:\Project\Assets\A\B.cs".ToRelativePath("Assets"));
+            Assert.Throws<ArgumentException>(() => "C:/x".ToRelativePath("Assets"));
         }
 
         /// <summary>
@@ -151,6 +152,7 @@ namespace MomSesImSpcl.Utilities.Tests
             var _path = Task.Run(() => (Application.dataPath + "/A.cs").ToRelativePath()).Result;
             Assert.AreEqual("Assets/A.cs", _path);
         }
+#pragma warning restore CS0618
 
         /// <summary>
         /// <see cref="RichTextExtensions"/> handles strings, structs, <c>null</c> and destroyed <see cref="UnityEngine.Object"/>s.

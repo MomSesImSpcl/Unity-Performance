@@ -16,20 +16,31 @@ namespace MomSesImSpcl.Utilities
     {
         #region Inspector Fields
         /// <summary>
-        /// The backing array; the first <see cref="count"/> slots are the items.
+        /// What Unity saves and the Inspector shows: exactly the items, without spare slots. <br/>
+        /// <i>Set before each save; at runtime the items are in <see cref="items"/>.</i>
         /// </summary>
         [SerializeField] private T[] elements;
         /// <summary>
-        /// The number of items in <see cref="elements"/>.
+        /// The number of items in <see cref="items"/>. <br/>
+        /// <i>Saved only to read data from before <see cref="savesOnlyItems"/>.</i>
         /// </summary>
-        [SerializeField] private int count;
+        [SerializeField, HideInInspector] private int count;
         /// <summary>
         /// The capacity <see cref="Clear"/> and <see cref="TrimExcess"/> never go below.
         /// </summary>
         [SerializeField] private int minSize;
+        /// <summary>
+        /// True when <see cref="elements"/> was saved without spare slots, so its length is the number of items, also after a row was added in the Inspector. <br/>
+        /// <i>False in data saved by version 5.1.1 or older, where <see cref="count"/> tells the items from the spare slots.</i>
+        /// </summary>
+        [SerializeField, HideInInspector] private bool savesOnlyItems;
         #endregion
 
         #region Fields
+        /// <summary>
+        /// The backing array; the first <see cref="count"/> slots are the items.
+        /// </summary>
+        [NonSerialized] private T[] items;
         /// <summary>
         /// Incremented on every change, so an <see cref="Enumerator"/> can detect changes during enumeration.
         /// </summary>
@@ -48,7 +59,7 @@ namespace MomSesImSpcl.Utilities
         /// <summary>
         /// The length of the backing array.
         /// </summary>
-        public int Capacity => this.elements.Length;
+        public int Capacity => this.items.Length;
         /// <summary>
         /// Always false.
         /// </summary>
@@ -66,12 +77,12 @@ namespace MomSesImSpcl.Utilities
             get
             {
                 this.CheckIndex(_Index);
-                return this.elements[_Index];
+                return this.items[_Index];
             }
             set
             {
                 this.CheckIndex(_Index);
-                this.elements[_Index] = value;
+                this.items[_Index] = value;
                 this.version++;
             }
         }
@@ -93,7 +104,7 @@ namespace MomSesImSpcl.Utilities
             if (_MinSize < 0) throw new ArgumentOutOfRangeException(nameof(_MinSize), _MinSize, "Must not be negative.");
 
             this.minSize = _MinSize;
-            this.elements = _MinSize == 0 ? Array.Empty<T>() : new T[_MinSize];
+            this.items = _MinSize == 0 ? Array.Empty<T>() : new T[_MinSize];
         }
 
         /// <summary>
@@ -116,7 +127,7 @@ namespace MomSesImSpcl.Utilities
         /// <returns>The first <see cref="Count"/> slots of the backing array.</returns>
         public Span<T> AsSpan()
         {
-            return this.elements.AsSpan(0, this.count);
+            return this.items.AsSpan(0, this.count);
         }
 
         /// <summary>
@@ -126,7 +137,7 @@ namespace MomSesImSpcl.Utilities
         public void Add(T _Item)
         {
             this.EnsureCapacity(this.count + 1);
-            this.elements[this.count++] = _Item;
+            this.items[this.count++] = _Item;
             this.version++;
         }
 
@@ -139,7 +150,7 @@ namespace MomSesImSpcl.Utilities
             if (_Collection is ICollection<T> _collection)
             {
                 this.EnsureCapacity(this.count + _collection.Count);
-                _collection.CopyTo(this.elements, this.count);
+                _collection.CopyTo(this.items, this.count);
                 this.count += _collection.Count;
                 this.version++;
                 return;
@@ -157,7 +168,7 @@ namespace MomSesImSpcl.Utilities
         /// </summary>
         public void Clear()
         {
-            Array.Clear(this.elements, 0, this.count);
+            Array.Clear(this.items, 0, this.count);
             this.count = 0;
             this.version++;
         }
@@ -179,7 +190,7 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_ArrayIndex">The index in <c>_Array</c> of the first item.</param>
         public void CopyTo(T[] _Array, int _ArrayIndex)
         {
-            Array.Copy(this.elements, 0, _Array, _ArrayIndex, this.count);
+            Array.Copy(this.items, 0, _Array, _ArrayIndex, this.count);
         }
 
         /// <summary>
@@ -189,7 +200,7 @@ namespace MomSesImSpcl.Utilities
         /// <returns>The index, or <c>-1</c> if the list doesn't have the item.</returns>
         public int IndexOf(T _Item)
         {
-            return Array.IndexOf(this.elements, _Item, 0, this.count);
+            return Array.IndexOf(this.items, _Item, 0, this.count);
         }
 
         /// <summary>
@@ -203,8 +214,8 @@ namespace MomSesImSpcl.Utilities
             if ((uint)_Index > (uint)this.count) throw new ArgumentOutOfRangeException(nameof(_Index), _Index, $"Must be in [0, {this.count}].");
 
             this.EnsureCapacity(this.count + 1);
-            Array.Copy(this.elements, _Index, this.elements, _Index + 1, this.count - _Index);
-            this.elements[_Index] = _Item;
+            Array.Copy(this.items, _Index, this.items, _Index + 1, this.count - _Index);
+            this.items[_Index] = _Item;
             this.count++;
             this.version++;
         }
@@ -257,8 +268,8 @@ namespace MomSesImSpcl.Utilities
             this.CheckIndex(_Index);
 
             this.count--;
-            Array.Copy(this.elements, _Index + 1, this.elements, _Index, this.count - _Index);
-            this.elements[this.count] = default;
+            Array.Copy(this.items, _Index + 1, this.items, _Index, this.count - _Index);
+            this.items[this.count] = default;
             this.version++;
         }
 
@@ -272,8 +283,8 @@ namespace MomSesImSpcl.Utilities
             this.CheckIndex(_Index);
 
             this.count--;
-            this.elements[_Index] = this.elements[this.count];
-            this.elements[this.count] = default;
+            this.items[_Index] = this.items[this.count];
+            this.items[this.count] = default;
             this.version++;
         }
 
@@ -286,7 +297,7 @@ namespace MomSesImSpcl.Utilities
 
             if (this.Capacity > _capacity)
             {
-                Array.Resize(ref this.elements, _capacity);
+                Array.Resize(ref this.items, _capacity);
                 this.version++;
             }
         }
@@ -324,7 +335,7 @@ namespace MomSesImSpcl.Utilities
             }
 
             var _newCapacity = Math.Max(Math.Max(this.Capacity * 2, 4), _Capacity);
-            Array.Resize(ref this.elements, _newCapacity);
+            Array.Resize(ref this.items, _newCapacity);
         }
 
         /// <summary>
@@ -338,18 +349,31 @@ namespace MomSesImSpcl.Utilities
         }
 
         /// <summary>
-        /// Nothing to do before serialization.
+        /// Hands the items to Unity without the spare slots. <br/>
+        /// <i>Allocates a copy when there are spare slots; Unity calls this on each save and clone, and while the Inspector shows the object.</i>
         /// </summary>
-        void ISerializationCallbackReceiver.OnBeforeSerialize() { }
+        void ISerializationCallbackReceiver.OnBeforeSerialize()
+        {
+            this.items ??= Array.Empty<T>(); // Unity can make the object without a constructor.
+            this.elements = this.count == this.items.Length ? this.items : this.AsSpan().ToArray();
+            this.savesOnlyItems = true;
+        }
 
         /// <summary>
-        /// Repairs values edited in the Inspector or YAML: a missing array, a count beyond the array, a negative minimum.
+        /// Takes over the saved items, also rows added in the Inspector, and restores the minimum capacity. <br/>
+        /// <i>Repairs values edited by hand: a missing array, a count beyond the array, a negative minimum.</i>
         /// </summary>
         void ISerializationCallbackReceiver.OnAfterDeserialize()
         {
-            this.elements ??= Array.Empty<T>();
-            this.count = Math.Clamp(this.count, 0, this.elements.Length);
+            this.items = this.elements ?? Array.Empty<T>();
+            this.count = this.savesOnlyItems ? this.items.Length : Math.Clamp(this.count, 0, this.items.Length);
             this.minSize = Math.Max(this.minSize, 0);
+
+            if (this.items.Length < this.minSize)
+            {
+                Array.Resize(ref this.items, this.minSize);
+            }
+
             this.version++;
         }
         #endregion
@@ -410,7 +434,7 @@ namespace MomSesImSpcl.Utilities
 
                 if (++this.index < this.list.count)
                 {
-                    this.Current = this.list.elements[this.index];
+                    this.Current = this.list.items[this.index];
                     return true;
                 }
 

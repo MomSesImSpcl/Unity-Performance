@@ -18,6 +18,7 @@ namespace MomSesImSpcl.Utilities
         {
             if (!Application.isEditor)
             {
+                base.enabled = false; // Destroy acts at the end of the frame: until then the component would run.
                 Destroy(this);
             }
         }
