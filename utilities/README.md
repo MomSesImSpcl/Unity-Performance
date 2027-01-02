@@ -12,9 +12,9 @@ All paths are under [`Packages/com.momsesimspcl.utilities`](Packages/com.momsesi
 | Collection, string and reflection extensions (`IListExtensions`, `SpanExtensions`, `StringExtensions`, `TypeExtensions`, …) | `Runtime/Extensions` |
 | Unity object and UI extensions (`TransformExtensions`, `CameraExtensions`, `GameObjectExtensions`, `RectTransformExtensions`, TMP and Selectable helpers) | `Runtime/Extensions` |
 | Data types: `SelectableList`, `Optional`, `SerializedTuple`, `ShuffleBag`, `WeightedShuffleBag`, `ObservableDictionary`, `PooledArray`, `InterfaceReference`, … | `Runtime/Data` |
-| Utilities: random helpers on `Unity.Mathematics.Random` (`SharedRandom`, `RandomExtensions`), `MathUtility`, `Easing`, `DebugDraw`, `PlayerLoopHelper`, `PlatformDetector`, logging (`UnityLogger`, `RichTextColor`) | `Runtime/Utilities` |
+| Utilities: random helpers on `Unity.Mathematics.Random` (`SharedRandom`, `RandomExtensions`), `MathUtility`, `Easing`, `DebugDraw`, `PlayerLoopHelper`, `RichTextColor`; `RequestGuard` and `RateLimit` (limit what a player may ask of a server), `ModLoader` (find, check and order data mods) | `Runtime/Utilities` |
 | Components: `Letterbox`, `CameraHelper`, `FPS`, `TransformViewer`, `EditorComponent`, `InspectorComment`, … | `Runtime/Components` |
-| Attributes and editor helpers: `[EditorTooltip]` and `[EditorHeader]` (texts that never get into a build), `[AsEnum]`, `[ChildLabel]`, `[ElementName]`, `[TupleLabels]`, drawers for `Optional`, `SelectableList` and `InterfaceReference`, the editor `ProgressBar`, build-time stripping of `EditorComponent`s | `Runtime/Attributes`, `Editor` |
+| Attributes and editor helpers: `[EditorTooltip]` and `[EditorHeader]` (texts that never get into a build), `[AsEnum]`, `[ElementName]`, `[TupleLabels]`, drawers for `Optional`, `SelectableList` and `InterfaceReference`, build-time stripping of `EditorComponent`s | `Runtime/Attributes`, `Editor` |
 
 ## Requirements and installation
 
@@ -29,24 +29,22 @@ https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.
 To pin a release, add its tag:
 
 ```
-https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.momsesimspcl.utilities#utilities-v5.0.1
+https://github.com/MomSesImSpcl/Unity-Handbook.git?path=/utilities/Packages/com.momsesimspcl.utilities#utilities-v5.1.2
 ```
 
 The package had a repository of its own, `MomSesImSpcl/Utilities`, up to 5.0.1. That repository is gone and its address no longer works: replace it with the one above.
 
-## Assemblies and optional integrations
+## Assemblies and the optional integration
 
 Reference `MomSesImSpcl.Utilities` from your asmdef, and `MomSesImSpcl.Utilities.Editor` for the editor helpers. Code that needs an optional Unity package (uGUI/TextMeshPro, Animation, Particle System) compiles when that package is installed.
 
-Optional integrations compile only when their plugin is installed:
+One assembly compiles only when its plugin is installed:
 
 | Assembly | Plugin |
 |---|---|
-| `MomSesImSpcl.Utilities.Netcode` | Netcode for GameObjects (`com.unity.netcode.gameobjects`) 2.11.0 or newer; older versions don't compile on Unity 6000.6 |
-| `MomSesImSpcl.Utilities.FMOD` | FMOD for Unity as the package `com.fmod.fmod-for-unity.v204` (the 2.04 tarball from fmod.com), `com.fmod.fmod-for-unity` or `com.firelight.fmod-for-unity`, version 2.3.0 or newer. For a folder install in `Assets/Plugins/FMOD` (Asset Store 2.03), add `FMOD` to *Player Settings → Scripting Define Symbols*; remove it again if you remove FMOD. |
-| `MomSesImSpcl.Utilities.Odin.Editor` | Odin Inspector (`ODIN_INSPECTOR`): a `[ChildLabel]` drawer for Odin, and `[EditorTooltip]` and `[EditorHeader]` shown like Unity's own (5.1.1 or newer). Odin sets the define itself, but it stays after Odin is removed: remove it from *Scripting Define Symbols* together with Odin, or this assembly fails to compile. |
+| `MomSesImSpcl.Utilities.Odin.Editor` | Odin Inspector (`ODIN_INSPECTOR`): `[EditorTooltip]` and `[EditorHeader]` shown like Unity's own (5.1.1 or newer). Odin sets the define itself, but it stays after Odin is removed: remove it from *Scripting Define Symbols* together with Odin, or this assembly fails to compile. |
 
-`[AsEnum]` also works on fields of any struct that converts to and from an integer, with no setup. The other plugin helpers of v4 were dropped; [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) (*Third-party integrations*) lists what to use instead.
+`[AsEnum]` also works on fields of any struct that converts to and from an integer, with no setup. The helpers for other plugins are gone; [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) lists what to use instead.
 
 ## Design rules
 
@@ -59,7 +57,6 @@ The package does not depend on the handbook plugin: it builds, runs and is exten
 Open the folder `utilities` in Unity (it is a Unity project with the package embedded) and run *Window → General → Test Runner*:
 
 - **EditMode:** `MomSesImSpcl.Utilities.Tests.Editor`, plus `MomSesImSpcl.Utilities.Tests.Performance` when `com.unity.test-framework.performance` is installed.
-- **Integrations:** `MomSesImSpcl.Utilities.FMOD.Tests` (EditMode) and `MomSesImSpcl.Utilities.Netcode.Tests` (PlayMode) compile only when FMOD or Netcode for GameObjects is installed in the project.
 
 Every pull request that changes this folder also runs the EditMode tests in CI ([AGENTS.md](AGENTS.md)).
 
@@ -79,7 +76,7 @@ Never edit the copy in `Library/PackageCache`: Unity replaces it.
 
 Only the owner and collaborators add to the package; the license lets everyone else use, change and extend a copy. The rules are in [AGENTS.md](AGENTS.md): it links the shared coding standards and lists what is specific to this package.
 
-## Upgrading from v4
+## Upgrading from v4 or v5
 
 See [MIGRATION.md](Packages/com.momsesimspcl.utilities/MIGRATION.md) for every API change and the upgrade steps, and [CHANGELOG.md](Packages/com.momsesimspcl.utilities/CHANGELOG.md) for the changes per version.
 

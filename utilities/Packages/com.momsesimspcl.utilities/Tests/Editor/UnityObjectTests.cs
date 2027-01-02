@@ -349,23 +349,6 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
-        /// <see cref="TransformExtensions.TryGetForwardDistanceToHeight"/> fails when level or looking away.
-        /// </summary>
-        [Test]
-        public void TryGetForwardDistanceToHeight_Cases()
-        {
-            var _transform = this.Create().transform;
-            _transform.SetPositionAndRotation(new Vector3(0f, 10f, 0f), Quaternion.Euler(30f, 0f, 0f));
-
-            Assert.IsTrue(_transform.TryGetForwardDistanceToHeight(0f, out var _distance));
-            Assert.AreEqual(20f, _distance, 1e-3f);
-            Assert.IsFalse(_transform.TryGetForwardDistanceToHeight(20f, out _));
-
-            _transform.rotation = Quaternion.identity;
-            Assert.IsFalse(_transform.TryGetForwardDistanceToHeight(0f, out _));
-        }
-
-        /// <summary>
         /// Asserts that two positions are within <c>1e-3</c> of each other.
         /// </summary>
         /// <param name="_Expected">The expected position.</param>

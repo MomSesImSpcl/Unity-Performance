@@ -9,34 +9,6 @@ namespace MomSesImSpcl.Utilities
     {
         #region Methods
         /// <summary>
-        /// Gets the distance along <see cref="Transform.forward"/> from <c>_Transform</c> to the horizontal plane at <c>_Height</c>, e.g. how far a camera looks before it hits the ground.
-        /// </summary>
-        /// <param name="_Transform">The <see cref="Transform"/> to measure from.</param>
-        /// <param name="_Height">The world y-position of the plane.</param>
-        /// <param name="_Distance">The distance in world units; <c>0</c> when the method returns false.</param>
-        /// <returns>True if the forward ray reaches the plane, false if it is parallel to it or points away from it.</returns>
-        public static bool TryGetForwardDistanceToHeight(this Transform _Transform, float _Height, out float _Distance)
-        {
-            var _forwardY = _Transform.forward.y;
-            _Distance = 0f;
-
-            if (Mathf.Approximately(_forwardY, 0f))
-            {
-                return false;
-            }
-
-            var _distance = (_Height - _Transform.position.y) / _forwardY;
-
-            if (_distance < 0f)
-            {
-                return false;
-            }
-
-            _Distance = _distance;
-            return true;
-        }
-
-        /// <summary>
         /// Returns the world position of <c>_Offset</c>, scaled like <c>_Transform</c> but rotated by <c>_EulerAngles</c> instead of by <see cref="Transform.rotation"/>. <br/>
         /// <i>For an offset that follows the rotation of <c>_Transform</c> use <see cref="Transform.TransformPoint(Vector3)"/>.</i> <br/>
         /// <b>Scales by <see cref="Transform.lossyScale"/>, which is only approximate under rotated, non-uniformly scaled parents.</b>

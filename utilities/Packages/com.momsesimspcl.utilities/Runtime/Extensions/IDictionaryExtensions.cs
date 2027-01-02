@@ -30,26 +30,6 @@ namespace MomSesImSpcl.Utilities
                 }
             }
         }
-
-        /// <summary>
-        /// Returns the summed length of all value arrays. <br/>
-        /// <i>Not the number of entries: that is <see cref="ICollection{T}.Count"/>.</i>
-        /// </summary>
-        /// <param name="_Dictionary">The dictionary to count.</param>
-        /// <typeparam name="K">The key type.</typeparam>
-        /// <typeparam name="V">The element type of the value arrays.</typeparam>
-        /// <returns>The total number of array elements.</returns>
-        public static int TotalValueLength<K, V>(this IDictionary<K, V[]> _Dictionary)
-        {
-            var _total = 0;
-
-            foreach (var _values in _Dictionary.Values)
-            {
-                _total += _values.Length;
-            }
-
-            return _total;
-        }
         #endregion
     }
 }

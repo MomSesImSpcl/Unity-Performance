@@ -371,18 +371,6 @@ namespace MomSesImSpcl.Utilities
         };
 
         /// <summary>
-        /// Returns the vector from this point to <paramref name="_Target"/>. <br/>
-        /// <i>Not normalized: its length is the distance between both points.</i>
-        /// </summary>
-        /// <param name="_Origin">The start point.</param>
-        /// <param name="_Target">The end point.</param>
-        /// <returns><paramref name="_Target"/> - <paramref name="_Origin"/>.</returns>
-        public static Vector3 OffsetTo(this Vector3 _Origin, Vector3 _Target)
-        {
-            return _Target - _Origin;
-        }
-
-        /// <summary>
         /// Applies <paramref name="_Operation"/> with <paramref name="_Value"/> to the components on <paramref name="_Axis"/>. <br/>
         /// <i>For operations chosen in the inspector.</i>
         /// </summary>

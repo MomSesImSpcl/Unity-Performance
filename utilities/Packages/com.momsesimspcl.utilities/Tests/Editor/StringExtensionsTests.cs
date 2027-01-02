@@ -1,6 +1,5 @@
 using System;
 using System.Text;
-using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -129,30 +128,6 @@ namespace MomSesImSpcl.Utilities.Tests
             Assert.AreEqual(2, "\t x".LeadingWhitespacesCount());
             Assert.AreEqual("<a href=\"p\" line=\"3\">c</a>", "p".ToHyperlink("c", 3));
         }
-
-#pragma warning disable CS0618 // Obsolete, but it has to work until it is removed.
-        /// <summary>
-        /// <see cref="StringExtensions.ToRelativePath"/> converts a path inside the project, with either separator.
-        /// </summary>
-        [Test]
-        public void ToRelativePath_ProjectPath()
-        {
-            var _windowsPath = Application.dataPath.Replace('/', '\\') + @"\Scripts\A.cs";
-            Assert.AreEqual("Assets/Scripts/A.cs", _windowsPath.ToRelativePath());
-            Assert.AreEqual("Assets/A/B.cs", @"C:\Project\Assets\A\B.cs".ToRelativePath("Assets"));
-            Assert.Throws<ArgumentException>(() => "C:/x".ToRelativePath("Assets"));
-        }
-
-        /// <summary>
-        /// <see cref="StringExtensions.ToRelativePath"/> works off the main thread: <see cref="Application.dataPath"/> doesn't throw there in the editor.
-        /// </summary>
-        [Test]
-        public void ToRelativePath_WorkerThread_Works()
-        {
-            var _path = Task.Run(() => (Application.dataPath + "/A.cs").ToRelativePath()).Result;
-            Assert.AreEqual("Assets/A.cs", _path);
-        }
-#pragma warning restore CS0618
 
         /// <summary>
         /// <see cref="RichTextExtensions"/> handles strings, structs, <c>null</c> and destroyed <see cref="UnityEngine.Object"/>s.

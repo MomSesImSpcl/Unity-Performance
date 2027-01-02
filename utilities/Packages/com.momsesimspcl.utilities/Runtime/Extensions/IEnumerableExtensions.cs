@@ -63,24 +63,6 @@ namespace MomSesImSpcl.Utilities
         }
 
         /// <summary>
-        /// Lazily returns every element that isn't equal to <paramref name="_Match"/>, by <see cref="EqualityComparer{T}.Default"/>.
-        /// </summary>
-        /// <param name="_IEnumerable">The sequence to filter.</param>
-        /// <param name="_Match">The value to leave out.</param>
-        /// <typeparam name="T">The element type.</typeparam>
-        /// <returns>The elements not equal to <paramref name="_Match"/>.</returns>
-        public static IEnumerable<T> Exclude<T>(this IEnumerable<T> _IEnumerable, T _Match)
-        {
-            foreach (var _element in _IEnumerable)
-            {
-                if (!EqualityComparer<T>.Default.Equals(_element, _Match))
-                {
-                    yield return _element;
-                }
-            }
-        }
-
-        /// <summary>
         /// Returns the position of the first element that matches <paramref name="_Match"/>. <br/>
         /// <i><see cref="List{T}.FindIndex(Predicate{T})"/> and <see cref="Array.FindIndex{T}(T[], Predicate{T})"/> avoid the enumerator.</i>
         /// </summary>

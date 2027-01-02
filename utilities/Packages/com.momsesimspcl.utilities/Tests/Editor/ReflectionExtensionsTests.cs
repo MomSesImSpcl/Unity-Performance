@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 using NUnit.Framework;
-using Unity.Collections.LowLevel.Unsafe;
 
 namespace MomSesImSpcl.Utilities.Tests
 {
@@ -76,7 +75,7 @@ namespace MomSesImSpcl.Utilities.Tests
 
             Assert.IsNull(_holder.GetFieldValue<string>("text"));
             Assert.AreEqual(5L, _holder.GetFieldValue<long>("value"));
-            Assert.AreEqual(5L, new DerivedHolder().GetFieldValue<long>(typeof(Holder), "value"));
+            Assert.AreEqual(5L, typeof(Holder).GetFieldValue<long>(new DerivedHolder(), "value"));
             Assert.Throws<InvalidCastException>(() => _holder.GetFieldValue<int>("value"));
             Assert.Throws<InvalidOperationException>(() => _holder.GetFieldValue<int>("missing"));
         }
@@ -91,7 +90,7 @@ namespace MomSesImSpcl.Utilities.Tests
 
             Assert.IsTrue(_point.SetFieldValue("y", 7));
             Assert.AreEqual(7, _point.Y);
-            Assert.IsTrue(_point.SetPropertyValue(_Point => _Point.Z, 9));
+            Assert.IsTrue(_point.SetPropertyValue(nameof(Point.Z), 9));
             Assert.AreEqual(9, _point.Z);
             Assert.IsFalse(_point.SetFieldValue("missing", 1));
         }
@@ -104,9 +103,9 @@ namespace MomSesImSpcl.Utilities.Tests
         {
             var _holder = new Holder();
 
-            Assert.IsTrue(_holder.SetPropertyValue(_Holder => _Holder.Name, "b"));
+            Assert.IsTrue(_holder.SetPropertyValue(nameof(Holder.Name), "b"));
             Assert.AreEqual("b", _holder.Name);
-            Assert.IsFalse(_holder.SetFieldValue(_Holder => _Holder.Value, 8L));
+            Assert.IsFalse(_holder.SetFieldValue(nameof(Holder.Value), 8L));
             Assert.IsTrue(_holder.SetFieldValue("value", 8L));
             Assert.AreEqual(8L, _holder.Value);
 
@@ -170,49 +169,13 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
-        /// <see cref="GenericExtensions.GetPointer{T}(T, string, out ulong)"/> pins the object and points at its field, also one declared in a base class.
-        /// </summary>
-#pragma warning disable CS0618 // Obsolete, but it has to work until it is removed.
-        [Test]
-        public unsafe void GetPointer_Class_PointsAtField()
-        {
-            var _holder = new DerivedHolder();
-            var _pointer = (long*)_holder.GetPointer(typeof(Holder).GetField("value", BindingFlags.NonPublic | BindingFlags.Instance), out var _handle);
-
-            try
-            {
-                Assert.AreEqual(5L, *_pointer);
-                *_pointer = 11;
-                Assert.AreEqual(11L, _holder.Value);
-            }
-            finally
-            {
-                UnsafeUtility.ReleaseGCObject(_handle);
-            }
-
-            Assert.Throws<ArgumentException>(() => new Holder().GetPointer(typeof(Point).GetField("y", BindingFlags.NonPublic | BindingFlags.Instance), out _));
-        }
-#pragma warning restore CS0618
-
-        /// <summary>
-        /// <see cref="CombinedBindingFlags.All"/> finds protected static fields of a base class but not private ones, as its documentation says.
+        /// <see cref="TypeExtensions.ALL_MEMBERS"/> finds protected static fields of a base class but not private ones, as its documentation says.
         /// </summary>
         [Test]
-        public void CombinedBindingFlags_All_FlattensOnlyNonPrivateStatics()
+        public void DefaultFlags_FlattenOnlyNonPrivateStatics()
         {
             Assert.AreEqual(3, typeof(DerivedStatics).GetFieldValue<int>("inherited"));
             Assert.Throws<InvalidOperationException>(() => typeof(DerivedStatics).GetFieldValue<int>("hidden"));
-            Assert.AreEqual(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy, CombinedBindingFlags.All.AsBindingFlags());
-        }
-
-        /// <summary>
-        /// <see cref="ObjectExtensions.UnsafeAs{T}"/> returns the same reference.
-        /// </summary>
-        [Test]
-        public void UnsafeAs_SameReference()
-        {
-            object _holder = new Holder();
-            Assert.AreSame(_holder, _holder.UnsafeAs<Holder>());
         }
         #endregion
     }
