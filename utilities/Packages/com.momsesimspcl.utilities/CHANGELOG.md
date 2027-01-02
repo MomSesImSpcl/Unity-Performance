@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.2...utilities-v6.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* see MIGRATION.md, "Migrating from v5 to v6", for every removed part and its replacement.
+
+### Features
+
+* remove unused parts, add RequestGuard, RateLimit and ModLoader ([#151](https://github.com/MomSesImSpcl/Unity-Handbook/issues/151)) ([d816aba](https://github.com/MomSesImSpcl/Unity-Handbook/commit/d816aba8de33b4777f3ce45e3b81c13249af395d))
+
 ## [5.1.2](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.1...utilities-v5.1.2) (2027-01-02)
 
 
