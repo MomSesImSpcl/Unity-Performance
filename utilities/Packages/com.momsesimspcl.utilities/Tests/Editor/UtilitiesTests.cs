@@ -152,25 +152,32 @@ namespace MomSesImSpcl.Utilities.Tests
         [Test]
         public void Benchmark_ElapsedAndAllocated()
         {
-            Benchmark _benchmark;
             byte[] _bytes;
-            int _collections;
+            System.TimeSpan _elapsed;
+            long _heapGrowthBytes;
+            string _text;
+            bool _hasCollected;
             var _attempts = 0;
 
             // A garbage collection in between shrinks the heap growth, even below 0 (as documented), so measure again until none ran.
+            // Read everything before the check: the asserts below allocate and can start a collection themselves.
             do
             {
-                _collections = System.GC.CollectionCount(0);
-                _benchmark = Benchmark.Start(TimeResolution.Milliseconds);
+                var _collections = System.GC.CollectionCount(0);
+                var _benchmark = Benchmark.Start(TimeResolution.Milliseconds);
                 _bytes = new byte[1_000_000];
                 System.Threading.Thread.Sleep(20);
+                _elapsed = _benchmark.Elapsed;
+                _heapGrowthBytes = _benchmark.HeapGrowthBytes;
+                _text = _benchmark.ToString();
+                _hasCollected = System.GC.CollectionCount(0) != _collections;
             }
-            while (System.GC.CollectionCount(0) != _collections && ++_attempts < 10);
+            while (_hasCollected && ++_attempts < 10);
 
-            Assert.GreaterOrEqual(_benchmark.Elapsed.TotalMilliseconds, 15d);
-            Assert.AreEqual(_collections, System.GC.CollectionCount(0), "A garbage collection ran during every attempt.");
-            Assert.GreaterOrEqual(_benchmark.HeapGrowthBytes, _bytes.Length);
-            StringAssert.IsMatch(@"^Elapsed: <b>\d+(\.\d+)?</b> ms \| Heap growth: <b>\d+(\.\d+)?</b> KB$", _benchmark.ToString());
+            Assert.IsFalse(_hasCollected, "A garbage collection ran during every attempt.");
+            Assert.GreaterOrEqual(_elapsed.TotalMilliseconds, 15d);
+            Assert.GreaterOrEqual(_heapGrowthBytes, _bytes.Length);
+            StringAssert.IsMatch(@"^Elapsed: <b>\d+(\.\d+)?</b> ms \| Heap growth: <b>\d+(\.\d+)?</b> KB$", _text);
             Assert.AreEqual(System.TimeSpan.Zero, default(Benchmark).Elapsed);
             Assert.AreEqual(0L, default(Benchmark).HeapGrowthBytes);
             Assert.IsFalse(default(Benchmark).IsStarted);
