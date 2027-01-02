@@ -3,6 +3,21 @@
 From 2.27.0 on. Nothing older asks anything of you today; the
 [full list up to 3.13.1](https://github.com/MomSesImSpcl/Unity-Handbook/blob/v3.13.1/MIGRATION.md) is kept with that version.
 
+## Sixty-fifth follow-up: long samples are tested files now
+
+3.15.0. No page moved and no heading changed. The save format is the same: files that the old sample wrote still load.
+
+- The code of nine pages is in `templates/` with tests: saving (`save-data.md`, `save-objects.md`, `save-slots.md`), `springs.md`, `shake-hitstop.md`,
+  `ugui-variable-lists.md`, `grid-paths.md`, `crowds.md`, `ai-planning.md`. The pages keep the rules, the numbers and how to use it.
+- If you copied the samples before, these faults are worth taking over:
+  - **Saving**: a damaged save could become the backup while a virus scanner or cloud client had the file open, and a save failed at once when Windows
+    refused the access for a moment. Both are tried again now. A title that is too long is cut instead of stopping the save.
+  - `GameTime`: slow motion with scale 0 set the fixed time step to almost 0.
+  - `VariableList`: it jumped when several rows above the view got their real height in one frame and when rows were inserted during a glide,
+    kept old heights after a new width, and threw in `SetHeight` before the panel was ever open.
+- **If you replace your copy**: `AutoSave` asks for the format version as `protected override int Version => 3;` instead of a constant in the file. Everything
+  stored in your scenes, prefabs and the registry keeps its value.
+
 ## Sixty-fourth follow-up: hooks only in Unity projects
 
 3.14.0. Nothing to do for you: no page moved and no setting changed.
