@@ -1,6 +1,6 @@
 {
     "name": "com.momsesimspcl.utilities",
-    "version": "5.1.1",
+    "version": "5.1.2",
     "displayName": "MomSesImSpcl Utilities",
     "description": "Extension methods, data types, components and editor helpers for Unity. Optional integrations for Netcode for GameObjects and FMOD compile only when those plugins are installed.",
     "unity": "6000.6",

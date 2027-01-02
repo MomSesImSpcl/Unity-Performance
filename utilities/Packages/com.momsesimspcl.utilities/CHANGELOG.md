@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.2](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.1...utilities-v5.1.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* seeded bags, ignored list rows, lost elements and other faults from the review ([#146](https://github.com/MomSesImSpcl/Unity-Handbook/issues/146)) ([405aaef](https://github.com/MomSesImSpcl/Unity-Handbook/commit/405aaef01b0bdb41815f7f247eda1b03de88eebe))
+
 ## [5.1.1](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.0...utilities-v5.1.1) (2027-01-02)
 
 
