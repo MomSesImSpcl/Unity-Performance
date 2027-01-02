@@ -1,5 +1,12 @@
 # Skill structure migration
 
+## Fifty-eighth follow-up: stripping does not remove tooltips for sure
+
+3.9.2. Nothing to do for you: only advice changed.
+
+- `optional/game-protection/obfuscation.md`: IL2CPP with stripping High keeps the texts of all tooltips as soon as any code, also a plugin, uses the
+  tooltip class at run time. `[EditorTooltip]` and `[EditorHeader]` passed a test in a real game. Inspector extensions can need a small addition for them.
+
 ## Fifty-seventh follow-up: tooltips and headers that stay in the Editor
 
 3.9.1. Nothing to do for you: only advice changed.
