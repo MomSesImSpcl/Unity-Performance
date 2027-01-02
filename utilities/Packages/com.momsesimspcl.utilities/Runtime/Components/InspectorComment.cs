@@ -10,7 +10,7 @@ namespace MomSesImSpcl.Utilities
     {
 #if UNITY_EDITOR
         #region Inspector Fields
-        [Tooltip("A note about this GameObject.")]
+        [EditorTooltip("A note about this GameObject.")]
         [SerializeField, TextArea] private string comment;
         #endregion
 

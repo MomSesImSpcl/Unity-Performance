@@ -12,7 +12,7 @@ namespace MomSesImSpcl.Utilities
     public sealed class ReferenceType<T> where T : struct
     {
         #region Inspector Fields
-        [Tooltip("The value.")]
+        [EditorTooltip("The value.")]
         [SerializeField] private T value;
         #endregion
 

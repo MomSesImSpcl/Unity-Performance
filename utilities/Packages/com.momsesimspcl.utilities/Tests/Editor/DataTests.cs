@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using MomSesImSpcl.Utilities.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -102,6 +103,58 @@ namespace MomSesImSpcl.Utilities.Tests
                 Assert.AreEqual(8, _copy.list.MinSize);
                 Assert.AreEqual(8, _copy.list[1]);
                 Object.DestroyImmediate(_copy);
+            }
+            finally
+            {
+                Object.DestroyImmediate(_holder);
+            }
+        }
+
+        /// <summary>
+        /// A row added in the Inspector is an item of the <see cref="ArrayBackedList{T}"/>; up to 5.1.1 the game ignored it. Spare slots never show up as rows.
+        /// </summary>
+        [Test]
+        public void ArrayBackedList_TakesRowsFromInspector()
+        {
+            var _holder = ScriptableObject.CreateInstance<ListHolder>();
+
+            try
+            {
+                _holder.list = new ArrayBackedList<int>(8) { 7 };
+
+                using (var _object = new SerializedObject(_holder))
+                {
+                    var _rows = _object.FindProperty("list.elements");
+                    Assert.AreEqual(1, _rows.arraySize, "Only the items are rows.");
+                    _rows.arraySize = 2;
+                    _rows.GetArrayElementAtIndex(1).intValue = 9;
+                    _object.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                CollectionAssert.AreEqual(new[] { 7, 9 }, _holder.list);
+                Assert.AreEqual(8, _holder.list.Capacity, "The minimum capacity stays.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(_holder);
+            }
+        }
+
+        /// <summary>
+        /// Data saved by 5.1.1 or older holds spare slots after the items; they stay spare slots.
+        /// </summary>
+        [Test]
+        public void ArrayBackedList_ReadsOldData()
+        {
+            var _holder = ScriptableObject.CreateInstance<ListHolder>();
+
+            try
+            {
+                JsonUtility.FromJsonOverwrite("{\"list\":{\"elements\":[7,8,0,0],\"count\":2,\"minSize\":4}}", _holder);
+                CollectionAssert.AreEqual(new[] { 7, 8 }, _holder.list);
+                _holder.list.Add(9);
+                JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(_holder), _holder);
+                CollectionAssert.AreEqual(new[] { 7, 8, 9 }, _holder.list);
             }
             finally
             {
@@ -461,7 +514,7 @@ namespace MomSesImSpcl.Utilities.Tests
             JsonUtility.FromJsonOverwrite("{\"bag\":{\"outcomes\":[{\"key\":\"c\",\"value\":3},{\"key\":\"d\",\"value\":0}]}}", _holder);
             Assert.AreEqual(2, _holder.bag.Outcomes, "The weight-0 row is kept.");
             Assert.IsTrue(_holder.bag.IsEmpty, "Loading empties the bag.");
-            LogAssert.Expect(LogType.Warning, "WeightedShuffleBag: the outcome d has weight 0 and is never drawn.");
+            LogAssert.Expect(LogType.Warning, "WeightedShuffleBag: the outcome in row 1 has weight 0 and is never drawn.");
             Assert.AreEqual("c", _holder.bag.Draw());
             Assert.AreEqual(0, _holder.bag.Remaining);
             Assert.AreEqual("c", _holder.bag.Draw(), "The next draw refills.");
@@ -470,24 +523,23 @@ namespace MomSesImSpcl.Utilities.Tests
             _holder.bag.Clear();
             Assert.Throws<InvalidOperationException>(() => _holder.bag.Draw());
 
-            var _first = new WeightedShuffleBag<int>(new[] { (1, 1), (2, 1), (3, 1), (4, 1) });
-            var _second = new WeightedShuffleBag<int>(new[] { (1, 1), (2, 1), (3, 1), (4, 1) });
-            _first.Clear();
-            _second.Clear();
-
-            for (var i = 1; i <= 8; i++)
-            {
-                _first.Add(i, 1);
-                _second.Add(i, 1);
-            }
+            var _first = new WeightedShuffleBag<int>(Enumerable.Range(1, 8).Select(static _Value => (_Value, 1)));
+            var _second = new WeightedShuffleBag<int>(Enumerable.Range(1, 8).Select(static _Value => (_Value, 1)));
 
             var _randomA = Unity.Mathematics.Random.CreateFromIndex(7);
             var _randomB = Unity.Mathematics.Random.CreateFromIndex(7);
 
             for (var i = 0; i < 16; i++)
             {
-                Assert.AreEqual(_first.Draw(ref _randomA), _second.Draw(ref _randomB));
+                Assert.AreEqual(_first.Draw(ref _randomA), _second.Draw(ref _randomB), "The first cycle counts too.");
             }
+
+            _first.Draw(ref _randomA);
+            _second.Draw(ref _randomB);
+            _first.Reset();
+            _second.Add(9, 1);
+            _second.Remove(9, true);
+            CollectionAssert.AreEqual(Enumerable.Range(0, 8).Select(_ => _first.Draw(ref _randomA)).ToArray(), Enumerable.Range(0, 8).Select(_ => _second.Draw(ref _randomB)).ToArray(), "A cycle started by hand is shuffled by the next draw.");
         }
         #endregion
 

@@ -25,9 +25,9 @@ namespace MomSesImSpcl.Utilities
         #endregion
 
         #region Inspector Fields
-        [Tooltip("The values and whether each is selected.")]
+        [EditorTooltip("The values and whether each is selected.")]
         [SerializeField] private List<Entry> entries = new();
-        [Tooltip("Whether only the checkboxes can be edited in the Inspector.")]
+        [EditorTooltip("Whether only the checkboxes can be edited in the Inspector.")]
         [SerializeField] private bool readOnly;
         #endregion
 
@@ -202,9 +202,9 @@ namespace MomSesImSpcl.Utilities
             #endregion
 
             #region Inspector Fields
-            [Tooltip("Whether the value is selected.")]
+            [EditorTooltip("Whether the value is selected.")]
             [SerializeField] private bool selected;
-            [Tooltip("The value.")]
+            [EditorTooltip("The value.")]
             [SerializeField] private T value;
             #endregion
 

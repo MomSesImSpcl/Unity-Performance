@@ -61,6 +61,7 @@ namespace MomSesImSpcl.Utilities
         /// <typeparam name="T">The class type.</typeparam>
         /// <returns>The address of the field.</returns>
         /// <exception cref="ArgumentException">When there is no such instance field.</exception>
+        [Obsolete("Throws in a CoreCLR player, where UnsafeUtility.PinGCObjectAndGetAddress is not supported. Use a fixed statement or a pinned GCHandle.")]
         public static unsafe void* GetPointer<T>(this T _Instance, string _FieldName, out ulong _GCHandle) where T : class
         {
             var _type = _Instance.GetType();
@@ -78,6 +79,7 @@ namespace MomSesImSpcl.Utilities
         /// <typeparam name="T">The class type.</typeparam>
         /// <returns>The address of the field.</returns>
         /// <exception cref="ArgumentException">When <paramref name="_FieldInfo"/> is static or not a field of <paramref name="_Instance"/>.</exception>
+        [Obsolete("Throws in a CoreCLR player, where UnsafeUtility.PinGCObjectAndGetAddress is not supported. Use a fixed statement or a pinned GCHandle.")]
         public static unsafe void* GetPointer<T>(this T _Instance, FieldInfo _FieldInfo, out ulong _GCHandle) where T : class
         {
             var _offset = GetFieldOffset(_Instance.GetType(), _FieldInfo);

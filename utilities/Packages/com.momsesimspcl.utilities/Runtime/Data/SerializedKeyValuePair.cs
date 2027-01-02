@@ -25,9 +25,9 @@ namespace MomSesImSpcl.Utilities
         #endregion
 
         #region Inspector Fields
-        [Tooltip("The key.")]
+        [EditorTooltip("The key.")]
         [SerializeField] private TKey key;
-        [Tooltip("The value.")]
+        [EditorTooltip("The value.")]
         [SerializeField] private TValue value;
         #endregion
 

@@ -172,6 +172,7 @@ namespace MomSesImSpcl.Utilities.Tests
         /// <summary>
         /// <see cref="GenericExtensions.GetPointer{T}(T, string, out ulong)"/> pins the object and points at its field, also one declared in a base class.
         /// </summary>
+#pragma warning disable CS0618 // Obsolete, but it has to work until it is removed.
         [Test]
         public unsafe void GetPointer_Class_PointsAtField()
         {
@@ -191,6 +192,7 @@ namespace MomSesImSpcl.Utilities.Tests
 
             Assert.Throws<ArgumentException>(() => new Holder().GetPointer(typeof(Point).GetField("y", BindingFlags.NonPublic | BindingFlags.Instance), out _));
         }
+#pragma warning restore CS0618
 
         /// <summary>
         /// <see cref="CombinedBindingFlags.All"/> finds protected static fields of a base class but not private ones, as its documentation says.
