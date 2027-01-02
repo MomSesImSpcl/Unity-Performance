@@ -2,6 +2,8 @@
 
 Detail page of [save data](save-data.md), which has the file and the autosave (`SaveFile`, `AutoSave`). For worlds in which play moves, changes, spawns and removes GameObjects, and for quick load in the running scene.
 
+**The code is in `templates/`** (tests: [`SaveTests.cs`](../../templates/SaveTests.cs)). Copy these files unchanged, unless the project has its own: [`templates/SaveParts.cs`](../../templates/SaveParts.cs), [`templates/SavedObject.cs`](../../templates/SavedObject.cs), [`templates/SaveRegistry.cs`](../../templates/SaveRegistry.cs), [`templates/SavedWorld.cs`](../../templates/SavedWorld.cs), and [`templates/SaveBuildCheck.cs`](../../templates/SaveBuildCheck.cs) into an `Editor` folder. `SaveParts.cs` refers to the world and the objects, so all of them go together.
+
 How it works: every object that can change has an id, its components write their own block, and one object that is no component walks the living objects when a save is made. Nothing is recorded while the game runs, except which placed objects were removed.
 
 - **Load in three passes**: create all objects, remove what the save does not know, then hand out state and references. A reference to an object that comes later in the file is otherwise empty.
@@ -26,370 +28,45 @@ Each system (world, inventory, quests) writes a block with a number, a version o
 
 ### `SaveParts`: blocks with number, version and length
 
-```csharp
-using System;
-using System.Buffers.Binary;
-using System.Collections.Generic;
-using UnityEngine;
+In [`templates/SaveParts.cs`](../../templates/SaveParts.cs):
 
-/// One block of the save, written and read by the system or component that owns the state.
-public interface ISavePart
-{
-    int Number { get; }                 // fixed for ever, one per class (per scene for SavedWorld), never used again
-    int Version { get; }                // of this block alone; Read gets the version of the file in SaveReader.Version
-    void Write(SaveWriter w);
-    void Read(ref SaveReader r);
-}
+- **`ISavePart`**: `Number` (fixed for ever, one per class, per scene for `SavedWorld`, never used again), `Version` (of this block alone), `Write(SaveWriter)`, `Read(ref SaveReader)`. The version of the block in the file is in `SaveReader.Version`.
+- **`SaveWriter`**: `Int`, `Float`, `Vector`, `Bytes` (without a length), `Reference(savedObject)`; grows its buffer, no garbage when it is kept. NaN and infinity are written as 0 with an error, because the reader refuses them: for "not set" write a flag. A destroyed target counts as none.
+- **`SaveReader`**: the same names, `Int(min, max)` for every count, index and enum, and `More`. Reads past the end or outside the limits set `Failed` and give 0, they never throw: so loops over a count check `Failed`.
+- **`SaveParts`**: `new SaveParts(world)`, `Add(part)` before or after `Read` (`false`: its block is damaged), `Remove(part)`, `Write(writer)`, `Read(payload)` (`false`: damaged; then read the backup the same way, it replaces what this one has set). The world is always the first part, since the others may refer to its objects.
 
-public sealed class SaveWriter
-{
-    public byte[] Buffer;
-    public int Position;
-    public SaveWriter(byte[] buffer, int start) { Buffer = buffer; Position = start; }
-
-    public void Int(int value) => BinaryPrimitives.WriteInt32LittleEndian(Space(4), value);
-    public void IntAt(int position, int value) => BinaryPrimitives.WriteInt32LittleEndian(Buffer.AsSpan(position), value);
-    public void Float(float value)      // the reader refuses NaN and infinity: for "not set" write a flag
-    {
-        if (!float.IsFinite(value)) { Debug.LogError("NaN or infinity in the save, 0 written"); value = 0; }
-        Int(BitConverter.SingleToInt32Bits(value));
-    }
-    public void Vector(Vector3 v) { Float(v.x); Float(v.y); Float(v.z); }
-    public void Bytes(ReadOnlySpan<byte> bytes) => bytes.CopyTo(Space(bytes.Length));
-    public void Reference(SavedObject target) => Int(target ? target.Id : 0);     // a destroyed target counts as none
-
-    // number, version, length, content: a reader can skip or keep what it does not know
-    public void Part(ISavePart part)
-    {
-        Int(part.Number);
-        Int(part.Version);
-        Int(0);
-        int start = Position;
-        part.Write(this);
-        IntAt(start - 4, Position - start);
-    }
-
-    Span<byte> Space(int size)
-    {
-        if (Position + size > Buffer.Length) Array.Resize(ref Buffer, Math.Max(Buffer.Length * 2, Position + size));
-        Position += size;
-        return Buffer.AsSpan(Position - size, size);
-    }
-}
-
-/// Reads past the end or outside the limits set Failed and give 0, so loops check it.
-public ref struct SaveReader
-{
-    ReadOnlySpan<byte> rest;
-    readonly SavedWorld world;
-    public readonly int Version;
-    public bool Failed;
-    public SaveReader(ReadOnlySpan<byte> data, int version = 0, SavedWorld world = null) { rest = data; Version = version; this.world = world; Failed = false; }
-    public bool More => !Failed && rest.Length > 0;
-
-    public int Int() { var b = Bytes(4); return b.Length == 4 ? BinaryPrimitives.ReadInt32LittleEndian(b) : 0; }
-    public int Int(int min, int max) { int v = Int(); if (v >= min && v <= max) return v; Failed = true; return min; }
-    public float Float() { float v = BitConverter.Int32BitsToSingle(Int()); if (float.IsFinite(v)) return v; Failed = true; return 0; }
-    public Vector3 Vector() => new Vector3(Float(), Float(), Float());
-    public SavedObject Reference() => world.Find(Int());
-    public ReadOnlySpan<byte> Bytes(int size)
-    {
-        if (size < 0 || size > rest.Length) { Failed = true; rest = default; return default; }
-        var b = rest.Slice(0, size);
-        rest = rest.Slice(size);
-        return b;
-    }
-    public SaveReader Part(out int number)
-    {
-        number = Int();
-        int version = Int();
-        return new SaveReader(Bytes(Int()), version, world);
-    }
-    public byte[] Rest() => rest.ToArray();
-}
-
-/// All systems in one file with one commit. Blocks nobody asks for (newer version, missing mod, unloaded scene) stay in the save.
-public sealed class SaveParts
-{
-    readonly List<ISavePart> parts = new List<ISavePart>();
-    readonly List<(int number, int version, byte[] bytes)> waiting = new List<(int, int, byte[])>();
-    readonly SavedWorld world;
-    public SaveParts(SavedWorld world) { this.world = world; parts.Add(world); }      // first: the others may refer to its objects
-
-    // Before or after Read. False: its block is damaged.
-    public bool Add(ISavePart part)
-    {
-        if (parts.Exists(p => p.Number == part.Number)) throw new ArgumentException($"two parts with the number {part.Number}");
-        parts.Add(part);
-        int i = waiting.FindIndex(w => w.number == part.Number);
-        if (i < 0) return true;
-        var r = new SaveReader(waiting[i].bytes, waiting[i].version, world);
-        waiting.RemoveAt(i);
-        part.Read(ref r);
-        return !r.Failed;
-    }
-
-    // The system ends (its scene is unloaded), its state stays.
-    public void Remove(ISavePart part)
-    {
-        parts.Remove(part);
-        var w = new SaveWriter(new byte[1024], 0);
-        part.Write(w);
-        waiting.Add((part.Number, part.Version, w.Buffer.AsSpan(0, w.Position).ToArray()));
-    }
-
-    public void Write(SaveWriter w)
-    {
-        foreach (var part in parts) w.Part(part);
-        foreach (var (number, version, bytes) in waiting) { w.Int(number); w.Int(version); w.Int(bytes.Length); w.Bytes(bytes); }
-    }
-
-    // False: damaged. Then read the backup the same way; it replaces what this one has set.
-    public bool Read(ReadOnlySpan<byte> payload)
-    {
-        waiting.Clear();
-        var r = new SaveReader(payload, 0, world);
-        while (r.More)
-        {
-            var content = r.Part(out int number);
-            if (r.Failed) return false;
-            var part = parts.Find(p => p.Number == number);
-            if (part == null) { waiting.Add((number, content.Version, content.Rest())); continue; }
-            part.Read(ref content);
-            if (content.Failed) return false;
-        }
-        return !r.Failed;
-    }
-}
-```
-
-`AutoSave.Capture` is then `var w = new SaveWriter(buffer, SaveFile.HeaderSize); parts.Write(w); buffer = w.Buffer; return w.Position - SaveFile.HeaderSize;` with a kept `SaveWriter`, and loading is `parts.Read(new ReadOnlySpan<byte>(file, SaveFile.HeaderSize, file.Length - SaveFile.HeaderSize))`; when that is false, the same with `SaveFile.Load(path + ".bak")`.
+`AutoSave.Capture` is then `_writer.Restart(buffer, SaveFile.HeaderSize); parts.Write(_writer); buffer = _writer.Buffer; return _writer.Position - SaveFile.HeaderSize;` with a kept `SaveWriter`, and loading is `parts.Read(new ReadOnlySpan<byte>(file, SaveFile.HeaderSize, file.Length - SaveFile.HeaderSize))`; when that is false, the same with `SaveFile.Load(path + ".bak")`.
 
 ## Objects: id per GameObject, prefab registry, load in three passes
 
 ### `SavedObject`: the id
 
-```csharp
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.SceneManagement;
+[`templates/SavedObject.cs`](../../templates/SavedObject.cs) goes on the root of everything that play can change, spawn or remove. The `ISavePart` components beside it hold its state.
 
-/// On the root of everything that play can change, spawn or remove. The ISavePart components beside it hold its state.
-[DisallowMultipleComponent]
-public sealed class SavedObject : MonoBehaviour
-{
-    public int Id;                      // placed in a scene: above 0, set below. Spawned: below 0, from SavedWorld
-    public int Prefab;                  // its number in SaveRegistry
-    public Component[] Targets;         // children and components others may refer to, by index: only append
-    ISavePart[] parts;
-    public ISavePart[] Parts => parts ??= GetComponents<ISavePart>();
-
-#if UNITY_EDITOR
-    static readonly Dictionary<(Scene, int), SavedObject> editorIds = new Dictionary<(Scene, int), SavedObject>();
-    // Unity also calls this while it loads a scene or builds, and forgets what is set then. So the id comes a moment later.
-    void OnValidate() => UnityEditor.EditorApplication.delayCall += GiveId;
-
-    void GiveId()
-    {
-        if (this == null || Application.isPlaying) return;
-        var scene = gameObject.scene;
-        if (!scene.IsValid() || UnityEditor.SceneManagement.PrefabStageUtility.GetPrefabStage(gameObject) != null)   // a prefab has none
-        {
-            if (Id != 0) { Id = 0; UnityEditor.EditorUtility.SetDirty(this); }
-            return;
-        }
-        if (Id > 0 && (!editorIds.TryGetValue((scene, Id), out var owner) || owner == null || owner == this)) { editorIds[(scene, Id)] = this; return; }
-        do Id = Random.Range(1, int.MaxValue); while (editorIds.ContainsKey((scene, Id)));   // new, or a copy: the original keeps its id
-        editorIds[(scene, Id)] = this;
-        UnityEditor.EditorUtility.SetDirty(this);
-        UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(this);
-        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
-    }
-#endif
-}
-```
+- `Id`: above 0 for objects placed in a scene, given by the Editor. Below 0 for spawned ones, given by `SavedWorld`.
+- `Prefab`: its number in the registry.
+- `Targets`: children and components others may refer to, by index. Only append.
 
 ### `SaveRegistry`: a number for each prefab
 
-```csharp
-using System.Collections.Generic;
-using UnityEngine;
-
-/// Number to prefab.
-[CreateAssetMenu]
-public sealed class SaveRegistry : ScriptableObject
-{
-    [SerializeField] List<SavedObject> prefabs = new List<SavedObject>();
-    [SerializeField] int lastNumber;                       // so that the number of a deleted prefab never comes back
-    Dictionary<int, SavedObject> byNumber;
-
-    public SavedObject Find(int number)
-    {
-        if (byNumber == null)
-        {
-            byNumber = new Dictionary<int, SavedObject>(prefabs.Count);
-            foreach (var prefab in prefabs) byNumber.Add(prefab.Prefab, prefab);
-        }
-        return byNumber.TryGetValue(number, out var found) ? found : null;
-    }
-
-#if UNITY_EDITOR
-    [ContextMenu("Fill")]
-    public void Fill()
-    {
-        prefabs.Clear();
-        byNumber = null;
-        foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab"))
-        {
-            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<SavedObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-            if (prefab == null) continue;
-            var twin = prefabs.Find(p => p.Prefab == prefab.Prefab);
-            if (prefab.Prefab > 0 && twin != null) throw new System.InvalidOperationException($"{prefab.name} and {twin.name} have the same number: set it to 0 on the newer one, fill again");
-            if (prefab.Prefab == 0) { prefab.Prefab = ++lastNumber; UnityEditor.EditorUtility.SetDirty(prefab); }
-            lastNumber = Mathf.Max(lastNumber, prefab.Prefab);
-            prefabs.Add(prefab);
-        }
-        UnityEditor.EditorUtility.SetDirty(this);
-        UnityEditor.AssetDatabase.SaveAssets();
-    }
-#endif
-}
-```
+[`templates/SaveRegistry.cs`](../../templates/SaveRegistry.cs) is an asset: create one, run **Fill** from its context menu. Every prefab with a `SavedObject` gets a number, and the number of a deleted prefab never comes back. Two prefabs with the same number (a copy of one) stop `Fill`: set it to 0 on the newer one.
 
 ### `SavedWorld`: write, load, spawn, remove
 
+[`templates/SavedWorld.cs`](../../templates/SavedWorld.cs) is one part of the save and no component: it outlives the objects.
+
 ```csharp
-using System.Collections.Generic;
-using UnityEngine;
-
-/// The placed and spawned objects of a scene as one part of the save. Not a component: it outlives the objects.
-public sealed class SavedWorld : ISavePart
-{
-    readonly SaveRegistry registry;
-    readonly Dictionary<int, SavedObject> objects = new Dictionary<int, SavedObject>();
-    readonly HashSet<int> removed = new HashSet<int>(), seen = new HashSet<int>();    // removed: placed objects that play took away
-    readonly List<byte[]> unknown = new List<byte[]>();                               // objects whose prefab this version lacks
-    readonly List<SavedObject> gone = new List<SavedObject>();
-    int lastSpawned;
-    public SavedWorld(SaveRegistry registry, int number = 1) { this.registry = registry; Number = number; }
-    public int Number { get; }
-    public int Version => 1;
-    public SavedObject Find(int id) => objects.TryGetValue(id, out var o) ? o : null;
-
-    public void AddPlaced(SavedObject o) => objects.Add(o.Id, o);        // each SavedObject of the scene, inactive ones too, once it is loaded
-    public SavedObject Spawn(SavedObject prefab, Vector3 position, Quaternion rotation) => Create(prefab, --lastSpawned, position, rotation);
-
-    // The only way play removes one. Not OnDestroy: that also runs when a scene unloads or the game quits.
-    public void Remove(SavedObject o)
-    {
-        o.gameObject.SetActive(false);
-        if (o.Id > 0) { removed.Add(o.Id); return; }                      // kept, so that a load in the running scene can bring it back
-        objects.Remove(o.Id);
-        Object.Destroy(o.gameObject);
-    }
-
-    // Destroyed without Remove, for example as a child of a removed object: report it, and save the rest.
-    void DropDestroyed()
-    {
-        gone.Clear();
-        foreach (var o in objects.Values) if (!o) gone.Add(o);
-        foreach (var o in gone)
-        {
-            objects.Remove(o.Id);
-            if (!removed.Contains(o.Id)) Debug.LogError($"Saved object {o.Id} was destroyed without SavedWorld.Remove");
-        }
-        gone.Clear();
-    }
-
-    public void Write(SaveWriter w)
-    {
-        DropDestroyed();
-        w.Int(lastSpawned);
-        w.Int(removed.Count);
-        foreach (int id in removed) w.Int(id);
-        int countAt = w.Position, count = unknown.Count;
-        w.Int(0);
-        foreach (var o in objects.Values)
-        {
-            if (removed.Contains(o.Id)) continue;
-            count++;
-            int start = w.Position;
-            w.Int(0);
-            w.Int(o.Id);
-            w.Int(o.Id > 0 ? 0 : o.Prefab);
-            o.transform.GetPositionAndRotation(out var position, out var rotation);
-            w.Vector(position);
-            w.Vector(rotation.eulerAngles);
-            foreach (var part in o.Parts) w.Part(part);
-            w.IntAt(start, w.Position - start - 4);
-        }
-        foreach (var bytes in unknown) { w.Int(bytes.Length); w.Bytes(bytes); }
-        w.IntAt(countAt, count);
-    }
-
-    public void Read(ref SaveReader r)
-    {
-        DropDestroyed();
-        foreach (int id in removed) Find(id)?.gameObject.SetActive(true);
-        removed.Clear(); unknown.Clear(); seen.Clear();
-        lastSpawned = r.Int(int.MinValue, 0);
-        for (int n = r.Int(0, 1 << 20); n > 0 && !r.Failed; n--)
-        {
-            var o = Find(r.Int());
-            if (o == null) continue;                                       // no longer in the scene of this version
-            removed.Add(o.Id);
-            o.gameObject.SetActive(false);
-        }
-        int count = r.Int(0, 1 << 20);
-        var again = r;                                                     // the same bytes for the second pass
-
-        // 1: every object exists before anything refers to it
-        for (int i = 0; i < count; i++)
-        {
-            var bytes = r.Bytes(r.Int());
-            var e = new SaveReader(bytes);
-            int id = e.Int(), number = e.Int();
-            var position = e.Vector();
-            var rotation = Quaternion.Euler(e.Vector());
-            if (r.Failed || e.Failed) { r.Failed = true; return; }
-            var o = Find(id);
-            if (o != null && id < 0 && o.Prefab != number) { Remove(o); o = null; }   // after a load the ids of later objects are given out again
-            if (o != null) o.transform.SetPositionAndRotation(position, rotation);
-            else if (id < 0 && registry.Find(number) is SavedObject prefab) Create(prefab, id, position, rotation);
-            else { unknown.Add(bytes.ToArray()); continue; }
-            seen.Add(id);
-        }
-
-        // 2: spawned after the save: goes. A placed one the save does not know is new in this version of the game: stays
-        foreach (var o in objects.Values) if (o.Id < 0 && !seen.Contains(o.Id)) gone.Add(o);
-        foreach (var o in gone) Remove(o);
-
-        // 3: state and references
-        for (int i = 0; i < count; i++)
-        {
-            var e = new SaveReader(again.Bytes(again.Int()), 0, this);
-            var o = Find(e.Int());
-            e.Int(); e.Vector(); e.Vector();
-            while (o != null && e.More)
-            {
-                var content = e.Part(out int number);
-                foreach (var part in o.Parts)
-                    if (part.Number == number) { part.Read(ref content); break; }
-                e.Failed |= content.Failed;
-            }
-            if (e.Failed) { r.Failed = true; return; }
-        }
-    }
-
-    SavedObject Create(SavedObject prefab, int id, Vector3 position, Quaternion rotation)
-    {
-        var o = Object.Instantiate(prefab, position, rotation);
-        o.Id = id;
-        objects.Add(id, o);
-        return o;
-    }
-}
+var world = new SavedWorld(registry);
+foreach (GameObject root in scene.GetRootGameObjects())                          // once the scene is loaded, inactive ones too
+    foreach (SavedObject o in root.GetComponentsInChildren<SavedObject>(true)) world.AddPlaced(o);
+SavedObject arrow = world.Spawn(arrowPrefab, position, rotation);                // instead of Instantiate
+world.Remove(arrow);                                                             // instead of Destroy, also for placed objects
+SavedObject found = world.Find(id);                                              // null if there is none
 ```
+
+- A placed object that is removed is only switched off, so that a load in the running scene can bring it back.
+- An object destroyed without `Remove` (as a child of a removed one) is reported with an error, and the rest is saved.
+- Objects whose prefab this version lacks are kept and written back. A placed object that the save does not know is new in this version of the game: it stays.
 
 ### A component with state, and the check before a build
 
@@ -420,36 +97,7 @@ public sealed class Chest : MonoBehaviour, ISavePart
 ```
 
 - On one object every component has another `Number`. A block that no component of its object claims is not kept.
-- `OnValidate` gives a copied object a new id and leaves the original its own. **After you add `SavedObject` to a prefab, open and save every scene that already holds it**: only then are the ids stored. A build check catches the rest (`IProcessSceneWithReport` runs for builds and when Play Mode starts, `IPreprocessBuildWithReport` fills the registry):
-
-```csharp
-using System.Collections.Generic;
-using UnityEditor;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
-using UnityEngine;
-using UnityEngine.SceneManagement;
-
-sealed class SaveBuildCheck : IPreprocessBuildWithReport, IProcessSceneWithReport
-{
-    public int callbackOrder => 0;
-
-    public void OnPreprocessBuild(BuildReport report)
-    {
-        foreach (string guid in AssetDatabase.FindAssets("t:SaveRegistry")) AssetDatabase.LoadAssetAtPath<SaveRegistry>(AssetDatabase.GUIDToAssetPath(guid)).Fill();
-    }
-
-    // Also runs when Play Mode starts.
-    public void OnProcessScene(Scene scene, BuildReport report)
-    {
-        var ids = new HashSet<int>();
-        foreach (var root in scene.GetRootGameObjects())
-            foreach (var o in root.GetComponentsInChildren<SavedObject>(true))
-                if (o.Id <= 0 || !ids.Add(o.Id)) throw new BuildFailedException($"{scene.name}: {o.name} has no save id of its own");
-    }
-}
-```
-
+- `OnValidate` gives a copied object a new id and leaves the original its own. **After you add `SavedObject` to a prefab, open and save every scene that already holds it**: only then are the ids stored. A build check catches the rest (`IProcessSceneWithReport` runs for builds and when Play Mode starts, `IPreprocessBuildWithReport` fills the registry): [`templates/SaveBuildCheck.cs`](../../templates/SaveBuildCheck.cs).
 - **Several scenes loaded at a time**: one `SavedWorld` per scene, with a fixed number that no other part has (not the build index). Before a scene is unloaded: `parts.Remove(world)`. After it is loaded again: a new `SavedWorld` with the same number, `AddPlaced` for its objects, `parts.Add(world)`. References work inside one `SavedWorld`. Other systems can refer to objects of the world that `SaveParts` was made with: take the one that is never unloaded.
 - Pooled objects: `Spawn` and `Remove` take from and return to the [pool](spawning.md) instead of `Instantiate` and `Destroy`; the number of the prefab stays on the object, the id is new each time.
 

@@ -23,117 +23,29 @@ Where it applies: goal oriented action planning (GOAP), an NPC, companion or vil
 
 Planned backwards from the goal, a plan is a list of rules: "if these bits have these values, do this action next, and this much cost is left". One table answers **every** state, so agents never search. A decision is one short loop over the rules, without garbage. For 12 facts and 15 actions: 42 rules, 0.026 / 0.046 ms to build, 9.5 / 5.8 ns per decision (IL2CPP / CoreCLR), against 1,065 / 3,682 ns for a search per agent.
 
+Copy [`templates/Planner.cs`](../../templates/Planner.cs) (tests: [`PlannerTests.cs`](../../templates/PlannerTests.cs)) unless the project has its own planner. This section is about the table, the next one about the planner that builds it.
+
 ```csharp
-using System;
-
-// Facts are bits. The action needs "need" true and "needNot" false, and promises to make "set" true and "clear" false.
-public struct PlanAction
-{
-    public ulong NeedMask, Need, SetMask, Set;
-    public float Cost;
-
-    public PlanAction(float cost, ulong need, ulong needNot, ulong set, ulong clear)
-    {
-        if (!(cost >= 0) || (need & needNot) != 0 || (set & clear) != 0) throw new ArgumentException("negative cost, or a fact both true and false");
-        NeedMask = need | needNot; Need = need; SetMask = set | clear; Set = set; Cost = cost;
-    }
-}
-
-// In every state where (facts & Mask) == Value: do Action next. Cost is all that is left to the goal.
-public struct PlanRule
-{
-    public ulong Mask, Value;
-    public float Cost;
-    public int Action;
-}
-
-public static class PlanTable
-{
-    public const int GoalReached = -1;
-
-    // The rules are sorted by cost, so the first match is the cheapest plan. False: no plan.
-    public static bool Find(PlanRule[] table, ulong facts, out PlanRule rule)
-    {
-        for (int i = 0; i < table.Length; i++)
-            if ((facts & table[i].Mask) == table[i].Value) { rule = table[i]; return true; }
-        rule = default;
-        return false;
-    }
-}
+PlanAction[] actions = { new PlanAction(cost: 3, need: GunInRack, needNot: HasGun, set: HasGun, clear: 0), /* ... */ };
+PlanRule[] table = new Planner().Build(actions, goalMask: IntruderGone, goal: IntruderGone, maxRules: 1000, out bool complete);   // at load
+if (PlanTable.Find(table, facts, out PlanRule rule) && rule.Action != PlanTable.GoalReached) Begin(rule.Action);                  // at each think
 ```
 
+- `PlanAction`: needs `need` true and `needNot` false, and promises to make `set` true and `clear` false. A negative cost, or a fact that is both true and false, throws `ArgumentException`.
+- `PlanRule`: in every state where `(facts & Mask) == Value` do `Action` next (the index in `actions`, or `PlanTable.GoalReached`, -1). `Cost` is all that is left to the goal.
+- `PlanTable.Find`: the rules are sorted by cost, so the first match is the cheapest plan. `false`: no plan.
 - **One table per kind of agent and goal**, built at load, read only, shared by all agents and threads. 24 bytes per rule. The structs hold only numbers, so a `NativeArray<PlanRule>` works in a Burst job.
 - **Build it again** when costs or actions change for all agents (difficulty, a new recipe). Costs that differ per agent: [search](#search-per-agent-when-its-costs-differ).
 - **A decision without a plan reads the whole table**: 90 / 63 ns with 100 rules, 782 / 571 ns with 1,000.
 
 ## Build the plan table or search: the planner
 
-```csharp
-using System.Collections.Generic;
+Both methods of `Planner` in [`templates/Planner.cs`](../../templates/Planner.cs) go from the goal backwards, cheapest first:
 
-public sealed class Planner
-{
-    readonly List<PlanRule> open = new List<PlanRule>(), done = new List<PlanRule>();
+- `PlanRule[] Build(actions, goalMask, goal, maxRules, out complete)`: for all states at once.
+- `bool Search(actions, goalMask, goal, facts, maxRules, out rule)`: for one agent, now. `false`: no plan, or `maxRules` was too few.
 
-    // For all states at once. complete is false if maxRules was too few: states far from the goal have no rule then.
-    public PlanRule[] Build(PlanAction[] actions, ulong goalMask, ulong goal, int maxRules, out bool complete)
-    {
-        complete = Run(actions, goalMask, goal, maxRules, false, 0);
-        return done.ToArray();
-    }
-
-    // For one agent, now. False: no plan, or maxRules was too few.
-    public bool Search(PlanAction[] actions, ulong goalMask, ulong goal, ulong facts, int maxRules, out PlanRule rule)
-    {
-        bool found = Run(actions, goalMask, goal, maxRules, true, facts);
-        rule = found ? done[done.Count - 1] : default;
-        return found;
-    }
-
-    // From the goal backwards, cheapest first.
-    bool Run(PlanAction[] actions, ulong goalMask, ulong goal, int maxRules, bool oneState, ulong facts)
-    {
-        open.Clear(); done.Clear();
-        open.Add(new PlanRule { Mask = goalMask, Value = goal & goalMask, Action = PlanTable.GoalReached });
-        while (open.Count > 0)
-        {
-            int best = 0;
-            for (int i = 1; i < open.Count; i++) if (open[i].Cost < open[best].Cost) best = i;
-            PlanRule r = open[best];
-            open[best] = open[open.Count - 1];
-            open.RemoveAt(open.Count - 1);
-
-            if (Covered(r)) continue;
-            if (done.Count == maxRules) return false;
-            done.Add(r);
-            if (oneState && (facts & r.Mask) == r.Value) return true;
-
-            for (int a = 0; a < actions.Length; a++)
-            {
-                PlanAction x = actions[a];
-                ulong hit = x.SetMask & r.Mask;
-                if (hit == 0 || (hit & (x.Set ^ r.Value)) != 0) continue;      // changes nothing we want, or breaks it
-                ulong keep = r.Mask & ~x.SetMask;
-                if ((keep & x.NeedMask & (r.Value ^ x.Need)) != 0) continue;    // needs the opposite of what must stay
-                var before = new PlanRule { Mask = keep | x.NeedMask, Value = (r.Value & keep) | x.Need, Cost = r.Cost + x.Cost, Action = a };
-                if (!Covered(before)) open.Add(before);
-            }
-        }
-        return !oneState;
-    }
-
-    // A cheaper rule already answers every state of this one.
-    bool Covered(in PlanRule r)
-    {
-        for (int i = 0; i < done.Count; i++)
-        {
-            PlanRule d = done[i];
-            if ((r.Mask & d.Mask) == d.Mask && ((r.Value ^ d.Value) & d.Mask) == 0) return true;
-        }
-        return false;
-    }
-}
-```
+`goalMask` names the facts the goal is about, `goal` the values they must have.
 
 - **Always give `maxRules`**: 1,000 to 3,000. The number of rules depends on how freely the actions combine, not only on the number of facts: 20 random worlds with 24 facts and 30 actions gave 6 rules in the middle and 816 at most; the slowest took 9.1 / 4.6 ms.
 - **`complete` is false**: the table is still right for every state it answers, the cheapest ones, but states far from the goal have no rule. Show an error in development. Then split the goal (first "is armed", then "intruder gone"), or remove facts that no goal needs.

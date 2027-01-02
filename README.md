@@ -143,6 +143,15 @@ templates/UprightSprite.cs       2D character as an upright card in a 3D scene, 
 templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
 templates/RequestGuard.cs        limits how often a player may ask for something, for servers and hosts; RequestTests.cs: tests for your own requests
 templates/ModLoader.cs           data mods: finds, checks and orders them, switches off broken ones, starts without mods after a crash
+templates/SaveFile.cs            save file with checksum and backup that survives a crash; AutoSave.cs writes it on a worker; SaveTests.cs
+templates/SaveParts.cs           several systems and the objects of a scene in one save: SavedWorld.cs, SavedObject.cs, SaveRegistry.cs, SaveBuildCheck.cs
+templates/SlotInfo.cs            title, date and picture for the menu with the save slots; SlotPicture.cs takes the picture
+templates/SpringStep.cs          exact spring for recoil, buttons and squash, the same at every frame rate
+templates/CameraShake.cs         camera shake that several sources feed; GameTime.cs: hit stop, slow motion and pause in one place
+templates/VariableList.cs        uGUI list with rows of different height: chat, feed, wheels, with jump, glide and snap
+templates/GridMap.cs             grid of cells to walk on; GridSearch.cs: A* and movement range without garbage
+templates/Horde.cs               flow field and thousands of units that push each other and stop at the goal
+templates/Planner.cs             plans sequences of actions (GOAP) as a table that agents read without a search
 utilities/                       Unity package com.momsesimspcl.utilities in its own small Unity project
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
 ```

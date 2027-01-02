@@ -11,23 +11,13 @@ One search runs from the goal over the whole map and leaves one byte per cell: t
 - One field per goal and kind of unit. Many goals at a time on a large map: only the cells the units stand on count, so stop the search when all of them are reached.
 - In the goal's cell steer straight at the goal.
 
-```csharp
-/// One search for all units with the same goal. Units read one byte: the direction to walk in.
-[BurstCompile]
-public struct FlowFieldJob : IJob
-{
-    public const byte None = 255;                        // goal, wall or no way
-    [ReadOnly] public GridMap Map;
-    public GridSearch Search;
-    public int Goal;
-    [WriteOnly] public NativeArray<byte> Field;
+`FlowFieldJob` in [`templates/Horde.cs`](../../templates/Horde.cs) does this with the [map and search](grid-paths.md#the-search) of the grid page. Copy it unless the project has its own.
 
-    public void Execute()
-    {
-        Search.Run(Map, Goal, -1, toStart: true);
-        for (int i = 0; i < Field.Length; i++) Field[i] = Search.Reached(i) && i != Goal ? (byte)(Search.From(i) ^ 4) : None;
-    }
-}
+```csharp
+JobHandle field = new FlowFieldJob { Map = map, Search = search, Goal = map.Index(goalCell), Field = bytes }.Schedule(edit);   // bytes: NativeArray<byte>, one per cell
+
+byte d = bytes[map.Index((int2)position)];
+float2 walk = d != FlowFieldJob.None ? math.normalize((float2)GridMap.Direction(d)) : math.normalizesafe(goal - position);     // None: goal, wall or no way
 ```
 
 ## Horde: units that may touch
@@ -41,138 +31,24 @@ For zombies, swarms and RTS units that push each other: no avoidance solver. Uni
 
 ### `Horde`: two jobs per step
 
+Copy [`templates/Horde.cs`](../../templates/Horde.cs) (tests: [`HordeTests.cs`](../../templates/HordeTests.cs)) unless the project has its own. It needs `GridMap.cs` and `GridSearch.cs`. The grid cells of 1 m hold the units too, so `Radius` (0.4) is at most 0.5; positions are in cells.
+
 ```csharp
-using System;
-using Unity.Burst;
-using Unity.Collections;
-using Unity.Collections.LowLevel.Unsafe;
-using Unity.Jobs;
-using Unity.Mathematics;
+var horde = new Horde(10_000, map.Cost.Length);                  // the most units, cells of the map
+horde.Add(new float2(3.5f, 7.5f));                               // the middle of cell (3, 7); it must be an open cell inside the map
 
-/// Many units that walk along a flow field and may touch: they follow the field, push each other out of overlaps, and stop in a heap at the goal.
-/// Grid cells of 1 m that hold the units too, so Radius is at most 0.5.
-public sealed class Horde : IDisposable
-{
-    public const float Radius = 0.4f;
-    public int Count;
-    public NativeArray<float2> Position, Next;
-    public NativeArray<byte> Arrived, NextArrived;
-    NativeArray<float2> progress;                        // closest distance to the goal so far, seconds since then
-    NativeArray<int> cellStart, order;
+handle.Complete();                                               // a new goal: no Step may run
+horde.SetOff();
+handle = new FlowFieldJob { Map = map, Search = search, Goal = map.Index((int2)goal), Field = field }.Schedule();
 
-    public Horde(int capacity, int cells)
-    {
-        Position = new NativeArray<float2>(capacity, Allocator.Persistent); Next = new NativeArray<float2>(capacity, Allocator.Persistent);
-        Arrived = new NativeArray<byte>(capacity, Allocator.Persistent); NextArrived = new NativeArray<byte>(capacity, Allocator.Persistent);
-        progress = new NativeArray<float2>(capacity, Allocator.Persistent);
-        order = new NativeArray<int>(capacity, Allocator.Persistent); cellStart = new NativeArray<int>(cells + 2, Allocator.Persistent);
-    }
-
-    // Both with no Step running. RemoveAt moves the last unit to the free place.
-    public void Add(float2 position)
-    {
-        Position[Count] = position;
-        Arrived[Count] = 0;
-        progress[Count++] = default;
-    }
-    public void RemoveAt(int i)
-    {
-        Position[i] = Position[--Count];
-        Arrived[i] = Arrived[Count];
-        progress[i] = progress[Count];
-    }
-
-    // After each new goal, with no Step running.
-    public unsafe void SetOff()
-    {
-        UnsafeUtility.MemClear(Arrived.GetUnsafePtr(), Arrived.Length);
-        UnsafeUtility.MemClear(progress.GetUnsafePtr(), (long)progress.Length * sizeof(float2));
-    }
-
-    // Position and Arrived are the new state at once, but the job still writes it: until the returned handle is complete, read Next and NextArrived.
-    public JobHandle Step(GridMap map, NativeArray<byte> field, float2 goal, float speed, float dt, JobHandle after)
-    {
-        var sort = new SortJob { Map = map, Count = Count, Position = Position, Start = cellStart, Order = order }.Schedule(after);
-        var move = new MoveJob { Map = map, Field = field, Goal = goal, Step = speed * dt, Time = dt, Progress = progress, Position = Position, Arrived = Arrived, Start = cellStart, Order = order, Next = Next, NextArrived = NextArrived }.Schedule(Count, 64, sort);
-        (Position, Next) = (Next, Position);
-        (Arrived, NextArrived) = (NextArrived, Arrived);
-        return move;
-    }
-
-    public void Dispose() { Position.Dispose(); Next.Dispose(); Arrived.Dispose(); NextArrived.Dispose(); progress.Dispose(); order.Dispose(); cellStart.Dispose(); }
-
-    // Units ordered by cell: counting sort
-    [BurstCompile]
-    struct SortJob : IJob
-    {
-        [ReadOnly] public GridMap Map; public int Count;
-        [ReadOnly] public NativeArray<float2> Position;
-        public NativeArray<int> Start, Order;
-        public unsafe void Execute()
-        {
-            UnsafeUtility.MemClear(Start.GetUnsafePtr(), (long)Start.Length * 4);
-            for (int i = 0; i < Count; i++) Start[Map.Index((int2)Position[i]) + 2]++;
-            for (int c = 2; c < Start.Length; c++) Start[c] += Start[c - 1];
-            for (int i = 0; i < Count; i++) Order[Start[Map.Index((int2)Position[i]) + 1]++] = i;
-        }
-    }
-
-    [BurstCompile]
-    struct MoveJob : IJobParallelFor
-    {
-        [ReadOnly] public GridMap Map;
-        [ReadOnly] public NativeArray<byte> Field, Arrived;
-        [ReadOnly] public NativeArray<float2> Position;
-        [ReadOnly] public NativeArray<int> Start, Order;
-        [WriteOnly] public NativeArray<float2> Next;
-        [WriteOnly] public NativeArray<byte> NextArrived;
-        public NativeArray<float2> Progress;
-        public float2 Goal; public float Step, Time;
-
-        public void Execute(int i)
-        {
-            float2 p = Position[i], push = 0;
-            int2 cell = (int2)p;
-            int index = Map.Index(cell), direction = Field[index];
-            float left = math.distance(p, Goal);
-            float2 best = Progress[i];
-            best = best.x == 0 || left < best.x - 0.05f ? new float2(left, 0) : new float2(best.x, best.y + Time);
-            Progress[i] = best;
-            bool arrived = Arrived[i] != 0, stop = arrived || left < Step;
-            int2 from = math.max(cell - 1, 0), to = math.min(cell + 1, Map.Size - 1);
-            for (int y = from.y; y <= to.y; y++)
-                for (int k = Start[y * Map.Size.x + from.x], end = Start[y * Map.Size.x + to.x + 1]; k < end; k++)
-                {
-                    int j = Order[k];
-                    float2 away = p - Position[j];
-                    float square = math.lengthsq(away);
-                    if (j == i || square > 4 * Radius * Radius * 1.1f) continue;
-                    if (best.y > 1 && Arrived[j] != 0) stop = true;          // touches one that stands and came no closer for a second
-                    if (arrived && Arrived[j] == 0) continue;                // those who stand are not moved by those who walk
-                    float distance = math.sqrt(square), overlap = 2 * Radius - distance;
-                    if (overlap <= 0) continue;
-                    float2 side = distance > 1e-4f ? away / distance : new float2(i < j ? 1 : -1, 0);
-                    push += side * overlap * (Arrived[j] != 0 && !arrived ? 1 : 0.5f);
-                }
-            float2 walk = 0;
-            if (!stop) walk = direction != FlowFieldJob.None ? math.normalize((float2)GridMap.Direction(direction)) : math.normalizesafe(Goal - p);
-            float2 move = walk * Step + push;
-            move *= math.min(1, 0.3f / math.max(math.length(move), 1e-6f));   // never past a cell in one step
-            Next[i] = Slide(p, move);
-            NextArrived[i] = (byte)(stop ? 1 : 0);
-        }
-
-        // Walls: first along x, then along y
-        float2 Slide(float2 p, float2 move)
-        {
-            if (Open(new float2(p.x + move.x + math.sign(move.x) * Radius, p.y))) p.x += move.x;
-            if (Open(new float2(p.x, p.y + move.y + math.sign(move.y) * Radius))) p.y += move.y;
-            return p;
-        }
-        bool Open(float2 p) { int2 c = (int2)math.floor(p); return math.all(c >= 0 & c < Map.Size) && Map.Cost[Map.Index(c)] != GridMap.Blocked; }
-    }
-}
+handle = horde.Step(map, field, goal, speed: 4, dt: Time.fixedDeltaTime, handle);   // each fixed step
+handle.Complete();                                               // later in the frame, then draw Position[0 .. Count - 1]
 ```
+
+- `Add`, `RemoveAt` and `SetOff` only with no `Step` running. `RemoveAt(i)` moves the last unit to the free place: do the same with your own data per unit. Builds do not check the capacity: test `Count` before `Add`.
+- `SetOff` after each new goal, or all who stand stay where they are.
+- **After `Step`, `Position` and `Arrived` are the new state at once, but the job still writes it**: until the returned handle is complete, read `Next` and `NextArrived`, the state before the step.
+- Several hordes may share a map in the same frame. Each needs its own `Horde`, field and `GridSearch`.
 
 ## Stopping at a common goal
 

@@ -6,79 +6,22 @@ Spring, tween or `SmoothDamp`: [which one for which value](../game-feel/easing.m
 
 ## Damped spring that is the same at every frame rate
 
-The step below is the exact solution of the spring for one frame, not an approximation. One step of 0.2 s gives the same result as 2,000 steps of 0.0001 s. It cannot run away, whatever the frame time or the frequency is.
+`SpringStep` is the exact solution of the spring for one frame, not an approximation. One step of 0.2 s gives the same result as 2,000 steps of 0.0001 s. It cannot run away, whatever the frame time or the frequency is.
+
+Copy [`templates/SpringStep.cs`](../../templates/SpringStep.cs) (tests: [`SpringStepTests.cs`](../../templates/SpringStepTests.cs)) unless the project has an exact spring already.
 
 ```csharp
-using UnityEngine;
-
-/// Exact motion of a damped spring over one frame. Build it once per frame and setting, use it for every value with that setting.
-/// Damping below 1 swings past the target, 1 is the fastest way without a swing, above 1 creeps.
-public readonly struct SpringStep
-{
-    private readonly float _xx, _xv, _vx, _vv;
-
-    public SpringStep(float hertz, float damping, float deltaTime)
-    {
-        float omega = 2f * Mathf.PI * hertz, x = omega * deltaTime;
-        if (!(x > 0f)) { _xx = _vv = 1f; _xv = _vx = 0f; return; }   // time stands still, or NaN: change nothing
-
-        float q = 1f - damping * damping, r = Mathf.Sqrt(Mathf.Abs(q)), c, s;
-        if (r < 0.01f) { c = Mathf.Exp(-damping * x); s = c * x; }
-        else if (q > 0f)
-        {
-            float decay = Mathf.Exp(-damping * x);
-            c = decay * Mathf.Cos(r * x); s = decay * Mathf.Sin(r * x) / r;
-        }
-        else   // two decays instead of cosh and sinh, which overflow after a long frame
-        {
-            float slow = Mathf.Exp((r - damping) * x), fast = Mathf.Exp(-(r + damping) * x);
-            c = 0.5f * (slow + fast); s = 0.5f * (slow - fast) / r;
-        }
-        _xx = c + damping * s; _xv = s / omega;
-        _vx = -omega * s;      _vv = c - damping * s;
-    }
-
-    public void Step(ref float value, ref float speed, float target)
-    {
-        float offset = value - target;
-        value = target + offset * _xx + speed * _xv;
-        speed = offset * _vx + speed * _vv;
-    }
-
-    public void Step(ref Vector2 value, ref Vector2 speed, Vector2 target)
-    {
-        Vector2 offset = value - target;
-        value = target + offset * _xx + speed * _xv;
-        speed = offset * _vx + speed * _vv;
-    }
-
-    public void Step(ref Vector3 value, ref Vector3 speed, Vector3 target)
-    {
-        Vector3 offset = value - target;
-        value = target + offset * _xx + speed * _xv;
-        speed = offset * _vx + speed * _vv;
-    }
-
-    /// Degrees, the short way round.
-    public void StepAngle(ref float degrees, ref float speed, float target)
-    {
-        degrees = target + Mathf.DeltaAngle(target, degrees);
-        Step(ref degrees, ref speed, target);
-    }
-
-    /// Speed to add to a spring at rest so that it swings out to peak and comes back.
-    public static float KickSpeed(float peak, float hertz, float damping)
-    {
-        float q = 1f - damping * damping, r = Mathf.Sqrt(Mathf.Abs(q));
-        float time = r < 0.01f ? 1f : (q > 0f ? Mathf.Acos(damping) : Mathf.Log(damping + r)) / r;
-        return peak * 2f * Mathf.PI * hertz * Mathf.Exp(damping * time);
-    }
-
-    /// True when neither the distance nor the speed can move the value by more than smallest again.
-    public static bool IsAtRest(float distance, float speed, float hertz, float smallest) =>
-        Mathf.Abs(distance) < smallest && Mathf.Abs(speed) < smallest * 2f * Mathf.PI * hertz;
-}
+var step = new SpringStep(hertz: 4f, damping: 0.4f, Time.deltaTime);   // once per frame and setting
+step.Step(ref _scale, ref _scaleSpeed, 1f);                            // value, its speed, target; both are fields
 ```
+
+| Member of `SpringStep` | What it does |
+| --- | --- |
+| `new SpringStep(hertz, damping, deltaTime)` | Exact motion over one frame. Damping below 1 swings past the target, 1 is the fastest way without a swing, above 1 creeps |
+| `Step(ref value, ref speed, target)` | Moves a `float`, `Vector2` or `Vector3` |
+| `StepAngle(ref degrees, ref speed, target)` | Moves one angle in degrees, the short way round |
+| `SpringStep.KickSpeed(peak, hertz, damping)` | Speed to add to a spring at rest so that it swings out to `peak` and comes back |
+| `SpringStep.IsAtRest(distance, speed, hertz, smallest)` | True when neither the distance nor the speed can move the value by more than 1.4 times `smallest` again |
 
 ## One step per setting, and why not the short form
 
