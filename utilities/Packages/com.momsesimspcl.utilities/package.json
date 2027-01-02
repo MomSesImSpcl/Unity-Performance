@@ -1,6 +1,6 @@
 {
     "name": "com.momsesimspcl.utilities",
-    "version": "5.1.2",
+    "version": "6.0.0",
     "displayName": "MomSesImSpcl Utilities",
     "description": "Extension methods, data types, components and editor helpers for Unity.",
     "unity": "6000.6",
