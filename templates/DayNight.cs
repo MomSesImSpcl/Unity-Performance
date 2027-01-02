@@ -23,7 +23,7 @@ public sealed class DayNight : MonoBehaviour
     [SerializeField, Tooltip("Where the sun rises, in degrees around the up axis. It travels from there to the other side.")]
     float east = -70f;
 
-    [SerializeField, Tooltip("Lamps that go on in the dark. Their intensity in the Inspector is the one at night.")]
+    [SerializeField, Tooltip("Lamps that go on in the dark. Their intensity in the Inspector is the one at night. They may also have LightMotion.")]
     Light[] lamps = { };
 
     [SerializeField, Tooltip("Material of the lamp glass, with the emission it has at night. Can stay empty.")]

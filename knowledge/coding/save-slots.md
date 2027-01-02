@@ -76,7 +76,9 @@ public sealed class SlotInfo
         int size = r.Int(0, MaxSize), check = r.Int();
         if (r.Failed || SaveFile.HeaderSize + 8 + size > got || Check(buffer, SaveFile.HeaderSize + 8, size) != check) return false;
         Title = Encoding.UTF8.GetString(r.Bytes(r.Int()));
-        SavedAt = new DateTime((long)r.Int() << 32 | (uint)r.Int(), DateTimeKind.Utc);
+        long ticks = (long)r.Int() << 32 | (uint)r.Int();
+        if (ticks < 0 || ticks > DateTime.MaxValue.Ticks) return false;   // else one wrong file throws and hides all slots
+        SavedAt = new DateTime(ticks, DateTimeKind.Utc);
         PlayTime = r.Float();
         Picture = r.Bytes(r.Int()).ToArray();
         return !r.Failed;

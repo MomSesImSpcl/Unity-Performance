@@ -97,6 +97,13 @@ public sealed class CachedLampShadows : MonoBehaviour
     {
         if (shader == null) { Debug.LogError("CachedLampShadows: assign CachedLampShadows.shader.", this); return; }
         if (SystemInfo.copyTextureSupport == CopyTextureSupport.None) { Debug.LogError("CachedLampShadows: this graphics API cannot copy textures.", this); return; }
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3 && Application.platform != RuntimePlatform.WebGLPlayer)
+        {
+            // URP's shaders have no constant buffer for lamp shadows there (GLES3.hlsl, LIGHT_SHADOWS_NO_CBUFFER), so the values would never arrive.
+            Debug.LogWarning("CachedLampShadows: not possible on OpenGL ES, the lamps keep the shadows of URP.", this);
+            return;
+        }
+        if (tileSize < 1 || atlasSize < tileSize) { Debug.LogError("CachedLampShadows: Atlas Size must be at least Tile Size, and both above 0.", this); return; }
         if (!UniversalRenderPipeline.asset.supportsAdditionalLightShadows)
             Debug.LogWarning("CachedLampShadows: Additional Lights > Cast Shadows is off in the URP Asset, a build has no shader for these shadows.", this);
         foreach (var data in UniversalRenderPipeline.asset.rendererDataList)
@@ -133,6 +140,7 @@ public sealed class CachedLampShadows : MonoBehaviour
         CoreUtils.Destroy(staticAtlas);
         CoreUtils.Destroy(liveAtlas);
         CoreUtils.Destroy(material);
+        material = null;
     }
 
     RenderTexture CreateAtlas(string label, ShadowSamplingMode sampling)
@@ -145,6 +153,7 @@ public sealed class CachedLampShadows : MonoBehaviour
     /// <summary>Searches lamps and casters again and redraws everything. For new lamps, a loaded scene, many changes at once.</summary>
     public void Refresh()
     {
+        if (material == null) return; // switched off or not possible here: URP keeps the lamps
         still.Clear();
         moving.Clear();
         foreach (var gone in new List<Light>(lamps.Keys)) if (gone == null) lamps.Remove(gone);

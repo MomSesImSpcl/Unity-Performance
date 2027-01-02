@@ -31,6 +31,9 @@ public sealed class TesterMark : MonoBehaviour
     /// <summary>Numbers across and down. With 3, every cutout of half the width and half the height contains a whole number.</summary>
     public const int PerAxis = 3;
 
+    /// <summary>Width of a bold digit with its edge, as a share of the font size, rounded up.</summary>
+    public const float DigitWidth = 0.65f;
+
     /// <summary>Seconds until a number has moved to the place of the next one. So no corner stays free of it and no still picture can cover it.</summary>
     private const float DriftSeconds = 60f;
 
@@ -77,11 +80,13 @@ public sealed class TesterMark : MonoBehaviour
     /// <returns><c>true</c> for 4 to 9 digits.</returns>
     public static bool IsNumber(string text) => text is { Length: >= 4 and <= 9 } && text.All(c => c is >= '0' and <= '9');
 
-    /// <summary>Size of the digits.</summary>
+    /// <summary>Size of the digits: as large as fits into the picture, smaller for long numbers on a narrow screen, so that <see cref="PerAxis"/> keeps its promise.</summary>
     /// <param name="width">Width of the screen in pixels.</param>
     /// <param name="height">Height of the screen in pixels.</param>
+    /// <param name="length">Number of digits.</param>
     /// <returns>The font size in pixels.</returns>
-    public static int FontSize(int width, int height) => Mathf.Max(10, Mathf.Min(width, height) / 25);
+    public static int FontSize(int width, int height, int length) =>
+        Mathf.Max(10, Mathf.Min(Mathf.Min(width, height) / 25, (int)((width / 2f - width / PerAxis) / (DigitWidth * length))));
 
     /// <summary>Switches off the layout pass, which this class does not need.</summary>
     private void Awake() => useGUILayout = false;
@@ -108,7 +113,7 @@ public sealed class TesterMark : MonoBehaviour
     {
         ReleaseTile();
         _tile = new RenderTexture(Mathf.Max(1, width / PerAxis), Mathf.Max(1, height / PerAxis), 0) { wrapMode = TextureWrapMode.Repeat };
-        var style = new GUIStyle { font = GUI.skin.font, fontStyle = FontStyle.Bold, fontSize = FontSize(width, height) };
+        var style = new GUIStyle { font = GUI.skin.font, fontStyle = FontStyle.Bold, fontSize = FontSize(width, height, _text.Length) };
         float edge = Mathf.Max(1f, style.fontSize / 16f);
         RenderTexture before = RenderTexture.active;
         RenderTexture.active = _tile;

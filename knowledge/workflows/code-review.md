@@ -13,7 +13,7 @@ Its scope is C# and Unity. The reference files also carry the rules for Go, C++,
 The core of the review protocol is its structure — parallel multi-perspective passes plus an independent final review — not the checklist. It is more precise and covers more than a single agent reading straight through, so don't skip the protocol and just read the checklist.
 ## 4. Review execution protocol
 
-Don't read it all yourself from top to bottom. A single read-through has limited coverage and high variance. Execute the five steps below; none may be skipped.
+Don't read it all yourself from top to bottom. A single read-through has limited coverage and high variance. Execute the five steps below; none may be skipped. Exception: a small change (one file, or a few short ones), where the subagents cost more than they find. Read it yourself once per perspective of step 1, then run the seven checks of step 3 over your findings.
 
 ### Step 0: Recon (do this yourself)
 
@@ -63,7 +63,7 @@ Dispatch an independent subagent that took no part in the earlier work. Don't do
 
 ### Step 4: Output
 
-**No cap on the number of entries**: report every finding that survived the final review, with no top-N selection and no "appendix" or "the rest omitted." Removing the cap catches significantly more real issues at nearly identical cost — provided the final review's four anti-padding checks are actually run. Skipping them and removing the cap loses precision; those four checks exist precisely to counter those four losses.
+**No cap on the number of entries**: report every finding that survived the final review, with no top-N selection and no "appendix" or "the rest omitted." Removing the cap catches significantly more real issues at nearly identical cost — provided the seven false-positive checks of the final review are actually run. Skipping them and removing the cap loses precision.
 
 Sort by severity descending. P0 and P1 must carry `trigger path: ...; current-value evidence: file:line`; anything that can't produce it is automatically downgraded to P2.
 

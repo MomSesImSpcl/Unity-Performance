@@ -32,7 +32,7 @@ public sealed class SignedContent
     public const string Format = "signed-content 1";
 
     /// <summary>A longer list is refused before anything is read from it. Enough for about 30,000 files.</summary>
-    private const int MaxManifestBytes = 4 << 20;
+    public const int MaxManifestBytes = 4 << 20;
 
     /// <summary>A base64 signature of up to 4096 bits is shorter than this.</summary>
     private const int MaxSignatureChars = 700;

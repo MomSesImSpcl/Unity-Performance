@@ -80,7 +80,7 @@ using UnityEngine;
 /// Runs iterators that yield the seconds until their next step. One instance, ticked from one Update.
 public sealed class Sequences
 {
-    struct Entry { public double Due; public IEnumerator<float> Steps; public int Id; }
+    struct Entry { public double Due; public IEnumerator<float> Steps; public int Id; }   // Id 0: stopped
 
     Entry[] entries = new Entry[64];
     int count, lastId;
@@ -98,7 +98,7 @@ public sealed class Sequences
     public void Stop(int id)
     {
         for (int i = 0; i < count; i++)
-            if (entries[i].Id == id) { entries[i].Steps = null; entries[i].Due = 0; return; }   // Tick takes it out: Stop may be called by a step
+            if (entries[i].Id == id) { entries[i].Id = 0; entries[i].Due = 0; return; }   // Tick takes it out: Stop may be called by a step
     }
 
     public void Tick(double now)
@@ -108,10 +108,13 @@ public sealed class Sequences
             if (now < entries[i].Due) continue;
             IEnumerator<float> steps = entries[i].Steps;
             bool more = false;
-            try { more = steps != null && steps.MoveNext(); }
+            try { more = entries[i].Id != 0 && steps.MoveNext(); }
             catch (Exception e) { Debug.LogException(e); }
-            if (more && entries[i].Steps != null) entries[i].Due = now + steps.Current;
-            else { entries[i] = entries[--count]; entries[count] = default; }
+            if (more && entries[i].Id != 0) { entries[i].Due = now + steps.Current; continue; }
+            entries[i] = entries[--count];
+            entries[count] = default;
+            try { steps.Dispose(); }                                                    // runs finally and using of a stopped sequence
+            catch (Exception e) { Debug.LogException(e); }
         }
     }
 }
@@ -166,7 +169,10 @@ public interface IDamageListener { void OnDamage(in DamageEvent e); }
 // B. Struct messages + a generic static channel (the type is the route, so even the lookup disappears):
 public static class Channel<T> where T : struct {
     static readonly List<IChannelListener<T>> listeners = new(64);
-    public static void Publish(in T msg) { for (int i = 0; i < listeners.Count; i++) listeners[i].On(in msg); }
+    public static void Add(IChannelListener<T> listener) => listeners.Add(listener);          // OnEnable
+    public static void Remove(IChannelListener<T> listener) => listeners.Remove(listener);    // OnDisable
+    // Backwards, so that a listener may remove itself during the call.
+    public static void Publish(in T msg) { for (int i = listeners.Count - 1; i >= 0; i--) listeners[i].On(in msg); }
 }
 
 // C. When a delegate is unavoidable: cache it in a field — allocated once, reused for life.

@@ -150,9 +150,9 @@ public sealed class CommandTable
 ```
 
 ```csharp
-commands.Add("gold", "<amount>", a => wallet.Add((int)CommandTable.Number(a[0])));
+commands.Add("gold", "<amount>", a => wallet.Add(long.Parse(a[0], CultureInfo.InvariantCulture)));
 ```
 
-- **Numbers with `CultureInfo.InvariantCulture`**, else "1.5" is 15 on a German system.
+- **Numbers with `CultureInfo.InvariantCulture`**, else "1.5" is 15 on a German system. Money and other whole numbers with `long.Parse`: a `float` is exact only up to 16,777,216.
 - Commands added in code, not found by a search for attributes through all assemblies: the search costs time at each start, and code stripping removes methods that only reflection calls.
 - **The code itself must be missing in the release build**, not only the window, and in multiplayer a command is a request that the server checks: [developer commands](accounts-api.md#admin-debug-and-moderation).

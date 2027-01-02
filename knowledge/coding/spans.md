@@ -28,12 +28,12 @@ string s = string.Create(len, state, (span, st) => { /* fill span directly */ })
 
 - Limits and workarounds: `Span<T>` is a ref struct — it can't go in a field, into an async method, or into a lambda capture. When you need to "store it," use `Memory<T>` (which can be a field; take `.Span` when using it).
 - Other ref struct limits in C# 9 (Unity 6.6): no boxing or conversion to an interface, no use as a type argument, tuple element or array element, no fields outside another ref struct, no locals across `await` or `yield` (move span work into a synchronous helper; the C# 13 relaxation is unavailable). To keep span data beyond a call, store the owner (array, `Memory<T>`, pointer plus length) and recreate the span.
-- **Unity versions**: Span is fully available from 2021.2; `CollectionsMarshal` is unavailable in Unity 6.6: use an array instead of `List<T>`. On CoreCLR:
+- **Unity versions**: Span is fully available from 2021.2; `CollectionsMarshal` is unavailable in Unity, also for the CoreCLR player, whose scripts compile against .NET Standard 2.1: use an array instead of `List<T>`. In .NET servers and tools:
 
 ```csharp
 // Interop with collections:
-Span<int> sl = CollectionsMarshal.AsSpan(list);        // the List<T>'s backing array (.NET 5+, CoreCLR only: not in Unity 6.6; no add/remove meanwhile)
-ref var v = ref CollectionsMarshal.GetValueRefOrNullRef(dict, key);   // update a dictionary value without a second lookup (.NET 6+, CoreCLR only)
+Span<int> sl = CollectionsMarshal.AsSpan(list);        // the List<T>'s backing array (.NET 5+; no add/remove meanwhile)
+ref var v = ref CollectionsMarshal.GetValueRefOrNullRef(dict, key);   // update a dictionary value without a second lookup (.NET 6+)
 ```
 
 ## Cost per backend

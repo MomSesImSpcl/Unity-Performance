@@ -36,6 +36,9 @@ public sealed class ReleaseCheckTests
     [TestCase("Game_Data/il2cpp_data/Metadata/global-metadata.dat", false)]
     [TestCase("GameAssembly.pdb", true)]
     [TestCase("Game_Data/il2cpp_data/il2cpp.usym", true)]
+    [TestCase("Build/Game.js.map", true)]
+    [TestCase("Game_Data/StreamingAssets/Loot.cs", true)]
+    [TestCase("Game_Data/StreamingAssets/Loot.docs", false)]
     [TestCase("Game_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Code.cpp", true)]
     [TestCase("Game_BurstDebugInformation_DoNotShip/info.txt", true)]
     public void Upload(string name, bool stops)

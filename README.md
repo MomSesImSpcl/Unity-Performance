@@ -33,9 +33,9 @@ and a warning when the project is on a Unity version the rules do not target.
   stand apart in `numbers/`. See [Layout](#layout).
 - **Everything else behind a two-level index.** Rendering, shaders, effects,
   platforms and packages: Claude reads a short top index, opens one category index,
-  then only the matching topics. 655 topic files in all.
-- **Automatic write-time checks.** The core rulebook is in context from the start, and a `PostToolUse` hook checks every `.cs` edit
-  against a 4.4 KB core rulebook. Without a hook, Claude loaded `code-standards`
+  then only the matching topics. More than 700 topic files in all.
+- **Automatic write-time checks.** The core rulebook is in context from the start, and a `PostToolUse` hook has Claude check every `.cs` edit
+  against it. Without a hook, Claude loaded `code-standards`
   on few C# tasks (see [Code-standards hook](#code-standards-hook-claude-code)).
 - **Hot code written fast from the start.** For per-frame code, the rules and
   the pages have Claude work through the optimization ladder while writing
@@ -101,10 +101,10 @@ and what was not: [research notes](research/shader-authoring/README.md).
 
 ```
 skills/<skill>/SKILL.md          when to use the skill, which index or workflow to open (2–3 KB)
-rules/unity-csharp-core.md       core C# write rules, in every Unity session and for every .cs edit (4.4 KB)
-knowledge/INDEX.md               top index: 9 categories + 13 optional, one line each
-knowledge/<category>/INDEX.md    one line per topic: title + a few words (0.6–3 KB)
-knowledge/<category>/<topic>.md  one technique or rule (median 3.04 KB)
+rules/unity-csharp-core.md       core C# write rules, in every Unity session and for every .cs edit
+knowledge/INDEX.md               top index: one line per category
+knowledge/<category>/INDEX.md    one line per topic: title + a few words
+knowledge/<category>/<topic>.md  one technique or rule (half of them under 3.5 KB)
 knowledge/coding/INDEX.md        table "You write X, read Y"; Claude gets it at the start of every session in a Unity project
 knowledge/coding/                C# rules grouped by what you write; an entry page per activity links its detail pages
 knowledge/project-guide/         work in an existing project: find your way, change safely, project map, handover
@@ -123,7 +123,7 @@ knowledge/shader-authoring/      build shaders for any look: setup, templates, l
 knowledge/shader-techniques/     building blocks: noise, masks, distortion, lighting models
 knowledge/shader-recipes/        50 effects by everyday name
 knowledge/guides/                step-by-step project guides, on request only
-knowledge/packages/              Unity package catalog: 167 packages in 15 groups, one line each with docs
+knowledge/packages/              Unity package catalog: one line per package with its docs, by group
 optional/game-protection/        opt-in: protect a game against copying and leaks; not searched; the session start
                                  reads only the switches a project turned on
 AGENTS.md                        how to extend this repository (projects that use the plugin never load it)
@@ -141,6 +141,7 @@ templates/CachedLampShadows.*    shadows of lamps that never move, drawn once: c
 templates/SoundPlayer.cs         sounds from cue assets (SoundCue.cs) with a voice pool; Music.cs, MusicPart.cs: music in step
 templates/UprightSprite.cs       2D character as an upright card in a 3D scene, with shadow; shader in shaders/
 templates/PlantField.cs          plants in a side view that bend and swing back; PlantStrip.cs, shader in shaders/
+templates/RequestGuard.cs        limits how often a player may ask for something, for servers and hosts; RequestTests.cs: tests for your own requests
 templates/ModLoader.cs           data mods: finds, checks and orders them, switches off broken ones, starts without mods after a crash
 utilities/                       Unity package com.momsesimspcl.utilities in its own small Unity project
 dist/helper-index.cjs            find_helper MCP server and helper index (built from tools/helper-index/)
@@ -233,7 +234,8 @@ it only when a task is about it. The `tencent-ecosystem` category (UPA, PerfDog/
 field practice) was removed in this fork. To remove an optional category, delete its folder and run
 `node scripts/validate-skills.cjs`: it skips the content checks for deleted
 optional folders and lists the remaining links to them (in `knowledge/INDEX.md`,
-the code-standards `SKILL.md` and two workflow files) for you to remove.
+the code-standards `SKILL.md` and two workflow files) for you to remove. Two folders need more:
+`hooks/authoring-areas.cjs` names pages of `2d`, and the validator does not run without `packages`, so keep that one.
 
 ## Install
 
@@ -242,13 +244,11 @@ the code-standards `SKILL.md` and two workflow files) for you to remove.
 /plugin install unity-handbook@unity-handbook
 ```
 
-Then start a new session (or run `/reload-plugins`). `code-standards` loads
-automatically whenever Claude edits C#. `unity-performance`, `csharp-zero-gc`,
+Then start a new session (or run `/reload-plugins`). The core rules are there in every
+Unity project; `code-standards` with the longer rules loads only when Claude finds it useful. `unity-performance`, `csharp-zero-gc`,
 `unity-authoring` and `project-guide` load when your request matches them (stutter, FPS,
 zero-GC, content or editor work, an unfamiliar project and so on), `game-protection` only when you ask
-for protection, and Claude suggests the first three when edited code looks like
-it needs one. To call one
-explicitly:
+for protection. To call one explicitly:
 
 ```
 /unity-handbook:unity-performance
@@ -274,7 +274,8 @@ mkdir -p .claude/rules && cp <plugin>/rules/unity-csharp-core.md .claude/rules/
 If you copied `unity-write-rules.md` from an earlier version, replace it with
 this file: the old path no longer exists (see [MIGRATION.md](MIGRATION.md)).
 
-The copy doesn't update with the plugin; copy it again after upgrading.
+The copy doesn't update with the plugin; copy it again after upgrading. Its links lead into the plugin's
+`knowledge/` folder and do not work in the copy: read those pages on GitHub.
 
 ### Package overrides (optional)
 
@@ -451,8 +452,8 @@ such as the `csharp-lsp` plugin of [knowledge-index](https://github.com/MomSesIm
 - **Cost, measured on a Unity 6 project with 5,001 source files (59,519
   entries, before private members were indexed; expect more entries now):** full build 33 s (once, in the background), index 13 MB. Each
   query: 0.6 s to check files for changes plus 3 ms of search; after a change the
-  search structure is rebuilt once (0.5 s). The hook takes 0.7 s per `.cs` edit
-  with an index and 0.16 s without. Indexing `<remarks>`, `<param>` and
+  search structure is rebuilt once (0.5 s). The hook takes 0.16 s per `.cs` edit
+  without an index, 0.7 s with this one, and 1.1 to 1.4 s with one of 22 MB. Indexing `<remarks>`, `<param>` and
   `<returns>` made the index 11% larger on another project (5,328 files, 20.4 to
   22.7 MB) and left the build time unchanged (about 21 s).
 - **Used without being asked:** the server is declared with `alwaysLoad`, so
@@ -538,7 +539,7 @@ the table that lead to them. Reminders after an edit exist only in Claude Code.
 ### Package catalog and project overrides
 
 `knowledge/packages/` lists every Unity built-in module and registry package with
-one line and its docs, in 15 group files, so Claude checks for an existing
+one line and its docs, in one file per group, so Claude checks for an existing
 package before writing a new system. A request for new functionality ("add a
 crafting system") gets one line pointing to the catalog, once per session.
 

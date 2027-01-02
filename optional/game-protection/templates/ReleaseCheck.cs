@@ -40,8 +40,8 @@ public sealed class ReleaseCheck : IPreprocessBuildWithReport, IPostprocessBuild
     /// <summary>Folders that Unity puts next to a build for the private archive.</summary>
     private static readonly Regex PrivateFolder = new(@"_(BackUpThisFolder_ButDontShipItWithYourGame|BurstDebugInformation_DoNotShip)([\\/]|$)", RegexOptions.IgnoreCase);
 
-    /// <summary>Files with names, lines and source paths.</summary>
-    private static readonly Regex DebugFile = new(@"\.dSYM([\\/]|$)|\.(pdb|mdb|debug|usym|symbols\.zip|symbols\.json)$", RegexOptions.IgnoreCase);
+    /// <summary>Files with names, lines and source paths, and source files themselves.</summary>
+    private static readonly Regex DebugFile = new(@"\.dSYM([\\/]|$)|\.(pdb|mdb|debug|map|cs|usym|symbols\.zip|symbols\.json)$", RegexOptions.IgnoreCase);
 
     /// <summary>The keys that Obfuz ships with. Everybody can read them in its source.</summary>
     private static readonly Regex ObfuzDefaultKey = new(@"^\s*(defaultStaticSecretKey: Code Philosophy-Static|defaultDynamicSecretKey: Code Philosophy-Dynamic|codeGenerationSecretKey: Obfuz)\s*$", RegexOptions.Multiline);

@@ -33,7 +33,11 @@ public sealed class PostEffectFeature : ScriptableRendererFeature
     /// <inheritdoc/>
     public override void Create()
     {
-        if (material != null && material.shader != shader) CoreUtils.Destroy(material);
+        if (material != null && material.shader != shader)
+        {
+            CoreUtils.Destroy(material);
+            material = null; // in Play mode the object lives until the end of the frame and would count as the material below
+        }
         if (material == null && shader != null) material = CoreUtils.CreateEngineMaterial(shader);
         pass ??= new EffectPass();
         pass.renderPassEvent = injectionPoint;

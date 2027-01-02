@@ -42,6 +42,7 @@ The picture matches URP; a forgotten `Redraw` leaves the old shadow standing. Wi
 - **Flames**: animate the intensity. One lamp that moves in every frame cost 0.5 to 1.2 ms.
 - Static casters are a picture: wind, an Animator or a changed material on them stands still until `Redraw`.
 - **Not in Deferred or Deferred+** (it warns): lamp shadows vanish or get hard edges, because URP sets its own shadow data again.
+- **Not on OpenGL ES** (older Android phones; it warns and leaves the lamps to URP): URP's shaders read these values in another way there.
 - LOD Groups cast the shadow of their first level. Shadow layers of a light are ignored.
 - Not tested: Mixed and baked lights, VR, phones, consoles, graphics APIs other than D3D12.
 

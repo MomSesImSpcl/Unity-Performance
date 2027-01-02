@@ -58,10 +58,7 @@ sealed class FloatRangeDrawer : PropertyDrawer
 ```
 
 - Keep no state in drawer fields; read everything from the `SerializedProperty`.
-- `new PropertyField(property)` inside a drawer for that same property recurses: draw its children instead.
 - IMGUI-only drawers (`OnGUI`) still work in UI Toolkit Inspectors; not the reverse.
-
-<!-- corrected line, replaces "new PropertyField(property) inside a drawer for that same property recurses: draw its children instead." -->
 - Drawer for an **attribute**: `return new PropertyField(property)` draws the field with its next drawer (the one of its type, or of the next attribute such as `[Range]`), it does not recurse. Drawer for a **type**: draw the children of the property.
 
 ## Show a field only under a condition: [ShowIf] attribute
