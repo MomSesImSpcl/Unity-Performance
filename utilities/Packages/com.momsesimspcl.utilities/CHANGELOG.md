@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.1](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.1.0...utilities-v5.1.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* show EditorTooltip and EditorHeader in Odin Inspector like Unity's own ([#138](https://github.com/MomSesImSpcl/Unity-Handbook/issues/138)) ([842f7a3](https://github.com/MomSesImSpcl/Unity-Handbook/commit/842f7a38de2e0b988317cb6b1403edba1c544ca9))
+
 ## [5.1.0](https://github.com/MomSesImSpcl/Unity-Handbook/compare/utilities-v5.0.1...utilities-v5.1.0) (2027-01-01)
 
 
