@@ -20,6 +20,6 @@ A microinteraction is a trigger (player input or a system event such as a death)
 
 ## Designer levers
 
-- Expose tuning values as `[SerializeField] private` fields with `[Range(min, max)]`, `[Tooltip]` and `[Header]`; never public fields. Cross-field rules in `OnValidate` ([serialization](../coding/serialized-fields.md)).
+- Expose tuning values as `[SerializeField] private` fields with `[Range(min, max)]`, `[EditorTooltip]` and `[EditorHeader]`; never public fields. Cross-field rules in `OnValidate` ([serialization](../coding/serialized-fields.md)).
 - Group a feel profile (speeds, curves, shake strength, clip sets) in a ScriptableObject preset so designers swap "heavy" vs "snappy" assets; runtime code never writes to it ([ScriptableObjects](../coding/scriptableobjects.md#runtime-changes-and-the-editor-persistence-trap)).
 - Play Mode edits to components are lost on exit (copy with Copy Component, or tune the SO asset, which keeps the change).

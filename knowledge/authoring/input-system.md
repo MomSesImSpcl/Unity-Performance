@@ -121,6 +121,7 @@ A table of pictures per device, and a hint that changes when the player picks up
 
 ```csharp
 using System;
+using MomSesImSpcl.Utilities;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -131,18 +132,18 @@ public sealed class ButtonPictures : ScriptableObject
     [Serializable]
     private struct Picture
     {
-        [Tooltip("Path on the device: buttonSouth, dpad/up, leftStick, space")] public string Control;
+        [EditorTooltip("Path on the device: buttonSouth, dpad/up, leftStick, space")] public string Control;
         public Sprite Sprite;
     }
 
     [Serializable]
     private struct Device
     {
-        [Tooltip("Layout name: DualShockGamepad, Gamepad, Keyboard, Mouse")] public string Layout;
+        [EditorTooltip("Layout name: DualShockGamepad, Gamepad, Keyboard, Mouse")] public string Layout;
         public Picture[] Pictures;
     }
 
-    [SerializeField, Tooltip("Special devices before general ones: a DualShockGamepad is also a Gamepad.")] private Device[] _devices;
+    [SerializeField, EditorTooltip("Special devices before general ones: a DualShockGamepad is also a Gamepad.")] private Device[] _devices;
 
     /// <summary>False: there is no picture for it, show the text instead.</summary>
     public bool TryGet(InputAction action, int binding, out Sprite sprite, out string text)
@@ -221,6 +222,7 @@ public sealed class ButtonHint : MonoBehaviour
 Consoles require it, and on PC it is an empty battery in a boss fight.
 
 ```csharp
+using MomSesImSpcl.Utilities;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -230,8 +232,8 @@ using UnityEngine.InputSystem.Users;
 public sealed class DeviceLostNotice : MonoBehaviour
 {
     [SerializeField] private PlayerInput _player;
-    [SerializeField, Tooltip("Pause and ask to connect the gamepad again.")] private UnityEvent _lost;
-    [SerializeField, Tooltip("Take the text away. The player ends the pause.")] private UnityEvent _back;
+    [SerializeField, EditorTooltip("Pause and ask to connect the gamepad again.")] private UnityEvent _lost;
+    [SerializeField, EditorTooltip("Take the text away. The player ends the pause.")] private UnityEvent _back;
 
     private bool _isLost;
 

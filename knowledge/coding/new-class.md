@@ -139,7 +139,7 @@ PascalCase = `PlayerState`, camelCase = `playerState`, UPPER_SNAKE = `MAX_RETRY`
 
 These rules fix coverage and styling; what each comment says is up to you. Which tag to use when: [XML doc tags](xml-docs.md).
 
-- Every type and member gets a `/// <summary>`, whatever its visibility: fields, properties, events, methods, constructors, nested types. Serialized inspector fields use `[Tooltip("…")]` instead.
+- Every type and member gets a `/// <summary>`, whatever its visibility: fields, properties, events, methods, constructors, nested types. Serialized inspector fields use `[EditorTooltip("…")]` instead; not Unity's `[Tooltip]`, whose text ships with the game ([where it comes from, exceptions](serialized-fields.md#tooltips-and-headers)).
 - Overrides and interface implementations get no comment (they inherit the base docs), unless they add or change behavior; then document only what differs.
 - Every parameter gets `<param>`, every generic parameter `<typeparam>`. Every return value except `void` and the non-generic `Task`, `ValueTask`, `UniTask` and `Awaitable` gets `<returns>`, including when it is `null`.
 - Every mention of a type, member or keyword type uses `<see cref="…"/>`: `<see cref="Player"/>`, `<see cref="Player.Id"/>`, `<see cref="StartMatch"/>`, `<see cref="int"/>`. C# keywords use `<see langword="…"/>`: `<see langword="true"/>`, `<see langword="null"/>`. Other code that cannot be linked (locals, numbers, strings, expressions) uses `<c>…</c>`: `<c>count</c>`, `<c>0</c>`. Unity's compile does not check these names by default: a misspelled or renamed `cref` or `<param>` compiles silently ([when it is checked](xml-docs.md)).

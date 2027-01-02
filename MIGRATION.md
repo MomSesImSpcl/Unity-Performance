@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Fifty-ninth follow-up: EditorTooltip and EditorHeader are the default
+
+3.10.0. Nothing to do for existing code.
+
+- New code uses `[EditorTooltip]` and `[EditorHeader]` instead of Unity's `[Tooltip]` and `[Header]`, whose texts can be read in the finished game.
+  They come from the Utilities package (5.1.1 or newer) or from three copied files. The rule is in `knowledge/coding/serialized-fields.md`, section
+  Tooltips and headers.
+- To keep Unity's attributes, say so in your project's own rules. They win.
+
 ## Fifty-eighth follow-up: stripping does not remove tooltips for sure
 
 3.9.2. Nothing to do for you: only advice changed.

@@ -17,6 +17,16 @@ Read this whole page before you write the code. It applies to every field that s
 private void OnValidate() => _maxSpeed = Mathf.Max(_minSpeed, _maxSpeed);
 ```
 
+## Tooltips and headers
+
+- **[DEFAULT] `[EditorTooltip("…")]` and `[EditorHeader("…")]` instead of Unity's `[Tooltip]` and `[Header]`**, in all new code. They look the same in the Inspector. The texts of Unity's attributes can be read in the finished game; removing them with stripping is not reliable (in a real game 331 of 419 tooltips were left on IL2CPP with High). Of the two new ones the compiler leaves out every use in a Player; saved values load as before.
+- **Where they come from**: the package `com.momsesimspcl.utilities` 5.1.1 or newer, `using MomSesImSpcl.Utilities;`. Below an `.asmdef`, reference the assembly `MomSesImSpcl.Utilities`. The package needs Unity 6000.6; on an older version copy the files.
+- **Without the package** (tested on 6000.1): copy the files once from `utilities/Packages/com.momsesimspcl.utilities/` in this plugin, unchanged. `EditorTooltipAttribute.cs` and `EditorHeaderAttribute.cs` (in `Runtime/Attributes/`) go to the shared runtime code; `EditorHeaderDrawer.cs` (in `Editor/PropertyDrawers/`) goes to an `Editor` folder, since Unity does not draw a class that derives from `HeaderAttribute`. If an Inspector extension then leaves out tooltips or changes the headers, it needs an addition; the package has one in `Editor/` for the extension named in its README. Delete the copies when the package is installed later.
+- **Unity's own attributes stay** where the project has settled on them or its owner wants neither package nor copies. Follow that in new code, suggest the change once, and change existing scripts only when asked.
+- **Samples and templates**: the samples in these pages use the new names. The files in `templates/` use Unity's, so that they compile in every project: change them when you copy one.
+- **`[ContextMenu]` has no such version** (the class is sealed), and its text ships too: `#if UNITY_EDITOR` around the whole method if only the Editor uses it, else around the attribute line. Never put `#if` around a serialized field: its layout must be the same in Editor and Player.
+- **A DLL compiled in the Editor keeps its texts.**
+
 ## Enums
 
 **Serialized enums store the integer**, not the name. Give every member an explicit value and only append new members; never insert, reorder or remove one, or every asset that stored the old number now means a different member. Retire a member by keeping its value unused. Categories that designers extend often: [extendable enum assets](scriptableobjects.md#extendable-enum-c-enum-or-assets).

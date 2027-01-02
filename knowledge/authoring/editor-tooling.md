@@ -9,8 +9,8 @@ Open when: adding Inspector attributes, writing a custom Inspector or Property D
 
 ## Inspector attributes (no editor code needed)
 
-- `[Header("Movement")]` before the first field of a group; `[Space(8)]` for a gap.
-- `[Tooltip("…")]` on every serialized field; it replaces the `<summary>` ([documentation rule](../coding/new-class.md#documentation-hard-rule)).
+- `[EditorHeader("Movement")]` before the first field of a group; `[Space(8)]` for a gap.
+- `[EditorTooltip("…")]` on every serialized field; it replaces the `<summary>` ([documentation rule](../coding/new-class.md#documentation-hard-rule)). Both stay out of the build, unlike Unity's `[Tooltip]` and `[Header]` ([where they come from](../coding/serialized-fields.md#tooltips-and-headers)).
 - `[Range(a, b)]`, `[Min(0)]`: bounded numbers ([serialization](../coding/serialized-fields.md)). `[TextArea(2, 6)]` / `[Multiline]` for long strings. `[ColorUsage(showAlpha: false, hdr: true)]` for colors.
 - `[HelpURL("https://…")]` on the class: the Inspector's `?` icon opens your doc page.
 - `[ContextMenu("Rebuild")]` on a method: runs it from the component's ⋮ menu. `[ContextMenuItem("Reset", nameof(ResetSpeed))]` on a field: right-click entry for that field.
@@ -129,7 +129,7 @@ Use: `[SerializeField, ShowIf(nameof(_shape), Shape.Cone), Range(0, 90)] private
 
 - `applyToCollection: true`: without it an attribute on a list belongs to each element, and the empty list stays in sight.
 - **Write `ShowIf` before the other drawer attributes** of the field. Behind `[Range]` it does nothing: the first drawer draws the field, and the one for `[Range]` asks no further one.
-- `[Header]` and `[Space]` are not hidden with the field. Put them on a field that is always there.
+- `[EditorHeader]` and `[Space]` are not hidden with the field. Put them on a field that is always there.
 - A hidden field keeps its value and still goes into the build. An asset in a hidden field is loaded with the scene.
 - More than two or three modes with own fields each: a class per mode with `[SerializeReference]`, next section.
 

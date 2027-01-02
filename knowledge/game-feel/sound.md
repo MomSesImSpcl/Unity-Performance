@@ -46,13 +46,13 @@ Open when something in play makes a sound, should make one, or when the mix gets
 ```csharp
 public sealed class SoundVoices : MonoBehaviour
 {
-    [SerializeField, Tooltip("Clip or Audio Random Container. Empty: silent.")]
+    [SerializeField, EditorTooltip("Clip or Audio Random Container. Empty: silent.")]
     private AudioResource _sound;
-    [SerializeField, Tooltip("One per voice, each on its own child object, Play On Awake off. Their number is the cap.")]
+    [SerializeField, EditorTooltip("One per voice, each on its own child object, Play On Awake off. Their number is the cap.")]
     private AudioSource[] _voices;
-    [SerializeField, Min(0f), Tooltip("Seconds in which equal sounds at one place become one.")]
+    [SerializeField, Min(0f), EditorTooltip("Seconds in which equal sounds at one place become one.")]
     private float _mergeSeconds = 0.03f;
-    [SerializeField, Min(0f), Tooltip("Metres that count as one place.")]
+    [SerializeField, Min(0f), EditorTooltip("Metres that count as one place.")]
     private float _mergeDistance = 3f;
 
     private double _lastStart = double.NegativeInfinity;

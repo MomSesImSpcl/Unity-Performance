@@ -80,8 +80,8 @@ No artist looks at it later, so decide the same things before the first module: 
 - Modules, axes and units: [from C#](../particle-authoring/runtime-generation.md), [axes and defaults](../particle-authoring/axes-units-defaults.md); saved assets: [Editor generation](../particle-authoring/editor-generation.md); pool: [playback and pooling](../particle-authoring/lifecycle.md).
 
 ```csharp
-[SerializeField, Tooltip("One shared burst system: Simulation Space World, no rate, no bursts.")] private ParticleSystem _sparks;
-[SerializeField, Range(1, 40), Tooltip("Particles at full strength.")] private int _maxCount = 12;
+[SerializeField, EditorTooltip("One shared burst system: Simulation Space World, no rate, no bursts.")] private ParticleSystem _sparks;
+[SerializeField, Range(1, 40), EditorTooltip("Particles at full strength.")] private int _maxCount = 12;
 
 // strength 0..1; called once by the owner of the hit, in the frame of contact
 public void PlayHit(Vector3 point, Vector3 normal, float strength)
