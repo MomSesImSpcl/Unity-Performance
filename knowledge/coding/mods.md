@@ -10,7 +10,16 @@ Read this whole page before you write the code. It applies when the game loads s
 | --- | --- | --- |
 | **data only** (JSON, own binary format, images, audio, AssetBundles without scripts of their own) | faults in readers | small; the default choice |
 | **scripts in an interpreter** (Lua with only the functions you hand over) | endless loops, memory, whatever your functions allow | medium: limits for steps and memory, narrow functions |
+| **WebAssembly modules** in an interpreter, with only the functions you hand over | whatever your functions allow; steps and memory can be limited | higher: check each module before it starts; modders need a compiler (C, Rust, Go; C# only with experimental tools) |
 | **C# assemblies** | everything the player's account can do: files, network, programs | cannot be contained in the same process |
+
+**Which one:**
+
+1. **Data only**, as long as it covers what modders want to do.
+2. **Lua** when mods need logic of their own and players pick their mods themselves (offline, co-op with friends). A bad mod can still fill the memory and end the game: with the tested engine nothing limits that.
+3. **WebAssembly** when code from strangers runs without anybody checking it (public servers, mods that come with joining), or when mods calculate much. In the test it took 0.14 to 0.5x of Lua's time with 50 mods. The tested library is young, so plan for updates.
+
+Engines, figures and the limits to switch on: [embedded scripting](../other-languages/embedded-scripting.md#scripts-from-strangers-what-to-switch-on).
 
 **There is no safe way to run foreign C# inside the game.** Code access security has no effect in modern .NET, a namespace filter is passed by reflection, and IL2CPP cannot load assemblies at all. If the project wants C# mods all the same: the player switches them on, a clear sentence says that mods are programs with full rights, only from the folder the player chose, never downloaded and started by joining a server.
 
