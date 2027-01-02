@@ -51,7 +51,7 @@ Read 2026-12-25. Source IDs: see ../sources.md.
 
 ### M-F08: WebAssembly runtimes are built as sandboxes
 - Claim: Wasmtime describes Wasm as sandboxed by design with memory isolation between instances, and offers ways to interrupt execution, for example to stop an infinite loop. A .NET embedding exists.
-- Conditions: Whether wasmtime-dotnet runs on Unity, IL2CPP, consoles or mobile was not checked.
+- Conditions: Whether wasmtime-dotnet runs on Unity, IL2CPP, consoles or mobile was not checked. Another runtime, WaaS, was tested in IL2CPP and CoreCLR players on Windows: [MOD1](../../findings/MOD1.md).
 - Source: M06, M53, M10
 - Evidence: E1
 - Use: The strongest option read for untrusted mod code, at the cost of an integration to prove first.

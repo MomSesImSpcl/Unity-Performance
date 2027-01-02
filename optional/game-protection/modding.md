@@ -10,7 +10,7 @@ Mods are normal use, not an attack. They extend the life of many PC games and co
 | :--- | :--- | :--- | :--- | :--- |
 | **Data mods**: tables, levels, pictures, sounds in documented formats | Yes | Low, if the reader checks sizes, types and paths | Yes | **Default** |
 | **Scripts in an embedded language** (such as Lua) with a small API | Yes, only the API is visible | Medium. Depends on what the API allows | Interpreter without code generation: yes; test yours | New rules and events |
-| **WebAssembly modules** | Yes | Lowest for code: isolated by design, can be interrupted | Not verified for Unity | Untrusted code, if you can afford the integration |
+| **WebAssembly modules** | Yes | Lowest for code: isolated by design, can be interrupted; the limits must be [switched on](../../knowledge/other-languages/embedded-scripting.md#scripts-from-strangers-what-to-switch-on) | Yes, with an interpreter (WaaS, tested on Windows) | Untrusted code, if you can afford the integration |
 | **C# assemblies** against a public API | Only what is not in the API | **Full rights of the game**: files, network, everything. .NET has no supported sandbox inside a process | No, not without extra runtimes such as HybridCLR, which load code but do not isolate it | Mono games with an established community, with a clear warning |
 
 ## Draw the border
