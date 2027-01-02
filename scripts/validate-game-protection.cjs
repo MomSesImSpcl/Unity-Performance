@@ -116,8 +116,8 @@ function checkSettings() {
   const names = all.map(s => s.name);
   const code = all.filter(s => s.category === 'code').map(s => s.name);
   check('every switch has a name of its own and a rule in one paragraph', all.length > 10 && new Set(names).size === names.length && all.every(s => /^\w+$/.test(s.name) && /^[^#\n]{40,}$/.test(s.rule)), `${all.length} switches`);
-  // The table for users: in README.md after joining, before that only in the text for it.
-  const tables = ['README.md', 'research/game-protection/integration.md'].filter(f => fs.existsSync(path.join(ROOT, f)) && /^\| Category \| Methods \|\r?$/m.test(read(f)));
+  // The table for users. A copy of the plugin may leave README.md out.
+  const tables = ['README.md'].filter(f => fs.existsSync(path.join(ROOT, f)) && /^\| Category \| Methods \|\r?$/m.test(read(f)));
   const rows = (f) => [...read(f).matchAll(/^\| `(\w+)` \| (`\w+`(?:, `\w+`)*) \|\r?$/gm)].flatMap(([, c, m]) => m.match(/\w+/g).map(n => `${c}.${n}`));
   for (const f of tables) check(`${f} lists exactly the switches of switches.md`, rows(f).sort().join() === all.map(s => `${s.category}.${s.name}`).sort().join());
   check('a table for users lists the switches', tables.length > 0);

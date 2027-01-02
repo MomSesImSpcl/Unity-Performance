@@ -1,18 +1,11 @@
 # Research: general C#/.NET and low-level performance
 
-Working area for extending the plugin's knowledge with general C#/.NET, CPU, loop, SIMD, memory-layout, compiler, numeric and concurrency rules for Unity 6.6. Not part of the knowledge base: skills, hooks and indexes never load this folder.
+The proof behind the general C#/.NET, CPU, loop, SIMD, memory-layout, compiler, numeric and concurrency rules. The first findings were checked in Unity 6.6, later ones in 6.7; each says which. Not part of the knowledge base: skills, hooks and indexes never load this folder.
 
-- [TASK.md](TASK.md): the full task brief (sources, coverage list, rule and evidence requirements).
-- [HANDOFF.md](HANDOFF.md): where the work stands and what to do next. Read this first when resuming.
 - [sources.md](sources.md): every source with its research status.
-- [audit.md](audit.md): audit of the existing repo (topics, conventions, validation, gaps).
 - `findings/<ID>.md`: what one source yielded, one file per source ID from `sources.md`.
 
-## Workflow
-
-1. Research in batches (one source section or part of one per batch). Each source agent reads the source and writes `findings/<ID>.md`; the coordinator updates `sources.md` and `HANDOFF.md`, then commits.
-2. Before each batch, check usage. Stop at about 85% of the 5-hour window: update `HANDOFF.md`, commit, push.
-3. After all sources: merge findings by topic, deduplicate against `audit.md`, verify compatibility, then write rules into `knowledge/`.
+Some findings name working papers such as `fixes.md`, `audit.md` or `bug-reports.md`. They were removed after 3.13.0; the Git history has them.
 
 ## Findings file format
 

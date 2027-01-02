@@ -3,11 +3,7 @@
 Working area for the post-processing optimization knowledge for Unity 6.7 (6000.7, Editor 6000.7.1f1, URP and
 core 17.7.0). Not part of the knowledge base: skills, hooks and indexes never load this folder.
 
-- [PROGRESS.md](PROGRESS.md): where the work stands, decisions, how to resume. Read this first.
-- [audit.md](audit.md): what the repository already says about post-processing, and where new knowledge goes.
 - [sources.md](sources.md): every source reviewed, with revision, licence and status.
-- [open-questions.md](open-questions.md): what is still undecided or unverified.
-- [bug-reports.md](bug-reports.md): draft bug reports for Mark to send (nothing is filed by an agent).
 - `findings/<DOMAIN>.md`: what one research domain yielded.
 
 ## Domains
