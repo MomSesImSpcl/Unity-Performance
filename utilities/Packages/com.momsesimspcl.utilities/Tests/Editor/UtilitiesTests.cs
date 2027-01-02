@@ -137,16 +137,6 @@ namespace MomSesImSpcl.Utilities.Tests
         }
 
         /// <summary>
-        /// <see cref="PlatformDetector"/> returns <see cref="PlatformDetector.Platform.Editor"/> in the editor; v4 returned the active build target's platform.
-        /// </summary>
-        [Test]
-        public void PlatformDetector_Editor()
-        {
-            Assert.AreEqual(PlatformDetector.Platform.Editor, PlatformDetector.GetCurrentPlatform());
-            Assert.AreEqual(PlatformDetector.DeviceFamily.Desktop, PlatformDetector.GetCurrentDeviceFamily());
-        }
-
-        /// <summary>
         /// <see cref="Benchmark"/> exposes the elapsed time and the heap growth; <c>default(Benchmark)</c> reports nothing instead of the time since timestamp 0.
         /// </summary>
         [Test]

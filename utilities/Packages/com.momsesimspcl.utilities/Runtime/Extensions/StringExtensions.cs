@@ -3,9 +3,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Text.RegularExpressions;
-using UnityEngine;
 
 namespace MomSesImSpcl.Utilities
 {
@@ -503,30 +501,6 @@ namespace MomSesImSpcl.Utilities
         {
             var _line = _Line is { } _value ? $" line=\"{_value}\"" : string.Empty;
             return $"<a href=\"{_Path}\"{_line}>{_Content ?? _Path}</a>";
-        }
-
-        /// <summary>
-        /// Converts an absolute path into a path relative to the project: <c>C:/Project/Assets/A.cs</c> becomes <c>Assets/A.cs</c>. <br/>
-        /// With <paramref name="_Folder"/>, returns the part from the first occurrence of that folder onwards instead. <br/>
-        /// <i>Backslashes are converted to forward slashes. Reads <see cref="Application.dataPath"/>.</i>
-        /// </summary>
-        /// <param name="_AbsolutePath">The absolute path to convert.</param>
-        /// <param name="_Folder">The folder to start the relative path at, or <c>null</c> for the project folder.</param>
-        /// <returns>The relative path with forward slashes; for a path outside the project, the whole path with forward slashes.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_Folder"/> is not part of <paramref name="_AbsolutePath"/>.</exception>
-        [Obsolete("Finds the folder by its text only, so a folder whose name contains it gives a wrong path. Use Path.GetRelativePath.")]
-        public static string ToRelativePath(this string _AbsolutePath, string? _Folder = null)
-        {
-            var _path = _AbsolutePath.Replace('\\', '/');
-
-            if (!string.IsNullOrEmpty(_Folder))
-            {
-                var _index = _path.IndexOf(_Folder!.Replace('\\', '/'), StringComparison.Ordinal);
-                return _index >= 0 ? _path[_index..] : throw new ArgumentException($"{_Folder} is not part of {_AbsolutePath}.", nameof(_Folder));
-            }
-
-            var _dataPath = Application.dataPath;
-            return _path.Replace(_dataPath, Path.GetFileName(_dataPath));
         }
 
         /// <summary>

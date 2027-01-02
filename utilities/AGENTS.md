@@ -9,7 +9,7 @@ These rules apply to people and AI agents. Coding standards live in one place, t
 
 ## Package-specific rules
 
-- **One namespace per assembly** (opt-out from the plugin's "namespaces mirror folders" rule): runtime types (FMOD and Netcode integrations included) in `MomSesImSpcl.Utilities`, editor types in `MomSesImSpcl.Utilities.Editor`, the Odin drawer in `MomSesImSpcl.Utilities.Odin.Editor`, all tests in `MomSesImSpcl.Utilities.Tests`. Callers need one `using` line, and extension methods are found without extra imports.
+- **One namespace per assembly** (opt-out from the plugin's "namespaces mirror folders" rule): runtime types in `MomSesImSpcl.Utilities`, editor types in `MomSesImSpcl.Utilities.Editor`, the Odin support in `MomSesImSpcl.Utilities.Odin.Editor`, all tests in `MomSesImSpcl.Utilities.Tests`. Callers need one `using` line, and extension methods are found without extra imports.
 - **A helper exists only where Unity or .NET has none.**
 - **Every public helper states its performance cost** in its XML doc comment, as a `<remarks>` line that starts with `Performance:`: whether it allocates and when, whether it is meant for hot paths (per frame, inner loops) or should be called sparingly (setup, editor code, once per event), and what decides that (for example a native call, a cost that grows with N, reflection). State only what the code shows or a measurement proves, without guessed figures. A helper with no notable cost says so: `Performance: no allocation; safe on hot paths.` New and changed helpers follow this now; existing helpers get it in a later pass.
 - **Project-agnostic:** no code or docs specific to one game or project.

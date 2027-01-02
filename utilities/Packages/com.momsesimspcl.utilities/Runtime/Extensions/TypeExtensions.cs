@@ -13,6 +13,14 @@ namespace MomSesImSpcl.Utilities
     /// </summary>
     public static class TypeExtensions
     {
+        #region Constants
+        /// <summary>
+        /// Default of the reflection helpers: every instance and static member, public or not. <br/>
+        /// <i>Of the static members of base classes only the public and protected ones: <see cref="BindingFlags.FlattenHierarchy"/> never includes private ones.</i>
+        /// </summary>
+        internal const BindingFlags ALL_MEMBERS = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy;
+        #endregion
+
         #region Fields
         /// <summary>
         /// Every field or property looked up so far, <c>null</c> when it doesn't exist. <br/>
@@ -27,14 +35,14 @@ namespace MomSesImSpcl.Utilities
         /// </summary>
         /// <param name="_Type">The <see cref="Type"/> that declares the field.</param>
         /// <param name="_FieldName">The name of the field.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
+        /// <param name="_BindingFlags">The flags to find the field with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
         /// <returns>The value of the field.</returns>
         /// <exception cref="InvalidOperationException">When <paramref name="_Type"/> has no such field; the message lists every field it has.</exception>
         /// <exception cref="InvalidCastException">When the value isn't a <typeparamref name="V"/>.</exception>
-        public static V? GetFieldValue<V>(this Type _Type, string _FieldName, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static V? GetFieldValue<V>(this Type _Type, string _FieldName, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return GetMemberValue<V>(_Type, null, _FieldName, _CombinedBindingFlags.AsBindingFlags(), true);
+            return GetMemberValue<V>(_Type, null, _FieldName, _BindingFlags, true);
         }
 
         /// <summary>
@@ -44,14 +52,14 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Type">The <see cref="Type"/> that declares the field.</param>
         /// <param name="_Instance">The object that holds the field, or <c>null</c> for a static field.</param>
         /// <param name="_FieldName">The name of the field.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
+        /// <param name="_BindingFlags">The flags to find the field with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
         /// <returns>The value of the field.</returns>
         /// <exception cref="InvalidOperationException">When <paramref name="_Type"/> has no such field; the message lists every field it has.</exception>
         /// <exception cref="InvalidCastException">When the value isn't a <typeparamref name="V"/>.</exception>
-        public static V? GetFieldValue<V>(this Type _Type, object? _Instance, string _FieldName, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static V? GetFieldValue<V>(this Type _Type, object? _Instance, string _FieldName, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return GetMemberValue<V>(_Type, _Instance, _FieldName, _CombinedBindingFlags.AsBindingFlags(), true);
+            return GetMemberValue<V>(_Type, _Instance, _FieldName, _BindingFlags, true);
         }
 
         /// <summary>
@@ -59,14 +67,14 @@ namespace MomSesImSpcl.Utilities
         /// </summary>
         /// <param name="_Type">The <see cref="Type"/> that declares the property.</param>
         /// <param name="_PropertyName">The name of the property.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
+        /// <param name="_BindingFlags">The flags to find the property with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
         /// <returns>The value of the property.</returns>
         /// <exception cref="InvalidOperationException">When <paramref name="_Type"/> has no such property; the message lists every property it has.</exception>
         /// <exception cref="InvalidCastException">When the value isn't a <typeparamref name="V"/>.</exception>
-        public static V? GetPropertyValue<V>(this Type _Type, string _PropertyName, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static V? GetPropertyValue<V>(this Type _Type, string _PropertyName, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return GetMemberValue<V>(_Type, null, _PropertyName, _CombinedBindingFlags.AsBindingFlags(), false);
+            return GetMemberValue<V>(_Type, null, _PropertyName, _BindingFlags, false);
         }
 
         /// <summary>
@@ -75,14 +83,14 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Type">The <see cref="Type"/> that declares the property.</param>
         /// <param name="_Instance">The object that holds the property, or <c>null</c> for a static property.</param>
         /// <param name="_PropertyName">The name of the property.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
+        /// <param name="_BindingFlags">The flags to find the property with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
         /// <returns>The value of the property.</returns>
         /// <exception cref="InvalidOperationException">When <paramref name="_Type"/> has no such property; the message lists every property it has.</exception>
         /// <exception cref="InvalidCastException">When the value isn't a <typeparamref name="V"/>.</exception>
-        public static V? GetPropertyValue<V>(this Type _Type, object? _Instance, string _PropertyName, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static V? GetPropertyValue<V>(this Type _Type, object? _Instance, string _PropertyName, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return GetMemberValue<V>(_Type, _Instance, _PropertyName, _CombinedBindingFlags.AsBindingFlags(), false);
+            return GetMemberValue<V>(_Type, _Instance, _PropertyName, _BindingFlags, false);
         }
 
         /// <summary>
@@ -153,12 +161,12 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Type">The <see cref="Type"/> that declares the field.</param>
         /// <param name="_FieldName">The name of the field.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
+        /// <param name="_BindingFlags">The flags to find the field with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
         /// <returns>True if the field was found and set, false if <paramref name="_Type"/> has no such field.</returns>
-        public static bool SetFieldValue<V>(this Type _Type, string _FieldName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static bool SetFieldValue<V>(this Type _Type, string _FieldName, V _Value, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return SetMemberValue(_Type, null, _FieldName, _Value, _CombinedBindingFlags.AsBindingFlags(), true);
+            return SetMemberValue(_Type, null, _FieldName, _Value, _BindingFlags, true);
         }
 
         /// <summary>
@@ -168,13 +176,13 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Type">The <see cref="Type"/> that declares the property.</param>
         /// <param name="_PropertyName">The name of the property.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
+        /// <param name="_BindingFlags">The flags to find the property with.</param>
         /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
         /// <returns>True if the property was found and set, false if <paramref name="_Type"/> has no such property.</returns>
         /// <exception cref="InvalidOperationException">When the property has no setter and no backing field.</exception>
-        public static bool SetPropertyValue<V>(this Type _Type, string _PropertyName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All)
+        public static bool SetPropertyValue<V>(this Type _Type, string _PropertyName, V _Value, BindingFlags _BindingFlags = ALL_MEMBERS)
         {
-            return SetMemberValue(_Type, null, _PropertyName, _Value, _CombinedBindingFlags.AsBindingFlags(), false);
+            return SetMemberValue(_Type, null, _PropertyName, _Value, _BindingFlags, false);
         }
 
         /// <summary>

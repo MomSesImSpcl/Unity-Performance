@@ -187,9 +187,6 @@ namespace MomSesImSpcl.Utilities.Tests
         [Test]
         public void CollectionHelpers()
         {
-            var _dictionary = new Dictionary<int, int[]> { [1] = new[] { 1, 2 }, [2] = new[] { 3 } };
-            Assert.AreEqual(3, _dictionary.TotalValueLength());
-
             var _flags = new Dictionary<int, bool> { [1] = false, [2] = false };
             _flags.SetAll(true);
             Assert.IsTrue(_flags.Values.All(static _Value => _Value));

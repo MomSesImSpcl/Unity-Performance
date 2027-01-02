@@ -1,4 +1,51 @@
+# Migrating from v5 to v6
+
+v6 removes parts that nothing used or that Unity and .NET have themselves, and adds `RequestGuard`, `RateLimit` and `ModLoader`. If your project compiles after the update, there is nothing to do.
+
+**Fields of a type marked *(saved)* have values in scenes, prefabs or assets.** Do not just delete the field when it no longer compiles: give it a type of your own with the same field names, or for an enum with the same order. Then the values stay.
+
+## Removed types
+
+| Removed | Use instead |
+|---|---|
+| `BankReference` (FMOD) *(saved)* | A `[BankRef] string` field, and a `bool` if you preload; or a struct of your own with the fields `bank` and `preloadSamples`. |
+| `EventReferenceExtensions.PlayOneShot` with parameters (FMOD) | `RuntimeManager.CreateInstance`, `setParameterByName`, `set3DAttributes`, `start`, `release`. The assembly `MomSesImSpcl.Utilities.FMOD` is gone: remove it from your asmdefs, and the define `FMOD` if only this package needed it. |
+| `RpcTargetExtensions.NotServerAndSender` (Netcode for GameObjects) | `RpcTarget.Not(ids, RpcTargetUse.Temp)` with `NetworkManager.ServerClientId` and `rpcParams.Receive.SenderClientId` in a `NativeArray<ulong>`; it copies the ids. The assembly `MomSesImSpcl.Utilities.Netcode` is gone: remove it from your asmdefs. |
+| `[ChildLabel]` and both drawers | A property drawer for the type, or `[TupleLabels]` for a `SerializedTuple`. With Odin: `[LabelText]` on the field of the type. The saved values stay. |
+| `PlatformDetector`, `PlatformDetector.jslib` | `Application.platform`, `Application.isMobilePlatform`, `Application.isConsolePlatform`, `Application.isEditor`. In Web builds `isMobilePlatform` also recognizes phones. |
+| `Dimension`, `Direction` *(saved)* | An enum of your own with the same order: `Both, Width, Height`; `Up, Down, Left, Right, Forward, Back`. |
+| `ReferenceType<T>` *(saved)* | `System.Runtime.CompilerServices.StrongBox<T>` in code. In a serialized field use the plain value: Unity shares an object only inside one component or asset, and only with `[SerializeReference]`. |
+| `LongEnumerator`, `foreach` over a `long` (`LongExtensions`) | `for (long i = 0; i < n; i++)`. `foreach` over an `int` or a `Range` stays. |
+| `CombinedBindingFlags`, `EnumExtensions.AsBindingFlags` | `System.Reflection.BindingFlags`, which the reflection helpers take now. Their default is the same as before: public and non-public, instance and static, with `FlattenHierarchy`. |
+| `UnityLogger` | On desktop Unity writes a log itself: `Application.consoleLogPath`. Elsewhere `Application.logMessageReceivedThreaded` and a `StreamWriter`. |
+| `ProgressBar` (editor) *(saved)* | `UnityEditor.Progress`. |
+
+## Removed methods
+
+| Removed | Use instead |
+|---|---|
+| `GetPointer(this T, string, out ulong)` and `GetPointer(this T, FieldInfo, out ulong)` on classes | A `fixed` statement or a pinned `GCHandle`. They threw in a CoreCLR player. The versions for structs stay. |
+| `SetFieldValue` and `SetPropertyValue` with an expression, such as `x => x.Name` (4) | The versions with a name: `SetPropertyValue(nameof(Holder.Name), value)`. |
+| `ObjectExtensions.GetFieldValue(Type, string)` and `GetPropertyValue(Type, string)` | The same in `TypeExtensions`, with the type in front: `typeof(Base).GetFieldValue<int>(instance, "field")`. |
+| `ObjectExtensions.UnsafeAs<T>` | `System.Runtime.CompilerServices.Unsafe.As<T>(value)` |
+| `StringExtensions.ToRelativePath` | `System.IO.Path.GetRelativePath(projectFolder, path)`; it returns the separators of the system. |
+| `Vector2Extensions.OffsetTo`, `Vector3Extensions.OffsetTo` | `target - origin` |
+| `TransformExtensions.TryGetForwardDistanceToHeight` | `new Plane(Vector3.up, -height).Raycast(new Ray(transform.position, transform.forward), out distance)`. When it returns false, the distance is not always 0. |
+| `IEnumerableExtensions.Exclude` | LINQ's `Where` |
+| `IDictionaryExtensions.TotalValueLength` | LINQ's `Values.Sum(a => a.Length)`, or a loop. |
+
+## New
+
+| Type | For |
+|---|---|
+| `RequestGuard`, `RequestVerdict`, `RateLimit` | Limits how often a player may ask a server for something, and lets each request through once. |
+| `ModLoader`, `Mod` | Finds data mods, checks and orders them, and keeps the game running when one is broken. |
+
+They were files to copy in the handbook. If you have such a copy, delete it after the update. Two names changed: `RequestGuard.Window` is `WINDOW`, `Mod.ManifestName` is `MANIFEST_NAME`.
+
 # Migrating from v4 to v5
+
+**Coming from v4 straight to v6?** Read this part first. What it calls back, kept or new can be gone again in v6, above all everything for FMOD and Netcode for GameObjects: the tables above win.
 
 v5 turns the library into the UPM package `com.momsesimspcl.utilities` with no required third-party dependencies. This file lists every removed, replaced or renamed API. Sections marked *(PR 1)* come from the restructure, the others from the group pull requests that reworked one area each.
 

@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace MomSesImSpcl.Utilities
@@ -10,17 +9,6 @@ namespace MomSesImSpcl.Utilities
     public static class EnumExtensions
     {
         #region Methods
-        /// <summary>
-        /// Converts the <see cref="CombinedBindingFlags"/> to <see cref="BindingFlags"/>, without boxing. <br/>
-        /// <i>Every <see cref="CombinedBindingFlags"/> value is made of <see cref="BindingFlags"/> bits, so this is a plain cast.</i>
-        /// </summary>
-        /// <param name="_CombinedBindingFlags">The flags to convert.</param>
-        /// <returns>The same flags as <see cref="BindingFlags"/>.</returns>
-        public static BindingFlags AsBindingFlags(this CombinedBindingFlags _CombinedBindingFlags)
-        {
-            return (BindingFlags)_CombinedBindingFlags;
-        }
-
         /// <summary>
         /// Returns the name of the <see cref="Enum"/> value, like <see cref="Enum.GetName"/>. <br/>
         /// <i>The names of <typeparamref name="E"/> are cached on the first call.</i>

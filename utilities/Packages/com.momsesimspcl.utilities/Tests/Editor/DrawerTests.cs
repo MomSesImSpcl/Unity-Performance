@@ -7,7 +7,6 @@ using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
-using ProgressBar = MomSesImSpcl.Utilities.Editor.ProgressBar;
 
 namespace MomSesImSpcl.Utilities.Tests
 {
@@ -104,26 +103,6 @@ namespace MomSesImSpcl.Utilities.Tests
             {
                 Object.DestroyImmediate(_holder);
             }
-        }
-
-        /// <summary>
-        /// <see cref="ProgressBar"/> clamps to its maximum and shows the remaining time until the last step (v4 never showed it).
-        /// </summary>
-        [Test]
-        public void ProgressBar_ShowsRemainingTime()
-        {
-            var _bar = new ProgressBar();
-            _bar.Start(4);
-            Assert.IsTrue(_bar.InProgress);
-            Assert.AreEqual("Import: 0 / 4 (--:-- left)", ProgressBarDrawer.GetText("Import", _bar.Value, _bar.Max, ProgressBar.FormatRemaining(null)));
-
-            _bar.Add(9);
-            Assert.AreEqual(4UL, _bar.Value);
-            Assert.IsFalse(_bar.InProgress);
-            Assert.AreEqual("Import: 4 / 4", ProgressBarDrawer.GetText("Import", _bar.Value, _bar.Max, "00:00"));
-
-            Assert.AreEqual("01:05", ProgressBar.FormatRemaining(TimeSpan.FromSeconds(65)));
-            Assert.AreEqual("2:00:05", ProgressBar.FormatRemaining(TimeSpan.FromSeconds(7205)));
         }
 
         /// <summary>

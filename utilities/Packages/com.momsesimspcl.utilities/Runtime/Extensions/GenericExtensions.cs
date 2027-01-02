@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Concurrent;
-using System.Linq.Expressions;
 using System.Reflection;
 using Unity.Collections.LowLevel.Unsafe;
 
@@ -51,55 +50,19 @@ namespace MomSesImSpcl.Utilities
         }
 
         /// <summary>
-        /// Pins this object with <see cref="UnsafeUtility.PinGCObjectAndGetAddress"/> and returns a pointer to one of its fields. <br/>
-        /// <i>Works under IL2CPP; no Reflection.Emit.</i> <br/>
-        /// <b>The pointer is valid until you pass <paramref name="_GCHandle"/> to <see cref="UnsafeUtility.ReleaseGCObject"/>; release it, or the object stays pinned and is never collected.</b>
-        /// </summary>
-        /// <param name="_Instance">The object that holds the field.</param>
-        /// <param name="_FieldName">The name of an instance field of the runtime type of <paramref name="_Instance"/>, public or not.</param>
-        /// <param name="_GCHandle">The handle that keeps <paramref name="_Instance"/> pinned.</param>
-        /// <typeparam name="T">The class type.</typeparam>
-        /// <returns>The address of the field.</returns>
-        /// <exception cref="ArgumentException">When there is no such instance field.</exception>
-        [Obsolete("Throws in a CoreCLR player, where UnsafeUtility.PinGCObjectAndGetAddress is not supported. Use a fixed statement or a pinned GCHandle.")]
-        public static unsafe void* GetPointer<T>(this T _Instance, string _FieldName, out ulong _GCHandle) where T : class
-        {
-            var _type = _Instance.GetType();
-            return _Instance.GetPointer(FindField(_type, _FieldName), out _GCHandle);
-        }
-
-        /// <summary>
-        /// Pins this object with <see cref="UnsafeUtility.PinGCObjectAndGetAddress"/> and returns a pointer to one of its fields. <br/>
-        /// <i>Works under IL2CPP; no Reflection.Emit.</i> <br/>
-        /// <b>The pointer is valid until you pass <paramref name="_GCHandle"/> to <see cref="UnsafeUtility.ReleaseGCObject"/>; release it, or the object stays pinned and is never collected.</b>
-        /// </summary>
-        /// <param name="_Instance">The object that holds the field.</param>
-        /// <param name="_FieldInfo">An instance field of the runtime type of <paramref name="_Instance"/> or one of its base classes.</param>
-        /// <param name="_GCHandle">The handle that keeps <paramref name="_Instance"/> pinned.</param>
-        /// <typeparam name="T">The class type.</typeparam>
-        /// <returns>The address of the field.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_FieldInfo"/> is static or not a field of <paramref name="_Instance"/>.</exception>
-        [Obsolete("Throws in a CoreCLR player, where UnsafeUtility.PinGCObjectAndGetAddress is not supported. Use a fixed statement or a pinned GCHandle.")]
-        public static unsafe void* GetPointer<T>(this T _Instance, FieldInfo _FieldInfo, out ulong _GCHandle) where T : class
-        {
-            var _offset = GetFieldOffset(_Instance.GetType(), _FieldInfo);
-            return (byte*)UnsafeUtility.PinGCObjectAndGetAddress(_Instance, out _GCHandle) + _offset;
-        }
-
-        /// <summary>
         /// Sets the value of a field of this object through reflection, searched in its runtime <see cref="Type"/>. <br/>
         /// <i>Lookups are cached.</i>
         /// </summary>
         /// <param name="_Instance">The object that holds the field.</param>
         /// <param name="_FieldName">The name of the field.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
+        /// <param name="_BindingFlags">The flags to find the field with.</param>
         /// <typeparam name="T">The class type.</typeparam>
         /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
         /// <returns>True if the field was found and set, false otherwise.</returns>
-        public static bool SetFieldValue<T,V>(this T _Instance, string _FieldName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : class
+        public static bool SetFieldValue<T,V>(this T _Instance, string _FieldName, V _Value, BindingFlags _BindingFlags = TypeExtensions.ALL_MEMBERS) where T : class
         {
-            return TypeExtensions.SetMemberValue(_Instance.GetType(), _Instance, _FieldName, _Value, _CombinedBindingFlags.AsBindingFlags(), true);
+            return TypeExtensions.SetMemberValue(_Instance.GetType(), _Instance, _FieldName, _Value, _BindingFlags, true);
         }
 
         /// <summary>
@@ -109,49 +72,16 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Instance">The struct that holds the field.</param>
         /// <param name="_FieldName">The name of the field.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
+        /// <param name="_BindingFlags">The flags to find the field with.</param>
         /// <typeparam name="T">The struct type.</typeparam>
         /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
         /// <returns>True if the field was found and set, false otherwise.</returns>
-        public static bool SetFieldValue<T,V>(this ref T _Instance, string _FieldName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : struct
+        public static bool SetFieldValue<T,V>(this ref T _Instance, string _FieldName, V _Value, BindingFlags _BindingFlags = TypeExtensions.ALL_MEMBERS) where T : struct
         {
             object _boxed = _Instance;
-            var _set = TypeExtensions.SetMemberValue(typeof(T), _boxed, _FieldName, _Value, _CombinedBindingFlags.AsBindingFlags(), true);
+            var _set = TypeExtensions.SetMemberValue(typeof(T), _boxed, _FieldName, _Value, _BindingFlags, true);
             _Instance = (T)_boxed;
             return _set;
-        }
-
-        /// <summary>
-        /// Sets the value of a field of this object through reflection, named by an expression such as <c>_x => _x.field</c>.
-        /// </summary>
-        /// <param name="_Instance">The object that holds the field.</param>
-        /// <param name="_Field">Selects the field.</param>
-        /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
-        /// <typeparam name="T">The class type.</typeparam>
-        /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
-        /// <returns>True if the field was found and set, false otherwise.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_Field"/> doesn't select a member.</exception>
-        public static bool SetFieldValue<T,V>(this T _Instance, Expression<Func<T,V>> _Field, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : class
-        {
-            return _Instance.SetFieldValue(_Field.GetMemberName(), _Value, _CombinedBindingFlags);
-        }
-
-        /// <summary>
-        /// Sets the value of a field of this struct through reflection, named by an expression such as <c>_x => _x.field</c>. <br/>
-        /// <i>The struct is boxed, set and copied back, so the caller's variable changes.</i>
-        /// </summary>
-        /// <param name="_Instance">The struct that holds the field.</param>
-        /// <param name="_Field">Selects the field.</param>
-        /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the field with.</param>
-        /// <typeparam name="T">The struct type.</typeparam>
-        /// <typeparam name="V">The <see cref="Type"/> of the field.</typeparam>
-        /// <returns>True if the field was found and set, false otherwise.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_Field"/> doesn't select a member.</exception>
-        public static bool SetFieldValue<T,V>(this ref T _Instance, Expression<Func<T,V>> _Field, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : struct
-        {
-            return _Instance.SetFieldValue(_Field.GetMemberName(), _Value, _CombinedBindingFlags);
         }
 
         /// <summary>
@@ -161,14 +91,14 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Instance">The object that holds the property.</param>
         /// <param name="_PropertyName">The name of the property.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
+        /// <param name="_BindingFlags">The flags to find the property with.</param>
         /// <typeparam name="T">The class type.</typeparam>
         /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
         /// <returns>True if the property was found and set, false otherwise.</returns>
         /// <exception cref="InvalidOperationException">When the property has no setter and no backing field.</exception>
-        public static bool SetPropertyValue<T,V>(this T _Instance, string _PropertyName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : class
+        public static bool SetPropertyValue<T,V>(this T _Instance, string _PropertyName, V _Value, BindingFlags _BindingFlags = TypeExtensions.ALL_MEMBERS) where T : class
         {
-            return TypeExtensions.SetMemberValue(_Instance.GetType(), _Instance, _PropertyName, _Value, _CombinedBindingFlags.AsBindingFlags(), false);
+            return TypeExtensions.SetMemberValue(_Instance.GetType(), _Instance, _PropertyName, _Value, _BindingFlags, false);
         }
 
         /// <summary>
@@ -178,52 +108,17 @@ namespace MomSesImSpcl.Utilities
         /// <param name="_Instance">The struct that holds the property.</param>
         /// <param name="_PropertyName">The name of the property.</param>
         /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
+        /// <param name="_BindingFlags">The flags to find the property with.</param>
         /// <typeparam name="T">The struct type.</typeparam>
         /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
         /// <returns>True if the property was found and set, false otherwise.</returns>
         /// <exception cref="InvalidOperationException">When the property has no setter and no backing field.</exception>
-        public static bool SetPropertyValue<T,V>(this ref T _Instance, string _PropertyName, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : struct
+        public static bool SetPropertyValue<T,V>(this ref T _Instance, string _PropertyName, V _Value, BindingFlags _BindingFlags = TypeExtensions.ALL_MEMBERS) where T : struct
         {
             object _boxed = _Instance;
-            var _set = TypeExtensions.SetMemberValue(typeof(T), _boxed, _PropertyName, _Value, _CombinedBindingFlags.AsBindingFlags(), false);
+            var _set = TypeExtensions.SetMemberValue(typeof(T), _boxed, _PropertyName, _Value, _BindingFlags, false);
             _Instance = (T)_boxed;
             return _set;
-        }
-
-        /// <summary>
-        /// Sets the value of a property of this object through reflection, named by an expression such as <c>_x => _x.Property</c>.
-        /// </summary>
-        /// <param name="_Instance">The object that holds the property.</param>
-        /// <param name="_Property">Selects the property.</param>
-        /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
-        /// <typeparam name="T">The class type.</typeparam>
-        /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
-        /// <returns>True if the property was found and set, false otherwise.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_Property"/> doesn't select a member.</exception>
-        /// <exception cref="InvalidOperationException">When the property has no setter and no backing field.</exception>
-        public static bool SetPropertyValue<T,V>(this T _Instance, Expression<Func<T,V>> _Property, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : class
-        {
-            return _Instance.SetPropertyValue(_Property.GetMemberName(), _Value, _CombinedBindingFlags);
-        }
-
-        /// <summary>
-        /// Sets the value of a property of this struct through reflection, named by an expression such as <c>_x => _x.Property</c>. <br/>
-        /// <i>The struct is boxed, set and copied back, so the caller's variable changes.</i>
-        /// </summary>
-        /// <param name="_Instance">The struct that holds the property.</param>
-        /// <param name="_Property">Selects the property.</param>
-        /// <param name="_Value">The value to set.</param>
-        /// <param name="_CombinedBindingFlags">The flags to find the property with.</param>
-        /// <typeparam name="T">The struct type.</typeparam>
-        /// <typeparam name="V">The <see cref="Type"/> of the property.</typeparam>
-        /// <returns>True if the property was found and set, false otherwise.</returns>
-        /// <exception cref="ArgumentException">When <paramref name="_Property"/> doesn't select a member.</exception>
-        /// <exception cref="InvalidOperationException">When the property has no setter and no backing field.</exception>
-        public static bool SetPropertyValue<T,V>(this ref T _Instance, Expression<Func<T,V>> _Property, V _Value, CombinedBindingFlags _CombinedBindingFlags = CombinedBindingFlags.All) where T : struct
-        {
-            return _Instance.SetPropertyValue(_Property.GetMemberName(), _Value, _CombinedBindingFlags);
         }
 
         /// <summary>

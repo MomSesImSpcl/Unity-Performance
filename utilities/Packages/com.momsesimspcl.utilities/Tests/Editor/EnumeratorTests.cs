@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace MomSesImSpcl.Utilities.Tests
 {
     /// <summary>
-    /// EditMode tests for <see cref="IntEnumerator"/>, <see cref="LongEnumerator"/> and the <c>GetEnumerator</c> extensions of <see cref="int"/>, <see cref="long"/> and <see cref="Range"/>.
+    /// EditMode tests for <see cref="IntEnumerator"/> and the <c>GetEnumerator</c> extensions of <see cref="int"/> and <see cref="Range"/>.
     /// </summary>
     internal sealed class EnumeratorTests
     {
@@ -51,22 +51,6 @@ namespace MomSesImSpcl.Utilities.Tests
         public void Int_ZeroOrNegative_YieldsNothing(int _End)
         {
             CollectionAssert.IsEmpty(Drain(new IntEnumerator(0, _End)));
-        }
-
-        /// <summary>
-        /// <c>foreach</c> over a <see cref="long"/> yields <see cref="long"/> values <c>0</c> to <c>n - 1</c>.
-        /// </summary>
-        [Test]
-        public void Long_YieldsZeroToExclusiveEnd()
-        {
-            var _values = new List<long>();
-
-            foreach (var _value in 3L)
-            {
-                _values.Add(_value);
-            }
-
-            CollectionAssert.AreEqual(new[] { 0L, 1L, 2L }, _values);
         }
 
         /// <summary>
