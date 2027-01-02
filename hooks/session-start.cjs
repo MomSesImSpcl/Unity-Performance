@@ -5,6 +5,8 @@
 // With the argument `table` or `rules` it gives only the "While you write C#" table or the core write rules, so they shape
 // the first draft. Three commands, because Claude Code keeps at most 10,000 characters of each hook command: longer
 // text goes to a file and only its beginning reaches the context.
+// With `subagent` (event SubagentStart) it gives an agent that Claude starts a short pointer to both: such an agent gets
+// nothing of the session start, and the full text in each of many agents would cost too much.
 // Silent outside a Unity project. Reads files and local git state only; never fetches, installs or writes anything.
 // Reads the hook input as JSON from stdin and writes the hook output as JSON to stdout.
 const { execFileSync } = require('child_process');
@@ -28,11 +30,12 @@ process.stdin.on('end', () => {
   try {
     root = require('../dist/helper-index.cjs').findUnityRoot(cwd);
   } catch {
-    return; // Index bundle missing or broken: the .cs hook still gives the rule check.
+    return; // Index bundle missing or broken: stay silent rather than block the session.
   }
   if (!root) return;
   const plugin = process.env.CLAUDE_PLUGIN_ROOT ?? path.join(__dirname, '..');
   const part = process.argv[2];
+  if (part === 'subagent') return say(subagentPointer(plugin), 'SubagentStart');
   if (part) return say(writeRules(plugin, part));
   const reuse = path.join(plugin, 'knowledge', 'coding', 'reuse.md');
   let text = 'Unity project: to find C# code by what it does ("where is X handled", "is there something that does Y"), search ' +
@@ -52,10 +55,23 @@ process.stdin.on('end', () => {
 /**
  * Writes the hook output that puts a text into the context.
  * @param {string} text The text; nothing is written for `''`.
+ * @param {string} [event] The hook event to answer.
  * @returns {void}
  */
-function say(text) {
-  if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } }));
+function say(text, event = 'SessionStart') {
+  if (text) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }));
+}
+
+/**
+ * What an agent that Claude starts must know before it writes C# or answers a Unity question.
+ * @param {string} plugin The plugin root.
+ * @returns {string} The text.
+ */
+function subagentPointer(plugin) {
+  return `Unity project. Before you write or change C#, read the core rules in ${path.join(plugin, 'rules', 'unity-csharp-core.md')} , ` +
+    `then the table in ${path.join(plugin, 'knowledge', 'coding', 'INDEX.md')} and the pages whose row matches the code. ` +
+    'For Unity questions call search_knowledge first; to find code by what it does, or before you write a helper, call find_helper ' +
+    '(load them with tool search if they are not in your tool list). A task without C# or Unity questions needs none of this.';
 }
 
 /**

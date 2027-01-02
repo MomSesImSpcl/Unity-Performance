@@ -75,7 +75,7 @@ and a warning when the project is on a Unity version the rules do not target.
   system; a project can name its own replacements (see
   [Package overrides](#package-overrides-optional)).
 
-Details and measurements: [MIGRATION.md](MIGRATION.md).
+What changed per version: [MIGRATION.md](MIGRATION.md).
 
 Shader creation for Unity 6.7 is separate from the GPU and performance rules:
 [recipes by effect name](knowledge/shader-recipes/INDEX.md) (materials, nature, toon, magic,
@@ -157,7 +157,7 @@ pseudo-optimization checks live in one file
 (`knowledge/workflows/finding-validation.md`) shared by unity-performance and
 csharp-zero-gc.
 
-Details, measured routes and the old-to-new map: [MIGRATION.md](MIGRATION.md).
+The map from old to new page paths: [MIGRATION.md](MIGRATION.md).
 
 ### Game feel
 
@@ -272,7 +272,7 @@ mkdir -p .claude/rules && cp <plugin>/rules/unity-csharp-core.md .claude/rules/
 ```
 
 If you copied `unity-write-rules.md` from an earlier version, replace it with
-this file: the old path no longer exists (see [MIGRATION.md](MIGRATION.md)).
+this file: the old path no longer exists.
 
 The copy doesn't update with the plugin; copy it again after upgrading. Its links lead into the plugin's
 `knowledge/` folder and do not work in the copy: read those pages on GitHub.
@@ -495,7 +495,9 @@ including the documentation rules, and to read the matching page of the table
 what the new code uses (tweens, UI, spawning, saves, physics and others), each once
 per session and only while Claude has not opened it. The rules and the table are
 already in context: the session-start hook adds them in every Unity project, in
-separate commands, because Claude Code cuts hook text over 10,000 characters. For code the
+separate commands, because Claude Code cuts hook text over 10,000 characters.
+An agent that Claude starts gets neither, so a `SubagentStart` hook gives it a
+short pointer to both (about 0.7 KB) and its own full message on its first edit. For code the
 player notices the hook also names the [game feel](#game-feel) page. The
 `.cs` hook suggests packages that would help (adding one only after you say yes)
 and runs no profiling, benchmark or review unless asked.
@@ -504,8 +506,9 @@ settings](#project-settings-optional)), the message also names the package and t
 steps for its mode. The full message (about 0.8 KB) goes out on the
 first `.cs` edit of a session; later edits get a one-line reminder (about
 0.25 KB), tracked with a marker file per session in the system temp folder.
-Other files are ignored. It needs `node` on `PATH`. Codex does
-not run it.
+Other files are ignored, and so is every edit outside Unity: the session or the
+edited file must be in a Unity project, which goes for all hooks here. It needs
+`node` on `PATH`. Codex does not run it.
 
 A second hook (`hooks/doc-review.cjs`) covers source files in other languages
 (JavaScript and TypeScript, `.jslib`, Python, C and C++, Go, Java, Kotlin, Lua,
@@ -524,7 +527,7 @@ installed. Two more hooks point it to the topics:
   in a Unity project: search the topics with `search_knowledge` first, or open
   `knowledge/INDEX.md` if that tool is missing (see [Knowledge
   search](#knowledge-search-with-knowledge-index-recommended)). Outside a Unity
-  project it adds no such line.
+  project it says nothing. [Measured](research/search-line.md).
 - `hooks/asset-route.cjs` (`PostToolUse`) reacts to edits of Unity asset files
   such as `.anim`, `.controller`, `.shadergraph`, `.vfx` or `.inputactions` and
   names the topic files of that area, at most once per area and session (marker
