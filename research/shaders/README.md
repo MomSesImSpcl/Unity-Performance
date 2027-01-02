@@ -3,12 +3,9 @@
 Working area for the shader, HLSL, compute and GPU knowledge for Unity 6.7 (6000.7). Not part of the
 knowledge base: skills, hooks and indexes never load this folder.
 
-- [PROGRESS.md](PROGRESS.md): where the work stands and how to resume. Read this first.
-- [audit.md](audit.md): what the repository already says about shaders and GPUs, and where new knowledge goes.
 - [sources.md](sources.md): every source reviewed, with revision, licence and status.
 - [compatibility.md](compatibility.md): Unity 6.7 shader feature compatibility matrix.
 - [rejected.md](rejected.md): techniques and claims left out, with the reason.
-- [open-questions.md](open-questions.md): what is still undecided or unverified.
 - `findings/<DOMAIN>.md`: what one research domain yielded.
 
 ## Domains

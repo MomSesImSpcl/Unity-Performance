@@ -1,6 +1,6 @@
 # Research source inventory
 
-Every source from [TASK.md](TASK.md), one row each. IDs: section letter + number (X = "Additional links" section, Z = discovered secondary sources). Status: `todo`, `partial` (note says what is left), `done`, `skipped` (note says why), `failed` (note says why). Findings live in `findings/<ID>.md`.
+Every source, one row each. IDs: section letter + number (X = "Additional links" section, Z = discovered secondary sources). Status: `todo`, `partial` (note says what is left), `done`, `skipped` (note says why), `failed` (note says why). Findings live in `findings/<ID>.md`.
 
 ## A
 
