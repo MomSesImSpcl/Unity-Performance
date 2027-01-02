@@ -158,3 +158,34 @@ The test code for parts 2 and 3 is not published.
 | Server-side generation | On the device, on a server in the same and in another region | Waiting time, cost per 1,000 calls | Needs a backend account |
 
 **Rules for all runs:** Player builds, never the Editor; IL2CPP and CoreCLR; the plain build of the same commit as the baseline; order of the variants mixed; at least ten processes per case for start and load times; name hardware, driver, Unity and package versions, backend, stripping and power plan. Report speed apart from protection: a slow measure is not a strong one. Do not state how long a protection holds.
+
+## 5. A formula against values calculated in advance
+
+**Question:** what does a table made in the Editor cost or gain against the formula, and what does it still give away? Measured on 2027-01-02.
+
+**Setup:** Unity 6000.7.1f1, Windows x64 Players without graphics, i7-5930K, IL2CPP Master and CoreCLR, stripping High, no Burst. Price for level 1 to 100 and condition 0 to 100: growth per level times a power of the condition, with a soft upper limit; five numbers, `MathF.Pow` twice. Table: 10,100 `float` in a `ScriptableObject`. Small table: 12 by 11 values, bilinear. 1,048,576 random inputs per pass, median of 9 passes, two starts per backend.
+
+| ns per value, loop included | IL2CPP | CoreCLR |
+| :--- | ---: | ---: |
+| Loop alone | 1.1 | 1.1 |
+| Formula | 55.3 and 55.5 | 34.8 and 38.1 |
+| Full table | 2.7 and 2.6 | 3.2 and 3.2 |
+| Small table | 10.8 and 11.2 | 20.6 and 20.7 |
+
+**In the files** (plain search): with the formula in the game its method name, and its growth and limit as `float`, were in `GameAssembly.dll` and `global-metadata.dat`, or in `Assembly-CSharp.dll`. With only the table none of them was there. The values of the table were in `sharedassets0.assets` both times.
+
+**Working the formula out** (least squares on the logarithm, plain Python, a few seconds):
+
+| Known to the copier | Error inside the table | Error for levels 101 to 150 |
+| :--- | :--- | :--- |
+| Full table, right kind of formula | 0.000 % | 0.000 % |
+| The same, values rounded to whole numbers | 0.8 % on average, from rounding of small prices | 0.15 % on average |
+| Full table, right kind but without the upper limit | 13.6 % on average | more than 1,000 % on average |
+| Full table, polynomial of degree 6 in both inputs | 0.06 % on average, 0.3 % at most | 185 % on average |
+| 10 rounded values from all levels, right kind | median 0.2 to 2.8 % | median 0.5 to 20 % |
+| 50 rounded values from all levels, right kind | median 0.1 to 0.9 % | median 0.2 to 2.8 % |
+| 200 rounded values of levels 1 to 40, right kind | median 0.4 to 1.9 % | median 33 to 1,035 % |
+
+The last three rows: five random draws each, range over the draws. Of six start values for the search two missed the solution; a copier tries several.
+
+**Limits:** one formula. The script was written by somebody who knew its kind; how often a stranger guesses it was not tested. No agent or person attacked a build here. A table that does not fit the cache beside other data is slower than measured.

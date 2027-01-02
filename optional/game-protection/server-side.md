@@ -32,6 +32,36 @@ Code and data that never reach the player's device cannot be read from it. This 
 5. **Keep server code out of the client.** A dedicated server build defines `UNITY_SERVER`. Put server logic into its own assembly with the define constraint `UNITY_SERVER || UNITY_EDITOR`, so that host mode and tests still work in the Editor, then search the client build for its class names. If players host the game, see [below](#when-players-host-the-server). `NetworkBehaviour`s, network prefabs and the declarations of remote calls stay the same on both sides; only the plain classes behind them move. The optimization setting for dedicated servers removes assets from the *server*; it does not remove server code from the client.
 6. Hosting (GameLift, Agones, PlayFab, Nakama, own machines) does not make a game authoritative. The code does.
 
+## What players learn by asking
+
+A rule that never leaves the server can still be rebuilt from its answers. In an [own trial](content-delivery.md#values-calculated-in-advance) with a price formula of five numbers, 50 prices seen in the game, rounded to whole coins, were enough to rebuild it: half of all 10,100 prices came out within 1 %, in each of five draws. 10 prices were enough for 3 %. This needs a good guess about the kind of formula, and most games use the usual kinds.
+
+What was never shown stayed unknown: rebuilt from 200 prices of the levels 1 to 40 only, the prices above level 100 were typically wrong by a third up to ten times. So the amount and the range of the answers count, not their exactness.
+
+- **Answer the question, nothing else.** The final price, not the base price, the factors and the discount. No chance of success, no score of a rule, no reason for a refusal. Every intermediate value makes the rest easy.
+- **Show what is due.** Items, levels and areas that a player has not reached are not in the answer, also not as a locked entry with its values.
+- **Let the rule use something players do not see,** such as the stock of the whole world or the sales of the last week, if the game design wants that anyway. Random noise on top only lowers the exactness and annoys players.
+- **Limit questions per account** to several times what the busiest honest player needs, and count how many *different* things an account asks for per day. A program that reads a price list asks for everything once; a player asks for the same few things again. Tell nobody automatically that they cheat: look at it first.
+- **Mind the other doors:** public web pages and interfaces of the game, the [mod API](modding.md), rankings and replays with all their values. What one of them shows, the server need not hide.
+- **The simplified rule for the client's preview** is a gift if it is the real one with other names. Often the last answer of the server plus "about" is enough for the display.
+
+Worth it only for rules that are valuable and that players cannot simply collect on a fan page. Otherwise save the work: fans write down prices and drop chances of every popular game.
+
+## Values and keys from your server
+
+For a game that is online anyway: events, prices, drop tables and the keys of [encrypted content](content-delivery.md#hold-content-back-until-it-is-due) come from your backend on the day they apply. Then no build gives them away early, and you can change them without an update.
+
+- **Send only what applies now.** A list with next month's events is as good as a build with them. Start and end are decided by the clock of the server.
+- **These values are not secret once they are sent.** The client uses them for the display; what counts is calculated on the server with its own values.
+- **Checked like all foreign data:** [a range for every value and a built-in one as fallback](../../knowledge/coding/outside-data.md#settings-from-a-server-and-downloads).
+- **Without a connection** the last valid values go on. The built-in ones are harmless standard values, with nothing unreleased in them.
+- **What a player has unlocked stays unlocked,** offline too: store the key or the decrypted content on the device.
+- **Rankings and rewards that count online** are given only when the server has confirmed them. Say so in the game while it is offline.
+- **An offline game stays offline.** Never add a duty to connect for the sake of this protection.
+- **The end of the service:** the last version contains the last values and all keys.
+
+**Check:** record what a new test account receives in one session and search it for unreleased names, later dates and intermediate values. Play once with the server switched off.
+
 ## When players host the server
 
 The server program is then in the hands of strangers, like the client. There are two kinds of server, and they are never mixed up:

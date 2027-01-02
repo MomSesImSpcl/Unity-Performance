@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Sixtieth follow-up: what answers and tables give away
+
+3.11.0. Only for games that use the protection module. Nothing to do.
+
+- `server-side.md`: what players can work out from the answers of a server, and values and keys that come from your server on the day.
+- `content-delivery.md`: values calculated in advance instead of a formula, with a measured trial: much faster, but a simple formula can be worked
+  out from the table.
+- `options.md`: two new columns (how long a measure lasts, what it gains without a copier), seven measures that were missing, and which ones to combine.
+
 ## Fifty-ninth follow-up: EditorTooltip and EditorHeader are the default
 
 3.10.0. Nothing to do for existing code.
