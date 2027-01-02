@@ -19,7 +19,7 @@ You measure GPU costs of post-processing for the Unity-Performance plugin. Mark 
 ## Setup
 
 - Editor `<Editor>\Unity.exe`, URP 17.7.0. Players: IL2CPP Development
-  (never Mono), Windows x64, Direct3D 12, windowed. Never touch Retro Store or other real projects.
+  (never Mono), Windows x64, Direct3D 12, windowed. Never touch sample project or other real projects.
 - Project: copy `<coordinator scratchpad>\probes67\v45b\pa` (Assets,
   Packages, ProjectSettings only; its `V45bHeavy.unity` is the Forward+ scene with 3,600 lit objects and its
   `V45bGpu.cs` / `V45bGpuBuild.cs` are the proven harness) into a new folder
