@@ -60,6 +60,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
   - Directions: length near 1, or normalise yourself. Rotations: normalise, reject length 0.
 - **Text**: length in bytes before decoding, then the characters by an allow-list for names; cut control characters and rich-text tags before it reaches a label or a log. In TextMeshPro filtering `<` is not enough: a typed `\u003C` becomes `<` and `\u000A` a new line, even with `parseCtrlCharacters` off (tested, ugui of Unity 6.7), and somebody can fake a line of another player; `richText` off stops the tags, not the new line. Break both: `.Replace("\\", "\\\u200B").Replace("<", "<\u200B")`. A UI Toolkit `Label` converts such codes only with `parseEscapeSequences` on, but real tags work in it by default. Regular expressions on foreign text need a timeout.
 - **Nesting**: a limit in every recursive reader, or a short file can end the process with a stack overflow.
+  - **`JsonUtility` has no limit**: about 12,000 brackets inside each other, a file of 12 KB, end a CoreCLR or IL2CPP player on Windows, and no `catch` helps. The Editor only throws an exception, so a test there does not show it. Count the nesting before you call it: `Mod.ReadJson` in [`templates/ModLoader.cs`](../../templates/ModLoader.cs).
 - **Compressed data**: 200 MB of zeros fit into 40 KB of Brotli or 0.2 to 2 MB of Deflate. Unpack into a buffer of the allowed size and stop when it is full; a size stated in the header is a claim, use it only when it is below your limit.
 - **References between objects**: ids that do not exist, circles, the same id twice.
 - **Time**: large files on a worker or in slices, with a way to cancel.
@@ -70,7 +71,7 @@ Read the whole message into a preallocated temporary struct, ask `Complete` once
 | --- | --- |
 | written by this build or your own server, on a trusted way | [MemoryPack or your own writer](bytes-files.md#which-format-or-serializer) |
 | messages from players or hosts, files that players exchange | the reader above, or MessagePack for C# v4: its defaults are made for untrusted data (limits for depth and unpacked size, lengths checked against the data); set `RejectTrailingData`. Versions 2 and 3 need `MessagePackSecurity.UntrustedData`. MemoryPack's authors say: trusted data only |
-| JSON from the web or from players | System.Text.Json with generated contexts; `MaxDepth` is 64 by default, limit the length yourself |
+| JSON from the web or from players | System.Text.Json with generated contexts; `MaxDepth` is 64 by default, limit the length yourself. `JsonUtility` only behind a check of the nesting, see above |
 
 - **Never**: `BinaryFormatter`, JSON.NET with `TypeNameHandling` other than `None`, MessagePack `Typeless` without a list of allowed types. They create the types that the data names.
 - Lengths and depth are checked by the library, **meaning is not**: `health = -5` or a price of 0 deserialises without an error. Run your own check over the finished object before it is used.
