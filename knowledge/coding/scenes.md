@@ -13,11 +13,20 @@ For code that loads or unloads scenes (main menu, level select, load the next le
 
 ```csharp
 #if UNITY_EDITOR
-[InitializeOnLoad]
 internal static class PlayModeBootScene
 {
-    static PlayModeBootScene() => EditorSceneManager.playModeStartScene =
-        AssetDatabase.LoadAssetAtPath<SceneAsset>(EditorBuildSettings.scenes[0].path);
+    [InitializeOnLoadMethod]
+    static void Hook() => EditorApplication.playModeStateChanged += Choose;
+
+    // Not at Editor start: assets may not be imported then, and the scene would be null without a message.
+    static void Choose(PlayModeStateChange state)
+    {
+        if (state != PlayModeStateChange.ExitingEditMode) return;
+        EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+        // Play Mode tests start in a scene of their own. With another one the test run waits forever.
+        bool isTestRun = SceneManager.GetActiveScene().path.StartsWith("Assets/InitTestScene", StringComparison.Ordinal);
+        EditorSceneManager.playModeStartScene = isTestRun || scenes.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(scenes[0].path);
+    }
 }
 #endif
 ```

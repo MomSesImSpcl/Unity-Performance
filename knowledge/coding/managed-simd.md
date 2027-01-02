@@ -7,7 +7,7 @@ For code that cannot run in Burst, for the CoreCLR player and for .NET servers a
 - **`Vector<T>`** vectorizes only in the CoreCLR player ([measured](coreclr-player.md#speed)): on Mono and IL2CPP it is a 16-byte software type (`IsHardwareAccelerated` false), and a library whose `Vector<T>` path skips that check runs slower than its scalar path ([numbers](../../numbers/managed-simd.md#vector-types)).
 - **`System.Numerics.Vector4` on Mono x86-64**: loops made only of lane-wise operations (multiply-add, `Min`/`Max`, per-lane square root) compile to SSE and ran at least 5x faster than the same loops over `UnityEngine.Vector4`, `float4` or a plain struct, but IL2CPP keeps them scalar, up to 4x slower than `UnityEngine.Vector4`. `Dot` gained nothing; a per-field dot was the fastest dot on every backend. So keep `Vector4` only in managed code that runs on Mono x86-64 alone; do not port Unity math to `System.Numerics` for speed.
 - **IL2CPP plain loops**: MSVC (Windows IL2CPP, 14.52 Release `/Ox`) never auto-vectorizes a C# loop, because il2cpp emits loops as `goto` blocks, even with checks off or `fixed` pointers. NDK clang (ARM64, r27c) in Unity's default Android Master build (ThinLTO) leaves array `for`/`foreach` sums scalar but vectorizes a `Span<T>` loop over the same array (IL2CPP LTO Mode Full restores the array loops); Release (`-Os`) vectorizes none. Use Burst for SIMD work.
-- **.NET hardware intrinsics (`Sse`, `Avx`, `AdvSimd`)**: **Not available under IL2CPP/Mono.** On CoreCLR and .NET dispatch on `Vector128.IsHardwareAccelerated`, only for extreme cases: you write one version per architecture plus a scalar fallback.
+- **.NET hardware intrinsics (`Sse`, `Avx`, `AdvSimd`)**: **Not available in Unity**, also not for the CoreCLR player: its scripts compile against .NET Standard 2.1 ([language and class library](build-runtime.md)). In .NET servers and tools dispatch on `Vector128.IsHardwareAccelerated`, only for extreme cases: you write one version per architecture plus a scalar fallback.
 - In Windows x64 players Mono and IL2CPP code is legacy SSE/SSE2 (IL2CPP compiles without `/arch`; the AVX code in `GameAssembly.dll` is runtime-dispatched library routines that carry `vzeroupper`), so SSE/AVX transition stalls do not come from managed code; a native AVX plug-in that returns without `vzeroupper` can cause them, while Burst's AVX2 target emits it itself.
 
 ## Portable SIMD for .NET servers and tools
@@ -15,9 +15,8 @@ For code that cannot run in Burst, for the CoreCLR player and for .NET servers a
 ```csharp
 using System.Numerics;
 
-// CoreCLR: Vector<T> width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
-// Unity Mono and IL2CPP: Vector<T> is a fixed 16-byte software type (Vector<float>.Count 4 on every CPU)
-// with no ReadOnlySpan<T> constructor, so this sample does not compile in Unity
+// .NET: Vector<T> width follows the hardware (AVX2 = 8×float, NEON = 4×float) — one codebase, every platform
+// Unity: scripts compile against a Vector<T> with no ReadOnlySpan<T> constructor, so this sample does not compile there
 public static float SumSimd(ReadOnlySpan<float> data)
 {
     var acc = Vector<float>.Zero;
@@ -36,7 +35,7 @@ Check the class library first (next section). One accumulator is a single depend
 
 ## Searching bytes and text
 
-On CoreCLR, check the BCL first: `Span.IndexOf` / `SequenceEqual` / `Fill`, and `TensorPrimitives` (.NET 8+, with dot products, distances, and activation functions all vectorized) — don't hand-write what the BCL already vectorized. Unity's class library runs the scalar paths (string and span equality 8 bytes per step, `IndexOf(char)` a 4-way unrolled loop, span `IndexOf(span)` a one-character filter) and has no `TensorPrimitives`.
+In .NET servers and tools, check the BCL first: `Span.IndexOf` / `SequenceEqual` / `Fill`, and `TensorPrimitives` (.NET 8+, with dot products, distances, and activation functions all vectorized) — don't hand-write what the BCL already vectorized. `TensorPrimitives` cannot be used in Unity scripts, also not for the CoreCLR player. Unity's own class library (Mono, IL2CPP) runs the scalar paths (string and span equality 8 bytes per step, `IndexOf(char)` a 4-way unrolled loop, span `IndexOf(span)` a one-character filter).
 
 On Mono and IL2CPP time the hand loop against the class-library call per backend and, on IL2CPP, per C++ Compiler Configuration. The first three results are from Mono and IL2CPP Master players ([numbers](../../numbers/managed-simd.md#searching)):
 

@@ -131,7 +131,7 @@ mod.Game["units_near"] = new LuaFunction("units_near", (call, _) =>
 {
     double x = call.GetArgument<double>(0), y = call.GetArgument<double>(1), radius = call.GetArgument<double>(2);
     var found = new LuaTable();
-    if (!(radius is >= 0 and <= 50)) return new ValueTask<int>(call.Return(found));   // also refuses NaN
+    if (!double.IsFinite(x) || !double.IsFinite(y) || !(radius is >= 0 and <= 50)) return new ValueTask<int>(call.Return(found));   // also refuses NaN
     …   // only what this player may see: found[++n] = a table with id, x, y, health
     return new ValueTask<int>(call.Return(found));
 });

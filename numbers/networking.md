@@ -1,6 +1,6 @@
 # Numbers: networking
 
-Measurements behind the rules, for doubts about a rule. You do not need them to apply it. All tables but the last one are calculated by a simulation without an engine and without a network, with fixed random seeds: they show errors and counts, not milliseconds.
+Measurements behind the rules, for doubts about a rule. You do not need them to apply it. All tables but those of the last section are calculated by a simulation without an engine and without a network, with fixed random seeds: they show errors and counts, not milliseconds.
 
 ## Input queue after a stall
 

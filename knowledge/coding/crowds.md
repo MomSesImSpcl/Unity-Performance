@@ -89,6 +89,7 @@ public sealed class Horde : IDisposable
         UnsafeUtility.MemClear(progress.GetUnsafePtr(), (long)progress.Length * sizeof(float2));
     }
 
+    // Position and Arrived are the new state at once, but the job still writes it: until the returned handle is complete, read Next and NextArrived.
     public JobHandle Step(GridMap map, NativeArray<byte> field, float2 goal, float speed, float dt, JobHandle after)
     {
         var sort = new SortJob { Map = map, Count = Count, Position = Position, Start = cellStart, Order = order }.Schedule(after);
@@ -104,7 +105,7 @@ public sealed class Horde : IDisposable
     [BurstCompile]
     struct SortJob : IJob
     {
-        public GridMap Map; public int Count;
+        [ReadOnly] public GridMap Map; public int Count;
         [ReadOnly] public NativeArray<float2> Position;
         public NativeArray<int> Start, Order;
         public unsafe void Execute()

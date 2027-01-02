@@ -131,6 +131,7 @@ public struct GridSearch : IDisposable
     {
         nodes = new NativeArray<Node>(cells, Allocator.Persistent);
         first = new NativeArray<int>(Buckets + 1, Allocator.Persistent);
+        first[Buckets] = 1;                 // the cells hold 0: none is reached before the first search
     }
     public void Dispose() { nodes.Dispose(); first.Dispose(); }
 

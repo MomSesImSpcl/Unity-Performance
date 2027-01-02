@@ -78,17 +78,30 @@ public sealed class SoundPlayer : MonoBehaviour
         }
     }
 
-    /// <summary>Starts the cue. If it has to stay silent, the handle does nothing.</summary>
+    /// <summary>Starts the cue. If it has to stay silent or is missing, the handle does nothing.</summary>
     public Handle Play(SoundCue cue, Vector3 position, Transform follow = null)
     {
+        if (cue == null) return default;          // a sound that nobody has assigned must not stop the game
         ReadClocks();
         if (_listener != null) _ear = _listener.position;
         if (!_states.TryGetValue(cue, out CueState state)) _states.Add(cue, state = new CueState());
         if (Now(cue.PlaysInPause) < state.NextStart) return default;
         float loudness = Loudness(cue, cue.Volume, position);
         if (loudness <= 0 && !cue.Loop) return default;
+        int next = NextClip(cue.Clips.Length, state.LastClip);
+        AudioClip clip = cue.Clips.Length > 0 ? cue.Clips[next] : null;
+        if (clip == null)                         // before FindVoice, which silences another sound to make room
+        {
+            state.NextStart = Now(cue.PlaysInPause) + cue.Cooldown;
+            state.LastClip = next;
+            Debug.LogWarning("Sound cue without a clip", cue);
+            return default;
+        }
         int voice = FindVoice(cue, loudness);
-        return voice < 0 ? default : Begin(voice, cue, state, position, follow);
+        if (voice < 0) return default;
+        state.NextStart = Now(cue.PlaysInPause) + cue.Cooldown;
+        state.LastClip = next;
+        return Begin(voice, cue, clip, position, follow);
     }
 
     public bool IsPlaying(Handle handle) => TryGetSource(handle, out _);
@@ -117,17 +130,9 @@ public sealed class SoundPlayer : MonoBehaviour
         return i < last ? i : i + 1;
     }
 
-    private Handle Begin(int voice, SoundCue cue, CueState state, Vector3 position, Transform follow)
+    private Handle Begin(int voice, SoundCue cue, AudioClip clip, Vector3 position, Transform follow)
     {
         double now = Now(cue.PlaysInPause);
-        state.NextStart = now + cue.Cooldown;
-        state.LastClip = NextClip(cue.Clips.Length, state.LastClip);
-        AudioClip clip = cue.Clips.Length > 0 ? cue.Clips[state.LastClip] : null;
-        if (clip == null)
-        {
-            Debug.LogWarning("Sound cue without a clip", cue);
-            return default;
-        }
         float pitch = Mathf.Pow(2, Random.Range(-cue.PitchSpread, cue.PitchSpread) / 12);
 
         AudioSource source = _sources[voice];

@@ -1,5 +1,14 @@
 # Skill structure migration
 
+## Sixty-third follow-up: faults found by the review
+
+3.13.1. Templates are copies in your project: copy the ones you use again.
+
+- **Templates**: `PostEffectFeature` keeps its effect when the shader changes, `SoundPlayer` accepts an empty cue, a lamp with `LightMotion` follows `DayNight`, `CachedLampShadows` leaves the lamps to URP on OpenGL ES and with a wrong tile size.
+- **Game protection**: `ReleaseCheck` also finds `.map` and `.cs` files, `SignContent` refuses a list that no game would accept, `TesterMark` fits numbers with up to 9 digits.
+- **Samples on pages**, if you copied them: `crowds.md`, `grid-paths.md`, `logging.md`, `scenes.md` (the boot scene also made Play Mode tests hang), `mod-scripts.md`, `lighting-models.md`, `timers-events.md` (`Channel<T>` has `Add` and `Remove` now), `save-slots.md`.
+- **Rules that changed**: a serialized field may stand in `#if UNITY_EDITOR`; scripts for the CoreCLR player cannot use `CollectionsMarshal`, `TensorPrimitives` or hardware intrinsics; small changes do not need the full review.
+
 ## Sixty-second follow-up: mods with scripts
 
 3.13.0. Nothing to do for existing projects.

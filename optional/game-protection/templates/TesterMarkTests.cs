@@ -19,18 +19,18 @@ public sealed class TesterMarkTests
     [TestCase(null, ExpectedResult = false)]
     public bool IsNumber(string text) => TesterMark.IsNumber(text);
 
+    /// <summary>Common screens, wide and narrow.</summary>
+    private static readonly (int, int)[] Screens = { (1920, 1080), (3440, 1440), (1280, 800), (1080, 2400), (720, 1600), (1000, 1000) };
+
     /// <summary>The numbers repeat in both directions. So every cutout of half the picture contains a whole one if the distance and one number fit into it.</summary>
-    /// <param name="width">Width of the screen.</param>
-    /// <param name="height">Height of the screen.</param>
-    [TestCase(1920, 1080)]
-    [TestCase(3440, 1440)]
-    [TestCase(1280, 800)]
-    [TestCase(1080, 2400)]
-    [TestCase(1000, 1000)]
-    public void CutoutsKeepANumber(int width, int height)
+    /// <param name="screen">Size of the screen.</param>
+    /// <param name="digits">Length of the number.</param>
+    [Test]
+    public void CutoutsKeepANumber([ValueSource(nameof(Screens))] (int width, int height) screen, [Values(4, 6, 7, 9)] int digits)
     {
-        int font = TesterMark.FontSize(width, height);
-        Assert.LessOrEqual(width / TesterMark.PerAxis + font * 0.65f * 6, width / 2f); // 6 bold digits with their edge, rounded up
+        (int width, int height) = screen;
+        int font = TesterMark.FontSize(width, height, digits);
+        Assert.LessOrEqual(width / TesterMark.PerAxis + font * TesterMark.DigitWidth * digits, width / 2f);
         Assert.LessOrEqual(height / TesterMark.PerAxis + font * 1.3f, height / 2f);
     }
 }

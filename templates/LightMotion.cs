@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Moves one lamp: flicker (fire, broken tube), a brightness curve (flash, pulse, alarm) and rotation (beacon). The parts multiply.
 /// The <see cref="Light.intensity"/> set in the Inspector stays the average and comes back when the component is disabled.
+/// Another script may change that intensity at any time, as DayNight.cs does for street lamps: the new value becomes the average.
 /// </summary>
 [RequireComponent(typeof(Light))]
 public sealed class LightMotion : MonoBehaviour
@@ -31,8 +32,11 @@ public sealed class LightMotion : MonoBehaviour
     /// <summary>The lamp that is moved.</summary>
     Light lamp;
 
-    /// <summary>Brightness from the Inspector.</summary>
+    /// <summary>Average brightness: from the Inspector, or what another script has set since.</summary>
     float intensity;
+
+    /// <summary>Brightness that this component set last. A different one comes from another script.</summary>
+    float written;
 
     /// <summary>Resting place of the flame.</summary>
     Vector3 place;
@@ -50,28 +54,31 @@ public sealed class LightMotion : MonoBehaviour
     void OnEnable()
     {
         lamp = GetComponent<Light>();
-        intensity = lamp.intensity;
+        intensity = written = lamp.intensity;
         place = transform.localPosition;
         seed = Random.value * 100f;
         time = loop ? 0f : seconds;
     }
 
-    /// <summary>Gives the values from the Inspector back.</summary>
+    /// <summary>Gives average brightness and place back.</summary>
     void OnDisable()
     {
-        lamp.intensity = intensity;
+        if (lamp.intensity == written) lamp.intensity = intensity;
         transform.localPosition = place;
     }
 
-    /// <summary>Sets brightness, place and direction of this frame.</summary>
-    void Update()
+    /// <summary>Sets brightness, place and direction of this frame, after the scripts that set the average in Update.</summary>
+    void LateUpdate()
     {
+        // shortcut: a 0 set while the curve is dark too is not seen; then set the intensity again in a later frame.
+        if (lamp.intensity != written) intensity = lamp.intensity;
         time += Time.deltaTime;
         float pass = loop ? Mathf.Repeat(time / seconds, 1f) : time / seconds;
         float level = pass < 1f ? curve.Evaluate(pass) : 0f;
         float t = Time.time * speed;
         float noise = 0.7f * Mathf.PerlinNoise1D(seed + t) + 0.3f * Mathf.PerlinNoise1D(seed + 50f + t * 2.7f);
         lamp.intensity = Mathf.Max(0f, intensity * level * (1f + flicker * (noise * 2f - 1f)));
+        written = lamp.intensity;
         if (sway > 0f) transform.localPosition = place + new Vector3(Mathf.PerlinNoise1D(seed + 20f + t) - 0.5f, 0f, Mathf.PerlinNoise1D(seed + 30f + t) - 0.5f) * (2f * sway);
         if (turn != 0f) transform.Rotate(0f, turn * Time.deltaTime, 0f, Space.World);
     }

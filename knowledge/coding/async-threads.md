@@ -4,7 +4,7 @@ Read this whole page before you write the code. It applies to `async` methods (l
 
 ## Which async type
 
-- **UniTask (Cysharp, Unity 2018.4+) is the pick**: 0 B when awaited, PlayerLoop-driven, 25-36x faster than `Awaitable` per synchronous completion, 3x per suspend-resume ([numbers](../../numbers/async.md#unitask-against-awaitable)).
+- **UniTask (Cysharp, Unity 2018.4+) is the pick**: 0 B when awaited ([except on IL2CPP for a call that completes within one frame](#rules-for-unitask)), PlayerLoop-driven, 25-36x faster than `Awaitable` per synchronous completion, 3x per suspend-resume ([numbers](../../numbers/async.md#unitask-against-awaitable)).
 - **`Awaitable` (Unity 6+, pooled) only where it decides**: no idle per-frame cost, fewer bytes per dropped result, 0 B per same-frame resume on IL2CPP. `BackgroundThreadAsync()` (not pooled) and `MainThreadAsync()` switch threads.
 - **.NET `Task`**: Unity APIs are generally not thread-safe (main thread only, Mono and IL2CPP alike), so avoid .NET `Task` with them. For long-running async work, `Awaitable` is the more efficient alternative to `Task`; for short compute-heavy parallel work, jobs (can be Burst compiled).
 - **Interfaces called often that usually complete at once**: [`ValueTask<T>`](#methods-that-usually-complete-at-once).
@@ -47,7 +47,7 @@ Let the `OperationCanceledException` end the method; don't catch-and-continue.
 
 ## Rules for UniTask
 
-- **Awaited calls cost 0 B in steady state**, except on IL2CPP with the shipped deferred-runner workaround: each call that completes within one frame takes a new runner, pooled only at the next PlayerLoop step and then kept (471-1,332 B per call in Windows x64 IL2CPP Development players, UniTask 2.5.11; 0 B with the workaround compiled out by a package edit).
+- **Awaited calls cost 0 B in steady state**, except on IL2CPP with the shipped deferred-runner workaround: each call that completes within one frame takes a new runner, pooled only at the next PlayerLoop step and then kept (UniTask 2.5.11, Windows x64 IL2CPP: 421 B per call in a Master player, 471-1,332 B in Development players; 0 B with the workaround compiled out by a package edit). On hot paths use `Awaitable` for such calls: 0 B.
 - **Await the result or call `Forget()`**: a dropped `async UniTask` (never awaited, no `Forget()`) allocates 240 B per call on Mono, 376 B on IL2CPP.
 - **Its pools** have no size limit by default, so a burst's peak stays pooled until capped with `TaskPool.SetMaxPoolSize` (3.3 MB on Mono and 5.4 MB on IL2CPP after a 10,000-call burst; [numbers](../../numbers/async.md#unitask-against-awaitable)).
 - **Idle cost**: the 33 injected PlayerLoop systems cost about 20-26 µs (Mono) and 10 µs (IL2CPP) per idle frame in 6000.6.11f1, 2-3 µs with the `Minimum` set. In 6000.7.1f1 they cost 10.6 µs (Mono), 9.9 µs (IL2CPP) and 6.3 µs (CoreCLR), `Minimum` set not timed. `Awaitable` costs nothing per idle frame.

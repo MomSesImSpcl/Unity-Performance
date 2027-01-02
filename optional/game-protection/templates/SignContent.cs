@@ -30,6 +30,7 @@ public static class SignContent
     /// <param name="contentId">Game, platform and channel, such as <c>my-game/windows</c>.</param>
     /// <param name="version">Higher than every version before, also when the content is an older one again.</param>
     /// <param name="privateKeyPath">The file from <see cref="CreateKey"/>.</param>
+    /// <exception cref="ArgumentException">A name or the id cannot be written, or the list gets longer than a game accepts. <c>manifest.txt</c> is not written then.</exception>
     public static void Sign(string source, string target, string contentId, long version, string privateKeyPath)
     {
         RequireOutside(privateKeyPath);
@@ -50,6 +51,8 @@ public static class SignContent
         using RSA rsa = RSA.Create();
         rsa.FromXmlString(File.ReadAllText(privateKeyPath));
         byte[] signature = Encoding.ASCII.GetBytes(Convert.ToBase64String(rsa.SignData(signed, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)) + "\n");
+        long size = (long)signature.Length + signed.Length;
+        if (size > SignedContent.MaxManifestBytes) throw new ArgumentException($"The list has {size} bytes, and every game would refuse more than {SignedContent.MaxManifestBytes}. Put small files together into bundles.");
         File.WriteAllBytes(Path.Combine(target, SignedContent.ManifestName), signature.Concat(signed).ToArray());
     }
 

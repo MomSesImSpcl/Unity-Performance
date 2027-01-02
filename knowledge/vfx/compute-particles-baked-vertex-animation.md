@@ -10,7 +10,8 @@ Dispatch sizing and the shared buffer: [Instancing and GPU-driven drawing](../re
 ## Particles as points
 
 - Particle state (position, velocity, life) lives in one `ComputeBuffer` the kernel updates; the vertex-fragment shader reads it as `StructuredBuffer` (it does not write; the kernel does).
-- Draw with `Graphics.RenderPrimitives(renderParams, MeshTopology.Points, 1, particleCount)`: vertices per instance 1, instance count = particles. Set a large `RenderParams.worldBounds`. Index the buffer by `SV_InstanceID`; a point's size comes from a `PSIZE` output.
+- Draw with `Graphics.RenderPrimitives(renderParams, MeshTopology.Points, 1, particleCount)`: vertices per instance 1, instance count = particles. Set a large `RenderParams.worldBounds`. Index the buffer by `SV_InstanceID`.
+- **Points are 1 pixel with Direct3D 11 and 12**: a `PSIZE` output changes the size only with other graphics APIs. For particles with a size draw quads: `MeshTopology.Triangles`, 6 vertices per instance, and build the corner from `SV_VertexID` in the vertex shader.
 - Respawn in the kernel when life is below 0, using a fast random function (XorShift, its seed passed through a hash first: one step on neighbouring particle indices shows patterns, [hashes](../shaders/hlsl-procedural-math.md)); scale movement by `deltaTime` passed each frame.
 
 ## Meshes by indirect draw

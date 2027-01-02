@@ -22,6 +22,7 @@ Unity 6.7 / URP 17.7. N, L (surface to light), V (surface to camera), H = normal
 ```hlsl
 #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
 #pragma multi_compile_fragment _ _SHADOWS_SOFT
 #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -42,7 +43,7 @@ float3 ToonLight(float3 albedo, float3 posWS, float3 N, float4 positionCS)
 }
 ```
 
-Without `_CLUSTER_LIGHT_LOOP` extra lights are missing in Forward+; without the first line no shadow is received. Before 6.7 the calls have fewer arguments. Complete file with shadow and depth passes: [templates](../shader-authoring/templates.md).
+Without `_CLUSTER_LIGHT_LOOP` extra lights are missing in Forward+; without the first line no shadow is received, without `_ADDITIONAL_LIGHT_SHADOWS` none of the extra lights. A second Directional Light is skipped in Forward+: [add it before the loop](../shader-authoring/custom-lighting.md). Before 6.7 the calls have fewer arguments. Complete file with shadow and depth passes: [templates](../shader-authoring/templates.md).
 
 **Graph**: Normal Vector World · Negate(Main Light Direction) → Smoothstep → Lerp(shadow, lit) into an Unlit target has no shadows and no other lights. For those start from the Custom Lighting sample. [Custom lighting](../shader-authoring/custom-lighting.md).
 

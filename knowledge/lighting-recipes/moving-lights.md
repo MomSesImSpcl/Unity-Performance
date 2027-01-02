@@ -45,7 +45,7 @@ light.Lamp("Explosion", new Vector3(1f, 1.2f, 8f), "#FF9A40", brightness: 4f, at
 Make the Spot a child of hand or car, 0.3 m beside the camera, 50° wide, brightness 2.5 at 5 m; [values](dark-but-playable.md). Only this lamp needs shadows. Let it follow the view with a delay of about 0.1 s: it feels held, not glued. Two headlights: one Spot with a [pattern](cookies-and-fake-light.md) of two circles instead of two shadow lamps.
 
 ## Day and night
-[DayNight.cs](../../templates/DayNight.cs) on an empty object: set the sun, the lamps and minutes per day. Needs a sky material with the shader Skybox/Procedural. One Directional Light is the sun by day and the moon by night; both change places at 6 and 18 o'clock, when they are off, so no shadow jumps.
+[DayNight.cs](../../templates/DayNight.cs) on an empty object: set the sun, the lamps and minutes per day. Needs a sky material with the shader Skybox/Procedural. Lamps in its list may also have LightMotion: a torch then flickers by night and is dark by day. One Directional Light is the sun by day and the moon by night; both change places at 6 and 18 o'clock, when they are off, so no shadow jumps.
 - From another script: `dayNight.Hour = 21.5f;`, with Minutes 0 to stop the clock.
 - Lightmaps keep the hour of the bake: use no baked sun with it.
 - Reflections keep the old sky; the script only makes them weaker at night. Exact ones: a Realtime Reflection Probe, refreshed by script once per game hour.

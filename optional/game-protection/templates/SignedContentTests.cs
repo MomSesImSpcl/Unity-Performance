@@ -219,6 +219,19 @@ public sealed class SignedContentTests
         Assert.AreEqual("one", File.ReadAllText(content.PathOf("a.txt")));
     }
 
+    /// <summary>A list that is too long for the game is refused before it reaches a server. The id makes it long here, instead of 30,000 files.</summary>
+    [Test]
+    public void TooLongList()
+    {
+        string source = Path.Combine(Root, "long"), server = Path.Combine(Root, "long server");
+        Directory.CreateDirectory(source);
+        Assert.Throws<ArgumentException>(() => SignContent.Sign(source, server, new string('x', SignedContent.MaxManifestBytes), 1, Key));
+        Assert.IsFalse(File.Exists(Path.Combine(server, SignedContent.ManifestName)));
+        string id = new string('x', SignedContent.MaxManifestBytes - 1000);
+        SignContent.Sign(source, server, id, 1, Key);
+        Assert.IsTrue(new SignedContent(_device, id, _public, 0).TryOpen(List(server), out _, out string problem), problem);
+    }
+
     /// <summary>The private key must not lie in the project, and an old key is never overwritten.</summary>
     [Test]
     public void KeyPlace()
