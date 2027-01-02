@@ -59,3 +59,11 @@ After every stopped mod a fresh mod ran normally in the same process.
 
 - C, C++, Rust, Go and MoonBit are the languages that WaaS names. Tested here: C only.
 - **C# to WebAssembly is experimental** (read 2027-01-02, not tried): [NativeAOT-LLVM](https://github.com/dotnet/runtimelab/tree/feature/NativeAOT-LLVM) is a fork called experimental by its authors, builds on Windows x64 and Linux x64 only, and its page on game functions asks for a nightly SDK. [componentize-dotnet](https://github.com/bytecodealliance/componentize-dotnet) needs the .NET 10 SDK and builds WASI 0.2 components, not plain modules. The WASI SDK that such builds fetch is an archive of 643 MB. Size and memory of a C# mod are therefore unknown.
+
+## MOD1-F05: the Lua example of the guide
+
+- The class `ScriptMod` in `knowledge/coding/mod-scripts.md` was taken from the page and built into an IL2CPP and a CoreCLR player. An allow-list for Lua's own functions, no coroutines, `MaxCallDepth` 120, 1,000,000 steps and 200 ms per call.
+- 24 hostile scripts, each while loading and (all but the syntax error) inside `on_tick`: all ended with a reason, the mod stayed off, a fresh mod ran afterwards. Longest 245 ms on CoreCLR, 392 ms on IL2CPP.
+- **The distance between two checks matters.** With a check every 1,000 steps, joining a list of 100,000 texts again and again ran 0.5 s on CoreCLR and 3.9 s on IL2CPP, because each `table.concat` is one step. With 100: 0.25 / 0.39 s.
+- Cost of that for an honest loop of 20,000 rounds: 1.97 to 2.09 ms on IL2CPP, 0.72 to 0.78 ms on CoreCLR (4 to 10 % in single pairs).
+- Memory was not limited in this test either, see F03.

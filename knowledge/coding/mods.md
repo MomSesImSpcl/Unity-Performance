@@ -19,7 +19,7 @@ Read this whole page before you write the code. It applies when the game loads s
 2. **Lua** when mods need logic of their own and players pick their mods themselves (offline, co-op with friends). A bad mod can still fill the memory and end the game: with the tested engine nothing limits that.
 3. **WebAssembly** when code from strangers runs without anybody checking it (public servers, mods that come with joining), or when mods calculate much. In the test it took 0.14 to 0.5x of Lua's time with 50 mods. The tested library is young, so plan for updates.
 
-Engines, figures and the limits to switch on: [embedded scripting](../other-languages/embedded-scripting.md#scripts-from-strangers-what-to-switch-on).
+**2 or 3, or modded players who meet in multiplayer: read [mods with logic of their own](mod-scripts.md) next**: functions, versions, rights, joining, progress, mod kit. Engines, figures and the limits to switch on: [embedded scripting](../other-languages/embedded-scripting.md#scripts-from-strangers-what-to-switch-on).
 
 **There is no safe way to run foreign C# inside the game.** Code access security has no effect in modern .NET, a namespace filter is passed by reflection, and IL2CPP cannot load assemblies at all. If the project wants C# mods all the same: the player switches them on, a clear sentence says that mods are programs with full rights, only from the folder the player chose, never downloaded and started by joining a server.
 
@@ -68,7 +68,7 @@ static bool TryResolve(string root, string relative, out string full)   // root:
 
 ## Multiplayer
 
-- Clients compare a list of mod ids, versions and hashes when joining (`Mod.ComputeHash`, on a worker). This finds different versions between honest players; a changed client can send any list.
+- Clients compare a list of mod ids, versions and hashes when joining (`Mod.ComputeHash`, on a worker). This finds different versions between honest players; a changed client can send any list. What to do with the result, and mods that come by joining: [multiplayer](mod-scripts.md#multiplayer).
 - The server uses its own copy of rules and values. A mod on the client changes its display only.
 - Ranked: the owner of the project decides whether mods are off there. Cosmetic data mods usually do no harm; a transparent wall texture does, if positions behind walls are sent, see [what the client gets to see](movement-hits.md#what-the-client-gets-to-see).
 

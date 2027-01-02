@@ -27,7 +27,8 @@ Both engines run without limits until you set them. Tried with hostile mods in I
 
 - **Lua-CSharp**
   - Open only the libraries you need: never `io`, `os`, `debug`; remove `load`, `loadfile`, `dofile`.
-  - `SetHook(hook, "", 1000)` before each call into the mod. The hook counts steps **and looks at the clock**, and throws `OperationCanceledException`; a mod can catch a `LuaRuntimeException` with `pcall`. Steps alone are not enough: thousands of coroutines or errors ran for seconds.
+  - Code to start from: [a script mod in Lua](../coding/mod-scripts.md#a-script-mod-in-lua).
+  - `SetHook(hook, "", 100)` before each call into the mod. The hook counts steps **and looks at the clock**, and throws `OperationCanceledException`; a mod can catch a `LuaRuntimeException` with `pcall`. Steps alone are not enough: thousands of coroutines or errors ran for seconds. With 1,000 instead of 100, a mod that joins a large list again and again ran for 4 s despite a limit of 200 ms; 100 costs 4 to 10 % more time.
   - `MaxCallDepth` about 120. With the default of 100,000, recursion through `pcall` or `gsub` ends an IL2CPP player.
   - Remove `string.find`, `match`, `gmatch`, `gsub` and `rep`, or replace them with limited ones of your own: one pattern hangs the game, because the hook does not run inside library functions.
   - **Memory cannot be limited.** A few lines that double a text took 3 to 6 GB.

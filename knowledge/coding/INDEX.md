@@ -44,7 +44,7 @@ Only when the task is about it:
 | code for the Entities package, or the decision for or against ECS / DOTS | [ecs](ecs.md) |
 | reflection, `Activator.CreateInstance`, code or generic types created at run time, `[Preserve]`, `link.xml`, native code that calls C#: what IL2CPP, CoreCLR and stripping allow | [build-runtime](build-runtime.md) |
 | code with a third-party library, before you add one or choose between several | [libraries](libraries.md) |
-| mods, Steam Workshop, custom levels, images or archives from players, uploads | [mods](mods.md) |
+| mods, Steam Workshop, custom levels, images or archives from players, uploads | [mods](mods.md); for scripts in mods, a modding API or mods in multiplayer also [mod-scripts](mod-scripts.md) |
 | login, accounts, tokens, a web API or cloud function, admin commands, debug menu or developer console | [accounts-api](accounts-api.md) |
 | the plan of a multiplayer game, online economy or persistent world: who owns which state, server, host or client | [who-decides](who-decides.md) |
 | a change in code you do not know yet or in a large project: where things are, where an addition belongs, when to stop looking | [find-your-way](../project-guide/find-your-way.md) |
@@ -62,6 +62,7 @@ The pages above link to these. Open one directly when the code is only about its
 - movement, shots, hits and abilities over the network, lag compensation, enemies behind walls: [movement-hits](movement-hits.md)
 - items or currency in a database, shared between servers or players: transactions, repeated requests, ledger: [transactions](transactions.md)
 - purchases with real money, receipts, refunds: [purchases](purchases.md)
+- scripts in mods (Lua, WebAssembly), functions for modders, rights of mods, matching mods when joining, saves with mods, a mod kit: [mod-scripts](mod-scripts.md)
 - running dedicated servers: containers, secrets, deployment: [server-hosting](server-hosting.md)
 - cheat detection, anti-cheat products, checks against memory editors, speed hacks, wall hacks and edited saves; only when asked for: [cheat-detection](cheat-detection.md)
 - service locators, services per scene, match or player, start-up order of systems: [service-locator](service-locator.md)
