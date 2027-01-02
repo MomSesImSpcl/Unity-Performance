@@ -72,6 +72,26 @@ Unity can read a bundle through a stream of your own (`AssetBundle.LoadFromStrea
 
 Level curves, drop chances, damage tables or prices in a `ScriptableObject` stand in the build as plain numbers. If they are worth hiding, keep the `ScriptableObject` for the Editor only (an Editor assembly, or no reference from the build), let a build step write its values without field names into one small encrypted file, and read that file once at the start in the assembly with the [valuable logic](obfuscation.md#structure-the-code-one-core-assembly-with-what-a-clone-needs). For a file that small any authenticated cipher that works on your backend is fast enough. In the test a search for the numbers found them in the plain build and not in the other one. The field names stay in the code unless that assembly is obfuscated. The key is in the game here too.
 
+### Values calculated in advance
+
+A formula, a simulation or a balancing tool runs in the Editor and writes its results into a table. The game contains only the table. This hides **how** the values were made, never the values: a finished table is even easier to copy than a formula.
+
+**Own trial** with one price formula of five numbers, for 100 levels and 101 states of wear, so 10,100 values or 40 KB ([conditions](../../research/game-protection/benchmarks/README.md#5-a-formula-against-values-calculated-in-advance)):
+
+| | Formula in the game | Full table | Every 9th level and 10th state, values between them estimated |
+| :--- | ---: | ---: | ---: |
+| Time per value, IL2CPP | 54 ns | 1.6 ns | 10 ns |
+| Time per value, CoreCLR | 35 ns | 2.1 ns | 20 ns |
+| Difference to the formula | – | none | up to 8.8 %, 3.5 % on average |
+
+- **In the build:** with the table, neither the name of the method nor the telling numbers of the formula were left. The values themselves were found by a plain search.
+- **A simple formula comes back.** With the right guess about its kind, a short script calculated all five numbers from the table, exactly and in seconds. From values rounded to whole coins it was off by 0.2 % above the last level.
+- **Without that guess** a general curve met the table within 0.3 %, and above the last level it was useless. So a copier has your values, but cannot continue them.
+
+**Use it when** the values come from something that is itself worth hiding and cannot be guessed: a simulation, a search for a good balance, data of real players. Or when the formula is slow and is needed thousands of times per frame; then speed is the reason, and the hiding comes with it. In a real game a table that is seldom used is not in the processor's cache, and the gain is smaller.
+
+**Leave it out when** the formula is one of the usual kinds, such as growth per level, when players write the values down anyway, or when there are so many inputs that the table grows to megabytes. Table plus formula in the same build is pointless: check that the class with the formula lies in the [Editor](build-contents.md#tools-stay-in-the-editor-and-know-what-is-already-public).
+
 ### What checking and decrypting cost
 
 **Measured** in Unity 6000.7 on one desktop PC, one LZ4 bundle of 43 MiB with 8 textures, file cache warm ([conditions](../../research/game-protection/benchmarks/README.md#2-cost-of-checking-and-decrypting-a-bundle)):
