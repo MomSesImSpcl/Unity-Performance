@@ -18,7 +18,24 @@ The pick depends on the scripting backend. Measured in 6000.7.1f1 Windows x64 pl
 | create a state, compile `nbody` | 1.99 | 0.27 | 0.24 | 0.16 |
 
 - **Numeric code compiled to WebAssembly**: [WaaS](https://github.com/ruccho/WaaS) 0.5.0 (MIT) took 19-49% of xLua's time on IL2CPP; on CoreCLR it beat NuLua on `fib` and `mandelbrot` only. A loop of C# calls took 2.6x xLua's time and 1.6x NuLua's.
+- **WaaS with game functions registered as `ExternalFunctionDelegate`**, not with `CoreBinder` as in the line above: a third of the time per call on IL2CPP, 0.4x on CoreCLR. Then a mod with many small calls took 0.24x / 0.53x of Lua-CSharp's time (IL2CPP / CoreCLR), and with the data passed as arrays 0.16x / 0.5x ([figures](../../research/findings/MOD1.md)).
 - **Keep hot math in C#**: on IL2CPP the same `mandelbrot` takes 0.89 ms in C#, 11x less than the fastest engine. Batch the calls across the border ([Lua rule 3](lua.md)).
+
+## Scripts from strangers: what to switch on
+
+Both engines run without limits until you set them. Tried with hostile mods in IL2CPP and CoreCLR players ([all cases](../../research/findings/MOD1.md)); a trial, not a proof.
+
+- **Lua-CSharp**
+  - Open only the libraries you need: never `io`, `os`, `debug`; remove `load`, `loadfile`, `dofile`.
+  - Code to start from: [a script mod in Lua](../coding/mod-scripts.md#a-script-mod-in-lua).
+  - `SetHook(hook, "", 100)` before each call into the mod. The hook counts steps **and looks at the clock**, and throws `OperationCanceledException`; a mod can catch a `LuaRuntimeException` with `pcall`. Steps alone are not enough: thousands of coroutines or errors ran for seconds. With 1,000 instead of 100, a mod that joins a large list again and again ran for 4 s despite a limit of 200 ms; 100 costs 4 to 10 % more time.
+  - `MaxCallDepth` about 120. With the default of 100,000, recursion through `pcall` or `gsub` ends an IL2CPP player.
+  - Remove `string.find`, `match`, `gmatch`, `gsub` and `rep`, or replace them with limited ones of your own: one pattern hangs the game, because the hook does not run inside library functions.
+  - **Memory cannot be limited.** A few lines that double a text took 3 to 6 GB.
+- **WaaS**
+  - Before each call `Fuel`, once `MaxMemoryPages` and the number of stack frames in the constructor of `ExecutionContext`.
+  - Check the module before `new Instance(...)`: refuse a `StartSection` (it runs without `Fuel`), and limits in `MemorySection` and `TableSection` above yours (`MaxMemoryPages` counts only for growth). Without these checks a file of 43 bytes took 15 GB.
+  - Check every address and length that a mod passes, as with any data from outside.
 
 Before adopting any engine, in a player of each backend you ship:
 

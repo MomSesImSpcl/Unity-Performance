@@ -1,5 +1,17 @@
 # Skill structure migration
 
+## Sixty-second follow-up: mods with scripts
+
+3.13.0. Nothing to do for existing projects.
+
+- New page `knowledge/coding/mod-scripts.md`: functions for modders and their versions, rights, a Lua example with limits, multiplayer and joining,
+  progress with mods, what belongs in a mod kit.
+- `knowledge/coding/mods.md`: which kind to offer. Data first, Lua as the default for logic, WebAssembly for code from strangers.
+- `knowledge/other-languages/embedded-scripting.md`: what has to be switched on before foreign scripts run, from a trial with hostile mods
+  (`research/findings/MOD1.md`).
+- **Worth a look in existing projects with Lua mods**: a limit for steps alone does not stop every mod. It also needs a limit for time and for the
+  depth of calls, and some functions of the string library must go.
+
 ## Sixty-first follow-up: a loader for data mods
 
 3.12.0. Nothing to do for existing projects.
